@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.1**, TeamAssist **0.46.1** (op `main` sinds 20 november 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.46.1** (op `main` sinds 20 november 2026)
 
 ---
 
@@ -1686,6 +1686,7 @@ Twee wegen, nog te kiezen:
 | 1.16.0 | V42: Regio volgt de woensdaglijst van de bond. Wat er niet in staat, heeft volgens de bond twee officials en verdwijnt uit Regio, ook als de API nog niemand toont; het aantal is het hoogste van API en lijst. Per dag staat erbij of de cijfers uit de lijst komen of nog uit de API (meestal het tweede weekend). Ploegen van gevolgde clubs die in de lijst staan maar niet te koppelen zijn, komen mee in de mail naar de beheerders. Schema: kolommen `volg_wedstrijden.bond_officials` en `vbl_lijsten.volg` (ALTER) |
 | 1.17.0 | V34: ploegverantwoordelijken en coaches krijgen woensdag 20 uur een mail als er voor hun thuiswedstrijd van het weekend te weinig scheidsrechters zijn (bond + club < 2), en donderdag 20 uur opnieuw als het dan nog niet gelukt is, met de vraag om mee te zoeken. Twee aparte lijsten bij Configuratie, bijgehouden met een sjabloon dat al ingevuld is met elke gevolgde ploeg; inlezen vervangt per ploeg in het bestand, altijd eerst een droogloop. Schema: tabellen `ploeg_pv` en `ploeg_coaches` (CREATE) |
 | 1.17.1 | V44: de woensdagmail zonder link ('Alle wedstrijden zijn dit weekend van officials voorzien') wordt een lege lijst in plaats van een fout — geen vals alarm, en om 20 uur geen terugval op de API die wedstrijden in de lijst zette die de bond al gedekt had. Geen schemawijziging |
+| 1.17.2 | Tijdstippen in Brusselse tijd: D1 schrijft UTC, en Mijn berichten, het logboek en het beheerscherm toonden dat rechtstreeks (13:00 voor een melding van 14:00). En enkelvoud waar het hoort: '1 wedstrijd' in plaats van '1 wedstrijden' of '1 wedstrijd(en)', in mails, logregels en schermen. Geen schemawijziging |
 
 ---
 
