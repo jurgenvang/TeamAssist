@@ -69,6 +69,24 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   'woensdag' wegnemen die de terugval van 28 oktober om 20 uur erin zette.
   (v1.17.1 staat sinds 10 november op `main`.)
 
+### Planning — voorstel van 24 december 2026, volgorde nog te bevestigen
+Eén pakket per versie; na elk pakket vragen of het verder mag.
+
+| Versie | Wat | Hangt af van |
+|---|---|---|
+| 0.50.0 | T25 stap 1: account van de bond instellen en testen | een secret bij de Worker |
+| 0.51.0 | T25 stap 2: het wedstrijdverloop bij de eigen ploegen | een geslaagde test in 0.50.0 |
+| 0.52.0 | T12: aanmelden als — nodig om de overschakeling na te kijken als official, coach of ouder | |
+| 0.53.0 | T24: eigen wedstrijden (oefenwedstrijden, toernooien, CSV) | |
+| 0.54.0 | T24: welkomstmail en handleiding | afzenderdomein bij Resend |
+| 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven behalve T25, en de acties van Jurgen |
+| 1.1.0 | V43: eigen aanduidingen van de bond | 1.0.0 |
+| 1.2.0 | T24: wie krijgt pushmeldingen, op welk toestel | 1.0.0 |
+
+Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
+(evaluatie). Overschakelen doen we best net nadat een maand van de vergoedingen
+is afgesloten, en niet in een druk weekend.
+
 ### Klaar om te bouwen
 - **T12** — aanmelden als.
 - **T24** — wat YOAssist nog heeft en TeamAssist niet: eigen wedstrijden eerst.
