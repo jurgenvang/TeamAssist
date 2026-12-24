@@ -74,8 +74,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   van de officials.
 - **T3** en **V29** — evaluatie van spelers en van officials.
 - **T5** en **V30** — een tweede omgeving / demo-omgeving.
-- **T25** — wedstrijdverloop met een account van de bond: eerst uitzoeken hoe
-  de bond aanmeldt.
+- **T25** — wedstrijdverloop met een account van de bond: uitgezocht, niet
+  met een wachtwoord; eerst toegang vragen aan de bond.
 - **V43** — eigen VBL-aanduidingen: beslist (20 november 2026); eerst
   uitzoeken via de diagnoseroute op de Worker, dan bouwen; na I1.
 
@@ -1665,24 +1665,33 @@ voorstel, nog niet beslist door Jurgen:
 aangemelde gebruiker van Basketbal Vlaanderen, met een veilig bewaarde
 gebruikersnaam en wachtwoord, en enkel voor de ploegen van de eigen club.
 
-Wat geweten is: het verloop komt van `DwfVgngByWedGuid` (PUT, niet
-gedocumenteerd) en is zonder aanmelding naar verluidt enkel open voor HSE en
-DSE. Een clubhandleiding zegt dat een verslag enkel te bekijken is met een
-account van één van de twee ploegen. **Niet geweten:** hoe de bond aanmeldt, of
-die route een aanmelding aanvaardt, en of ze tijdens de wedstrijd bijwerkt.
+**Uitgezocht op 24 december 2026**, enkel met de openbare pagina's en scripts
+van de bond, zonder aan te melden:
+- Het verloop komt van `DwfVgngByWedGuid` (PUT, niet gedocumenteerd): `GebNis`,
+  met per gebeurtenis onder meer `GebType`, `Periode`, `Minuut`, `TofU`, `RugNr`.
+- De site toont het verslag aan iedereen voor HSE en DSE, en voor de andere
+  reeksen enkel aan wie voor die wedstrijd bevoegd is.
+- Ook bij de senioren is het er niet altijd: van drie gespeelde wedstrijden gaf
+  er één een verloop (427 gebeurtenissen), de twee andere een lege lijst.
+- **Aanmelden gaat via een Microsoft-scherm (Azure AD B2C), bedoeld voor een
+  mens in een browser.** Er is geen gekende weg om dat met een bewaarde
+  gebruikersnaam en wachtwoord door de Worker te laten doen; het scherm naspelen
+  breekt bij elke wijziging. De aanmelding is ingesteld om terug te keren naar
+  de site van de bond, niet naar TeamAssist.
+- **Niet geweten:** of het verloop tijdens de wedstrijd al bijwerkt.
 
-Voorstel, nog te beslissen:
-- **Gebruikersnaam en wachtwoord als secret bij de Worker**, niet in een scherm
-  en niet in D1: `instellingen` zit in elke backup. Nooit in een antwoord, een
-  logregel of een foutmelding.
-- **Een apart account, geen persoonlijk**, met enkel het lidmaatschap van de club.
-- **De Worker beslist wat mag:** enkel een wedstrijd die in `wedstrijden` staat,
-  dus van een eigen ploeg. Nooit een GUID van buitenaf doorsturen.
-- Kort bewaren, zodat de bond één oproep krijgt en niet één per kijker.
-- Enkel stand en verloop tonen; namen van spelers van de tegenstander en
-  mailadressen vallen weg vóór het antwoord vertrekt.
-- Vooraf toestemming vragen aan de bond: de voorwaarden dekken kalenders,
-  uitslagen en rangschikkingen, niet dit.
+**Voorstel (nog te beslissen): geen wachtwoord bewaren, wel de bond om een
+officiële toegang per club vragen.** Komt die er:
+- de sleutel als secret bij de Worker, niet in een scherm en niet in D1
+  (`instellingen` zit in elke backup), en nooit in een antwoord of logregel;
+- enkel een wedstrijd die in `wedstrijden` staat, dus van een eigen ploeg; nooit
+  een GUID van buitenaf doorsturen;
+- kort bewaren, zodat de bond één oproep krijgt en niet één per kijker;
+- namen van de tegenstander en mailadressen weglaten vóór het antwoord vertrekt.
+
+Zonder toegang kan enkel het openbare deel: HSE en DSE van de eigen club. Ook
+daarvoor eerst de bond vragen: de voorwaarden dekken kalenders, uitslagen en
+rangschikkingen, niet dit.
 
 ---
 
