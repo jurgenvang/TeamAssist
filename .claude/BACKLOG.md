@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.46.1** (op `main` sinds 20 november 2026); **0.47.0** staat klaar op de werkbranch `claude/t23-ploeggenoten`
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.47.0** (op `main` sinds 24 december 2026)
 
 ---
 
@@ -21,9 +21,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.47.0 (T23)** — naar `main` laten gaan (geen migratie), dan laten nakijken door een ouder (*Mijn ploegen*
+- **0.47.0 (T23)** — laten nakijken door een ouder (*Mijn ploegen*
   openklappen: enkel namen) en door een coach (*Als coach* in Mijn agenda,
-  en de link naar de aanwezigheid).
+  en de link naar de aanwezigheid). Geen migratie, staat op `main`.
 - **0.46.1 (nazicht)** — het tabblad *Ploegen* laten nakijken door een coach
   die geen beheerder is (tot nu toe was het voor hem leeg), en kijken of de
   thuisploeg vooraan bij een uitwedstrijd goed leest. Geen migratie, staat
