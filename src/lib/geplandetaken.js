@@ -66,13 +66,15 @@ async function voerTaakUit(db, env, taaknaam, fn) {
   try {
     const res = await fn();
     const body = await res.json().catch(() => null);
-    if (res.status === 200 && !heeftMislukteploeg(body)) {
+    if (res.status === 200 && body?.wacht) {
+      uitslag = { ok: true, melding: body.wacht };
+    } else if (res.status === 200 && !heeftMislukteploeg(body)) {
       uitslag = { ok: true, melding: JSON.stringify(body ?? {}).slice(0, 500) };
     } else if (isLegeUitgangspositie(res.status, body)) {
       uitslag = { ok: true, melding: 'niets gevolgd, niets te doen' };
     } else if (res.status === 200) {
       const mislukt = body.ploegen.filter((p) => p.status === 'fout');
-      uitslag = { ok: false, melding: `${mislukt.length} ploeg(en) mislukt: ${mislukt.map((p) => p.melding).join('; ')}` };
+      uitslag = { ok: false, melding: `${mislukt.length} ploeg(en) mislukt: ${[...new Set(mislukt.map((p) => p.melding))].join('; ')}` };
     } else {
       uitslag = { ok: false, melding: `status ${res.status}: ${body?.fout ?? ''}` };
     }

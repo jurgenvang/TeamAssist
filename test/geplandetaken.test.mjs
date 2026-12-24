@@ -175,8 +175,8 @@ test('teams en leden lopen allebei, elk met hun eigen taak_runs-regel', async ()
     if (String(url).includes('OrgDetailByGuid')) {
       return new Response(JSON.stringify({ naam: 'Club', guid: 'BVBL1125', teams: [{ guid: T1, naam: 'J16 B' }] }), { status: 200 });
     }
-    if (String(url).includes('TeamDetailByGuid')) {
-      return new Response(JSON.stringify({ spelers: [], tvlijst: [] }), { status: 200 });
+    if (String(url).includes('RelatiesByOrgGuid')) {
+      return new Response(JSON.stringify([{ relGuid: 'R', vnaam: 'A', naam: 'B', teams: [{ teamGuid: T1, info: 'Speler' }] }]), { status: 200 });
     }
     return new Response('onverwacht', { status: 500 });
   };
@@ -188,7 +188,22 @@ test('teams en leden lopen allebei, elk met hun eigen taak_runs-regel', async ()
   const teamsRij = db._sqlite.prepare(`SELECT * FROM taak_runs WHERE taak = 'teams-sync'`).get();
   const ledenRij = db._sqlite.prepare(`SELECT * FROM taak_runs WHERE taak = 'leden-sync'`).get();
   assert.ok(teamsRij);
-  assert.ok(ledenRij);
+  assert.equal(ledenRij.status, 'ok');
+  assert.match(ledenRij.melding, /^wacht op nazicht/, 'leesbaar, geen JSON');
+});
+
+test('dezelfde fout bij elke ploeg staat er één keer', async () => {
+  const db = zetKlaarMetPloeg();
+  db._sqlite.exec(`INSERT INTO teams (guid, seizoen, naam, categorie, gevolgd) VALUES ('BVBL1125G12  9', '2026-27', 'Tweede', 'G12', 1)`);
+  const oude = globalThis.fetch;
+  globalThis.fetch = async () => new Response('null', { status: 200 });
+  try {
+    await voerGeplandeTakenUit(['wedstrijden'], db, env);
+  } finally {
+    globalThis.fetch = oude;
+  }
+  const { melding } = db._sqlite.prepare(`SELECT melding FROM taak_runs WHERE taak = 'wedstrijden-sync'`).get();
+  assert.equal(melding, '2 ploeg(en) mislukt: VBL gaf geen gegevens terug (null)');
 });
 
 test('periodes voert zowel vakanties als feestdagen uit, apart gelogd', async () => {

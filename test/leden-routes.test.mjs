@@ -8,19 +8,23 @@ import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { ledenSync } from '../src/routes/admin/leden.js';
+import { ledenplanHtml } from '../public/js/schermen/ploegen.js';
 
 const J16 = 'BVBL1125J16  2';
 
-const PLOEGDATA = [
-  {
-    guid: J16,
-    spelers: [
-      { lidNr: '717331', relGuid: 'REL-1', naam: 'Dries van Geijstelen Forier', sGebDat: '17-03-2010' },
-      { lidNr: '730885', relGuid: 'REL-2', naam: 'Otto Muñiz Espinoza', sGebDat: '02-11-2010' },
-      { lidNr: '725314', relGuid: 'REL-3', naam: 'Max Cuyvers', sGebDat: '25-06-2010' },
-    ],
-    tvlijst: [{ lidNr: '48713', relGuid: 'REL-C1', naam: 'Dieter Devroey', tvCaC: 'Coach' }],
-  },
+const G12 = 'BVBL1125G12  1';
+// De vorm van RelatiesByOrgGuid (nagekeken op 24 december 2026), met verzonnen
+// leden: elk lid van de club, met de ploegen waar het in zit.
+const lid = (relGuid, vnaam, naam, gebdat, teams, lidNr = null) => ({
+  relGuid, vnaam, naam, gebdat, lidNr, teams: teams.map(([teamGuid, info]) => ({ teamGuid, naam: 'x', info, speelNivo: null })),
+});
+const LEDEN = [
+  lid('REL-1', 'Dries', 'van Geijstelen Forier', '17-03-2010', [[J16, 'Speler']], '717331'),
+  lid('REL-2', 'Otto', 'Muñiz Espinoza', '02-11-2010', [[J16, 'Speler'], ['BVBL9999J16  1', 'Speler']], '730885'),
+  lid('REL-3', 'Max', 'Cuyvers', '25-06-2010', [[J16, 'Speler']], '725314'),
+  lid('REL-C1', 'Dieter', 'Devroey', '01-01-1980', [[J16, 'Coach']], '48713'),
+  lid('REL-G', 'Gust', 'Nietgevolgd', '01-01-2015', [[G12, 'Speler']]),
+  lid('REL-X', 'Xavier', 'Zonderploeg', '01-01-1960', []),
 ];
 
 function zetKlaar() {
@@ -38,15 +42,16 @@ function zetKlaar() {
 }
 
 const seizoen = { code: '2026-27', naam: '2026-2027' };
-const antwoordOk = () => new Response(JSON.stringify(PLOEGDATA), { status: 200 });
+const geef = (data) => () => new Response(JSON.stringify(data), { status: 200 });
+const antwoordOk = geef(LEDEN);
 
-async function sync(db, zoekstring = '', antwoord = antwoordOk) {
+async function sync(db, zoekstring = '', antwoord = antwoordOk, wie = 'p-admin') {
   const oude = globalThis.fetch;
-  globalThis.fetch = async () => antwoord();
+  globalThis.fetch = async (url) => antwoord(url);
   try {
     const res = await ledenSync({
       db,
-      persoon: { id: 'p-admin' },
+      persoon: { id: wie },
       seizoen,
       request: new Request(`https://x/api/admin/leden/sync${zoekstring}`, { method: 'POST' }),
     });
@@ -107,14 +112,13 @@ test('een tweede synchronisatie maakt geen dubbels', async () => {
   assert.equal(tel(db, 'team_spelers'), 3);
 });
 
-test('enkel gevolgde ploegen worden opgehaald', async () => {
+test('één oproep, en enkel wie in een gevolgde ploeg zit komt in de databank', async () => {
   const db = zetKlaar();
-  let opgeroepen = 0;
-  await sync(db, '?uitvoeren=1', () => {
-    opgeroepen += 1;
-    return antwoordOk();
-  });
-  assert.equal(opgeroepen, 1, 'de niet-gevolgde G12 hoort overgeslagen te worden');
+  const urls = [];
+  await sync(db, '?uitvoeren=1', (url) => { urls.push(String(url)); return antwoordOk(); });
+  assert.equal(urls.length, 1);
+  assert.match(urls[0], /RelatiesByOrgGuid\?orgguid=BVBL1125$/);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM personen WHERE rel_guid IN ('REL-G', 'REL-X')`).get().n, 0);
 });
 
 test('zonder gevolgde ploeg volgt een duidelijke fout', async () => {
@@ -142,17 +146,87 @@ test('een bestaande persoon wordt gekoppeld in plaats van gedupliceerd', async (
 
 test('een storing bij één ploeg stopt de rest niet', async () => {
   const db = zetKlaar();
-  db._sqlite.exec(`UPDATE teams SET gevolgd = 1 WHERE guid = 'BVBL1125G12  1'`);
-  let n = 0;
-  await sync(db, '?uitvoeren=1', () => {
-    n += 1;
-    return n === 1
-      ? new Response('<html>Request Error</html>', { status: 200 })
-      : antwoordOk();
+  db._sqlite.exec(`UPDATE teams SET gevolgd = 1 WHERE guid = '${G12}';
+    CREATE TRIGGER stuk BEFORE INSERT ON team_spelers WHEN NEW.team_guid = '${G12}' BEGIN SELECT RAISE(ABORT, 'stuk'); END`);
+  const uit = await sync(db, '?uitvoeren=1');
+  assert.deepEqual(uit.body.ploegen.map((p) => p.status), ['fout', 'ok']);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM logboek WHERE soort = 'fout'`).get().n, 1);
+  assert.equal(tel(db, 'team_spelers'), 3, 'de tweede ploeg is wel verwerkt');
+});
+
+test('geeft de bond niets bruikbaars, dan wijzigt er niets en is er één melding', async () => {
+  for (const data of [null, [], [lid('REL-1', 'A', 'B', '01-01-2010', [])]]) {
+    const db = zetKlaar();
+    await sync(db, '?uitvoeren=1');
+    const uit = await sync(db, '?uitvoeren=1', geef(data));
+    assert.equal(uit.status, 502, JSON.stringify(data));
+    assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM team_spelers WHERE bij_bond = 1`).get().n, 3);
+    assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM rollen WHERE rol = 'COACH'`).get().n, 1);
+    assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM logboek WHERE soort = 'fout'`).get().n, 1);
+  }
+});
+
+test('voornaam en achternaam komen apart van de bond, ook een dubbele voornaam', async () => {
+  const db = zetKlaar();
+  await sync(db, '?uitvoeren=1', geef([lid('REL-7', 'Anna Maria', 'Peeters', '01-02-2010', [[J16, 'Speler']])]));
+  const rij = db._sqlite.prepare(`SELECT voornaam, achternaam, naam_vbl, geboortedatum FROM personen WHERE rel_guid = 'REL-7'`).get();
+  assert.deepEqual({ ...rij }, { voornaam: 'Anna Maria', achternaam: 'Peeters', naam_vbl: 'Anna Maria Peeters', geboortedatum: '2010-02-01' });
+});
+
+test('speler en coach van dezelfde ploeg: één persoon', async () => {
+  const db = zetKlaar();
+  const uit = await sync(db, '?uitvoeren=1', geef([lid('REL-8', 'Sam', 'Beide', '01-01-1990', [[J16, 'Speler'], [J16, 'Coach'], [J16, 'Speler']])]));
+  assert.equal(uit.body.ploegen[0].status, 'ok');
+  assert.equal(uit.body.totalen.nieuw, 1);
+  assert.equal(tel(db, 'personen'), 2);
+  assert.equal(tel(db, 'team_spelers'), 1);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM rollen WHERE rol = 'COACH'`).get().n, 1);
+});
+
+test('de nachtelijke sync wacht tot een beheerder de nieuwe lijst nakeek', async () => {
+  const db = zetKlaar();
+  let opgeroepen = 0;
+  const telMee = () => { opgeroepen += 1; return antwoordOk(); };
+  const nacht = () => sync(db, '?uitvoeren=1', telMee, null);
+  assert.match((await nacht()).body.wacht, /wacht op nazicht/);
+  await sync(db);
+  assert.ok((await nacht()).body.wacht, 'een droogloop is nog geen akkoord');
+  await sync(db, `?uitvoeren=1&team=${encodeURIComponent(J16)}`);
+  assert.ok((await nacht()).body.wacht, 'één ploeg evenmin');
+  assert.equal(opgeroepen, 0);
+  await sync(db, '?uitvoeren=1');
+  assert.equal((await nacht()).body.wacht, undefined);
+  assert.equal(opgeroepen, 1);
+});
+
+test('een ploeg die leeg blijft bij de bond, vraagt één keer aandacht en niet elke nacht', async () => {
+  const db = zetKlaar();
+  await sync(db, '?uitvoeren=1');
+  const zonderJ16 = geef([lid('REL-G', 'Gust', 'N', '01-01-2015', [[G12, 'Speler']])]);
+  for (let i = 0; i < 3; i += 1) await sync(db, '?uitvoeren=1', zonderJ16, null);
+  const open = db._sqlite.prepare(`SELECT details FROM logboek WHERE wat = 'leden gesynchroniseerd' AND afgehandeld = 0`).all();
+  assert.equal(open.length, 1);
+  assert.match(open[0].details, /na te kijken: J16 B/);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM rollen WHERE rol = 'COACH'`).get().n, 1, 'de coach blijft');
+});
+
+test('het scherm toont per ploeg wie, en ontsmet de namen', () => {
+  const leeg = { nieuw: [], koppelen: [], bijwerken: [], uit_ploeg: [], rollen_weg: [], genegeerd_uit_ploeg: [], twijfel: [], status: 'ok' };
+  const html = ledenplanHtml({
+    totalen: { nieuw: 1, koppelen: 0, bijwerken: 0, uit_ploeg: 0, rollen_weg: 1 },
+    ploegen: [
+      { ...leeg, naam: 'U16 A', nieuw: [{ soort: 'staf', naam_vbl: '<b>Eva</b>' }], rollen_weg: [{ naam: 'Oude Coach' }] },
+      { ...leeg, naam: 'Stille ploeg' },
+      { ...leeg, naam: 'HSE A', genegeerd_uit_ploeg: [{ naam: 'Blijft Staan' }] },
+      { naam: 'Stuk', status: 'fout', melding: 'oei' },
+    ],
   });
-  const uitslagen = db._sqlite.prepare(`SELECT * FROM logboek WHERE soort = 'fout'`).all();
-  assert.equal(uitslagen.length, 1);
-  assert.equal(tel(db, 'personen'), 5, 'de tweede ploeg is wel verwerkt');
+  assert.match(html, /&lt;b&gt;Eva&lt;\/b&gt; \(coach\)/);
+  assert.match(html, /Niet meer als coach bij de bond:<\/b> Oude Coach/);
+  assert.match(html, /maar blijft staan:<\/b> Blijft Staan/);
+  assert.match(html, /Mislukt:<\/b> oei/);
+  assert.ok(!html.includes('Stille ploeg'));
+  assert.match(html, /id="ledenuitvoeren"/);
 });
 
 test('een speler die verdwijnt blijft in de ploeg met een vlag', async () => {
@@ -167,20 +241,7 @@ test('een speler die verdwijnt blijft in de ploeg met een vlag', async () => {
       ('p-c','${J16}','2026-27'), ('p-d','${J16}','2026-27'),
       ('p-e','${J16}','2026-27'), ('p-f','${J16}','2026-27');
   `);
-  const vijfVanZes = () =>
-    new Response(
-      JSON.stringify([
-        {
-          guid: J16,
-          spelers: ['REL-8', 'REL-9', 'REL-10', 'REL-11', 'REL-12'].map((g, i) => ({
-            relGuid: g,
-            naam: `Naam ${i}`,
-          })),
-          tvlijst: [],
-        },
-      ]),
-      { status: 200 }
-    );
+  const vijfVanZes = geef(['REL-8', 'REL-9', 'REL-10', 'REL-11', 'REL-12'].map((g, i) => lid(g, 'Naam', String(i), '', [[J16, 'Speler']])));
   await sync(db, '?uitvoeren=1', vijfVanZes);
 
   const rij = db._sqlite
@@ -193,7 +254,7 @@ test('een speler die verdwijnt blijft in de ploeg met een vlag', async () => {
 test('een lege spelerslijst haalt niemand uit de ploeg', async () => {
   const db = zetKlaar();
   await sync(db, '?uitvoeren=1');
-  const leeg = () => new Response(JSON.stringify([{ guid: J16, spelers: [], tvlijst: [] }]), { status: 200 });
+  const leeg = geef(LEDEN.filter((l) => l.relGuid === 'REL-G'));
   const uit = await sync(db, '?uitvoeren=1', leeg);
 
   assert.equal(uit.body.ploegen[0].status, 'deels');

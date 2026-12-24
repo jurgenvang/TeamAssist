@@ -25,6 +25,41 @@ export function orgDetailUrl(clubGuid, basis = VBL_BASIS) {
   return `${basis}/OrgDetailByGuid?issguid=${encodeURIComponent(clubGuid)}`;
 }
 
+/** Alle leden van de club, met per lid de ploegen waar het in zit. */
+export function relatiesUrl(clubGuid, basis = VBL_BASIS) {
+  return `${basis}/RelatiesByOrgGuid?orgguid=${encodeURIComponent(clubGuid)}`;
+}
+
+/**
+ * De spelers en coaches per ploeg, uit de ledenlijst van de club (0.49.0).
+ *
+ * TeamDetailByGuid gaf dat per ploeg, maar antwoordt sinds 24 november 2026
+ * `null` voor elke ploeg, ook van een andere club.
+ *
+ * De lijst bevat elk lid van de club, ook wie nergens speelt. Enkel wie in een
+ * ploeg uit `guids` zit, komt hier nog uit; de rest wordt nergens bewaard.
+ *
+ * @returns {Map<string, {spelers: Array, staf: Array}>}
+ */
+export function leesLeden(data, guids) {
+  const perPloeg = new Map(guids.map((g) => [g, { spelers: [], staf: [] }]));
+  const leden = Array.isArray(data) ? data.filter(Boolean) : [];
+  // Zonder één ploeg in de hele lijst is het antwoord veranderd of stuk. Dat
+  // mag niet lezen als 'er speelt niemand meer'.
+  if (!leden.some((r) => r.teams?.length)) throw new Error('de ledenlijst van de bond vermeldt geen enkele ploeg');
+  for (const r of leden) {
+    for (const t of r.teams ?? []) {
+      const ploeg = perPloeg.get(t.teamGuid);
+      const lijst = t.info === 'Speler' ? ploeg?.spelers : t.info === 'Coach' ? ploeg?.staf : null;
+      if (!lijst) continue;
+      const voornaam = String(r.vnaam ?? '').trim();
+      const achternaam = String(r.naam ?? '').trim();
+      lijst.push({ relGuid: r.relGuid, lidNr: r.lidNr, naam: `${voornaam} ${achternaam}`.trim(), voornaam, achternaam, sGebDat: r.gebdat });
+    }
+  }
+  return perPloeg;
+}
+
 /**
  * De wedstrijden van één ploeg, thuis én uit — anders dan YOAssist, dat enkel
  * thuiswedstrijden nodig heeft.
@@ -38,13 +73,17 @@ export async function haalVbl(url, fetcher = fetch) {
   if (!antwoord.ok) throw new Error(`VBL gaf status ${antwoord.status}`);
   const tekst = await antwoord.text();
   if (!tekst.trim()) throw new Error('VBL gaf een leeg antwoord');
+  let data;
   try {
-    return JSON.parse(tekst);
+    data = JSON.parse(tekst);
   } catch {
     // Wisseq antwoordt bij een ongeldige GUID met een WCF-foutpagina in XML.
     // Dat is bijna altijd een verkeerde of verouderde GUID, geen storing.
     throw new Error(`VBL gaf geen JSON terug (${tekst.slice(0, 120)})`);
   }
+  // Een afgesloten of onbekende opvraging geeft status 200 met `null`.
+  if (data === null) throw new Error('VBL gaf geen gegevens terug (null)');
+  return data;
 }
 
 /**

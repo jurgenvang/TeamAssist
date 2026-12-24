@@ -59,7 +59,8 @@ export function zoekPersoon(lid, personen) {
 
 /** Wat er van een lid van de bond in `personen` terechtkomt. */
 export function velden(lid) {
-  const { voornaam, achternaam } = splitsNaam(lid.naam);
+  // De ledenlijst geeft voornaam en achternaam apart (0.49.0): dan niet raden.
+  const { voornaam, achternaam } = lid.voornaam && lid.achternaam ? lid : splitsNaam(lid.naam);
   return {
     rel_guid: lid.relGuid ?? null,
     lid_nr: lid.lidNr ?? null,
@@ -90,8 +91,8 @@ function wijzigingenVoor(persoon, nieuw) {
 
 /**
  * @param {object} bron
- * @param {Array} bron.spelers   `spelers[]` uit TeamDetailByGuid
- * @param {Array} bron.staf      `tvlijst[]` uit TeamDetailByGuid
+ * @param {Array} bron.spelers   de spelers, uit leesLeden() (vbl.js)
+ * @param {Array} bron.staf      de coaches, idem
  * @param {Array} bron.personen  alle personen van de club
  * @param {Array} bron.inPloeg   rijen uit team_spelers voor deze ploeg en dit seizoen
  * @param {Array} bron.rollen    COACH-rollen op deze ploeg in dit seizoen

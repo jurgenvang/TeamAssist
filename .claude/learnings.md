@@ -81,6 +81,11 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   het een week stil. In december 2026 lag het project een maand stil zonder
   dat de app iemand bereikte (0.47.1).
 
+- **Een opvraging bij de bond kan van de ene dag op de andere niets meer geven,
+  met status 200.** `TeamDetailByGuid` geeft sinds 24 november 2026 `null` voor
+  elke ploeg. `haalVbl()` maakt daar sinds 0.49.0 een fout van. Bij een nieuwe bron
+  eerst een droogloop laten nakijken vóór de nachtelijke taak ze gebruikt.
+
 ## Werkwijze
 
 - **Bij het overzetten uit een andere app: de schermen en routes naast elkaar

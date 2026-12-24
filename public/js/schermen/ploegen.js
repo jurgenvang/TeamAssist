@@ -163,24 +163,42 @@ export async function synchroniseerLeden() {
     return;
   }
 
-  const t = proef.body.totalen;
-  const twijfels = proef.body.ploegen.flatMap((p) => p.twijfel ?? []);
-  const samenvatting =
-    `${proef.body.ploegen.length} ploegen: ${t.nieuw} nieuwe personen, ` +
-    `${t.koppelen} gekoppeld aan iemand die er al stond, ${t.bijwerken} bijgewerkt, ` +
-    `${t.uit_ploeg} niet meer bij de bond` +
-    (t.twijfel
-      ? `\n\n${t.twijfel} twijfelgeval(len) — die worden overgeslagen:\n` +
-        twijfels.map((x) => `  ${x.lid.naam_vbl}: ${x.reden}`).join('\n')
-      : '');
+  vak.innerHTML = ledenplanHtml(proef.body);
+  el('ledenuitvoeren').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    const echt = await api('/api/admin/leden/sync?uitvoeren=1', 'POST');
+    vak.textContent = echt.status === 200
+      ? `Klaar: ${ledentelling(echt.body)}.`
+      : `Uitvoeren lukte niet: ${echt.body?.fout ?? echt.status}`;
+  });
+}
 
-  if (!confirm(`Dit zou er gebeuren:\n\n${samenvatting}\n\nUitvoeren?`)) {
-    vak.textContent = `Niets gewijzigd. ${samenvatting}`;
-    return;
-  }
+function ledentelling({ ploegen, totalen: t }) {
+  return `${ploegen.length} ploegen, ${t.nieuw} nieuwe personen, ${t.koppelen} gekoppeld aan iemand die er al stond, ` +
+    `${t.bijwerken} bijgewerkt, ${t.uit_ploeg} spelers en ${t.rollen_weg} coaches niet meer bij de bond`;
+}
 
-  const echt = await api('/api/admin/leden/sync?uitvoeren=1', 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+/**
+ * Wat er zou gebeuren, per ploeg en met namen (0.49.0): enkel aantallen zeggen
+ * niet of de bond gelijk heeft. Een ploeg zonder wijziging staat er niet bij.
+ */
+export function ledenplanHtml(plan) {
+  const regel = (titel, namen) => (namen?.length ? `<li><b>${titel}:</b> ${namen.map(veilig).join(', ')}</li>` : '');
+  const naam = (x) => `${x.naam_vbl}${x.soort === 'staf' ? ' (coach)' : ''}`;
+  const delen = plan.ploegen.map((p) => {
+    const regels = p.status === 'fout'
+      ? regel('Mislukt', [p.melding])
+      : regel('Nieuw', p.nieuw?.map(naam)) + regel('Gekoppeld aan iemand die er al stond', p.koppelen?.map(naam)) +
+        regel('Bijgewerkt', p.bijwerken?.map((x) => `${naam(x)}: ${x.verschillen.join(', ')}`)) +
+        regel('Niet meer als speler bij de bond', p.uit_ploeg?.map((x) => x.naam)) +
+        regel('Niet meer als coach bij de bond', p.rollen_weg?.map((x) => x.naam)) +
+        regel('Ontbreekt bij de bond, maar blijft staan', p.genegeerd_uit_ploeg?.map((x) => x.naam)) +
+        regel('Overgeslagen, twijfel', p.twijfel?.map((x) => `${x.lid.naam_vbl}: ${x.reden}`));
+    return regels ? `<p><b>${veilig(p.naam)}</b></p><ul class="lijst">${regels}</ul>` : '';
+  }).join('');
+  return `<p>Dit zou er gebeuren: ${veilig(ledentelling(plan))}. Er is nog niets gewijzigd.</p>
+    ${delen || '<p>Geen enkele ploeg wijzigt.</p>'}
+    <button type="button" id="ledenuitvoeren">Uitvoeren</button>`;
 }
 
 // --- Sjabloon: e-mail, telefoon en adres -------------------------------------

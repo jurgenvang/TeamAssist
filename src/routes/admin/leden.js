@@ -1,7 +1,9 @@
 // Spelers en staf synchroniseren.
 //
-// Per gevolgde ploeg wordt `TeamDetailByGuid` opgehaald en naast de club
-// gelegd. Standaard een droogloop: dit maakt personen aan en koppelt ze aan
+// De ledenlijst van de club (`RelatiesByOrgGuid`) wordt één keer opgehaald en
+// per gevolgde ploeg naast de club gelegd. Tot 0.49.0 was dat
+// `TeamDetailByGuid` per ploeg, tot de bond daar niets meer op teruggaf.
+// Standaard een droogloop: dit maakt personen aan en koppelt ze aan
 // ploegen, en een verkeerde koppeling is handwerk om te herstellen.
 //
 // Enkel gevolgde ploegen. Een ploeg waar de club niets mee doet, hoeft geen
@@ -9,8 +11,13 @@
 
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { haalVbl, teamDetailUrl } from '../../lib/vbl.js';
+import { haalVbl, relatiesUrl, leesLeden } from '../../lib/vbl.js';
 import { maakLedenplan } from '../../lib/ledensync.js';
+import { instellingLezen } from './instellingen.js';
+
+// Staat op 'club' zodra een beheerder de nieuwe lijst nakeek en uitvoerde. Geen
+// instelling uit het beheerscherm: enkel de sync zelf zet ze.
+export const NAGEKEKEN = 'leden_bron';
 
 function nieuwId(prefix) {
   return `${prefix}-${crypto.randomUUID()}`;
@@ -49,7 +56,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
 
   const inPloeg = await db
     .prepare(
-      `SELECT ts.persoon_id, ts.bij_bond, ts.bron, p.rel_guid
+      `SELECT ts.persoon_id, ts.bij_bond, ts.bron, p.rel_guid, p.voornaam || ' ' || p.achternaam AS naam
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
         WHERE ts.team_guid = ? AND ts.seizoen = ?`
@@ -59,7 +66,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
 
   const rollen = await db
     .prepare(
-      `SELECT r.id, r.persoon_id, r.bron, p.rel_guid
+      `SELECT r.id, r.persoon_id, r.bron, p.rel_guid, p.voornaam || ' ' || p.achternaam AS naam
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
         WHERE r.rol = 'COACH' AND r.team_guid = ? AND r.seizoen = ?`
@@ -121,19 +128,17 @@ async function zetCoach(db, persoonId, guid, seizoen) {
     .run();
 }
 
-async function verwerkPloeg(db, ploeg, seizoen, uitvoeren) {
-  const data = await haalVbl(teamDetailUrl(ploeg.guid));
-  const records = Array.isArray(data) ? data : [data];
-  const spelers = records.flatMap((r) => r.spelers ?? []);
-  const staf = records.flatMap((r) => r.tvlijst ?? []);
-
+async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
   const context = await contextVoorPloeg(db, ploeg.guid, seizoen);
   const plan = maakLedenplan({ spelers, staf, ...context });
 
   if (!uitvoeren) return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 
+  // Wie in dezelfde ploeg speelt én coacht, staat twee keer in het plan.
+  const geschreven = new Map();
   for (const lid of plan.nieuw) {
-    const id = await schrijfPersoon(db, lid);
+    const id = geschreven.get(lid.rel_guid) ?? (await schrijfPersoon(db, lid));
+    if (lid.rel_guid) geschreven.set(lid.rel_guid, id);
     if (lid.soort === 'speler') await zetInPloeg(db, id, ploeg.guid, seizoen);
     else await zetCoach(db, id, ploeg.guid, seizoen);
   }
@@ -219,10 +224,28 @@ export async function ledenSync(ctx) {
     return fout(400, 'er is geen enkele gevolgde ploeg om te synchroniseren');
   }
 
+  // De nachtelijke sync wacht tot een beheerder de overstap op de ledenlijst
+  // één keer nakeek: een andere bron kan coaches en spelers wegnemen die er wel
+  // zijn, en dat hoort niemand 's nachts te overkomen.
+  const vanzelf = !persoon.id;
+  if (vanzelf && (await instellingLezen(db, NAGEKEKEN)) !== 'club') {
+    return json({ wacht: 'wacht op nazicht: Ploegen → Spelers en staf ophalen' });
+  }
+
+  let perPloeg;
+  try {
+    const club = (await instellingLezen(db, 'club_guid')) || 'BVBL1125';
+    perPloeg = leesLeden(await haalVbl(relatiesUrl(club)), ploegen.map((p) => p.guid));
+  } catch (e) {
+    // Loopt het vanzelf, dan schrijft de geplande taak de logregel al.
+    if (!vanzelf) await logSchrijf(db, { soort: 'fout', wie: persoon.id, wat: 'leden ophalen mislukt', details: e.message });
+    return fout(502, `de ledenlijst van de bond is niet bruikbaar: ${e.message}`);
+  }
+
   const uitslagen = [];
   for (const ploeg of ploegen) {
     try {
-      uitslagen.push(await verwerkPloeg(db, ploeg, seizoen.code, uitvoeren));
+      uitslagen.push(await verwerkPloeg(db, ploeg, seizoen.code, uitvoeren, perPloeg.get(ploeg.guid)));
     } catch (e) {
       // Eén ploeg die faalt mag de rest niet tegenhouden: dan blijft de hele
       // club hangen op één stukke GUID.
@@ -239,24 +262,38 @@ export async function ledenSync(ctx) {
 
   const tel = (veld) => uitslagen.reduce((n, u) => n + (u[veld]?.length ?? 0), 0);
   const totalen = {
-    nieuw: tel('nieuw'),
+    // Iemand in twee ploegen is één nieuwe persoon.
+    nieuw: new Set(uitslagen.flatMap((u) => u.nieuw ?? []).map((l) => l.rel_guid ?? l)).size,
     koppelen: tel('koppelen'),
     bijwerken: tel('bijwerken'),
     ongewijzigd: tel('ongewijzigd'),
     twijfel: tel('twijfel'),
     uit_ploeg: tel('uit_ploeg'),
+    rollen_weg: tel('rollen_weg'),
   };
-  const problemen = uitslagen.some((u) => u.status !== 'ok');
+  const problemen = uitslagen.filter((u) => u.status !== 'ok');
 
   if (uitvoeren) {
+    if (!alleen && !vanzelf) {
+      await db
+        .prepare(
+          `INSERT INTO instellingen (sleutel, waarde) VALUES (?, 'club')
+           ON CONFLICT (sleutel) DO UPDATE SET waarde = excluded.waarde, gewijzigd = datetime('now')`
+        )
+        .bind(NAGEKEKEN)
+        .run();
+    }
+    const wat = 'leden gesynchroniseerd';
+    const details =
+      `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.koppelen} gekoppeld, ` +
+      `${totalen.bijwerken} bijgewerkt, ${totalen.twijfel} twijfelgevallen` +
+      (problemen.length ? `; na te kijken: ${problemen.map((u) => u.naam).join(', ')}` : '');
+    // Een ploeg die de bond niet invult, blijft elke nacht 'na te kijken'. Dat
+    // één keer openzetten volstaat; daarna enkel als er iets verandert.
+    const vorige = await db.prepare(`SELECT details FROM logboek WHERE wat = ? ORDER BY id DESC LIMIT 1`).bind(wat).first();
     await logSchrijf(db, {
-      soort: 'sync',
-      wie: persoon.id,
-      wat: 'leden gesynchroniseerd',
-      details:
-        `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.koppelen} gekoppeld, ` +
-        `${totalen.bijwerken} bijgewerkt, ${totalen.twijfel} twijfelgevallen`,
-      afgehandeld: problemen ? 0 : 1,
+      soort: 'sync', wie: persoon.id, wat, details,
+      afgehandeld: problemen.length && vorige?.details !== details ? 0 : 1,
     });
   }
 

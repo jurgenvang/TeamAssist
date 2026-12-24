@@ -31,9 +31,9 @@ zomaar publiceren of loggen zonder reden.
 |---|---|---|
 | `TeamMatchesByGuid` | `teamguid` | alle wedstrijden van één team |
 | `OrgMatchesByGuid` | `issguid` | alle wedstrijden van een hele club |
-| `TeamDetailByGuid` | `teamguid` | team, spelerslijst, staf én de poulestand |
+| `TeamDetailByGuid` | `teamguid` | team, spelerslijst, staf én de poulestand — **geeft sinds 24 november 2026 `null` voor elke ploeg** |
 | `OrgDetailByGuid` | `issguid` | club, adres, accommodaties, bestuur, teams |
-| `RelatiesByOrgGuid` | `orgguid` | ledenlijst van een club |
+| `RelatiesByOrgGuid` | `orgguid` | ledenlijst van een club, met per lid `teams[]` (`teamGuid`, `info` = `Speler` of `Coach`) |
 
 Er is **geen endpoint voor één losse wedstrijd**. Haal de lijst op en filter op `wedID`
 of `guid`.
