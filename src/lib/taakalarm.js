@@ -15,6 +15,9 @@ import { logSchrijf } from './logboek.js';
 import { verwittig } from './verwittigen.js';
 
 export const HERHAAL_DAGEN = 7;
+// Kwam het alarm bij niemand aan, dan sneller opnieuw — maar niet bij elke run
+// van de ping, elk uur.
+export const OPNIEUW_DAGEN = 1;
 
 /** Hoeveel keer na elkaar deze taak nu mislukt is, de laatste run inbegrepen. */
 export async function mislukkingenNaElkaar(db, taak) {
@@ -33,6 +36,17 @@ function alarmregel(taak) {
   return `${taak}: beheerders verwittigd`;
 }
 
+function gemistregel(taak) {
+  return `${taak}: geen enkele beheerder bereikt`;
+}
+
+async function recentGelogd(db, wat, dagen) {
+  return db
+    .prepare(`SELECT 1 AS ja FROM logboek WHERE soort = 'taak' AND wat = ? AND tijdstip > datetime('now', ?)`)
+    .bind(wat, `-${dagen} days`)
+    .first();
+}
+
 /**
  * Na een mislukte run aanroepen. Beslist zelf of er een bericht moet
  * vertrekken. Gooit nooit: een alarm dat mislukt, mag de taak niet nog eens
@@ -42,9 +56,11 @@ function alarmregel(taak) {
  * @param {string} taak       naam zoals in taak_runs
  * @param {string} melding    wat de laatste run teruggaf
  * @param {string} [uitleg]   wat de beheerder eraan kan doen
+ * @param {{altijd?: boolean}} [opties]  ook versturen als bericht_modus het
+ *                            zou tegenhouden — enkel voor wat niemand mag missen
  * @returns {Promise<number>} aantal verwittigde beheerders
  */
-export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '') {
+export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '', { altijd = false } = {}) {
   const { db } = ctx;
   try {
     const reeks = await mislukkingenNaElkaar(db, taak);
@@ -54,11 +70,8 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '') {
     // alarm was over een vorige reeks. Daarna enkel als het laatste alarm
     // over deze taak een week oud is.
     if (reeks > 2) {
-      const recent = await db
-        .prepare(`SELECT 1 AS ja FROM logboek WHERE soort = 'taak' AND wat = ? AND tijdstip > datetime('now', ?)`)
-        .bind(alarmregel(taak), `-${HERHAAL_DAGEN} days`)
-        .first();
-      if (recent) return 0;
+      if (await recentGelogd(db, alarmregel(taak), HERHAAL_DAGEN)) return 0;
+      if (await recentGelogd(db, gemistregel(taak), OPNIEUW_DAGEN)) return 0;
     }
 
     const beheerders = await db
@@ -80,16 +93,25 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '') {
       (uitleg ? `\n${uitleg}\n` : '') +
       `\nZolang het blijft mislukken, krijg je dit bericht één keer per week.`;
 
+    // Enkel wie het echt kreeg. Tot 0.47.0 stond er 'verwittigd' zodra er een
+    // beheerder was, ook als er niets vertrok — en dan bleef het een week stil.
+    let bereikt = 0;
+    let reden = null;
     for (const { id } of ontvangers) {
-      await verwittig(ctx, { persoon_id: id, onderwerp, inhoud, soort: 'systeem', kort: onderwerp });
+      const uit = await verwittig(ctx, { persoon_id: id, onderwerp, inhoud, soort: 'systeem', kort: onderwerp, altijd });
+      if (uit.verstuurd) bereikt += 1;
+      else reden = uit.reden;
     }
 
     await logSchrijf(db, {
       soort: 'taak',
-      wat: alarmregel(taak),
-      details: `${ontvangers.length} beheerder(s), na ${reeks} mislukkingen: ${melding}`,
+      wat: bereikt ? alarmregel(taak) : gemistregel(taak),
+      details: bereikt
+        ? `${bereikt} van ${ontvangers.length} beheerder(s), na ${reeks} mislukkingen: ${melding}`
+        : `${reden ?? 'onbekende reden'} — na ${reeks} mislukkingen: ${melding}`,
+      afgehandeld: bereikt ? 1 : 0,
     });
-    return ontvangers.length;
+    return bereikt;
   } catch (e) {
     await logSchrijf(db, {
       soort: 'fout',

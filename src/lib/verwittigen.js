@@ -101,6 +101,10 @@ function pushTekst(kort, inhoud) {
  * @param {string} bericht.inhoud
  * @param {string} [bericht.soort]  waar het over gaat, voor Mijn berichten
  * @param {string} [bericht.kort]   één regel voor de lijst in Mijn berichten
+ * @param {boolean} [bericht.altijd] bericht_modus negeren. Enkel voor het
+ *   alarm aan de beheerders dat niemand nog kan aanmelden (taakalarm.js): dat
+ *   mag niet stranden op een instelling die leden tegen testmails beschermt.
+ *   Nooit voor een bericht aan leden.
  *
  * Geen kanaal-parameter: deze functie bepaalt zelf hoe, aan de hand van
  * `personen.kanaal_voorkeur`:
@@ -114,7 +118,7 @@ function pushTekst(kort, inhoud) {
  *
  * @returns {{verstuurd, omgeleid?, mail?, push?, reden?}}
  */
-export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null }) {
+export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false }) {
   const { db } = ctx;
 
   const persoon = await db
@@ -129,7 +133,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
   // geen ouders heeft, heeft een lege lijst — dan verandert er niets.
   const ouders = persoon && meelezen(persoon).aan ? await oudersVan(db, persoon_id) : [];
 
-  const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
+  const modus = altijd ? 'normaal' : (await instelling(db, 'bericht_modus')) || 'omleiden';
 
   if (modus === 'uit') {
     await logSchrijf(db, {

@@ -37,14 +37,16 @@ test('periodes lopen niet om een ander uur, ook niet op maandag', () => {
   assert.ok(!takenVoorUur(4, 1).includes('periodes'));
 });
 
-test('de ping blijft op 4 uur staan, ongewijzigd', () => {
-  assert.ok(takenVoorUur(4, 1).includes('ping'));
-  assert.ok(!takenVoorUur(3, 1).includes('ping'));
-  assert.ok(!takenVoorUur(5, 1).includes('ping'));
+test('de ping loopt elk uur, precies één keer (0.47.1)', () => {
+  for (let dag = 1; dag <= 7; dag++) {
+    for (let uur = 0; uur < 24; uur++) {
+      assert.equal(takenVoorUur(uur, dag).filter((t) => t === 'ping').length, 1, `dag ${dag}, uur ${uur}`);
+    }
+  }
 });
 
-test('een rustig uur zonder taken geeft een lege lijst, geen crash', () => {
-  assert.deepEqual(takenVoorUur(1, 3), []);
+test('een rustig uur heeft enkel de ping', () => {
+  assert.deepEqual(takenVoorUur(1, 3), ['ping']);
 });
 
 test('opkuis loopt elke dag om 2 uur', () => {

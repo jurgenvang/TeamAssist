@@ -14,7 +14,7 @@ export function takenVoorUur(uur, dag) {
   const taken = [];
 
   // Opruiming (T15): elke dag, op het rustigste uur — vóór ploegen/leden (3
-  // uur) en de ping (4 uur). Geen enkele van de vier onderdelen (logboek,
+  // uur). Geen enkele van de vier onderdelen (logboek,
   // taak_runs, berichten, inactieve personen) is tijdsgevoelig genoeg om
   // vaker te moeten lopen.
   if (uur === 2) taken.push('opkuis');
@@ -27,7 +27,7 @@ export function takenVoorUur(uur, dag) {
   if ([0, 6, 12, 18].includes(uur)) taken.push('officials');
 
   // Ploegen en leden wijzigen veel trager dan de kalender — één keer per dag
-  // volstaat. Op een rustig uur, vóór de bestaande ping op 4 uur.
+  // volstaat. Op een rustig uur.
   if (uur === 3) taken.push('teams', 'leden');
 
   // Vakanties, examens en feestdagen wijzigen zelden binnen een schooljaar.
@@ -54,8 +54,9 @@ export function takenVoorUur(uur, dag) {
   if (uur === 20 && dag === 3) taken.push('ploegen-woensdag');
   if (uur === 20 && dag === 4) taken.push('ploegen-donderdag');
 
-  // De bestaande supabase-ping, ongewijzigd.
-  if (uur === 4) taken.push('ping');
+  // De supabase-ping: elk uur (0.47.1). Eén keer per dag was niet genoeg:
+  // Supabase pauzeerde het project op 29 november 2026 toch.
+  taken.push('ping');
 
   return taken;
 }

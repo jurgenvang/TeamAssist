@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { pingSupabase, voerPingUit, PING_TAAK } from '../src/lib/ping.js';
+import { verwittig } from '../src/lib/verwittigen.js';
 
 const ENV = {
   SUPABASE_URL: 'https://project.supabase.co',
@@ -39,7 +41,8 @@ test('de ping stuurt de sleutel enkel in de apikey-kop', async () => {
     gezien = { url, opties };
     return new Response('[]', { status: 200 });
   });
-  assert.match(gezien.url, /\/rest\/v1\/ping/);
+  assert.match(gezien.url, /\/rest\/v1\/rpc\/ping_schrijf$/);
+  assert.equal(gezien.opties.method, 'POST', 'schrijven, niet enkel lezen (0.47.1)');
   assert.equal(gezien.opties.headers.apikey, 'sb_publishable_test');
   assert.equal(gezien.opties.headers.authorization, undefined);
 });
@@ -180,4 +183,77 @@ test('een alarm dat zelf mislukt, laat de ping niet ontploffen', async () => {
     globalThis.fetch = oude;
   }
   assert.ok(db._sqlite.prepare(`SELECT 1 FROM logboek WHERE wat = 'bericht versturen mislukt'`).get());
+});
+
+// --- 0.47.1: het project werd op 29 november 2026 toch gepauzeerd ------------
+
+test('zonder de schrijffunctie leest de ping zoals vroeger, en zegt ze wat er ontbreekt', async () => {
+  const urls = [];
+  const uit = await pingSupabase(ENV, async (url, opties = {}) => {
+    urls.push(`${opties.method ?? 'GET'} ${new URL(url).pathname}`);
+    return new Response('{}', { status: String(url).includes('/rpc/') ? 404 : 200 });
+  });
+  assert.deepEqual(urls, ['POST /rest/v1/rpc/ping_schrijf', 'GET /rest/v1/ping']);
+  assert.equal(uit.ok, true, 'het project is wakker: geen vals alarm');
+  assert.match(uit.melding, /ping_schrijf ontbreekt/);
+});
+
+test('een gepauzeerd project (530) is een fout, zonder terugval op lezen', async () => {
+  let keren = 0;
+  const uit = await pingSupabase(ENV, async () => { keren += 1; return new Response('', { status: 530 }); });
+  assert.deepEqual([uit.ok, uit.melding, keren], [false, 'status 530', 1]);
+  assert.equal((await pingSupabase(ENV, async () => new Response('', { status: 404 }))).ok, false, 'ook geen tabel: wel een fout');
+});
+
+for (const modus of ['uit', 'omleiden']) {
+  test(`het alarm vertrekt naar de beheerder zelf, ook met bericht_modus op ${modus}`, async () => {
+    const db = metBeheerder();
+    db._sqlite.exec(`UPDATE instellingen SET waarde = '${modus}' WHERE sleutel = 'bericht_modus'`);
+    const mails = await metMails(async () => {
+      await voerPingUit(db, ENV_MET_MAIL, faalt);
+      await voerPingUit(db, ENV_MET_MAIL, faalt);
+    });
+    assert.deepEqual(mails.map((m) => m.to), ['adm@example.org']);
+  });
+}
+
+test('de uitzondering geldt enkel voor het alarm: een gewoon bericht volgt bericht_modus', async () => {
+  const db = metBeheerder();
+  db._sqlite.exec(`UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus'`);
+  const mails = await metMails(() => verwittig({ db, env: ENV_MET_MAIL }, { persoon_id: 'p-coach', onderwerp: 'x', inhoud: 'y' }));
+  assert.equal(mails.length, 0);
+  // En niemand anders gebruikt ze.
+  const src = new URL('../src/', import.meta.url);
+  const met = readdirSync(src, { recursive: true })
+    .filter((f) => f.endsWith('.js') && /altijd: true/.test(readFileSync(new URL(f, src), 'utf8')));
+  assert.deepEqual(met.sort(), ['lib/ping.js']);
+});
+
+test('kwam het alarm bij niemand aan, dan staat dat er ook, en volgt er na een dag een nieuwe poging', async () => {
+  const db = metBeheerder();
+  const stuk = async (n) => {
+    const oude = globalThis.fetch;
+    let pogingen = 0;
+    globalThis.fetch = async () => { pogingen += 1; throw new Error('Resend onbereikbaar'); };
+    try {
+      for (let i = 0; i < n; i++) await voerPingUit(db, ENV_MET_MAIL, faalt);
+    } finally {
+      globalThis.fetch = oude;
+    }
+    return pogingen;
+  };
+  assert.equal(await stuk(6), 1, 'niet elk uur opnieuw');
+  const telling = (wat) => db._sqlite.prepare(`SELECT count(*) AS n FROM logboek WHERE wat LIKE ?`).get(`%${wat}`).n;
+  assert.equal(telling('beheerders verwittigd'), 0, 'niet beweren dat iemand verwittigd is');
+  assert.equal(telling('geen enkele beheerder bereikt'), 1);
+  db._sqlite.exec(`UPDATE logboek SET tijdstip = datetime('now', '-25 hours') WHERE wat LIKE '%geen enkele beheerder bereikt'`);
+  const mails = await metMails(() => voerPingUit(db, ENV_MET_MAIL, faalt));
+  assert.equal(mails.length, 1);
+});
+
+test('een dag lang mislukken vult het logboek niet: elke run staat wel in taak_runs', async () => {
+  const db = metBeheerder();
+  await metMails(async () => { for (let i = 0; i < 24; i++) await voerPingUit(db, ENV_MET_MAIL, faalt); });
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM taak_runs WHERE taak = ?`).get(PING_TAAK).n, 24);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM logboek WHERE wat LIKE 'supabase-ping%mislukt%'`).get().n, 2);
 });

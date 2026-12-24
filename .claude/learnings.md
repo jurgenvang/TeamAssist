@@ -70,7 +70,16 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   dan geeft alles status 530: aanmelden, de token-controle (jwks), de ping.
   In september–oktober 2026 lag het een maand stil zonder dat iemand het zag.
   Sinds 0.30.1 krijgen de ADMINs een mail bij twee mislukkingen na elkaar.
-  Herstellen: Supabase-dashboard → *Restore project*.
+  Herstellen: Supabase-dashboard → *Restore project*, binnen 90 dagen.
+- **Eén leesoproep per dag houdt een gratis project niet zeker wakker.** Op 29
+  november 2026 werd het opnieuw gepauzeerd, met een ping elke nacht. Sinds
+  0.47.1 schrijft de ping elk uur (`supabase-ping.sql`). Een garantie is ook
+  dat niet; enkel een betalend plan is dat.
+- **Een alarm mag niet afhangen van een instelling die leden beschermt, en
+  niet beweren dat het aankwam.** Het alarm van 0.30.1 volgde `bericht_modus`
+  en noteerde 'beheerders verwittigd' ook als er niets vertrok; daarna bleef
+  het een week stil. In december 2026 lag het project een maand stil zonder
+  dat de app iemand bereikte (0.47.1).
 
 ## Werkwijze
 

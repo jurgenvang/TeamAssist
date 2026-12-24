@@ -16,7 +16,7 @@ versie toevoegt, staat in de bijhorende `WIJZIGINGEN-x.y.z.md`.
   sturen naar willekeurige adressen, op ons quota.
 - De rechtenlaag: één functie die zegt wat iemand mag, met een testreeks die
   voor elke rol en elk recht zowel bewijst dat het mag als dat het niet mag.
-- De uurplanner, met daarin de dagelijkse `supabase-ping`.
+- De uurplanner, met daarin de `supabase-ping`, elk uur.
 - Ploegen ophalen bij Basketbal Vlaanderen en aanvinken welke de club beheert.
 - Spelers en staf van elke gevolgde ploeg ophalen, met matching op de
   relatie-GUID en een lijst twijfelgevallen die niemand automatisch samenvoegt.
@@ -151,15 +151,14 @@ persoon toe als organisatielid.
 
 **2. De ping-tabel.** Een gratis project dat een week lang te weinig
 databankactiviteit krijgt, wordt gepauzeerd, en dan raakt niemand meer binnen.
-De uurcron doet daarom dagelijks om 4 uur een leesoproep. Daarvoor moet er iets
-te lezen zijn:
+De uurcron schrijft daarom elk uur een tijdstip weg. Voer daarvoor
+`supabase-ping.sql` uit in Supabase (SQL Editor, niet in de D1-console); een
+tweede keer uitvoeren kan geen kwaad. Ontbreekt de schrijffunctie, dan leest de
+ping enkel, en staat dat in `taak_runs`.
 
-```sql
-create table ping (id bigint primary key generated always as identity);
-insert into ping default values;
-alter table ping enable row level security;
-create policy "ping is leesbaar" on ping for select using (true);
-```
+Een garantie is het niet: Supabase zegt niet hoeveel activiteit volstaat, en
+enkel een betalend plan wordt nooit gepauzeerd. Bij twee mislukkingen na elkaar
+krijgen de beheerders een mail, ook als `bericht_modus` op *uit* staat.
 
 De ping stuurt de sleutel enkel in de `apikey`-kop en niet in een
 `Authorization`-kop: een publishable-sleutel daarin levert een 401 op.
