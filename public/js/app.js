@@ -33,6 +33,7 @@ import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/o
 import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
 import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
 import { laadRegio } from './schermen/regio.js';
+import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
 import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
 
 function toonAanmelden() {
@@ -144,6 +145,9 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'regio') {
     laadRegio();
+  }
+  if (tab === 'logboek') {
+    laadLogboek();
   }
   if (tab === 'ploegen') {
     laadPloegen();
@@ -472,6 +476,7 @@ koppelAanwezigheidKnoppen();
 koppelCluboverzicht();
 koppelPanelen();
 koppelVergoedingen();
+koppelLogboek();
 koppelOfficialsBeheer();
 koppelOfficialsVoorkeuren();
 koppelTestrol();

@@ -83,6 +83,11 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 
 ## Werkwijze
 
+- **Bij het overzetten uit een andere app: de schermen en routes naast elkaar
+  leggen, niet enkel de backlog.** Het logboek van YOAssist ontbrak tot 0.48.0
+  zonder dat het ergens als openstaand stond; dezelfde vergelijking leverde nog
+  zes andere punten op (T24).
+
 - **'Zoals YOAssist' gaat ook over gedrag, niet enkel over welke knoppen er
   zijn.** Het naammenu van 0.27.0 had dezelfde items, maar opende ze als
   secties onderaan de pagina in plaats van als panelen (0.40.1). Bij het

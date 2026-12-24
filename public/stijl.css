@@ -593,6 +593,29 @@ textarea {
 .wed[data-refs="1"] { border-left-color: var(--amber); }
 .regio-bron { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .78rem; color: var(--groen-tekst); }
 .regio-bron.api { color: var(--amber-tekst); }
+/* Logboek (0.48.0). De rand toont wat nog openstaat, niet de soort: dat staat er al bij. */
+.log-balk { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .6rem; }
+.log-balk button { margin: 0; padding: .3rem .6rem; font-size: .82rem; }
+.log-balk button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.log-regel { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; padding: .6rem .8rem; margin: 0 0 .4rem;
+  font-size: .88rem; background: var(--kaart); border: 1px solid var(--lijn); border-left: 4px solid var(--lijn);
+  border-radius: 10px; box-shadow: var(--schaduw); }
+.log-regel[data-open="1"] { border-left-color: var(--amber); }
+.log-kop { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.log-soort { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gedempt);
+  background: var(--vlak); border: 1px solid var(--lijn); border-radius: 4px; padding: .08rem .35rem; margin-right: .2rem; }
+.log-tijd { font-size: .78rem; color: var(--gedempt); font-variant-numeric: tabular-nums; }
+.log-details { grid-column: 1 / -1; font-size: .82rem; overflow-wrap: anywhere; white-space: pre-line; }
+.log-regel .log-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.log-meta { font-size: .78rem; color: var(--gedempt); font-weight: 400; overflow-wrap: anywhere; }
+.log-regel button { margin: 0; padding: .25rem .6rem; font-size: .78rem; }
+.log-status { font-size: .78rem; font-weight: 700; color: var(--gedempt); }
+.log-status[data-status="ok"] { color: var(--groen-tekst); }
+.log-status[data-status="fout"] { color: var(--rood-tekst); }
+.log-status[data-status="deels"] { color: var(--amber-tekst); }
+.log-taak { margin: .3rem 0; font-size: .88rem; }
+.log-taak summary { font-weight: 400; font-size: .88rem; }
+.log-taak summary .log-meta { display: block; }
 ul.lijst { list-style: none; padding: 0; margin: .5rem 0; }
 ul.lijst li { padding: .35rem 0; border-bottom: 1px solid var(--lijn); }
 ul.lijst li.fout b { color: var(--accent); }

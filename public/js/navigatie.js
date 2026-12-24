@@ -32,6 +32,9 @@ export const TABBLADEN = [
   // geeft hem iets: tot 0.46.0 kreeg hij een leeg tabblad.
   { id: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
   { id: 'personen', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
+  // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
+  // standaard aan: een probleem dat openstaat, moet iemand zien.
+  { id: 'logboek', naam: 'Logboek', recht: 'systeem.beheren', verbergbaar: true },
   // De beheerschermen staan enkel onder Beheer in het naammenu, niet in de
   // tabbalk — zoals in YOAssist (I1). De tabbalk is voor het dagelijkse werk
   // van iedereen; wat zelden of enkel door een beheerder geopend wordt, zou er

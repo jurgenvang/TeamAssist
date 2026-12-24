@@ -117,6 +117,18 @@ db._sqlite.exec(`
     ('max', 'mail', 'Je bent aangeduid', 'Je fluit zondag om 11:00.', 'wedstrijd', 'Je fluit zondag om 11:00 U10 B – Diest G10', NULL);
   INSERT INTO mededelingen (tekst, link, link_tekst, doelgroep, geldig_tot, gezet_door) VALUES
     ('Zaterdag 28 november is er een clubfeest in de kantine na de laatste wedstrijd. Iedereen welkom, ook ouders en supporters!', 'https://example.org/feest', 'Meer info', 'iedereen', '2099-01-01T00:00:00Z', 'jurgen');
+  INSERT INTO logboek (tijdstip, soort, wie, wat, details, afgehandeld) VALUES
+    (datetime('now', '-40 days'), 'taak', NULL, 'leden-sync twee keer na elkaar mislukt', 'status 502: Basketbal Vlaanderen gaf geen bruikbaar antwoord terug', 0),
+    (datetime('now', '-2 days'), 'beheer', 'jurgen', 'instelling gewijzigd', 'bericht_modus: omleiden', 1),
+    (datetime('now', '-1 days'), 'sync', NULL, 'wedstrijd gewijzigd: M1', 'was 10:00, wordt 11:30 — 0 verwittigd', 0),
+    (datetime('now', '-3 hours'), 'fout', 'ann', 'onverwachte fout op /api/admin/persoon/ouder-koppelen', 'TypeError: Cannot read properties of undefined', 0),
+    (datetime('now', '-1 hours'), 'aanmelding', NULL, 'token geweigerd', 'verlopen', 1);
+  INSERT INTO taak_runs (taak, geeindigd, status, melding) VALUES
+    ('wedstrijden-sync', datetime('now', '-4 hours'), 'ok', '{"seizoen":"2026-27","nieuw":2,"gewijzigd":1,"ploegen":[{"naam":"U12 A"}]}'),
+    ('leden-sync', datetime('now', '-26 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
+    ('leden-sync', datetime('now', '-2 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
+    ('supabase-ping', datetime('now', '-70 minutes'), 'ok', 'wakker, geschreven'),
+    ('supabase-ping', datetime('now', '-10 minutes'), 'ok', 'wakker, geschreven');
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
 `);
 

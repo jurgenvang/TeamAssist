@@ -38,7 +38,7 @@ test('Overzicht staat altijd vooraan, ook voor een official (T22); een ouder van
   assert.deepEqual(tabbalkTabbladen(ouder, { ouderVanOfficial: true }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen']);
   // Iemand met alles: Overzicht eerst, de rest in de beslisde volgorde.
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen']);
+  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek']);
   assert.deepEqual(menuTabbladen(ouder, { ouderVanOfficial: true }), [], 'geen beheer voor een ouder');
 });
 
@@ -76,7 +76,7 @@ test('het overzicht heeft geen recht nodig', () => {
 
 test('de beheerschermen staan in het naammenu, niet in de tabbalk', () => {
   const rechten = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(rechten).map((t) => t.id), ['mij', 'mijnclub', 'cluboverzicht', 'regio', 'ploegen', 'personen']);
+  assert.deepEqual(tabbalkTabbladen(rechten).map((t) => t.id), ['mij', 'mijnclub', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek']);
   assert.deepEqual(menuTabbladen(rechten).map((t) => t.id), ['vergoedingen', 'dagelijksbeheer', 'configuratie', 'zaalbeheer']);
 });
 

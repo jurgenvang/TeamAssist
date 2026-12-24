@@ -59,6 +59,7 @@ import {
   ouderKoppelen, ouderOntkoppelen,
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
+import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
 import { backupExporteren } from './routes/admin/backup.js';
 import {
   zalenTonen, zaalAanmaken, blokAanmaken, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
@@ -258,6 +259,12 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingenTonen },
   { methode: 'POST', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingBewaren },
   { methode: 'GET', pad: '/api/admin/backup', recht: 'systeem.beheren', doe: backupExporteren },
+  // Het logboek (0.48.0): namen, adressen en foutmeldingen van de hele club,
+  // dus enkel wie het systeem beheert.
+  { methode: 'GET', pad: '/api/admin/logboek', recht: 'systeem.beheren', doe: logboekTonen },
+  { methode: 'POST', pad: '/api/admin/logboek/afvinken', recht: 'systeem.beheren', doe: logboekAfvinken },
+  { methode: 'POST', pad: '/api/admin/logboek/alles-afvinken', recht: 'systeem.beheren', doe: logboekAllesAfvinken },
+  { methode: 'GET', pad: '/api/admin/taken', recht: 'systeem.beheren', doe: takenTonen },
 
   // Zalen: clubbrede infrastructuur, dus enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zalenTonen },

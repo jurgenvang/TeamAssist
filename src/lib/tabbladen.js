@@ -9,7 +9,7 @@
 // Dezelfde lijst staat in public/js/navigatie.js (`verbergbaar`,
 // `standaardUit`); een test legt beide naast elkaar.
 
-export const VERBERGBAAR = ['mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen'];
+export const VERBERGBAAR = ['mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek'];
 
 // Regio staat standaard uit, zoals in YOAssist: het is enkel nuttig voor wie
 // de regio opvolgt, en wie dat doet, zet het zelf aan.
@@ -32,8 +32,10 @@ export function keurVerborgenGoed(lijst) {
   return [...new Set(lijst)].sort();
 }
 
-// De tabbladen van YOAssist, met hun naam in TeamAssist. Het Logboek is er
-// (nog) geen tabblad.
+// De tabbladen van YOAssist, met hun naam in TeamAssist. Het Logboek ('log')
+// gaat bewust niet mee: daar stond het standaard uit, dus is een keuze niet van
+// de standaard te onderscheiden. Hier staat het standaard aan (0.48.0) — enkel
+// een beheerder krijgt het, en een alarm hoort hij te zien.
 const VAN_YOASSIST = { mijn: 'aanduidingen', club: 'cluboverzicht', aandacht: 'regio' };
 
 /**

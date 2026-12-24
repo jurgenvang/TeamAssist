@@ -1,0 +1,158 @@
+// Het logboek en de geplande taken bekijken (0.48.0, uit YOAssist 0.11).
+//
+// De Worker schreef altijd al naar `logboek` en `taak_runs`, maar enkel wie de
+// D1-console opende, zag het. Zo bleef ook een alarm dat niemand bereikte
+// onzichtbaar.
+//
+// Een geslaagde ping staat bewust niet in het logboek zelf: 24 regels per dag
+// verdringen wat aandacht vraagt. Elke run staat wel in `taak_runs`, en die
+// komen hier apart bovenaan.
+
+import { json, fout, leesJson } from '../../lib/http.js';
+import { logSchrijf } from '../../lib/logboek.js';
+import { PING_TAAK } from '../../lib/ping.js';
+
+export const SOORTEN = ['beheer', 'sync', 'officials', 'taak', 'fout', 'aanmelding'];
+const LIMIET = 200;
+const RUNS_PER_TAAK = 24;
+// De ping loopt elk uur. Blijft hij uren weg, dan draait de cron zelf niet, en
+// dus geen enkele taak: dat geeft nergens een mislukte run.
+const PING_STIL_UREN = 3;
+
+const isGeheel = (n) => Number.isInteger(n) && n > 0;
+
+/** GET /api/admin/logboek?soort=&dagen=&open=1&zoek= — nieuwste eerst. */
+export async function logboekTonen({ db, request }) {
+  const vraag = new URL(request.url).searchParams;
+  const soort = vraag.get('soort') || null;
+  if (soort && !SOORTEN.includes(soort)) return fout(400, 'onbekende soort');
+  const dagen = Math.min(Math.max(Math.trunc(Number(vraag.get('dagen'))) || 30, 1), 400);
+  const open = vraag.get('open') === '1';
+  const zoek = (vraag.get('zoek') ?? '').trim().slice(0, 100);
+  const sinds = `-${dagen} days`;
+
+  const waar = [];
+  const waarden = [];
+  // Wat openstaat, blijft zichtbaar tot iemand het afvinkt, ook buiten de
+  // gekozen periode: anders verdwijnt een vergeten probleem vanzelf.
+  if (open) waar.push('l.afgehandeld = 0');
+  else { waar.push(`l.tijdstip >= datetime('now', ?)`); waarden.push(sinds); }
+  if (soort) { waar.push('l.soort = ?'); waarden.push(soort); }
+  if (zoek) {
+    // Een % of _ in de zoekterm is tekst, geen jokerteken.
+    const patroon = `%${zoek.replace(/[\\%_]/g, '\\$&')}%`;
+    const velden = ['l.wat', 'l.details', `p.voornaam || ' ' || p.achternaam`, 't.naam', 't.naam_kort', 'w.tegenstander'];
+    waar.push(`(${velden.map((v) => `${v} LIKE ? ESCAPE '\\'`).join(' OR ')})`);
+    waarden.push(...velden.map(() => patroon));
+  }
+
+  // Een gewijzigde wedstrijd staat in het logboek met haar GUID. De ploegen
+  // komen er hier bij, zoals de wedstrijd nu is. Een wedstrijd tussen twee
+  // eigen ploegen staat er twee keer; één ervan volstaat.
+  const [regels, tellers] = await Promise.all([
+    db.prepare(
+      `SELECT l.id, l.tijdstip, l.soort, l.wat, l.details, l.afgehandeld,
+              p.voornaam, p.achternaam, l.wie,
+              w.datum, w.thuis, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
+         FROM logboek l
+         LEFT JOIN personen p ON p.id = l.wie
+         LEFT JOIN wedstrijden w ON w.id = (
+           SELECT min(x.id) FROM wedstrijden x WHERE x.wedstrijd_guid = CASE
+             WHEN l.wat LIKE 'wedstrijd gewijzigd: %' THEN substr(l.wat, 22)
+             WHEN l.wat LIKE 'forfait: %' THEN substr(l.wat, 10) END)
+         LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
+        WHERE ${waar.join(' AND ')}
+        ORDER BY l.id DESC LIMIT ${LIMIET + 1}`
+    ).bind(...waarden).all(),
+    // Los van de filters: zo blijft zichtbaar wat er in de andere soorten zit.
+    db.prepare(
+      `SELECT soort, sum(tijdstip >= datetime('now', ?)) AS aantal, sum(afgehandeld = 0) AS open
+         FROM logboek GROUP BY soort`
+    ).bind(sinds).all(),
+  ]);
+
+  const rijen = regels.results ?? [];
+  return json({
+    dagen,
+    meer: rijen.length > LIMIET,
+    tellers: Object.fromEntries((tellers.results ?? []).map((t) => [t.soort, { aantal: t.aantal, open: t.open }])),
+    regels: rijen.slice(0, LIMIET).map((r) => ({
+      id: r.id,
+      tijdstip: r.tijdstip,
+      soort: r.soort,
+      wat: r.wat,
+      details: r.details,
+      open: !r.afgehandeld,
+      // Wie intussen verwijderd is, laat enkel zijn id achter.
+      wie: r.wie ? (r.voornaam ? `${r.voornaam} ${r.achternaam}` : 'verwijderde persoon') : null,
+      wedstrijd: r.ploeg ? { datum: r.datum, thuis: Boolean(r.thuis), ploeg: r.ploeg, tegenstander: r.tegenstander } : null,
+    })),
+  });
+}
+
+/** POST /api/admin/logboek/afvinken  { id, open? } — of open: true, om een vergissing terug te draaien. */
+export async function logboekAfvinken({ db, request }) {
+  const body = await leesJson(request);
+  if (!isGeheel(body?.id)) return fout(400, 'id ontbreekt');
+  const r = await db.prepare('UPDATE logboek SET afgehandeld = ? WHERE id = ?').bind(body.open === true ? 0 : 1, body.id).run();
+  if (!r.meta?.changes) return fout(404, 'die regel bestaat niet');
+  return json({ id: body.id, open: body.open === true });
+}
+
+/**
+ * POST /api/admin/logboek/alles-afvinken  { tot, soort? }
+ *
+ * `tot` is de nieuwste regel die op het scherm stond: wat er intussen bijkwam,
+ * heeft niemand gezien en blijft dus open.
+ */
+export async function logboekAllesAfvinken({ db, request, persoon }) {
+  const body = await leesJson(request);
+  if (!isGeheel(body?.tot)) return fout(400, 'tot ontbreekt');
+  if (body.soort && !SOORTEN.includes(body.soort)) return fout(400, 'onbekende soort');
+  const r = await db
+    .prepare(`UPDATE logboek SET afgehandeld = 1 WHERE afgehandeld = 0 AND id <= ?${body.soort ? ' AND soort = ?' : ''}`)
+    .bind(body.tot, ...(body.soort ? [body.soort] : []))
+    .run();
+  const aantal = r.meta?.changes ?? 0;
+  if (aantal) {
+    await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'logboek: alles afgevinkt', details: `${aantal} ${aantal === 1 ? 'regel' : 'regels'}${body.soort ? ` (${body.soort})` : ''}` });
+  }
+  return json({ aantal });
+}
+
+/** GET /api/admin/taken — elke geplande taak met haar laatste runs. */
+export async function takenTonen({ db }) {
+  const [runs, sinds, stil] = await Promise.all([
+    db.prepare(
+      `SELECT taak, tijdstip, status, melding FROM (
+         SELECT id, taak, coalesce(geeindigd, gestart) AS tijdstip, status, melding,
+                row_number() OVER (PARTITION BY taak ORDER BY id DESC) AS nr
+           FROM taak_runs)
+        WHERE nr <= ${RUNS_PER_TAAK} ORDER BY taak, id DESC`
+    ).all(),
+    // De eerste mislukking na de laatste geslaagde run, niet de laatste.
+    db.prepare(
+      `SELECT r.taak, min(coalesce(r.geeindigd, r.gestart)) AS sinds, count(*) AS aantal
+         FROM taak_runs r
+        WHERE r.status = 'fout'
+          AND r.id > coalesce((SELECT max(o.id) FROM taak_runs o WHERE o.taak = r.taak AND o.status = 'ok'), 0)
+        GROUP BY r.taak`
+    ).all(),
+    db.prepare(
+      `SELECT count(*) AS runs, sum(coalesce(geeindigd, gestart) >= datetime('now', ?)) AS recent FROM taak_runs WHERE taak = ?`
+    ).bind(`-${PING_STIL_UREN} hours`, PING_TAAK).first(),
+  ]);
+
+  const taken = new Map();
+  for (const r of runs.results ?? []) {
+    if (!taken.has(r.taak)) taken.set(r.taak, { taak: r.taak, mislukt: null, runs: [] });
+    taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: r.melding });
+  }
+  for (const m of sinds.results ?? []) taken.get(m.taak).mislukt = { sinds: m.sinds, aantal: m.aantal };
+  // Wat mislukt eerst, dan de ping (daar hangt het aanmelden van af), dan op naam.
+  const rang = (t) => (t.mislukt ? 0 : t.taak === PING_TAAK ? 1 : 2);
+  return json({
+    stil: stil.runs > 0 && !stil.recent,
+    taken: [...taken.values()].sort((a, b) => rang(a) - rang(b) || a.taak.localeCompare(b.taak)),
+  });
+}

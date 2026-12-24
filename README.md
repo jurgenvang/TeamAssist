@@ -534,6 +534,12 @@ ongeldig.
 Een fout daarover verschijnt nu op het aanmeldscherm in plaats van stilzwijgend
 het formulier opnieuw te tonen.
 
+## Nakijken of alles loopt (sinds 0.48.0)
+
+Het tabblad *Logboek* toont bovenaan elke geplande taak met haar laatste run, ook
+de ping die Supabase wakker houdt, en daaronder wat er gebeurde. Wat aandacht
+vraagt, blijft staan onder *Enkel open* tot iemand het afvinkt.
+
 ## Gekende fouten
 
 Geen openstaande. De laatste, V44 (een woensdagmail zonder link werd als fout
