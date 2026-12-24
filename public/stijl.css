@@ -574,6 +574,9 @@ textarea {
 .soort-label[data-soort="training"] { background: var(--blauw-zacht); color: var(--blauw-tekst); }
 .soort-label[data-soort="wedstrijd"] { background: var(--amber-zacht); color: var(--amber-tekst); }
 .soort-label[data-soort="fluiten"] { background: var(--groen-zacht); color: var(--groen-tekst); }
+/* Van de bond, niet van de club: ook de kaart zelf heeft een andere kleur. */
+.wed[data-soort="bond"] { background: var(--blauw-zacht); }
+.soort-label[data-soort="bond"] { background: var(--blauw); color: #fff; }
 .soort-label[data-soort="taak"] { background: var(--paars-zacht); color: var(--paars-tekst); }
 [data-modus="donker"] .soort-label { color: var(--inkt); }
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] .soort-label, [data-modus="systeem"] .botsing { color: var(--inkt); } }

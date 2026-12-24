@@ -22,6 +22,7 @@ import { json } from '../lib/http.js';
 import { brusselDatum } from '../lib/klok.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
+import { bondAanduidingen } from '../officials/bond.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { TAAKNAMEN } from './admin/wedstrijdtaken.js';
 
@@ -221,6 +222,8 @@ export async function agenda(ctx) {
       .all()
   ).results ?? [];
 
+  const bond = await bondAanduidingen(db, ids, { van: vandaag });
+
   const voor = (id) => wie.get(id);
   const items = [
     ...trainingen.map((r) => ({
@@ -242,6 +245,12 @@ export async function agenda(ctx) {
       datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: true,
       locatie: r.locatie_tekst, acc: r.acc ?? null, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       cat_label: r.cat_label ?? null, opkomst: opkomstUur(r.begin), wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
+    })),
+    // Door de bond aangeduid (V43): ook fluiten, maar niets om hier te melden.
+    ...bond.map((b) => ({
+      soort: 'fluiten', bond: true, sleutel: `bond-${b.guid}-${b.persoon_id}`, id: b.guid, voor: voor(b.persoon_id),
+      datum: b.datum, uur: b.uur, ploeg: b.thuis_naam, tegenstander: b.uit_naam, thuis: null,
+      locatie: b.acc_naam, acc: b.acc_guid ?? null, cat_label: b.cat_label ?? b.cat_code, wedstrijdblad: wedstrijdbladUrl(b.guid),
     })),
     ...taken.map((r) => ({
       soort: 'taak', sleutel: `taak-${r.taak_id}`, id: r.taak_id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
@@ -279,7 +288,7 @@ export async function agenda(ctx) {
   const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
   // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
   // lege eigen lijst boven zijn ploegen.
-  const eigen = speelt || isOfficial || fluiten.length > 0 || taken.length > 0;
+  const eigen = speelt || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0;
 
   return json({
     tonen: eigen || begeleiding.length > 0,

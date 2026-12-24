@@ -109,7 +109,7 @@ export function tekstAvondcontrole({ wedstrijden }) {
 /** Aan wie aangeduid is: morgen of vandaag fluiten. Eén bericht per persoon, ook bij twee wedstrijden. */
 export function tekstHerinnering({ voornaam, wanneer, wedstrijden }) {
   const lijst = wedstrijden
-    .map((w) => `- ${w.uur} ${w.wedstrijd} (${w.locatie || 'locatie volgt'}) — op het terrein om ${w.opkomst}`)
+    .map((w) => `- ${w.uur} ${w.wedstrijd} (${w.locatie || 'locatie volgt'}) — ${w.bond ? 'aangeduid door Basketbal Vlaanderen' : `op het terrein om ${w.opkomst}`}`)
     .join('\n');
   return {
     kort: wedstrijden.map((w) => `${w.uur} ${w.wedstrijd}`).join(', ').slice(0, 200),

@@ -38,6 +38,7 @@ import {
 import {
   volgClubsTonen, volgClubToevoegen, volgClubWeg, regioTonen, regioSync, regioLeegmaken,
 } from './officials/regio.js';
+import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
 import { clubOverzicht } from './officials/overzicht.js';
@@ -168,6 +169,9 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/officials/volg-clubs/weg', recht: 'officials.beheren', doe: volgClubWeg },
   { methode: 'GET', pad: '/api/admin/officials/regio', recht: 'officials.beheren', doe: regioTonen },
   { methode: 'POST', pad: '/api/admin/officials/regio/sync', recht: 'officials.beheren', doe: regioSync },
+  { methode: 'GET', pad: '/api/admin/officials/bond', recht: 'officials.beheren', doe: bondTonen },
+  { methode: 'POST', pad: '/api/admin/officials/bond/sync', recht: 'officials.beheren', doe: bondSync },
+  { methode: 'POST', pad: '/api/admin/officials/bond/naam', recht: 'officials.beheren', doe: bondNaamZetten },
   { methode: 'POST', pad: '/api/admin/officials/regio/leegmaken', recht: 'officials.beheren', doe: regioLeegmaken },
   // Van buitenaf lezen (0.37.0). Publiek, maar met een eigen sleutel: in de
   // header (extern) of in de URL (kalender, want een agenda-app kan geen

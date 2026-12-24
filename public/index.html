@@ -599,6 +599,18 @@
         <form><button type="button" class="stil" id="officialssyncproef">Bekijk wat er zou veranderen</button></form>
         <div id="officialssyncmelding"></div>
       </details>
+      <details data-recht="officials.beheren">
+        <summary>Aanduidingen van de bond</summary>
+        <p class="klein">
+          Wedstrijden waarvoor Basketbal Vlaanderen onze officials aanduidt, bij eender welke club.
+          Elke nacht kijkt de app alle clubs na. De knop haalt nu de volgende 45 op.
+        </p>
+        <p id="bondstatus" class="klein"></p>
+        <form><button type="button" class="stil" id="bondsync">Nu ophalen</button></form>
+        <div id="bondmelding"></div>
+        <p class="klein">Vindt de app iemand niet, zet dan hier de naam zoals de bond ze schrijft.</p>
+        <div id="bondofficials"></div>
+      </details>
     </section>
 
     <!-- Kijken als …, bereikbaar via Beheer in het naammenu. Enkel daar
@@ -704,6 +716,9 @@
         <label class="vinkje"><input type="checkbox" id="herinneravond"> Herinnering de avond voor ik fluit</label>
         <label class="vinkje"><input type="checkbox" id="herinnerochtend"> Herinnering de ochtend zelf</label>
         <label class="vinkje"><input type="checkbox" id="gsmdelen"> Mijn gsm-nummer tonen aan wie samen met mij fluit</label>
+        <label class="vinkje"><input type="checkbox" id="bondagenda"> Aanduidingen van Basketbal Vlaanderen ook in mijn agendalink en herinneringen</label>
+        <label class="veld"><span>Mijn naam bij de bond</span><input type="text" id="bondnaam" maxlength="80" autocomplete="off"></label>
+        <p class="klein">Zo herkent de app je bij wedstrijden die de bond je geeft. Laat leeg als je naam klopt. Een andere naam werkt pas na de volgende nacht.</p>
         <form>
           <button type="button" id="officialsvoorkeurenbewaren">Bewaren</button>
           <button type="button" class="stil" id="agendalinkknop">Agendalink</button>

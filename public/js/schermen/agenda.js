@@ -20,7 +20,7 @@ import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
 import { kaart, gegroepeerd, sectieKop } from '../kaart.js';
-import { kiesOfficial } from './aanduidingen.js';
+import { bondKaart, kiesOfficial } from './aanduidingen.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
 // wie zijn eigen agenda verder openklapt, vraagt niet om die van zijn ploegen.
@@ -112,6 +112,7 @@ function item(it, gezin) {
   if (it.soort === 'taak') inhoud.push(`<div class="wed-refs"><span class="ref-plaats gevuld${it.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${veilig(it.taak_naam)}</span></div>`);
   if (it.status && it.status !== 'gepland') inhoud.push(`<p class="gaat-niet-door">${veilig(STATUS[it.status] ?? it.status)}</p>`);
   if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
+  if (it.bond) return bondKaart(it, { voor: gezin ? it.voor.naam : null, inhoud: inhoud.join('') });
   return kaart({
     soort: it.soort,
     label: true,

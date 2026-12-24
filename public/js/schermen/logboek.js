@@ -13,6 +13,7 @@ const TAAK = {
   'supabase-ping': 'Supabase wakker houden (ping)',
   'wedstrijden-sync': 'Wedstrijden ophalen', 'officials-sync': 'Wedstrijden voor de officials ophalen',
   'teams-sync': 'Ploegen ophalen', 'leden-sync': 'Leden ophalen', 'regio-sync': 'Regio ophalen',
+  'bond-sync': 'Aanduidingen van de bond ophalen',
   'vakanties-sync': 'Schoolvakanties ophalen', 'feestdagen-sync': 'Feestdagen ophalen',
   'opkuis-logboek': 'Logboek opkuisen', 'opkuis-taak_runs': 'Oude taakruns opkuisen',
   'opkuis-berichten': 'Berichten opkuisen', 'opkuis-personen': 'Inactieve personen opkuisen',

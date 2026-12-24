@@ -49,6 +49,10 @@ export function takenVoorUur(uur, dag) {
 
   // Regio (0.37.0): elke ochtend om 5 uur, los van de hoofdcyclus.
   if (uur === 5) taken.push('regio');
+  // De eigen aanduidingen van de bond (0.50.0): 45 clubs per keer, in de uren
+  // waarin verder enkel de ping en de opkuis lopen. Samen 270 per nacht, voor
+  // ongeveer 250 clubs.
+  if ([21, 22, 23, 1, 2, 4].includes(uur)) taken.push('bond');
   // PV's en coaches bij te weinig scheidsrechters: woensdag na de terugval van
   // de woensdagregel, en donderdag opnieuw als het dan nog niet gelukt is.
   if (uur === 20 && dag === 3) taken.push('ploegen-woensdag');

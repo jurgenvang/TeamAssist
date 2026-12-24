@@ -21,6 +21,7 @@ import { vakantiesSync, feestdagenSync } from '../routes/admin/periodes.js';
 import { woensdagOm14, woensdagTerugval, avondcontrole } from '../officials/woensdaglijst.js';
 import { herinner, weekoverzicht } from '../officials/herinneringen.js';
 import { synchroniseerVolgClubs } from '../officials/regio.js';
+import { synchroniseerBond } from '../officials/bond.js';
 import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { json } from './http.js';
@@ -182,6 +183,13 @@ export async function voerGeplandeTakenUit(taken, db, env) {
       await voerTaakUit(db, env, 'regio-sync', async () => {
         const r = await synchroniseerVolgClubs(db);
         return json(r, r.fouten.length && !r.gevonden ? 502 : 200);
+      });
+    }
+    // Idem voor de aanduidingen van de bond.
+    if (taak === 'bond') {
+      await voerTaakUit(db, env, 'bond-sync', async () => {
+        const r = await synchroniseerBond(db);
+        return json(r, r.fouten.length && !r.opgehaald ? 502 : 200);
       });
     }
     if (taak === 'periodes') {

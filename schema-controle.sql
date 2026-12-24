@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.49.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.50.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -21,6 +21,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_officials_aanduidingen_persoon'),
   ('index', 'idx_officials_beschikbaarheid_wedstrijd'),
   ('index', 'idx_officials_problemen_open'),
+  ('index', 'idx_officials_vbl_aanduidingen_persoon'),
   ('index', 'idx_officials_vbl_lijsten_weekend'),
   ('index', 'idx_officials_vergoeding_maand'),
   ('index', 'idx_officials_vergoeding_persoon'),
@@ -60,6 +61,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'officials_categorieen'),
   ('table', 'officials_maanden'),
   ('table', 'officials_problemen'),
+  ('table', 'officials_vbl_aanduidingen'),
+  ('table', 'officials_vbl_clubs'),
   ('table', 'officials_vbl_lijsten'),
   ('table', 'officials_vergoeding_regels'),
   ('table', 'officials_vergoeding_verwerkt'),
@@ -185,6 +188,18 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('officials_problemen', 'bericht'),
   ('officials_problemen', 'gemeld_op'),
   ('officials_problemen', 'afgehandeld'),
+  ('officials_vbl_aanduidingen', 'guid'),
+  ('officials_vbl_aanduidingen', 'persoon_id'),
+  ('officials_vbl_aanduidingen', 'club'),
+  ('officials_vbl_aanduidingen', 'datum'),
+  ('officials_vbl_aanduidingen', 'uur'),
+  ('officials_vbl_aanduidingen', 'cat_code'),
+  ('officials_vbl_aanduidingen', 'thuis_naam'),
+  ('officials_vbl_aanduidingen', 'uit_naam'),
+  ('officials_vbl_aanduidingen', 'acc_naam'),
+  ('officials_vbl_aanduidingen', 'acc_guid'),
+  ('officials_vbl_clubs', 'guid'),
+  ('officials_vbl_clubs', 'geprobeerd'),
   ('officials_vbl_lijsten', 'id'),
   ('officials_vbl_lijsten', 'ontvangen'),
   ('officials_vbl_lijsten', 'onderwerp'),
@@ -235,6 +250,8 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('officials_voorkeuren', 'herinner_avond'),
   ('officials_voorkeuren', 'herinner_ochtend'),
   ('officials_voorkeuren', 'gsm_delen'),
+  ('officials_voorkeuren', 'bond_naam'),
+  ('officials_voorkeuren', 'bond_agenda'),
   ('officials_wedstrijd', 'wedstrijd_id'),
   ('officials_wedstrijd', 'cat_code'),
   ('officials_wedstrijd', 'poule_naam'),
@@ -443,7 +460,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.49.0' AS naam
+       'structuur versie 0.50.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

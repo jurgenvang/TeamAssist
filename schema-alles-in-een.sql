@@ -10,6 +10,8 @@ DROP TABLE IF EXISTS officials_vbl_lijsten;
 DROP TABLE IF EXISTS officials_volg_wedstrijden;
 DROP TABLE IF EXISTS officials_volg_clubs;
 DROP TABLE IF EXISTS mijnclub_ploegen;
+DROP TABLE IF EXISTS officials_vbl_aanduidingen;
+DROP TABLE IF EXISTS officials_vbl_clubs;
 DROP TABLE IF EXISTS officials_voorkeuren;
 DROP TABLE IF EXISTS officials_vergoeding_verwerkt;
 DROP TABLE IF EXISTS officials_vergoeding_regels;
@@ -968,8 +970,37 @@ CREATE TABLE officials_voorkeuren (
   herinner_avond   INTEGER NOT NULL DEFAULT 1 CHECK (herinner_avond IN (0, 1)),
   herinner_ochtend INTEGER NOT NULL DEFAULT 1 CHECK (herinner_ochtend IN (0, 1)),
   gsm_delen        INTEGER NOT NULL DEFAULT 1 CHECK (gsm_delen IN (0, 1)),
+  bond_naam        TEXT,                       -- naam bij de bond; NULL = de gewone naam (0.50.0)
+  bond_agenda      INTEGER NOT NULL DEFAULT 1 CHECK (bond_agenda IN (0, 1)),  -- aanduidingen van de bond in agendalink en herinneringen
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
+
+-- De eigen aanduidingen van de bond (V43, 0.50.0; officials/bond.js).
+-- Elke club van Vlaanderen, gevonden via de tegenstanders, met wanneer ze
+-- laatst aan de beurt was: NULL = nog nooit.
+CREATE TABLE officials_vbl_clubs (
+  guid       TEXT PRIMARY KEY,
+  geprobeerd TEXT
+);
+
+-- Enkel wat bij een eigen official hoort. Los van `wedstrijden`: ze tellen
+-- niet mee voor vergoeding, woensdagregel of automatisch aanvullen.
+CREATE TABLE officials_vbl_aanduidingen (
+  guid       TEXT NOT NULL,                    -- wedstrijd-GUID van de bond
+  persoon_id TEXT NOT NULL,
+  club       TEXT,                             -- de thuisclub
+  datum      TEXT NOT NULL,
+  uur        TEXT NOT NULL,
+  cat_code   TEXT,
+  thuis_naam TEXT NOT NULL,
+  uit_naam   TEXT NOT NULL,
+  acc_naam   TEXT,
+  acc_guid   TEXT,
+  PRIMARY KEY (guid, persoon_id),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_officials_vbl_aanduidingen_persoon ON officials_vbl_aanduidingen (persoon_id, datum);
 
 -- Mijn club (T7, 0.46.0): per persoon en per gevolgde ploeg of hij die ploeg
 -- in Mijn club wil zien, en of hij op de hoogte gehouden wil worden.

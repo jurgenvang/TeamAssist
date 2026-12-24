@@ -76,7 +76,11 @@ export async function laadAanduidingen() {
     doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
     return;
   }
-  staat.wedstrijden = uit.body.wedstrijden ?? [];
+  staat.wedstrijden = [
+    ...(uit.body.wedstrijden ?? []),
+    // Wat de bond gaf, tussen de eigen aanduidingen: het ligt vast.
+    ...(uit.body.bond ?? []).map((b) => ({ ...b, id: `bond-${b.guid}`, bond: true, toegewezen: true })),
+  ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`));
   if (!staat.sectieVast) staat.sectieVast = new Map(staat.wedstrijden.map((w) => [w.id, sectieVoor(w)]));
   teken();
 }
@@ -150,7 +154,18 @@ function refsRegel(w) {
   return delen.length ? `<div class="wed-refs">${delen.join('')}</div>` : '';
 }
 
+/** Een aanduiding van de bond (V43): enkel tonen, met een eigen label en achtergrond. */
+export function bondKaart(w, extra = {}) {
+  return gedeeldeKaart({
+    soort: 'bond', label: true, datum: w.datum, uur: w.uur, ploeg: w.ploeg, tegenstander: w.tegenstander,
+    cat: w.cat_label, locatie: w.locatie, blad: w.wedstrijdblad, toestand: 'ja', ...extra,
+    acties: `<div class="vast"><span><span class="aangeduid-merk">Aangeduid</span></span>
+      <span>Door Basketbal Vlaanderen. Lukt het niet, laat het dan aan de bond weten.</span></div>`,
+  });
+}
+
 function kaart(w) {
+  if (w.bond) return bondKaart(w);
   const status = w.beschikbaarheid ?? '';
   let acties;
   if (w.forfait && !w.toegewezen) {

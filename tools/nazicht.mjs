@@ -93,6 +93,10 @@ db._sqlite.exec(`
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'jurgen', id, 'ja' FROM wedstrijden WHERE wedstrijd_guid = 'M3';
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'jurgen', id, 'nee' FROM wedstrijden WHERE wedstrijd_guid = 'M5';
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'ann', id, 'ja' FROM wedstrijden WHERE wedstrijd_guid = 'M2';
+  INSERT INTO officials_vbl_clubs (guid, geprobeerd) VALUES ('BVBL1125', '2026-11-18T22:00:00.000Z'), ('BVBL1053', NULL);
+  INSERT INTO officials_vbl_aanduidingen (guid, persoon_id, club, datum, uur, cat_code, thuis_naam, uit_naam, acc_naam, acc_guid) VALUES
+    ('B1', 'jurgen', 'BVBL1053', '${dag(1)}', '11:00', 'G14', 'GSG Aarschot G14 C', 'Koninklijke Basketbalclub Sint-Katelijne-Waver G14 B', 'Sporthal Demervallei', 'A8'),
+    ('B2', 'ann', 'BVBL1053', '${dag(8)}', '20:30', 'HSE', 'Lions Leuven HSE A', 'Gent HSE', 'Sportoase', 'A5');
   INSERT INTO officials_problemen (wedstrijd_id, persoon_id, bericht) SELECT id, 'ann', 'Ik ben die dag toch op weekend met de scouts, sorry voor het late bericht.' FROM wedstrijden WHERE wedstrijd_guid = 'M1';
   INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, 'klok' FROM wedstrijden WHERE wedstrijd_guid IN ('M1', 'M2');
   INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, '24seconden' FROM wedstrijden WHERE wedstrijd_guid = 'M2';

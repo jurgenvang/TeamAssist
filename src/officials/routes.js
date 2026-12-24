@@ -15,6 +15,7 @@ import { rechtenVoor } from '../lib/rechten-db.js';
 import { magNamens } from '../lib/namens.js';
 import { aantalNodig, conflicten, opkomstUur } from './regels.js';
 import { beheerders } from './ontvangers.js';
+import { alsBezetting, bondAanduidingen } from './bond.js';
 
 const vandaag = () => new Date().toISOString().slice(0, 10);
 
@@ -104,9 +105,16 @@ export async function officialsWedstrijden(ctx) {
     }
   }
 
+  const bond = await bondAanduidingen(db, [wie.id], { van: vandaag() });
+
   return json({
     namens: wie.namens,
     vanaf_u14: vanafU14,
+    // Door de bond aangeduid (V43): enkel tonen, er valt hier niets te kiezen.
+    bond: bond.map((b) => ({
+      guid: b.guid, datum: b.datum, uur: b.uur, ploeg: b.thuis_naam, tegenstander: b.uit_naam,
+      locatie: b.acc_naam, cat_label: b.cat_label ?? b.cat_code, wedstrijdblad: wedstrijdbladUrl(b.guid),
+    })),
     wedstrijden: lijst.map((w) => {
       let vblRefs = [];
       try {
@@ -301,6 +309,16 @@ async function wedstrijdVoorBeheer(db, id) {
     .first();
 }
 
+/** Wat de bond aan deze personen gaf rond die dag, per persoon: ook dat botst. */
+async function bondRond(db, persoonIds, datum) {
+  const dag = (n) => new Date(Date.parse(`${datum}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const per = new Map();
+  for (const b of await bondAanduidingen(db, persoonIds, { van: dag(-1), tot: dag(1) })) {
+    per.set(b.persoon_id, [...(per.get(b.persoon_id) ?? []), alsBezetting(b)]);
+  }
+  return per;
+}
+
 /** Andere aanduidingen van deze persoon rond die dag: de kandidaten voor een botsing. */
 async function aanduidingenRond(db, persoonId, datum) {
   const r = await db
@@ -343,12 +361,13 @@ export async function kandidatenTonen(ctx) {
     .bind(id)
     .all();
 
+  const bond = await bondRond(db, (r.results ?? []).map((k) => k.id), w.datum);
   const kandidaten = [];
   for (const k of r.results ?? []) {
     if (!k.vanaf_u14 && w.cat_groep !== 'U10U12') continue;
     const botsingen = conflicten(
       { id, datum: w.datum, uur: w.begin, accGuid: w.vbl_acc_guid },
-      await aanduidingenRond(db, k.id, w.datum)
+      [...(await aanduidingenRond(db, k.id, w.datum)), ...(bond.get(k.id) ?? [])]
     );
     kandidaten.push({
       id: k.id,
@@ -409,7 +428,10 @@ export async function aanduiden(ctx) {
     const antwoord = await db.prepare(`SELECT status FROM officials_beschikbaarheid WHERE wedstrijd_id = ? AND persoon_id = ?`).bind(id, persoonId).first('status');
     if (antwoord === 'nee') return fout(409, `${official.voornaam} zette zich niet beschikbaar; bevestig om toch aan te duiden`);
   }
-  const botsingen = conflicten({ id, datum: w.datum, uur: w.begin, accGuid: w.vbl_acc_guid }, await aanduidingenRond(db, persoonId, w.datum));
+  const botsingen = conflicten(
+    { id, datum: w.datum, uur: w.begin, accGuid: w.vbl_acc_guid },
+    [...(await aanduidingenRond(db, persoonId, w.datum)), ...((await bondRond(db, [persoonId], w.datum)).get(persoonId) ?? [])]
+  );
   if (botsingen.length && !forceer) {
     return fout(409, `${official.voornaam} staat al op ${botsingen.map((b) => `${b.datum} ${b.uur} ${b.ploeg}`).join(' en ')}; bevestig om toch aan te duiden`);
   }

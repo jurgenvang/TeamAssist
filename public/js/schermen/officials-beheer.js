@@ -77,9 +77,55 @@ async function syncProef() {
   });
 }
 
+/** Eén regel per official: onder welke naam er bij de bond gezocht wordt. */
+export function bondOfficialsHtml(officials) {
+  if (!officials.length) return '<p class="klein">Er zijn nog geen officials.</p>';
+  return `<ul class="lijst">${officials
+    .map((o) => `<li>${veilig(o.naam)}${o.bond_naam || o.standaard !== o.naam ? ` <span class="klein">bond: ${veilig(o.bond_naam || o.standaard)}</span>` : ''}
+      <button type="button" class="mini" data-bondnaam="${veilig(o.id)}">naam wijzigen</button></li>`)
+    .join('')}</ul>`;
+}
+
+async function laadBond() {
+  const uit = await api('/api/admin/officials/bond');
+  if (uit.status !== 200) {
+    el('bondofficials').innerHTML = fout(uit);
+    return;
+  }
+  const { clubs, aanduidingen, officials } = uit.body;
+  el('bondstatus').textContent = clubs.totaal
+    ? `${clubs.vandaag} van ${clubs.totaal} clubs nagekeken in de voorbije 24 uur, ${aanduidingen} komende aanduiding${aanduidingen === 1 ? '' : 'en'}.`
+    : 'Nog niets opgehaald.';
+  el('bondofficials').innerHTML = bondOfficialsHtml(officials);
+  for (const k of el('bondofficials').querySelectorAll('[data-bondnaam]')) {
+    const o = officials.find((x) => x.id === k.dataset.bondnaam);
+    k.addEventListener('click', async () => {
+      const naam = prompt(`Hoe schrijft de bond de naam van ${o.naam}? Leeg = ${o.standaard}.`, o.bond_naam ?? '');
+      if (naam === null) return;
+      const v = await api('/api/admin/officials/bond/naam', 'POST', { persoon_id: o.id, naam });
+      el('bondmelding').innerHTML = v.status === 200 ? '<p class="klein">Bewaard. Na de volgende nacht zijn de aanduidingen bijgewerkt.</p>' : fout(v);
+      await laadBond();
+    });
+  }
+}
+
+async function bondOphalen() {
+  const doel = el('bondmelding');
+  el('bondsync').disabled = true;
+  doel.innerHTML = '<p class="melding">Ophalen bij de bond…</p>';
+  const uit = await api('/api/admin/officials/bond/sync', 'POST');
+  el('bondsync').disabled = false;
+  const r = uit.body;
+  doel.innerHTML = uit.status === 200
+    ? `<p class="melding">${r.opgehaald} clubs opgehaald: ${r.nieuw} nieuwe aanduidingen, ${r.weg} weg.${r.fouten.length ? ` ${r.fouten.length} clubs mislukt.` : ''}</p>`
+    : fout(uit);
+  await laadBond();
+}
+
 export async function laadDagelijksOfficials() {
+  el('bondmelding').innerHTML = '';
   el('officialssyncmelding').innerHTML = '';
-  await laadWoensdaglijst();
+  await Promise.all([laadWoensdaglijst(), laadBond()]);
 }
 
 // --- Configuratie ----------------------------------------------------------------
@@ -132,6 +178,7 @@ export async function laadConfiguratieOfficials() {
 /** Eén keer, bij het starten van de app. */
 export function koppelOfficialsBeheer() {
   el('officialssyncproef').addEventListener('click', syncProef);
+  el('bondsync').addEventListener('click', bondOphalen);
   el('instforfait').addEventListener('change', () => bewaar('forfait_aanduiding', el('instforfait').value));
   el('instextern').addEventListener('change', () => bewaar('extern_namen', el('instextern').value));
 

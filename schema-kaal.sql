@@ -2,6 +2,8 @@ DROP TABLE IF EXISTS officials_vbl_lijsten;
 DROP TABLE IF EXISTS officials_volg_wedstrijden;
 DROP TABLE IF EXISTS officials_volg_clubs;
 DROP TABLE IF EXISTS mijnclub_ploegen;
+DROP TABLE IF EXISTS officials_vbl_aanduidingen;
+DROP TABLE IF EXISTS officials_vbl_clubs;
 DROP TABLE IF EXISTS officials_voorkeuren;
 DROP TABLE IF EXISTS officials_vergoeding_verwerkt;
 DROP TABLE IF EXISTS officials_vergoeding_regels;
@@ -597,8 +599,32 @@ CREATE TABLE officials_voorkeuren (
   herinner_avond   INTEGER NOT NULL DEFAULT 1 CHECK (herinner_avond IN (0, 1)),
   herinner_ochtend INTEGER NOT NULL DEFAULT 1 CHECK (herinner_ochtend IN (0, 1)),
   gsm_delen        INTEGER NOT NULL DEFAULT 1 CHECK (gsm_delen IN (0, 1)),
+  bond_naam        TEXT,
+  bond_agenda      INTEGER NOT NULL DEFAULT 1 CHECK (bond_agenda IN (0, 1)),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
+
+CREATE TABLE officials_vbl_clubs (
+  guid       TEXT PRIMARY KEY,
+  geprobeerd TEXT
+);
+
+CREATE TABLE officials_vbl_aanduidingen (
+  guid       TEXT NOT NULL,
+  persoon_id TEXT NOT NULL,
+  club       TEXT,
+  datum      TEXT NOT NULL,
+  uur        TEXT NOT NULL,
+  cat_code   TEXT,
+  thuis_naam TEXT NOT NULL,
+  uit_naam   TEXT NOT NULL,
+  acc_naam   TEXT,
+  acc_guid   TEXT,
+  PRIMARY KEY (guid, persoon_id),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_officials_vbl_aanduidingen_persoon ON officials_vbl_aanduidingen (persoon_id, datum);
 
 CREATE TABLE mijnclub_ploegen (
   persoon_id   TEXT NOT NULL,

@@ -13,6 +13,7 @@ import { verwittig } from '../lib/verwittigen.js';
 import { brusselDatum, plusDagen } from '../lib/klok.js';
 import { aantalNodig, opkomstUur } from './regels.js';
 import { beheerders, verwittigAllen } from './ontvangers.js';
+import { bondAanduidingen } from './bond.js';
 import { tekstHerinnering, tekstVulNogIn, tekstWeekoverzicht } from './teksten.js';
 
 /** De wedstrijden in de lijst: seizoen, bij de bond, ploeg met officials, geen forfait. */
@@ -61,6 +62,26 @@ export async function herinner(ctx, { avond, nu = new Date() }) {
       opkomst: opkomstUur(x.begin) ?? x.begin,
     });
     per.set(x.persoon_id, p);
+  }
+
+  // Ook wat de bond gaf (0.50.0), voor wie dat niet afzette. Zonder uur van
+  // aankomst: dat bepaalt de bond.
+  const wie = (
+    await db
+      .prepare(
+        `SELECT p.id, p.voornaam FROM personen p LEFT JOIN officials_voorkeuren v ON v.persoon_id = p.id
+          WHERE p.actief = 1 AND coalesce(v.${avond ? 'herinner_avond' : 'herinner_ochtend'}, 1) = 1
+            AND p.id IN (SELECT persoon_id FROM officials_vbl_aanduidingen WHERE datum = ?)`
+      )
+      .bind(dag)
+      .all()
+  ).results ?? [];
+  const voornaam = new Map(wie.map((x) => [x.id, x.voornaam]));
+  for (const b of await bondAanduidingen(db, [...voornaam.keys()], { van: dag, tot: dag, voorAgenda: true })) {
+    const p = per.get(b.persoon_id) ?? { voornaam: voornaam.get(b.persoon_id), wedstrijden: [] };
+    p.wedstrijden.push({ uur: b.uur, wedstrijd: `${b.thuis_naam} - ${b.uit_naam}`, locatie: b.acc_naam, bond: true });
+    p.wedstrijden.sort((x, y) => x.uur.localeCompare(y.uur));
+    per.set(b.persoon_id, p);
   }
 
   let verstuurd = 0;

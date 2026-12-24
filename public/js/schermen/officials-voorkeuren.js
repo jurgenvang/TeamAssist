@@ -33,6 +33,9 @@ async function laad() {
   el('herinneravond').checked = uit.body.herinner_avond;
   el('herinnerochtend').checked = uit.body.herinner_ochtend;
   el('gsmdelen').checked = uit.body.gsm_delen;
+  el('bondagenda').checked = uit.body.bond_agenda;
+  el('bondnaam').value = uit.body.bond_naam ?? '';
+  el('bondnaam').placeholder = uit.body.bond_naam_standaard;
 }
 
 async function bewaar() {
@@ -41,6 +44,8 @@ async function bewaar() {
     herinner_avond: el('herinneravond').checked,
     herinner_ochtend: el('herinnerochtend').checked,
     gsm_delen: el('gsmdelen').checked,
+    bond_agenda: el('bondagenda').checked,
+    bond_naam: el('bondnaam').value,
   });
   toon('officialsvoorkeurenmelding', uit.status === 200 ? 'Bewaard.' : uit.body?.fout ?? `Fout ${uit.status}`, uit.status !== 200);
 }

@@ -15,6 +15,7 @@ import { logSchrijf } from '../lib/logboek.js';
 import { aantalNodig } from './regels.js';
 import { plan } from './autotoewijzing.js';
 import { verwittigAanduiding } from './routes.js';
+import { alsBezetting, bondAanduidingen } from './bond.js';
 
 const LIJST = `FROM wedstrijden w
   JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -114,6 +115,11 @@ export async function automatischAanvullen(ctx) {
       ...(agenda.get(x.persoon_id) ?? []),
       { id: x.id, datum: x.datum, uur: x.begin, accGuid: x.vbl_acc_guid },
     ]);
+  }
+
+  // Wat de bond gaf, houdt iemand bezet, maar telt niet mee in de verdeling.
+  for (const b of await bondAanduidingen(db, [...naam.keys()], { van: vandaag })) {
+    agenda.set(b.persoon_id, [...(agenda.get(b.persoon_id) ?? []), alsBezetting(b)]);
   }
 
   const uitkomst = plan({ wedstrijden, kandidaten, telling, agenda });

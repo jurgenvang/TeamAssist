@@ -13,6 +13,7 @@
 import { json, fout } from '../lib/http.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
+import { bondAanduidingen } from './bond.js';
 
 /** 'Ann Aerts' → 'A.A.' */
 export function initialen(voornaam, achternaam) {
@@ -114,7 +115,10 @@ export async function kalender({ db, request }) {
   if (!p) return fout(404, 'deze agendalink is niet (meer) geldig');
 
   const nu = `${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
-  const events = (await komendeAanduidingen(db, { persoonId: p.id })).map((w) =>
+  const vanDeBond = (await bondAanduidingen(db, [p.id], { van: new Date().toISOString().slice(0, 10), voorAgenda: true })).map((b) => ({
+    guid: b.guid, datum: b.datum, uur: b.uur, thuis: `VBL: ${b.thuis_naam}`, uit: b.uit_naam, locatie: b.acc_naam,
+  }));
+  const events = [...(await komendeAanduidingen(db, { persoonId: p.id })), ...vanDeBond].map((w) =>
     [
       'BEGIN:VEVENT',
       // Dezelfde UID als in YOAssist: een overgezet abonnement ziet dezelfde

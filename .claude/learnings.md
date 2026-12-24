@@ -86,6 +86,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   elke ploeg. `haalVbl()` maakt daar sinds 0.49.0 een fout van. Bij een nieuwe bron
   eerst een droogloop laten nakijken vóór de nachtelijke taak ze gebruikt.
 
+- **Alle clubs van de bond vind je via de tegenstanders**, vertrekkend van de eigen
+  club: 248 op 24 december 2026. Een opvraging 'alle clubs' of 'per
+  scheidsrechter' bestaat niet. Samen is dat ongeveer 23 MB per ronde.
+
 ## Werkwijze
 
 - **Bij het overzetten uit een andere app: de schermen en routes naast elkaar
