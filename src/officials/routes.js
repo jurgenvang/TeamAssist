@@ -562,7 +562,10 @@ export async function problemenTonen(ctx) {
       naam: `${x.voornaam} ${x.achternaam}`.trim(),
       bericht: x.bericht,
       gemeld_op: x.gemeld_op,
-      wedstrijd: `${x.datum} ${x.begin} ${x.ploeg} — ${x.tegenstander ?? ''}`.trim(),
+      // De datum apart, zodat het scherm ze schrijft zoals overal ('za 21
+      // november'); tot 0.46.1 stond ze als '2026-11-21' in de tekst.
+      datum: x.datum,
+      wedstrijd: `${x.begin} ${x.ploeg}${x.tegenstander ? ` — ${x.tegenstander}` : ''}`,
     })),
   });
 }

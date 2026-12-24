@@ -10,6 +10,10 @@
 //    Aanduidingen, met hier enkel een teller die ernaar verwijst;
 //  - een botsing wordt getoond, nooit geweigerd: de club beslist.
 //
+// Daaronder, sinds T23 (Jurgen, 20 november 2026), de ploegen die iemand
+// begeleidt: een aparte lijst per functie, enkel om te tonen — een coach
+// geeft zijn eigen aanwezigheid niet op.
+//
 // Wie er in de lijst staat, komt uit het token en ouder_kind — nooit uit het
 // verzoek. Er is dus geen `namens`: een ouder ziet altijd zichzelf en al zijn
 // kinderen samen.
@@ -68,6 +72,67 @@ function korteNaam(it) {
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
+
+// In deze volgorde op het scherm.
+export const FUNCTIES = ['COACH', 'COORD', 'PLOEGV'];
+
+/**
+ * De trainingen en wedstrijden van de ploegen die iemand begeleidt, per
+ * functie (T23). Wie coach én coördinator van dezelfde ploeg is, ziet ze in
+ * beide secties: elke sectie is volledig voor haar functie.
+ *
+ * Welke ploegen, komt uit de rechtenlaag en niet uit de tabel rollen: zo
+ * klopt het ook bij *Kijken als …*, en krijgt een beheerder die geen coach is
+ * niet alle ploegen van de club. De GUID's gaan als één JSON-parameter mee
+ * (json_each), dus de grens van honderd parameters speelt niet, ook niet voor
+ * een coördinator van de hele jeugd.
+ */
+async function begeleidingVan(db, rechten, seizoen, vandaag) {
+  const functies = FUNCTIES.map((functie) => ({ functie, ploegen: rechten.ploegenAls(functie) })).filter((f) => f.ploegen.length);
+  if (!functies.length) return [];
+  const guids = JSON.stringify([...new Set(functies.flatMap((f) => f.ploegen))]);
+
+  const trainingen = (
+    await db
+      .prepare(
+        `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.locatie_tekst, z.naam AS zaal,
+                tm.naam AS ploeg_naam, tm.naam_kort
+           FROM trainingen t
+           JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen
+           LEFT JOIN zalen z ON z.id = t.zaal_id
+          WHERE t.team_guid IN (SELECT value FROM json_each(?)) AND t.seizoen = ? AND t.datum >= ?`
+      )
+      .bind(guids, seizoen, vandaag)
+      .all()
+  ).results ?? [];
+  const wedstrijden = (
+    await db
+      .prepare(
+        `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.status, w.thuis, w.tegenstander,
+                w.locatie_tekst, w.uitslag, o.forfait, tm.naam AS ploeg_naam, tm.naam_kort
+           FROM wedstrijden w
+           JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
+           LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
+          WHERE w.team_guid IN (SELECT value FROM json_each(?)) AND w.seizoen = ? AND w.datum >= ? AND w.bij_bond = 1`
+      )
+      .bind(guids, seizoen, vandaag)
+      .all()
+  ).results ?? [];
+
+  const items = [
+    ...trainingen.map((r) => ({
+      soort: 'training', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r),
+      locatie: r.zaal ?? r.locatie_tekst ?? null, status: r.status,
+    })),
+    ...wedstrijden.map((r) => ({
+      soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
+      tegenstander: r.tegenstander, thuis: r.thuis === 1, locatie: r.locatie_tekst, status: r.status,
+      uitslag: r.uitslag ?? null, forfait: r.forfait ?? null, wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
+    })),
+  ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.ploeg.localeCompare(b.ploeg));
+
+  return functies.map(({ functie, ploegen }) => ({ functie, agenda: items.filter((it) => ploegen.includes(it.team)) }));
+}
 
 /** GET /api/mij/agenda */
 export async function agenda(ctx) {
@@ -211,11 +276,18 @@ export async function agenda(ctx) {
       .first()
   )?.ja === 1;
 
+  const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
+  // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
+  // lege eigen lijst boven zijn ploegen.
+  const eigen = speelt || isOfficial || fluiten.length > 0 || taken.length > 0;
+
   return json({
-    tonen: speelt || isOfficial || fluiten.length > 0 || taken.length > 0,
+    tonen: eigen || begeleiding.length > 0,
+    eigen,
     gezin: personen.length > 1,
     grens,
     agenda: items,
     te_beantwoorden: teBeantwoorden,
+    begeleiding,
   });
 }

@@ -698,3 +698,21 @@ table.kiezer th:nth-child(2), table.kiezer th:nth-child(3) { text-align: center;
   table.stapel td:first-child { flex: 1 0 100%; font-weight: 600; }
   table.stapel td select { width: auto; }
 }
+
+#rechtenblok summary { list-style-position: inside; }
+
+/* Mijn ploegen op het Overzicht (T23): een rij per ploeg die openklapt. */
+.ploeglijst details { margin: 0; padding: 0; border-top: 0; border-bottom: 1px solid var(--lijn); }
+.ploeglijst summary { padding: .55rem 0; font-size: .95rem; font-weight: 500; list-style-position: inside; }
+.ploegnamen { padding-bottom: .8rem; }
+.ploegnamen h4 { margin: .6rem 0 .2rem; font-size: .82rem; color: var(--gedempt); }
+ul.namen { list-style: none; margin: 0; padding: 0; columns: 14rem; font-size: .92rem; }
+ul.namen li { padding: .15rem 0; break-inside: avoid; }
+
+/* Zeven tabbladen (iemand die alles is) passen op een laptop net naast elkaar
+   als de knoppen iets smaller zijn (T23). Op een telefoon blijft de ruimte
+   voor de vinger; daar schuift de rij toch. */
+@media (min-width: 720px) {
+  nav { gap: .1rem; }
+  nav button { padding-inline: .55rem; }
+}

@@ -62,7 +62,7 @@ export function koppelAanwezigheidKnoppen() {
   }
 }
 
-async function toonAanwezigheid(soort, activiteitId) {
+export async function toonAanwezigheid(soort, activiteitId) {
   huidigeActiviteit = { soort, id: activiteitId };
   el('aanwezigheidscherm').hidden = false;
 

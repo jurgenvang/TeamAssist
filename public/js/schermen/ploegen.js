@@ -6,9 +6,21 @@ import { toonPersoon } from './persoon.js';
 
 let huidigTeamVoorSjabloon = null;
 import { toonReeksen, toonWedstrijden } from './trainingen.js';
-import { laadTrainingenVoorAanwezigheid } from './aanwezigheid-beheer.js';
+import { laadTrainingenVoorAanwezigheid, toonAanwezigheid } from './aanwezigheid-beheer.js';
+
+// Vanuit Mijn agenda (T23): welke activiteit moet er opengaan zodra de lijst
+// er staat? Het tabblad laadt zichzelf bij het openen; twee keer laden of
+// wachten op het eerste zou een wedloop geven, dus gaat de vraag vooraf mee.
+let gevraagd = null;
+
+/** @param {{team: string, soort: 'training'|'wedstrijd', id: number}} doel */
+export function vraagAanwezigheid(doel) {
+  gevraagd = doel;
+}
 
 export async function laadPloegen() {
+  const doel = gevraagd;
+  gevraagd = null;
   // /api/ploegen, niet /api/admin/teams: die vraagt systeem.beheren, en dan
   // bleef dit tabblad leeg voor een coach die geen beheerder is.
   const uitkomst = await api('/api/ploegen');
@@ -41,16 +53,17 @@ export async function laadPloegen() {
     for (const rij of el('ploegenlijf').querySelectorAll('tr')) {
       rij.classList.toggle('gekozen', rij.querySelector('button[data-toon]')?.dataset.toon === guid);
     }
-    toonLeden(guid);
-    toonReeksen(guid);
-    await toonWedstrijden(guid);
-    laadTrainingenVoorAanwezigheid(guid);
+    await Promise.all([toonLeden(guid), toonReeksen(guid), toonWedstrijden(guid), laadTrainingenVoorAanwezigheid(guid)]);
   };
   for (const knop of el('ploegenlijf').querySelectorAll('button[data-toon]')) {
     knop.addEventListener('click', () => open(knop.dataset.toon));
   }
   // Wie maar één ploeg begeleidt, hoeft ze niet eerst aan te tikken.
-  if (!magBeheren && ploegen.length === 1) await open(ploegen[0].guid);
+  if (doel && ploegen.some((p) => p.guid === doel.team)) {
+    // Pas na de lijsten: de aanwezigheid toont de activiteit die daar in staat.
+    await open(doel.team);
+    await toonAanwezigheid(doel.soort, doel.id);
+  } else if (!magBeheren && ploegen.length === 1) await open(ploegen[0].guid);
 
   for (const vinkje of el('ploegenlijf').querySelectorAll('input[type=checkbox]')) {
     vinkje.addEventListener('change', async () => {

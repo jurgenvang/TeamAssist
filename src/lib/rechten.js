@@ -131,6 +131,20 @@ export function magTestrolGebruiken(echteRechten, instelling, gevraagdeRol) {
 }
 
 /**
+ * Mag deze persoon de tabel met zijn rechten zien (T23)?
+ *
+ * Enkel een beheerder: de tabel toont technische namen. Bij *Kijken als …*
+ * telt zijn echte recht, want net dan is de tabel nuttig — de versmalde
+ * rechten hebben systeem.beheren meestal niet meer. Een lopende testrol
+ * bestaat enkel voor wie magTestrolGebruiken() doorliet, en draagt dat mee.
+ *
+ * Enkel voor het tonen: geen route mag hierop iets toelaten.
+ */
+export function zietRechtentabel(rechten) {
+  return rechten.echteBeheerder === true || rechten.mag('systeem.beheren');
+}
+
+/**
  * Versmalt een rechtenoverzicht tot wat één rol op één ploeg zou mogen.
  *
  * Voor de testrol: een beheerder kan zo kijken zoals een coach kijkt. De
@@ -171,6 +185,9 @@ export function beperkTot(echteRechten, rol, teamGuid) {
     get rollen() {
       return nagebootst.rollen;
     },
+    ploegenAls(gevraagd) {
+      return nagebootst.ploegenAls(gevraagd).filter((guid) => echteRechten.mag('team.bekijken', guid));
+    },
     get teams() {
       return nagebootst.teams.filter((guid) => echteRechten.mag('team.bekijken', guid));
     },
@@ -183,6 +200,7 @@ export function beperkTot(echteRechten, rol, teamGuid) {
       return uit;
     },
     testrol: { rol, team: teamGuid ?? null },
+    echteBeheerder: echteRechten.mag('systeem.beheren'),
   };
 }
 
@@ -201,6 +219,10 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
   const perTeam = new Map();
   const rolnamen = new Set();
   const teams = new Set();
+  // rol -> Set van ploeg-GUID's, voor wie wil weten in welke functie iemand
+  // aan een ploeg hangt (Mijn agenda, T23). Geen recht: wat iemand mág, blijft
+  // enkel via mag() en ploegenMet() te vragen.
+  const perRol = new Map();
 
   function geefTeamRecht(recht, teamGuid) {
     if (!perTeam.has(recht)) perTeam.set(recht, new Set());
@@ -215,6 +237,7 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
     // meer opleveren dan bedoeld.
     if (!definitie) return;
     rolnamen.add(rol);
+    if (definitie.bereik === 'team' && teamGuid) perRol.set(rol, (perRol.get(rol) ?? new Set()).add(teamGuid));
     for (const recht of definitie.rechten) {
       if (definitie.bereik === 'globaal') globaal.add(recht);
       else if (teamGuid) geefTeamRecht(recht, teamGuid);
@@ -248,6 +271,11 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
 
     heeftRol(rol) {
       return rolnamen.has(rol);
+    },
+
+    /** Van welke ploegen is iemand COACH, COORD, …? Altijd een lijst. */
+    ploegenAls(rol) {
+      return [...(perRol.get(rol) ?? [])].sort();
     },
 
     get rollen() {

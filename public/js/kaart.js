@@ -122,3 +122,15 @@ export function dagTitel(iso) {
   const d = dagVan(iso);
   return `${d.dag} ${d.nr} ${maandLabel(iso.slice(0, 7)).split(' ')[0]}`;
 }
+
+/**
+ * Een tijdstip uit de databank als 'wo 18 november 14:36'. D1 schrijft UTC
+ * zonder het te zeggen; op het scherm hoort de Brusselse tijd.
+ */
+export function momentTekst(sql) {
+  const d = new Date(`${String(sql).replace(' ', 'T').replace(/Z$/, '')}Z`);
+  if (Number.isNaN(d.getTime())) return String(sql ?? '');
+  // sv-SE geeft 'jjjj-mm-dd uu:mm'.
+  const lokaal = d.toLocaleString('sv-SE', { timeZone: 'Europe/Brussels', dateStyle: 'short', timeStyle: 'short' });
+  return `${dagTitel(lokaal.slice(0, 10))} ${lokaal.slice(11, 16)}`;
+}

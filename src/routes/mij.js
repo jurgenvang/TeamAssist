@@ -6,7 +6,7 @@
 import { json } from '../lib/http.js';
 import { leesVerborgen } from '../lib/tabbladen.js';
 import { VERSIE } from '../versie.js';
-import { magTestrolGebruiken } from '../lib/rechten.js';
+import { magTestrolGebruiken, zietRechtentabel } from '../lib/rechten.js';
 import { instellingLezen } from './admin/instellingen.js';
 
 /**
@@ -109,6 +109,7 @@ export async function mij(ctx) {
     ploegen,
     rechten: rechten.overzicht(),
     testrol_mogelijk: testrolMogelijk,
+    rechten_tonen: zietRechtentabel(rechten),
     officials_kinderen: await officialsKinderen(db, persoon.id),
   });
 }

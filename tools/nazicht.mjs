@@ -9,7 +9,8 @@
 //   node tools/nazicht.mjs <persoon> <breedte> <licht|donker> [poort] [map]
 //
 // Personen: jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
-// petra (ouder), carl (enkel coach), yara (YOADM), finn (FINADM), nul (geen
+// petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
+// ploegverantwoordelijke van één), yara (YOADM), finn (FINADM), nul (geen
 // rol). Draai het minstens als carl en petra op 390: wat een beheerder ziet,
 // zegt niets over wat een coach of ouder ziet.
 //
@@ -52,12 +53,14 @@ db._sqlite.exec(`
     ('petra', 'Petra', 'Van den Broeck-Vandersmissen', 'petra@x.be', NULL, '1980-01-01'),
     ('lena', 'Lena', 'Van den Broeck', NULL, NULL, '2012-03-03'),
     ('carl', 'Carl', 'Coach', 'carl@x.be', '0499000000', '1985-01-01'),
+    ('cora', 'Cora', 'Coördinator', 'cora@x.be', NULL, '1982-01-01'),
     ('yara', 'Yara', 'Adm', 'yara@x.be', NULL, '1990-01-01'),
     ('finn', 'Finn', 'Geld', 'finn@x.be', NULL, '1970-01-01'),
     ('nul', 'Niels', 'Niemand', 'nul@x.be', NULL, '1999-01-01');
   INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES
     ('jurgen', 'ADMIN', NULL, NULL), ('jurgen', 'YOPLUS', NULL, NULL), ('jurgen', 'COACH', '${C}G14  1', '2026-27'),
     ('ann', 'YOPLUS', NULL, NULL), ('max', 'YO', NULL, NULL), ('carl', 'COACH', '${C}G12  1', '2026-27'),
+    ('cora', 'COORD', '${C}G12  1', '2026-27'), ('cora', 'COORD', '${C}G14  1', '2026-27'), ('cora', 'PLOEGV', '${C}G14  1', '2026-27'),
     ('yara', 'YOADM', NULL, NULL), ('finn', 'FINADM', NULL, NULL);
   INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jurgen', 'max'), ('petra', 'lena');
   INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('max', '${C}G12  1', '2026-27'), ('lena', '${C}G14  1', '2026-27');
@@ -179,6 +182,17 @@ await p.waitForTimeout(600);
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
+// Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
+if (await p.$('#mijnploegenlijst details')) {
+  await p.click('#mijnploegenlijst details summary');
+  await foto('mij-ploeg-open');
+}
+if (await p.$('#agendalijst [data-naar-aanwezigheid]')) {
+  await p.click('#agendalijst [data-naar-aanwezigheid]');
+  await p.waitForTimeout(900);
+  console.log(`  naar aanwezigheid: ${await p.$eval('#aanwezigheidscherm', (x) => (x.hidden || !x.getClientRects().length ? 'NIET OPEN' : 'open'))}, ${await p.$$eval('#aanwezigheidactiviteit .wed', (x) => x.length)} activiteit`);
+  await foto('mij-naar-aanwezigheid');
+}
 for (const t of tabs) {
   await p.$eval(`#navigatie button[data-tab="${t}"]`, (k) => k.click());
   await foto(`tab-${t}`);

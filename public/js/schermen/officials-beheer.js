@@ -8,6 +8,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
+import { dagTitel, momentTekst } from '../kaart.js';
 
 const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
 
@@ -31,10 +32,10 @@ async function laadWoensdaglijst() {
   doel.innerHTML = lijsten.length
     ? `<ul class="lijst">${lijsten
         .map((l) => {
-          const wat = l.van ? `${l.van} tot ${l.tot}` : l.onderwerp || 'onbekend';
+          const wat = l.van ? `${dagTitel(l.van)} tot ${dagTitel(l.tot)}` : l.onderwerp || 'onbekend';
           const extra = [
             LIJST_STATUS[l.status] ?? l.status,
-            `ontvangen ${String(l.ontvangen ?? '').slice(0, 16)}`,
+            l.ontvangen ? `ontvangen ${momentTekst(l.ontvangen)}` : null,
             l.status === 'fout' && l.fout ? l.fout : null,
             l.aantal_rijen ? `${l.aantal_eigen} eigen van ${l.aantal_rijen}` : l.status !== 'fout' ? 'geen wedstrijden zonder scheidsrechter' : null,
             l.niet_gekoppeld ? `${l.niet_gekoppeld} niet te koppelen` : null,

@@ -6,13 +6,14 @@ import {
 import { el, toon, veilig } from './hulp.js';
 import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
-import { laadPloegen, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
+import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheidKnoppen } from './schermen/aanwezigheid-beheer.js';
 import { zoekPersonen } from './schermen/personen.js';
 import { koppelPersoonscherm } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel, downloadBackup } from './schermen/instellingen.js';
 import { toonVoorkeuren, bewaarVoorkeuren, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
+import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
 import { laadAgenda, koppelAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
 import { toonDiagnose } from './schermen/diagnose.js';
@@ -46,6 +47,9 @@ let metOfficials = false;
 // Voor de tabbladen (0.42.0): na een wijziging bij Mijn voorkeuren wordt de
 // tabbalk opnieuw gebouwd, met dezelfde rechten.
 let navigatie = null;
+// Naar een tabblad gaan zonder op zijn knop te tikken: ook wie Ploegen uit
+// zijn tabbalk haalde, moet er vanuit Mijn agenda geraken (T23).
+let gaNaar = () => {};
 
 function toonApp(gegevens) {
   el('aanmelden').hidden = true;
@@ -75,14 +79,15 @@ function toonApp(gegevens) {
   el('geenrollen').hidden = rollen.length > 0;
 
   const ploegen = gegevens.ploegen ?? [];
-  el('mijnploegenlijf').innerHTML = ploegen
-    .map((p) => `<tr><td>${veilig(p.categorie ?? '')}</td><td>${veilig(p.naam)}</td></tr>`)
-    .join('');
+  toonMijnPloegen(ploegen);
   el('geenploegen').hidden = ploegen.length > 0;
 
   toonTestbalk(gegevens);
 
   const rechten = gegevens.rechten ?? {};
+  // De tabel is er enkel voor een beheerder (T23): voor de anderen zijn het
+  // technische namen waar ze niets aan hebben.
+  el('rechtenblok').hidden = gegevens.rechten_tonen !== true;
   el('rechtenlijf').innerHTML = Object.entries(rechten)
     .map(([recht, waar]) => {
       const bereik = waar === '*' ? 'de hele club' : `${waar.length} ploeg${waar.length === 1 ? '' : 'en'}`;
@@ -90,8 +95,9 @@ function toonApp(gegevens) {
     })
     .join('');
 
-  // Mijn agenda (T21). Of ze er staat, zegt de backend: wie speelt noch
-  // fluit noch een taak heeft (bv. enkel ADMIN), krijgt geen lege lijst.
+  // Mijn agenda (T21). Of ze er staat, zegt de backend: wie niet speelt,
+  // fluit, begeleidt of een taak heeft (bv. enkel ADMIN), krijgt geen lege
+  // lijst.
   laadAgenda();
 
   const isOfficial = 'officials.opgeven' in rechten;
@@ -101,7 +107,7 @@ function toonApp(gegevens) {
   el('naammenu-vergoeding').hidden = !metOfficials;
 
   navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, verborgen: gegevens.verborgen_tabs ?? [] } };
-  bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
+  gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
 
   bouwBeheermenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
@@ -387,7 +393,7 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
   if (navigatie) {
     toonTabbladkeuze(verbergbareTabbladen(navigatie.rechten, navigatie.extra), navigatie.extra.verborgen, (verborgen) => {
       navigatie.extra.verborgen = verborgen;
-      bouwNavigatie(navigatie.rechten, (tab) => laadScherm(tab, navigatie.rechten), navigatie.extra);
+      gaNaar = bouwNavigatie(navigatie.rechten, (tab) => laadScherm(tab, navigatie.rechten), navigatie.extra);
     });
   }
 });
@@ -454,7 +460,13 @@ el('brandingvoorstelknop').addEventListener('click', haalBrandingvoorstel);
 koppelPersoonscherm();
 koppelMeelezen();
 koppelAanduidingen();
-koppelAgenda();
+koppelAgenda({
+  naarAanwezigheid: (doel) => {
+    vraagAanwezigheid(doel);
+    gaNaar('ploegen');
+  },
+});
+koppelMijnPloegen();
 koppelMijnClub();
 koppelAanwezigheidKnoppen();
 koppelCluboverzicht();

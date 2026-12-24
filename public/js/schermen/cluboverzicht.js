@@ -32,7 +32,7 @@ async function laadProblemen() {
   el('cluboverzichtproblemen').innerHTML = lijst.length
     ? `<h3>Gemelde problemen <span class="aantal">${lijst.length}</span></h3>${lijst
         .map(
-          (p) => `<div class="probleem-melding"><b>${veilig(p.naam)}</b> — ${veilig(p.wedstrijd)}<br>
+          (p) => `<div class="probleem-melding"><b>${veilig(p.naam)}</b> — ${veilig(dagTitel(p.datum))} ${veilig(p.wedstrijd)}<br>
             <span class="klein">"${veilig(p.bericht)}"</span>
             <button type="button" class="mini" data-afgehandeld="${p.id}">afgehandeld</button></div>`
         )

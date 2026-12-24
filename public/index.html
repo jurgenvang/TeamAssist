@@ -164,7 +164,7 @@
            fluit. -->
       <div id="agendablok" hidden>
         <h2>Mijn agenda</h2>
-        <p class="klein">
+        <p class="klein" id="agendauitleg">
           Geef aan of je komt. Dat kan tot de opgavetermijn van je ploeg verstrijkt; daarna
           vult enkel nog de begeleiding in.
         </p>
@@ -178,17 +178,18 @@
       </p>
 
       <h2>Mijn ploegen</h2>
-      <table>
-        <thead><tr><th>Categorie</th><th>Ploeg</th></tr></thead>
-        <tbody id="mijnploegenlijf"></tbody>
-      </table>
+      <!-- Elke ploeg klapt open met de namen (T23), pas dan opgehaald. -->
+      <div id="mijnploegenlijst" class="ploeglijst"></div>
       <p id="geenploegen" class="melding" hidden>Je hangt aan geen enkele ploeg in dit seizoen.</p>
 
-      <h2>Rechten</h2>
-      <table>
-        <thead><tr><th>Recht</th><th>Waar</th></tr></thead>
-        <tbody id="rechtenlijf"></tbody>
-      </table>
+      <!-- Enkel voor een beheerder, ook als hij met een andere rol kijkt (T23). -->
+      <details id="rechtenblok" hidden>
+        <summary>Rechten</summary>
+        <table>
+          <thead><tr><th>Recht</th><th>Waar</th></tr></thead>
+          <tbody id="rechtenlijf"></tbody>
+        </table>
+      </details>
     </section>
 
     <!-- Ploegen -->

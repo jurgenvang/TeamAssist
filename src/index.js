@@ -18,6 +18,7 @@ import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
 import { logSchrijf } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
+import { ploeggenoten } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
 import { meelezenTonen, meelezenZetten, meelezenAntwoord } from './routes/meelezen.js';
@@ -216,6 +217,14 @@ export const ROUTES = [
   // Het tabblad Ploegen, ook voor een coach die geen beheerder is: geen
   // route.recht, de route geeft enkel de ploegen die iemand begeleidt.
   { methode: 'GET', pad: '/api/ploegen', doe: ploegenLijst },
+  // De namen van de ploeg voor wie erin zit (T23): speler, ouder, begeleiding.
+  {
+    methode: 'GET',
+    pad: '/api/ploeg/namen',
+    recht: 'team.spelers.namen',
+    team: (request) => new URL(request.url).searchParams.get('team'),
+    doe: ploeggenoten,
+  },
   { methode: 'POST', pad: '/api/admin/teams/sync', recht: 'systeem.beheren', doe: teamsSync },
   { methode: 'POST', pad: '/api/admin/teams/gevolgd', recht: 'systeem.beheren', doe: teamGevolgd },
 

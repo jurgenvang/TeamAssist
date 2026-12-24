@@ -11,16 +11,23 @@
 //    afwezig; een uitsluiting door de coach blijft zichtbaar;
 //  - fluiten en taak: enkel tonen en een probleem melden. Beschikbaarheid
 //    opgeven blijft in Aanduidingen; bovenaan staat hoeveel er nog wacht.
+// Daaronder, voor wie een ploeg begeleidt, een lijst per functie (T23): de
+// trainingen en wedstrijden van die ploeg, met een link naar de aanwezigheid.
 // Een botsing tussen spelen en fluiten berekent de backend (routes/agenda.js);
 // hier staat ze enkel bij beide kaarten.
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { kaart, gegroepeerd } from '../kaart.js';
+import { kaart, gegroepeerd, sectieKop } from '../kaart.js';
 import { kiesOfficial } from './aanduidingen.js';
 
-const staat = { gegevens: null, alles: false, afwezig: null };
+// `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
+// wie zijn eigen agenda verder openklapt, vraagt niet om die van zijn ploegen.
+const staat = { gegevens: null, alles: new Set(), afwezig: null };
+
+const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als ploegverantwoordelijke' };
+let naarAanwezigheid = () => {};
 
 const REDENEN = { ziek: 'ziek', gekwetst: 'gekwetst', ander: 'andere reden' };
 const STATUS = { afgelast: 'afgelast', verplaatst: 'verplaatst', zaal_niet_beschikbaar: 'zaal niet beschikbaar' };
@@ -46,26 +53,58 @@ export async function laadAgenda() {
   teken();
 }
 
-function teken() {
-  const { agenda, te_beantwoorden: teBeantwoorden, gezin } = staat.gegevens;
+/** Eén lijst per dag: deze en volgende maand, met een knop voor wat later komt. */
+export function lijst(sleutel, items, tekenItem, alles) {
   const grens = grensMaand();
-  const dichtbij = agenda.filter((it) => it.datum.slice(0, 7) < grens);
-  const later = agenda.length - dichtbij.length;
-  const zichtbaar = staat.alles ? agenda : dichtbij;
+  const dichtbij = items.filter((it) => it.datum.slice(0, 7) < grens);
+  const later = items.length - dichtbij.length;
+  const zichtbaar = alles ? items : dichtbij;
+  const inhoud = zichtbaar.length
+    ? gegroepeerd(zichtbaar, tekenItem)
+    : `<p class="melding">${later ? 'Deze en volgende maand staat er niets gepland.' : 'Er staat voorlopig niets gepland.'}</p>`;
+  const meer = later
+    ? `<button type="button" class="stil" data-meer="${veilig(sleutel)}">${alles ? 'Toon enkel deze en volgende maand' : `Toon ook wat later komt (${later})`}</button>`
+    : '';
+  return inhoud + meer;
+}
+
+function teken() {
+  const { agenda, te_beantwoorden: teBeantwoorden, gezin, eigen, begeleiding = [] } = staat.gegevens;
+  el('agendauitleg').hidden = !eigen;
 
   const delen = teBeantwoorden.map((o) => `<p class="teller open"><b>${o.aantal}</b>
     <span>${o.aantal === 1 ? 'wedstrijd' : 'wedstrijden'} te beantwoorden${o.ik ? '' : ` voor ${veilig(o.naam)}`} —
     <button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button></span></p>`);
 
-  if (!zichtbaar.length) {
-    delen.push(`<p class="melding">${later ? 'Deze en volgende maand staat er niets gepland.' : 'Er staat voorlopig niets gepland.'}</p>`);
-  } else {
-    delen.push(gegroepeerd(zichtbaar, (it) => item(it, gezin)));
-  }
-  if (later) {
-    delen.push(`<button type="button" class="stil" data-meer>${staat.alles ? 'Toon enkel deze en volgende maand' : `Toon ook wat later komt (${later})`}</button>`);
+  if (eigen) delen.push(lijst('eigen', agenda, (it) => item(it, gezin), staat.alles.has('eigen')));
+  for (const b of begeleiding) {
+    delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, b.agenda, ploegItem, staat.alles.has(b.functie)));
   }
   el('agendalijst').innerHTML = delen.join('');
+}
+
+/**
+ * Een training of wedstrijd van een ploeg die iemand begeleidt. Geen knoppen
+ * aanwezig/afwezig: een coach geeft zijn eigen aanwezigheid niet op.
+ */
+export function ploegItem(it) {
+  const weg = it.status && it.status !== 'gepland';
+  return kaart({
+    soort: it.soort,
+    label: true,
+    datum: it.datum,
+    uur: it.uur,
+    ploeg: it.soort === 'training' ? `Training ${it.ploeg}` : it.ploeg,
+    tegenstander: it.tegenstander,
+    thuis: it.soort === 'wedstrijd' ? it.thuis : null,
+    locatie: it.locatie,
+    blad: it.wedstrijdblad,
+    uitslag: it.uitslag,
+    forfait: it.forfait,
+    toestand: weg ? 'weg' : null,
+    inhoud: weg ? `<p class="gaat-niet-door">${veilig(STATUS[it.status] ?? it.status)}</p>` : '',
+    acties: `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`,
+  });
 }
 
 function item(it, gezin) {
@@ -159,13 +198,17 @@ async function meldProbleem(it) {
   teken();
 }
 
-export function koppelAgenda() {
+export function koppelAgenda(opties = {}) {
+  naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
   el('agendalijst').addEventListener('click', (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
-    if (knop.hasAttribute('data-meer')) {
-      staat.alles = !staat.alles;
+    if (knop.dataset.meer) {
+      const sleutel = knop.dataset.meer;
+      if (!staat.alles.delete(sleutel)) staat.alles.add(sleutel);
       teken();
+    } else if (knop.dataset.naarAanwezigheid) {
+      naarAanwezigheid({ team: knop.dataset.team, soort: knop.dataset.naarAanwezigheid, id: Number(knop.dataset.id) });
     } else if (knop.dataset.opgave) {
       const it = zoek(knop.dataset.opgave);
       if (!it) return;
