@@ -74,8 +74,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   van de officials.
 - **T3** en **V29** — evaluatie van spelers en van officials.
 - **T5** en **V30** — een tweede omgeving / demo-omgeving.
-- **T25** — wedstrijdverloop met een account van de bond: uitgezocht, niet
-  met een wachtwoord; eerst toegang vragen aan de bond.
+- **T25** — wedstrijdverloop met een account van de bond: beslist; de
+  uitwerking nog te bevestigen.
 - **V43** — eigen VBL-aanduidingen: beslist (20 november 2026); eerst
   uitzoeken via de diagnoseroute op de Worker, dan bouwen; na I1.
 
@@ -1673,25 +1673,23 @@ van de bond, zonder aan te melden:
   reeksen enkel aan wie voor die wedstrijd bevoegd is.
 - Ook bij de senioren is het er niet altijd: van drie gespeelde wedstrijden gaf
   er één een verloop (427 gebeurtenissen), de twee andere een lege lijst.
-- **Aanmelden gaat via een Microsoft-scherm (Azure AD B2C), bedoeld voor een
-  mens in een browser.** Er is geen gekende weg om dat met een bewaarde
-  gebruikersnaam en wachtwoord door de Worker te laten doen; het scherm naspelen
-  breekt bij elke wijziging. De aanmelding is ingesteld om terug te keren naar
-  de site van de bond, niet naar TeamAssist.
+- Aanmelden gaat via Azure AD B2C, met een gebruikersnaam en een wachtwoord op
+  een gewone pagina, zonder captcha. De Worker kan die stappen zelf doorlopen
+  (nog niet geprobeerd met een echt account). Wijzigt de bond de pagina, dan
+  breekt het.
 - **Niet geweten:** of het verloop tijdens de wedstrijd al bijwerkt.
 
-**Voorstel (nog te beslissen): geen wachtwoord bewaren, wel de bond om een
-officiële toegang per club vragen.** Komt die er:
-- de sleutel als secret bij de Worker, niet in een scherm en niet in D1
-  (`instellingen` zit in elke backup), en nooit in een antwoord of logregel;
+**Beslist (Jurgen, 24 december 2026): met een account van basketbal.vlaanderen,
+dat in te stellen is.** Niet eerst een officiële toegang vragen. Voorstel voor
+de uitwerking, nog te bevestigen:
+- stap 1: het account bij *Configuratie*, versleuteld bewaard met een sleutel die
+  als secret bij de Worker staat, nooit terug te lezen, niet in de backup, en met
+  een knop om de aanmelding te testen;
+- stap 2, als de test lukt: het verloop bij de wedstrijden van de eigen ploegen;
 - enkel een wedstrijd die in `wedstrijden` staat, dus van een eigen ploeg; nooit
   een GUID van buitenaf doorsturen;
 - kort bewaren, zodat de bond één oproep krijgt en niet één per kijker;
 - namen van de tegenstander en mailadressen weglaten vóór het antwoord vertrekt.
-
-Zonder toegang kan enkel het openbare deel: HSE en DSE van de eigen club. Ook
-daarvoor eerst de bond vragen: de voorwaarden dekken kalenders, uitslagen en
-rangschikkingen, niet dit.
 
 ---
 
