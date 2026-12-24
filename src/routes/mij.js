@@ -76,7 +76,7 @@ async function officialsKinderen(db, ouderId) {
 }
 
 export async function mij(ctx) {
-  const { db, persoon, rechten, seizoen } = ctx;
+  const { db, persoon, rechten, seizoen, als = null } = ctx;
   const zietAlles = rechten.ploegenMet('team.bekijken') === '*';
   const ploegen = await ploegenVan(db, persoon.id, seizoen.code, zietAlles);
 
@@ -85,7 +85,7 @@ export async function mij(ctx) {
   // negeerde de kop dan stil, en de testbalk beweerde iets dat niet klopte.
   // Bij een lopende testrol zijn de rechten al versmald en is dit false — de
   // testbalk is dan de weg terug, niet het menu.
-  const testrolMogelijk = magTestrolGebruiken(
+  const testrolMogelijk = !als && magTestrolGebruiken(
     rechten,
     await instellingLezen(db, 'testrol_toegelaten', '0'),
     'COACH'
@@ -110,6 +110,8 @@ export async function mij(ctx) {
     rechten: rechten.overzicht(),
     testrol_mogelijk: testrolMogelijk,
     rechten_tonen: zietRechtentabel(rechten),
+    // Aanmelden als (T12): of hij het mag en aanzette, en of het nu bezig is.
+    aanmelden_als: { mogelijk: !als && zietRechtentabel(rechten), aan: !als && persoon.aanmelden_als === 1, bezig: Boolean(als) },
     officials_kinderen: await officialsKinderen(db, persoon.id),
   });
 }

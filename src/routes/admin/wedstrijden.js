@@ -33,7 +33,7 @@ async function begeleidingVan(db, teamGuid, seizoen) {
       `SELECT DISTINCT p.id, p.voornaam, p.achternaam
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
-        WHERE r.team_guid = ? AND r.seizoen = ? AND r.rol IN ('COORD', 'COACH', 'PLOEGV') AND p.actief = 1`
+        WHERE r.team_guid = ? AND r.seizoen = ? AND r.rol IN ('COORD', 'COACH', 'PLOEGV') AND p.actief = 1 AND p.is_testpersoon = 0`
     )
     .bind(teamGuid, seizoen)
     .all();

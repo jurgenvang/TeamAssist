@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.50.0** (op `main` sinds 24 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.51.0** (op een werkbranch; 0.50.0 op `main` sinds 24 december 2026)
 
 ---
 
@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.51.0 (T12)** — `migratie-0.51.0.sql` uitvoeren **vóór** het live gaat.
 - **0.50.0 (V43)** — migratie gedaan, staat op `main`. De ochtend nadien bij *Dagelijks beheer → Aanduidingen van de bond* kijken of
   alle clubs aan de beurt kwamen (ongeveer 248).
 - **0.49.0 (leden)** — *Ploegen → Spelers en staf ophalen*, de droogloop nakijken
@@ -78,7 +79,6 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 
 | Versie | Wat | Hangt af van |
 |---|---|---|
-| 0.51.0 | T12: aanmelden als — nodig om de overschakeling na te kijken als official, coach of ouder | |
 | 0.52.0 | T24: eigen wedstrijden (oefenwedstrijden, toernooien, CSV) | |
 | 0.53.0 | T24: welkomstmail en handleiding | afzenderdomein bij Resend |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
@@ -425,6 +425,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.48.0 | Het tabblad *Logboek*, zoals in YOAssist (bij het overzetten vergeten): filters, zoeken, afvinken, enkel voor `systeem.beheren`. Bovenaan de geplande taken uit `taak_runs`, met de supabase-ping, en een melding als de cron zelf stilstaat. Een geslaagde ping is bewust geen logregel. Geen wijziging in D1. 1075 tests. |
 | 0.49.0 | Spelers en coaches uit `RelatiesByOrgGuid`, omdat de bond sinds 24 november 2026 `null` geeft op `TeamDetailByGuid`. Eén oproep, enkel wie in een gevolgde ploeg zit wordt bewaard, een droogloop met namen, en de nachtelijke ophaling wacht op een eerste nazicht (`instellingen.leden_bron`). Geen wijziging in D1. 1082 tests. |
 | 0.50.0 | V43: de eigen aanduidingen van de bond, uit de wedstrijden van alle clubs (45 per keer, zes keer per nacht). In Aanduidingen, Mijn agenda, agendalink en herinneringen; een botsing bij het aanduiden. Migratie `migratie-0.50.0.sql`. 1099 tests. |
+| 0.51.0 | T12: aanmelden als iemand anders, met een vaste testpersoon. Per beheerder, elke keuze en wijziging in het logboek, berichten enkel naar de gekozen persoon. Migratie `migratie-0.51.0.sql`. 1115 tests. |
 | 0.47.0 | T23, uit het nazicht. **Ploeggenoten**: bij *Mijn ploegen* op het Overzicht klapt een ploeg open met de namen van de spelers en de begeleiding — enkel namen, ook in het antwoord van de nieuwe route `GET /api/ploeg/namen` (recht `team.spelers.namen`, dat al sinds 0.1.0 bestond). **De begeleiding ziet haar ploeg in Mijn agenda**, in een sectie per functie (*Als coach*, *Als coördinator*, *Als ploegverantwoordelijke*), als de gedeelde kaart met een link die de aanwezigheid bij Ploegen meteen opent; ook bij *Kijken als …*; een beheerder zonder functie krijgt geen sectie. **De tabel *Rechten*** staat dichtgeklapt en is er enkel nog voor een beheerder, ook terwijl hij met een andere rol kijkt. Datums bij de gemelde problemen en de woensdaglijsten voluit, de ontvangst in Brusselse tijd; zeven tabbladen passen op een laptop. Geen schemawijziging. 1056 tests. |
 | 0.46.1 | Nazicht van 0.46.0, elk scherm in Chromium voor acht soorten gebruikers, op telefoon en laptop, licht en donker. **Ploegen was leeg voor een coach, coördinator of ploegverantwoordelijke die geen beheerder is** (de lijst kwam van een route met `systeem.beheren`): nieuwe route `GET /api/ploegen` met de ploegen die iemand begeleidt, zonder de knoppen die enkel een beheerder kan gebruiken; wie één ploeg heeft, ziet ze meteen open. Een speler of ouder krijgt het (voor hem lege) tabblad niet meer. **Bij een uitwedstrijd staat de thuisploeg vooraan**, zoals de uitslag zelf (thuis–uit): `38-61` las als een nederlaag terwijl de ploeg won. Het cluboverzicht toonde de ruwe uitslag (`45- 40`) en een browserblauwe link. Op een telefoon staken de taken, de aanwezigheid en de instellingen buiten beeld; keuzelijsten zien eruit als de velden ernaast; een lange naam duwt de clubnaam niet meer weg. Donkere modus: groen, rood en amber als tekst zijn leesbaar. Mijn club ververst na bewaren bij Mijn voorkeuren; Escape sluit het naammenu. Geen schemawijziging. 1040 tests. |
 | 0.46.0 | T7: het tabblad **Mijn club**, voor iedereen, meteen na Overzicht: de wedstrijden van de gevolgde ploegen van het vorige tot het komende weekend, als de gedeelde kaart per dag, met de uitslag en het wedstrijdblad. Standaard je eigen ploegen (ook die van je kinderen), of alle als je aan geen enkele hangt. *Ploegen kiezen* bovenaan en *Mijn club* bij Mijn voorkeuren, met per ploeg *tonen* en *op de hoogte houden*; wie een ploeg op de hoogte houdt, krijgt na elke ophaling één gebundeld bericht bij een gewijzigde datum, uur of zaal, of een nieuwe uitslag (standaard uit). Een uitslag staat voortaan zonder de opvulspaties van de bond op elke kaart (`62-58`), zonder de bewaarde gegevens te veranderen. Schema: tabel `mijnclub_ploegen` (CREATE, `migratie-0.46.0.sql`). Ook uitgeklaard: V43. 1036 tests. |
@@ -1397,7 +1398,12 @@ nu toe onbereikbaar omdat er nergens een `bron: 'club'`-rol kon ontstaan.
 - **Waar?** Bij het persoonsscherm, naast de ploegenlijst — geen apart
   overzicht per rol.
 
-### T12 — Als ADMIN met verschillende profielen kunnen aanmelden om te testen
+### T12 — Als ADMIN met verschillende profielen kunnen aanmelden om te testen — **gebouwd in 0.51.0**
+**Bij het bouwen beslist:** een keuze vervalt na twaalf uur en moet in het logboek
+staan om te gelden. Enkele acties kunnen niet als een ander (`enkelZelf` in
+`src/index.js`): wat van de persoon zelf moet komen, en wat anderen eenmalig een
+bericht geeft. De testpersoon kan niet aangeduid worden en geen taak krijgen.
+
 **Nog uit te werken.** De bestaande testrol (`beperkTot()`, sinds 0.7.x)
 lost dit niet op, en dat is nu expliciet vastgesteld, niet enkel vermoed: ze
 berekent de **doorsnede** van de echte rechten van de beheerder en een

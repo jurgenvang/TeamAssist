@@ -412,6 +412,12 @@ nav button[aria-current='true'] {
 [data-modus="donker"] nav button[aria-current='true'] { background: var(--achtergrond); }
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] nav button[aria-current='true'] { background: var(--achtergrond); } }
 
+/* Aanmelden als: de profielen om uit te kiezen */
+.alslijst { list-style: none; margin: .5rem 0; padding: 0; max-width: 30rem; }
+.alslijst li { margin: 0 0 .4rem; }
+.alslijst button { width: 100%; text-align: left; }
+.alslijst button .klein { display: block; margin: .1rem 0 0; }
+
 /* Balk die toont dat je met een andere rol kijkt. Permanent zichtbaar: zonder
    die stand vergeet je het en meld je een fout die er niet is. */
 .testbalk {

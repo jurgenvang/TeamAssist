@@ -80,7 +80,7 @@ export async function aanwezigheidTonen(ctx) {
          JOIN personen p ON p.id = ts.persoon_id
          LEFT JOIN aanwezigheden a
            ON a.soort = ? AND a.activiteit_id = ? AND a.persoon_id = p.id
-        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY p.achternaam, p.voornaam`
     )
     .bind(soort, activiteitId, activiteit.team_guid, activiteit.seizoen)

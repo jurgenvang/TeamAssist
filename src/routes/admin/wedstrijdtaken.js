@@ -76,8 +76,9 @@ export async function wedstrijdtaakToewijzen(ctx) {
   if (!taak) return fout(404, 'die wedstrijdtaak bestaat niet');
   if (!rechten.mag('team.selectie.beheren', taak.team_guid)) return fout(403, 'geen recht op deze ploeg');
 
-  const persoonRij = await db.prepare(`SELECT id, actief FROM personen WHERE id = ?`).bind(persoon_id).first();
+  const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
   if (!persoonRij) return fout(404, 'die persoon bestaat niet');
+  if (persoonRij.is_testpersoon) return fout(400, 'de testpersoon kan geen taak krijgen: die komt in de echte lijsten');
   if (!persoonRij.actief) return fout(400, 'die persoon is niet actief');
 
   await db
@@ -129,7 +130,7 @@ export async function taakKandidaten(ctx) {
   const rijen = await db
     .prepare(
       `SELECT id, voornaam, achternaam FROM personen
-        WHERE actief = 1
+        WHERE actief = 1 AND is_testpersoon = 0
         ORDER BY lower(achternaam), lower(voornaam)`
     )
     .all();

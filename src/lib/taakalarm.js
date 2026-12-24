@@ -77,7 +77,7 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '', { al
     const beheerders = await db
       .prepare(
         `SELECT DISTINCT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
-          WHERE r.rol = 'ADMIN' AND p.actief = 1`
+          WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
       )
       .all();
     const ontvangers = beheerders.results ?? [];

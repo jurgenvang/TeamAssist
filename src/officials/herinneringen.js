@@ -174,7 +174,7 @@ export async function vulNogIn(ctx) {
   const o = await db
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, max(CASE WHEN r.rol = 'YOPLUS' THEN 1 ELSE 0 END) AS vanaf_u14
-         FROM rollen r JOIN personen p ON p.id = r.persoon_id AND p.actief = 1
+         FROM rollen r JOIN personen p ON p.id = r.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
         WHERE r.rol IN ('YO', 'YOPLUS')
         GROUP BY p.id ORDER BY p.voornaam, p.achternaam`
     )

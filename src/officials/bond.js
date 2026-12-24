@@ -95,7 +95,7 @@ export function leesBondAanduidingen(records, opNaam, vandaag) {
 }
 
 const IS_OFFICIAL = `SELECT ro.persoon_id FROM rollen ro JOIN personen p ON p.id = ro.persoon_id
-  WHERE ro.rol IN ('YO', 'YOPLUS') AND p.actief = 1`;
+  WHERE ro.rol IN ('YO', 'YOPLUS') AND p.actief = 1 AND p.is_testpersoon = 0`;
 
 /** Elke official met de naam waarop bij de bond gezocht wordt. */
 async function officialsMetNaam(db) {

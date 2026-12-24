@@ -50,7 +50,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
     .prepare(
       `SELECT id, voornaam, achternaam, naam_vbl, naam_bron, rel_guid, lid_nr,
               geboortedatum, geboortedatum_bron
-         FROM personen WHERE actief = 1`
+         FROM personen WHERE actief = 1 AND is_testpersoon = 0`
     )
     .all();
 
@@ -59,7 +59,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
       `SELECT ts.persoon_id, ts.bij_bond, ts.bron, p.rel_guid, p.voornaam || ' ' || p.achternaam AS naam
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
-        WHERE ts.team_guid = ? AND ts.seizoen = ?`
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.is_testpersoon = 0`
     )
     .bind(guid, seizoen)
     .all();
@@ -69,7 +69,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
       `SELECT r.id, r.persoon_id, r.bron, p.rel_guid, p.voornaam || ' ' || p.achternaam AS naam
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
-        WHERE r.rol = 'COACH' AND r.team_guid = ? AND r.seizoen = ?`
+        WHERE r.rol = 'COACH' AND r.team_guid = ? AND r.seizoen = ? AND p.is_testpersoon = 0`
     )
     .bind(guid, seizoen)
     .all();

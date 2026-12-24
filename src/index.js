@@ -10,6 +10,8 @@ import { tokenUitVerzoek, verifieerToken } from './lib/supabase.js';
 import { identiteitVoor } from './lib/identiteit.js';
 import { rechtenVoor } from './lib/rechten-db.js';
 import { beperkTot, magTestrolGebruiken } from './lib/rechten.js';
+import { neemAan } from './lib/aanmeldenals.js';
+import { profielenTonen, alsKiezen, alsSchakelen, testpersoonMaken } from './routes/aanmelden-als.js';
 import { seizoenUitVerzoek } from './lib/seizoen.js';
 import { voerPingUit } from './lib/ping.js';
 import { brusselUur, brusselWeekdag } from './lib/klok.js';
@@ -119,6 +121,14 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: (c) => sessieStoppen(c) },
 
   { methode: 'GET', pad: '/api/mij', doe: mij },
+  // Aanmelden als iemand anders (T12). `enkelZelf`: kan niet terwijl je als een
+  // ander aangemeld bent — omdat het van de persoon zelf moet komen, omdat het
+  // zijn toestellen of zijn ongelezen berichten raakt, of omdat anderen er
+  // eenmalig bericht van horen te krijgen (dat blijft in zo'n sessie weg).
+  { methode: 'GET', pad: '/api/mij/als', recht: 'systeem.beheren', enkelZelf: true, doe: profielenTonen },
+  { methode: 'POST', pad: '/api/mij/als', recht: 'systeem.beheren', enkelZelf: true, doe: alsKiezen },
+  { methode: 'POST', pad: '/api/mij/als/schakelaar', recht: 'systeem.beheren', enkelZelf: true, doe: alsSchakelen },
+  { methode: 'POST', pad: '/api/mij/als/testpersoon', recht: 'systeem.beheren', enkelZelf: true, doe: testpersoonMaken },
   // Mijn agenda (T21): trainingen, wedstrijden, fluiten en taken van het gezin.
   { methode: 'GET', pad: '/api/mij/agenda', doe: agenda },
   // Mijn club (T7): over jezelf; de route kijkt zelf welke ploegen je ziet.
@@ -129,14 +139,14 @@ export const ROUTES = [
   // Berichten ook naar de ouders (0.32.0): over jezelf of een eigen kind;
   // dat het een eigen kind is, controleert de route tegen ouder_kind.
   { methode: 'GET', pad: '/api/meelezen', doe: meelezenTonen },
-  { methode: 'POST', pad: '/api/meelezen', doe: meelezenZetten },
-  { methode: 'POST', pad: '/api/meelezen/antwoord', doe: meelezenAntwoord },
+  { methode: 'POST', pad: '/api/meelezen', enkelZelf: true, doe: meelezenZetten },
+  { methode: 'POST', pad: '/api/meelezen/antwoord', enkelZelf: true, doe: meelezenAntwoord },
   // Module Officials (0.33.0). Voor de official zelf of namens een kind: de
   // route rekent de rechten van wie het gaat om (officials/routes.js).
   { methode: 'GET', pad: '/api/officials/wedstrijden', doe: officialsWedstrijden },
   { methode: 'POST', pad: '/api/officials/beschikbaarheid', doe: beschikbaarheidZetten },
   { methode: 'POST', pad: '/api/officials/probleem', doe: probleemMelden },
-  { methode: 'POST', pad: '/api/admin/officials/sync', recht: 'officials.beheren', doe: officialsSync },
+  { methode: 'POST', pad: '/api/admin/officials/sync', recht: 'officials.beheren', enkelZelf: true, doe: officialsSync },
   { methode: 'GET', pad: '/api/admin/officials/overzicht', recht: 'officials.beheren', doe: clubOverzicht },
   { methode: 'GET', pad: '/api/admin/officials/kandidaten', recht: 'officials.beheren', doe: kandidatenTonen },
   { methode: 'POST', pad: '/api/admin/officials/aanduiden', recht: 'officials.beheren', doe: aanduiden },
@@ -155,7 +165,7 @@ export const ROUTES = [
   // beheert de officials niet, maar sluit wel de maand af.
   { methode: 'GET', pad: '/api/admin/officials/facturatie', recht: 'officials.vergoedingen', doe: facturatieOverzicht },
   { methode: 'GET', pad: '/api/admin/officials/facturatie/voorbeeld', recht: 'officials.vergoedingen', doe: facturatieVoorbeeld },
-  { methode: 'POST', pad: '/api/admin/officials/facturatie/afsluiten', recht: 'officials.vergoedingen', doe: facturatieAfsluiten },
+  { methode: 'POST', pad: '/api/admin/officials/facturatie/afsluiten', recht: 'officials.vergoedingen', enkelZelf: true, doe: facturatieAfsluiten },
   { methode: 'GET', pad: '/api/admin/officials/facturatie/staat', recht: 'officials.vergoedingen', doe: facturatieStaat },
   { methode: 'GET', pad: '/api/admin/officials/facturatie/officials', recht: 'officials.vergoedingen', doe: facturatiePerOfficial },
   { methode: 'POST', pad: '/api/admin/officials/facturatie/ontvangers', recht: 'officials.vergoedingen', doe: ontvangersZetten },
@@ -178,25 +188,25 @@ export const ROUTES = [
   // header meesturen). Het pad van de kalender bevat de sleutel: een prefix.
   { methode: 'GET', pad: '/api/extern/aanduidingen', publiek: true, doe: externeAanduidingen },
   { methode: 'GET', pad: '/api/kalender/', prefix: true, publiek: true, doe: kalender },
-  { methode: 'POST', pad: '/api/officials/agenda', doe: agendaLink },
+  { methode: 'POST', pad: '/api/officials/agenda', enkelZelf: true, doe: agendaLink },
   { methode: 'GET', pad: '/api/officials/voorkeuren', doe: officialsVoorkeurenTonen },
   { methode: 'POST', pad: '/api/officials/voorkeuren', doe: officialsVoorkeurenBewaren },
   // Mijn berichten en de banner: over jezelf, zoals /api/mij. Elke query
   // filtert op de persoon uit het token.
   { methode: 'GET', pad: '/api/berichten', doe: berichtenTonen },
   { methode: 'GET', pad: '/api/berichten/ongelezen', doe: berichtenOngelezen },
-  { methode: 'POST', pad: '/api/berichten/gelezen', doe: berichtGelezen },
-  { methode: 'POST', pad: '/api/berichten/verwijderen', doe: berichtVerwijderen },
+  { methode: 'POST', pad: '/api/berichten/gelezen', enkelZelf: true, doe: berichtGelezen },
+  { methode: 'POST', pad: '/api/berichten/verwijderen', enkelZelf: true, doe: berichtVerwijderen },
   { methode: 'GET', pad: '/api/mededeling', doe: mededelingTonen },
-  { methode: 'POST', pad: '/api/mededeling/wegklikken', doe: mededelingWegklikken },
+  { methode: 'POST', pad: '/api/mededeling/wegklikken', enkelZelf: true, doe: mededelingWegklikken },
   // Meldingen op dit toestel: ook over jezelf.
-  { methode: 'POST', pad: '/api/push/abonneer', doe: pushAbonneer },
-  { methode: 'POST', pad: '/api/push/afmelden', doe: pushAfmelden },
+  { methode: 'POST', pad: '/api/push/abonneer', enkelZelf: true, doe: pushAbonneer },
+  { methode: 'POST', pad: '/api/push/afmelden', enkelZelf: true, doe: pushAfmelden },
   { methode: 'GET', pad: '/api/push/toestellen', doe: pushToestellen },
-  { methode: 'POST', pad: '/api/push/test', doe: pushTest },
+  { methode: 'POST', pad: '/api/push/test', enkelZelf: true, doe: pushTest },
   // Een mededeling plaatsen: enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/mededeling', recht: 'systeem.beheren', doe: mededelingHuidige },
-  { methode: 'POST', pad: '/api/admin/mededeling', recht: 'systeem.beheren', doe: mededelingPlaatsen },
+  { methode: 'POST', pad: '/api/admin/mededeling', recht: 'systeem.beheren', enkelZelf: true, doe: mededelingPlaatsen },
   { methode: 'POST', pad: '/api/admin/mededeling/intrekken', recht: 'systeem.beheren', doe: mededelingIntrekken },
 
   // Aanwezigheid opgeven. Geen route.recht: het team waar het over gaat komt
@@ -316,7 +326,7 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: wedstrijdenTonen,
   },
-  { methode: 'POST', pad: '/api/admin/wedstrijden/sync', recht: 'systeem.beheren', doe: wedstrijdenSync },
+  { methode: 'POST', pad: '/api/admin/wedstrijden/sync', recht: 'systeem.beheren', enkelZelf: true, doe: wedstrijdenSync },
 
   // Het sjabloon voor wat de bond niet levert: e-mail, telefoon, adres, ouders.
   // Enkel wie personen mag beheren; het aanmaken van ouders die dit oplevert,
@@ -395,12 +405,25 @@ async function bouwContext(request, env, route) {
 
   let rechten = await rechtenVoor(env.DB, gevonden.persoon.id, seizoen.code);
 
+  // Aanmelden als iemand anders (T12): vanaf hier is de gekozen persoon de
+  // persoon van dit verzoek. Klopt er iets niet, dan weigeren en niet stil
+  // verdergaan als de beheerder zelf.
+  let persoon = gevonden.persoon;
+  let als = null;
+  const gekozen = request.headers.get('x-teamassist-als');
+  if (gekozen) {
+    const doel = await neemAan(env.DB, { beheerder: persoon, rechten, id: gekozen, seizoen: seizoen.code });
+    if (!doel) return { fout: fout(403, 'kies opnieuw als wie je wil werken', { reden: 'als' }) };
+    als = { beheerder: persoon };
+    ({ persoon, rechten } = doel);
+  }
+
   // De testrol. Drie voorwaarden, en alle drie moeten ze kloppen: de instelling
   // staat aan, de persoon is werkelijk beheerder, en er is een rol gevraagd.
   // De uitkomst is altijd de doorsnede met wat hij echt mag — de schakelaar kan
   // daardoor enkel wegnemen.
   const gevraagdeRol = request.headers.get('x-teamassist-rol');
-  if (gevraagdeRol) {
+  if (gevraagdeRol && !als) {
     const toegelaten = await instellingLezen(env.DB, 'testrol_toegelaten', '0');
     if (magTestrolGebruiken(rechten, toegelaten, gevraagdeRol)) {
       rechten = beperkTot(rechten, gevraagdeRol, request.headers.get('x-teamassist-team'));
@@ -413,7 +436,22 @@ async function bouwContext(request, env, route) {
     return { fout: fout(403, 'geen recht op deze actie') };
   }
 
-  return { ctx: { db: env.DB, env, request, persoon: gevonden.persoon, rechten, seizoen } };
+  if (!als) return { ctx: { db: env.DB, env, request, persoon, rechten, seizoen, als } };
+
+  if (route.enkelZelf) return { fout: fout(403, 'dat kan enkel als je onder je eigen naam werkt') };
+  // Wat hij wijzigt, staat elders op naam van de gekozen persoon. Deze regel
+  // zegt wie het werkelijk deed.
+  if (request.method !== 'GET') {
+    await logSchrijf(env.DB, {
+      soort: 'beheer',
+      wie: als.beheerder.id,
+      wat: `gewijzigd als ${persoon.voornaam} ${persoon.achternaam}`.trim(),
+      details: route.pad,
+    });
+  }
+  // Via env en niet via ctx: wie een bericht verstuurt, heeft env nodig voor de
+  // sleutels. Zo kan geen enkele weg naar verwittigen.js deze grens verliezen.
+  return { ctx: { db: env.DB, env: { ...env, ALS_PERSOON: persoon.id }, request, persoon, rechten, seizoen, als } };
 }
 
 export default {

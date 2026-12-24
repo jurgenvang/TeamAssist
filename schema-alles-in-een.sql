@@ -134,7 +134,14 @@ CREATE TABLE personen (
   -- Welke tabbladen iemand voor zichzelf verborg (0.42.0, I1 fase 4e), als
   -- JSON-lijst van tabblad-id's. NULL: de standaard — Regio uit, de rest aan,
   -- zoals in YOAssist. Zie src/lib/tabbladen.js.
-  verborgen_tabs     TEXT
+  verborgen_tabs     TEXT,
+  -- Aanmelden als iemand anders (T12, 0.51.0). Per beheerder, voor zichzelf:
+  -- aan betekent dat hij na het aanmelden een profiel kiest. Zonder
+  -- systeem.beheren doet het niets. Zie src/lib/aanmeldenals.js.
+  aanmelden_als      INTEGER NOT NULL DEFAULT 0 CHECK (aanmelden_als IN (0, 1)),
+  -- De vaste testpersoon. Hoort in geen enkele lijst met echte mensen:
+  -- test/testpersoon.test.mjs loopt elke query op deze tabel na.
+  is_testpersoon     INTEGER NOT NULL DEFAULT 0 CHECK (is_testpersoon IN (0, 1))
 );
 
 CREATE INDEX idx_personen_email ON personen (email);
@@ -349,6 +356,8 @@ CREATE TABLE berichten (
   soort      TEXT,
   kort       TEXT,
   gelezen_op TEXT,
+  -- Verstuurd terwijl een beheerder als deze persoon aangemeld was (0.51.0).
+  is_test    INTEGER NOT NULL DEFAULT 0 CHECK (is_test IN (0, 1)),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
 

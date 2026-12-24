@@ -32,7 +32,7 @@ export async function ploeggenoten(ctx) {
       `SELECT p.voornaam, p.achternaam
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
-        WHERE ts.team_guid = ? AND ts.seizoen = ? AND ts.bij_bond = 1 AND p.actief = 1
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND ts.bij_bond = 1 AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY lower(p.voornaam), lower(p.achternaam)`
     )
     .bind(guid, seizoen.code)
@@ -43,7 +43,7 @@ export async function ploeggenoten(ctx) {
       `SELECT p.id, p.voornaam, p.achternaam, r.rol
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
-        WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1
+        WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY CASE r.rol WHEN 'COACH' THEN 1 WHEN 'COORD' THEN 2 ELSE 3 END, lower(p.voornaam), lower(p.achternaam)`
     )
     .bind(guid, seizoen.code)

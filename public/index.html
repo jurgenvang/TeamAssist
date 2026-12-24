@@ -44,6 +44,7 @@
         <div class="naammenu-kop" id="naammenu-beheer-kop" hidden>Beheer</div>
         <div id="naammenu-beheer"></div>
         <button type="button" role="menuitem" id="naammenu-testrol" hidden>Kijken als …</button>
+        <button type="button" role="menuitem" id="naammenu-als" hidden>Aanmelden als …</button>
         <div class="naammenu-scheiding" id="naammenu-scheiding" hidden></div>
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
@@ -79,8 +80,32 @@
     </details>
   </section>
 
+  <!-- Aanmelden als (0.51.0): na het aanmelden, enkel voor een beheerder die het
+       bij Mijn voorkeuren aanzette. Gevuld door aanmelden-als.js. -->
+  <section id="alskeuze" hidden>
+    <h2>Als wie wil je werken?</h2>
+    <form><button type="button" id="alszelf">Als mezelf</button></form>
+    <div id="alsmelding" class="melding" hidden></div>
+    <h3>Testpersoon</h3>
+    <p class="klein">Staat in geen enkele lijst. Geef hem op zijn fiche de rollen en ploegen die je wil proberen.</p>
+    <ul id="alstest" class="alslijst"></ul>
+    <form><button type="button" class="stil" id="alstestinstellen">Testpersoon maken</button></form>
+    <h3>Iemand van de club</h3>
+    <p class="klein">Je ziet en doet dan alles zoals die persoon. Wat je wijzigt, is echt. Je keuze komt in het logboek.</p>
+    <form id="alszoekform">
+      <input type="text" id="alszoek" placeholder="naam" minlength="2" required autocomplete="off" aria-label="Naam">
+      <button type="submit" class="stil">Zoeken</button>
+    </form>
+    <ul id="alslijst" class="alslijst"></ul>
+    <p class="klein" id="alsniemand" hidden>Niemand gevonden met die naam.</p>
+  </section>
+
   <!-- De app -->
   <div id="app" hidden>
+    <div id="alsbalk" class="testbalk" hidden>
+      <span id="alsbalktekst"></span>
+      <button type="button" id="alsstop">Stoppen of iemand anders</button>
+    </div>
     <div id="testbalk" class="testbalk" hidden>
       <span id="testbalktekst"></span>
       <button type="button" id="testrolstop">Terug naar mijn eigen rollen</button>
@@ -682,6 +707,14 @@
         <button type="button" class="stil" id="voorkeurensluiten">Sluiten</button>
       </form>
       <div id="voorkeurenmelding" class="melding" hidden></div>
+
+      <!-- Aanmelden als (0.51.0), enkel voor een beheerder -->
+      <div id="alsblok" hidden>
+        <h3>Aanmelden als iemand anders</h3>
+        <label class="vinkje"><input type="checkbox" id="alsaan"> Na het aanmelden kiezen als wie ik werk</label>
+        <p class="klein">Om na te kijken wat een official, coach of ouder ziet. Berichten gaan dan enkel naar de gekozen persoon, met [TEST] in het onderwerp.</p>
+        <div id="alsschakelmelding" class="melding" hidden></div>
+      </div>
 
       <!-- Tabbladen per stuk uitzetten (0.42.0); gevuld door voorkeuren.js -->
       <div id="tabbladenblok" hidden>

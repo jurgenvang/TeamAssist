@@ -61,7 +61,7 @@ test('elke uitkomst van /api/mij wordt uitgelegd', () => {
 });
 
 test('de sessie wordt enkel bij een 401 weggegooid, niet bij een storing', () => {
-  const begin = app.indexOf("const uitkomst = await api('/api/mij')");
+  const begin = app.indexOf("let uitkomst = await api('/api/mij')");
   const eind = app.indexOf('// --- knoppen');
   const inStart = app.slice(begin, eind);
   assert.equal((inStart.match(/afmelden\(\)/g) ?? []).length, 1);

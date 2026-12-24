@@ -10,7 +10,7 @@ async function metRol(db, rollen) {
   const r = await db
     .prepare(
       `SELECT DISTINCT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
-        WHERE r.rol IN (${rollen.map(() => '?').join(', ')}) AND p.actief = 1
+        WHERE r.rol IN (${rollen.map(() => '?').join(', ')}) AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY p.id`
     )
     .bind(...rollen)

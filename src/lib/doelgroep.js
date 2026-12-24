@@ -55,7 +55,7 @@ export async function ontvangers(db, { doelgroep, team_guid = null, seizoen }) {
       `SELECT p.id, p.email
          FROM personen p,
               (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
-        WHERE p.actief = 1
+        WHERE p.actief = 1 AND p.is_testpersoon = 0
           AND EXISTS (SELECT 1 FROM accounts a WHERE a.persoon_id = p.id)
           AND ${inDoelgroep('p.id', 'm')}
         ORDER BY p.id`

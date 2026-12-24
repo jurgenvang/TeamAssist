@@ -116,7 +116,7 @@ export async function verwittigPloegen(ctx, ronde, nu = new Date()) {
   const p = await db
     .prepare(
       `SELECT DISTINCT ro.team_guid, p.id, p.voornaam
-         FROM rollen ro JOIN personen p ON p.id = ro.persoon_id AND p.actief = 1
+         FROM rollen ro JOIN personen p ON p.id = ro.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
         WHERE ro.rol IN ('PLOEGV', 'COACH') AND ro.seizoen = ?
         ORDER BY p.voornaam`
     )
@@ -140,7 +140,7 @@ export async function verwittigPloegen(ctx, ronde, nu = new Date()) {
     .prepare(
       `SELECT DISTINCT p.voornaam || ' ' || p.achternaam AS naam, p.email
          FROM rollen r JOIN personen p ON p.id = r.persoon_id
-        WHERE r.rol = 'YOADM' AND p.actief = 1 AND p.email IS NOT NULL AND p.email != ''
+        WHERE r.rol = 'YOADM' AND p.actief = 1 AND p.is_testpersoon = 0 AND p.email IS NOT NULL AND p.email != ''
         ORDER BY p.voornaam`
     )
     .all();

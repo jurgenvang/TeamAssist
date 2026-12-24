@@ -71,7 +71,7 @@ export async function automatischAanvullen(ctx) {
       `SELECT b.wedstrijd_id, p.id, p.voornaam, p.achternaam,
               max(CASE WHEN ro.rol = 'YOPLUS' THEN 1 ELSE 0 END) AS vanaf_u14
          FROM officials_beschikbaarheid b
-         JOIN personen p ON p.id = b.persoon_id AND p.actief = 1
+         JOIN personen p ON p.id = b.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
          JOIN rollen ro ON ro.persoon_id = p.id AND ro.rol IN ('YO', 'YOPLUS')
          JOIN wedstrijden w ON w.id = b.wedstrijd_id
          JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id

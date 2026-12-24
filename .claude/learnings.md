@@ -90,6 +90,11 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   club: 248 op 24 december 2026. Een opvraging 'alle clubs' of 'per
   scheidsrechter' bestaat niet. Samen is dat ongeveer 23 MB per ronde.
 
+- **Een grens op berichten hoort in `env`, niet in `ctx`** (0.51.0). Handlers bouwen
+  soms zelf een nieuwe ctx, maar zonder env kan niemand versturen.
+- **`personen` lezen? Denk aan de testpersoon.** `test/testpersoon.test.mjs` faalt
+  tot de query hem uitsluit of met een reden in de lijst staat.
+
 ## Werkwijze
 
 - **Bij het overzetten uit een andere app: de schermen en routes naast elkaar

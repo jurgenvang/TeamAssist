@@ -354,7 +354,7 @@ export async function kandidatenTonen(ctx) {
          JOIN personen p ON p.id = ro.persoon_id
          LEFT JOIN officials_beschikbaarheid b ON b.persoon_id = p.id AND b.wedstrijd_id = ?1
          LEFT JOIN officials_aanduidingen a ON a.persoon_id = p.id AND a.wedstrijd_id = ?1
-        WHERE ro.rol IN ('YO', 'YOPLUS') AND p.actief = 1
+        WHERE ro.rol IN ('YO', 'YOPLUS') AND p.actief = 1 AND p.is_testpersoon = 0
         GROUP BY p.id
         ORDER BY p.voornaam, p.achternaam`
     )
@@ -404,8 +404,9 @@ export async function aanduiden(ctx) {
   if (!w.scope) return fout(409, 'zet deze wedstrijd eerst in de aanduidingslijst');
   if (w.forfait) return fout(409, 'deze wedstrijd gaat niet door: er is forfait gegeven');
 
-  const official = await db.prepare(`SELECT id, voornaam, achternaam, actief FROM personen WHERE id = ?`).bind(persoonId).first();
+  const official = await db.prepare(`SELECT id, voornaam, achternaam, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoonId).first();
   if (!official) return fout(404, 'die persoon bestaat niet');
+  if (official.is_testpersoon) return fout(409, 'de testpersoon kan je niet aanduiden: dat komt in de echte lijsten');
   if (!official.actief) return fout(409, 'deze persoon staat op inactief');
   const rol = await rollenVanOfficial(db, persoonId);
   if (!rol.official) return fout(409, `${official.voornaam} is geen Youth Official (rol YO of YO+)`);

@@ -35,6 +35,16 @@ import { stuurPush } from './push.js';
 import { logSchrijf } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
 
+// Aangemeld als iemand anders (T12): een derde begrenzing, naast bericht_modus.
+// Er vertrekt enkel iets naar de gekozen persoon zelf, en dat zegt dat het een
+// test is. src/index.js zet ALS_PERSOON in env.
+const ALS_UITLEG = 'Dit is een test: een beheerder was aangemeld als jou. Je hoeft niets te doen.';
+const REDEN_ALS = 'aangemeld als iemand anders';
+
+function logTegengehouden(db, aan, onderwerp) {
+  return logSchrijf(db, { soort: 'beheer', wat: `bericht niet verstuurd (${REDEN_ALS})`, details: `${aan}: ${onderwerp}` });
+}
+
 async function instelling(db, sleutel) {
   const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = ?`).bind(sleutel).first();
   return rij?.waarde || null;
@@ -120,6 +130,16 @@ function pushTekst(kort, inhoud) {
  */
 export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false }) {
   const { db } = ctx;
+  const als = ctx.env?.ALS_PERSOON ?? null;
+  if (als) {
+    if (persoon_id !== als) {
+      await logTegengehouden(db, persoon_id, onderwerp);
+      return { verstuurd: false, reden: REDEN_ALS };
+    }
+    onderwerp = `[TEST] ${onderwerp}`;
+    inhoud = `${ALS_UITLEG}\n\n${inhoud}`;
+    kort = kort ? `[TEST] ${kort}` : null;
+  }
 
   const persoon = await db
     .prepare(
@@ -131,7 +151,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
 
   // Een kind: de ouders krijgen het mee als dat aanstaat (namens.js). Wie
   // geen ouders heeft, heeft een lege lijst — dan verandert er niets.
-  const ouders = persoon && meelezen(persoon).aan ? await oudersVan(db, persoon_id) : [];
+  const ouders = persoon && !als && meelezen(persoon).aan ? await oudersVan(db, persoon_id) : [];
 
   const modus = altijd ? 'normaal' : (await instelling(db, 'bericht_modus')) || 'omleiden';
 
@@ -181,8 +201,8 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
   // keer te tonen. `kanaal` zegt wat er bij de persoon zeker aankwam: mail als
   // die vertrok, anders push; kwam het enkel bij de ouders, dan 'mail'.
   await db
-    .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort) VALUES (?, ?, ?, ?, ?, ?)`)
-    .bind(persoon_id, zelf.mail || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort)
+    .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, is_test) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .bind(persoon_id, zelf.mail || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort, als ? 1 : 0)
     .run();
 
   return { verstuurd: true, omgeleid: false, mail: zelf.mail, push: zelf.push, ouders: ouderBereikt };
@@ -304,6 +324,10 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
   const metMail = ontvangers.filter((o) => o.email);
   const zonderMail = ontvangers.length - metMail.length;
   const uitkomst = { verstuurd: 0, mislukt: 0, zonderMail };
+  if (env?.ALS_PERSOON) {
+    await logTegengehouden(db, `${ontvangers.length} ontvangers`, onderwerp);
+    return { ...uitkomst, reden: REDEN_ALS };
+  }
 
   const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
   if (modus === 'uit') {
@@ -391,6 +415,10 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
   const { db, env } = ctx;
   const uitkomst = { verstuurd: 0, mislukt: 0 };
   if (!adressen.length) return uitkomst;
+  if (env?.ALS_PERSOON) {
+    await logTegengehouden(db, adressen.join(', '), onderwerp);
+    return { ...uitkomst, reden: REDEN_ALS };
+  }
 
   const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
   if (modus === 'uit') {

@@ -71,7 +71,7 @@ export async function oudersVan(db, kindId) {
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, p.email
          FROM ouder_kind ok JOIN personen p ON p.id = ok.ouder_id
-        WHERE ok.kind_id = ? AND p.actief = 1
+        WHERE ok.kind_id = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY p.voornaam, p.achternaam`
     )
     .bind(kindId)

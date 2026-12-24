@@ -80,7 +80,9 @@ CREATE TABLE personen (
   gewijzigd          TEXT NOT NULL DEFAULT (datetime('now')),
   agenda_sleutel     TEXT,
   ouders_meelezen    INTEGER CHECK (ouders_meelezen IN (0, 1)),
-  verborgen_tabs     TEXT
+  verborgen_tabs     TEXT,
+  aanmelden_als      INTEGER NOT NULL DEFAULT 0 CHECK (aanmelden_als IN (0, 1)),
+  is_testpersoon     INTEGER NOT NULL DEFAULT 0 CHECK (is_testpersoon IN (0, 1))
 );
 
 CREATE INDEX idx_personen_email ON personen (email);
@@ -205,6 +207,7 @@ CREATE TABLE berichten (
   soort      TEXT,
   kort       TEXT,
   gelezen_op TEXT,
+  is_test    INTEGER NOT NULL DEFAULT 0 CHECK (is_test IN (0, 1)),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
 

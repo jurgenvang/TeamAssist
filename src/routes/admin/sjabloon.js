@@ -35,7 +35,7 @@ async function spelersVanTeam(db, teamGuid, seizoen) {
     .prepare(
       `SELECT p.* FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
-        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY p.achternaam, p.voornaam`
     )
     .bind(teamGuid, seizoen)
@@ -53,7 +53,7 @@ async function ouderkoppelingenVanTeam(db, teamGuid, seizoen) {
          FROM ouder_kind ok
          JOIN personen p ON p.id = ok.ouder_id
         WHERE ok.kind_id IN (SELECT persoon_id FROM team_spelers WHERE team_guid = ? AND seizoen = ?)
-          AND p.email IS NOT NULL`
+          AND p.email IS NOT NULL AND p.is_testpersoon = 0`
     )
     .bind(teamGuid, seizoen)
     .all();

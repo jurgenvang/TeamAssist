@@ -26,6 +26,26 @@ export async function alleTabellen(db) {
   return (rijen.results ?? []).map((r) => r.name);
 }
 
+/**
+ * De testpersoon hoort niet in een backup (T12). Wat van hem is, valt weg; waar
+ * hij enkel iets wijzigde aan andermans rij, blijft die rij staan zonder zijn
+ * naam — anders weigert een herstel ze op de foreign key.
+ */
+function zonderTestpersoon(backup) {
+  const test = new Set((backup.personen ?? []).filter((p) => p.is_testpersoon === 1).map((p) => p.id));
+  if (!test.size) return;
+  backup.personen = backup.personen.filter((p) => !test.has(p.id));
+  for (const naam of Object.keys(backup)) {
+    backup[naam] = backup[naam]
+      .filter((r) => !['persoon_id', 'kind_id', 'ouder_id'].some((k) => test.has(r[k])))
+      .map((r) =>
+        Object.keys(r).some((k) => k.endsWith('_door') && test.has(r[k]))
+          ? Object.fromEntries(Object.entries(r).map(([k, w]) => [k, k.endsWith('_door') && test.has(w) ? null : w]))
+          : r
+      );
+  }
+}
+
 export async function backupExporteren(ctx) {
   const { db } = ctx;
   const tabellen = await alleTabellen(db);
@@ -46,6 +66,8 @@ export async function backupExporteren(ctx) {
       problemen.push({ tabel: naam, reden: String(e?.message || e) });
     }
   }
+
+  zonderTestpersoon(backup);
 
   const datum = new Date().toISOString().slice(0, 10);
   return new Response(JSON.stringify({ gemaakt: new Date().toISOString(), problemen, tabellen: backup }, null, 2), {

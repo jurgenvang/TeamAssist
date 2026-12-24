@@ -58,7 +58,7 @@ export async function clubOverzicht(ctx) {
       `SELECT b.wedstrijd_id, b.status, p.id, p.voornaam, p.achternaam,
               max(CASE WHEN r.rol = 'YOPLUS' THEN 1 ELSE 0 END) AS vanaf_u14
          FROM officials_beschikbaarheid b
-         JOIN personen p ON p.id = b.persoon_id
+         JOIN personen p ON p.id = b.persoon_id AND p.is_testpersoon = 0
          LEFT JOIN rollen r ON r.persoon_id = p.id AND r.rol IN ('YO', 'YOPLUS')
          JOIN wedstrijden w ON w.id = b.wedstrijd_id
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen

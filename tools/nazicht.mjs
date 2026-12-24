@@ -7,6 +7,7 @@
 // kapot.
 //
 //   node tools/nazicht.mjs <persoon> <breedte> <licht|donker> [poort] [map]
+//   ALS=ann node tools/nazicht.mjs jurgen …   aanmelden als ann (0.51.0)
 //
 // Personen: jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
 // petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
@@ -26,6 +27,7 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tool
 const TA = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const { maakDb } = await import(`${TA}/test/d1.mjs`);
 const { rechtenVoor } = await import(`${TA}/src/lib/rechten-db.js`);
+const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
 const { VERSIE } = await import(`${TA}/src/versie.js`);
 const SZ = { code: '2026-27', naam: '2026-2027' };
@@ -136,14 +138,22 @@ db._sqlite.exec(`
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
 `);
 
+// ALS=<persoon> doorloopt aanmelden als (0.51.0): het keuzescherm, en dan alles
+// als die persoon.
+const ALS = process.env.ALS;
+if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
+
 const fouten = [];
 const slecht = [];
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${poort}`);
   if (url.pathname.startsWith('/api/')) {
     let body = ''; for await (const c of req) body += c;
-    const persoon = db._sqlite.prepare('SELECT * FROM personen WHERE id = ?').get(wie);
-    const rechten = await rechtenVoor(db, wie, SZ.code);
+    let persoon = db._sqlite.prepare('SELECT * FROM personen WHERE id = ?').get(wie);
+    let rechten = await rechtenVoor(db, wie, SZ.code);
+    const gekozen = req.headers['x-teamassist-als'];
+    const als = gekozen ? await neemAan(db, { beheerder: persoon, rechten, id: gekozen, seizoen: SZ.code }) : null;
+    if (als) ({ persoon, rechten } = als);
     const vast = { '/api/config': { versie: VERSIE, supabase_url: 'https://v', supabase_publishable_key: 'x' }, '/api/sessie/vernieuw': { access_token: 't' } };
     const route = ROUTES.find((r) => r.methode === req.method && (r.prefix ? url.pathname.startsWith(r.pad) : r.pad === url.pathname));
     let a;
@@ -151,7 +161,7 @@ const server = http.createServer(async (req, res) => {
       if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
       else if (route.recht && !rechten.mag(route.recht, route.team ? route.team(new Request(url)) : null)) a = new Response(JSON.stringify({ fout: 'geen recht' }), { status: 403 });
-      else a = await route.doe({ db, env: {}, seizoen: SZ, persoon, rechten, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
+      else a = await route.doe({ db, env: {}, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
     } catch (e) {
       a = new Response(JSON.stringify({ fout: String(e.message) }), { status: 500 });
     }
@@ -195,6 +205,21 @@ const foto = async (naam) => { await p.waitForTimeout(450); await meet(naam); aw
 await p.goto(`http://localhost:${poort}/`);
 await p.waitForSelector('#navigatie button, #tab-mij:not([hidden])', { timeout: 5000 }).catch(() => {});
 await p.waitForTimeout(600);
+if (ALS) {
+  await foto('als-1-keuze');
+  await p.click('#alstestinstellen');
+  await p.waitForTimeout(1200);
+  await foto('als-2-fiche-testpersoon');
+  await p.click('#naammenuknop'); await p.click('#naammenu-als');
+  await p.waitForTimeout(900);
+  const naam = db._sqlite.prepare('SELECT voornaam FROM personen WHERE id = ?').get(ALS).voornaam;
+  await p.fill('#alszoek', naam); await p.press('#alszoek', 'Enter');
+  await p.waitForTimeout(400);
+  await foto('als-3-gezocht');
+  await p.click(`#alskeuze [data-als="${ALS}"]`);
+  await p.waitForTimeout(1200);
+  console.log(`  aangemeld als: ${await p.$eval('#topbalknaam', (x) => x.textContent)} — ${await p.$eval('#alsbalk', (x) => (x.hidden ? 'GEEN BALK' : x.innerText.replace(/\n/g, ' ')))}`);
+}
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');

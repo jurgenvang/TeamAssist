@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, verifieerCode, testrol, startSessie, herneemSessie, afmelden,
+  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
 } from './api.js';
 import { el, toon, veilig } from './hulp.js';
 import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.js';
@@ -9,7 +9,7 @@ import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheidKnoppen } from './schermen/aanwezigheid-beheer.js';
 import { zoekPersonen } from './schermen/personen.js';
-import { koppelPersoonscherm } from './schermen/persoon.js';
+import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel, downloadBackup } from './schermen/instellingen.js';
 import { toonVoorkeuren, bewaarVoorkeuren, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
@@ -23,6 +23,7 @@ import {
   synchroniseerWedstrijden, getHuidigWedstrijdenTeam,
   downloadZaalsjabloon, uploadZaalsjabloon, downloadReeksensjabloon, uploadReeksensjabloon,
 } from './schermen/trainingen.js';
+import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
 import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
@@ -42,6 +43,7 @@ function toonAanmelden() {
 }
 
 let huidigePersoon = null;
+let alsStand = null;
 // Official zelf, of ouder van een official: dan horen Aanduidingen, Mijn
 // vergoeding en de officials-voorkeuren erbij (0.38.0).
 let metOfficials = false;
@@ -84,6 +86,8 @@ function toonApp(gegevens) {
   el('geenploegen').hidden = ploegen.length > 0;
 
   toonTestbalk(gegevens);
+  toonAlsbalk(gegevens);
+  alsStand = gegevens.aanmelden_als;
 
   const rechten = gegevens.rechten ?? {};
   // De tabel is er enkel voor een beheerder (T23): voor de anderen zijn het
@@ -111,10 +115,18 @@ function toonApp(gegevens) {
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
 
   bouwBeheermenu(rechten, gegevens.testrol_mogelijk === true);
+  el('naammenu-als').hidden = alsStand?.aan !== true;
   toonSectiesVolgensRechten(rechten);
 
   startTeller();
   toonMededeling();
+
+  // Vanuit het keuzescherm: de testpersoon instellen. Eén keer openen.
+  const fiche = alsKeuze()?.fiche;
+  if (fiche) {
+    bewaarAls({ zelf: true });
+    toonPersoon(fiche);
+  }
 
   // Aangekomen via een tik op een melding, terwijl de app nog niet openstond
   // (sw.js opent dan /?open=berichten). De URL daarna opkuisen, zodat een
@@ -273,8 +285,13 @@ async function voltooiAanmelding(start) {
     return;
   }
 
-  const uitkomst = await api('/api/mij');
-  if (uitkomst.status === 200) return toonApp(uitkomst.body);
+  let uitkomst = await api('/api/mij');
+  // De keuze geldt niet meer (te oud, uitgezet, persoon weg): opnieuw kiezen.
+  if (uitkomst.status === 403 && uitkomst.body?.reden === 'als') {
+    bewaarAls(null);
+    uitkomst = await api('/api/mij');
+  }
+  if (uitkomst.status === 200) return moetKiezen(uitkomst.body) ? toonAlsKeuze() : toonApp(uitkomst.body);
 
   toonAanmelden();
 
@@ -391,6 +408,7 @@ koppelMededelingBeheer();
 el('naammenu-voorkeuren').addEventListener('click', () => {
   sluitNaammenu();
   if (huidigePersoon) toonVoorkeuren(huidigePersoon);
+  toonAlsSchakelaar(alsStand);
   toonOfficialsVoorkeuren(metOfficials);
   // Mijn club (T7): dezelfde keuze als de knop in het tabblad.
   toonKiezer('voorkeurenmijnclub', laadMijnClub);
@@ -480,5 +498,13 @@ koppelLogboek();
 koppelOfficialsBeheer();
 koppelOfficialsVoorkeuren();
 koppelTestrol();
+koppelAanmeldenAls({
+  naSchakelen: (aan) => {
+    alsStand = { ...alsStand, aan };
+    el('naammenu-als').hidden = !aan;
+    // Wie het net aanzet, werkt nu als zichzelf: niet bij elke herlaadbeurt vragen.
+    bewaarAls(aan ? { zelf: true } : null);
+  },
+});
 
 start();

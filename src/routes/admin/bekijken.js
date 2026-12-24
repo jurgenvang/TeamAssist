@@ -50,7 +50,7 @@ export async function teamLeden(ctx) {
               p.geboortedatum, p.email, p.tel_gsm, ts.bij_bond
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
-        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY lower(p.achternaam), lower(p.voornaam)`
     )
     .bind(guid, seizoen.code)
@@ -62,7 +62,7 @@ export async function teamLeden(ctx) {
               p.geboortedatum, p.email, p.tel_gsm, r.rol, r.bron
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
-        WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1
+        WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY r.rol, lower(p.achternaam)`
     )
     .bind(guid, seizoen.code)
@@ -94,10 +94,10 @@ export async function personenZoeken(ctx) {
       `SELECT id, voornaam, achternaam, naam_vbl, naam_bron, lid_nr, geboortedatum,
               email, actief, rel_guid
          FROM personen
-        WHERE lower(voornaam || ' ' || achternaam) LIKE ?1
+        WHERE is_testpersoon = 0 AND (lower(voornaam || ' ' || achternaam) LIKE ?1
            OR lower(ifnull(naam_vbl, '')) LIKE ?1
            OR lower(ifnull(email, '')) LIKE ?1
-           OR ifnull(lid_nr, '') LIKE ?1
+           OR ifnull(lid_nr, '') LIKE ?1)
         ORDER BY actief DESC, lower(achternaam), lower(voornaam)
         LIMIT ${ZOEK_MAXIMUM + 1}`
     )

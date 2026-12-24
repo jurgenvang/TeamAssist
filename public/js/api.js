@@ -12,6 +12,7 @@
 // cookie over te zetten, zodat niemand door de overstap opnieuw moet aanmelden.
 const OUDE_OPSLAG = 'teamassist.sessie';
 const TESTROL = 'teamassist.testrol';
+const ALS = 'teamassist.als';
 
 export let config = null;
 
@@ -113,6 +114,29 @@ export async function afmelden() {
   }
   toegang = null;
   wisOudeSessie();
+  bewaarAls(null);
+}
+
+/**
+ * Aanmelden als (T12): `{ id }` van de gekozen persoon, `{ zelf: true }`, of null
+ * als er nog niet gekozen is. In sessionStorage en niet in localStorage: de
+ * keuze mag een gesloten venster niet overleven.
+ */
+export function alsKeuze() {
+  try {
+    return JSON.parse(sessionStorage.getItem(ALS) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function bewaarAls(keuze) {
+  try {
+    if (keuze) sessionStorage.setItem(ALS, JSON.stringify(keuze));
+    else sessionStorage.removeItem(ALS);
+  } catch {
+    // Geen opslag: dan blijft hij gewoon zichzelf.
+  }
 }
 
 /** De rol waarmee een beheerder wil kijken, of null. */
@@ -130,11 +154,13 @@ export function bewaarTestrol(keuze) {
 }
 
 function kopHeaders(token, extra = {}) {
-  const rol = testrol();
+  const als = alsKeuze()?.id;
+  const rol = als ? null : testrol();
   return {
     authorization: `Bearer ${token}`,
     // De gekozen rol gaat in een kop mee. De backend versmalt daarmee de
     // rechten; verbreden kan ze niet.
+    ...(als ? { 'x-teamassist-als': als } : {}),
     ...(rol ? { 'x-teamassist-rol': rol.rol } : {}),
     ...(rol?.team ? { 'x-teamassist-team': rol.team } : {}),
     ...extra,
