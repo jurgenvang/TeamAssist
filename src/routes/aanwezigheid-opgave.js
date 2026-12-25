@@ -13,7 +13,7 @@ import { logSchrijf } from '../lib/logboek.js';
 async function haalActiviteit(db, soort, id) {
   const tabel = soort === 'training' ? 'trainingen' : 'wedstrijden';
   return db
-    .prepare(`SELECT id, team_guid, seizoen, datum, begin FROM ${tabel} WHERE id = ?`)
+    .prepare(`SELECT id, team_guid, seizoen, datum, begin, status FROM ${tabel} WHERE id = ?`)
     .bind(id)
     .first();
 }
@@ -161,7 +161,7 @@ export async function mijnOpgaven(ctx) {
          JOIN personen p ON p.id = ts.persoon_id
          LEFT JOIN aanwezigheden a
            ON a.soort = 'training' AND a.activiteit_id = t.id AND a.persoon_id = ts.persoon_id
-        WHERE t.seizoen = ? AND t.status = 'gepland' AND t.datum >= date('now')`
+        WHERE t.seizoen = ? AND t.status IN ('gepland', 'verplaatst') AND t.datum >= date('now')`
     )
     .bind(...veilig, seizoen.code)
     .all();
@@ -177,7 +177,7 @@ export async function mijnOpgaven(ctx) {
          JOIN personen p ON p.id = ts.persoon_id
          LEFT JOIN aanwezigheden a
            ON a.soort = 'wedstrijd' AND a.activiteit_id = w.id AND a.persoon_id = ts.persoon_id
-        WHERE w.seizoen = ? AND w.status = 'gepland' AND w.datum >= date('now')`
+        WHERE w.seizoen = ? AND w.status IN ('gepland', 'verplaatst') AND w.datum >= date('now')`
     )
     .bind(...veilig, seizoen.code)
     .all();

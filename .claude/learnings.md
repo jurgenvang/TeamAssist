@@ -173,3 +173,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   is elke fout 'gezien'. Bij 0.55.0 bleken er zo twee toch ongezien.
 - **De afzender van een mail staat in de laatste haken.** De naam ervoor kiest de
   afzender zelf, en daar kan ook een adres tussen haken in staan (`mime.js`).
+- **Een datum en een uur uit de databank zijn Brusselse tijd, en de Worker draait op UTC.**
+  `new Date('…T18:30:00')` is daar een of twee uur te laat, en in de tests (ook UTC) merk je
+  dat niet. Gebruik `brusselMoment()` (`klok.js`). Zo sloot de opgavetermijn tot 0.56.0 te laat.
+- **'verplaatst' is geen 'gaat niet door'.** Controleer niet op `status !== 'gepland'`, maar
+  op `GAAT_NIET_DOOR` (`aanwezigheidregels.js`) of `gaatNietDoor()` (`kaart.js`).
+- **Een training zoek je in haar reeks op `oorspronkelijke_datum`**, niet op haar huidige dag
+  (`trainingsgenerator.js`, 0.56.0).

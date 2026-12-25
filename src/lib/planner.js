@@ -44,6 +44,8 @@ export function takenVoorUur(uur, dag) {
   // Herinneringen aan wie aangeduid is (0.35.0): 's avonds voor morgen, 's
   // ochtends voor vandaag. Maandag 8 uur het overzicht voor de beheerders.
   if (uur === 19) taken.push('herinnering-avond');
+  // Wie nog niet zei of hij komt (0.56.0), voor ploegen die dat aanzetten.
+  if (uur === 19) taken.push('herinnering-opgave');
   if (uur === 7) taken.push('herinnering-ochtend');
   if (uur === 8 && dag === 1) taken.push('weekoverzicht');
 

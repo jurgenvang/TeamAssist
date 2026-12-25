@@ -124,6 +124,7 @@ CREATE TABLE teams (
   laatst_gezien  TEXT,
   aangemaakt     TEXT NOT NULL DEFAULT (datetime('now')),
   officials      INTEGER NOT NULL DEFAULT 1 CHECK (officials IN (0, 1)),
+  herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -362,6 +363,7 @@ CREATE TABLE trainingen (
   handmatig_gewijzigd INTEGER NOT NULL DEFAULT 0 CHECK (handmatig_gewijzigd IN (0, 1)),
   opmerking     TEXT,
   aangemaakt    TEXT NOT NULL DEFAULT (datetime('now')),
+  oorspronkelijke_datum TEXT,
   FOREIGN KEY (team_guid, seizoen) REFERENCES teams (guid, seizoen),
   FOREIGN KEY (reeks_id) REFERENCES trainingsreeksen (id),
   FOREIGN KEY (zaal_id) REFERENCES zalen (id),

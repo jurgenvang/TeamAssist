@@ -19,7 +19,7 @@
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { kaart, gegroepeerd, sectieKop } from '../kaart.js';
+import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
@@ -30,12 +30,11 @@ const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als p
 let naarAanwezigheid = () => {};
 
 const REDENEN = { ziek: 'ziek', gekwetst: 'gekwetst', ander: 'andere reden' };
-const STATUS = { afgelast: 'afgelast', verplaatst: 'verplaatst', zaal_niet_beschikbaar: 'zaal niet beschikbaar' };
 
 /** De toestand voor de rand van de kaart, uit wat er van dit item gekend is. */
 export function toestandVan(it) {
   if (it.soort === 'fluiten' || it.soort === 'taak') return 'ja';
-  if (it.status && it.status !== 'gepland') return 'weg';
+  if (gaatNietDoor(it)) return 'weg';
   if (it.uitgesloten || it.opgave_status === 'afwezig') return 'nee';
   if (it.opgave_status === 'aanwezig') return 'ja';
   return 'open';
@@ -88,7 +87,6 @@ function teken() {
  * aanwezig/afwezig: een coach geeft zijn eigen aanwezigheid niet op.
  */
 export function ploegItem(it) {
-  const weg = it.status && it.status !== 'gepland';
   return kaart({
     soort: it.soort,
     label: true,
@@ -101,8 +99,8 @@ export function ploegItem(it) {
     blad: it.wedstrijdblad,
     uitslag: it.uitslag,
     forfait: it.forfait,
-    toestand: weg ? 'weg' : null,
-    inhoud: weg ? `<p class="gaat-niet-door">${veilig(STATUS[it.status] ?? it.status)}</p>` : '',
+    toestand: gaatNietDoor(it) ? 'weg' : null,
+    inhoud: statusRegel(it),
     acties: `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`,
   });
 }
@@ -110,7 +108,7 @@ export function ploegItem(it) {
 function item(it, gezin) {
   const inhoud = [];
   if (it.soort === 'taak') inhoud.push(`<div class="wed-refs"><span class="ref-plaats gevuld${it.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${veilig(it.taak_naam)}</span></div>`);
-  if (it.status && it.status !== 'gepland') inhoud.push(`<p class="gaat-niet-door">${veilig(STATUS[it.status] ?? it.status)}</p>`);
+  inhoud.push(statusRegel(it));
   if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
   if (it.bond) return bondKaart(it, { voor: gezin ? it.voor.naam : null, inhoud: inhoud.join('') });
   return kaart({
@@ -148,7 +146,7 @@ function acties(it) {
       ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-probleem="${veilig(it.sleutel)}">Probleem melden</button></span></div>`
       : '';
   }
-  if (it.status && it.status !== 'gepland') return '';
+  if (gaatNietDoor(it)) return '';
   if (it.uitgesloten) {
     return `<div class="vast"><span><span class="aangeduid-merk merk-afwezig">Niet opgeroepen</span></span>
       ${it.uitgesloten_reden ? `<span>${veilig(it.uitgesloten_reden)}</span>` : ''}</div>`;

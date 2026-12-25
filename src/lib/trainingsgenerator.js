@@ -60,7 +60,10 @@ export function genereerTrainingen({
   zaalOpenOpFeestdagen = false,
 }) {
   const relevantePeriodes = periodesVoorPloeg(periodes, onderwijsgroep);
-  const bestaandOpDatum = new Map(bestaandeTrainingen.map((t) => [t.datum, t]));
+  // Een verplaatste training hoort bij de dag waarop de reeks ze zette, niet bij
+  // de dag waarop ze nu staat (0.56.0): anders kwam er op de oude dag een nieuwe
+  // bij, en hield ze op haar nieuwe dag een gewone training van de reeks tegen.
+  const bestaandOpDatum = new Map(bestaandeTrainingen.map((t) => [t.oorspronkelijke_datum ?? t.datum, t]));
 
   const nieuw = [];
   const overgeslagenVakantie = [];

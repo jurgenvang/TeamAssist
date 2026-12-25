@@ -72,6 +72,7 @@ import {
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
+import { trainingWijzigen, herinneringZetten } from './routes/admin/trainingwijzigen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
 import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js';
 import {
@@ -317,6 +318,10 @@ export const ROUTES = [
   // Geen route.recht: trainingenTonen controleert zelf, want het gaat om
   // team.aanwezigheid.bekijken en niet om team.configureren zoals de reeksen.
   { methode: 'GET', pad: '/api/admin/trainingen', doe: trainingenTonen },
+  // Eén training afgelasten of verplaatsen (0.56.0). Zonder uitvoeren: true een
+  // droogloop. De rechten hangen van de training af, dus de route kijkt zelf.
+  { methode: 'POST', pad: '/api/admin/trainingen/wijzigen', enkelZelf: true, doe: trainingWijzigen },
+  { methode: 'POST', pad: '/api/admin/trainingen/herinnering', doe: herinneringZetten },
 
   { methode: 'GET', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodesTonen },
   { methode: 'POST', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodeAanmaken },

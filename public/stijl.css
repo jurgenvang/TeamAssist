@@ -692,6 +692,21 @@ ul.lijst li.fout b { color: var(--accent); }
   background: var(--groen); color: #fff; border-radius: 4px; padding: .12rem .35rem; }
 .merk-afwezig { background: var(--rood); }
 .gaat-niet-door { color: var(--gedempt); margin: .4rem 0 0; font-size: .84rem; }
+.verplaatst { color: var(--amber-tekst); margin: .4rem 0 0; font-size: .84rem; font-weight: 600; }
+[data-modus="donker"] .verplaatst { color: var(--inkt); }
+@media (prefers-color-scheme: dark) { [data-modus="systeem"] .verplaatst { color: var(--inkt); } }
+.vinkregel { display: flex; align-items: center; gap: .5rem; }
+.vinkregel input { width: auto; margin: 0; }
+/* Een training afgelasten of verplaatsen, onder haar eigen kaart (0.56.0). */
+.wed[data-toestand="weg"]:has(.wijzigvak:not([hidden])) { opacity: 1; }
+.wed[data-toestand="weg"] .gaat-niet-door { color: var(--inkt); font-weight: 600; }
+.wijzigvak { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .88rem; }
+.wijzigvak .velden { display: flex; flex-wrap: wrap; gap: .5rem; }
+.wijzigvak .velden label { flex: 1; min-width: 8rem; font-size: .8rem; color: var(--gedempt); }
+.wijzigvak .velden input, .wijzigvak .velden select { width: 100%; margin: .15rem 0 0; }
+.wijzigvak .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.wijzigvak .knoppen button { margin: 0; }
+.wijzigvak .bericht { white-space: pre-line; overflow-wrap: anywhere; border-left: 3px solid var(--lijn); padding-left: .6rem; margin: .4rem 0; }
 .botsing { margin-top: .4rem; padding: .3rem .5rem; border-radius: 6px; background: var(--amber-zacht);
   color: var(--amber-tekst); font-size: .8rem; }
 [data-modus="donker"] .botsing { color: var(--inkt); }

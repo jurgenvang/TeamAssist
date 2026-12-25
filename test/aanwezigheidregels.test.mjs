@@ -14,7 +14,7 @@ const activiteit = { datum: '2026-09-10', begin: '18:30' };
 
 test('opgaveSluit trekt de termijn af van start', () => {
   const sluit = opgaveSluit(activiteit, 1);
-  assert.equal(sluit.toISOString(), '2026-09-10T17:30:00.000Z');
+  assert.equal(sluit.toISOString(), '2026-09-10T15:30:00.000Z', '17u30 in Brussel, niet in Greenwich');
 });
 
 test('een langere termijn sluit eerder', () => {
@@ -24,18 +24,18 @@ test('een langere termijn sluit eerder', () => {
 });
 
 test('vóór de sluitingstijd mag er nog opgegeven worden', () => {
-  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T16:00:00Z'));
+  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T15:00:00Z'));
   assert.equal(uit.mag, true);
 });
 
 test('na de sluitingstijd mag het niet meer', () => {
-  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T18:00:00Z'));
+  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T16:00:00Z'));
   assert.equal(uit.mag, false);
   assert.match(uit.reden, /termijn/);
 });
 
 test('precies op het sluitingsmoment mag het niet meer', () => {
-  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T17:30:00Z'));
+  const uit = magNogOpgeven(activiteit, { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, new Date('2026-09-10T15:30:00Z'));
   assert.equal(uit.mag, false);
 });
 

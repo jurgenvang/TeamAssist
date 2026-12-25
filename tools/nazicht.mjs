@@ -112,6 +112,11 @@ db._sqlite.exec(`
     ('${C}G12  1', '2026-27', '${dag(0)}', '18:30', '19:45', 'tb', 'gepland'), ('${C}G12  1', '2026-27', '${dag(4)}', '18:30', '19:45', 'tb', 'gepland'),
     ('${C}G12  1', '2026-27', '${dag(11)}', '18:30', '19:45', 'tb', 'zaal_niet_beschikbaar'),
     ('${C}G14  1', '2026-27', '${dag(1)}', '11:30', '13:00', 'kl', 'gepland'), ('${C}G14  1', '2026-27', '${dag(5)}', '19:00', '20:30', 'tb', 'gepland');
+  -- Afgelast en verplaatst (0.56.0), voor beide ploegen.
+  INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde, zaal_id, status, oorspronkelijke_datum, opmerking, handmatig_gewijzigd) VALUES
+    ('${C}G14  1', '2026-27', '${dag(7)}', '19:00', '20:30', 'tb', 'afgelast', NULL, 'de zaal staat onder water', 1),
+    ('${C}G12  1', '2026-27', '${dag(6)}', '18:30', '19:45', 'kl', 'verplaatst', '${dag(5)}', 'tornooi van de volwassenen in Sporthal Ter Bank', 1),
+    ('${C}G14  1', '2026-27', '${dag(10)}', '18:00', '19:30', 'kl', 'verplaatst', '${dag(9)}', NULL, 1);
   INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_reden)
     SELECT 'training', id, team_guid, seizoen, 'lena', 'SPELER', 'afwezig', 'ziek' FROM trainingen WHERE team_guid LIKE '%G14%' AND datum = '${dag(5)}';
   INSERT INTO officials_volg_clubs (guid, naam, toegevoegd_door) VALUES ('BVBL1053', 'Lions Leuven', 'jurgen');
@@ -274,6 +279,32 @@ const uitproberen = async () => {
   console.log(`  agendalink: ${await p.$eval('#officialsvoorkeurenmelding', (x) => x.innerText)}`);
   await meet('uitproberen');
 };
+// Een training verplaatsen en afgelasten, en de herinnering aanzetten (0.56.0).
+const trainingWijzigen = async () => {
+  const knoppen = await p.$$('#aanwezigheidtrainingenlijst [data-training-wijzigen]');
+  console.log(`  trainingen te wijzigen: ${knoppen.length}, herinnering ${(await p.isVisible('#herinneringblok')) ? 'zichtbaar' : 'verborgen'}`);
+  if (!knoppen.length) return;
+  await p.check('#herinneringaan'); await p.waitForTimeout(300);
+  console.log(`    ${await p.$eval('#trainingenmelding', (x) => x.innerText)}`);
+  await knoppen[0].click(); await p.waitForTimeout(200);
+  const vak = '#aanwezigheidtrainingenlijst .wijzigvak';
+  if (await p.isVisible(`${vak} [data-vrij]`)) fouten.push('de vrije plaats staat er terwijl er een zaal gekozen is');
+  await meet('training-formulier');
+  await p.locator(vak).screenshot({ path: `${UIT}/training-formulier.png` });
+  await p.fill(`${vak} [data-veld=datum]`, dag(4)); await p.selectOption(`${vak} [data-veld=zaal_id]`, 'tb');
+  await p.fill(`${vak} [data-veld=begin]`, '19:00'); await p.fill(`${vak} [data-veld=einde]`, '20:30');
+  await p.fill(`${vak} [data-veld=reden]`, 'de coach is op stage');
+  await p.click(`${vak} [data-bekijk=verplaatsen]`); await p.waitForTimeout(400);
+  await meet('training-voorbeeld');
+  await p.locator(vak).screenshot({ path: `${UIT}/training-voorbeeld.png` });
+  console.log(`    voorbeeld: ${(await p.$eval(vak, (x) => x.innerText)).replace(/\n+/g, ' | ')}`);
+  await p.click(`${vak} [data-terug]`);
+  if ((await p.inputValue(`${vak} [data-veld=reden]`)) !== 'de coach is op stage') fouten.push('na Terug is het formulier leeg');
+  await p.click(`${vak} [data-bekijk=verplaatsen]`); await p.waitForTimeout(400);
+  await p.click(`${vak} [data-voeruit]`); await p.waitForTimeout(900);
+  console.log(`    uitgevoerd: ${await p.$eval('#trainingenmelding', (x) => x.innerText)}`);
+  await foto('training-na');
+};
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
@@ -298,6 +329,7 @@ for (const t of tabs) {
     }
     await p.waitForTimeout(700);
     await foto('tab-ploegen-ploeg');
+    await trainingWijzigen();
     const a = await p.$('#wedstrijdenlijst [data-aanwezigheid]');
     if (a) { await a.click(); await p.waitForTimeout(600); await foto('tab-ploegen-aanwezigheid'); }
   }

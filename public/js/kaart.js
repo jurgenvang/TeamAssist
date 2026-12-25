@@ -94,6 +94,20 @@ export function kaart(k) {
   </article>`;
 }
 
+const STATUS = { afgelast: 'afgelast', verplaatst: 'verplaatst', zaal_niet_beschikbaar: 'zaal niet beschikbaar' };
+
+/** Gaat deze activiteit niet door? 'verplaatst' gaat wel door, op het nieuwe moment (0.56.0). */
+export const gaatNietDoor = (a) => Boolean(a.status) && a.status !== 'gepland' && a.status !== 'verplaatst';
+
+/** De regel met de status, als HTML: 'verplaatst van di 5 januari — zaal bezet'. Leeg als alles gewoon doorgaat. */
+export function statusRegel(a) {
+  if (!a.status || a.status === 'gepland') return '';
+  const van = a.status === 'verplaatst' && a.oorspronkelijke_datum && a.oorspronkelijke_datum !== a.datum
+    ? ` van ${dagTitel(a.oorspronkelijke_datum)}` : '';
+  const tekst = `${STATUS[a.status] ?? a.status}${van}${a.opmerking ? ` — ${a.opmerking}` : ''}`;
+  return `<p class="${gaatNietDoor(a) ? 'gaat-niet-door' : 'verplaatst'}">${veilig(tekst)}</p>`;
+}
+
 /** De kop van een sectie, zoals in YOAssist: hoofdletters, een lijn, het aantal rechts. */
 export function sectieKop(titel, aantal = null, uitleg = '', klasse = '') {
   return `<div class="sectie-kop${klasse ? ` ${klasse}` : ''}"><h3>${veilig(titel)}</h3>${aantal === null ? '' : `<span class="aantal">${aantal}</span>`}</div>

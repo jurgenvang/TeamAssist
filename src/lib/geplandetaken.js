@@ -20,6 +20,7 @@ import { officialsSync } from '../officials/sync-route.js';
 import { vakantiesSync, feestdagenSync } from '../routes/admin/periodes.js';
 import { woensdagOm14, woensdagTerugval, avondcontrole } from '../officials/woensdaglijst.js';
 import { herinner, weekoverzicht } from '../officials/herinneringen.js';
+import { herinnerOpgave } from './opgaveherinnering.js';
 import { synchroniseerVolgClubs } from '../officials/regio.js';
 import { synchroniseerBond } from '../officials/bond.js';
 import { verwittigPloegen } from '../officials/ploegtekort.js';
@@ -177,6 +178,11 @@ export async function voerGeplandeTakenUit(taken, db, env) {
         const ronde = taak === 'ploegen-woensdag' ? 'woensdag' : 'donderdag';
         await voerTaakUit(db, env, taak, async () => json(await verwittigPloegen(ctx, ronde)));
       }
+    }
+    // Los van officials_automatisch: dit gaat over de ploegen, en staat per
+    // ploeg aan of uit.
+    if (taak === 'herinnering-opgave') {
+      await voerTaakUit(db, env, 'herinnering-opgave', async () => json(await herinnerOpgave(ctx)));
     }
     // Regio leest enkel bij de bond en verstuurt niets: geen afscherming nodig.
     if (taak === 'regio') {

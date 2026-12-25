@@ -9,7 +9,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { genereerTrainingen } from '../../lib/trainingsgenerator.js';
 
-async function grenzenVanSeizoen(db, seizoenCode) {
+export function grenzenVanSeizoen(seizoenCode) {
   // Ten vroegste 1 augustus, ten laatste 30 juni — over de jaargrens heen.
   const jaar = Number(seizoenCode.slice(0, 4));
   return { van: `${jaar}-08-01`, tot: `${jaar + 1}-06-30` };
@@ -46,7 +46,7 @@ export async function reeksAanmaken(ctx) {
   if (tot < van) return fout(400, 'tot moet na van liggen');
   if (!zaal_id && !locatie_tekst) return fout(400, 'geef een zaal of een vrije locatie op');
 
-  const grenzen = await grenzenVanSeizoen(db, seizoen.code);
+  const grenzen = grenzenVanSeizoen(seizoen.code);
   if (van < grenzen.van || tot > grenzen.tot) {
     return fout(400, `de trainingsperiode moet binnen het seizoen vallen (${grenzen.van} tot ${grenzen.tot})`);
   }
@@ -210,7 +210,8 @@ export async function trainingenTonen(ctx) {
   const rijen = await db
     .prepare(
       // De zaal en de ploeg erbij, voor de kaart (T21).
-      `SELECT tr.id, tr.datum, tr.begin, tr.einde, tr.status, tr.locatie_tekst, z.naam AS zaal,
+      `SELECT tr.id, tr.datum, tr.begin, tr.einde, tr.status, tr.locatie_tekst, tr.zaal_id,
+              tr.opmerking, tr.oorspronkelijke_datum, z.naam AS zaal,
               t.naam AS ploeg_naam, t.naam_kort
          FROM trainingen tr
          LEFT JOIN zalen z ON z.id = tr.zaal_id
@@ -222,5 +223,16 @@ export async function trainingenTonen(ctx) {
     .bind(team, seizoen.code)
     .all();
 
-  return json({ trainingen: rijen.results ?? [] });
+  // Wat het scherm mag aanbieden (0.56.0): gemak, geen beveiliging. De zalen
+  // enkel voor wie een training kan verplaatsen, en enkel id en naam.
+  const mag = { wijzigen: rechten.mag('team.trainingen.wijzigen', team), herinnering: rechten.mag('team.configureren', team) };
+  const zalen = mag.wijzigen
+    ? (await db.prepare(`SELECT id, naam FROM zalen WHERE actief = 1 ORDER BY naam`).all()).results ?? []
+    : [];
+  const ploeg = await db
+    .prepare(`SELECT herinnering_opgave FROM teams WHERE guid = ? AND seizoen = ?`)
+    .bind(team, seizoen.code)
+    .first();
+
+  return json({ trainingen: rijen.results ?? [], mag, zalen, herinnering: ploeg?.herinnering_opgave === 1 });
 }

@@ -163,6 +163,9 @@ CREATE TABLE teams (
   -- Een ploeg kan officials krijgen zonder dat ze in TeamAssist beheerd
   -- wordt — zoals vandaag in YOAssist, waar dit `volgen` heette.
   officials      INTEGER NOT NULL DEFAULT 1 CHECK (officials IN (0, 1)),
+  -- Krijgt wie nog niet antwoordde één herinnering, de avond voor de dag waarop
+  -- de opgavetermijn sluit (0.56.0)? Standaard uit: de begeleiding zet het aan.
+  herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -563,6 +566,10 @@ CREATE TABLE trainingen (
   handmatig_gewijzigd INTEGER NOT NULL DEFAULT 0 CHECK (handmatig_gewijzigd IN (0, 1)),
   opmerking     TEXT,
   aangemaakt    TEXT NOT NULL DEFAULT (datetime('now')),
+  -- De dag waarop de training stond voor ze verplaatst werd (0.56.0); NULL als
+  -- ze nooit verplaatst werd. Zonder die dag vindt het genereren van de reeks
+  -- een verplaatste training niet terug, en zet het er een nieuwe op de oude dag.
+  oorspronkelijke_datum TEXT,
   FOREIGN KEY (team_guid, seizoen) REFERENCES teams (guid, seizoen),
   FOREIGN KEY (reeks_id) REFERENCES trainingsreeksen (id),
   FOREIGN KEY (zaal_id) REFERENCES zalen (id),

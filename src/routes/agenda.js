@@ -20,6 +20,7 @@
 
 import { json } from '../lib/http.js';
 import { brusselDatum } from '../lib/klok.js';
+import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
@@ -53,6 +54,8 @@ export function markeerBotsingen(items) {
       for (let k = i + 1; k < lijst.length; k += 1) {
         const a = lijst[i];
         const b = lijst[k];
+        // Wat niet doorgaat, kan niet botsen.
+        if (GAAT_NIET_DOOR.includes(a.status) || GAAT_NIET_DOOR.includes(b.status)) continue;
         if (a.soort !== 'fluiten' && a.soort !== 'taak' && b.soort !== 'fluiten' && b.soort !== 'taak') continue;
         // Een taak bij de wedstrijd die je zelf speelt of fluit, is dezelfde plek
         // en hetzelfde moment: dat is geen botsing.
@@ -72,6 +75,8 @@ function korteNaam(it) {
 }
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+// Bij een afgelaste of verplaatste training (0.56.0): waarom, en waar ze stond.
+const wijziging = (r) => ({ opmerking: r.opmerking ?? null, oorspronkelijke_datum: r.oorspronkelijke_datum ?? null });
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
 
 // In deze volgorde op het scherm.
@@ -96,7 +101,7 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
   const trainingen = (
     await db
       .prepare(
-        `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.locatie_tekst, z.naam AS zaal,
+        `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal,
                 tm.naam AS ploeg_naam, tm.naam_kort
            FROM trainingen t
            JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen
@@ -123,7 +128,7 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
   const items = [
     ...trainingen.map((r) => ({
       soort: 'training', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r),
-      locatie: r.zaal ?? r.locatie_tekst ?? null, status: r.status,
+      locatie: r.zaal ?? r.locatie_tekst ?? null, status: r.status, ...wijziging(r),
     })),
     ...wedstrijden.map((r) => ({
       soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
@@ -160,7 +165,7 @@ export async function agenda(ctx) {
   const trainingen = (
     await db
       .prepare(
-        `SELECT t.id, t.datum, t.begin, t.einde, t.status, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
+        `SELECT t.id, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
                 tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
                 a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden
            FROM trainingen t
@@ -229,7 +234,7 @@ export async function agenda(ctx) {
     ...trainingen.map((r) => ({
       soort: 'training', sleutel: `training-${r.id}-${r.persoon_id}`, id: r.id, voor: voor(r.persoon_id),
       datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r), locatie: r.zaal ?? r.locatie_tekst ?? null,
-      acc: r.acc ?? null, status: r.status, opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
+      acc: r.acc ?? null, status: r.status, ...wijziging(r), opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
       uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null,
     })),
     ...wedstrijden.map((r) => ({

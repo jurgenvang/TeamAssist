@@ -4,12 +4,21 @@
 // getest kunnen worden zonder de systeemklok na te bootsen op elke plek waar
 // ze gebruikt worden.
 
+import { brusselMoment } from './klok.js';
+
+/**
+ * De statussen waarbij een activiteit niet doorgaat. 'verplaatst' hoort er niet
+ * bij: die training gaat door, op het moment dat er nu bij staat (0.56.0).
+ */
+export const GAAT_NIET_DOOR = ['afgelast', 'zaal_niet_beschikbaar'];
+
 /**
  * Wanneer sluit het opgeven voor een activiteit: het tijdstip waarop begin
- * en datum vallen, min de termijn van de ploeg.
+ * en datum vallen, min de termijn van de ploeg. In Brusselse tijd: tot 0.56.0
+ * werd het uur als UTC gelezen, en sloot het opgeven een of twee uur te laat.
  */
 export function opgaveSluit(activiteit, termijnUren) {
-  const start = new Date(`${activiteit.datum}T${activiteit.begin}:00`);
+  const start = brusselMoment(activiteit.datum, activiteit.begin);
   return new Date(start.getTime() - termijnUren * 60 * 60 * 1000);
 }
 
@@ -39,6 +48,7 @@ export function magNogOpgeven(activiteit, teamInstelling, nu = new Date()) {
  * onverbiddelijk — ook voor een beheerder die namens iemand invult.
  */
 export function magOpgaveZetten({ huidigeRij, activiteit, teamInstelling, nu = new Date() }) {
+  if (GAAT_NIET_DOOR.includes(activiteit.status)) return { mag: false, reden: 'dit gaat niet door' };
   if (huidigeRij?.uitgesloten) {
     return {
       mag: false,
