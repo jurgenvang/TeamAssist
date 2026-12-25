@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.52.0** (op `main` sinds 25 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.53.0** (klaar, nog niet op `main`; daar staat 0.52.0)
 
 ---
 
@@ -21,6 +21,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.53.0 (welkomstmail)** — de tekst nalezen via *Dagelijks beheer →
+  Welkomstmail → Voorbereiden*, en de handleiding. Echt versturen kan pas met het
+  afzenderdomein bij Resend en `bericht_modus` op `normaal`. Geen migratie.
 - **0.50.0 (V43)** — migratie gedaan, staat op `main`. De ochtend nadien bij *Dagelijks beheer → Aanduidingen van de bond* kijken of
   alle clubs aan de beurt kwamen (ongeveer 248).
 - **0.49.0 (leden)** — *Ploegen → Spelers en staf ophalen*, de droogloop nakijken
@@ -78,7 +81,6 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 
 | Versie | Wat | Hangt af van |
 |---|---|---|
-| 0.53.0 | T24: welkomstmail en handleiding | afzenderdomein bij Resend |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
 | 1.1.0 | T25: het account van de bond, dan het wedstrijdverloop bij de eigen ploegen | een secret bij de Worker |
 | 1.2.0 | T24: wie krijgt pushmeldingen, op welk toestel | 1.0.0 |
@@ -88,7 +90,7 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
-- **T24** — wat YOAssist nog heeft en TeamAssist niet: de welkomstmail en de handleiding.
+- Niets meer vóór de overschakeling (I1 fase 5).
 
 ### Nog uit te klaren vóór er gebouwd kan worden
 - **T2** — financiële module (FINADM). Hangt na I1 samen met de vergoedingen
@@ -424,6 +426,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.50.0 | V43: de eigen aanduidingen van de bond, uit de wedstrijden van alle clubs (45 per keer, zes keer per nacht). In Aanduidingen, Mijn agenda, agendalink en herinneringen; een botsing bij het aanduiden. Migratie `migratie-0.50.0.sql`. 1099 tests. |
 | 0.51.0 | T12: aanmelden als iemand anders, met een vaste testpersoon. Per beheerder, elke keuze en wijziging in het logboek, berichten enkel naar de gekozen persoon. Migratie `migratie-0.51.0.sql`. 1115 tests. |
 | 0.52.0 | T24: eigen wedstrijden (oefenwedstrijden, toernooien) in *Dagelijks beheer*, één voor één of via CSV, voor wie `officials.beheren` heeft. De ophaling bij de bond laat ze voortaan echt met rust. Een thuiswedstrijd komt meteen in de aanduidingslijst. Geen wijziging in D1. 1137 tests. |
+| 0.53.0 | T24: de welkomstmail (per groep of per persoon, eerst een voorbeeld, afgestemd op wat iemand in de app doet) en een handleiding onder het naammenu. Dat iemand ze kreeg, staat in `berichten`. Geen wijziging in D1. 1159 tests. |
 | 0.47.0 | T23, uit het nazicht. **Ploeggenoten**: bij *Mijn ploegen* op het Overzicht klapt een ploeg open met de namen van de spelers en de begeleiding — enkel namen, ook in het antwoord van de nieuwe route `GET /api/ploeg/namen` (recht `team.spelers.namen`, dat al sinds 0.1.0 bestond). **De begeleiding ziet haar ploeg in Mijn agenda**, in een sectie per functie (*Als coach*, *Als coördinator*, *Als ploegverantwoordelijke*), als de gedeelde kaart met een link die de aanwezigheid bij Ploegen meteen opent; ook bij *Kijken als …*; een beheerder zonder functie krijgt geen sectie. **De tabel *Rechten*** staat dichtgeklapt en is er enkel nog voor een beheerder, ook terwijl hij met een andere rol kijkt. Datums bij de gemelde problemen en de woensdaglijsten voluit, de ontvangst in Brusselse tijd; zeven tabbladen passen op een laptop. Geen schemawijziging. 1056 tests. |
 | 0.46.1 | Nazicht van 0.46.0, elk scherm in Chromium voor acht soorten gebruikers, op telefoon en laptop, licht en donker. **Ploegen was leeg voor een coach, coördinator of ploegverantwoordelijke die geen beheerder is** (de lijst kwam van een route met `systeem.beheren`): nieuwe route `GET /api/ploegen` met de ploegen die iemand begeleidt, zonder de knoppen die enkel een beheerder kan gebruiken; wie één ploeg heeft, ziet ze meteen open. Een speler of ouder krijgt het (voor hem lege) tabblad niet meer. **Bij een uitwedstrijd staat de thuisploeg vooraan**, zoals de uitslag zelf (thuis–uit): `38-61` las als een nederlaag terwijl de ploeg won. Het cluboverzicht toonde de ruwe uitslag (`45- 40`) en een browserblauwe link. Op een telefoon staken de taken, de aanwezigheid en de instellingen buiten beeld; keuzelijsten zien eruit als de velden ernaast; een lange naam duwt de clubnaam niet meer weg. Donkere modus: groen, rood en amber als tekst zijn leesbaar. Mijn club ververst na bewaren bij Mijn voorkeuren; Escape sluit het naammenu. Geen schemawijziging. 1040 tests. |
 | 0.46.0 | T7: het tabblad **Mijn club**, voor iedereen, meteen na Overzicht: de wedstrijden van de gevolgde ploegen van het vorige tot het komende weekend, als de gedeelde kaart per dag, met de uitslag en het wedstrijdblad. Standaard je eigen ploegen (ook die van je kinderen), of alle als je aan geen enkele hangt. *Ploegen kiezen* bovenaan en *Mijn club* bij Mijn voorkeuren, met per ploeg *tonen* en *op de hoogte houden*; wie een ploeg op de hoogte houdt, krijgt na elke ophaling één gebundeld bericht bij een gewijzigde datum, uur of zaal, of een nieuwe uitslag (standaard uit). Een uitslag staat voortaan zonder de opvulspaties van de bond op elke kaart (`62-58`), zonder de bewaarde gegevens te veranderen. Schema: tabel `mijnclub_ploegen` (CREATE, `migratie-0.46.0.sql`). Ook uitgeklaard: V43. 1036 tests. |
@@ -834,7 +837,7 @@ de betrokken persoon, en een gemeld probleem verwittigt de begeleiding van dat
 team. Opnieuw zonder enige aanpassing aan `verwittigen.js` zelf.
 
 **Nog open, dezelfde `verwittig()`-functie hergebruikend:**
-- Welkomstmail voor een nieuw aangemaakte persoon.
+- ~~Welkomstmail voor een nieuw aangemaakte persoon~~ — **gebouwd in 0.53.0** (T24).
 - Herinneringen aan wie nog niet invulde.
 - ~~Push als tweede kanaal~~ — **afgewerkt in 0.29.0** (I1 fase 1c), en
   daarmee ook de keuze uit T6: `kanaal_voorkeur` wordt nu echt gevolgd.
@@ -1691,8 +1694,16 @@ voorstel, nog niet beslist door Jurgen:
     speelt, wordt overgeslagen. Wijzigen gaat op het scherm;
   - verwijderen kan niet zolang er een official aangeduid is, of als er een
     vergoeding of een vastgestelde aanwezigheid aan hangt.
-- **Vóór de overschakeling:** de welkomstmail (staat ook bij fase 5), en een
-  handleiding.
+- **Gebouwd in 0.53.0:** de welkomstmail en de handleiding. Keuzes bij het
+  bouwen, nog te bevestigen door Jurgen:
+  - een groep slaat over wie al een account heeft of de mail al kreeg; op de
+    fiche kan ze wel opnieuw;
+  - enkel ADMIN verstuurt ze (`personen.beheren`), een YOADM niet;
+  - ze vertrekt nooit vanzelf bij een nieuwe persoon: de nachtelijke ophaling
+    zou anders ongevraagd mails sturen;
+  - ze gaat naar de persoon zelf, zonder kopie naar de ouders: die krijgen hun
+    eigen welkomstmail;
+  - de handleiding is te lezen zonder aan te melden.
 - **Na te vragen:** aanduidingen vrijgeven per maand — wordt dat gebruikt?
 - **Kort na de overschakeling:** zien wie pushmeldingen krijgt, op welk toestel.
 - **Later:** rondleiding, documenten.

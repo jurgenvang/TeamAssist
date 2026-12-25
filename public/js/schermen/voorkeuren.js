@@ -21,7 +21,7 @@ export function pasDonkereModusToe(modus) {
   document.documentElement.dataset.modus = gekozen;
 }
 
-function bewaarLokaleModus(modus) {
+export function bewaarLokaleModus(modus) {
   try {
     localStorage.setItem(OPSLAG_MODUS, modus);
   } catch {

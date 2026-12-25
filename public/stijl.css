@@ -167,7 +167,8 @@
     padding: .5rem .9rem .2rem;
   }
   .naammenu-scheiding { border-top: 1px solid var(--lijn); margin: .3rem 0; }
-  .naammenu button {
+  .naammenu button, .naammenu a {
+    text-decoration: none;
     display: block;
     width: 100%;
     text-align: left;
@@ -180,7 +181,7 @@
     cursor: pointer;
     border-radius: 0;
   }
-  .naammenu button:hover { background: var(--vlak); }
+  .naammenu button:hover, .naammenu a:hover { background: var(--vlak); }
 
   h2 { font-size: 1rem; margin: 2rem 0 .6rem; }
   /* De titel van een beheerscherm: die opent uit het naammenu, er licht dus
@@ -761,4 +762,25 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 @media (min-width: 720px) {
   nav { gap: .1rem; }
   nav button { padding-inline: .55rem; }
+}
+
+/* De welkomstmail (0.53.0): de tekst zoals hij vertrekt, met zijn regels. */
+.mailvoorbeeld { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; margin: .5rem 0 0; }
+
+/* De handleiding (0.53.0): een lees- en printpagina, geen werkscherm. Daarom
+   grotere titels dan in de app. Afgedrukt: zwart op wit, zonder kopstrook. */
+.handleiding h1 { font-size: 1.4rem; margin: 1.5rem 0 .4rem; }
+.handleiding h2 { font-size: 1.15rem; margin: 2.4rem 0 .5rem; padding-top: .8rem; border-top: 1px solid var(--lijn); scroll-margin-top: 5rem; }
+.handleiding h3 { font-size: .98rem; margin: 1.3rem 0 .3rem; color: var(--inkt); }
+.handleiding p, .handleiding ul, .handleiding ol { margin: .5rem 0; }
+.handleiding li { margin: .25rem 0; }
+.handleiding main a { color: var(--inkt); }
+.handleiding td, .handleiding th { vertical-align: top; }
+.handleiding-terug { margin-left: auto; color: inherit; font-size: .85rem; white-space: nowrap; }
+@media print {
+  .handleiding { --inkt: #000; --gedempt: #333; --achtergrond: #fff; --lijn: #999; background: #fff; }
+  .handleiding .topbalk, .handleiding .inhoud { display: none; }
+  .handleiding main { max-width: none; }
+  .handleiding h2, .handleiding h3 { break-after: avoid; }
+  .handleiding tr, .handleiding li { break-inside: avoid; }
 }

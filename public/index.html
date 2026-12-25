@@ -49,6 +49,7 @@
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
+        <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
         <button type="button" role="menuitem" id="naammenu-afmelden">Afmelden</button>
       </div>
     </div>
@@ -593,6 +594,32 @@
         <div id="mededelingplan" class="melding" hidden></div>
       </details>
 
+      <!-- Welkomstmail (0.53.0) -->
+      <details data-recht="personen.beheren">
+        <summary>Welkomstmail</summary>
+        <p class="klein">
+          Voor wie nog nooit aanmeldde: hoe je binnenkomt, hoe je de app op je telefoon zet, en wat
+          je er doet als speler, ouder, official of begeleider. Wie al een account heeft of de mail
+          al kreeg, krijgt ze niet opnieuw. Eén persoon kan ook, onderaan zijn fiche.
+        </p>
+        <form>
+          <select id="welkomgroep" aria-label="Groep">
+            <option value="officials">De officials</option>
+            <option value="begeleiding">De begeleiding (COORD, COACH, PLOEGV)</option>
+            <option value="ploeg">Eén ploeg (spelers, ouders, begeleiding)</option>
+            <option value="iedereen">Iedereen met een ploeg of rol</option>
+          </select>
+          <select id="welkomploeg" aria-label="Ploeg" hidden></select>
+        </form>
+        <label class="veld"><span>Extra zin bovenaan de mail (optioneel)</span>
+          <textarea id="welkomextra" rows="2" maxlength="500"></textarea></label>
+        <form>
+          <button type="button" class="stil" id="welkomvoorbereiden">Voorbereiden</button>
+          <button type="button" id="welkomversturen" hidden>Versturen</button>
+        </form>
+        <div id="welkomplan" class="melding" hidden></div>
+      </details>
+
       <details data-recht="systeem.beheren">
       <summary>Gegevens van de bond bekijken</summary>
       <p class="klein">
@@ -872,6 +899,13 @@
         <button type="button" class="stil" id="persoonsluiten">Sluiten</button>
       </form>
       <div id="persoonmelding" class="melding" hidden></div>
+
+      <h3>Welkomstmail</h3>
+      <form>
+        <button type="button" class="stil" id="persoonwelkomvoorbereiden">Voorbereiden</button>
+        <button type="button" id="persoonwelkomversturen" hidden>Versturen</button>
+      </form>
+      <div id="persoonwelkomplan" class="melding" hidden></div>
     </section>
   </div>
 

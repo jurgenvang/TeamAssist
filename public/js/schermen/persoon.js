@@ -2,6 +2,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { koppelWelkom } from './welkom.js';
 
 const VELDEN = [
   ['voornaam', 'Voornaam'],
@@ -18,6 +19,7 @@ const VELDEN = [
 ];
 
 let huidige = null;
+let welkom = null;
 
 export async function toonPersoon(id) {
   const uitkomst = await api(`/api/admin/persoon?id=${encodeURIComponent(id)}`);
@@ -25,6 +27,7 @@ export async function toonPersoon(id) {
 
   const p = uitkomst.body.persoon;
   huidige = p;
+  welkom?.sluitFiche();
   el('persoon').hidden = false;
   el('persoonkop').textContent = `${p.voornaam} ${p.achternaam}`;
 
@@ -226,6 +229,7 @@ async function bewaar() {
 }
 
 export function koppelPersoonscherm() {
+  welkom = koppelWelkom(() => huidige?.id ?? null);
   el('persoonbewaren').addEventListener('click', bewaar);
   el('persoonfamiliezoeken').addEventListener('click', zoekFamilie);
   el('persoonteamkoppelen').addEventListener('click', async () => {

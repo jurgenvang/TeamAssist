@@ -244,6 +244,20 @@ const eigenWedstrijden = async () => {
   console.log(`  bestand: ${(await p.$eval('#eigenplan', (x) => x.innerText)).replace(/\n/g, ' | ')}`);
   await meet('eigen-wedstrijden');
 };
+// De welkomstmail (0.53.0): voorbereiden en versturen, vanuit een groep of een fiche.
+const welkom = async (id, naam) => {
+  if (!(await p.$(`#${id}voorbereiden`)) || !(await p.isVisible(`#${id}voorbereiden`))) return;
+  const plan = async () => (await p.$eval(`#${id}plan`, (x) => x.innerText)).replace(/\n+/g, ' | ').slice(0, 170);
+  await p.click(`#${id}voorbereiden`); await p.waitForTimeout(500);
+  console.log(`  welkomstmail ${naam}: ${await plan()}`);
+  await meet(`welkom-${naam}`);
+  await p.locator(`#${id}plan`).scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${UIT}/welkom-${naam}.png` });
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept());
+  await p.click(`#${id}versturen`); await p.waitForTimeout(500);
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  console.log(`    verstuurd: ${await plan()} — knop ${(await p.isVisible(`#${id}versturen`)) ? 'STAAT ER NOG' : 'weg'}`);
+};
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
@@ -296,12 +310,24 @@ if (await p.$('#naammenuknop')) {
     await p.setViewportSize({ width: breedte, height: Math.min(h + 40, 9000) });
     await p.waitForTimeout(200);
     await meet(`paneel-${it}`);
-    if (it === 'beheer:dagelijksbeheer') await eigenWedstrijden();
+    if (it === 'beheer:dagelijksbeheer') { await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
     await p.screenshot({ path: `${UIT}/paneel-${it.replace('naammenu-', '').replace('beheer:', '')}.png` });
     await p.setViewportSize({ width: breedte, height: 800 });
     await p.keyboard.press('Escape');
     await p.waitForTimeout(150);
   }
+}
+if (tabs.includes('personen')) {
+  await p.click('#navigatie button[data-tab="personen"]');
+  await p.fill('#zoekterm', 'Anna'); await p.press('#zoekterm', 'Enter'); await p.waitForTimeout(500);
+  await p.click('#zoeklijf button'); await p.waitForTimeout(700);
+  await welkom('persoonwelkom', 'fiche');
+}
+// De handleiding, vanuit het naammenu.
+if (await p.$('#naammenuknop')) {
+  await p.click('#naammenuknop'); await p.click('#naammenu-handleiding');
+  await p.waitForSelector('h1'); await foto('handleiding');
+  console.log(`  handleiding: ${await p.$eval('h1', (x) => x.textContent)}, modus ${await p.$eval('html', (x) => x.dataset.modus)}`);
 }
 console.log(`  fouten: ${JSON.stringify(fouten)}`);
 console.log(`  foute antwoorden: ${JSON.stringify([...new Set(slecht)])}`);

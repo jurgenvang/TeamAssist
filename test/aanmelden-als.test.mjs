@@ -121,7 +121,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
   const verwacht = [
     '/api/mij/als', '/api/mij/als/schakelaar', '/api/mij/als/testpersoon', '/api/meelezen', '/api/meelezen/antwoord',
     '/api/officials/agenda', '/api/berichten/gelezen', '/api/berichten/verwijderen', '/api/mededeling/wegklikken',
-    '/api/push/abonneer', '/api/push/afmelden', '/api/push/test', '/api/admin/mededeling',
+    '/api/push/abonneer', '/api/push/afmelden', '/api/push/test', '/api/admin/mededeling', '/api/admin/welkom',
     '/api/admin/officials/facturatie/afsluiten', '/api/admin/wedstrijden/sync', '/api/admin/officials/sync',
     '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen',
   ];

@@ -317,6 +317,9 @@ export async function verwittigTest(ctx, persoon_id) {
  * niet in `berichten` en staat als mislukt in het logboek.
  *
  * @param {Array<{id, email}>} ontvangers  zie doelgroep.js
+ * @param {string|function} bericht.inhoud  dezelfde tekst voor iedereen, of een
+ *   functie die ze per ontvanger maakt (de welkomstmail, 0.53.0). Bij omleiden
+ *   vertrekt dan de tekst van de eerste ontvanger, als voorbeeld.
  * @returns {{verstuurd, mislukt, zonderMail, omgeleid?, reden?}}
  */
 export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null }) {
@@ -324,6 +327,8 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
   const metMail = ontvangers.filter((o) => o.email);
   const zonderMail = ontvangers.length - metMail.length;
   const uitkomst = { verstuurd: 0, mislukt: 0, zonderMail };
+  const tekstVoor = typeof inhoud === 'function' ? inhoud : () => inhoud;
+  if (!metMail.length) return uitkomst;
   if (env?.ALS_PERSOON) {
     await logTegengehouden(db, `${ontvangers.length} ontvangers`, onderwerp);
     return { ...uitkomst, reden: REDEN_ALS };
@@ -334,7 +339,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     await logSchrijf(db, {
       soort: 'beheer',
       wat: 'bericht niet verstuurd (modus uit)',
-      details: `${metMail.length} ontvangers: ${onderwerp} — ${inhoud}`,
+      details: `${metMail.length} ontvangers: ${onderwerp} — ${tekstVoor(metMail[0])}`,
     });
     return { ...uitkomst, reden: 'modus uit' };
   }
@@ -352,7 +357,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
       });
       return { ...uitkomst, reden: 'geen omleidadres' };
     }
-    const tekst = `[Omgeleid: bedoeld voor ${metMail.length} ontvanger(s)]\n\n${inhoud}`;
+    const tekst = `[Omgeleid: bedoeld voor ${metMail.length} ontvanger(s)]\n\n${tekstVoor(metMail[0])}`;
     try {
       await verstuurMail({ van, naar: omleidadres, onderwerp, tekst }, env);
     } catch (e) {
@@ -373,10 +378,10 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
   }
 
   for (let i = 0; i < metMail.length; i += 100) {
-    const groep = metMail.slice(i, i + 100);
+    const groep = metMail.slice(i, i + 100).map((o) => ({ id: o.id, email: o.email, tekst: tekstVoor(o) }));
     try {
       await verstuurMailBatch(
-        groep.map((o) => ({ van, naar: o.email, onderwerp, tekst: inhoud })),
+        groep.map((o) => ({ van, naar: o.email, onderwerp, tekst: o.tekst })),
         env
       );
     } catch (e) {
@@ -391,12 +396,15 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     }
     // Enkel wie in een geslaagde batch zat: 'Mijn berichten' toont wat echt
     // vertrok, zoals bij verwittig().
-    for (const o of groep) {
-      await db
-        .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort) VALUES (?, 'mail', ?, ?, ?, ?)`)
-        .bind(o.id, onderwerp, inhoud, soort, kort)
-        .run();
-    }
+    // In één query per batch (0.53.0): D1 staat per verzoek maar een beperkt
+    // aantal queries toe, en één per ontvanger haalt dat bij een hele club niet.
+    await db
+      .prepare(
+        `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort)
+         SELECT json_extract(value, '$.id'), 'mail', ?2, json_extract(value, '$.tekst'), ?3, ?4 FROM json_each(?1)`
+      )
+      .bind(JSON.stringify(groep.map(({ id, tekst }) => ({ id, tekst }))), onderwerp, soort, kort)
+      .run();
     uitkomst.verstuurd += groep.length;
   }
   return uitkomst;

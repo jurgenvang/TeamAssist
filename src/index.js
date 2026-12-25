@@ -48,6 +48,7 @@ import { ontvangMail } from './officials/woensdaglijst.js';
 import {
   berichtenTonen, berichtenOngelezen, berichtGelezen, berichtVerwijderen, mededelingTonen, mededelingWegklikken,
 } from './routes/berichten.js';
+import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushToestellen, pushTest } from './routes/push.js';
 import { opgaveZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
@@ -211,6 +212,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/mededeling', recht: 'systeem.beheren', doe: mededelingHuidige },
   { methode: 'POST', pad: '/api/admin/mededeling', recht: 'systeem.beheren', enkelZelf: true, doe: mededelingPlaatsen },
   { methode: 'POST', pad: '/api/admin/mededeling/intrekken', recht: 'systeem.beheren', doe: mededelingIntrekken },
+  // De welkomstmail (0.53.0): naar een groep of één persoon.
+  { methode: 'POST', pad: '/api/admin/welkom', recht: 'personen.beheren', enkelZelf: true, doe: welkomVersturen },
 
   // Aanwezigheid opgeven. Geen route.recht: het team waar het over gaat komt
   // pas na een databankoproep boven water (via de activiteit), en of iemand

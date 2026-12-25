@@ -419,6 +419,19 @@ de overstap (fase 5), want tot dan komt ze bij YOAssist binnen:
 
 Of de lijst binnenkomt: `GET /api/admin/officials/woensdaglijst`.
 
+## Mensen uitnodigen (sinds 0.53.0)
+
+*Dagelijks beheer → Welkomstmail*, of onderaan de fiche van één persoon. Eerst
+*Voorbereiden*, dan *Versturen*. Vooraf nodig: het afzenderdomein bij Resend,
+`{{ .Token }}` in de twee sjablonen van Supabase, en `bericht_modus` op `normaal`.
+Op `omleiden` gaat er één voorbeeld naar het omleidadres, en telt het niet mee.
+
+Het gratis plan van Resend laat honderd mails per dag toe, voor alles samen.
+Verstuur dus per groep of ploeg. Mislukt een batch, dan zit wie erin zat er de
+volgende keer gewoon weer bij.
+
+De handleiding voor de gebruikers is `public/handleiding.html`.
+
 ## Bij een volgende versie
 
 `schema-controle.sql` wordt gegenereerd uit `schema.sql` en niet met de hand
@@ -547,7 +560,7 @@ gelezen), is opgelost in 0.39.1 — zie `WIJZIGINGEN-0.39.1.md`.
 
 ## Wat er nog niet is
 
-Berichten worden nog niet verstuurd. De instelling `bericht_modus` staat bij een
+Berichten gaan nog niet naar de leden. De instelling `bericht_modus` staat bij een
 verse installatie op `omleiden` en hoort daar te blijven tot de club van start
 gaat — er is geen aparte testomgeving, dus dat is de enige rem.
 

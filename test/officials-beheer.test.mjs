@@ -68,13 +68,14 @@ test('elke sectie van Dagelijks beheer en Configuratie zegt voor wie ze is', () 
     const s = html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section>', html.indexOf(`<section id="${id}"`)));
     const secties = s.match(/<details[^>]*>/g) ?? [];
     assert.ok(secties.length >= 4, id);
-    for (const d of secties) assert.match(d, /data-recht="(systeem|officials)\.beheren"/, `${id}: ${d}`);
+    for (const d of secties) assert.match(d, /data-recht="(systeem|officials|personen)\.beheren"/, `${id}: ${d}`);
   }
   assert.match(app, /sectie\.hidden = !Object\.hasOwn\(rechten \?\? \{\}, sectie\.dataset\.recht\)/);
   // Elk deel laadt enkel voor wie het mag: anders een 403 bij de YOADM.
   assert.match(app, /if \(mag\('systeem\.beheren'\)\) laadInstellingen\(\);/);
   assert.match(app, /if \(mag\('officials\.beheren'\)\) laadConfiguratieOfficials\(\);/);
   assert.match(app, /if \(mag\('systeem\.beheren'\)\) laadMededelingBeheer\(\);/);
+  assert.match(app, /if \(mag\('personen\.beheren'\)\) laadWelkom\(\);/);
 });
 
 test('wat wijzigt of wist, toont eerst wat er zou gebeuren', () => {

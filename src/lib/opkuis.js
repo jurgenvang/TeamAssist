@@ -43,10 +43,14 @@ export async function kuisTaakRunsOp(db) {
   return uit.meta?.changes ?? 0;
 }
 
-/** Zoals bij YOAssist: de bron voor 'Mijn berichten', 120 dagen. */
+/**
+ * Zoals bij YOAssist: de bron voor 'Mijn berichten', 120 dagen. Behalve de
+ * welkomstmail (0.53.0): die rij is ook het enige bewijs dat iemand ze al
+ * kreeg (welkom.js).
+ */
 export async function kuisBerichtenOp(db) {
   const uit = await db
-    .prepare(`DELETE FROM berichten WHERE verzonden < datetime('now', ?)`)
+    .prepare(`DELETE FROM berichten WHERE verzonden < datetime('now', ?) AND coalesce(soort, '') <> 'welkom'`)
     .bind(`-${BERICHTEN_DAGEN} days`)
     .run();
   return uit.meta?.changes ?? 0;

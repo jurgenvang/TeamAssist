@@ -155,3 +155,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een keuzelijst is zo breed als haar langste keuze.** Een lange naam
   duwde een tabel op een telefoon buiten beeld. Het nazicht-script meet dat:
   elk element dat rechts buiten het scherm valt.
+- **Een handleiding veroudert stil.** Wat er tussen `<b>` staat, is letterlijk
+  een tekst uit de app, en `test/handleiding.test.mjs` faalt als die verdwijnt.
+  Een knop hernoemen betekent dus ook `public/handleiding.html` aanpassen. De
+  test ziet geen verkeerde uitleg: wijzigt een gedrag, lees de tekst na.
+- **Eén query per ontvanger haalt het niet bij een hele club.** D1 begrenst het
+  aantal queries per verzoek. `verwittigVelen()` bewaart sinds 0.53.0 per batch
+  van honderd in één query, met `json_each`.

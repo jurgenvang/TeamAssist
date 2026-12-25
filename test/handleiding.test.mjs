@@ -1,0 +1,54 @@
+// De handleiding (0.53.0). Een handleiding veroudert stil: een knop krijgt een
+// andere naam, en niemand leest ze na. Wat tussen <b> staat, is een tekst uit
+// de app; bestaat die niet meer, dan faalt deze test.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { TABBLADEN } from '../public/js/navigatie.js';
+
+const lees = (pad) => readFileSync(new URL(`../public/${pad}`, import.meta.url), 'utf8');
+const plat = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
+const handleiding = plat(lees('handleiding.html'));
+const genoemd = [...handleiding.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
+
+// Commentaar telt niet als bewijs dat een knop bestaat.
+const js = readdirSync(new URL('../public/js/', import.meta.url), { recursive: true })
+  .map(String).filter((f) => f.endsWith('.js') && f !== 'handleiding.js')
+  .map((f) => lees(`js/${f}`).replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')).join('\n');
+const app = plat(`${lees('index.html')}\n${js}`);
+
+test('elke knop, titel of keuze die de handleiding noemt, bestaat letterlijk in de app', () => {
+  assert.ok(genoemd.length > 60);
+  // Als hele tekst van een element, of als hele tekst in de code; na een '—' of
+  // een inhoud die de app zelf invult, mag er meer volgen.
+  const bestaat = (t) => ['>', "'", '"', '> ', '`', '? '].some((voor) => [`<`, "'", '"', ' <', '`', ' —', ' ('].some((na) => app.includes(voor + t + na)));
+  assert.deepEqual([...new Set(genoemd)].filter((t) => !bestaat(t)), []);
+});
+
+test('elk tabblad en elk punt van het naammenu komt aan bod', () => {
+  for (const t of TABBLADEN) assert.ok(genoemd.includes(t.naam), `${t.naam} ontbreekt`);
+  for (const n of ['Mijn berichten', 'Mijn vergoeding', 'Mijn voorkeuren', 'Afmelden']) assert.ok(genoemd.includes(n), `${n} ontbreekt`);
+});
+
+test('elke rol die een beheerder kan geven, staat in de tabel', () => {
+  const keuze = lees('index.html').match(/<select id="persoonrolkeuze">([\s\S]*?)<\/select>/)[1];
+  for (const [, tekst] of keuze.matchAll(/<option[^>]*>([^<]*)</g)) {
+    assert.ok(genoemd.includes(tekst.split(' — ')[0]), `${tekst} ontbreekt`);
+  }
+});
+
+test('elke verwijzing binnen de pagina komt ergens uit', () => {
+  const doelen = [...handleiding.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(doelen.length >= 9);
+  for (const d of doelen) assert.ok(handleiding.includes(`id="${d}"`), d);
+  for (const [, id] of handleiding.matchAll(/<h2 id="([^"]+)"/g)) assert.ok(doelen.includes(id), `${id} staat niet in de inhoud`);
+});
+
+test('te openen vanuit het naammenu', () => {
+  assert.match(lees('index.html'), /id="naammenu-handleiding" href="\/handleiding\.html"/);
+});
+
+test('de handleiding kent de donkere modus van wie op dit toestel aanmeldde', () => {
+  assert.match(lees('js/app.js'), /if \(!gegevens\.aanmelden_als\?\.bezig\) bewaarLokaleModus\(gegevens\.persoon\.donkere_modus\);/);
+});

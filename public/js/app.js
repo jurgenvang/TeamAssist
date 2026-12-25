@@ -12,7 +12,7 @@ import { zoekPersonen } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel, downloadBackup } from './schermen/instellingen.js';
-import { toonVoorkeuren, bewaarVoorkeuren, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
+import { toonVoorkeuren, bewaarVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
 import { laadAgenda, koppelAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
@@ -26,6 +26,7 @@ import {
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
+import { laadWelkom } from './schermen/welkom.js';
 import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
 import { zetMeldingenAan, zetMeldingenUit, stuurTestmelding, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
@@ -65,6 +66,9 @@ function toonApp(gegevens) {
   // antwoord er is. Bij een verschil (bijvoorbeeld een ander toestel) wint
   // dit hier.
   pasDonkereModusToe(gegevens.persoon.donkere_modus);
+  // Ook hier onthouden, voor het eerste beeld een volgende keer en voor de
+  // handleiding, die niet aanmeldt. Niet als iemand anders: het is zijn toestel niet.
+  if (!gegevens.aanmelden_als?.bezig) bewaarLokaleModus(gegevens.persoon.donkere_modus);
 
   const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim() || gegevens.persoon.email;
 
@@ -176,6 +180,7 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'dagelijksbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
+    if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) {
       laadDagelijksOfficials();
       openEigenWedstrijden();
