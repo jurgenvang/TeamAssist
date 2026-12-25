@@ -19,6 +19,7 @@ export function activiteitKaart(soort, a, { knop = true } = {}) {
   const ploeg = a.naam_kort || a.ploeg_naam || '';
   const status = a.status && a.status !== 'gepland' ? `<p class="gaat-niet-door">${veilig(STATUS[a.status] ?? a.status)}</p>` : '';
   const bond = soort === 'wedstrijd' && a.bij_bond === 0 ? '<p class="gaat-niet-door">niet meer bij de bond</p>' : '';
+  const eigen = soort === 'wedstrijd' && a.bron === 'handmatig' ? '<p class="klein">door de club toegevoegd</p>' : '';
   return kaart({
     soort,
     datum: a.datum,
@@ -30,7 +31,7 @@ export function activiteitKaart(soort, a, { knop = true } = {}) {
     blad: soort === 'wedstrijd' && a.wedstrijd_guid ? wedstrijdblad(a.wedstrijd_guid) : null,
     uitslag: a.uitslag,
     toestand: (a.status && a.status !== 'gepland') || a.bij_bond === 0 ? 'weg' : null,
-    inhoud: status + bond,
+    inhoud: status + bond + eigen,
     acties: knop
       ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`
       : '',

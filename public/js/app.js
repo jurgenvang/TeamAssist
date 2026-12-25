@@ -36,6 +36,7 @@ import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-cl
 import { laadRegio } from './schermen/regio.js';
 import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
 import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
+import { openEigenWedstrijden, koppelEigenWedstrijden } from './schermen/eigen-wedstrijden.js';
 
 function toonAanmelden() {
   el('aanmelden').hidden = false;
@@ -175,7 +176,10 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'dagelijksbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
-    if (mag('officials.beheren')) laadDagelijksOfficials();
+    if (mag('officials.beheren')) {
+      laadDagelijksOfficials();
+      openEigenWedstrijden();
+    }
   }
   if (tab === 'zaalbeheer') {
     laadZalen();
@@ -496,6 +500,7 @@ koppelPanelen();
 koppelVergoedingen();
 koppelLogboek();
 koppelOfficialsBeheer();
+koppelEigenWedstrijden();
 koppelOfficialsVoorkeuren();
 koppelTestrol();
 koppelAanmeldenAls({

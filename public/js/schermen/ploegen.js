@@ -5,7 +5,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { toonPersoon } from './persoon.js';
 
 let huidigTeamVoorSjabloon = null;
-import { toonReeksen, toonWedstrijden } from './trainingen.js';
+import { toonReeksen, toonWedstrijden, leesBestand } from './trainingen.js';
 import { laadTrainingenVoorAanwezigheid, toonAanwezigheid } from './aanwezigheid-beheer.js';
 
 // Vanuit Mijn agenda (T23): welke activiteit moet er opengaan zodra de lijst
@@ -223,15 +223,6 @@ export async function downloadSjabloon() {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-}
-
-async function leesBestand(bestand) {
-  return new Promise((resolve, reject) => {
-    const lezer = new FileReader();
-    lezer.onload = () => resolve(lezer.result);
-    lezer.onerror = () => reject(lezer.error);
-    lezer.readAsText(bestand, 'utf-8');
-  });
 }
 
 export async function uploadSjabloon() {

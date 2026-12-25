@@ -94,6 +94,11 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   soms zelf een nieuwe ctx, maar zonder env kan niemand versturen.
 - **`personen` lezen? Denk aan de testpersoon.** `test/testpersoon.test.mjs` faalt
   tot de query hem uitsluit of met een reden in de lijst staat.
+- **Een synchronisatie vergelijkt enkel met wat van die bron komt** (0.52.0): filter
+  de bestaande rijen op `bron`. Tot dan beloofde een commentaar in het schema dat
+  eigen wedstrijden met rust gelaten werden, maar de code deed dat niet.
+- **Veel rijen tegelijk wegschrijven: als JSON, met `json_each(?)`** (0.52.0). Eén
+  opdracht en één parameter, hoeveel rijen het er ook zijn.
 
 ## Werkwijze
 

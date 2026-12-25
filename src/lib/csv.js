@@ -37,6 +37,11 @@ export function csvLezen(tekst) {
   let inAanhaling = false;
   const schoon = String(tekst ?? '').replace(/^\uFEFF/, ''); // een BOM van Excel wegwerken
 
+  // Een Belgische Excel bewaart met puntkomma's. De koprij verraadt het: daar
+  // staat nooit een komma of puntkomma in een naam.
+  const kopregel = schoon.split(/\r?\n/, 1)[0];
+  const scheiding = kopregel.includes(';') && !kopregel.includes(',') ? ';' : ',';
+
   for (let i = 0; i < schoon.length; i++) {
     const c = schoon[i];
 
@@ -56,7 +61,7 @@ export function csvLezen(tekst) {
 
     if (c === '"') {
       inAanhaling = true;
-    } else if (c === ',') {
+    } else if (c === scheiding) {
       rij.push(veld);
       veld = '';
     } else if (c === '\r') {

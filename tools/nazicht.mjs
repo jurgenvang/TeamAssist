@@ -80,7 +80,10 @@ db._sqlite.exec(`
     ('M6', '${C}HSE  1', '2026-27', '${dag(1)}', '20:30', 1, 'Kangoeroes Mechelen', 'Sporthal Ter Bank', 'A1', NULL),
     ('U1', '${C}G12  1', '2026-27', '${dag(8)}', '13:30', 0, 'Kortrijk G12', 'Sporthal Lange Munte', 'A9', NULL),
     ('M7', '${C}G14  1', '2026-27', '${dag(45)}', '16:00', 1, 'Later G14', 'Sporthal Ter Bank', 'A1', NULL),
-    ('M8', '${C}G14  1', '2026-27', '${dag(80)}', '16:00', 1, 'Veel later G14', 'Sporthal Ter Bank', 'A1', NULL);
+    ('M8', '${C}G14  1', '2026-27', '${dag(80)}', '16:00', 1, 'Veel later G14', 'Sporthal Ter Bank', 'A1', NULL),
+    ('HAND-1', '${C}G12  1', '2026-27', '${dag(6)}', '10:00', 1, 'Haacht (oefenwedstrijd)', 'Sporthal Ter Bank', 'A1', NULL),
+    ('HAND-2', '${C}G14  1', '2026-27', '${dag(3)}', '09:30', 0, 'Kersttoernooi Koninklijke Basketbalclub Aarschot', 'Sporthal Demervallei', NULL, NULL);
+  UPDATE wedstrijden SET bron = 'handmatig' WHERE wedstrijd_guid LIKE 'HAND-%';
   INSERT INTO officials_wedstrijd (wedstrijd_id, cat_code, off_aantal, off_namen, scope, scope_reden, forfait)
     SELECT id, substr(team_guid, 9, 3),
       CASE wedstrijd_guid WHEN 'M5' THEN 1 WHEN 'M6' THEN 2 ELSE 0 END,
@@ -220,6 +223,27 @@ if (ALS) {
   await p.waitForTimeout(1200);
   console.log(`  aangemeld als: ${await p.$eval('#topbalknaam', (x) => x.textContent)} — ${await p.$eval('#alsbalk', (x) => (x.hidden ? 'GEEN BALK' : x.innerText.replace(/\n/g, ' ')))}`);
 }
+// Een eigen wedstrijd toevoegen, wijzigen, wissen en een bestand inlezen (0.52.0).
+const eigenWedstrijden = async () => {
+  if (!(await p.$('#eigenbewaren')) || !(await p.isVisible('#eigenbewaren'))) return;
+  const namen = () => p.$$eval('#eigenlijst .wed .tegen', (x) => x.map((y) => y.textContent.replace(/^– | –$/g, '')));
+  const ja = async (doe) => { p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept()); await doe(); await p.waitForTimeout(700); p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss()); };
+  const stap = async (naam) => console.log(`  eigen wedstrijden, ${naam}: ${JSON.stringify(await namen())} — ${await p.$eval('#eigenmelding', (x) => x.innerText)}`);
+  await p.selectOption('#eigenploeg', { label: 'U12 A' });
+  await p.fill('#eigendatum', dag(12)); await p.fill('#eigenuur', '11:00');
+  await p.fill('#eigentegenstander', 'Tienen'); await p.fill('#eigenzaal', 'Sporthal Ter Bank');
+  await ja(() => p.click('#eigenbewaren')); await stap('toegevoegd');
+  const id = db._sqlite.prepare(`SELECT id FROM wedstrijden WHERE tegenstander = 'Tienen'`).get()?.id;
+  await p.click(`[data-eigenwijzig="${id}"]`);
+  await p.screenshot({ path: `${UIT}/eigen-wijzigen.png` });
+  await p.fill('#eigentegenstander', 'Tienen B');
+  await ja(() => p.click('#eigenbewaren')); await stap('gewijzigd');
+  await ja(() => p.click(`[data-eigenweg="${id}"]`)); await stap('verwijderd');
+  await p.setInputFiles('#eigenbestand', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(`ploeg;datum;uur;thuis;tegenstander;zaal\nU14 A;${dag(13)};10:00;uit;Toernooi Lier;\nU99;${dag(13)};10:00;uit;Fout;`) });
+  await ja(() => p.click('#eigeninlezen')); await stap('ingelezen');
+  console.log(`  bestand: ${(await p.$eval('#eigenplan', (x) => x.innerText)).replace(/\n/g, ' | ')}`);
+  await meet('eigen-wedstrijden');
+};
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
@@ -272,6 +296,7 @@ if (await p.$('#naammenuknop')) {
     await p.setViewportSize({ width: breedte, height: Math.min(h + 40, 9000) });
     await p.waitForTimeout(200);
     await meet(`paneel-${it}`);
+    if (it === 'beheer:dagelijksbeheer') await eigenWedstrijden();
     await p.screenshot({ path: `${UIT}/paneel-${it.replace('naammenu-', '').replace('beheer:', '')}.png` });
     await p.setViewportSize({ width: breedte, height: 800 });
     await p.keyboard.press('Escape');

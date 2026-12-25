@@ -25,7 +25,8 @@ export const SOORTEN = {
 
 export const kaartlink = (plaats) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plaats)}`;
 
-export const wedstrijdblad = (guid) => `https://vblweb.wisseq.eu/Home/MatchDetail?wedguid=${encodeURIComponent(guid)}`;
+/** Een eigen wedstrijd (GUID 'HAND-…', 0.52.0) heeft geen wedstrijdblad bij de bond. */
+export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null : `https://vblweb.wisseq.eu/Home/MatchDetail?wedguid=${encodeURIComponent(guid)}`;
 
 /**
  * Eén kaart.

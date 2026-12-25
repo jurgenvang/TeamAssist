@@ -22,7 +22,7 @@ async function lees(db, seizoen) {
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
-        WHERE w.seizoen = ? AND w.thuis = 1 AND t.officials = 1`
+        WHERE w.seizoen = ? AND w.thuis = 1 AND t.officials = 1 AND w.bron = 'vbl'`
     )
     .bind(seizoen)
     .all();

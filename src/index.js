@@ -72,6 +72,9 @@ import {
 } from './routes/admin/trainingsreeksen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
 import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js';
+import {
+  eigenTonen, eigenToevoegen, eigenWijzigen, eigenVerwijderen, eigenSjabloon, eigenInlezen,
+} from './routes/admin/eigen-wedstrijden.js';
 import { sjabloonExporteren, sjabloonImporteren } from './routes/admin/sjabloon.js';
 import { zaalsjabloonExporteren, zaalsjabloonImporteren } from './routes/admin/zaalsjabloon.js';
 import { reeksensjabloonExporteren, reeksensjabloonImporteren } from './routes/admin/reeksensjabloon.js';
@@ -327,6 +330,14 @@ export const ROUTES = [
     doe: wedstrijdenTonen,
   },
   { methode: 'POST', pad: '/api/admin/wedstrijden/sync', recht: 'systeem.beheren', enkelZelf: true, doe: wedstrijdenSync },
+  // Eigen wedstrijden (0.52.0): oefenwedstrijden en toernooien. Zoals in YOAssist
+  // voor wie de officials beheert, dus ook een beheerder van de club.
+  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden', recht: 'officials.beheren', doe: eigenTonen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden', recht: 'officials.beheren', doe: eigenToevoegen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/wijzigen', recht: 'officials.beheren', enkelZelf: true, doe: eigenWijzigen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/verwijderen', recht: 'officials.beheren', enkelZelf: true, doe: eigenVerwijderen },
+  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'officials.beheren', doe: eigenSjabloon },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'officials.beheren', doe: eigenInlezen },
 
   // Het sjabloon voor wat de bond niet levert: e-mail, telefoon, adres, ouders.
   // Enkel wie personen mag beheren; het aanmaken van ouders die dit oplevert,

@@ -40,7 +40,7 @@ async function begeleidingVan(db, teamGuid, seizoen) {
   return rijen.results ?? [];
 }
 
-function wedstrijdBeschrijving(w) {
+export function wedstrijdBeschrijving(w) {
   const dag = new Date(`${w.datum}T00:00:00Z`).getUTCDay();
   return `${DAGNAMEN[dag === 0 ? 7 : dag]} ${w.datum} om ${w.begin}${w.locatie_tekst ? ` in ${w.locatie_tekst}` : ''}${w.tegenstander ? ` tegen ${w.tegenstander}` : ''}`;
 }
@@ -88,8 +88,10 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
   const data = await haalVbl(teamMatchesUrl(ploeg.guid));
   const gevonden = leesWedstrijden(data, ploeg.guid);
 
+  // Enkel wat van de bond komt: een eigen wedstrijd (0.52.0) kent de bond niet,
+  // en zou anders bij elke ophaling als verdwenen gemarkeerd worden.
   const bestaand = await db
-    .prepare(`SELECT * FROM wedstrijden WHERE team_guid = ? AND seizoen = ?`)
+    .prepare(`SELECT * FROM wedstrijden WHERE team_guid = ? AND seizoen = ? AND bron = 'vbl'`)
     .bind(ploeg.guid, seizoen)
     .all();
 
@@ -188,7 +190,7 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
  * datum, uur of zaal, of een nieuwe uitslag. Enkel als er iets is. Een fout
  * hier laat de synchronisatie zelf niet mislukken: die is dan al gebeurd.
  */
-async function verwittigVolgers(ctx, ploegen, uitslagen) {
+export async function verwittigVolgers(ctx, ploegen, uitslagen) {
   const { db } = ctx;
   try {
     const opGuid = new Map(ploegen.map((p) => [p.guid, p]));

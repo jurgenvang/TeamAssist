@@ -396,7 +396,7 @@ export async function maakReeks() {
 
 // --- Zaaluren-sjabloon --------------------------------------------------
 
-async function downloadCsv(pad, bestandsnaam, meldingId) {
+export async function downloadCsv(pad, bestandsnaam, meldingId) {
   const uit = await apiRuw(pad, 'GET');
   if (uit.status !== 200) {
     toon(meldingId, `Downloaden lukte niet (${uit.status}).`, true);
@@ -413,13 +413,17 @@ async function downloadCsv(pad, bestandsnaam, meldingId) {
   URL.revokeObjectURL(url);
 }
 
-function leesBestand(bestand) {
-  return new Promise((resolve, reject) => {
-    const lezer = new FileReader();
-    lezer.onload = () => resolve(lezer.result);
-    lezer.onerror = () => reject(lezer.error);
-    lezer.readAsText(bestand, 'utf-8');
-  });
+/**
+ * De tekst van een CSV-bestand. Excel op Windows bewaart 'CSV' niet als UTF-8:
+ * zonder terugval werd 'Coördinator' daar 'Co�rdinator' (0.52.0).
+ */
+export async function leesBestand(bestand) {
+  const bytes = await bestand.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
 }
 
 export async function downloadZaalsjabloon() {

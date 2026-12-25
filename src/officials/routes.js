@@ -16,10 +16,13 @@ import { magNamens } from '../lib/namens.js';
 import { aantalNodig, conflicten, opkomstUur } from './regels.js';
 import { beheerders } from './ontvangers.js';
 import { alsBezetting, bondAanduidingen } from './bond.js';
+import { EIGEN_GUID } from '../lib/eigenwedstrijd.js';
 
 const vandaag = () => new Date().toISOString().slice(0, 10);
 
+/** Het wedstrijdblad bij de bond, of null: een eigen wedstrijd heeft er geen (0.52.0). */
 export function wedstrijdbladUrl(guid) {
+  if (String(guid).startsWith(EIGEN_GUID)) return null;
   return `https://vblweb.wisseq.eu/Home/MatchDetail?wedguid=${encodeURIComponent(guid)}`;
 }
 

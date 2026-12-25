@@ -330,6 +330,20 @@
     padding: .5rem;
   }
 
+  /* Datum en uur kregen tot 0.52.0 de stijl van de browser. */
+  input[type=date], input[type=time] {
+    padding: .5rem .6rem;
+    border: 1px solid var(--lijn);
+    border-radius: var(--radius);
+    font: inherit;
+    max-width: 100%;
+  }
+  /* Anders is het kalendertekentje onzichtbaar op een donkere achtergrond. */
+  [data-modus="donker"] input[type=date], [data-modus="donker"] input[type=time] { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) {
+    [data-modus="systeem"] input[type=date], [data-modus="systeem"] input[type=time] { color-scheme: dark; }
+  }
+
   input[type=color] {
     width: 2.6rem;
     height: 2.2rem;

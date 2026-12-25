@@ -607,6 +607,47 @@
       </form>
       <pre id="diagnoseuitvoer" hidden></pre>
       </details>
+      <details data-recht="officials.beheren">
+        <summary>Eigen wedstrijden</summary>
+        <p class="klein">
+          Oefenwedstrijden en toernooien die niet bij de bond staan. Ze komen in de agenda van de
+          ploeg, en een thuiswedstrijd meteen in de aanduidingslijst van de officials.
+        </p>
+        <div id="eigenformulier">
+          <form>
+            <select id="eigenploeg" aria-label="Ploeg"></select>
+            <select id="eigenthuis" aria-label="Thuis of uit">
+              <option value="thuis">thuis</option><option value="uit">uit</option>
+            </select>
+            <input type="date" id="eigendatum" aria-label="Datum">
+            <input type="time" id="eigenuur" aria-label="Uur">
+          </form>
+          <label class="veld"><span>Tegenstander of naam van het toernooi</span>
+            <input type="text" id="eigentegenstander" maxlength="100"></label>
+          <label class="veld"><span>Zaal</span>
+            <input type="text" id="eigenzaal" maxlength="100" list="eigenzalen"></label>
+          <datalist id="eigenzalen"></datalist>
+          <form>
+            <button type="button" id="eigenbewaren">Toevoegen</button>
+            <button type="button" class="stil" id="eigenannuleren" hidden>Annuleren</button>
+          </form>
+        </div>
+        <div id="eigenmelding" role="status"></div>
+        <div id="eigenlijst"></div>
+        <h3>Veel wedstrijden tegelijk</h3>
+        <p class="klein">
+          Download het sjabloon, vul één rij per wedstrijd in en lees het bestand in. Je ziet eerst
+          wat er zou bijkomen.
+        </p>
+        <form>
+          <button type="button" class="stil" id="eigensjabloon">Sjabloon downloaden</button>
+        </form>
+        <form>
+          <input type="file" id="eigenbestand" accept=".csv,text/csv" aria-label="CSV-bestand">
+          <button type="button" id="eigeninlezen">Inlezen</button>
+        </form>
+        <div id="eigenplan" class="melding" hidden></div>
+      </details>
       <details open data-recht="officials.beheren">
         <summary>Woensdaglijst van de bond</summary>
         <p class="klein">
