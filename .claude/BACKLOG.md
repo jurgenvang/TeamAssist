@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.51.0** (op een werkbranch; 0.50.0 op `main` sinds 24 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.51.0** (op `main` sinds 25 december 2026)
 
 ---
 
@@ -21,7 +21,6 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.51.0 (T12)** — `migratie-0.51.0.sql` uitvoeren **vóór** het live gaat.
 - **0.50.0 (V43)** — migratie gedaan, staat op `main`. De ochtend nadien bij *Dagelijks beheer → Aanduidingen van de bond* kijken of
   alle clubs aan de beurt kwamen (ongeveer 248).
 - **0.49.0 (leden)** — *Ploegen → Spelers en staf ophalen*, de droogloop nakijken
