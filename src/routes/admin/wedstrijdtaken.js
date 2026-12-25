@@ -8,6 +8,7 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
+import { magBijActiviteit } from '../../lib/rechten.js';
 
 export const TAAKNAMEN = {
   klok: 'Klok',
@@ -18,14 +19,14 @@ export const TAAKNAMEN = {
 
 /** Alle taakslots van een wedstrijd, met naam van wie is toegewezen. */
 export async function wedstrijdtakenTonen(ctx) {
-  const { db, rechten, request } = ctx;
+  const { db, request } = ctx;
   const url = new URL(request.url);
   const wedstrijdId = url.searchParams.get('wedstrijd_id');
   if (!wedstrijdId) return fout(400, 'wedstrijd_id ontbreekt');
 
-  const wed = await db.prepare(`SELECT id, team_guid FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
+  const wed = await db.prepare(`SELECT id, team_guid, seizoen FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
-  if (!rechten.mag('team.selectie.beheren', wed.team_guid)) return fout(403, 'geen recht op deze ploeg');
+  if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
   const taken = await db
     .prepare(
@@ -59,14 +60,14 @@ export async function wedstrijdtakenTonen(ctx) {
  * (bevestigd bij het uitklaren van dit punt).
  */
 export async function wedstrijdtaakToewijzen(ctx) {
-  const { db, persoon: beheerder, rechten, request } = ctx;
+  const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const { wedstrijdtaak_id, persoon_id } = body ?? {};
   if (!wedstrijdtaak_id || !persoon_id) return fout(400, 'wedstrijdtaak_id en persoon_id zijn verplicht');
 
   const taak = await db
     .prepare(
-      `SELECT t.id, t.taak, t.wedstrijd_id, w.team_guid, w.datum, w.begin, w.tegenstander
+      `SELECT t.id, t.taak, t.wedstrijd_id, w.team_guid, w.seizoen, w.datum, w.begin, w.tegenstander
          FROM wedstrijdtaken t
          JOIN wedstrijden w ON w.id = t.wedstrijd_id
         WHERE t.id = ?`
@@ -74,7 +75,7 @@ export async function wedstrijdtaakToewijzen(ctx) {
     .bind(wedstrijdtaak_id)
     .first();
   if (!taak) return fout(404, 'die wedstrijdtaak bestaat niet');
-  if (!rechten.mag('team.selectie.beheren', taak.team_guid)) return fout(403, 'geen recht op deze ploeg');
+  if (!magBijActiviteit(ctx, 'team.selectie.beheren', taak)) return fout(403, 'geen recht op deze ploeg');
 
   const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
   if (!persoonRij) return fout(404, 'die persoon bestaat niet');
@@ -119,13 +120,13 @@ export async function wedstrijdtaakToewijzen(ctx) {
  * keuzelijst nodig heeft.
  */
 export async function taakKandidaten(ctx) {
-  const { db, rechten, request } = ctx;
+  const { db, request } = ctx;
   const wedstrijdId = new URL(request.url).searchParams.get('wedstrijd_id');
   if (!wedstrijdId) return fout(400, 'wedstrijd_id ontbreekt');
 
-  const wed = await db.prepare(`SELECT team_guid FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
+  const wed = await db.prepare(`SELECT team_guid, seizoen FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
-  if (!rechten.mag('team.selectie.beheren', wed.team_guid)) return fout(403, 'geen recht op deze ploeg');
+  if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
   const rijen = await db
     .prepare(
@@ -151,7 +152,7 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
 
   const taak = await db
     .prepare(
-      `SELECT t.id, t.taak, t.persoon_id, t.wedstrijd_id, w.team_guid, w.datum, w.begin
+      `SELECT t.id, t.taak, t.persoon_id, t.wedstrijd_id, w.team_guid, w.seizoen, w.datum, w.begin
          FROM wedstrijdtaken t
          JOIN wedstrijden w ON w.id = t.wedstrijd_id
         WHERE t.id = ?`
@@ -181,9 +182,9 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
   const begeleiding = await db
     .prepare(
       `SELECT DISTINCT persoon_id FROM rollen
-        WHERE team_guid = ? AND rol IN ('COORD', 'COACH', 'PLOEGV')`
+        WHERE team_guid = ? AND seizoen = ? AND rol IN ('COORD', 'COACH', 'PLOEGV')`
     )
-    .bind(taak.team_guid)
+    .bind(taak.team_guid, taak.seizoen)
     .all();
 
   const onderwerp = `Probleem gemeld — ${TAAKNAMEN[taak.taak] ?? taak.taak}`;

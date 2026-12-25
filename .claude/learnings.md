@@ -166,3 +166,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   server tussen de tik en `navigator.clipboard.writeText()`, dan kan het geweigerd
   worden, en in Chromium merk je dat niet. Geef dan een aparte kopieerknop, die
   zonder `await` ervoor kopieert (0.54.0).
+- **De GUID van een ploeg blijft elk seizoen dezelfde.** `rechten.mag(recht, team)` zegt
+  dus niets over het seizoen. Gaat het over één training of wedstrijd, gebruik dan
+  `magBijActiviteit()` (`rechten.js`), dat ook het seizoen vergelijkt (0.55.0).
+- **Fouten inspuiten telt enkel als alle tests vooraf groen zijn.** Faalt er al één, dan
+  is elke fout 'gezien'. Bij 0.55.0 bleken er zo twee toch ongezien.
+- **De afzender van een mail staat in de laatste haken.** De naam ervoor kiest de
+  afzender zelf, en daar kan ook een adres tussen haken in staan (`mime.js`).

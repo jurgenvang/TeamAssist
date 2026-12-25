@@ -82,13 +82,28 @@ export function berekenWijziging(bestaand, velden) {
   return { gewijzigd, bronnen: [...bronnen] };
 }
 
+/** Is dit een ADMIN, en is er geen andere die kan aanmelden? */
+async function isEnigeBeheerder(db, id) {
+  const r = await db
+    .prepare(
+      `SELECT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
+        WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0 AND p.email IS NOT NULL`
+    )
+    .all();
+  const ids = new Set((r.results ?? []).map((x) => x.id));
+  return ids.size === 1 && ids.has(id);
+}
+
 /**
  * Voert de wijziging effectief door. Enkel wat werkelijk verandert, komt in
  * de UPDATE terecht — een aanroeper die alle velden aanbiedt zonder dat ze
  * veranderen, zou anders elke bron-vlag op 'club' zetten en de synchronisatie
  * voor die persoon voorgoed uitschakelen.
  */
-export async function pasPersoonAan(db, id, velden) {
+export async function pasPersoonAan(db, id, aangeboden) {
+  // Een adres altijd in kleine letters: zo staat het ook in het token, en met
+  // een hoofdletter erin raakte die persoon niet binnen.
+  const velden = aangeboden.email ? { ...aangeboden, email: aangeboden.email.toLowerCase() } : aangeboden;
   const bestaand = await db.prepare(`SELECT * FROM personen WHERE id = ?`).bind(id).first();
   if (!bestaand) return { fout: 'bestaat niet' };
 
@@ -97,6 +112,13 @@ export async function pasPersoonAan(db, id, velden) {
 
   const { gewijzigd, bronnen } = berekenWijziging(bestaand, velden);
   if (!gewijzigd.length) return { gewijzigd: [] };
+
+  // Een nieuw adres sluit het oude meteen af (identiteit.js). Een tikfout bij de
+  // enige beheerder zou de club dus buitensluiten.
+  const nieuwAdres = Object.hasOwn(velden, 'email') && velden.email !== String(bestaand.email ?? '').toLowerCase();
+  if (nieuwAdres && bestaand.email && (await isEnigeBeheerder(db, id))) {
+    return { fout: 'dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten' };
+  }
 
   const stukken = gewijzigd.map(([veld]) => `${veld} = ?`);
   const waarden = gewijzigd.map(([, waarde]) => waarde);

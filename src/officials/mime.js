@@ -140,6 +140,8 @@ export function leesMail(raw) {
 
 /** Het e-mailadres uit 'Naam <adres>', in kleine letters. */
 export function adresUit(van) {
-  const m = String(van ?? '').match(/<([^>]+)>/);
+  // Het laatste stuk tussen haken: ervoor staat de naam, en die kiest de
+  // afzender zelf. '"<info@bond.be>" <boef@elders.be>' komt van elders.be.
+  const m = String(van ?? '').match(/<([^<>]+)>[^<>]*$/);
   return (m ? m[1] : String(van ?? '')).trim().toLowerCase();
 }

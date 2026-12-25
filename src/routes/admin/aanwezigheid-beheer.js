@@ -5,6 +5,7 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
+import { magBijActiviteit } from '../../lib/rechten.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -51,12 +52,24 @@ async function haalActiviteit(db, soort, id) {
 }
 
 /**
+ * Speelt deze persoon in de ploeg van de activiteit? Zonder die controle kon
+ * een coach iets noteren bij om het even wie van de club (0.55.0).
+ */
+async function speeltMee(db, activiteit, persoonId) {
+  const rij = await db
+    .prepare(`SELECT 1 AS ja FROM team_spelers WHERE persoon_id = ? AND team_guid = ? AND seizoen = ?`)
+    .bind(persoonId, activiteit.team_guid, activiteit.seizoen)
+    .first();
+  return Boolean(rij);
+}
+
+/**
  * Toont wie er is opgegeven, uitgesloten of vastgesteld voor een activiteit,
  * met de spelers die nog niets hebben opgegeven erbij — anders zou 'niemand
  * heeft nog geantwoord' onzichtbaar zijn.
  */
 export async function aanwezigheidTonen(ctx) {
-  const { db, rechten, request } = ctx;
+  const { db, request } = ctx;
   const url = new URL(request.url);
   const soort = url.searchParams.get('soort');
   const activiteitId = url.searchParams.get('activiteit');
@@ -66,7 +79,7 @@ export async function aanwezigheidTonen(ctx) {
 
   const activiteit = await haalActiviteit(db, soort, activiteitId);
   if (!activiteit) return fout(404, 'die activiteit bestaat niet');
-  if (!rechten.mag('team.aanwezigheid.bekijken', activiteit.team_guid)) {
+  if (!magBijActiviteit(ctx, 'team.aanwezigheid.bekijken', activiteit)) {
     return fout(403, 'geen recht op deze ploeg');
   }
 
@@ -113,7 +126,7 @@ export async function aanwezigheidTonen(ctx) {
 }
 
 export async function vaststellen(ctx) {
-  const { db, persoon: beheerder, rechten, request } = ctx;
+  const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const { soort, activiteit_id, persoon_id, status } = body ?? {};
 
@@ -125,9 +138,11 @@ export async function vaststellen(ctx) {
 
   const activiteit = await haalActiviteit(db, soort, activiteit_id);
   if (!activiteit) return fout(404, 'die activiteit bestaat niet');
-  if (!rechten.mag('team.aanwezigheid.vaststellen', activiteit.team_guid)) {
+  if (!magBijActiviteit(ctx, 'team.aanwezigheid.vaststellen', activiteit)) {
     return fout(403, 'geen recht op deze ploeg');
   }
+
+  if (!(await speeltMee(db, activiteit, persoon_id))) return fout(400, 'deze persoon speelt niet in deze ploeg');
 
   const bestaand = await db
     .prepare(`SELECT id FROM aanwezigheden WHERE soort = ? AND activiteit_id = ? AND persoon_id = ?`)
@@ -173,7 +188,7 @@ export async function vaststellen(ctx) {
  * verplichte reden en het altijd loggen, ook bij het terugdraaien.
  */
 export async function uitsluiten(ctx) {
-  const { db, persoon: beheerder, rechten, request } = ctx;
+  const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const { soort, activiteit_id, persoon_id, uitgesloten, reden } = body ?? {};
 
@@ -185,9 +200,11 @@ export async function uitsluiten(ctx) {
   if (!activiteit) return fout(404, 'die activiteit bestaat niet');
   // Bewust niet team.aanwezigheid.vaststellen: uitsluiten heeft zijn eigen
   // recht, speler.uitsluiten, dat PLOEGV niet heeft — zie architectuur 8.3.
-  if (!rechten.mag('speler.uitsluiten', activiteit.team_guid)) {
+  if (!magBijActiviteit(ctx, 'speler.uitsluiten', activiteit)) {
     return fout(403, 'geen recht om iemand uit te sluiten op deze ploeg');
   }
+
+  if (!(await speeltMee(db, activiteit, persoon_id))) return fout(400, 'deze persoon speelt niet in deze ploeg');
 
   const bestaand = await db
     .prepare(`SELECT id FROM aanwezigheden WHERE soort = ? AND activiteit_id = ? AND persoon_id = ?`)
@@ -230,7 +247,7 @@ export async function uitsluiten(ctx) {
 
 /** Een klad-selectie samenstellen: wie de coach voorlopig meeneemt. */
 export async function selectieZetten(ctx) {
-  const { db, persoon: beheerder, rechten, request } = ctx;
+  const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const { wedstrijd_id, persoon_ids } = body ?? {};
   if (!wedstrijd_id || !Array.isArray(persoon_ids)) {
@@ -242,7 +259,7 @@ export async function selectieZetten(ctx) {
     .bind(wedstrijd_id)
     .first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
-  if (!rechten.mag('team.selectie.beheren', wed.team_guid)) return fout(403, 'geen recht op deze ploeg');
+  if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
   // Enkel spelers van de eigen ploeg — doorschuiven komt later (architectuur
   // 8.2, backlog T1-verwant).
@@ -282,7 +299,7 @@ export async function selectieZetten(ctx) {
  * de namen — architectuur 8.4.
  */
 export async function selectiePubliceren(ctx) {
-  const { db, persoon: beheerder, rechten, request } = ctx;
+  const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const wedstrijdId = body?.wedstrijd_id;
   if (!wedstrijdId) return fout(400, 'wedstrijd_id ontbreekt');
@@ -292,7 +309,7 @@ export async function selectiePubliceren(ctx) {
     .bind(wedstrijdId)
     .first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
-  if (!rechten.mag('team.selectie.beheren', wed.team_guid)) return fout(403, 'geen recht op deze ploeg');
+  if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
   await db
     .prepare(`UPDATE wedstrijden SET selectie_gepubliceerd = 1 WHERE id = ?`)

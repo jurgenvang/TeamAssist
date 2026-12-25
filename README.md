@@ -412,8 +412,11 @@ de overstap (fase 5), want tot dan komt ze bij YOAssist binnen:
 1. Cloudflare → het domein → **Email Routing**: een adres (bv.
    `vbl@clubassist.org`) met als bestemming *Send to a Worker* → `teamassist`.
 2. Dat adres inschrijven op de nieuwsbrief van de bond, of er een mailbox naar
-   laten doorsturen. Vraagt Gmail of Mailchimp een bevestiging, dan stuurt de
-   app die door naar de beheerders: het adres zelf is geen mailbox.
+   laten doorsturen. Vraagt Gmail of de bond een bevestiging, dan stuurt de app
+   die door naar de beheerders: het adres zelf is geen mailbox. Enkel van
+   `forwarding-noreply@google.com` en `info@basketbal.vlaanderen` (0.55.0): van een
+   ander zou het phishing in naam van de app zijn. Komt er niets door, kijk dan in
+   het logboek bij *mail genegeerd* welk adres het stuurde.
 3. Beheer → Configuratie: `officials_automatisch` aanzetten. Zonder lopen de
    woensdagregel om 14 uur, de terugval om 20 uur en de avondcontrole niet.
 
@@ -474,6 +477,19 @@ openen.
 
 Een storing bij Supabase meldt niemand meer af: de app zegt dan dat het
 aanmeldsysteem even niet bereikbaar is, en de sessie blijft.
+
+## Beveiliging (sinds 0.55.0)
+
+- **Een ander e-mailadres** bij een persoon sluit het oude meteen af; wie nog
+  aangemeld was, meldt zich opnieuw aan met het nieuwe. Het adres van de enige
+  beheerder kan niet wijzigen in de app: een tikfout zou iedereen buitensluiten.
+- **De headers** staan in `src/lib/kopregels.js` en, voor de bestanden in `public/`,
+  in `public/_headers`. Een test legt ze naast elkaar. Geen `<script>`, `style=` of
+  `onclick=` in de HTML: de browser voert ze niet uit.
+- **Enkel https**: Cloudflare → het domein → *SSL/TLS → Edge Certificates → Always Use
+  HTTPS*. Dat kan de app niet zelf, want de bestanden gaan buiten de Worker om.
+- **Het logboek** bewaart hoogstens vijf dezelfde regels per uur van wat iemand zonder
+  aanmelding kan uitlokken.
 
 ## Als er iets misgaat bij het aanmelden
 

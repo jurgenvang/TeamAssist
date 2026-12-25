@@ -45,7 +45,7 @@ test('een coach ziet de aanwezigheden, met spelers die nog niets opgaven erbij',
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   const res = await aanwezigheidTonen({
-    db, rechten: coachRechten,
+    db, rechten: coachRechten, seizoen,
     request: verzoek(`/x?soort=training&activiteit=${training.id}`),
   });
   const body = await res.json();
@@ -57,7 +57,7 @@ test('wie geen recht heeft op de ploeg, ziet niets', async () => {
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   const res = await aanwezigheidTonen({
-    db, rechten: vreemdeRechten,
+    db, rechten: vreemdeRechten, seizoen,
     request: verzoek(`/x?soort=training&activiteit=${training.id}`),
   });
   assert.equal(res.status, 403);
@@ -67,7 +67,7 @@ test('een coach kan aanwezigheid vaststellen', async () => {
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   const res = await vaststellen({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', status: 'aanwezig' }),
   });
   assert.equal(res.status, 200);
@@ -85,7 +85,7 @@ test('PLOEGV krijgt via de route ook echt geen toegang tot vaststellen', async (
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   const res = await vaststellen({
-    db, persoon: { id: 'p-ploegv' }, rechten: ploegvRechten,
+    db, persoon: { id: 'p-ploegv' }, rechten: ploegvRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', status: 'aanwezig' }),
   });
   assert.equal(res.status, 403);
@@ -95,7 +95,7 @@ test('vaststellen zonder voorafgaande opgave maakt een nieuwe rij aan', async ()
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   await vaststellen({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', status: 'te_laat' }),
   });
   const rij = db._sqlite.prepare(`SELECT * FROM aanwezigheden`).get();
@@ -107,7 +107,7 @@ test('uitsluiten zonder reden wordt geweigerd', async () => {
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   const res = await uitsluiten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', uitgesloten: true }),
   });
   assert.equal(res.status, 400);
@@ -117,11 +117,11 @@ test('uitsluiten met reden wordt gelogd, ook het terugdraaien', async () => {
   const db = zetKlaar();
   const training = db._sqlite.prepare(`SELECT id FROM trainingen`).get();
   await uitsluiten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', uitgesloten: true, reden: 'disciplinair' }),
   });
   await uitsluiten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { soort: 'training', activiteit_id: training.id, persoon_id: 'p1', uitgesloten: false }),
   });
   const regels = db._sqlite.prepare(`SELECT * FROM logboek WHERE wat LIKE '%uitgesloten%' OR wat LIKE '%teruggedraaid%'`).all();
@@ -137,7 +137,7 @@ test('een selectie kan enkel spelers van de eigen ploeg bevatten', async () => {
   db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam) VALUES ('p-elders', 'X', 'Y')`);
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   const res = await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1', 'p-elders'] }),
   });
   assert.equal(res.status, 400);
@@ -147,7 +147,7 @@ test('een geldige selectie wordt weggeschreven', async () => {
   const db = zetKlaar();
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1', 'p2'] }),
   });
   const aantal = db._sqlite.prepare(`SELECT count(*) AS n FROM wedstrijdselecties`).get().n;
@@ -158,11 +158,11 @@ test('een tweede keer selecteren vervangt de vorige lijst', async () => {
   const db = zetKlaar();
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1', 'p2'] }),
   });
   await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1'] }),
   });
   const aantal = db._sqlite.prepare(`SELECT count(*) AS n FROM wedstrijdselecties`).get().n;
@@ -173,7 +173,7 @@ test('een klad-selectie staat niet als gepubliceerd', async () => {
   const db = zetKlaar();
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   const uit = await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1'] }),
   });
   const body = await uit.json();
@@ -184,7 +184,7 @@ test('publiceren zet de vlag om', async () => {
   const db = zetKlaar();
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   await selectiePubliceren({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id }),
   });
   const rij = db._sqlite.prepare(`SELECT selectie_gepubliceerd FROM wedstrijden`).get();
@@ -195,11 +195,11 @@ test('aanwezigheidTonen toont de klad-selectie enkel via het selectie-veld, en d
   const db = zetKlaar();
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1'] }),
   });
   const res = await aanwezigheidTonen({
-    db, rechten: coachRechten,
+    db, rechten: coachRechten, seizoen,
     request: verzoek(`/x?soort=wedstrijd&activiteit=${wed.id}`),
   });
   const body = await res.json();
@@ -219,7 +219,7 @@ test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel o
   `);
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   await selectieZetten({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id, persoon_ids: ['p1'] }), // enkel p1 geselecteerd
   });
 
@@ -234,7 +234,7 @@ test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel o
   };
   try {
     await selectiePubliceren({
-      db, persoon: { id: 'p-coach' }, rechten: coachRechten, env: { RESEND_API_KEY: 'x' },
+      db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen, env: { RESEND_API_KEY: 'x' },
       request: verzoek('/x', { wedstrijd_id: wed.id }),
     });
   } finally {
@@ -270,7 +270,7 @@ test('publiceren verwittigt enkel spelers van de eigen ploeg, geen begeleiding',
   };
   try {
     await selectiePubliceren({
-      db, persoon: { id: 'p-coach' }, rechten: coachRechten, env: { RESEND_API_KEY: 'x' },
+      db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen, env: { RESEND_API_KEY: 'x' },
       request: verzoek('/x', { wedstrijd_id: wed.id }),
     });
   } finally {
@@ -291,7 +291,7 @@ test('publiceren zonder team_spelers verwittigt niemand, maar mislukt niet', asy
   `);
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
   const res = await selectiePubliceren({
-    db, persoon: { id: 'p-coach' }, rechten: coachRechten,
+    db, persoon: { id: 'p-coach' }, rechten: coachRechten, seizoen,
     request: verzoek('/x', { wedstrijd_id: wed.id }),
   });
   assert.equal(res.status, 200);

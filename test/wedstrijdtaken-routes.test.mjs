@@ -68,7 +68,7 @@ test('de drie routes staan in de routetabel', () => {
 test('een coach ziet de taakslots van zijn eigen wedstrijd', async () => {
   const db = zetKlaar();
   const res = await wedstrijdtakenTonen({
-    db, rechten: coachRechten, request: verzoek('/x?wedstrijd_id=1'),
+    db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1'),
   });
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -78,7 +78,7 @@ test('een coach ziet de taakslots van zijn eigen wedstrijd', async () => {
 
 test('een onbezet taakslot toont geen naam', async () => {
   const db = zetKlaar();
-  const res = await wedstrijdtakenTonen({ db, rechten: coachRechten, request: verzoek('/x?wedstrijd_id=1') });
+  const res = await wedstrijdtakenTonen({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   const body = await res.json();
   assert.ok(body.taken.every((t) => t.persoon_id === null && t.persoon_naam === null));
 });
@@ -86,20 +86,20 @@ test('een onbezet taakslot toont geen naam', async () => {
 test('een coach van een ander team ziet de taken niet', async () => {
   const db = zetKlaar();
   const res = await wedstrijdtakenTonen({
-    db, rechten: andereCoachRechten, request: verzoek('/x?wedstrijd_id=1'),
+    db, rechten: andereCoachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1'),
   });
   assert.equal(res.status, 403);
 });
 
 test('zonder enige rol: geen toegang', async () => {
   const db = zetKlaar();
-  const res = await wedstrijdtakenTonen({ db, rechten: vreemdeRechten, request: verzoek('/x?wedstrijd_id=1') });
+  const res = await wedstrijdtakenTonen({ db, rechten: vreemdeRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   assert.equal(res.status, 403);
 });
 
 test('een onbestaande wedstrijd geeft 404', async () => {
   const db = zetKlaar();
-  const res = await wedstrijdtakenTonen({ db, rechten: coachRechten, request: verzoek('/x?wedstrijd_id=999') });
+  const res = await wedstrijdtakenTonen({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=999') });
   assert.equal(res.status, 404);
 });
 
@@ -275,7 +275,7 @@ test('een gemeld probleem verwittigt de begeleiding, niet de melder zelf', async
 
 test('de kandidatenlijst bevat elk actief clublid, ook zonder band met dat team', async () => {
   const db = zetKlaar();
-  const res = await taakKandidaten({ db, rechten: coachRechten, request: verzoek('/x?wedstrijd_id=1') });
+  const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   assert.equal(res.status, 200);
   const body = await res.json();
   const ids = body.kandidaten.map((k) => k.id).sort();
@@ -284,7 +284,7 @@ test('de kandidatenlijst bevat elk actief clublid, ook zonder band met dat team'
 
 test('de kandidatenlijst geeft geen gevoelige velden mee', async () => {
   const db = zetKlaar();
-  const res = await taakKandidaten({ db, rechten: coachRechten, request: verzoek('/x?wedstrijd_id=1') });
+  const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   const body = await res.json();
   const velden = Object.keys(body.kandidaten[0]).sort();
   assert.deepEqual(velden, ['achternaam', 'id', 'voornaam'], 'geen e-mail, geboortedatum, lidnummer of rel_guid');
@@ -292,12 +292,12 @@ test('de kandidatenlijst geeft geen gevoelige velden mee', async () => {
 
 test('een coach van een ander team krijgt de kandidatenlijst niet', async () => {
   const db = zetKlaar();
-  const res = await taakKandidaten({ db, rechten: andereCoachRechten, request: verzoek('/x?wedstrijd_id=1') });
+  const res = await taakKandidaten({ db, rechten: andereCoachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   assert.equal(res.status, 403);
 });
 
 test('kandidaten zonder wedstrijd_id geeft 400', async () => {
   const db = zetKlaar();
-  const res = await taakKandidaten({ db, rechten: coachRechten, request: verzoek('/x') });
+  const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x') });
   assert.equal(res.status, 400);
 });

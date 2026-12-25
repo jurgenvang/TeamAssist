@@ -1,0 +1,8 @@
+# Dezelfde headers als src/lib/kopregels.js; daar staat waarom.
+/*
+  content-security-policy: default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  strict-transport-security: max-age=31536000
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  referrer-policy: same-origin
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=()

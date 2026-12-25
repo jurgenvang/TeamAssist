@@ -6,6 +6,7 @@
 // zegt, komt er niet in.
 
 import { fout, json } from './lib/http.js';
+import { beveilig } from './lib/kopregels.js';
 import { tokenUitVerzoek, verifieerToken } from './lib/supabase.js';
 import { identiteitVoor } from './lib/identiteit.js';
 import { rechtenVoor } from './lib/rechten-db.js';
@@ -17,7 +18,7 @@ import { voerPingUit } from './lib/ping.js';
 import { brusselUur, brusselWeekdag } from './lib/klok.js';
 import { takenVoorUur } from './lib/planner.js';
 import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
-import { logSchrijf } from './lib/logboek.js';
+import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
 import { ploeggenoten } from './routes/ploeggenoten.js';
@@ -396,7 +397,7 @@ async function bouwContext(request, env, route) {
   } catch (e) {
     // Waarom het token niet deugt, hoort niet naar buiten: dat helpt enkel wie
     // aan het proberen is. Het staat wel in het logboek.
-    await logSchrijf(env.DB, { soort: 'fout', wat: 'token geweigerd', details: String(e.message) });
+    await logBegrensd(env.DB, { soort: 'fout', wat: 'token geweigerd', details: String(e.message) });
     // Kon de handtekening niet nagekeken worden, dan deugt het token
     // misschien wel. Een 401 zou de app laten afmelden bij elke hapering van
     // Supabase (T20).
@@ -480,25 +481,24 @@ export default {
 
     if (!url.pathname.startsWith('/api/')) {
       // Alles wat geen API is, is een statisch bestand.
-      return env.ASSETS.fetch(request);
+      return beveilig(await env.ASSETS.fetch(request), { bewaren: true });
     }
 
     const route = zoekRoute(request.method, url.pathname);
-    if (!route) return fout(404, 'onbekende route');
+    if (!route) return beveilig(fout(404, 'onbekende route'));
 
     try {
-      if (route.publiek) return await route.doe({ db: env.DB, env, request });
+      if (route.publiek) return beveilig(await route.doe({ db: env.DB, env, request }));
 
       const uitkomst = await bouwContext(request, env, route);
-      if (uitkomst.fout) return uitkomst.fout;
-      return await route.doe(uitkomst.ctx);
+      return beveilig(uitkomst.fout ?? (await route.doe(uitkomst.ctx)));
     } catch (e) {
-      await logSchrijf(env.DB, {
+      await logBegrensd(env.DB, {
         soort: 'fout',
         wat: `onverwachte fout op ${url.pathname}`,
         details: String(e && e.stack ? e.stack : e),
       });
-      return fout(500, 'er ging iets mis');
+      return beveilig(fout(500, 'er ging iets mis'));
     }
   },
 
@@ -510,7 +510,7 @@ export default {
       const raw = await new Response(message.raw).text();
       await ontvangMail({ db: env.DB, env }, raw, { naar: message.to });
     } catch (e) {
-      await logSchrijf(env.DB, {
+      await logBegrensd(env.DB, {
         soort: 'fout',
         wat: 'woensdaglijst: mail niet verwerkt',
         details: `${message.from}: ${String(e?.message || e)}`,

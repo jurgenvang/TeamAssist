@@ -145,6 +145,19 @@ export function zietRechtentabel(rechten) {
 }
 
 /**
+ * Mag deze persoon dit recht uitoefenen op deze training of wedstrijd?
+ *
+ * Rechten gelden voor één seizoen, en het verzoek mag een ander seizoen vragen
+ * (`?seizoen=`). De GUID van een ploeg blijft elk seizoen dezelfde. Enkel de
+ * ploeg vergelijken liet een coach van vorig jaar dus aan de aanwezigheden van
+ * dit jaar (0.55.0). Wie het recht clubbreed heeft, heeft het in elk seizoen.
+ */
+export function magBijActiviteit({ rechten, seizoen }, recht, activiteit) {
+  if (rechten.ploegenMet(recht) === '*') return true;
+  return Boolean(seizoen?.code) && seizoen.code === activiteit.seizoen && rechten.mag(recht, activiteit.team_guid);
+}
+
+/**
  * Versmalt een rechtenoverzicht tot wat één rol op één ploeg zou mogen.
  *
  * Voor de testrol: een beheerder kan zo kijken zoals een coach kijkt. De

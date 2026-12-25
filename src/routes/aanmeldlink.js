@@ -13,7 +13,7 @@
 // van minderjarigen erachter.
 
 import { json, leesJson } from '../lib/http.js';
-import { logSchrijf } from '../lib/logboek.js';
+import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 
 // Eén link per minuut per persoon. Wie de knop twee keer aantikt omdat de mail
 // niet meteen aankomt, hoort geen tweede mail te krijgen die de eerste ongeldig
@@ -69,7 +69,7 @@ export async function aanmeldlink(ctx) {
   if (!persoon) {
     // Het adres bewust niet meelogboeken: dat zou gegevens bijhouden van mensen
     // die niets met de club te maken hebben. Het signaal volstaat.
-    await logSchrijf(db, { soort: 'aanmelding', wat: 'aanvraag voor een onbekend adres' });
+    await logBegrensd(db, { soort: 'aanmelding', wat: 'aanvraag voor een onbekend adres' });
     return json(ANTWOORD);
   }
 

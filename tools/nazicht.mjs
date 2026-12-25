@@ -30,6 +30,7 @@ const { rechtenVoor } = await import(`${TA}/src/lib/rechten-db.js`);
 const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
 const { VERSIE } = await import(`${TA}/src/versie.js`);
+const { KOPREGELS } = await import(`${TA}/src/lib/kopregels.js`);
 const SZ = { code: '2026-27', naam: '2026-2027' };
 const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const C = 'BVBL1125';
@@ -173,7 +174,7 @@ const server = http.createServer(async (req, res) => {
   }
   const f = join(TA, 'public', url.pathname === '/' ? 'index.html' : url.pathname);
   if (!existsSync(f)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' }[extname(f)] ?? 'application/octet-stream' });
+  res.writeHead(200, { ...KOPREGELS, 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' }[extname(f)] ?? 'application/octet-stream' });
   res.end(readFileSync(f));
 });
 await new Promise((r) => server.listen(Number(poort), r));

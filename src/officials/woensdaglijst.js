@@ -28,7 +28,7 @@
 
 import { leesMail, adresUit } from './mime.js';
 import { leesXlsx } from './xlsx.js';
-import { logSchrijf } from '../lib/logboek.js';
+import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 import { actiefSeizoen } from '../lib/seizoen.js';
 import { aantalNodig } from './regels.js';
 import { komendWeekend, pasWoensdagregelToe, zoekOverbodigeScope, EIGEN_VANAF_U14 } from './woensdag.js';
@@ -117,8 +117,11 @@ export function lijstUur(waarde) {
 export function herkenMail(mail) {
   const adres = adresUit(mail.van);
   if (adres === GMAIL_BEVESTIGING) return { soort: 'bevestiging' };
-  if (!ONDERWERP.test(mail.onderwerp) && BEVESTIGING.test(mail.onderwerp)) return { soort: 'bevestiging' };
+  // Enkel van de bond of van Gmail: de app stuurt zo'n mail door naar elke
+  // beheerder, en van een vreemde zou dat phishing in naam van de app zijn
+  // (0.55.0). Een andere afzender staat met zijn onderwerp in het logboek.
   if (adres !== AFZENDER) return { soort: 'onbekend', adres };
+  if (!ONDERWERP.test(mail.onderwerp) && BEVESTIGING.test(mail.onderwerp)) return { soort: 'bevestiging' };
   if (!ONDERWERP.test(mail.onderwerp)) return { soort: 'andere-nieuwsbrief' };
 
   // Eerst de tekstversie: in de HTML maakt Mailchimp er een trackinglink van.
@@ -288,6 +291,11 @@ async function logLijst(db, wat, details) {
   await logSchrijf(db, { soort: 'officials', wat: `woensdaglijst: ${wat}`, details });
 }
 
+/** Iedereen kan het adres mailen: begrensd, anders loopt het logboek vol. */
+async function logGenegeerd(db, details) {
+  await logBegrensd(db, { soort: 'officials', wat: 'woensdaglijst: mail genegeerd', details });
+}
+
 async function seizoenVan(ctx) {
   return ctx.seizoen?.code ?? (await actiefSeizoen(ctx.db))?.code ?? null;
 }
@@ -324,7 +332,7 @@ export async function ontvangMail(ctx, raw, { naar = '', nu = new Date() } = {})
   try {
     mail = leesMail(raw);
   } catch (err) {
-    await logLijst(db, 'mail genegeerd', `onleesbare mail: ${err.message}`);
+    await logGenegeerd(db, `onleesbare mail: ${err.message}`);
     return { soort: 'onleesbaar' };
   }
   const herkend = herkenMail(mail);
@@ -349,9 +357,8 @@ export async function ontvangMail(ctx, raw, { naar = '', nu = new Date() } = {})
   }
 
   if (herkend.soort !== 'lijst') {
-    await logLijst(
+    await logGenegeerd(
       db,
-      'mail genegeerd',
       `${herkend.soort === 'onbekend' ? `afzender ${herkend.adres}` : 'andere nieuwsbrief'}: ${mail.onderwerp}`
     );
     return { soort: herkend.soort };

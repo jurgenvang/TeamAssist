@@ -25,7 +25,11 @@ export async function identiteitVoor(db, { sub, email }) {
     .bind(sub)
     .first();
 
-  if (bestaand) {
+  // Het adres moet nog altijd dat van de persoon zijn. Tot 0.55.0 telde enkel
+  // de koppeling: wijzigde de beheerder een adres, dan hield de oude mailbox
+  // toegang en kreeg de nieuwe een fout. Klopt het niet meer, dan geldt het
+  // verzoek als een eerste aanmelding.
+  if (bestaand && String(bestaand.email ?? '').toLowerCase() === email) {
     if (bestaand.actief !== 1) return { status: ONBEKEND, email };
     // Bijhouden wanneer iemand voor het laatst binnen was; nuttig om te zien wie
     // de app nooit gebruikt zonder daarvoor iets extra te moeten bouwen.
@@ -49,13 +53,14 @@ export async function identiteitVoor(db, { sub, email }) {
     return { status: ONBEKEND, email };
   }
 
-  // Twee Supabase-identiteiten aan dezelfde persoon hangen kan niet: de kolom
-  // persoon_id is uniek. Gebeurt het toch, dan is dat een fout die zichtbaar
-  // hoort te zijn en niet stil opgelost.
-  await db
-    .prepare(`INSERT INTO accounts (sub, persoon_id, email) VALUES (?, ?, ?)`)
-    .bind(sub, persoon.id, email)
-    .run();
+  // Eén account per persoon en één persoon per account. Supabase bevestigde dit
+  // adres en het staat nu bij deze persoon: wat er van vroeger aan de persoon of
+  // aan het account hing, vervalt. In één batch, zodat er nooit een persoon
+  // zonder account overblijft.
+  await db.batch([
+    db.prepare(`DELETE FROM accounts WHERE persoon_id = ? OR sub = ?`).bind(persoon.id, sub),
+    db.prepare(`INSERT INTO accounts (sub, persoon_id, email) VALUES (?, ?, ?)`).bind(sub, persoon.id, email),
+  ]);
 
   await logSchrijf(db, {
     soort: 'beheer',
