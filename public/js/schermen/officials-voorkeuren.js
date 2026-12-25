@@ -7,6 +7,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { huidigNamens, namensKeuzeHtml } from './aanduidingen.js';
 
 let namens = null;
+let agendaUrl = null;
 
 export async function toonOfficialsVoorkeuren(zichtbaar) {
   el('officialsvoorkeuren').hidden = !zichtbaar;
@@ -57,19 +58,32 @@ async function agenda(vernieuw) {
     toon('officialsvoorkeurenmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
     return;
   }
-  const url = `${location.origin}${uit.body.pad}`;
+  agendaUrl = `${location.origin}${uit.body.pad}`;
   el('agendalink').hidden = false;
-  el('agendalinktekst').innerHTML = `<code>${veilig(url)}</code>`;
+  el('agendalinktekst').innerHTML = `<code>${veilig(agendaUrl)}</code>`;
+  await kopieer(false);
+}
+
+/**
+ * De link op het klembord. Na het ophalen lukt dat niet overal: Safari laat het
+ * enkel toe rechtstreeks uit een tik, en dan zit de oproep naar de server
+ * ertussen. Daarom is er ook een eigen knop (0.54.0). Lukt die ook niet, dan
+ * staat de link geselecteerd, klaar om zelf te kopiëren.
+ */
+async function kopieer(viaKnop) {
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(agendaUrl);
     toon('officialsvoorkeurenmelding', 'De link staat op je klembord. Voeg hem toe als agenda-abonnement.');
   } catch {
-    // Geen klembord (oudere browser, geen toestemming): de link staat erbij.
+    if (!viaKnop) return; // de link en de knop staan er
+    getSelection().selectAllChildren(el('agendalinktekst'));
+    toon('officialsvoorkeurenmelding', 'Kopiëren lukte niet vanzelf. De link is geselecteerd: kopieer hem zelf.', true);
   }
 }
 
 export function koppelOfficialsVoorkeuren() {
   el('officialsvoorkeurenbewaren').addEventListener('click', bewaar);
   el('agendalinkknop').addEventListener('click', () => agenda(false));
+  el('agendalinkkopieer').addEventListener('click', () => kopieer(true));
   el('agendalinknieuw').addEventListener('click', () => agenda(true));
 }

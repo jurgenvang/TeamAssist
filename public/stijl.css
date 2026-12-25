@@ -84,6 +84,9 @@
     position: relative;
   }
   .topbalk-logo { height: 2.2rem; width: auto; max-width: 5rem; object-fit: contain; }
+  /* Op een telefoon geen logo (0.54.0): het duwde de eigen naam over twee
+     regels. De clubnaam staat er al onder de merknaam, zoals in YOAssist. */
+  @media (max-width: 30rem) { .topbalk-logo { display: none; } }
   .topbalk-merk { display: flex; flex-direction: column; gap: .08rem; min-width: 0; }
   .merk {
     font-size: 1.15rem;
@@ -151,10 +154,10 @@
     background: var(--achtergrond);
     color: var(--inkt);
     border: 1px solid var(--lijn);
-    border-radius: var(--radius);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .12);
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(18, 22, 28, .3);
     min-width: 13rem;
-    padding: .4rem 0;
+    padding: .3rem;
     z-index: 10;
     text-align: left;
   }
@@ -164,9 +167,9 @@
     color: var(--gedempt);
     text-transform: uppercase;
     letter-spacing: .03em;
-    padding: .5rem .9rem .2rem;
+    padding: .5rem .7rem .2rem;
   }
-  .naammenu-scheiding { border-top: 1px solid var(--lijn); margin: .3rem 0; }
+  .naammenu-scheiding { border-top: 1px solid var(--lijn); margin: .3rem; }
   .naammenu button, .naammenu a {
     text-decoration: none;
     display: block;
@@ -175,11 +178,11 @@
     background: none;
     border: none;
     color: var(--inkt);
-    padding: .5rem .9rem;
+    padding: .55rem .7rem;
     font: inherit;
     font-size: .9rem;
     cursor: pointer;
-    border-radius: 0;
+    border-radius: 7px;
   }
   .naammenu button:hover, .naammenu a:hover { background: var(--vlak); }
 
@@ -426,6 +429,17 @@ nav button[aria-current='true'] {
 }
 [data-modus="donker"] nav button[aria-current='true'] { background: var(--achtergrond); }
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] nav button[aria-current='true'] { background: var(--achtergrond); } }
+
+/* De agendalink is één woord van tachtig tekens: zonder dit schuift het paneel
+   opzij (0.54.0). */
+#agendalinktekst { overflow-wrap: anywhere; }
+
+/* Documenten (0.54.0): elke rij is in haar geheel de link. */
+.documenten { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+.documenten li { margin: 0 0 .4rem; }
+.documenten a { display: block; padding: .6rem .8rem; border: 1px solid var(--lijn); border-radius: var(--radius); background: var(--kaart); color: var(--inkt); text-decoration: none; }
+.documenten a:hover { background: var(--vlak); }
+.documenten .klein { display: block; margin: .1rem 0 0; }
 
 /* Aanmelden als: de profielen om uit te kiezen */
 .alslijst { list-style: none; margin: .5rem 0; padding: 0; max-width: 30rem; }

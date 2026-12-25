@@ -162,3 +162,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Eén query per ontvanger haalt het niet bij een hele club.** D1 begrenst het
   aantal queries per verzoek. `verwittigVelen()` bewaart sinds 0.53.0 per batch
   van honderd in één query, met `json_each`.
+- **Safari kopieert enkel rechtstreeks uit een tik.** Zit er een oproep naar de
+  server tussen de tik en `navigator.clipboard.writeText()`, dan kan het geweigerd
+  worden, en in Chromium merk je dat niet. Geef dan een aparte kopieerknop, die
+  zonder `await` ervoor kopieert (0.54.0).

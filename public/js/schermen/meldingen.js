@@ -45,11 +45,11 @@ function alsB64url(buffer) {
 function knoppen({ aan = false, uit = false }) {
   el('meldingenaan').hidden = !aan;
   el('meldingenuit').hidden = !uit;
-  el('meldingentest').hidden = !uit;
 }
 
 export async function toonMeldingenstatus() {
   el('meldingenmelding').hidden = true;
+  el('testberichtmelding').hidden = true;
   el('meldingeniphone').hidden = true;
   const status = el('meldingenstatus');
 
@@ -115,7 +115,7 @@ export async function zetMeldingenAan() {
     if (uit.status !== 200) throw new Error(uit.body?.fout ?? `status ${uit.status}`);
     volgVoorkeur(uit.body.kanaal_voorkeur);
     await toonMeldingenstatus();
-    toon('meldingenmelding', 'Meldingen staan aan op dit toestel. Stuur een testmelding om het na te gaan.');
+    toon('meldingenmelding', 'Meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.');
   } catch (fout) {
     toon('meldingenmelding', `Meldingen aanzetten lukte niet: ${fout.message}`, true);
   }
@@ -141,19 +141,41 @@ export async function zetMeldingenUit() {
   }
 }
 
-export async function stuurTestmelding() {
-  const uit = await api('/api/push/test', 'POST', {});
-  if (uit.status !== 200) return toon('meldingenmelding', 'De testmelding lukte niet.', true);
-  if (uit.body.reden === 'modus uit') {
-    return toon('meldingenmelding', 'Er vertrekt niets: bericht_modus staat op uit.', true);
+/**
+ * Wat een testbericht opleverde, per kanaal (0.54.0). `push` is van alle
+ * toestellen samen, niet enkel dit.
+ */
+export function testberichtTekst({ modus, mail, push }) {
+  if (modus === 'uit') return { tekst: 'Er vertrok niets: de club heeft berichten nog uitgezet.', fout: true };
+  const mailTekst = {
+    verstuurd: 'Mail: verstuurd. Kijk ook bij je ongewenste mail.',
+    omgeleid: 'Mail: verstuurd, maar naar het testadres van de club. Berichten worden nog omgeleid.',
+    mislukt: 'Mail: mislukt. De reden staat in het logboek van de beheerder.',
+    'geen adres': 'Mail: niet verstuurd, want de club heeft geen e-mailadres van je.',
+    'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld.',
+    'te veel': 'Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.',
+  }[mail];
+  let pushTekst = 'Melding: geen enkel toestel ingeschreven.';
+  if (push.verstuurd) pushTekst = `Melding: verstuurd naar ${push.verstuurd} toestel${push.verstuurd === 1 ? '' : 'len'}.`;
+  else if (push.toestellen) pushTekst = 'Melding: geen enkel toestel bereikbaar. Zet meldingen uit en opnieuw aan.';
+  return {
+    tekst: `${mailTekst} ${pushTekst}`,
+    // Geen toestel ingeschreven is geen fout: de meesten krijgen enkel mail.
+    fout: !['verstuurd', 'omgeleid'].includes(mail) || (push.toestellen > 0 && !push.verstuurd),
+  };
+}
+
+export async function stuurTestbericht() {
+  const knop = el('testberichtknop');
+  knop.disabled = true;
+  try {
+    const uit = await api('/api/mij/testbericht', 'POST', {});
+    if (uit.status !== 200) return toon('testberichtmelding', uit.body?.fout ?? 'Het testbericht lukte niet.', true);
+    const { tekst, fout } = testberichtTekst(uit.body);
+    toon('testberichtmelding', tekst, fout);
+  } finally {
+    knop.disabled = false;
   }
-  toon(
-    'meldingenmelding',
-    uit.body.verstuurd
-      ? `Testmelding verstuurd naar ${uit.body.verstuurd} toestel${uit.body.verstuurd === 1 ? '' : 'len'}.`
-      : 'Geen enkel toestel bereikbaar. Zet meldingen uit en opnieuw aan.',
-    !uit.body.verstuurd
-  );
 }
 
 /** Vanuit een melding: de service worker vraagt de pagina Mijn berichten te openen. */

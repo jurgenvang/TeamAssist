@@ -9,7 +9,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { maakVapidSleutels, versleutel, stuurPush, b64urlNaarBytes, bytesNaarB64url } from '../src/lib/push.js';
-import { verwittig, verwittigTest } from '../src/lib/verwittigen.js';
+import { verwittig, verwittigTest, TESTMAILS_PER_UUR } from '../src/lib/verwittigen.js';
+import { testberichtTekst } from '../public/js/schermen/meldingen.js';
 import { pushAbonneer, pushAfmelden, pushToestellen } from '../src/routes/push.js';
 
 const subtle = globalThis.crypto.subtle;
@@ -200,15 +201,95 @@ test('push zonder e-mailadres werkt; zonder adres én zonder toestel is het een 
   } finally { delete globalThis.fetch; }
 });
 
-test('de testmelding gaat ook bij omleiden naar je eigen toestel, niet bij uit', async () => {
+// --- het testbericht aan jezelf (0.54.0) -----------------------------------------
+
+test('testbericht: mail én melding, ook over het kanaal dat je uitzette, en niet in Mijn berichten', async () => {
+  for (const voorkeur of ['mail', 'push']) {
+    const { db, env } = await zetKlaar(voorkeur);
+    const { mails, pushes } = vang();
+    try {
+      const uit = await verwittigTest({ db, env }, 'p1');
+      assert.equal(uit.mail, 'verstuurd');
+      assert.equal(uit.push.verstuurd, 1);
+    } finally { delete globalThis.fetch; }
+    const adres = db._sqlite.prepare(`SELECT email FROM personen WHERE id = 'p1'`).get().email;
+    assert.deepEqual(mails.map((m) => m.to), [adres]);
+    assert.equal(pushes.length, 1);
+    assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM berichten`).get().n, 0);
+  }
+});
+
+test('testbericht bij omleiden: de mail naar het testadres, de melding naar je eigen toestel; bij uit niets', async () => {
   const { db, env } = await zetKlaar('mail', { modus: 'omleiden' });
-  const { pushes } = vang();
+  const { mails, pushes } = vang();
   try {
-    assert.equal((await verwittigTest({ db, env }, 'p1')).verstuurd, 1);
+    const uit = await verwittigTest({ db, env }, 'p1');
+    assert.equal(uit.mail, 'omgeleid');
+    assert.equal(uit.push.verstuurd, 1);
+    assert.deepEqual(mails.map((m) => m.to), ['test@x.be']);
+    assert.match(mails[0].text, /^\[Omgeleid: bedoeld voor /);
+    db._sqlite.exec(`DELETE FROM instellingen WHERE sleutel = 'bericht_omleidadres'`);
+    assert.equal((await verwittigTest({ db, env }, 'p1')).mail, 'geen omleidadres');
     db._sqlite.exec(`UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus'`);
-    assert.equal((await verwittigTest({ db, env }, 'p1')).reden, 'modus uit');
+    assert.deepEqual(await verwittigTest({ db, env }, 'p1'), { modus: 'uit' });
   } finally { delete globalThis.fetch; }
-  assert.equal(pushes.length, 1);
+  assert.equal(mails.length, 1);
+  assert.equal(pushes.length, 2);
+});
+
+test('testbericht: een mislukte mail staat met de reden in het logboek, niet in het antwoord', async () => {
+  const { db, env } = await zetKlaar('mail');
+  globalThis.fetch = async () => new Response('domein niet geverifieerd', { status: 403 });
+  let uit;
+  try { uit = await verwittigTest({ db, env }, 'p1'); } finally { delete globalThis.fetch; }
+  assert.equal(uit.mail, 'mislukt');
+  assert.doesNotMatch(JSON.stringify(uit), /geverifieerd/);
+  const regel = db._sqlite.prepare(`SELECT details, afgehandeld FROM logboek WHERE soort = 'fout'`).get();
+  assert.match(regel.details, /domein niet geverifieerd/);
+  assert.equal(regel.afgehandeld, 0);
+});
+
+test('testbericht zonder e-mailadres: geen mail, wel de melding', async () => {
+  const { db, env } = await zetKlaar('mail');
+  db._sqlite.exec(`UPDATE personen SET email = NULL`);
+  const { mails } = vang();
+  try {
+    const uit = await verwittigTest({ db, env }, 'p1');
+    assert.equal(uit.mail, 'geen adres');
+    assert.equal(uit.push.verstuurd, 1);
+  } finally { delete globalThis.fetch; }
+  assert.equal(mails.length, 0);
+});
+
+test('testbericht: een grens per persoon per uur, want honderd mails per dag is voor de hele club', async () => {
+  const { db, env } = await zetKlaar('mail');
+  db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('p9', 'Negen', 'X', 'negen@x.be')`);
+  const { mails } = vang();
+  try {
+    for (let i = 0; i < TESTMAILS_PER_UUR; i += 1) assert.equal((await verwittigTest({ db, env }, 'p1')).mail, 'verstuurd');
+    assert.equal((await verwittigTest({ db, env }, 'p1')).mail, 'te veel');
+    assert.equal(mails.length, TESTMAILS_PER_UUR);
+    assert.equal((await verwittigTest({ db, env }, 'p9')).mail, 'verstuurd', 'een ander heeft er geen last van');
+    db._sqlite.exec(`UPDATE logboek SET tijdstip = datetime('now', '-61 minutes')`);
+    assert.equal((await verwittigTest({ db, env }, 'p1')).mail, 'verstuurd', 'een uur later mag het weer');
+  } finally { delete globalThis.fetch; }
+});
+
+test('testbericht: het scherm zegt per kanaal wat er gebeurde', () => {
+  const geen = { verstuurd: 0, verlopen: 0, toestellen: 0 };
+  const t = (mail, push = geen) => testberichtTekst({ modus: 'normaal', mail, push });
+  assert.deepEqual(t('verstuurd').fout, false, 'geen toestel is geen fout');
+  assert.match(t('verstuurd').tekst, /Mail: verstuurd\..*geen enkel toestel ingeschreven/);
+  assert.match(t('omgeleid').tekst, /testadres/);
+  assert.equal(t('omgeleid').fout, false);
+  assert.match(t('verstuurd', { verstuurd: 2, toestellen: 2 }).tekst, /naar 2 toestellen\./);
+  assert.match(t('verstuurd', { verstuurd: 1, toestellen: 2 }).tekst, /naar 1 toestel\./);
+  assert.equal(t('verstuurd', { verstuurd: 0, toestellen: 1 }).fout, true, 'een toestel dat niets krijgt, is wel een fout');
+  for (const m of ['mislukt', 'geen adres', 'geen omleidadres', 'te veel']) {
+    assert.equal(t(m).fout, true, m);
+    assert.doesNotMatch(t(m).tekst, /undefined/, m);
+  }
+  assert.equal(testberichtTekst({ modus: 'uit' }).fout, true);
 });
 
 // --- toestellen inschrijven -------------------------------------------------------

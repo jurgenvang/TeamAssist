@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.53.0** (op `main` sinds 25 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.54.0** (klaar, nog niet op `main`; daar staat 0.53.0)
 
 ---
 
@@ -21,6 +21,10 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.54.0 (topbalk)** — *Configuratie → Instellingen → `clubkleur_topbalk` →
+  Standaard* voor de donkere balk van YOAssist. Daarna *Mijn voorkeuren →
+  Testbericht sturen*: zegt of de mail werkt, nuttig vóór de overschakeling.
+  Geen migratie.
 - **0.53.0 (welkomstmail)** — de tekst nalezen via *Dagelijks beheer →
   Welkomstmail → Voorbereiden*, en de handleiding. Echt versturen kan pas met het
   afzenderdomein bij Resend en `bericht_modus` op `normaal`. Geen migratie.
@@ -427,6 +431,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.51.0 | T12: aanmelden als iemand anders, met een vaste testpersoon. Per beheerder, elke keuze en wijziging in het logboek, berichten enkel naar de gekozen persoon. Migratie `migratie-0.51.0.sql`. 1115 tests. |
 | 0.52.0 | T24: eigen wedstrijden (oefenwedstrijden, toernooien) in *Dagelijks beheer*, één voor één of via CSV, voor wie `officials.beheren` heeft. De ophaling bij de bond laat ze voortaan echt met rust. Een thuiswedstrijd komt meteen in de aanduidingslijst. Geen wijziging in D1. 1137 tests. |
 | 0.53.0 | T24: de welkomstmail (per groep of per persoon, eerst een voorbeeld, afgestemd op wat iemand in de app doet) en een handleiding onder het naammenu. Dat iemand ze kreeg, staat in `berichten`. Geen wijziging in D1. 1159 tests. |
+| 0.54.0 | De topbalk zoals in YOAssist (geen logo op een telefoon, het naammenu), en uit T24: een testbericht per mail en melding, de documenten, en een kopieerknop bij de agendalink. Geen wijziging in D1. 1170 tests. |
 | 0.47.0 | T23, uit het nazicht. **Ploeggenoten**: bij *Mijn ploegen* op het Overzicht klapt een ploeg open met de namen van de spelers en de begeleiding — enkel namen, ook in het antwoord van de nieuwe route `GET /api/ploeg/namen` (recht `team.spelers.namen`, dat al sinds 0.1.0 bestond). **De begeleiding ziet haar ploeg in Mijn agenda**, in een sectie per functie (*Als coach*, *Als coördinator*, *Als ploegverantwoordelijke*), als de gedeelde kaart met een link die de aanwezigheid bij Ploegen meteen opent; ook bij *Kijken als …*; een beheerder zonder functie krijgt geen sectie. **De tabel *Rechten*** staat dichtgeklapt en is er enkel nog voor een beheerder, ook terwijl hij met een andere rol kijkt. Datums bij de gemelde problemen en de woensdaglijsten voluit, de ontvangst in Brusselse tijd; zeven tabbladen passen op een laptop. Geen schemawijziging. 1056 tests. |
 | 0.46.1 | Nazicht van 0.46.0, elk scherm in Chromium voor acht soorten gebruikers, op telefoon en laptop, licht en donker. **Ploegen was leeg voor een coach, coördinator of ploegverantwoordelijke die geen beheerder is** (de lijst kwam van een route met `systeem.beheren`): nieuwe route `GET /api/ploegen` met de ploegen die iemand begeleidt, zonder de knoppen die enkel een beheerder kan gebruiken; wie één ploeg heeft, ziet ze meteen open. Een speler of ouder krijgt het (voor hem lege) tabblad niet meer. **Bij een uitwedstrijd staat de thuisploeg vooraan**, zoals de uitslag zelf (thuis–uit): `38-61` las als een nederlaag terwijl de ploeg won. Het cluboverzicht toonde de ruwe uitslag (`45- 40`) en een browserblauwe link. Op een telefoon staken de taken, de aanwezigheid en de instellingen buiten beeld; keuzelijsten zien eruit als de velden ernaast; een lange naam duwt de clubnaam niet meer weg. Donkere modus: groen, rood en amber als tekst zijn leesbaar. Mijn club ververst na bewaren bij Mijn voorkeuren; Escape sluit het naammenu. Geen schemawijziging. 1040 tests. |
 | 0.46.0 | T7: het tabblad **Mijn club**, voor iedereen, meteen na Overzicht: de wedstrijden van de gevolgde ploegen van het vorige tot het komende weekend, als de gedeelde kaart per dag, met de uitslag en het wedstrijdblad. Standaard je eigen ploegen (ook die van je kinderen), of alle als je aan geen enkele hangt. *Ploegen kiezen* bovenaan en *Mijn club* bij Mijn voorkeuren, met per ploeg *tonen* en *op de hoogte houden*; wie een ploeg op de hoogte houdt, krijgt na elke ophaling één gebundeld bericht bij een gewijzigde datum, uur of zaal, of een nieuwe uitslag (standaard uit). Een uitslag staat voortaan zonder de opvulspaties van de bond op elke kaart (`62-58`), zonder de bewaarde gegevens te veranderen. Schema: tabel `mijnclub_ploegen` (CREATE, `migratie-0.46.0.sql`). Ook uitgeklaard: V43. 1036 tests. |
@@ -1706,7 +1711,11 @@ voorstel, nog niet beslist door Jurgen:
   - de handleiding is te lezen zonder aan te melden.
 - **Na te vragen:** aanduidingen vrijgeven per maand — wordt dat gebruikt?
 - **Kort na de overschakeling:** zien wie pushmeldingen krijgt, op welk toestel.
-- **Later:** rondleiding, documenten.
+- **Gebouwd in 0.54.0:** documenten, een testbericht over mail én push, en een
+  kopieerknop bij de agendalink. Jurgen vindt de topbalk van YOAssist beter (25
+  december 2026): de donkere balk is de standaard, het logo valt weg op een
+  telefoon. `clubkleur_topbalk` blijft bestaan voor wie een clubkleur wil.
+- **Later:** rondleiding.
 - **Niet overzetten:** opnieuw beginnen (reset). Te riskant met alle leden erin.
 
 ### T25 — Het wedstrijdverloop, met een account van de bond

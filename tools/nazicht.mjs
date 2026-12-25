@@ -258,9 +258,25 @@ const welkom = async (id, naam) => {
   p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   console.log(`    verstuurd: ${await plan()} — knop ${(await p.isVisible(`#${id}versturen`)) ? 'STAAT ER NOG' : 'weg'}`);
 };
+// Mijn voorkeuren: het testbericht en de agendalink kopiëren (0.54.0). Zonder
+// netwerk hoort de mail te mislukken; dat moet het scherm dan ook zeggen.
+const uitproberen = async () => {
+  db._sqlite.exec(`UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus'`);
+  await p.click('#testberichtknop'); await p.waitForTimeout(400);
+  db._sqlite.exec(`UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus'`);
+  console.log(`  testbericht: ${await p.$eval('#testberichtmelding', (x) => x.innerText)}`);
+  if (!(await p.isVisible('#agendalinkknop'))) return;
+  await p.click('#agendalinkknop'); await p.waitForTimeout(400);
+  await p.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  await p.click('#agendalinkkopieer'); await p.waitForTimeout(200);
+  if (!/\/api\/kalender\//.test(await p.evaluate(() => navigator.clipboard.readText()))) fouten.push('de agendalink staat niet op het klembord');
+  console.log(`  agendalink: ${await p.$eval('#officialsvoorkeurenmelding', (x) => x.innerText)}`);
+  await meet('uitproberen');
+};
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
+console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
 // Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
 if (await p.$('#mijnploegenlijst details')) {
   await p.click('#mijnploegenlijst details summary');
@@ -311,6 +327,7 @@ if (await p.$('#naammenuknop')) {
     await p.waitForTimeout(200);
     await meet(`paneel-${it}`);
     if (it === 'beheer:dagelijksbeheer') { await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
+    if (it === 'naammenu-voorkeuren') await uitproberen();
     await p.screenshot({ path: `${UIT}/paneel-${it.replace('naammenu-', '').replace('beheer:', '')}.png` });
     await p.setViewportSize({ width: breedte, height: 800 });
     await p.keyboard.press('Escape');

@@ -32,7 +32,7 @@ const MAG_ZONDER = {
   'lib/namens.js': [1, ZELF],
   'lib/opkuis.js': [1, 'wissen wat op te verwijderen staat'],
   'lib/persoonwijzigen.js': [1, EEN],
-  'lib/verwittigen.js': [1, EEN],
+  'lib/verwittigen.js': [2, `${EEN}; en ${ZELF}`],
   'officials/bond.js': [1, 'filtert op IS_OFFICIAL, dat hem uitsluit'],
   'officials/extern.js': [3, `${AANGEDUID}; en twee keer ${EEN}`],
   'officials/facturatie.js': [4, AANGEDUID],

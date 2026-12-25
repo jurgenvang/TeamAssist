@@ -28,7 +28,7 @@ test('elke knop, titel of keuze die de handleiding noemt, bestaat letterlijk in 
 
 test('elk tabblad en elk punt van het naammenu komt aan bod', () => {
   for (const t of TABBLADEN) assert.ok(genoemd.includes(t.naam), `${t.naam} ontbreekt`);
-  for (const n of ['Mijn berichten', 'Mijn vergoeding', 'Mijn voorkeuren', 'Afmelden']) assert.ok(genoemd.includes(n), `${n} ontbreekt`);
+  for (const n of ['Mijn berichten', 'Mijn vergoeding', 'Mijn voorkeuren', 'Documenten', 'Afmelden']) assert.ok(genoemd.includes(n), `${n} ontbreekt`);
 });
 
 test('elke rol die een beheerder kan geven, staat in de tabel', () => {

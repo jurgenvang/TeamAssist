@@ -68,7 +68,7 @@ test('namen en teksten uit de databank worden ontsmet', () => {
   }
   assert.match(scherm, /gedeeldeKaart\(\{[\s\S]*ploeg: w\.ploeg,[\s\S]*tegenstander: w\.tegenstander/);
   assert.ok(vergoeding.includes('veilig(wedstrijdTekst(w))'));
-  assert.ok(voorkeuren.includes('veilig(url)'));
+  assert.ok(voorkeuren.includes('veilig(agendaUrl)'));
 });
 
 test('de sectie-indeling ligt vast per bezoek, de teller niet', () => {

@@ -50,7 +50,7 @@ import {
 } from './routes/berichten.js';
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
-import { pushAbonneer, pushAfmelden, pushToestellen, pushTest } from './routes/push.js';
+import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
 import { opgaveZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
@@ -207,7 +207,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/push/abonneer', enkelZelf: true, doe: pushAbonneer },
   { methode: 'POST', pad: '/api/push/afmelden', enkelZelf: true, doe: pushAfmelden },
   { methode: 'GET', pad: '/api/push/toestellen', doe: pushToestellen },
-  { methode: 'POST', pad: '/api/push/test', enkelZelf: true, doe: pushTest },
+  { methode: 'POST', pad: '/api/mij/testbericht', enkelZelf: true, doe: testBericht },
   // Een mededeling plaatsen: enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/mededeling', recht: 'systeem.beheren', doe: mededelingHuidige },
   { methode: 'POST', pad: '/api/admin/mededeling', recht: 'systeem.beheren', enkelZelf: true, doe: mededelingPlaatsen },

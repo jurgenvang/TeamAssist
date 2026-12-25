@@ -287,20 +287,75 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort }) {
   return { verstuurd: true, mail, push: push.verstuurd };
 }
 
+/** Zoveel testmails per persoon per uur: het gratis plan van Resend geeft er honderd per dag, voor de hele club. */
+export const TESTMAILS_PER_UUR = 5;
+const TESTREGEL = 'testbericht aan zichzelf';
+
 /**
- * Een testmelding naar je eigen toestellen, vanuit Mijn voorkeuren.
+ * Een testbericht aan jezelf over beide kanalen, vanuit Mijn voorkeuren
+ * (0.54.0, uit YOAssist) — ook over het kanaal dat je uitzette: je wil net
+ * weten of het zou werken.
  *
- * Gaat ook in de modus 'omleiden': het enige toestel dat ze kan krijgen, is
- * dat van wie op de knop drukte — er valt niets om te leiden. In de modus
- * 'uit' niet: daar vertrekt niets, ook geen test.
+ * Niet via verwittig(): die kiest zelf een kanaal, valt bij een mislukte push
+ * terug op mail en zet het bericht in Mijn berichten. Hier moet je per kanaal
+ * zien wat er gebeurde.
+ *
+ * De push gaat ook in de modus 'omleiden': het enige toestel dat ze kan
+ * krijgen, is dat van wie op de knop drukte. De mail gaat dan naar het
+ * testadres, zoals elke mail. In de modus 'uit' vertrekt niets, ook geen test.
+ *
+ * @returns {{modus, mail?: 'verstuurd'|'omgeleid'|'mislukt'|'geen adres'|'geen omleidadres'|'te veel', push?: {verstuurd, verlopen, toestellen}}}
  */
 export async function verwittigTest(ctx, persoon_id) {
-  const modus = (await instelling(ctx.db, 'bericht_modus')) || 'omleiden';
-  if (modus === 'uit') return { verstuurd: 0, toestellen: 0, reden: 'modus uit' };
-  return pushNaarToestellen(ctx, persoon_id, {
-    titel: 'TeamAssist — testmelding',
+  const { db, env } = ctx;
+  const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
+  if (modus === 'uit') return { modus };
+
+  const push = await pushNaarToestellen(ctx, persoon_id, {
+    titel: 'TeamAssist — testbericht',
     tekst: 'Als je dit ziet, werken meldingen op dit toestel.',
   });
+  const mail = await testmail({ db, env }, persoon_id, modus);
+  // Eén regel per poging, ook een mislukte: daarop telt de grens per uur.
+  if (mail !== 'te veel') {
+    await logSchrijf(db, {
+      soort: 'beheer',
+      wie: persoon_id,
+      wat: TESTREGEL,
+      details: `mail: ${mail}; push: ${push.verstuurd} van ${push.toestellen} toestel(len)`,
+    });
+  }
+  return { modus, mail, push };
+}
+
+async function testmail({ db, env }, persoon_id, modus) {
+  const persoon = await db.prepare(`SELECT email FROM personen WHERE id = ?`).bind(persoon_id).first();
+  if (!persoon?.email) return 'geen adres';
+  const naar = modus === 'omleiden' ? await instelling(db, 'bericht_omleidadres') : persoon.email;
+  if (!naar) return 'geen omleidadres';
+  const pogingen = await db
+    .prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 hour')`)
+    .bind(persoon_id, TESTREGEL)
+    .first('n');
+  if (pogingen >= TESTMAILS_PER_UUR) return 'te veel';
+  const onderwerp = 'TeamAssist — testbericht';
+  const tekst = 'Als je dit leest, werken mails van TeamAssist.';
+  try {
+    await verstuurMail(
+      {
+        van: (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>',
+        naar,
+        onderwerp,
+        tekst: modus === 'omleiden' ? `[Omgeleid: bedoeld voor ${persoon.email}]\n\n${tekst}` : tekst,
+      },
+      env
+    );
+    return modus === 'omleiden' ? 'omgeleid' : 'verstuurd';
+  } catch (e) {
+    // De reden van Resend is voor een beheerder, niet voor wie op de knop drukte.
+    await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${naar}: ${onderwerp} — ${e.message}`, afgehandeld: 0 });
+    return 'mislukt';
+  }
 }
 
 /**

@@ -90,7 +90,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/push/abonneer',
       '/api/push/afmelden',
       '/api/push/toestellen',
-      '/api/push/test',
+      '/api/mij/testbericht',
       '/api/aanwezigheid/opgave',
       '/api/aanwezigheid/mijn',
       '/api/admin/aanwezigheid',

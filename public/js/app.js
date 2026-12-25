@@ -6,6 +6,7 @@ import {
 import { el, toon, veilig } from './hulp.js';
 import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheidKnoppen } from './schermen/aanwezigheid-beheer.js';
 import { zoekPersonen } from './schermen/personen.js';
@@ -28,7 +29,7 @@ import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
 import { laadWelkom } from './schermen/welkom.js';
 import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
-import { zetMeldingenAan, zetMeldingenUit, stuurTestmelding, luisterNaarServiceWorker } from './schermen/meldingen.js';
+import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
@@ -408,7 +409,7 @@ el('berichtensluiten').addEventListener('click', () => {
 el('mededelingweg').addEventListener('click', mededelingWegklikken);
 el('meldingenaan').addEventListener('click', zetMeldingenAan);
 el('meldingenuit').addEventListener('click', zetMeldingenUit);
-el('meldingentest').addEventListener('click', stuurTestmelding);
+el('testberichtknop').addEventListener('click', stuurTestbericht);
 // Stond de app al open toen er op een melding getikt werd, dan vraagt de
 // service worker om Mijn berichten te openen — sneller dan een herlaadbeurt.
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
@@ -432,6 +433,10 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnVergoeding();
+});
+el('naammenu-documenten').addEventListener('click', () => {
+  sluitNaammenu();
+  toonDocumenten();
 });
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();

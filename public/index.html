@@ -49,6 +49,7 @@
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
+        <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
         <button type="button" role="menuitem" id="naammenu-afmelden">Afmelden</button>
       </div>
@@ -748,6 +749,12 @@
     </section>
 
     <!-- Mijn voorkeuren, bereikbaar via het naammenu -->
+    <!-- Documenten (0.54.0, uit YOAssist); gevuld door documenten.js -->
+    <section id="documentenscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Documenten" hidden>
+      <div class="paneel-kop"><h2>Documenten</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <div id="documentenlijst"></div>
+    </section>
+
     <section id="voorkeuren" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn voorkeuren" hidden>
       <div class="paneel-kop"><h2>Mijn voorkeuren</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <label class="veld">
@@ -805,10 +812,15 @@
       </p>
       <form>
         <button type="button" id="meldingenaan" hidden>Meldingen aanzetten</button>
-        <button type="button" class="stil" id="meldingentest" hidden>Testmelding sturen</button>
         <button type="button" class="stil" id="meldingenuit" hidden>Uitzetten op dit toestel</button>
       </form>
       <div id="meldingenmelding" class="melding" hidden></div>
+
+      <!-- Een testbericht over beide kanalen (0.54.0, uit YOAssist) -->
+      <h3>Uitproberen</h3>
+      <p class="klein">Stuurt een testbericht naar jezelf: per mail, en naar elk toestel waarop je meldingen aanzette.</p>
+      <form><button type="button" class="stil" id="testberichtknop">Testbericht sturen</button></form>
+      <div id="testberichtmelding" class="melding" hidden></div>
 
       <!-- Voor officials (0.38.0); gevuld door officials-voorkeuren.js -->
       <div id="officialsvoorkeuren" hidden>
@@ -831,7 +843,10 @@
             abonnement pas na enkele uren, nooit meteen.
           </p>
           <p id="agendalinktekst"></p>
-          <form><button type="button" class="stil" id="agendalinknieuw">Nieuwe link maken</button></form>
+          <form>
+            <button type="button" id="agendalinkkopieer">Link kopiëren</button>
+            <button type="button" class="stil" id="agendalinknieuw">Nieuwe link maken</button>
+          </form>
         </div>
         <div id="officialsvoorkeurenmelding" class="melding" hidden></div>
       </div>

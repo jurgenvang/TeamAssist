@@ -85,8 +85,7 @@ export async function pushToestellen(ctx) {
   return json({ toestellen: rijen.results ?? [] });
 }
 
-/** POST /api/push/test — een testmelding naar mijn eigen toestellen. */
-export async function pushTest(ctx) {
-  const uit = await verwittigTest(ctx, ctx.persoon.id);
-  return json(uit);
+/** POST /api/mij/testbericht — een testbericht aan mezelf, per mail en op mijn toestellen (0.54.0). */
+export async function testBericht(ctx) {
+  return json(await verwittigTest(ctx, ctx.persoon.id));
 }
