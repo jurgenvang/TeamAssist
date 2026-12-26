@@ -408,15 +408,31 @@
 
       <details data-recht="systeem.beheren">
         <summary>Backup</summary>
-        <p class="klein">
-          Eén JSON-bestand met alle tabellen, op het moment van downloaden. Er is
-          geen knop om een backup terug te zetten — dat gebeurt handmatig via de
-          D1-console.
-        </p>
+        <p class="klein">Instellingen, ploegen, zalen, trainingen, wedstrijden en tarieven. Zonder persoonsgegevens: leden, rollen en aanwezigheden zitten er niet in.</p>
+        <button type="button" class="stil" id="backupdownload">Backup downloaden</button>
+        <div id="backupmelding" class="melding" role="status" hidden></div>
+
+        <div data-recht="persoonsgegevens.backup">
+          <h3>Volledige backup, met persoonsgegevens</h3>
+          <p class="klein">Alles, ook de leden. Het bestand wordt op dit toestel versleuteld met een wachtwoord dat je zelf kiest. Raak je dat kwijt, dan kan niemand het nog openen. Elke download staat in het logboek.</p>
+          <form>
+            <label class="veld"><span>Wachtwoord, minstens 12 tekens</span><input type="password" id="backupwachtwoord" autocomplete="new-password"></label>
+            <label class="veld"><span>Nog eens</span><input type="password" id="backupwachtwoord2" autocomplete="new-password"></label>
+            <button type="button" class="stil" id="backupvolledig">Volledige backup downloaden</button>
+          </form>
+          <div id="backupvolledigmelding" class="melding" role="status" hidden></div>
+        </div>
+
+        <h3>Terugzetten</h3>
+        <p class="klein">Je ziet eerst wat er verandert. Er wordt nooit iets verwijderd, en wie gewist is, komt niet terug.</p>
         <form>
-          <button type="button" class="stil" id="backupdownload">Backup downloaden</button>
+          <label class="veld"><span>Bestand</span><input type="file" id="backupbestand"></label>
+          <label class="veld" id="backupontgrendelveld" hidden><span>Wachtwoord van deze backup</span><input type="password" id="backupontgrendel" autocomplete="off"></label>
+          <button type="button" class="stil" id="backupbekijk">Bekijk wat er verandert</button>
         </form>
-        <div id="backupmelding" class="melding" hidden></div>
+        <div id="backupvergelijking"></div>
+        <button type="button" id="backupterug" hidden>Terugzetten</button>
+        <div id="backupterugmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details open data-recht="officials.beheren">
@@ -982,6 +998,7 @@
           <option value="YOADM">YOADM — beheert de officials</option>
           <option value="YO">YO — Youth Official</option>
           <option value="YOPLUS">YO+ — ook vanaf U14</option>
+          <option value="BACKUP">BACKUP — volledige backup, naast ADMIN</option>
           <option value="COORD">COORD</option>
           <option value="COACH">COACH</option>
           <option value="PLOEGV">PLOEGV</option>

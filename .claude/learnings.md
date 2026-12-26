@@ -212,3 +212,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   ouders meelezen (0.62.0).
 - **Een termijn die aan een seizoen hangt, reken je op de datum** (`seizoensgrens.js`), niet op het actieve
   seizoen: vergeet iemand het nieuwe aan te zetten, dan loopt de termijn toch (0.63.0).
+- **Een herstel mag geen beslissing ongedaan maken** (0.64.0). Een rij die ontbreekt, kan bewust weg zijn: een
+  ingetrokken rol, een gewiste persoon. Wat van iemand is, komt enkel terug als die persoon zelf terugkomt.
+- **Zwaar rekenwerk hoort in de browser**, niet in de Worker (weinig rekentijd op het gratis plan): versleutelen en
+  vergelijken gebeurt daar, de Worker leest bladen en kijkt na wat mag (0.64.0).
+- **D1 zelf nabootsen kan met miniflare 4** buiten de repo: zo is nagekeken dat `PRAGMA table_info`,
+  `foreign_key_list`, `index_list` en `index_info` er werken (0.64.0).

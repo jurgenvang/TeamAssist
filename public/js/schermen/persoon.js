@@ -87,7 +87,7 @@ function toonPloegen(ploegen) {
   }
 }
 
-const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 function toonRollen(rollen) {
   el('persoonrollenlijf').innerHTML = rollen

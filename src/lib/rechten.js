@@ -34,6 +34,9 @@ export const RECHTEN = [
   'officials.vanaf_u14',    // ook wedstrijden vanaf U14 zien (YO+)
   'officials.beheren',      // aanduiden, woensdagregel, Regio, wedstrijden
   'officials.vergoedingen', // de vergoedingen van de club bekijken en afsluiten
+  // Een backup met persoonsgegevens maken of terugzetten (0.64.0). Bewust niet
+  // bij ADMIN: wie dat mag, krijgt de rol BACKUP er apart bij.
+  'persoonsgegevens.backup',
 ];
 
 // Rechten die clubbreed gelden, los van een ploeg.
@@ -80,6 +83,8 @@ export const ROLRECHTEN = {
   YOADM: { bereik: 'globaal', rechten: ['officials.beheren', 'officials.vergoedingen'] },
   YO: { bereik: 'globaal', rechten: ['officials.opgeven'] },
   YOPLUS: { bereik: 'globaal', rechten: ['officials.opgeven', 'officials.vanaf_u14'] },
+
+  BACKUP: { bereik: 'globaal', rechten: ['persoonsgegevens.backup'] },
 
   // Per ploeg
   COORD: { bereik: 'team', rechten: BEGELEIDING_RECHTEN },

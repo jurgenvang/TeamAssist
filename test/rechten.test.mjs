@@ -39,6 +39,7 @@ const VERWACHT = {
   // De module Officials (0.30.0). YOADM beheert de officials en niets anders:
   // geen personen, geen zalen, geen aanwezigheden.
   YOADM: ['officials.beheren', 'officials.vergoedingen'],
+  BACKUP: ['persoonsgegevens.backup'],
   YO: ['officials.opgeven'],
   YOPLUS: ['officials.opgeven', 'officials.vanaf_u14'],
   COORD: [
@@ -74,7 +75,7 @@ const VERWACHT = {
   OUVO: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind'],
 };
 
-const GLOBALE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS'];
+const GLOBALE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 function metRol(rol) {
   if (GLOBALE_ROLLEN.includes(rol)) {

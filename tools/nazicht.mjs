@@ -61,7 +61,7 @@ db._sqlite.exec(`
     ('finn', 'Finn', 'Geld', 'finn@x.be', NULL, '1970-01-01'),
     ('nul', 'Niels', 'Niemand', 'nul@x.be', NULL, '1999-01-01');
   INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES
-    ('jurgen', 'ADMIN', NULL, NULL), ('jurgen', 'YOPLUS', NULL, NULL), ('jurgen', 'COACH', '${C}G14  1', '2026-27'),
+    ('jurgen', 'ADMIN', NULL, NULL), ('jurgen', 'YOPLUS', NULL, NULL), ('jurgen', 'BACKUP', NULL, NULL), ('jurgen', 'COACH', '${C}G14  1', '2026-27'),
     ('ann', 'YOPLUS', NULL, NULL), ('max', 'YO', NULL, NULL), ('carl', 'COACH', '${C}G12  1', '2026-27'),
     ('cora', 'COORD', '${C}G12  1', '2026-27'), ('cora', 'COORD', '${C}G14  1', '2026-27'), ('cora', 'PLOEGV', '${C}G14  1', '2026-27'),
     ('yara', 'YOADM', NULL, NULL), ('finn', 'FINADM', NULL, NULL);
@@ -430,6 +430,34 @@ for (const t of tabs) {
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
   if (t === 'configuratie') {
+    // De backup (0.64.0): downloaden, iets wijzigen, terugzetten.
+    const melding = async (id, tot) => { await p.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById(i).innerText), [id, tot], { timeout: 20000 }); return p.$eval(`#${id}`, (x) => x.innerText); };
+    const neem = async (knop) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(knop)]); const pad = `${UIT}/${d.suggestedFilename()}`; await d.saveAs(pad); return pad; };
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    const club = await neem('#backupdownload');
+    console.log(`  backup: ${await melding('backupmelding', 'gedownload')}`);
+    if (await p.isVisible('#backupvolledig')) {
+      await p.fill('#backupwachtwoord', 'kort'); await p.click('#backupvolledig');
+      console.log(`    te kort: ${await melding('backupvolledigmelding', 'minstens')}`);
+      for (const v of ['#backupwachtwoord', '#backupwachtwoord2']) await p.fill(v, 'een lang wachtwoord');
+      const vol = await neem('#backupvolledig');
+      console.log(`    volledig: ${await melding('backupvolledigmelding', 'gedownload')}`);
+      await p.setInputFiles('#backupbestand', vol);
+      await p.waitForSelector('#backupontgrendelveld:not([hidden])');
+      await p.fill('#backupontgrendel', 'fout wachtwoord'); await p.click('#backupbekijk');
+      console.log(`    fout wachtwoord: ${await melding('backupterugmelding', 'lukte niet')}`);
+      db._sqlite.exec(`DELETE FROM personen WHERE id = 'weg2'`);
+      await p.fill('#backupontgrendel', 'een lang wachtwoord'); await p.click('#backupbekijk');
+      console.log(`    ${await melding('backupterugmelding', 'niets gewijzigd')} ${await p.$eval('#backupvergelijking', (x) => x.innerText.replace(/\s+/g, ' '))}`);
+      await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
+    }
+    db._sqlite.exec(`DELETE FROM zaal_sluitingen; UPDATE trainingsreeksen SET begin = '18:15'; UPDATE instellingen SET waarde = 'Fout' WHERE sleutel = 'clubnaam'`);
+    await p.setInputFiles('#backupbestand', club); await p.click('#backupbekijk');
+    console.log(`    club: ${await melding('backupterugmelding', 'niets gewijzigd|lukte niet')} ${await p.$eval('#backupvergelijking', (x) => x.innerText.replace(/\s+/g, ' '))}`);
+    await p.locator('#backupdownload').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup.png` });
+    await p.locator('#backupterug').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup2.png` });
+    await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
     const [dagKeuze, maandKeuze] = await p.$$('[data-dagmaand] select');
     await maandKeuze.selectOption('02'); await dagKeuze.selectOption('30'); await p.waitForTimeout(300);
     console.log(`  opkuisdag 30 februari: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);

@@ -28,7 +28,7 @@ export function datum(waarde) {
 }
 
 const ROLNAMEN = {
-  ADMIN: 'Beheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14',
+  ADMIN: 'Beheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14', BACKUP: 'Volledige backup',
   COORD: 'Coördinator', COACH: 'Coach', PLOEGV: 'Ploegverantwoordelijke', SPELER: 'Speler', OUVO: 'Ouder of voogd',
 };
 /** Een rolcode als gewone tekst; een onbekende code blijft zichtbaar. */

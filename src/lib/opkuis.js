@@ -156,6 +156,8 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`UPDATE wedstrijdtaken SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE wedstrijdtaken SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 
+    // Vóór het wissen zelf: anders kan een oude backup hem terugbrengen (0.64.0).
+    await db.prepare(`INSERT INTO gewiste_personen (id) VALUES (?) ON CONFLICT DO NOTHING`).bind(id).run();
     await db.prepare(`DELETE FROM personen WHERE id = ?`).bind(id).run();
     aantal += 1;
   }

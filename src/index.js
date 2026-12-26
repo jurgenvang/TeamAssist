@@ -69,7 +69,7 @@ import {
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
-import { backupExporteren } from './routes/admin/backup.js';
+import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
   zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
@@ -296,7 +296,14 @@ export const ROUTES = [
 
   { methode: 'GET', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingenTonen },
   { methode: 'POST', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingBewaren },
-  { methode: 'GET', pad: '/api/admin/backup', recht: 'systeem.beheren', doe: backupExporteren },
+  // Backup (T14, 0.64.0). Zonder persoonsgegevens voor elke beheerder; de
+  // volledige enkel met de rol BACKUP, en nooit terwijl je als iemand anders werkt.
+  { methode: 'GET', pad: '/api/admin/backup', recht: 'systeem.beheren', doe: clubInhoud },
+  { methode: 'GET', pad: '/api/admin/backup/tabel', recht: 'systeem.beheren', doe: clubBlad },
+  { methode: 'POST', pad: '/api/admin/backup/terugzetten', recht: 'systeem.beheren', enkelZelf: true, doe: clubTerugzetten },
+  { methode: 'GET', pad: '/api/admin/backup/volledig', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigInhoud },
+  { methode: 'GET', pad: '/api/admin/backup/volledig/tabel', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigBlad },
+  { methode: 'POST', pad: '/api/admin/backup/volledig/terugzetten', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigTerugzetten },
   // Het logboek (0.48.0): namen, adressen en foutmeldingen van de hele club,
   // dus enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/logboek', recht: 'systeem.beheren', doe: logboekTonen },

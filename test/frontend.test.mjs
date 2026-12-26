@@ -531,21 +531,6 @@ test('COACH is een keuzeoptie bij het handmatig koppelen van een rol', () => {
   assert.ok(html.includes('<option value="COACH">COACH</option>'));
 });
 
-test('een backup kan gedownload worden bij Configuratie (T14)', () => {
-  assert.ok(html.includes('id="backupdownload"'));
-  assert.ok(html.includes('id="backupmelding"'));
-  const bron = lees('../public/js/schermen/instellingen.js');
-  assert.ok(bron.includes('export async function downloadBackup'));
-  assert.ok(bron.includes("apiRuw('/api/admin/backup'"));
-});
-
-test('de backup gebruikt apiRuw en createObjectURL, geen kale link naar de route', () => {
-  const bron = lees('../public/js/schermen/instellingen.js');
-  const start = bron.indexOf('export async function downloadBackup');
-  const functie = bron.slice(start);
-  assert.ok(functie.includes('createObjectURL'));
-});
-
 test('de blokjes-CSS gebruikt neutrale kleuren, geen accentkleur — geen rolbadge', () => {
   const css = lees('../public/stijl.css');
   const blok = css.slice(css.indexOf('.blokjes li {'), css.indexOf('.blokjes li {') + 300);

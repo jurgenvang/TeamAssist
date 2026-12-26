@@ -5,6 +5,8 @@
 // eromheen: uitpakken van het verzoek, valideren wat er binnenkomt, en
 // loggen.
 
+import { verwittig } from '../../lib/verwittigen.js';
+import { clubbeheerders } from '../../officials/ontvangers.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { AANPASBAAR, schoon, controleer, pasPersoonAan } from '../../lib/persoonwijzigen.js';
@@ -222,8 +224,8 @@ export async function teamOntkoppelen(ctx) {
 
 // YOADM, YO en YOPLUS sinds 0.30.0 (de module Officials): clubbreed, zoals
 // ADMIN en FINADM — een official fluit voor de club, niet voor één ploeg.
-const GELDIGE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'COORD', 'COACH', 'PLOEGV'];
-const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS'];
+const GELDIGE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 /**
  * Koppelt een bestaande persoon handmatig aan een rol, met bron 'club'.
@@ -253,6 +255,11 @@ export async function rolKoppelen(ctx) {
   const persoonRij = await db.prepare(`SELECT id FROM personen WHERE id = ?`).bind(persoon_id).first();
   if (!persoonRij) return fout(404, 'die persoon bestaat niet');
 
+  // Zonder ADMIN doet BACKUP niets; dat hoort niemand achteraf te ontdekken.
+  if (rol === 'BACKUP' && !(await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol = 'ADMIN'`).bind(persoon_id).first())) {
+    return fout(400, 'BACKUP kan enkel bij iemand die ook ADMIN is');
+  }
+
   let teamNaam = null;
   if (!clubbreed) {
     const team = await db
@@ -263,7 +270,7 @@ export async function rolKoppelen(ctx) {
     teamNaam = team.naam;
   }
 
-  await db
+  const gekoppeld = await db
     .prepare(
       `INSERT INTO rollen (persoon_id, rol, team_guid, seizoen, bron)
             VALUES (?, ?, ?, ?, 'club')
@@ -279,7 +286,29 @@ export async function rolKoppelen(ctx) {
     details: `${persoon_id} → ${rol}${teamNaam ? ` (${teamNaam})` : ''}`,
   });
 
+  if (rol === 'BACKUP' && gekoppeld.meta?.changes) await meldBackuprol(ctx, persoon_id);
+
   return json({ persoon_id, rol, team_guid: clubbreed ? null : team_guid });
+}
+
+/**
+ * Een beheerder kan deze rol aan zichzelf geven. Dat valt niet te beletten, wel
+ * op te merken: elke beheerder krijgt een bericht (0.64.0).
+ */
+async function meldBackuprol(ctx, persoonId) {
+  const { db, persoon: beheerder } = ctx;
+  const wie = await db.prepare(`SELECT voornaam, achternaam FROM personen WHERE id = ?`).bind(persoonId).first();
+  const naam = (p) => `${p.voornaam} ${p.achternaam}`.trim();
+  for (const id of await clubbeheerders(db)) {
+    try {
+      await verwittig(ctx, {
+        persoon_id: id, soort: 'systeem', onderwerp: 'Iemand kan nu een volledige backup nemen', kort: `${naam(wie)} kreeg de rol BACKUP`,
+        inhoud: `${naam(beheerder)} gaf ${naam(wie)} de rol BACKUP. Die persoon kan nu alle persoonsgegevens van de club downloaden en terugzetten.\n\nWas dat niet de bedoeling? Neem de rol weg op de fiche van die persoon, en kijk in het logboek of er al een backup genomen is.`,
+      });
+    } catch {
+      // De rol staat in het logboek; een mislukt bericht verandert daar niets aan.
+    }
+  }
 }
 
 /**

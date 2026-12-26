@@ -397,7 +397,9 @@ en geef je mee met `--keuzes keuzes.json`:
 Het adres gaat dan naar de ouder, het kind blijft zonder adres, en ze worden
 gekoppeld. Het rapport noemt de adressen die er vermoedelijk in horen.
 
-Beide backups komen van Beheer → backup in de respectieve app. Lees eerst het
+Beide backups komen van Beheer → backup in de respectieve app. Die van TeamAssist
+moet de volledige zijn (rol BACKUP); open ze eerst met
+`BACKUP_WACHTWOORD=… node tools/ontgrendel-backup.mjs`, en gooi het leesbare bestand daarna weg. Lees eerst het
 rapport. Met `--sql` komt er `uit.sql`, en ernaast `uit-1.sql`, `uit-2.sql`, …
 van elk hoogstens 90 kB: die voer je na elkaar uit in de D1-console. Opnieuw
 uitvoeren maakt geen dubbels. Pas bij de overschakeling (fase 5), met verse

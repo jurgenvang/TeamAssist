@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS gewiste_personen;
 DROP TABLE IF EXISTS officials_vbl_lijsten;
 DROP TABLE IF EXISTS officials_volg_wedstrijden;
 DROP TABLE IF EXISTS officials_volg_clubs;
@@ -135,14 +136,14 @@ CREATE TABLE rollen (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   persoon_id TEXT NOT NULL,
   rol        TEXT NOT NULL
-             CHECK (rol IN ('ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'COORD', 'COACH', 'PLOEGV')),
+             CHECK (rol IN ('ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV')),
   team_guid  TEXT,
   seizoen    TEXT,
   bron       TEXT NOT NULL DEFAULT 'club' CHECK (bron IN ('club', 'vbl')),
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (
-    (rol IN ('ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS') AND team_guid IS NULL AND seizoen IS NULL)
+    (rol IN ('ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
     OR
     (rol IN ('COORD', 'COACH', 'PLOEGV') AND team_guid IS NOT NULL AND seizoen IS NOT NULL)
   )
@@ -688,3 +689,8 @@ CREATE TABLE officials_vbl_lijsten (
 );
 
 CREATE INDEX idx_officials_vbl_lijsten_weekend ON officials_vbl_lijsten (weekend_van, status);
+
+CREATE TABLE gewiste_personen (
+  id       TEXT PRIMARY KEY,
+  gewist_op TEXT NOT NULL DEFAULT (datetime('now'))
+);

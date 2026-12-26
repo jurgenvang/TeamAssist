@@ -15,7 +15,7 @@ import { ploeggenoten } from '../src/routes/ploeggenoten.js';
 import { aanwezigheidTonen } from '../src/routes/admin/aanwezigheid-beheer.js';
 import { taakKandidaten, wedstrijdtaakToewijzen } from '../src/routes/admin/wedstrijdtaken.js';
 import { sjabloonExporteren } from '../src/routes/admin/sjabloon.js';
-import { backupExporteren } from '../src/routes/admin/backup.js';
+import { volledigBlad } from '../src/routes/admin/backup.js';
 import { kandidatenTonen, aanduiden } from '../src/officials/routes.js';
 import { clubOverzicht } from '../src/officials/overzicht.js';
 import { beheerders, yoPlus } from '../src/officials/ontvangers.js';
@@ -45,7 +45,7 @@ const MAG_ZONDER = {
   'routes/aanmeldlink.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'routes/aanwezigheid-opgave.js': [2, ZELF],
   'routes/admin/logboek.js': [1, 'de naam bij een logregel'],
-  'routes/admin/persoon.js': [5, EEN],
+  'routes/admin/persoon.js': [6, EEN],
   'routes/admin/sjabloon.js': [1, 'zoekt op adres, en dat is uniek over iedereen'],
   'routes/admin/wedstrijden.js': [1, 'wie zelf aanvinkte dat hij op de hoogte wil blijven'],
   'routes/admin/wedstrijdtaken.js': [1, 'de naam bij een taak, en de testpersoon kan er geen krijgen'],
@@ -133,13 +133,13 @@ test('hij kan niet aangeduid worden en geen taak krijgen', async () => {
 });
 
 test('de backup: niets van hem, wel wat hij bij een ander wijzigde', async () => {
-  const { doe } = await zetKlaar();
-  const { tekst } = await doe(backupExporteren, '/');
-  assert.doesNotMatch(tekst, /"testpersoon"|proef@/);
-  const t = JSON.parse(tekst).tabellen;
-  assert.deepEqual(t.aanwezigheden.map((a) => [a.persoon_id, a.opgave_door]), [['echt', null]]);
-  assert.equal(t.personen.length, 3);
-  assert.deepEqual(t.ouder_kind.map((o) => o.ouder_id), ['echt']);
+  const { db } = await zetKlaar();
+  const lees = async (tabel) => (await (await volledigBlad({ db, rechten: { mag: () => true }, request: new Request(`https://x/?tabel=${tabel}`) })).json()).rijen;
+  assert.deepEqual((await lees('aanwezigheden')).map((a) => [a.persoon_id, a.opgave_door]), [['echt', null]]);
+  assert.deepEqual((await lees('ouder_kind')).map((o) => o.ouder_id), ['echt']);
+  const personen = await lees('personen');
+  assert.equal(personen.length, 3);
+  assert.doesNotMatch(JSON.stringify([personen, await lees('accounts'), await lees('rollen')]), /"testpersoon"|proef@/);
 });
 
 test('migratie-0.51.0.sql geeft het schema van nu, en een tweede keer faalt luid', () => {
