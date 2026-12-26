@@ -327,25 +327,3 @@ export async function trainingWijzigen(ctx) {
   });
   return json({ droogloop: false, ...plan, status, berichten });
 }
-
-/** POST /api/admin/trainingen/herinnering { team, aan } — de herinnering voor wie nog niet antwoordde. */
-export async function herinneringZetten(ctx) {
-  const { db, persoon, rechten, seizoen } = ctx;
-  const body = (await leesJson(ctx.request)) ?? {};
-  const team = String(body.team ?? '');
-  if (!team) return fout(400, 'team ontbreekt');
-  if (!rechten.mag('team.configureren', team)) return fout(403, 'geen recht op deze ploeg');
-  const aan = body.aan === true ? 1 : 0;
-  const uit = await db
-    .prepare(`UPDATE teams SET herinnering_opgave = ? WHERE guid = ? AND seizoen = ?`)
-    .bind(aan, team, seizoen.code)
-    .run();
-  if (!uit.meta.changes) return fout(404, 'die ploeg bestaat niet in dit seizoen');
-  await logSchrijf(db, {
-    soort: 'beheer',
-    wie: persoon.id,
-    wat: aan ? 'herinnering voor de aanwezigheid aangezet' : 'herinnering voor de aanwezigheid uitgezet',
-    details: team,
-  });
-  return json({ team, aan: Boolean(aan) });
-}

@@ -43,6 +43,7 @@ import {
 } from './officials/regio.js';
 import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
 import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
+import { ploegInstellingenTonen, ploegInstellingenBewaren } from './routes/admin/ploeginstellingen.js';
 import { aanwezigheidOverzicht } from './routes/admin/aanwezigheid-overzicht.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
@@ -74,7 +75,7 @@ import {
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
-import { trainingWijzigen, herinneringZetten } from './routes/admin/trainingwijzigen.js';
+import { trainingWijzigen } from './routes/admin/trainingwijzigen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
 import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js';
 import {
@@ -84,7 +85,7 @@ import { sjabloonExporteren, sjabloonImporteren } from './routes/admin/sjabloon.
 import { zaalsjabloonExporteren, zaalsjabloonImporteren } from './routes/admin/zaalsjabloon.js';
 import { reeksensjabloonExporteren, reeksensjabloonImporteren } from './routes/admin/reeksensjabloon.js';
 import {
-  aanwezigheidTonen, vaststellen, uitsluiten, selectieZetten, selectiePubliceren,
+  aanwezigheidTonen, vaststellen, iedereenVaststellen, uitsluiten, selectieZetten, selectiePubliceren,
 } from './routes/admin/aanwezigheid-beheer.js';
 import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelden, taakKandidaten } from './routes/admin/wedstrijdtaken.js';
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
@@ -326,7 +327,15 @@ export const ROUTES = [
   // Eén training afgelasten of verplaatsen (0.56.0). Zonder uitvoeren: true een
   // droogloop. De rechten hangen van de training af, dus de route kijkt zelf.
   { methode: 'POST', pad: '/api/admin/trainingen/wijzigen', enkelZelf: true, doe: trainingWijzigen },
-  { methode: 'POST', pad: '/api/admin/trainingen/herinnering', doe: herinneringZetten },
+  // Hoe een ploeg met aanwezigheden werkt (0.58.0).
+  {
+    methode: 'GET',
+    pad: '/api/admin/ploeg/instellingen',
+    recht: 'team.configureren',
+    team: (request) => new URL(request.url).searchParams.get('team'),
+    doe: ploegInstellingenTonen,
+  },
+  { methode: 'POST', pad: '/api/admin/ploeg/instellingen', doe: ploegInstellingenBewaren },
 
   { methode: 'GET', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodesTonen },
   { methode: 'POST', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodeAanmaken },
@@ -380,6 +389,7 @@ export const ROUTES = [
     doe: aanwezigheidOverzicht,
   },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
+  { methode: 'POST', pad: '/api/admin/aanwezigheid/iedereen', doe: iedereenVaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/uitsluiten', doe: uitsluiten },
   { methode: 'POST', pad: '/api/admin/selectie', doe: selectieZetten },
   { methode: 'POST', pad: '/api/admin/selectie/publiceren', doe: selectiePubliceren },

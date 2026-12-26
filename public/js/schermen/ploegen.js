@@ -2,11 +2,9 @@
 
 import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
-import { toonPersoon } from './persoon.js';
-
-let huidigTeamVoorSjabloon = null;
-import { toonReeksen, toonWedstrijden, leesBestand } from './trainingen.js';
-import { laadTrainingenVoorAanwezigheid, toonAanwezigheid } from './aanwezigheid-beheer.js';
+import { leesBestand } from './trainingen.js';
+import { openPloeg, openAanwezigheid, toonPloegenlijst, huidigePloeg } from './ploeg.js';
+import { laadSpelers } from './ploeg-spelers.js';
 
 // Vanuit Mijn agenda (T23): welke activiteit moet er opengaan zodra de lijst
 // er staat? Het tabblad laadt zichzelf bij het openen; twee keer laden of
@@ -47,23 +45,22 @@ export async function laadPloegen() {
     )
     .join('');
 
-  const open = async (guid) => {
-    // Welke ploeg openstaat, is in de lijst te zien: daaronder staat alles van
-    // die ene ploeg.
-    for (const rij of el('ploegenlijf').querySelectorAll('tr')) {
-      rij.classList.toggle('gekozen', rij.querySelector('button[data-toon]')?.dataset.toon === guid);
-    }
-    await Promise.all([toonLeden(guid), toonReeksen(guid), toonWedstrijden(guid), laadTrainingenVoorAanwezigheid(guid)]);
-  };
+  // Wie maar één ploeg begeleidt, hoeft ze niet eerst aan te tikken, en heeft dan
+  // ook geen lijst om naar terug te keren.
+  const enige = !magBeheren && ploegen.length === 1;
+  const open = (guid) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige });
   for (const knop of el('ploegenlijf').querySelectorAll('button[data-toon]')) {
-    knop.addEventListener('click', () => open(knop.dataset.toon));
+    knop.addEventListener('click', async () => {
+      await open(knop.dataset.toon);
+      window.scrollTo(0, 0);
+    });
   }
-  // Wie maar één ploeg begeleidt, hoeft ze niet eerst aan te tikken.
   if (doel && ploegen.some((p) => p.guid === doel.team)) {
-    // Pas na de lijsten: de aanwezigheid toont de activiteit die daar in staat.
+    // Pas na het programma: de aanwezigheid toont de activiteit die daar in staat.
     await open(doel.team);
-    await toonAanwezigheid(doel.soort, doel.id);
-  } else if (!magBeheren && ploegen.length === 1) await open(ploegen[0].guid);
+    await openAanwezigheid(doel.soort, doel.id);
+  } else if (enige) await open(ploegen[0].guid);
+  else toonPloegenlijst();
 
   for (const vinkje of el('ploegenlijf').querySelectorAll('input[type=checkbox]')) {
     vinkje.addEventListener('change', async () => {
@@ -84,43 +81,6 @@ export async function laadPloegen() {
       vinkje.checked = !gewild;
       toon('ploegenplan', `Dat lukte niet (${uit.status}): ${uit.body?.fout ?? 'geen uitleg'}.`, true);
     });
-  }
-}
-
-export async function toonLeden(guid) {
-  huidigTeamVoorSjabloon = guid;
-  const uitkomst = await api(`/api/admin/team-leden?team=${encodeURIComponent(guid)}`);
-  const vak = el('ledenlijst');
-  vak.hidden = false;
-
-  if (uitkomst.status !== 200) {
-    el('ledenkop').textContent = `Dat lukte niet (${uitkomst.status})`;
-    el('ledenlijf').innerHTML = '';
-    return;
-  }
-
-  const b = uitkomst.body;
-  el('ledenkop').textContent = `${b.ploeg.naam} — ${b.spelers.length === 1 ? '1 speler' : `${b.spelers.length} spelers`}`;
-
-  // De naam van de bond ernaast, zodat een foute splitsing op de eerste spatie
-  // meteen opvalt. Daar wordt ze rechtgezet, niet in de synchronisatie.
-  // Het persoonsscherm vraagt personen.beheren: voor een coach is de naam
-  // gewone tekst, geen knop die een 403 geeft.
-  const magPersonen = el('tab-ploegen').dataset.personen === '1';
-  const naam = (r) => `${veilig(r.voornaam)} ${veilig(r.achternaam)}`;
-  const regel = (r, extra = '') => `<tr>
-      <td>${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${naam(r)}</button>` : naam(r)}</td>
-      <td class="ploegen">${veilig(r.naam_vbl ?? '')}</td>
-      <td>${veilig(r.geboortedatum ?? '')}</td>
-      <td class="ploegen">${veilig(extra)}${r.bij_bond === 0 ? ' niet meer bij de bond' : ''}</td>
-    </tr>`;
-
-  el('ledenlijf').innerHTML =
-    b.spelers.map((r) => regel(r)).join('') +
-    b.staf.map((r) => regel(r, r.rol.toLowerCase())).join('');
-
-  for (const knop of el('ledenlijf').querySelectorAll('button[data-persoon]')) {
-    knop.addEventListener('click', () => toonPersoon(knop.dataset.persoon));
   }
 }
 
@@ -204,8 +164,8 @@ export function ledenplanHtml(plan) {
 // --- Sjabloon: e-mail, telefoon en adres -------------------------------------
 
 export async function downloadSjabloon() {
-  if (!huidigTeamVoorSjabloon) return;
-  const uit = await apiRuw(`/api/admin/sjabloon?team=${encodeURIComponent(huidigTeamVoorSjabloon)}`, 'GET');
+  if (!huidigePloeg()) return;
+  const uit = await apiRuw(`/api/admin/sjabloon?team=${encodeURIComponent(huidigePloeg())}`, 'GET');
   if (uit.status !== 200) {
     toon('sjabloonplan', `Downloaden lukte niet (${uit.status}).`, true);
     return;
@@ -218,7 +178,7 @@ export async function downloadSjabloon() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `sjabloon-${huidigTeamVoorSjabloon.trim()}.csv`;
+  link.download = `sjabloon-${huidigePloeg().trim()}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -226,7 +186,7 @@ export async function downloadSjabloon() {
 }
 
 export async function uploadSjabloon() {
-  if (!huidigTeamVoorSjabloon) return;
+  if (!huidigePloeg()) return;
   const invoer = el('sjabloonbestand');
   const bestand = invoer.files?.[0];
   if (!bestand) {
@@ -239,7 +199,7 @@ export async function uploadSjabloon() {
   vak.textContent = 'Bezig …';
 
   const tekst = await leesBestand(bestand);
-  const pad = `/api/admin/sjabloon?team=${encodeURIComponent(huidigTeamVoorSjabloon)}`;
+  const pad = `/api/admin/sjabloon?team=${encodeURIComponent(huidigePloeg())}`;
 
   const proef = await apiRuw(pad, 'POST', tekst, 'text/csv');
   if (proef.status !== 200) {
@@ -279,5 +239,5 @@ export async function uploadSjabloon() {
 
   const echt = await apiRuw(`${pad}&uitvoeren=1`, 'POST', tekst, 'text/csv');
   vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : 'Uitvoeren lukte niet.';
-  if (echt.status === 200) await toonLeden(huidigTeamVoorSjabloon);
+  if (echt.status === 200) await laadSpelers(huidigePloeg());
 }

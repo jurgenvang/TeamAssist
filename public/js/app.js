@@ -8,7 +8,8 @@ import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
-import { bewaarSelectie, publiceerSelectie, koppelAanwezigheidKnoppen } from './schermen/aanwezigheid-beheer.js';
+import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
+import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
 import { zoekPersonen } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
@@ -21,7 +22,7 @@ import { toonDiagnose } from './schermen/diagnose.js';
 import { pasHuisstijlToe } from './huisstijl.js';
 import {
   laadZalen, maakZaal, maakBlok, maakSluiting, laadPeriodes, maakPeriode, synchroniseerVakanties, synchroniseerFeestdagen, maakReeks,
-  synchroniseerWedstrijden, getHuidigWedstrijdenTeam,
+  synchroniseerWedstrijden,
   downloadZaalsjabloon, uploadZaalsjabloon, downloadReeksensjabloon, uploadReeksensjabloon,
 } from './schermen/trainingen.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
@@ -33,7 +34,6 @@ import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceW
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
-import { koppelOverzicht } from './schermen/aanwezigheid-overzicht.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
 import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
@@ -488,7 +488,7 @@ el('reeksensjabloonupload').addEventListener('click', uploadReeksensjabloon);
 el('vakantiesync').addEventListener('click', synchroniseerVakanties);
 el('feestdagensync').addEventListener('click', synchroniseerFeestdagen);
 el('reeksmaken').addEventListener('click', maakReeks);
-el('wedstrijdensync').addEventListener('click', () => synchroniseerWedstrijden(getHuidigWedstrijdenTeam()));
+el('wedstrijdensync').addEventListener('click', () => synchroniseerWedstrijden(huidigePloeg()));
 el('selectiebewaren').addEventListener('click', bewaarSelectie);
 el('selectiepubliceren').addEventListener('click', publiceerSelectie);
 
@@ -506,7 +506,8 @@ koppelAgenda({
 });
 koppelMijnPloegen();
 koppelMijnClub();
-koppelAanwezigheidKnoppen();
+koppelAanwezigheid();
+koppelPloeg({ terug: laadPloegen });
 koppelCluboverzicht();
 koppelPanelen();
 koppelVergoedingen();
@@ -515,7 +516,6 @@ koppelOfficialsBeheer();
 koppelEigenWedstrijden();
 koppelOfficialsVoorkeuren();
 koppelAllesAgenda();
-koppelOverzicht();
 koppelTestrol();
 koppelAanmeldenAls({
   naSchakelen: (aan) => {

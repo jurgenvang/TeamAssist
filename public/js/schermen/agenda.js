@@ -19,7 +19,7 @@
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor } from '../kaart.js';
+import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
@@ -36,8 +36,10 @@ export function toestandVan(it) {
   if (it.soort === 'fluiten' || it.soort === 'taak') return 'ja';
   if (gaatNietDoor(it)) return 'weg';
   if (it.uitgesloten || it.opgave_status === 'afwezig') return 'nee';
+  if (it.geselecteerd === false) return null; // hoeft er niet te zijn
   if (it.opgave_status === 'aanwezig') return 'ja';
-  return 'open';
+  // Geel vraagt om een antwoord, en dat kan hier niet meer (0.58.0).
+  return it.antwoord_kan === false ? null : 'open';
 }
 
 export async function laadAgenda() {
@@ -132,7 +134,7 @@ function item(it, gezin) {
   });
 }
 
-function acties(it) {
+export function acties(it) {
   if (it.soort === 'fluiten') {
     return `<div class="vast"><span><span class="aangeduid-merk">Aangeduid</span></span>
       <span>Aanwezig op het terrein om ${veilig(it.opkomst ?? it.uur)}.</span>
@@ -151,8 +153,21 @@ function acties(it) {
     return `<div class="vast"><span><span class="aangeduid-merk merk-afwezig">Niet opgeroepen</span></span>
       ${it.uitgesloten_reden ? `<span>${veilig(it.uitgesloten_reden)}</span>` : ''}</div>`;
   }
+  // De selectie, zodra ze gepubliceerd is (0.58.0).
+  if (it.geselecteerd === false) {
+    return `<p class="klein">${it.voor.ik ? 'Je' : veilig(it.voor.naam.split(' ')[0])} staat deze keer niet op de selectie.</p>`;
+  }
+  const selectie = it.geselecteerd ? '<div class="vast"><span><span class="aangeduid-merk">Geselecteerd</span></span></div>' : '';
   const s = it.opgave_status;
   const reden = s === 'afwezig' && it.opgave_reden ? `<p class="klein">Afwezig: ${veilig(REDENEN[it.opgave_reden] ?? it.opgave_reden)}</p>` : '';
+  if (it.antwoord_kan === false) {
+    // Een ploeg die niets vraagt, krijgt ook geen uitleg over een termijn.
+    if (!it.antwoord_tot) return selectie;
+    return `${selectie}<p class="klein">${s ? `Antwoord: ${s}. ` : ''}In de app antwoorden kan niet meer. ${s ? 'Is er iets veranderd? ' : ''}Laat het de coach weten.</p>`;
+  }
+  // Enkel als het vroeger sluit dan de dag zelf: anders is het geen nieuws.
+  const [totDag, totUur] = (it.antwoord_tot ?? '').split(' ');
+  const tot = totDag && totDag < it.datum ? `<p class="klein">Antwoorden kan tot ${veilig(dagTitel(totDag))} om ${veilig(totUur)}.</p>` : '';
   const vorm = staat.afwezig === it.sleutel
     ? `<div class="afwezig-vorm">
         <select data-reden>${Object.entries(REDENEN).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
@@ -160,10 +175,10 @@ function acties(it) {
         <button type="button" data-bevestig="${veilig(it.sleutel)}">Bevestigen</button>
       </div>`
     : '';
-  return `<div class="wed-acties">
+  return `${selectie}<div class="wed-acties">
       <button type="button" class="keuze" data-keuze="ja" data-opgave="${veilig(it.sleutel)}" aria-pressed="${s === 'aanwezig'}">Aanwezig</button>
       <button type="button" class="keuze" data-keuze="nee" data-opgave="${veilig(it.sleutel)}" aria-pressed="${s === 'afwezig'}">Afwezig</button>
-    </div>${reden}${vorm}`;
+    </div>${reden}${vorm}${tot}`;
 }
 
 const zoek = (sleutel) => staat.gegevens.agenda.find((x) => x.sleutel === sleutel);

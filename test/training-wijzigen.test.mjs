@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
-import { trainingWijzigen, herinneringZetten, tekstWijziging } from '../src/routes/admin/trainingwijzigen.js';
+import { trainingWijzigen, tekstWijziging } from '../src/routes/admin/trainingwijzigen.js';
 import { reeksGenereren, trainingenTonen } from '../src/routes/admin/trainingsreeksen.js';
 import { opgaveZetten, mijnOpgaven } from '../src/routes/aanwezigheid-opgave.js';
 import { agenda, markeerBotsingen } from '../src/routes/agenda.js';
@@ -255,9 +255,9 @@ test('Mijn agenda toont wat er gebeurde, bij de speler en bij de begeleiding', a
   assert.deepEqual(kort((await doe(agenda, 'coach')).body.begeleiding[0].agenda), verwacht);
   const lijst = (await doe(trainingenTonen, 'coach', null, { pad: '/x?team=T1' })).body;
   assert.deepEqual(kort(lijst.trainingen), verwacht);
-  assert.deepEqual([lijst.mag, lijst.zalen, lijst.herinnering], [{ wijzigen: true, herinnering: true }, [{ id: 'A', naam: 'Zaal A' }, { id: 'B', naam: 'Zaal B' }], false]);
+  assert.deepEqual([lijst.mag, lijst.zalen], [{ wijzigen: true, configureren: true }, [{ id: 'A', naam: 'Zaal A' }, { id: 'B', naam: 'Zaal B' }]]);
   const pv = (await doe(trainingenTonen, 'pv', null, { pad: '/x?team=T1' })).body;
-  assert.deepEqual([pv.mag, pv.zalen], [{ wijzigen: false, herinnering: true }, []]);
+  assert.deepEqual([pv.mag, pv.zalen], [{ wijzigen: false, configureren: true }, []]);
 });
 
 test('een afgelaste training botst niet meer met fluiten', () => {
@@ -277,18 +277,6 @@ test('omgeleid: het scherm zegt dat de mensen zelf niets kregen', async () => {
   assert.ok(r.mails.length && r.mails.every((m) => [m.to].flat()[0] === 'proef@club.be'));
   assert.equal(r.body.berichten.omgeleid, 4);
   assert.match(uitslag(r.body), /afgelast\. 4 berichten gingen naar het testadres, niet naar de mensen zelf\. 1 persoon kreeg geen bericht \(geen e-mailadres\)/);
-});
-
-test('de herinnering aanzetten: de begeleiding van de ploeg, en enkel die ploeg', async () => {
-  const { db, doe } = zetKlaar();
-  const aan = () => db._sqlite.prepare(`SELECT guid || seizoen AS t FROM teams WHERE herinnering_opgave = 1`).all().map((r) => r.t);
-  assert.deepEqual(aan(), [], 'standaard uit');
-  for (const wie of ['ander', 'groot', 'mama']) assert.equal((await doe(herinneringZetten, wie, { team: 'T1', aan: true })).status, 403, wie);
-  assert.equal((await doe(herinneringZetten, 'coach', { team: 'T1', aan: true })).status, 200);
-  assert.deepEqual(aan(), [`T1${S}`]);
-  assert.equal((await doe(herinneringZetten, 'pv', { team: 'T1', aan: false })).status, 200);
-  assert.deepEqual(aan(), []);
-  assert.equal((await doe(herinneringZetten, 'baas', { team: 'T9', aan: true })).status, 404);
 });
 
 test('het scherm: de status, de knop, het formulier en het voorbeeld', () => {

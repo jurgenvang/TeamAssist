@@ -16,7 +16,7 @@ import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { ics } from '../src/lib/ics.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import worker from '../src/index.js';
-import { telling, overzichtTabel } from '../public/js/schermen/aanwezigheid-overzicht.js';
+import { telling, spelersTabel } from '../public/js/schermen/ploeg-spelers.js';
 
 const V = brusselDatum();
 const dag = (n) => plusDagen(V, n);
@@ -216,7 +216,12 @@ test('de telling in woorden, en namen ontsmet', () => {
   assert.equal(telling(t0()), '<span class="klein">nog geen</span>');
   assert.match(telling({ ...t0(), gekend: 5, aanwezig: 3, te_laat: 1, niet_verwittigd: 2 }), /<b>3 van 5<\/b>.*1 te laat, 2 afwezig zonder verwittigen/);
   assert.match(telling({ ...t0(), onbekend: 4 }), /<b>—<\/b>.*4 niets ingevuld/);
-  assert.match(overzichtTabel([{ naam: '<img>', training: t0(), wedstrijd: t0() }]), /&lt;img&gt;/);
+  const lid = { id: 'p', voornaam: '<img>', achternaam: 'X', naam_vbl: '<u> X', geboortedatum: '2013-05-07', bij_bond: 0 };
+  const h = spelersTabel([lid], [{ id: 'p', training: { ...t0(), gekend: 2, aanwezig: 1 }, wedstrijd: t0() }], false);
+  assert.match(h, /&lt;img&gt; X<span[^>]*>7\/5\/2013 · niet meer bij de bond</);
+  assert.match(h, /1 van 2/);
+  assert.doesNotMatch(h, /<button|bij de bond: /, 'een coach krijgt geen knop naar een scherm dat hij niet mag');
+  assert.match(spelersTabel([lid], [], true), /data-persoon="p"[\s\S]*bij de bond: &lt;u&gt; X/);
 });
 
 test('de migratie geeft hetzelfde als het schema', () => {

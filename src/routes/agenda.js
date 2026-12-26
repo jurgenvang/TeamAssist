@@ -19,8 +19,8 @@
 // kinderen samen.
 
 import { json } from '../lib/http.js';
-import { brusselDatum } from '../lib/klok.js';
-import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
+import { brusselDatum, brusselTijd } from '../lib/klok.js';
+import { GAAT_NIET_DOOR, magNogOpgeven } from '../lib/aanwezigheidregels.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
@@ -77,6 +77,13 @@ function korteNaam(it) {
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 // Bij een afgelaste of verplaatste training (0.56.0): waarom, en waar ze stond.
 const wijziging = (r) => ({ opmerking: r.opmerking ?? null, oorspronkelijke_datum: r.oorspronkelijke_datum ?? null });
+// Kan er nog geantwoord worden, en tot wanneer (0.58.0)? De termijn is per ploeg
+// in te stellen, dus het scherm moet het zeggen in plaats van een knop te tonen
+// die niet meer werkt. `antwoord_tot` is null als de ploeg niets vraagt.
+const antwoord = (r) => {
+  const { mag, sluit } = magNogOpgeven({ datum: r.datum, begin: r.begin }, r);
+  return { antwoord_kan: mag, antwoord_tot: sluit ? `${brusselDatum(sluit)} ${brusselTijd(sluit)}` : null };
+};
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
 
 // In deze volgorde op het scherm.
@@ -176,7 +183,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       .prepare(
         `SELECT t.id, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
                 tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
-                a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden
+                a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden,
+                tm.opgave_toegelaten_training AS opgave_toegelaten, tm.opgave_termijn_training_uren AS opgave_termijn_uren
            FROM trainingen t
            JOIN team_spelers ts ON ts.team_guid = t.team_guid AND ts.seizoen = t.seizoen AND ts.persoon_id IN (${plek})
            JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen
@@ -193,7 +201,10 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       .prepare(
         `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.status, w.thuis, w.tegenstander, w.locatie_tekst,
                 w.vbl_acc_guid AS acc, w.uitslag, o.forfait, tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
-                a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden
+                a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden,
+                tm.opgave_toegelaten_wedstrijd AS opgave_toegelaten, tm.opgave_termijn_wedstrijd_uren AS opgave_termijn_uren,
+                CASE WHEN tm.selectie_aan = 1 AND w.selectie_gepubliceerd = 1
+                     THEN EXISTS (SELECT 1 FROM wedstrijdselecties s WHERE s.wedstrijd_id = w.id AND s.persoon_id = ts.persoon_id) END AS geselecteerd
            FROM wedstrijden w
            JOIN team_spelers ts ON ts.team_guid = w.team_guid AND ts.seizoen = w.seizoen AND ts.persoon_id IN (${plek})
            JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
@@ -244,7 +255,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       soort: 'training', sleutel: `training-${r.id}-${r.persoon_id}`, id: r.id, voor: voor(r.persoon_id),
       datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r), locatie: r.zaal ?? r.locatie_tekst ?? null,
       acc: r.acc ?? null, status: r.status, ...wijziging(r), opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
-      uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null,
+      uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
     })),
     ...wedstrijden.map((r) => ({
       soort: 'wedstrijd', sleutel: `wedstrijd-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
@@ -252,7 +263,9 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       locatie: r.locatie_tekst, acc: r.acc ?? null, status: r.status, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
       opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
-      uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null,
+      uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
+      // null: er is (nog) geen selectie bekend (0.58.0).
+      geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
     })),
     ...fluiten.map((r) => ({
       soort: 'fluiten', sleutel: `fluiten-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),

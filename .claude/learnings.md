@@ -186,3 +186,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een sleutel in een URL hoort in geen enkel antwoord aan iemand anders**, ook niet via
   `SELECT *` (de fiche van een persoon gaf tot 0.57.0 `agenda_sleutel` mee), en niet in
   het logboek.
+- **Een knop die iets bewaart, kijkt naar het antwoord.** Het aanwezigheidsscherm zei tot
+  0.58.0 'Bewaard', ook bij een weigering. Zet de knop terug als het niet lukte.
+- **Een id is enkel uniek binnen zijn soort.** Training 1 en wedstrijd 1 bestaan allebei:
+  gebruik `soort-id` als sleutel zodra ze in één lijst staan (0.58.0).

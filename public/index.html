@@ -219,93 +219,133 @@
       </details>
     </section>
 
-    <!-- Ploegen -->
+    <!-- Ploegen: de lijst, één ploeg in drie delen, en de aanwezigheid bij één
+         activiteit. Er staat er altijd maar één (0.58.0, ploeg.js). -->
     <section id="tab-ploegen" hidden>
-      <h2>Ploegen</h2>
-      <div id="ploegenbeheer" hidden>
-        <p>Vink aan welke ploegen TeamAssist beheert. Een nieuwe ploeg staat standaard uit.</p>
-        <form>
-          <button type="button" id="ploegenladen">Lijst verversen</button>
-          <button type="button" class="stil" id="ploegensync">Ploegen ophalen bij de bond</button>
-          <button type="button" class="stil" id="ledensync">Spelers en staf ophalen</button>
-        </form>
-        <div id="ploegenplan" class="melding" hidden></div>
-        <div id="ledenplan" class="melding" hidden></div>
-      </div>
-
-      <p class="melding" id="ploegenleeg" hidden>Je begeleidt dit seizoen geen enkele ploeg.</p>
-      <table>
-        <thead><tr><th class="enkel-beheer">Volgen</th><th>Categorie</th><th>Ploeg</th><th></th></tr></thead>
-        <tbody id="ploegenlijf"></tbody>
-      </table>
-
-      <div id="reeksenscherm" hidden>
-        <h2>Trainingsreeksen</h2>
-        <table>
-          <thead><tr><th>Uur</th><th>Locatie</th><th>Periode</th><th></th><th></th></tr></thead>
-          <tbody id="reeksenlijf"></tbody>
-        </table>
-        <form class="enkel-beheer">
-          <select id="reeksweekdag">
-            <option value="1">maandag</option><option value="2">dinsdag</option>
-            <option value="3">woensdag</option><option value="4">donderdag</option>
-            <option value="5">vrijdag</option><option value="6">zaterdag</option>
-            <option value="7">zondag</option>
-          </select>
-          <input type="time" id="reeksbegin">
-          <input type="time" id="reekseinde">
-          <select id="reekszaal"><option value="">— vrije locatie —</option></select>
-          <input type="text" id="reekslocatie" placeholder="of een vrije locatie">
-        </form>
-        <form class="enkel-beheer">
-          <label>Van <input type="date" id="reeksvan"></label>
-          <label>Tot <input type="date" id="reekstot"></label>
-          <button type="button" id="reeksmaken">Reeks aanmaken</button>
-        </form>
-        <div id="reeksenmelding" class="melding" hidden></div>
-      </div>
-
-      <div id="wedstrijdenscherm" hidden>
-        <h2>Wedstrijden</h2>
-        <form class="enkel-beheer">
-          <button type="button" id="wedstrijdensync">Ophalen bij de bond</button>
-        </form>
-        <div id="wedstrijdenplan" class="melding" hidden></div>
-        <div id="wedstrijdenlijst"></div>
-      </div>
-
-      <div id="aanwezigheidtrainingen">
-        <h2>Trainingen</h2>
-        <div id="herinneringblok" hidden>
-          <label class="vinkregel"><input type="checkbox" id="herinneringaan"> Herinner wie nog niet antwoordde</label>
-          <p class="klein">Eén bericht, om 19 uur op de avond voor de dag waarop het antwoorden sluit. Voor trainingen en wedstrijden van deze ploeg.</p>
+      <div id="ploegenoverzicht">
+        <h2>Ploegen</h2>
+        <div id="ploegenbeheer" hidden>
+          <p>Vink aan welke ploegen TeamAssist beheert. Een nieuwe ploeg staat standaard uit.</p>
+          <form>
+            <button type="button" id="ploegenladen">Lijst verversen</button>
+            <button type="button" class="stil" id="ploegensync">Ploegen ophalen bij de bond</button>
+            <button type="button" class="stil" id="ledensync">Spelers en staf ophalen</button>
+          </form>
+          <div id="ploegenplan" class="melding" hidden></div>
+          <div id="ledenplan" class="melding" hidden></div>
         </div>
-        <details id="aanwezigheidoverzicht">
-          <summary>Overzicht per speler</summary>
-          <p class="klein">Dit seizoen, tot nu toe. De vaststelling telt; staat die er niet, dan wat de speler of ouder opgaf.</p>
-          <div id="aanwezigheidoverzichtlijst"></div>
-        </details>
-        <div id="trainingenmelding" class="melding" hidden></div>
-        <div id="aanwezigheidtrainingenlijst"></div>
+
+        <p class="melding" id="ploegenleeg" hidden>Je begeleidt dit seizoen geen enkele ploeg.</p>
+        <table>
+          <thead><tr><th class="enkel-beheer">Volgen</th><th>Categorie</th><th>Ploeg</th><th></th></tr></thead>
+          <tbody id="ploegenlijf"></tbody>
+        </table>
+      </div>
+
+      <div id="ploegscherm" hidden>
+        <button type="button" class="alslink terug" id="ploegterug" hidden>← Alle ploegen</button>
+        <h2 id="ploegnaam"></h2>
+        <div class="deeltabs" id="ploegdelen" role="group" aria-label="Deel van de ploeg">
+          <button type="button" data-deel="programma" aria-current="true">Programma</button>
+          <button type="button" data-deel="spelers">Spelers</button>
+          <button type="button" data-deel="instellingen">Instellingen</button>
+        </div>
+
+        <div id="deel-programma">
+          <div id="programmamelding" class="melding" hidden></div>
+          <div id="programmalijst"></div>
+        </div>
+
+        <div id="deel-spelers" hidden>
+          <h3 id="spelerskop"></h3>
+          <p class="klein">Hoe vaak iemand dit seizoen al kwam. Wat de begeleiding aantikte, telt; staat er niets, dan het antwoord van de speler of ouder.</p>
+          <div id="spelerslijst"></div>
+          <h3>Begeleiding</h3>
+          <div id="begeleidinglijst"></div>
+          <div class="enkel-personen">
+          <h3>Sjabloon: e-mail, telefoon en adres</h3>
+          <p class="klein">
+            Download het sjabloon voor deze ploeg — de gegevens die de bond al levert staan
+            er vooraf in. Vul de ontbrekende kolommen aan en laad het bestand opnieuw in.
+          </p>
+          <form>
+            <button type="button" class="stil" id="sjabloondownload">Sjabloon downloaden</button>
+          </form>
+          <form>
+            <input type="file" id="sjabloonbestand" accept=".csv,text/csv">
+            <button type="button" id="sjabloonupload">Inlezen</button>
+          </form>
+          <div id="sjabloonplan" class="melding" hidden></div>
+          </div>
+        </div>
+
+        <div id="deel-instellingen" hidden>
+          <div id="ploeginstellingen">
+            <h3>Antwoorden</h3>
+            <label class="veld"><span>Tot wanneer kan iemand antwoorden voor een training?</span><select id="termijntraining"></select></label>
+            <label class="veld"><span>En voor een wedstrijd?</span><select id="termijnwedstrijd"></select></label>
+            <label class="vinkregel"><input type="checkbox" id="herinneringaan"> Herinner wie nog niet antwoordde</label>
+            <p class="klein">Eén bericht, om 19 uur op de avond voor de dag waarop het antwoorden sluit.</p>
+            <label class="vinkregel"><input type="checkbox" id="selectieaan"> Wij werken met een selectie voor wedstrijden</label>
+            <p class="klein">Bij elke wedstrijd duid je dan aan wie meegaat. Spelers weten het pas als je publiceert.</p>
+            <form><button type="button" id="ploeginstellingenbewaren">Bewaren</button></form>
+          </div>
+          <div id="instellingenmelding" class="melding" hidden></div>
+
+          <h3>Vaste trainingen</h3>
+          <p class="klein" id="geenreeksen" hidden>Er zijn nog geen vaste trainingsuren.</p>
+          <table class="stapel">
+            <thead><tr><th>Uur</th><th>Locatie</th><th>Periode</th><th></th><th></th></tr></thead>
+            <tbody id="reeksenlijf"></tbody>
+          </table>
+          <form class="enkel-beheer">
+            <select id="reeksweekdag">
+              <option value="1">maandag</option><option value="2">dinsdag</option>
+              <option value="3">woensdag</option><option value="4">donderdag</option>
+              <option value="5">vrijdag</option><option value="6">zaterdag</option>
+              <option value="7">zondag</option>
+            </select>
+            <input type="time" id="reeksbegin">
+            <input type="time" id="reekseinde">
+            <select id="reekszaal"><option value="">— vrije locatie —</option></select>
+            <input type="text" id="reekslocatie" placeholder="of een vrije locatie">
+          </form>
+          <form class="enkel-beheer">
+            <label>Van <input type="date" id="reeksvan"></label>
+            <label>Tot <input type="date" id="reekstot"></label>
+            <button type="button" id="reeksmaken">Reeks aanmaken</button>
+          </form>
+          <div id="reeksenmelding" class="melding" hidden></div>
+
+          <div class="enkel-beheer">
+            <h3>Wedstrijden van deze ploeg</h3>
+            <form><button type="button" class="stil" id="wedstrijdensync">Ophalen bij de bond</button></form>
+            <div id="wedstrijdenplan" class="melding" hidden></div>
+          </div>
+        </div>
       </div>
 
       <div id="aanwezigheidscherm" hidden>
+        <button type="button" class="alslink terug" id="aanwezigheidterug">← Programma</button>
         <h2 id="aanwezigheidkop">Aanwezigheid</h2>
         <div id="aanwezigheidactiviteit"></div>
-        <div id="aanwezigheidmelding" class="melding" hidden></div>
-        <table class="stapel">
-          <thead><tr><th>Naam</th><th>Opgave</th><th>Vaststelling</th><th></th></tr></thead>
-          <tbody id="aanwezigheidlijf"></tbody>
-        </table>
+        <p class="klein" id="aanwezigheidsamenvatting"></p>
+        <div id="aanwezigheidiedereen" hidden>
+          <form><button type="button" id="iedereenaanwezig">Iedereen aanwezig</button></form>
+          <p class="klein">Wie afwezig meldde, komt op afwezig. Wat je al aantikte, blijft staan.</p>
+        </div>
+        <div id="aanwezigheidmelding" class="melding" role="status" hidden></div>
+        <ul class="aanwezigheden" id="aanwezigheidlijf"></ul>
 
         <div id="selectieblok" hidden>
           <h3>Selectie</h3>
           <p class="klein" id="selectiestatus"></p>
           <div id="selectielijf"></div>
           <form>
-            <button type="button" class="stil" id="selectiebewaren">Bewaren (klad)</button>
+            <button type="button" class="stil" id="selectiebewaren">Bewaren</button>
             <button type="button" id="selectiepubliceren">Publiceren</button>
           </form>
+          <div id="selectiemelding" class="melding" hidden></div>
         </div>
 
         <div id="taakblok" hidden>
@@ -319,30 +359,6 @@
             <tbody id="taaklijf"></tbody>
           </table>
           <div id="taakmelding" class="melding" hidden></div>
-        </div>
-      </div>
-
-      <div id="ledenlijst" hidden>
-        <h2 id="ledenkop"></h2>
-        <table>
-          <thead><tr><th>Naam</th><th>Volgens de bond</th><th>Geboren</th><th></th></tr></thead>
-          <tbody id="ledenlijf"></tbody>
-        </table>
-
-        <div class="enkel-personen">
-        <h3>Sjabloon: e-mail, telefoon en adres</h3>
-        <p class="klein">
-          Download het sjabloon voor deze ploeg — de gegevens die de bond al levert staan
-          er vooraf in. Vul de ontbrekende kolommen aan en laad het bestand opnieuw in.
-        </p>
-        <form>
-          <button type="button" class="stil" id="sjabloondownload">Sjabloon downloaden</button>
-        </form>
-        <form>
-          <input type="file" id="sjabloonbestand" accept=".csv,text/csv">
-          <button type="button" id="sjabloonupload">Inlezen</button>
-        </form>
-        <div id="sjabloonplan" class="melding" hidden></div>
         </div>
       </div>
     </section>

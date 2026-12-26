@@ -71,7 +71,7 @@ test('de toestand in Mijn agenda: geel open, groen aanwezig of vast, rood afwezi
 test('elke lijst met wedstrijden of trainingen gebruikt de gedeelde kaart, geen tabel meer', () => {
   // De regel van T21: overal zoals YOAssist. Een nieuw scherm dat wedstrijden
   // toont, hoort in deze lijst.
-  for (const bestand of ['aanduidingen.js', 'regio.js', 'agenda.js', 'aanwezigheid-beheer.js', 'trainingen.js', 'cluboverzicht.js', 'mijnclub.js', 'eigen-wedstrijden.js']) {
+  for (const bestand of ['aanduidingen.js', 'regio.js', 'agenda.js', 'aanwezigheid-beheer.js', 'ploeg.js', 'cluboverzicht.js', 'mijnclub.js', 'eigen-wedstrijden.js']) {
     const bron = lees(`../public/js/schermen/${bestand}`);
     assert.match(bron, /from '\.\.\/kaart\.js'/, bestand);
   }
@@ -79,7 +79,7 @@ test('elke lijst met wedstrijden of trainingen gebruikt de gedeelde kaart, geen 
   for (const oud of ['opgavelijf', 'wedstrijdenlijf', 'aanwezigheidtrainingenlijf']) {
     assert.ok(!html.includes(`id="${oud}"`), `${oud} is een tabel van vóór T21`);
   }
-  for (const nieuw of ['agendalijst', 'wedstrijdenlijst', 'aanwezigheidtrainingenlijst', 'aanwezigheidactiviteit']) {
+  for (const nieuw of ['agendalijst', 'programmalijst', 'aanwezigheidactiviteit']) {
     assert.ok(html.includes(`id="${nieuw}"`), nieuw);
   }
 });

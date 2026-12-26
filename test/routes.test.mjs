@@ -97,9 +97,10 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/aanwezigheid/mijn',
       // Welke ploeg, volgt uit de training of uit het verzoek (0.56.0).
       '/api/admin/trainingen/wijzigen',
-      '/api/admin/trainingen/herinnering',
+      '/api/admin/ploeg/instellingen',
       '/api/admin/aanwezigheid',
       '/api/admin/aanwezigheid/vaststellen',
+      '/api/admin/aanwezigheid/iedereen',
       '/api/admin/aanwezigheid/uitsluiten',
       '/api/admin/selectie',
       '/api/admin/selectie/publiceren',

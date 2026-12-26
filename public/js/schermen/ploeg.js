@@ -1,0 +1,202 @@
+// Eén ploeg (0.58.0), in drie delen: Programma, Spelers en Instellingen.
+//
+// Tot 0.58.0 stond alles van een ploeg onder elkaar, onder de lijst van ploegen:
+// op een telefoon vier tot vijf schermen, met de trainingen, waarvoor een coach
+// komt, helemaal onderaan. Nu vervangt de ploeg de lijst, en de aanwezigheid de
+// ploeg: telkens één ding, met een knop terug.
+
+import { api } from '../api.js';
+import { el, toon, veilig } from '../hulp.js';
+import { gegroepeerd } from '../kaart.js';
+import { lijst } from './agenda.js';
+import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
+import { openWijzigen } from './training-wijzigen.js';
+import { laadSpelers, koppelSpelers } from './ploeg-spelers.js';
+import { toonReeksen } from './trainingen.js';
+
+const DELEN = ['programma', 'spelers', 'instellingen'];
+const staat = { ploeg: null, deel: 'programma', programma: null, alles: false, scroll: 0 };
+
+export const huidigePloeg = () => staat.ploeg?.guid ?? null;
+
+/** Welke laag staat er: de lijst, de ploeg, of de aanwezigheid bij één activiteit? */
+function toonLaag(laag) {
+  el('ploegenoverzicht').hidden = laag !== 'lijst';
+  el('ploegscherm').hidden = laag !== 'ploeg';
+  el('aanwezigheidscherm').hidden = laag !== 'aanwezigheid';
+}
+
+export function toonPloegenlijst() {
+  staat.ploeg = null;
+  toonLaag('lijst');
+}
+
+/** @param {{guid, naam}} ploeg  @param {boolean} terug  is er een lijst om naar terug te keren? */
+export async function openPloeg(ploeg, { terug = true } = {}) {
+  staat.ploeg = ploeg;
+  staat.alles = false;
+  staat.programma = null;
+  el('ploegnaam').textContent = ploeg.naam;
+  el('ploegterug').hidden = !terug;
+  for (const id of ['programmamelding', 'instellingenmelding', 'reeksenmelding', 'wedstrijdenplan', 'sjabloonplan']) el(id).hidden = true;
+  el('programmalijst').innerHTML = '';
+  el('spelerslijst').innerHTML = '';
+  toonLaag('ploeg');
+  await toonDeel('programma');
+}
+
+async function toonDeel(deel) {
+  staat.deel = deel;
+  for (const d of DELEN) el(`deel-${d}`).hidden = d !== deel;
+  for (const knop of el('ploegdelen').querySelectorAll('button')) knop.setAttribute('aria-current', String(knop.dataset.deel === deel));
+  const team = staat.ploeg.guid;
+  // Elk deel laadt pas als het opengaat, en dan vers.
+  if (deel === 'programma') await laadProgramma();
+  if (deel === 'spelers') await laadSpelers(team);
+  if (deel === 'instellingen') await Promise.all([laadInstellingen(), toonReeksen(team)]);
+}
+
+// --- Programma ---------------------------------------------------------------
+
+/** 'Komt 8 · niet 2 · geen antwoord 3': wat een coach op voorhand wil weten. */
+export function antwoordRegel(a, spelers) {
+  if (!spelers) return '';
+  const { ja = 0, nee = 0 } = a ?? {};
+  const open = Math.max(0, spelers - ja - nee);
+  return `<p class="antwoorden"><span data-kleur="ja">Komt <b>${ja}</b></span> <span data-kleur="nee">Niet <b>${nee}</b></span> <span>Geen antwoord <b>${open}</b></span></p>`;
+}
+
+/**
+ * Trainingen en wedstrijden door elkaar, op datum. Wat nog komt eerst, wat voorbij
+ * is dichtgeklapt eronder, het laatste bovenaan.
+ */
+export function programmaHtml({ trainingen = [], wedstrijden = [], mag = {}, vraagt = {}, spelers = 0, antwoorden = [] }, { vandaag, nu = new Date(), alles = false }) {
+  const per = new Map(antwoorden.map((a) => [`${a.soort}-${a.id}`, a]));
+  const items = [...trainingen.map((a) => ({ ...a, soort: 'training' })), ...wedstrijden.map((a) => ({ ...a, soort: 'wedstrijd' }))]
+    .sort((a, b) => `${a.datum} ${a.begin}`.localeCompare(`${b.datum} ${b.begin}`));
+  const teken = (a) => activiteitKaart(a.soort, a, {
+    label: true,
+    // Kan deze training nog gewijzigd worden? De route kijkt het zelf ook na.
+    wijzigen: a.soort === 'training' && mag.wijzigen === true && new Date(`${a.datum}T${a.begin}:00`) > nu,
+    // Een ploeg die niets vraagt, heeft ook geen 'geen antwoord'.
+    extra: a.datum >= vandaag && vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '',
+  });
+  const voorbij = items.filter((a) => a.datum < vandaag).reverse();
+  return lijst('programma', items.filter((a) => a.datum >= vandaag), teken, alles) +
+    (voorbij.length ? `<details class="voorbij"><summary>Voorbij <span class="aantal">${voorbij.length}</span></summary>${gegroepeerd(voorbij, teken)}</details>` : '');
+}
+
+function tekenProgramma() {
+  const open = el('programmalijst').querySelector('details.voorbij')?.open;
+  el('programmalijst').innerHTML = programmaHtml(staat.programma, { vandaag: new Date().toLocaleDateString('sv-SE'), alles: staat.alles });
+  if (open) el('programmalijst').querySelector('details.voorbij').open = true;
+}
+
+export async function laadProgramma() {
+  const team = staat.ploeg?.guid;
+  if (!team) return;
+  const vraag = `team=${encodeURIComponent(team)}`;
+  const [t, w] = await Promise.all([api(`/api/admin/trainingen?${vraag}`), api(`/api/admin/wedstrijden?${vraag}`)]);
+  if (team !== huidigePloeg()) return; // intussen een andere ploeg gekozen
+  const mis = [t, w].find((r) => r.status !== 200);
+  if (mis) {
+    // Een halve lijst zou eruitzien als 'er is geen training'.
+    el('programmalijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(mis.body?.fout ?? mis.status))}</p>`;
+    return;
+  }
+  staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [] };
+  onthoud('training', staat.programma.trainingen ?? []);
+  onthoud('wedstrijd', staat.programma.wedstrijden);
+  tekenProgramma();
+}
+
+// --- Instellingen --------------------------------------------------------------
+
+const TERMIJNEN = [[0, 'tot het begint'], [1, 'tot 1 uur ervoor'], [2, 'tot 2 uur ervoor'], [6, 'tot 6 uur ervoor'], [12, 'tot 12 uur ervoor'],
+  [24, 'tot 1 dag ervoor'], [48, 'tot 2 dagen ervoor'], [72, 'tot 3 dagen ervoor']];
+
+/** De keuzes, met wat er in de databank staat er altijd bij, ook als het er niet tussen hoort. */
+export function termijnOpties(waarde) {
+  const alle = waarde === null || TERMIJNEN.some(([u]) => u === waarde) ? TERMIJNEN : [...TERMIJNEN, [waarde, `tot ${waarde} uur ervoor`]].sort((a, b) => a[0] - b[0]);
+  return `<option value=""${waarde === null ? ' selected' : ''}>niet vragen</option>` +
+    alle.map(([u, tekst]) => `<option value="${u}"${u === waarde ? ' selected' : ''}>${tekst}</option>`).join('');
+}
+
+async function laadInstellingen() {
+  const team = huidigePloeg();
+  const uit = await api(`/api/admin/ploeg/instellingen?team=${encodeURIComponent(team)}`);
+  if (team !== huidigePloeg()) return;
+  el('ploeginstellingen').hidden = uit.status !== 200;
+  if (uit.status !== 200) {
+    toon('instellingenmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    return;
+  }
+  el('termijntraining').innerHTML = termijnOpties(uit.body.antwoord_training);
+  el('termijnwedstrijd').innerHTML = termijnOpties(uit.body.antwoord_wedstrijd);
+  el('selectieaan').checked = uit.body.selectie;
+  el('herinneringaan').checked = uit.body.herinnering;
+}
+
+async function bewaarInstellingen() {
+  const uren = (id) => (el(id).value === '' ? null : Number(el(id).value));
+  const uit = await api('/api/admin/ploeg/instellingen', 'POST', {
+    team: huidigePloeg(),
+    antwoord_training: uren('termijntraining'),
+    antwoord_wedstrijd: uren('termijnwedstrijd'),
+    selectie: el('selectieaan').checked,
+    herinnering: el('herinneringaan').checked,
+  });
+  toon('instellingenmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+}
+
+// --- Aanwezigheid ----------------------------------------------------------------
+
+export async function openAanwezigheid(soort, id) {
+  staat.scroll = window.scrollY;
+  toonLaag('aanwezigheid');
+  await toonAanwezigheid(soort, id);
+  el('aanwezigheidterug').scrollIntoView({ block: 'center' });
+}
+
+async function sluitAanwezigheid() {
+  toonLaag('ploeg');
+  // De antwoorden of de selectie kunnen intussen anders zijn.
+  await laadProgramma();
+  window.scrollTo(0, staat.scroll);
+}
+
+export function koppelPloeg({ terug }) {
+  koppelSpelers();
+  el('ploegterug').addEventListener('click', terug);
+  el('aanwezigheidterug').addEventListener('click', sluitAanwezigheid);
+  el('ploegdelen').addEventListener('click', (e) => {
+    const knop = e.target.closest('button[data-deel]');
+    if (knop) toonDeel(knop.dataset.deel);
+  });
+  el('ploeginstellingenbewaren').addEventListener('click', bewaarInstellingen);
+  // Wie met een selectie werkt, moet zijn lijst kunnen maken voor de dag zelf.
+  el('selectieaan').addEventListener('change', () => {
+    const keuze = el('termijnwedstrijd');
+    if (!el('selectieaan').checked || keuze.value === '' || Number(keuze.value) >= 48) return;
+    keuze.value = '48';
+    toon('instellingenmelding', 'Het antwoorden voor een wedstrijd staat nu op 2 dagen ervoor, zodat je op tijd weet wie kan. Pas het aan als je dat anders wil, en bewaar.');
+  });
+  el('programmalijst').addEventListener('click', (e) => {
+    const knop = e.target.closest('button');
+    if (!knop) return;
+    if (knop.dataset.meer) {
+      staat.alles = !staat.alles;
+      tekenProgramma();
+    } else if (knop.dataset.aanwezigheid) openAanwezigheid(knop.dataset.aanwezigheid, Number(knop.dataset.id));
+    else if (knop.dataset.trainingWijzigen) {
+      openWijzigen(knop.closest('article').querySelector('[data-wijzigvak]'), gekendeTraining(Number(knop.dataset.trainingWijzigen)), {
+        zalen: staat.programma.zalen ?? [],
+        klaar: async (tekst) => {
+          await laadProgramma();
+          toon('programmamelding', tekst);
+          el('programmamelding').scrollIntoView({ block: 'center' });
+        },
+      });
+    }
+  });
+}

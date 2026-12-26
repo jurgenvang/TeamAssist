@@ -760,8 +760,6 @@ table.kiezer th:nth-child(2), table.kiezer th:nth-child(3) { text-align: center;
    niet. De attributen zet ploegen.js uit wat /api/ploegen teruggeeft. */
 #tab-ploegen[data-beheer="0"] .enkel-beheer,
 #tab-ploegen[data-personen="0"] .enkel-personen { display: none; }
-#ploegenlijf tr.gekozen td { background: var(--vlak); }
-#ploegenlijf tr.gekozen button.alslink { font-weight: 700; }
 
 /* Een tabel met een naam, een keuzelijst en een knop per rij past niet naast
    elkaar op een telefoon: de naam brak af in vier regels en de tabel stak
@@ -775,7 +773,7 @@ table.kiezer th:nth-child(2), table.kiezer th:nth-child(3) { text-align: center;
   table.stapel td select { width: auto; }
 }
 
-#rechtenblok summary, #aanwezigheidoverzicht summary { list-style-position: inside; }
+#rechtenblok summary, .voorbij summary { list-style-position: inside; }
 
 /* Mijn ploegen op het Overzicht (T23): een rij per ploeg die openklapt. */
 .ploeglijst details { margin: 0; padding: 0; border-top: 0; border-bottom: 1px solid var(--lijn); }
@@ -814,11 +812,37 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
   .handleiding tr, .handleiding li { break-inside: avoid; }
 }
 
-/* Het overzicht per speler (0.57.0): de telling, met eronder wat er bijzonder aan is. */
-.overzicht-extra { display: block; }
-#aanwezigheidoverzicht { margin: 1rem 0; }
-#aanwezigheidoverzicht summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; align-content: center; }
+/* Eén ploeg in drie delen (0.58.0). */
+.terug { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
+.terug[hidden] { display: none; }
+#ploegscherm h2, #aanwezigheidscherm h2 { margin-top: .3rem; }
+.deeltabs { display: flex; gap: 1.2rem; margin: .8rem 0 1.2rem; border-bottom: 1px solid var(--lijn); }
+.deeltabs button { width: auto; margin: 0 0 -1px; padding: .6rem 0; min-height: 44px; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: none; color: var(--gedempt); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
+.deeltabs button[aria-current='true'] { color: var(--inkt); border-bottom-color: var(--inkt); }
+.voorbij { margin-top: 1.2rem; }
+.voorbij summary { cursor: pointer; font-weight: 600; min-height: 44px; align-content: center; }
+.antwoorden { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .5rem 0 0; font-size: .82rem; color: var(--gedempt); }
+.antwoorden [data-kleur='ja'] b, .aanwezig-naam [data-kleur='ja'] { color: var(--groen-tekst); }
+.antwoorden [data-kleur='nee'] b, .aanwezig-naam [data-kleur='nee'] { color: var(--rood-tekst); }
+
+/* Wie is er? Drie knoppen per speler, groot genoeg voor een duim. */
+.aanwezigheden { list-style: none; margin: 1rem 0; padding: 0; }
+.aanwezig-rij { padding: .7rem 0; border-bottom: 1px solid var(--lijn); }
+.aanwezig-naam { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; font-weight: 600; }
+.aanwezig-naam .klein { font-weight: 400; }
+.aanwezig-knoppen { display: flex; gap: .4rem; margin: .45rem 0 .2rem; }
+.aanwezig-knoppen button { min-height: 44px; margin: 0; width: auto; }
+.aanwezig-rij > .alslink { min-height: 32px; font-size: .8rem; color: var(--gedempt); }
+.keuze[data-keuze='laat'][aria-pressed='true'] { background: var(--amber-zacht); border-color: var(--amber); color: var(--amber-tekst); }
+#selectielijf .vinkregel { min-height: 44px; }
+.lijst-rijen { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+.lijst-rijen li { padding: .5rem 0; border-bottom: 1px solid var(--lijn); }
+
+/* De telling per speler, met eronder wat er bijzonder aan is (0.57.0). */
+.overzicht-extra { display: block; font-weight: 400; }
 @media (max-width: 560px) {
-  #aanwezigheidoverzicht td[data-kop] { flex: 1 1 40%; align-self: flex-start; }
-  #aanwezigheidoverzicht td[data-kop]::before { content: attr(data-kop); display: block; color: var(--zacht); font-size: .8rem; }
+  #spelerslijst td[data-kop] { flex: 1 1 40%; align-self: flex-start; }
+  #spelerslijst td[data-kop]::before { content: attr(data-kop); display: block; color: var(--gedempt); font-size: .8rem; }
 }
+#ploeginstellingen .vinkregel { margin-top: .9rem; }

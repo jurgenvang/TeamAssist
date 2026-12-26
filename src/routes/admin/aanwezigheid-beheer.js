@@ -6,6 +6,8 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
+import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
+import { brusselDatum } from '../../lib/klok.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -48,7 +50,7 @@ async function meldSelectiePublicatie(ctx, wed) {
 
 async function haalActiviteit(db, soort, id) {
   const tabel = soort === 'training' ? 'trainingen' : 'wedstrijden';
-  return db.prepare(`SELECT id, team_guid, seizoen FROM ${tabel} WHERE id = ?`).bind(id).first();
+  return db.prepare(`SELECT id, team_guid, seizoen, datum, status FROM ${tabel} WHERE id = ?`).bind(id).first();
 }
 
 /**
@@ -122,9 +124,79 @@ export async function aanwezigheidTonen(ctx) {
     }
   }
 
-  return json({ spelers: spelers.results ?? [], selectie });
+  // Wat het scherm mag aanbieden (0.58.0): gemak, geen beveiliging. Zonder dit
+  // zag een ploegverantwoordelijke knoppen die een 403 gaven.
+  const mag = {
+    vaststellen: magBijActiviteit(ctx, 'team.aanwezigheid.vaststellen', activiteit),
+    uitsluiten: magBijActiviteit(ctx, 'speler.uitsluiten', activiteit),
+    selectie: magBijActiviteit(ctx, 'team.selectie.beheren', activiteit),
+  };
+  return json({ spelers: spelers.results ?? [], selectie, mag, iedereen: mag.vaststellen && kanIedereen(activiteit) === null });
 }
 
+/** Kan 'iedereen aanwezig' hier? null = ja, anders waarom niet. */
+function kanIedereen(activiteit) {
+  if (GAAT_NIET_DOOR.includes(activiteit.status)) return 'dit gaat niet door';
+  if (activiteit.datum > brusselDatum()) return 'dit moet nog komen';
+  return null;
+}
+
+/**
+ * POST /api/admin/aanwezigheid/iedereen { soort, activiteit_id } (0.58.0)
+ *
+ * Aan de zaal: iedereen in één tik, daarna enkel de uitzonderingen. Wie zelf
+ * afwezig meldde, komt op afwezig. Wat de coach al aantikte, blijft staan. Wie
+ * uitgesloten is of niet op de gepubliceerde selectie staat, hoefde er niet te
+ * zijn en krijgt dus niets.
+ */
+export async function iedereenVaststellen(ctx) {
+  const { db, persoon: beheerder, request } = ctx;
+  const { soort, activiteit_id } = (await leesJson(request)) ?? {};
+  if (!['training', 'wedstrijd'].includes(soort)) return fout(400, 'soort moet training of wedstrijd zijn');
+  if (!activiteit_id) return fout(400, 'activiteit_id is verplicht');
+  const activiteit = await haalActiviteit(db, soort, activiteit_id);
+  if (!activiteit) return fout(404, 'die activiteit bestaat niet');
+  if (!magBijActiviteit(ctx, 'team.aanwezigheid.vaststellen', activiteit)) return fout(403, 'geen recht op deze ploeg');
+  const bezwaar = kanIedereen(activiteit);
+  if (bezwaar) return fout(400, bezwaar);
+
+  const metSelectie = soort === 'wedstrijd' && Boolean(
+    await db
+      .prepare(
+        `SELECT 1 AS ja FROM wedstrijden w JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
+          WHERE w.id = ? AND w.selectie_gepubliceerd = 1 AND t.selectie_aan = 1`
+      )
+      .bind(activiteit.id)
+      .first()
+  );
+  const uit = await db
+    .prepare(
+      `INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid,
+                                  vaststelling_status, vaststelling_door, vaststelling_tijdstip)
+       SELECT ?1, ?2, ts.team_guid, ts.seizoen, p.id, 'SPELER',
+              CASE WHEN a.opgave_status = 'afwezig' THEN 'afwezig' ELSE 'aanwezig' END, ?5, datetime('now')
+         FROM team_spelers ts
+         JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+         LEFT JOIN aanwezigheden a ON a.soort = ?1 AND a.activiteit_id = ?2 AND a.persoon_id = p.id
+        WHERE ts.team_guid = ?3 AND ts.seizoen = ?4 AND a.vaststelling_status IS NULL AND coalesce(a.uitgesloten, 0) = 0
+          AND (?6 = 0 OR EXISTS (SELECT 1 FROM wedstrijdselecties s WHERE s.wedstrijd_id = ?2 AND s.persoon_id = p.id))
+       ON CONFLICT (soort, activiteit_id, persoon_id) DO UPDATE
+          SET vaststelling_status = excluded.vaststelling_status, vaststelling_door = excluded.vaststelling_door,
+              vaststelling_tijdstip = excluded.vaststelling_tijdstip`
+    )
+    .bind(soort, activiteit.id, activiteit.team_guid, activiteit.seizoen, beheerder.id, metSelectie ? 1 : 0)
+    .run();
+  const aantal = uit.meta.changes ?? 0;
+  await logSchrijf(db, {
+    soort: 'beheer', wie: beheerder.id, wat: 'aanwezigheid vastgesteld voor iedereen', details: `${soort} ${activiteit.id}: ${aantal} spelers`,
+  });
+  return json({ aantal });
+}
+
+/**
+ * POST /api/admin/aanwezigheid/vaststellen. `status: null` haalt de vaststelling
+ * weer weg (0.58.0): wie zich vergist, hoort terug te kunnen.
+ */
 export async function vaststellen(ctx) {
   const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
@@ -132,7 +204,7 @@ export async function vaststellen(ctx) {
 
   if (!['training', 'wedstrijd'].includes(soort)) return fout(400, 'soort moet training of wedstrijd zijn');
   if (!activiteit_id || !persoon_id) return fout(400, 'activiteit_id en persoon_id zijn verplicht');
-  if (!['aanwezig', 'afwezig', 'te_laat'].includes(status)) {
+  if (status !== null && !['aanwezig', 'afwezig', 'te_laat'].includes(status)) {
     return fout(400, "status moet 'aanwezig', 'afwezig' of 'te_laat' zijn");
   }
 
@@ -153,12 +225,13 @@ export async function vaststellen(ctx) {
     await db
       .prepare(
         `UPDATE aanwezigheden
-            SET vaststelling_status = ?, vaststelling_door = ?, vaststelling_tijdstip = datetime('now')
-          WHERE id = ?`
+            SET vaststelling_status = ?1, vaststelling_door = CASE WHEN ?1 IS NULL THEN NULL ELSE ?2 END,
+                vaststelling_tijdstip = CASE WHEN ?1 IS NULL THEN NULL ELSE datetime('now') END
+          WHERE id = ?3`
       )
       .bind(status, beheerder.id, bestaand.id)
       .run();
-  } else {
+  } else if (status !== null) {
     // Vaststellen zonder voorafgaande opgave kan: iemand die nooit opgaf, maar
     // wel op training verscheen.
     await db
@@ -176,7 +249,7 @@ export async function vaststellen(ctx) {
     soort: 'beheer',
     wie: beheerder.id,
     wat: 'aanwezigheid vastgesteld',
-    details: `${persoon_id}: ${soort} ${activiteit_id} → ${status}`,
+    details: `${persoon_id}: ${soort} ${activiteit_id} → ${status ?? 'weggehaald'}`,
   });
 
   return json({ soort, activiteit_id, persoon_id, vaststelling_status: status });

@@ -45,7 +45,7 @@ async function activiteitenDieSluiten(db, seizoen, vandaag) {
     await db
       .prepare(
         `SELECT 'training' AS soort, a.id, a.team_guid, a.datum, a.begin, coalesce(z.naam, a.locatie_tekst) AS plaats,
-                NULL AS tegenstander, t.naam AS ploeg_naam, t.naam_kort, t.opgave_termijn_training_uren AS termijn
+                NULL AS tegenstander, t.naam AS ploeg_naam, t.naam_kort, t.opgave_termijn_training_uren AS termijn, 0 AS selectie
            FROM trainingen a
            JOIN teams t ON t.guid = a.team_guid AND t.seizoen = a.seizoen
            LEFT JOIN zalen z ON z.id = a.zaal_id
@@ -53,7 +53,8 @@ async function activiteitenDieSluiten(db, seizoen, vandaag) {
             AND t.herinnering_opgave = 1 AND t.opgave_toegelaten_training = 1
          UNION ALL
          SELECT 'wedstrijd', w.id, w.team_guid, w.datum, w.begin, w.locatie_tekst,
-                w.tegenstander, t.naam, t.naam_kort, t.opgave_termijn_wedstrijd_uren
+                w.tegenstander, t.naam, t.naam_kort, t.opgave_termijn_wedstrijd_uren,
+                CASE WHEN t.selectie_aan = 1 AND w.selectie_gepubliceerd = 1 THEN 1 ELSE 0 END
            FROM wedstrijden w
            JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -91,7 +92,8 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
   if (!activiteiten.length) return { activiteiten: 0, personen: 0, verstuurd: 0 };
 
   // Wie erbij hoort en nog niets zei. Een uitgesloten speler hoeft niet te
-  // antwoorden, en kan het ook niet.
+  // antwoorden, en kan het ook niet. Wie niet op een gepubliceerde selectie
+  // staat, hoeft er niet te zijn (0.58.0).
   const wie = (
     await db
       .prepare(
@@ -102,9 +104,11 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
            LEFT JOIN aanwezigheden a ON a.soort = json_extract(j.value, '$.soort')
                 AND a.activiteit_id = json_extract(j.value, '$.id') AND a.persoon_id = p.id
           WHERE a.opgave_status IS NULL AND coalesce(a.uitgesloten, 0) = 0
+            AND (json_extract(j.value, '$.selectie') = 0 OR EXISTS (
+              SELECT 1 FROM wedstrijdselecties s WHERE s.wedstrijd_id = json_extract(j.value, '$.id') AND s.persoon_id = p.id))
           ORDER BY p.id`
       )
-      .bind(JSON.stringify(activiteiten.map((a) => ({ soort: a.soort, id: a.id, team: a.team_guid }))), seizoen.code)
+      .bind(JSON.stringify(activiteiten.map((a) => ({ soort: a.soort, id: a.id, team: a.team_guid, selectie: a.selectie }))), seizoen.code)
       .all()
   ).results ?? [];
 

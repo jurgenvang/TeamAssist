@@ -85,7 +85,7 @@ test('waarden uit de databank worden ontsmet voor ze in HTML komen', () => {
   // Namen komen van de bond en uit invoervelden. Rechtstreeks in een sjabloon
   // plakken laat een naam met een punthaak het scherm breken.
   assert.ok(ploegen.includes('veilig(p.naam)'));
-  assert.ok(ploegen.includes('veilig(r.achternaam)'));
+  assert.ok(lees('../public/js/schermen/ploeg-spelers.js').includes('veilig(n)'));
 });
 
 test('de testrol gaat in een kop mee, niet in de URL', () => {
@@ -137,7 +137,7 @@ test('wedstrijden synchroniseren toont eerst een droogloop', () => {
 
 test('de synchronisatieknop voor wedstrijden werkt op de getoonde ploeg', () => {
   const app = lees('../public/js/app.js');
-  assert.ok(app.includes('getHuidigWedstrijdenTeam()'), 'anders synchroniseert de knop alle ploegen in plaats van de getoonde');
+  assert.ok(app.includes('synchroniseerWedstrijden(huidigePloeg())'), 'anders synchroniseert de knop alle ploegen in plaats van de getoonde');
 });
 
 test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', () => {
@@ -269,7 +269,7 @@ test('rijfouten en overgeslagen ouderkoppelingen worden getoond, niet verzwegen'
 
 test('uitsluiten vraagt altijd een reden vóór de oproep', () => {
   const bron = lees('../public/js/schermen/aanwezigheid-beheer.js');
-  assert.ok(bron.match(/if \(!alUitgesloten\)[\s\S]{0,120}prompt\(/), 'een reden hoort verplicht te zijn, ook in de frontend');
+  assert.ok(bron.match(/if \(uitsluiten\) \{\s*reden = prompt\([^\n]*\n\s*if \(!reden\?\.trim\(\)\) return;[\s\S]*aanwezigheid\/uitsluiten/), 'een reden hoort verplicht te zijn, ook in de frontend');
 });
 
 test('publiceren van een selectie vraagt bevestiging', () => {

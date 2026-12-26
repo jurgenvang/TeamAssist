@@ -1,12 +1,10 @@
-// Aanwezigheid beheren: de trainingen en wedstrijden van een ploeg tonen,
-// erop klikken om de aanwezigheidslijst te zien, en daar vaststellen,
-// uitsluiten of een selectie samenstellen.
+// De aanwezigheid bij één training of wedstrijd: wie antwoordde wat, wie is er,
+// iemand uitsluiten, de selectie en de taken. De lijst van activiteiten zelf
+// staat sinds 0.58.0 in ploeg.js.
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
-import { kaart, gegroepeerd, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
-import { openWijzigen } from './training-wijzigen.js';
-import { overzichtVoor } from './aanwezigheid-overzicht.js';
+import { kaart, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
 
 let huidigeActiviteit = null; // { soort, id }
 
@@ -15,12 +13,13 @@ let huidigeActiviteit = null; // { soort, id }
 const gekend = { training: new Map(), wedstrijd: new Map() };
 
 /** Een training of wedstrijd van de ploeg als gedeelde kaart (T21). */
-export function activiteitKaart(soort, a, { knop = true, wijzigen = false } = {}) {
+export function activiteitKaart(soort, a, { knop = true, wijzigen = false, label = false, extra = '' } = {}) {
   const ploeg = a.naam_kort || a.ploeg_naam || '';
   const bond = soort === 'wedstrijd' && a.bij_bond === 0 ? '<p class="gaat-niet-door">niet meer bij de bond</p>' : '';
   const eigen = soort === 'wedstrijd' && a.bron === 'handmatig' ? '<p class="klein">door de club toegevoegd</p>' : '';
   return kaart({
     soort,
+    label,
     datum: a.datum,
     uur: a.begin,
     ploeg: soort === 'training' ? `Training ${ploeg}`.trim() : ploeg,
@@ -30,7 +29,7 @@ export function activiteitKaart(soort, a, { knop = true, wijzigen = false } = {}
     blad: soort === 'wedstrijd' && a.wedstrijd_guid ? wedstrijdblad(a.wedstrijd_guid) : null,
     uitslag: a.uitslag,
     toestand: gaatNietDoor(a) || a.bij_bond === 0 ? 'weg' : null,
-    inhoud: statusRegel(a) + bond + eigen,
+    inhoud: statusRegel(a) + bond + eigen + (gaatNietDoor(a) || a.bij_bond === 0 ? '' : extra),
     acties: knop
       ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${wijzigen ? `<button type="button" data-training-wijzigen="${a.id}">Afgelasten of verplaatsen</button>` : ''}</span></div>${wijzigen ? '<div data-wijzigvak hidden></div>' : ''}`
       : '',
@@ -42,158 +41,171 @@ export function onthoud(soort, lijst) {
   for (const a of lijst) gekend[soort].set(a.id, a);
 }
 
-// De ploeg waarvan de trainingen openstaan, en wat er bij hoort (0.56.0).
-let ploeg = { team: null, zalen: [] };
+/** De training zoals ze in de lijst staat, voor het formulier om ze te wijzigen. */
+export const gekendeTraining = (id) => gekend.training.get(id);
 
-/** Kan deze training nog gewijzigd worden? De route kijkt het zelf ook na. */
-const nogTeKomen = (t) => new Date(`${t.datum}T${t.begin}:00`) > new Date();
+const REDENEN = { ziek: 'ziek', gekwetst: 'gekwetst', ander: 'andere reden' };
+const STANDEN = [['aanwezig', 'Aanwezig', 'ja'], ['te_laat', 'Te laat', 'laat'], ['afwezig', 'Afwezig', 'nee']];
 
-export async function laadTrainingenVoorAanwezigheid(teamGuid) {
-  overzichtVoor(teamGuid);
-  const uitkomst = await api(`/api/admin/trainingen?team=${encodeURIComponent(teamGuid)}`);
-  if (uitkomst.status !== 200) return;
-  const lijst = uitkomst.body.trainingen ?? [];
-  onthoud('training', lijst);
-  if (ploeg.team !== teamGuid) el('trainingenmelding').hidden = true;
-  ploeg = { team: teamGuid, zalen: uitkomst.body.zalen ?? [] };
-  const mag = uitkomst.body.mag ?? {};
-  el('herinneringblok').hidden = !mag.herinnering;
-  el('herinneringaan').checked = uitkomst.body.herinnering === true;
-  el('aanwezigheidtrainingenlijst').innerHTML = lijst.length
-    ? gegroepeerd(lijst, (t) => activiteitKaart('training', t, { wijzigen: mag.wijzigen === true && nogTeKomen(t) }))
-    : '<p class="melding">Geen trainingen gepland.</p>';
+/** Wat de speler of ouder zelf liet weten, als tekst. */
+export function antwoordTekst(s) {
+  if (s.uitgesloten) return `uitgesloten${s.uitgesloten_reden ? `: ${s.uitgesloten_reden}` : ''}`;
+  if (s.opgave_status === 'aanwezig') return 'komt';
+  if (s.opgave_status !== 'afwezig') return 'geen antwoord';
+  const reden = s.opgave_toelichting || REDENEN[s.opgave_reden] || s.opgave_reden;
+  return `komt niet${reden ? `: ${reden}` : ''}`;
 }
 
-/** Eén klik-afhandeling voor de kaarten van wedstrijden en trainingen. */
-export function koppelAanwezigheidKnoppen() {
-  for (const id of ['wedstrijdenlijst', 'aanwezigheidtrainingenlijst']) {
-    el(id).addEventListener('click', (e) => {
-      const knop = e.target.closest('[data-aanwezigheid]');
-      if (knop) toonAanwezigheid(knop.dataset.aanwezigheid, Number(knop.dataset.id));
-      const wijzig = e.target.closest('[data-training-wijzigen]');
-      if (!wijzig) return;
-      openWijzigen(wijzig.closest('article').querySelector('[data-wijzigvak]'), gekend.training.get(Number(wijzig.dataset.trainingWijzigen)), {
-        zalen: ploeg.zalen,
-        klaar: async (tekst) => {
-          await laadTrainingenVoorAanwezigheid(ploeg.team);
-          toon('trainingenmelding', tekst);
-          el('trainingenmelding').scrollIntoView({ block: 'center' });
-        },
-      });
-    });
-  }
-  el('herinneringaan').addEventListener('change', async () => {
-    const vinkje = el('herinneringaan');
-    vinkje.disabled = true;
-    const uit = await api('/api/admin/trainingen/herinnering', 'POST', { team: ploeg.team, aan: vinkje.checked });
-    vinkje.disabled = false;
-    if (uit.status !== 200) vinkje.checked = !vinkje.checked;
-    toon(
-      'trainingenmelding',
-      uit.status === 200 ? `De herinnering staat ${vinkje.checked ? 'aan' : 'uit'} voor deze ploeg.` : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`,
-      uit.status !== 200
-    );
-  });
+/**
+ * Eén speler: de naam met zijn antwoord, en drie knoppen om aan te tikken wie er
+ * is (0.58.0). Tot dan was dat een keuzelijst per speler: twee tikken en een
+ * menu, met vijftien kinderen die binnenlopen.
+ */
+export function spelerRij(s, mag) {
+  const naam = `${veilig(s.voornaam)} ${veilig(s.achternaam)}`;
+  const soort = s.uitgesloten || s.opgave_status === 'afwezig' ? 'nee' : s.opgave_status === 'aanwezig' ? 'ja' : '';
+  return `<li class="aanwezig-rij" data-persoon="${veilig(s.id)}">
+    <div class="aanwezig-naam"><span>${naam}</span><span class="klein" data-kleur="${soort}">${veilig(antwoordTekst(s))}</span></div>
+    ${mag.vaststellen ? `<div class="aanwezig-knoppen" role="group" aria-label="${naam}">${STANDEN.map(
+      ([waarde, tekst, kleur]) => `<button type="button" class="keuze" data-keuze="${kleur}" data-stand="${waarde}" aria-pressed="${s.vaststelling_status === waarde}">${tekst}</button>`
+    ).join('')}</div>` : s.vaststelling_status ? `<p class="klein">Vastgesteld: ${veilig(s.vaststelling_status.replace('_', ' '))}</p>` : ''}
+    ${mag.uitsluiten ? `<button type="button" class="alslink klein" data-uitsluiten="${s.uitgesloten ? 'terug' : 'uit'}">${s.uitgesloten ? 'Uitsluiting terugdraaien' : 'Uitsluiten'}</button>` : ''}
+  </li>`;
 }
+
+/** 'Komt 8, komt niet 2, geen antwoord 3. Er zijn er 9.' */
+export function samenvatting(spelers) {
+  const tel = (f) => spelers.filter(f).length;
+  const niet = tel((s) => s.uitgesloten || s.opgave_status === 'afwezig');
+  const wel = tel((s) => !s.uitgesloten && s.opgave_status === 'aanwezig');
+  const vast = tel((s) => s.vaststelling_status);
+  const er = tel((s) => s.vaststelling_status === 'aanwezig' || s.vaststelling_status === 'te_laat');
+  return `Antwoorden: ${wel} komt, ${niet} komt niet, ${spelers.length - wel - niet} zonder antwoord.` +
+    (vast ? ` Aangetikt: ${er} aanwezig, ${vast - er} afwezig, ${spelers.length - vast} nog niet.` : '');
+}
+
+let spelers = [];
+
+const melding = (uit) => toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
 
 export async function toonAanwezigheid(soort, activiteitId) {
   huidigeActiviteit = { soort, id: activiteitId };
-  el('aanwezigheidscherm').hidden = false;
-
-  const uitkomst = await api(`/api/admin/aanwezigheid?soort=${soort}&activiteit=${activiteitId}`);
-  if (uitkomst.status !== 200) {
-    el('aanwezigheidkop').textContent = `Dat lukte niet (${uitkomst.status}).`;
-    el('aanwezigheidlijf').innerHTML = '';
-    el('selectieblok').hidden = true;
-    return;
-  }
-
-  const b = uitkomst.body;
+  // Van de vorige activiteit mag niets blijven staan terwijl deze laadt: een tik
+  // zou dan bij de verkeerde horen.
+  el('aanwezigheidlijf').innerHTML = '';
+  el('aanwezigheidmelding').hidden = true;
+  el('aanwezigheidiedereen').hidden = true;
+  el('aanwezigheidsamenvatting').textContent = '';
+  el('selectieblok').hidden = true;
+  el('selectiemelding').hidden = true;
+  el('taakblok').hidden = true;
   // De activiteit zelf bovenaan (T21): anders zie je niet waarover deze lijst gaat.
   el('aanwezigheidkop').textContent = soort === 'training' ? 'Aanwezigheid — training' : 'Aanwezigheid — wedstrijd';
   const activiteit = gekend[soort].get(activiteitId);
   el('aanwezigheidactiviteit').innerHTML = activiteit ? activiteitKaart(soort, activiteit, { knop: false }) : '';
-  el('aanwezigheidscherm').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  el('aanwezigheidlijf').innerHTML = b.spelers
-    .map((s) => {
-      const opgave = s.uitgesloten
-        ? `uitgesloten${s.uitgesloten_reden ? ` — ${veilig(s.uitgesloten_reden)}` : ''}`
-        : s.opgave_status === 'afwezig'
-          ? `afwezig${s.opgave_reden ? ` (${veilig(s.opgave_reden)}${s.opgave_toelichting ? `: ${veilig(s.opgave_toelichting)}` : ''})` : ''}`
-          : (s.opgave_status ?? 'nog niet ingevuld');
-      return `<tr data-persoon="${veilig(s.id)}">
-        <td>${veilig(s.voornaam)} ${veilig(s.achternaam)}</td>
-        <td class="ploegen">${opgave}</td>
-        <td>
-          <select data-vaststelling="${veilig(s.id)}" aria-label="Vaststelling voor ${veilig(s.voornaam)} ${veilig(s.achternaam)}">
-            <option value="">vaststellen …</option>
-            <option value="aanwezig" ${s.vaststelling_status === 'aanwezig' ? 'selected' : ''}>aanwezig</option>
-            <option value="afwezig" ${s.vaststelling_status === 'afwezig' ? 'selected' : ''}>afwezig</option>
-            <option value="te_laat" ${s.vaststelling_status === 'te_laat' ? 'selected' : ''}>te laat</option>
-          </select>
-        </td>
-        <td>
-          <button type="button" class="stil" data-uitsluiten="${veilig(s.id)}">
-            ${s.uitgesloten ? 'Terugdraaien' : 'Uitsluiten'}
-          </button>
-        </td>
-      </tr>`;
-    })
-    .join('');
-
-  for (const invoer of el('aanwezigheidlijf').querySelectorAll('[data-vaststelling]')) {
-    invoer.addEventListener('change', async () => {
-      if (!invoer.value) return;
-      await api('/api/admin/aanwezigheid/vaststellen', 'POST', {
-        soort, activiteit_id: activiteitId, persoon_id: invoer.dataset.vaststelling, status: invoer.value,
-      });
-      overzichtVoor(ploeg.team); // de tellingen kloppen niet meer
-      toon('aanwezigheidmelding', 'Bewaard.');
-    });
+  const uitkomst = await api(`/api/admin/aanwezigheid?soort=${soort}&activiteit=${activiteitId}`);
+  if (huidigeActiviteit.soort !== soort || huidigeActiviteit.id !== activiteitId) return;
+  if (uitkomst.status !== 200) {
+    melding(uitkomst);
+    return;
   }
-
-  for (const knop of el('aanwezigheidlijf').querySelectorAll('[data-uitsluiten]')) {
-    knop.addEventListener('click', async () => {
-      const persoonId = knop.dataset.uitsluiten;
-      const alUitgesloten = knop.textContent.trim() === 'Terugdraaien';
-      let reden = null;
-      if (!alUitgesloten) {
-        reden = prompt('Reden voor uitsluiting (verplicht):');
-        if (!reden?.trim()) return; // geannuleerd, of geen reden — de route zou dit toch weigeren
-      }
-      const uit = await api('/api/admin/aanwezigheid/uitsluiten', 'POST', {
-        soort, activiteit_id: activiteitId, persoon_id: persoonId, uitgesloten: !alUitgesloten, reden,
-      });
-      if (uit.status === 200) await toonAanwezigheid(soort, activiteitId);
-      else toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
-    });
-  }
+  const b = uitkomst.body;
+  spelers = b.spelers;
+  el('aanwezigheidsamenvatting').textContent = samenvatting(spelers);
+  el('aanwezigheidiedereen').hidden = !b.iedereen;
+  el('aanwezigheidlijf').innerHTML = spelers.length
+    ? spelers.map((s) => spelerRij(s, b.mag)).join('')
+    : '<li class="klein">Deze ploeg heeft geen spelers.</li>';
 
   // Selectie: enkel bij een wedstrijd waar de ploeg selecteert.
-  const selectieBlok = el('selectieblok');
-  if (soort === 'wedstrijd' && b.selectie?.aan) {
-    selectieBlok.hidden = false;
+  if (soort === 'wedstrijd' && b.selectie?.aan && b.mag.selectie) {
+    el('selectieblok').hidden = false;
     el('selectiestatus').textContent = b.selectie.gepubliceerd
-      ? 'Gepubliceerd — de hele ploeg ziet deze namen.'
-      : 'Klad — enkel de begeleiding ziet dit tot je publiceert.';
-
+      ? 'Gepubliceerd: elke speler kreeg bericht en ziet het in Mijn agenda. Wijzig je nog iets, publiceer dan opnieuw.'
+      : 'Klad: enkel de begeleiding ziet dit tot je publiceert.';
     el('selectielijf').innerHTML = b.spelers
       .map(
-        (s) => `<label class="veld">
+        (s) => `<label class="vinkregel">
           <input type="checkbox" value="${veilig(s.id)}" ${b.selectie.geselecteerd.includes(s.id) ? 'checked' : ''}>
-          ${veilig(s.voornaam)} ${veilig(s.achternaam)}
+          <span>${veilig(s.voornaam)} ${veilig(s.achternaam)} <span class="klein">${veilig(antwoordTekst(s))}</span></span>
         </label>`
       )
       .join('');
-  } else {
-    selectieBlok.hidden = true;
   }
 
   // Taken (T1): enkel bij een wedstrijd, en enkel als er taakslots bestaan.
   // Een wedstrijd van een ploeg met een onbekende categorie heeft er geen —
   // dan blijft dit blok gewoon weg in plaats van een lege tabel te tonen.
-  await toonTaken(soort, activiteitId);
+  if (b.mag.selectie) await toonTaken(soort, activiteitId);
+}
+
+/**
+ * Wie is er? Meteen zichtbaar en meteen bewaard; een tweede tik haalt het weer
+ * weg. Lukt het bewaren niet (slechte ontvangst in een zaal), dan springt de
+ * knop terug: een scherm dat iets anders toont dan de databank is erger dan een
+ * foutmelding.
+ */
+async function tikAan(rij, knop) {
+  const { soort, id } = huidigeActiviteit;
+  const s = spelers.find((x) => x.id === rij.dataset.persoon);
+  if (!s) return;
+  const oud = s.vaststelling_status ?? null;
+  const nieuw = oud === knop.dataset.stand ? null : knop.dataset.stand;
+  const zet = (stand) => {
+    s.vaststelling_status = stand;
+    for (const k of rij.querySelectorAll('[data-stand]')) k.setAttribute('aria-pressed', String(k.dataset.stand === stand));
+    el('aanwezigheidsamenvatting').textContent = samenvatting(spelers);
+  };
+  zet(nieuw);
+  el('aanwezigheidmelding').hidden = true;
+  const knoppen = [...rij.querySelectorAll('[data-stand]')];
+  for (const k of knoppen) k.disabled = true; // twee snelle tikken zouden elkaar inhalen
+  const uit = await api('/api/admin/aanwezigheid/vaststellen', 'POST', { soort, activiteit_id: id, persoon_id: s.id, status: nieuw })
+    .catch(() => ({ status: 0 }));
+  for (const k of knoppen) k.disabled = false;
+  if (uit.status === 200) return;
+  zet(oud);
+  melding(uit);
+}
+
+async function sluitUit(rij, knop) {
+  const { soort, id } = huidigeActiviteit;
+  const uitsluiten = knop.dataset.uitsluiten === 'uit';
+  let reden = null;
+  if (uitsluiten) {
+    reden = prompt('Reden voor uitsluiting (verplicht). De speler ziet ze.');
+    if (!reden?.trim()) return; // geannuleerd, of geen reden: de route zou dit toch weigeren
+  }
+  const uit = await api('/api/admin/aanwezigheid/uitsluiten', 'POST', {
+    soort, activiteit_id: id, persoon_id: rij.dataset.persoon, uitgesloten: uitsluiten, reden,
+  });
+  if (uit.status === 200) await toonAanwezigheid(soort, id);
+  else melding(uit);
+}
+
+async function iedereen() {
+  const { soort, id } = huidigeActiviteit;
+  el('iedereenaanwezig').disabled = true;
+  const uit = await api('/api/admin/aanwezigheid/iedereen', 'POST', { soort, activiteit_id: id }).catch(() => ({ status: 0 }));
+  el('iedereenaanwezig').disabled = false;
+  if (uit.status !== 200) {
+    melding(uit);
+    return;
+  }
+  await toonAanwezigheid(soort, id);
+  toon('aanwezigheidmelding', uit.body.aantal ? 'Ingevuld. Tik nu enkel aan wie er niet is of te laat komt.' : 'Iedereen was al aangetikt.');
+}
+
+export function koppelAanwezigheid() {
+  el('aanwezigheidlijf').addEventListener('click', (e) => {
+    const knop = e.target.closest('button');
+    const rij = knop?.closest('[data-persoon]');
+    if (!rij) return;
+    if (knop.dataset.stand) tikAan(rij, knop);
+    else if (knop.dataset.uitsluiten) sluitUit(rij, knop);
+  });
+  el('iedereenaanwezig').addEventListener('click', iedereen);
 }
 
 async function toonTaken(soort, activiteitId) {
@@ -266,18 +278,22 @@ export async function bewaarSelectie() {
   if (!huidigeActiviteit || huidigeActiviteit.soort !== 'wedstrijd') return;
   const ids = [...el('selectielijf').querySelectorAll('input:checked')].map((i) => i.value);
   const uit = await api('/api/admin/selectie', 'POST', { wedstrijd_id: huidigeActiviteit.id, persoon_ids: ids });
-  toon(
-    'aanwezigheidmelding',
-    uit.status === 200 ? `Bewaard: ${ids.length} spelers (klad).` : `Dat lukte niet: ${uit.body?.fout}`,
-    uit.status !== 200
-  );
-  if (uit.status === 200) await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
+  if (uit.status !== 200) {
+    melding(uit);
+    return;
+  }
+  await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
+  toon('selectiemelding', `Bewaard: ${ids.length} spelers.${uit.body.gepubliceerd ? ' De selectie was al gepubliceerd: publiceer opnieuw om iedereen te verwittigen.' : ''}`);
 }
 
 export async function publiceerSelectie() {
   if (!huidigeActiviteit || huidigeActiviteit.soort !== 'wedstrijd') return;
-  if (!confirm('Deze selectie publiceren? De hele ploeg ziet dan wie erop staat.')) return;
+  if (!confirm('Deze selectie publiceren? Elke speler krijgt bericht of hij erbij is.')) return;
   const uit = await api('/api/admin/selectie/publiceren', 'POST', { wedstrijd_id: huidigeActiviteit.id });
-  if (uit.status === 200) await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
-  else toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
+  if (uit.status !== 200) {
+    melding(uit);
+    return;
+  }
+  await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
+  toon('selectiemelding', 'Gepubliceerd. Elke speler krijgt bericht.');
 }

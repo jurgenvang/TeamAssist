@@ -289,19 +289,23 @@ const uitproberen = async () => {
   await meet('uitproberen');
 };
 // Een training verplaatsen en afgelasten, en de herinnering aanzetten (0.56.0).
+const deel = async (naam) => { await p.click(`#ploegdelen [data-deel="${naam}"]`); await p.waitForTimeout(500); };
 const trainingWijzigen = async () => {
-  await p.click('#aanwezigheidoverzicht summary'); await p.waitForTimeout(400);
-  console.log(`  overzicht: ${(await p.$eval('#aanwezigheidoverzichtlijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`);
-  await meet('overzicht-per-speler');
-  await p.locator('#aanwezigheidoverzicht').scrollIntoViewIfNeeded();
-  await p.screenshot({ path: `${UIT}/overzicht-per-speler.png` });
-  const knoppen = await p.$$('#aanwezigheidtrainingenlijst [data-training-wijzigen]');
-  console.log(`  trainingen te wijzigen: ${knoppen.length}, herinnering ${(await p.isVisible('#herinneringblok')) ? 'zichtbaar' : 'verborgen'}`);
+  await deel('spelers');
+  console.log(`  spelers: ${(await p.$eval('#spelerslijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`);
+  await foto('ploeg-spelers');
+  await deel('instellingen');
+  await foto('ploeg-instellingen');
+  await p.check('#herinneringaan'); await p.check('#selectieaan'); await p.waitForTimeout(100);
+  if ((await p.inputValue('#termijnwedstrijd')) !== '48') fouten.push('een selectie stelt geen 48 uur voor');
+  await p.click('#ploeginstellingenbewaren'); await p.waitForTimeout(400);
+  console.log(`    instellingen: ${await p.$eval('#instellingenmelding', (x) => x.innerText)}`);
+  await deel('programma');
+  const knoppen = await p.$$('#programmalijst [data-training-wijzigen]');
+  console.log(`  trainingen te wijzigen: ${knoppen.length}`);
   if (!knoppen.length) return;
-  await p.check('#herinneringaan'); await p.waitForTimeout(300);
-  console.log(`    ${await p.$eval('#trainingenmelding', (x) => x.innerText)}`);
   await knoppen[0].click(); await p.waitForTimeout(200);
-  const vak = '#aanwezigheidtrainingenlijst .wijzigvak';
+  const vak = '#programmalijst .wijzigvak';
   if (await p.isVisible(`${vak} [data-vrij]`)) fouten.push('de vrije plaats staat er terwijl er een zaal gekozen is');
   await meet('training-formulier');
   await p.locator(vak).screenshot({ path: `${UIT}/training-formulier.png` });
@@ -316,7 +320,7 @@ const trainingWijzigen = async () => {
   if ((await p.inputValue(`${vak} [data-veld=reden]`)) !== 'de coach is op stage') fouten.push('na Terug is het formulier leeg');
   await p.click(`${vak} [data-bekijk=verplaatsen]`); await p.waitForTimeout(400);
   await p.click(`${vak} [data-voeruit]`); await p.waitForTimeout(900);
-  console.log(`    uitgevoerd: ${await p.$eval('#trainingenmelding', (x) => x.innerText)}`);
+  console.log(`    uitgevoerd: ${await p.$eval('#programmamelding', (x) => x.innerText)}`);
   await foto('training-na');
 };
 const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
@@ -344,8 +348,26 @@ for (const t of tabs) {
     await p.waitForTimeout(700);
     await foto('tab-ploegen-ploeg');
     await trainingWijzigen();
-    const a = await p.$('#wedstrijdenlijst [data-aanwezigheid]');
-    if (a) { await a.click(); await p.waitForTimeout(600); await foto('tab-ploegen-aanwezigheid'); }
+    const w = await p.$('#programmalijst [data-aanwezigheid=wedstrijd]');
+    if (w) { await w.click(); await p.waitForTimeout(600); await foto('ploeg-aanwezigheid-wedstrijd'); await p.click('#aanwezigheidterug'); await p.waitForTimeout(500); }
+    // Aan de zaal (0.58.0): iets wat voorbij is, iedereen aanwezig en één uitzondering.
+    const v = await p.$('#programmalijst details.voorbij summary');
+    if (v) {
+      await v.click();
+      await p.click('#programmalijst details.voorbij [data-aanwezigheid]'); await p.waitForTimeout(500);
+      if (await p.isVisible('#iedereenaanwezig')) {
+        await p.click('#iedereenaanwezig'); await p.waitForTimeout(500);
+        console.log(`  iedereen aanwezig: ${await p.$eval('#aanwezigheidsamenvatting', (x) => x.innerText)}`);
+        await p.click('#aanwezigheidlijf [data-stand=te_laat]'); await p.waitForTimeout(300);
+        console.log(`    één te laat: ${await p.$eval('#aanwezigheidsamenvatting', (x) => x.innerText)}`);
+      }
+      await foto('ploeg-aanwezigheid');
+      await p.click('#aanwezigheidterug'); await p.waitForTimeout(400);
+    }
+    if (await p.isVisible('#ploegterug')) {
+      await p.click('#ploegterug'); await p.waitForTimeout(400);
+      if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
+    }
   }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {

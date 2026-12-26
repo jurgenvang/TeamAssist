@@ -225,14 +225,38 @@ export async function trainingenTonen(ctx) {
 
   // Wat het scherm mag aanbieden (0.56.0): gemak, geen beveiliging. De zalen
   // enkel voor wie een training kan verplaatsen, en enkel id en naam.
-  const mag = { wijzigen: rechten.mag('team.trainingen.wijzigen', team), herinnering: rechten.mag('team.configureren', team) };
+  const mag = { wijzigen: rechten.mag('team.trainingen.wijzigen', team), configureren: rechten.mag('team.configureren', team) };
   const zalen = mag.wijzigen
     ? (await db.prepare(`SELECT id, naam FROM zalen WHERE actief = 1 ORDER BY naam`).all()).results ?? []
     : [];
-  const ploeg = await db
-    .prepare(`SELECT herinnering_opgave FROM teams WHERE guid = ? AND seizoen = ?`)
+  // Hoeveel spelers komen er (0.58.0)? Per training en wedstrijd, zodat de coach
+  // het op de kaart ziet. Wie uitgesloten is, komt niet, wat hij ook antwoordde.
+  const wieTelt = `FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0`;
+  const antwoorden = await db
+    .prepare(
+      `SELECT a.soort, a.activiteit_id AS id,
+              sum(a.uitgesloten = 0 AND a.opgave_status = 'aanwezig') AS ja,
+              sum(a.uitgesloten = 1 OR a.opgave_status = 'afwezig') AS nee
+         ${wieTelt}
+         JOIN aanwezigheden a ON a.persoon_id = ts.persoon_id AND a.team_guid = ts.team_guid AND a.seizoen = ts.seizoen
+        WHERE ts.team_guid = ? AND ts.seizoen = ?
+        GROUP BY a.soort, a.activiteit_id`
+    )
+    .bind(team, seizoen.code)
+    .all();
+  const spelers = await db.prepare(`SELECT count(*) AS n ${wieTelt} WHERE ts.team_guid = ? AND ts.seizoen = ?`).bind(team, seizoen.code).first('n');
+
+  const vraagt = await db
+    .prepare(`SELECT opgave_toegelaten_training AS training, opgave_toegelaten_wedstrijd AS wedstrijd FROM teams WHERE guid = ? AND seizoen = ?`)
     .bind(team, seizoen.code)
     .first();
 
-  return json({ trainingen: rijen.results ?? [], mag, zalen, herinnering: ploeg?.herinnering_opgave === 1 });
+  return json({
+    trainingen: rijen.results ?? [],
+    mag,
+    vraagt: { training: vraagt?.training === 1, wedstrijd: vraagt?.wedstrijd === 1 },
+    zalen,
+    spelers: spelers ?? 0,
+    antwoorden: (antwoorden.results ?? []).map((r) => ({ soort: r.soort, id: r.id, ja: r.ja ?? 0, nee: r.nee ?? 0 })),
+  });
 }

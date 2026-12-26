@@ -2,8 +2,7 @@
 
 import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
-import { sectieKop, gegroepeerd } from '../kaart.js';
-import { activiteitKaart, onthoud } from './aanwezigheid-beheer.js';
+import { dagTitel } from '../kaart.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -260,39 +259,12 @@ export async function synchroniseerFeestdagen() {
 
 // --- Wedstrijden per ploeg ---------------------------------------------------
 
-let huidigWedstrijdenTeam = null;
-
-export async function toonWedstrijden(teamGuid) {
-  huidigWedstrijdenTeam = teamGuid;
-  el('wedstrijdenscherm').hidden = false;
-  const uitkomst = await api(`/api/admin/wedstrijden?team=${encodeURIComponent(teamGuid)}`);
-  if (uitkomst.status !== 200) return;
-
-  // Zoals overal (T21): kaarten per dag. Wat nog komt eerst; wat gespeeld
-  // is daaronder, het laatst gespeelde bovenaan.
-  const lijst = uitkomst.body.wedstrijden ?? [];
-  onthoud('wedstrijd', lijst);
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const komend = lijst.filter((w) => w.datum >= vandaag);
-  const gespeeld = lijst.filter((w) => w.datum < vandaag).reverse();
-  const teken = (w) => activiteitKaart('wedstrijd', w);
-  el('wedstrijdenlijst').innerHTML = [
-    sectieKop('Komend', komend.length),
-    komend.length ? gegroepeerd(komend, teken) : '<p class="melding">Geen wedstrijden meer gepland.</p>',
-    gespeeld.length ? `${sectieKop('Gespeeld', gespeeld.length)}${gegroepeerd(gespeeld, teken)}` : '',
-  ].join('');
-}
-
 function wedstrijdenSyncUrl(teamGuid, uitvoeren) {
   const vraag = new URLSearchParams();
   if (teamGuid) vraag.set('team', teamGuid);
   if (uitvoeren) vraag.set('uitvoeren', '1');
   const tekst = vraag.toString();
   return `/api/admin/wedstrijden/sync${tekst ? `?${tekst}` : ''}`;
-}
-
-export function getHuidigWedstrijdenTeam() {
-  return huidigWedstrijdenTeam;
 }
 
 export async function synchroniseerWedstrijden(teamGuid) {
@@ -316,25 +288,28 @@ export async function synchroniseerWedstrijden(teamGuid) {
   }
   const echt = await api(wedstrijdenSyncUrl(teamGuid, true), 'POST');
   vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
-  if (teamGuid) await toonWedstrijden(teamGuid);
 }
 
 // --- Trainingsreeksen per ploeg ---------------------------------------------
 
 let huidigTeam = null;
 
+/** '2026-09-01' → '1 september 2026' */
+const jaarDag = (iso) => `${dagTitel(iso).split(' ').slice(1).join(' ')} ${iso.slice(0, 4)}`;
+
 export async function toonReeksen(teamGuid) {
   huidigTeam = teamGuid;
-  el('reeksenscherm').hidden = false;
   const uitkomst = await api(`/api/admin/trainingsreeksen?team=${encodeURIComponent(teamGuid)}`);
   if (uitkomst.status !== 200) return;
 
+  el('geenreeksen').hidden = uitkomst.body.reeksen.length > 0;
+  el('reeksenlijf').closest('table').hidden = !uitkomst.body.reeksen.length;
   el('reeksenlijf').innerHTML = uitkomst.body.reeksen
     .map(
       (r) => `<tr>
         <td>${DAGNAMEN[r.weekdag]} ${veilig(r.begin)}-${veilig(r.einde)}</td>
         <td>${veilig(r.zaal_naam ?? r.locatie_tekst ?? '')}</td>
-        <td>${veilig(r.van)} — ${veilig(r.tot)}</td>
+        <td>${veilig(jaarDag(r.van))} tot ${veilig(jaarDag(r.tot))}</td>
         <td class="enkel-beheer"><button type="button" data-genereer="${r.id}">Trainingen genereren</button></td>
         <td class="enkel-beheer"><button type="button" class="stil" data-stop="${r.id}">Stoppen</button></td>
       </tr>`
