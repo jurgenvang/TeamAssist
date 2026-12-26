@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.60.0** (0.55.0 tot en met 0.60.0 wachten op goedkeuring; `main` staat op 0.54.0)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.60.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.59.0)
 
 ---
 
@@ -24,17 +24,15 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 - **Dringend: de ping** — `supabase-ping.sql` uitvoeren in Supabase (niet in D1).
   Op 25 december 2026 bestonden de tabel `ping` en de functie `ping_schrijf` er niet:
   het project kan dus opnieuw pauzeren.
-- **0.58.0 (ploeg in drie delen)** — geen migratie. Per ploeg bij *Ploegen → Instellingen*
-  nakijken tot wanneer spelers kunnen antwoorden (staat overal op 1 uur vooraf) en of
-  ze met een selectie werkt.
-- **0.57.0 (agendalink en overzicht)** — na `migratie-0.56.0.sql` ook
-  `migratie-0.57.0.sql`; de controle `schema-controle.sql` één keer, op het einde.
-- **0.56.0 (training en herinnering)** — vóór het live gaat `migratie-0.56.0.sql` in D1,
-  daarna `schema-controle.sql`. Dan bij *Ploegen → Instellingen* per ploeg beslissen of de
-  herinnering aan mag; bij veel ploegen telt de grens van honderd mails per dag bij Resend.
-- **0.55.0 (beveiliging)** — vóór het live gaat de controlequery uit
-  `WIJZIGINGEN-0.55.0.md` in D1. Daarna *Always Use HTTPS* aanzetten in Cloudflare.
-  Geen migratie.
+- **0.60.0 (navigatie)** — op een iPhone nakijken of de tabbladen onderaan vrij blijven van
+  het streepje. Staat op `main`.
+- **0.58.0 (ploeg in drie delen)** — per ploeg bij *Ploegen → Instellingen* nakijken tot
+  wanneer spelers kunnen antwoorden (staat overal op 1 uur vooraf) en of ze met een
+  selectie werkt. Staat op `main`.
+- **0.56.0 (training en herinnering)** — SQL gedaan, ook die van 0.57.0. Bij *Ploegen →
+  Instellingen* per ploeg beslissen of de herinnering aan mag; bij veel ploegen telt de
+  grens van honderd mails per dag bij Resend. Staat op `main`.
+- **0.55.0 (beveiliging)** — *Always Use HTTPS* aanzetten in Cloudflare. Staat op `main`.
 - **0.54.0 (topbalk)** — *Configuratie → Instellingen → `clubkleur_topbalk` →
   Standaard* voor de donkere balk van YOAssist. Daarna *Mijn voorkeuren →
   Testbericht sturen*: zegt of de mail werkt, nuttig vóór de overschakeling.
