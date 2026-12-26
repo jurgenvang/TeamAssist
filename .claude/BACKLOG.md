@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.60.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.59.0); **0.60.1**, **0.61.0** en **0.62.0** klaar op een werkbranch
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.62.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.61.0)
 
 ---
 
@@ -24,7 +24,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 - **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
 - **0.62.0 (Mijn gegevens)** — één keer zelf een nieuw e-mailadres proberen: een adres dat Supabase
   nog niet kent, krijgt het sjabloon *Confirm signup*, dus ook daar moet `{{ .Token }}` in staan. Geen SQL.
-- **0.60.1 (ophalingen)** — nakijken en naar `main`. Daarna in het logboek zien of *Wedstrijden voor
+- **0.60.1 (ophalingen)** — staat op `main`. In het logboek zien of *Wedstrijden voor
   de officials ophalen* na 0, 6, 12 of 18 uur weer lukt.
 - **0.60.0 (navigatie)** — op een iPhone nakijken of de tabbladen onderaan vrij blijven van
   het streepje. Staat op `main`.
