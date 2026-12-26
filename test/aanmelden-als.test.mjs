@@ -125,6 +125,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/admin/officials/facturatie/afsluiten', '/api/admin/wedstrijden/sync', '/api/admin/officials/sync',
     '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen', '/api/admin/trainingen/wijzigen',
     '/api/admin/backup/terugzetten', '/api/admin/backup/volledig/terugzetten',
+    '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/email/code', '/api/mij/email',
   ];
   assert.deepEqual(ROUTES.filter((r) => r.enkelZelf && r.methode === 'POST').map((r) => r.pad).sort(), [...verwacht].sort());

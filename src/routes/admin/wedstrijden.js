@@ -17,6 +17,7 @@ import { haalVbl, teamMatchesUrl, leesWedstrijden } from '../../lib/vbl.js';
 import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
 import { volgerRegels, bundelPerPersoon } from '../../lib/mijnclub.js';
 import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
+import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
 import { instellingLezen } from './instellingen.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
@@ -87,7 +88,10 @@ async function stillePeriodes(db) {
 async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
   const { db } = ctx;
   const data = await haalVbl(teamMatchesUrl(ploeg.guid));
-  const gevonden = leesWedstrijden(data, ploeg.guid);
+  // De bond kent geen seizoen per ploeg: rond de wissel zitten er wedstrijden van
+  // een ander seizoen bij. Die horen niet in dit seizoen (seizoensgrens.js).
+  const alles = leesWedstrijden(data, ploeg.guid);
+  const gevonden = alles.filter((w) => (seizoenVanWedstrijd(w.wedstrijd_guid) ?? seizoen) === seizoen);
 
   // Enkel wat van de bond komt: een eigen wedstrijd (0.52.0) kent de bond niet,
   // en zou anders bij elke ophaling als verdwenen gemarkeerd worden.
@@ -97,6 +101,7 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
     .all();
 
   const plan = maakWedstrijdplan(gevonden, bestaand.results ?? [], periodes);
+  plan.ander_seizoen = alles.length - gevonden.length;
 
   if (!uitvoeren) return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 
@@ -260,6 +265,7 @@ export async function wedstrijdenSync(ctx) {
     nieuw: tel('nieuw'), gewijzigd: tel('gewijzigd'), ongewijzigd: tel('ongewijzigd'),
     uitslag_bijgewerkt: tel('uitslag_bijgewerkt'), verdwenen: tel('verdwenen'),
     onvolledig: tel('onvolledig'), zonder_moment: tel('zonder_moment'),
+    ander_seizoen: uitslagen.reduce((n, u) => n + (u.ander_seizoen ?? 0), 0),
   };
 
   if (uitvoeren) {
@@ -268,7 +274,8 @@ export async function wedstrijdenSync(ctx) {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',
       details: `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.gewijzigd} gewijzigd, ` +
         `${totalen.uitslag_bijgewerkt} uitslagen bijgewerkt` +
-        (totalen.zonder_moment ? `; ${totalen.zonder_moment} nog zonder datum of uur bij de bond` : ''),
+        (totalen.zonder_moment ? `; ${totalen.zonder_moment} nog zonder datum of uur bij de bond` : '') +
+        (totalen.ander_seizoen ? `; ${totalen.ander_seizoen} van een ander seizoen overgeslagen` : ''),
     });
   }
 

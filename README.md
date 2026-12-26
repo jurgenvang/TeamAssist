@@ -64,6 +64,9 @@ INSERT INTO rollen (persoon_id, rol)
 VALUES ('p-jurgen', 'ADMIN');
 ```
 
+Dit is enkel voor het allereerste seizoen. Elk volgend seizoen start je in de app, bij *Configuratie → Nieuw
+seizoen* (0.67.0).
+
 Waar het bij de rol op aankomt: `team_guid` en `seizoen` blijven leeg. ADMIN
 geldt clubbreed en over seizoenen heen, en het schema weigert de rij als er toch
 een ploeg bij staat. `p-jurgen` is enkel een interne sleutel; die mag alles zijn

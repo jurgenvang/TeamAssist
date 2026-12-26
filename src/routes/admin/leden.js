@@ -20,6 +20,10 @@ import { instellingLezen } from './instellingen.js';
 // instelling uit het beheerscherm: enkel de sync zelf zet ze.
 export const NAGEKEKEN = 'leden_bron';
 
+// Vanaf hier waarschuwt het scherm dat de bond nog niet omgeschakeld is.
+export const LIJKT_OP_VORIG = 85;
+export const GENOEG_OM_TE_VERGELIJKEN = 20;
+
 function nieuwId(prefix) {
   return `${prefix}-${crypto.randomUUID()}`;
 }
@@ -212,6 +216,27 @@ async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
   return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 }
 
+/**
+ * Welk deel van de spelers zat vorig seizoen al in dezelfde ploeg (0.67.0)? Bij de
+ * jeugd schuift elk jaar een groot deel door. Is bijna iedereen blijven zitten,
+ * dan geeft de bond vermoedelijk nog de indeling van vorig jaar. Null als er te
+ * weinig is om iets over te zeggen.
+ */
+async function zelfdeAlsVorig(db, seizoen, perPloeg) {
+  const vorig = await db
+    .prepare(
+      `SELECT ts.team_guid, p.rel_guid FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id AND p.is_testpersoon = 0
+        WHERE p.rel_guid IS NOT NULL AND ts.bij_bond = 1
+          AND ts.seizoen = (SELECT max(code) FROM seizoenen WHERE code < ?)`
+    )
+    .bind(seizoen)
+    .all();
+  const toen = new Set((vorig.results ?? []).map((r) => `${r.team_guid}|${r.rel_guid}`));
+  const nu = [...perPloeg].flatMap(([guid, { spelers }]) => spelers.map((l) => `${guid}|${l.relGuid}`));
+  if (!toen.size || nu.length < GENOEG_OM_TE_VERGELIJKEN) return null;
+  return Math.round((100 * nu.filter((s) => toen.has(s)).length) / nu.length);
+}
+
 export async function ledenSync(ctx) {
   const { db, persoon, request, seizoen } = ctx;
   const url = new URL(request.url);
@@ -296,5 +321,9 @@ export async function ledenSync(ctx) {
     });
   }
 
-  return json({ droogloop: !uitvoeren, seizoen: seizoen.code, totalen, ploegen: uitslagen });
+  const zelfde = uitvoeren || alleen ? null : await zelfdeAlsVorig(db, seizoen.code, perPloeg);
+  return json({
+    droogloop: !uitvoeren, seizoen: seizoen.code, totalen, ploegen: uitslagen,
+    ...(zelfde >= LIJKT_OP_VORIG ? { lijkt_op_vorig: zelfde } : {}),
+  });
 }

@@ -13,6 +13,7 @@ import { rechtenVoor } from './lib/rechten-db.js';
 import { beperkTot, magTestrolGebruiken } from './lib/rechten.js';
 import { neemAan } from './lib/aanmeldenals.js';
 import { profielenTonen, alsKiezen, alsSchakelen, testpersoonMaken } from './routes/aanmelden-als.js';
+import { seizoenTonen, seizoenStarten, seizoenTerug } from './routes/admin/seizoen.js';
 import { seizoenUitVerzoek } from './lib/seizoen.js';
 import { voerPingUit } from './lib/ping.js';
 import { brusselUur, brusselWeekdag } from './lib/klok.js';
@@ -302,6 +303,10 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/persoon/ouder-koppelen', recht: 'personen.beheren', doe: ouderKoppelen },
   { methode: 'POST', pad: '/api/admin/persoon/ouder-ontkoppelen', recht: 'personen.beheren', doe: ouderOntkoppelen },
 
+  // Een nieuw seizoen (0.67.0). Nooit terwijl je als iemand anders werkt: het raakt de hele club.
+  { methode: 'GET', pad: '/api/admin/seizoen', recht: 'systeem.beheren', doe: seizoenTonen },
+  { methode: 'POST', pad: '/api/admin/seizoen/start', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenStarten },
+  { methode: 'POST', pad: '/api/admin/seizoen/terug', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenTerug },
   { methode: 'GET', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingenTonen },
   { methode: 'POST', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingBewaren },
   // Backup (T14, 0.64.0). Zonder persoonsgegevens voor elke beheerder; de

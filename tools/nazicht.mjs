@@ -431,6 +431,14 @@ for (const t of tabs) {
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
   if (t === 'configuratie') {
+    // Nieuw seizoen (0.67.0): eerst zoals het nu is, dan alsof het 1 mei voorbij is.
+    const echt = async () => { await p.waitForSelector('#seizoenlijf h3', { state: 'attached' }); await p.$eval('#seizoenblok', (d) => { d.open = true; }); await p.locator('#seizoenblok').scrollIntoViewIfNeeded(); };
+    await echt(); await p.locator('#seizoenblok').screenshot({ path: `${UIT}/seizoen.png` });
+    console.log(`  seizoen: startknop ${Boolean(await p.$('#seizoenstart'))}, ${await p.$eval('#seizoenlijf', (x) => x.innerText.split('\n').length)} regels`);
+    await p.route('**/api/admin/seizoen', async (r) => { const a = await r.fetch(); const j = await a.json(); await r.fulfill({ response: a, json: { ...j, mag_starten: true, mag_terug: true, vorig: { code: '2025-26', naam: '2025-2026' } } }); });
+    await p.evaluate(async () => (await import('/js/schermen/seizoen.js')).laadSeizoen()); await p.waitForSelector('#seizoenstart'); await p.locator('#seizoenblok').screenshot({ path: `${UIT}/seizoen-start.png` });
+    await p.evaluate(() => { window.confirm = () => true; }); await p.click('#seizoenstart'); await p.waitForSelector('#seizoenmelding:not([hidden])'); console.log(`    te vroeg: ${await p.$eval('#seizoenmelding', (x) => x.innerText)}`);
+    await p.unroute('**/api/admin/seizoen');
     // De privacyverklaring (0.65.0): eerst geweigerd, dan ingevuld en gepubliceerd.
     const stand = () => p.$eval('#privacystand', (x) => x.innerText);
     const na = async () => { await p.waitForTimeout(500); return p.$eval('#instellingmelding', (x) => x.innerText); };

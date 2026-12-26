@@ -12,6 +12,7 @@ import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLede
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
 import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
 import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
+import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
 import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
@@ -195,6 +196,7 @@ function laadScherm(tab, rechten) {
   if (tab === 'configuratie') {
     if (mag('systeem.beheren')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
+    if (mag('systeem.beheren')) laadSeizoen();
     if (mag('officials.beheren')) laadConfiguratieOfficials();
   }
   if (tab === 'dagelijksbeheer') {

@@ -7,6 +7,7 @@ import { logSchrijf, logSchrijfAlle } from '../lib/logboek.js';
 import { voerBundelUit } from '../lib/bundel.js';
 import { haalVbl } from '../lib/vbl.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
+import { isVoorbij, seizoenVanWedstrijd } from '../lib/seizoensgrens.js';
 import { maakOfficialsplan, orgMatchesUrl } from './sync.js';
 import { verwerkForfaits } from './forfait.js';
 
@@ -181,10 +182,18 @@ export async function officialsSync(ctx) {
     return fout(502, `ophalen bij de bond mislukt: ${e.message}`);
   }
 
+  // Na 30 juni geeft de bond enkel nog het nieuwe seizoen. Dat is geen storing:
+  // er valt niets op te halen tot een beheerder het nieuwe seizoen start.
+  const vandaag = new Date().toISOString().slice(0, 10);
+  if (isVoorbij(seizoen.code, vandaag) && !records.some((r) => seizoenVanWedstrijd(r?.guid) === seizoen.code)) {
+    const melding = `het seizoen ${seizoen.naam ?? seizoen.code} is voorbij: start het nieuwe bij Configuratie`;
+    return persoon?.id ? fout(409, melding) : json({ wacht: melding });
+  }
+
   const plan = maakOfficialsplan(records, {
     ...gelezen,
     seizoen: seizoen.code,
-    vandaag: new Date().toISOString().slice(0, 10),
+    vandaag,
   });
   const totalen = {
     gevonden: plan.gevonden,

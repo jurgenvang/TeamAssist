@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.66.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.65.0)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.66.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.65.0). **0.67.0** staat klaar op de werktak
 
 ---
 
@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.67.0 (nieuw seizoen)** — *Configuratie → Nieuw seizoen* bekijken: klopt de stand van 2026-2027? Starten
+  kan pas vanaf 1 mei 2027. Geen SQL.
 - **0.66.0 (antwoorden vanuit de mail)** — bij één ploeg de herinnering aanzetten en met het testadres
   de mail en de knoppen nakijken. Geen SQL.
 - **0.65.0 (privacyverklaring)** — het ontwerp bij *Configuratie → Privacyverklaring* kopiëren en laten nalezen door
@@ -116,8 +118,7 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
-- Uit de doorlichting van 25 december 2026, nog niet beslist: een nieuw seizoen
-  starten vanuit de app (nodig vóór de zomer van 2027), de wachtrij van mislukte
+- Uit de doorlichting van 25 december 2026, nog niet beslist: de wachtrij van mislukte
   aanmeldingen tonen, en leesbare namen bij Instellingen.
 - Niets meer vóór de overschakeling (I1 fase 5).
 
@@ -462,6 +463,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.67.0 | Een nieuw seizoen starten (`src/routes/admin/seizoen.js`). Eén bundel: seizoen, ploegen met instellingen, naar keuze zaaluren, trainingsuren en begeleiding van de club, en dan pas actief. Kan vanaf 1 mei; terug tot de eerste antwoorden. Na een wissel wacht de nachtelijke ledenophaling (`leden_bron`). De gewone wedstrijdophaling filtert nu ook op het seizoen in de GUID. De facturatie leidt het seizoen af uit de maand. Taak `seizoen` (maandag 9 uur). Geen SQL. 1329 tests. |
 | 0.66.0 | Antwoorden vanuit de mail (`/antwoord.html`, `POST /api/antwoord`). De link is ondertekend (`src/lib/antwoordlink.js`), per speler, activiteit en ontvanger, en telt het mailadres mee: een nieuw adres maakt oude mails waardeloos. Openen en bevestigen zijn twee stappen, voor mailscanners. `verwittig()` krijgt daarvoor `mailInhoud`: links staan nooit in Mijn berichten, push of logboek. Omgeleid naar het testadres bewaart een link niets. Geen SQL. 1313 tests. |
 | 0.65.0 | De privacyverklaring (GDPR, deel 3; was gepland als 0.62.1), op `/privacy.html`, zonder aanmelden. De tekst staat in `src/lib/privacy.js`; termijnen en wie het ziet komen uit `inzage.js`. Een ontwerp tot een beheerder ze publiceert, en dat kan niet zonder contactadres. De drie instellingen zitten niet in de backup zonder persoonsgegevens, zodat een herstel nooit iets publiceert. Geen SQL. 1304 tests. |
 | 0.64.0 | Backup in twee soorten, en terugzetten vanuit de app (vraag van Jurgen, 26 december 2026). Zonder persoonsgegevens voor elke beheerder, volgens een lijst van wat mag. De volledige enkel met de nieuwe rol BACKUP naast ADMIN, op het toestel versleuteld met een wachtwoord, in het logboek, en met een bericht aan alle beheerders als iemand de rol krijgt. Terugzetten toont eerst wat verandert, verwijdert nooit iets, en brengt geen gewiste persoon, ingetrokken rol of oud adres terug. Tabel `gewiste_personen` en `migratie-0.64.0.sql`. 1299 tests. |

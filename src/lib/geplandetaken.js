@@ -20,6 +20,7 @@ import { officialsSync } from '../officials/sync-route.js';
 import { vakantiesSync, feestdagenSync } from '../routes/admin/periodes.js';
 import { woensdagOm14, woensdagTerugval, avondcontrole } from '../officials/woensdaglijst.js';
 import { herinner, weekoverzicht } from '../officials/herinneringen.js';
+import { herinnerAanSeizoen } from './seizoenalarm.js';
 import { herinnerOpgave } from './opgaveherinnering.js';
 import { synchroniseerVolgClubs } from '../officials/regio.js';
 import { synchroniseerBond } from '../officials/bond.js';
@@ -186,6 +187,7 @@ export async function voerGeplandeTakenUit(taken, db, env) {
     if (taak === 'herinnering-opgave') {
       await voerTaakUit(db, env, 'herinnering-opgave', async () => json(await herinnerOpgave(ctx)));
     }
+    if (taak === 'seizoen') await voerTaakUit(db, env, 'seizoen', async () => json(await herinnerAanSeizoen(ctx)));
     // Regio leest enkel bij de bond en verstuurt niets: geen afscherming nodig.
     if (taak === 'regio') {
       await voerTaakUit(db, env, 'regio-sync', async () => {

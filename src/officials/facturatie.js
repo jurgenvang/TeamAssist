@@ -21,6 +21,7 @@ import {
   maandBereik, maandVan, magAfsluiten, bouwRegels, perOfficial, alsBedrag,
   wedstrijdenPerOfficial, verwerktAlsItems, wedstrijdRegel,
 } from './vergoeding.js';
+import { seizoenVanMaand } from '../lib/seizoensgrens.js';
 
 const vandaag = () => new Date().toISOString().slice(0, 10);
 
@@ -37,9 +38,12 @@ const naamVan = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
  * Wat er in een af te sluiten maand hoort, plus de correcties op eerder
  * afgesloten maanden.
  */
-export async function berekenMaand(db, seizoen, maand) {
+export async function berekenMaand(db, maand) {
   const bereik = maandBereik(maand);
   if (!bereik) return { fout: 'ongeldige maand, gebruik jjjj-mm' };
+  // Het seizoen volgt uit de maand, niet uit wat nu actief is (0.67.0): juni wordt
+  // vaak pas afgesloten nadat het nieuwe seizoen gestart is.
+  const seizoen = seizoenVanMaand(maand);
 
   // Werk in de maand zelf. Een wedstrijd die niet meer bij de bond staat,
   // telt niet vanzelf mee — er is misschien niet gefloten — maar wordt getoond.
@@ -51,10 +55,10 @@ export async function berekenMaand(db, seizoen, maand) {
          JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
          JOIN personen p ON p.id = a.persoon_id
          LEFT JOIN officials_categorieen c ON c.code = m.cat_code
-        WHERE a.status = 'toegewezen' AND m.seizoen = ? AND m.datum BETWEEN ? AND ?
+        WHERE a.status = 'toegewezen' AND m.datum BETWEEN ? AND ?
         ORDER BY m.datum, p.achternaam`
     )
-    .bind(seizoen, bereik.van, bereik.tot)
+    .bind(bereik.van, bereik.tot)
     .all();
 
   const teVergoeden = [];
@@ -132,9 +136,9 @@ export async function berekenMaand(db, seizoen, maand) {
            JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
            JOIN personen p ON p.id = a.persoon_id
            LEFT JOIN officials_categorieen c ON c.code = m.cat_code
-          WHERE a.status = 'toegewezen' AND m.bij_bond = 1 AND m.seizoen = ? AND m.datum < ?`
+          WHERE a.status = 'toegewezen' AND m.bij_bond = 1 AND m.datum < ?`
       )
-      .bind(seizoen, bereik.van)
+      .bind(bereik.van)
       .all();
     for (const x of n.results ?? []) {
       const maandVanWedstrijd = maandVan(x.datum);
@@ -195,10 +199,9 @@ export async function facturatieOverzicht(ctx) {
     .prepare(
       `SELECT substr(m.datum, 1, 7) AS maand, COUNT(*) AS aanduidingen
          FROM officials_aanduidingen a JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
-        WHERE a.status = 'toegewezen' AND m.seizoen = ?
+        WHERE a.status = 'toegewezen'
         GROUP BY maand ORDER BY maand`
     )
-    .bind(seizoen.code)
     .all();
   const dicht = new Set(afgesloten.map((x) => x.maand));
   return json({
@@ -211,12 +214,12 @@ export async function facturatieOverzicht(ctx) {
 
 /** GET /api/admin/officials/facturatie/voorbeeld?maand=jjjj-mm — de droogloop. */
 export async function facturatieVoorbeeld(ctx) {
-  const { db, seizoen } = ctx;
+  const { db } = ctx;
   const maand = new URL(ctx.request.url).searchParams.get('maand');
   if (await db.prepare(`SELECT 1 FROM officials_maanden WHERE maand = ?`).bind(maand).first()) {
     return fout(409, `${maand} is al afgesloten`);
   }
-  const b = await berekenMaand(db, seizoen.code, maand);
+  const b = await berekenMaand(db, maand);
   if (b.fout) return fout(400, b.fout);
   return json({
     maand,
@@ -233,7 +236,7 @@ export async function facturatieVoorbeeld(ctx) {
 
 /** POST /api/admin/officials/facturatie/afsluiten  { maand, versturen? } */
 export async function facturatieAfsluiten(ctx) {
-  const { db, seizoen, persoon } = ctx;
+  const { db, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const maand = body.maand;
   const mag = magAfsluiten(maand, vandaag());
@@ -242,7 +245,7 @@ export async function facturatieAfsluiten(ctx) {
     return fout(409, `${maand} is al afgesloten`);
   }
 
-  const b = await berekenMaand(db, seizoen.code, maand);
+  const b = await berekenMaand(db, maand);
   if (b.fout) return fout(400, b.fout);
   if (b.zonderTarief.length) {
     return fout(
@@ -255,7 +258,7 @@ export async function facturatieAfsluiten(ctx) {
   const opdrachten = [
     db
       .prepare(`INSERT INTO officials_maanden (maand, seizoen, afgesloten_door, totaal_cent, aantal_officials) VALUES (?, ?, ?, ?, ?)`)
-      .bind(maand, seizoen.code, persoon.id, b.totaalCent, b.officials.length),
+      .bind(maand, b.seizoen, persoon.id, b.totaalCent, b.officials.length),
   ];
   for (const x of b.regels) {
     opdrachten.push(
@@ -526,10 +529,10 @@ export async function mijnVergoeding(ctx) {
          FROM officials_aanduidingen a
          JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
          LEFT JOIN officials_categorieen c ON c.code = m.cat_code
-        WHERE a.status = 'toegewezen' AND a.persoon_id = ? AND m.bij_bond = 1 AND m.seizoen = ? AND m.datum <= ?
+        WHERE a.status = 'toegewezen' AND a.persoon_id = ? AND m.bij_bond = 1 AND m.datum <= ?
         ORDER BY m.datum`
     )
-    .bind(wie.id, seizoen.code, vandaag())
+    .bind(wie.id, vandaag())
     .all();
   const nogNiet = new Map();
   for (const x of l.results ?? []) {
@@ -563,13 +566,14 @@ export async function mijnVergoeding(ctx) {
 
   // Enkel wat vastligt telt mee in het seizoenstotaal; de lopende maand kan
   // nog wijzigen en zou het cijfer misleidend maken.
-  const seizoenTotaal = [...perMaand.values()].reduce((s, m) => s + m.totaalCent, 0);
+  const ditSeizoen = [...perMaand.values()].filter((m) => seizoenVanMaand(m.maand) === seizoen.code);
+  const seizoenTotaal = ditSeizoen.reduce((s, m) => s + m.totaalCent, 0);
   return json({
     seizoen: seizoen.code,
     namens: wie.namens,
     maanden,
     seizoen_totaal_cent: seizoenTotaal,
     seizoen_totaal: alsBedrag(seizoenTotaal),
-    aantal_afgesloten: perMaand.size,
+    aantal_afgesloten: ditSeizoen.length,
   });
 }

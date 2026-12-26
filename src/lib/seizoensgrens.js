@@ -31,3 +31,38 @@ const laatste = (dagMaand, vandaag) => {
 export function grensVorigSeizoen(vandaag, opkuisdag = OPKUIS_STANDAARD) {
   return laatste(BEGIN_SEIZOEN, laatste(isDagMaand(opkuisdag) ? opkuisdag : OPKUIS_STANDAARD, vandaag));
 }
+
+// --- Van seizoen naar seizoen (0.67.0) ---------------------------------------
+
+/** '2026-27' wordt { code: '2027-28', naam: '2027-2028' }; null bij een andere vorm. */
+export function volgendSeizoen(code) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(code ?? ''));
+  if (!m || (Number(m[1]) + 1) % 100 !== Number(m[2])) return null;
+  const jaar = Number(m[1]) + 1;
+  return { code: `${jaar}-${String((jaar + 1) % 100).padStart(2, '0')}`, naam: `${jaar}-${jaar + 1}` };
+}
+
+/** De code van het seizoen waarin een maand ('jjjj-mm') of dag valt. */
+export function seizoenVanMaand(maand) {
+  const jaar = Number(maand.slice(0, 4)) - (maand.slice(5, 7) >= BEGIN_SEIZOEN.slice(0, 2) ? 0 : 1);
+  return `${jaar}-${String((jaar + 1) % 100).padStart(2, '0')}`;
+}
+
+/** Vanaf wanneer het volgende seizoen mag starten: 1 mei van het jaar waarin dit eindigt. */
+export const startbaarVanaf = (code) => `${Number(code.slice(0, 4)) + 1}-05-01`;
+
+/** Is dit seizoen voorbij (na 30 juni)? */
+export const isVoorbij = (code, vandaag) => vandaag >= `${Number(code.slice(0, 4)) + 1}-${BEGIN_SEIZOEN}`;
+
+/**
+ * Het seizoen in de GUID van een wedstrijd: 'BVBL2627…' is 2026-27. Null als het
+ * er niet uit te lezen is: dan beslist de aanroeper, en die laat ze door.
+ *
+ * Nodig omdat de GUID van een ploeg elk jaar dezelfde blijft. Rond de
+ * seizoenswissel geeft de bond voor 'U16 2' dus wedstrijden van het ene of het
+ * andere seizoen, los van wat in de app aanstaat.
+ */
+export function seizoenVanWedstrijd(guid) {
+  const m = /^BVBL(\d{2})(\d{2})/.exec(String(guid ?? ''));
+  return m && (Number(m[1]) + 1) % 100 === Number(m[2]) ? `20${m[1]}-${m[2]}` : null;
+}

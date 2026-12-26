@@ -223,3 +223,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een persoonlijke link hoort enkel in de mail van wie hem kreeg.** `berichten` wordt ook door ouders gelezen en
   het logboek door beheerders: geef de tekst mét link apart mee (`mailInhoud`), nooit via `inhoud` (0.66.0).
 - **Een GET op een link uit een mail mag niets wijzigen**: mailscanners openen elke link (0.66.0).
+- **De GUID van een ploeg is elk seizoen dezelfde, die van een wedstrijd niet** (`BVBL2627…`). Alles wat per ploeg
+  bij de bond ophaalt, moet op het seizoen in de wedstrijd-GUID filteren: `UNIQUE (wedstrijd_guid, team_guid)`
+  kent geen seizoen, dus een wedstrijd in het verkeerde seizoen blokkeert daarna de hele ploeg (0.67.0).
+- **Leid het seizoen van iets uit zijn datum af, niet uit wat nu actief is**, als het over het verleden gaat:
+  juni wordt afgesloten in juli (0.67.0).

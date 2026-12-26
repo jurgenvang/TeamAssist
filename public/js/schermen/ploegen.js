@@ -156,7 +156,11 @@ export function ledenplanHtml(plan) {
         regel('Overgeslagen, twijfel', p.twijfel?.map((x) => `${x.lid.naam_vbl}: ${x.reden}`));
     return regels ? `<p><b>${veilig(p.naam)}</b></p><ul class="lijst">${regels}</ul>` : '';
   }).join('');
-  return `<p>Dit zou er gebeuren: ${veilig(ledentelling(plan))}. Er is nog niets gewijzigd.</p>
+  const vorig = plan.lijkt_op_vorig
+    ? `<p class="melding fout"><b>Wacht misschien nog even.</b> ${Number(plan.lijkt_op_vorig)} % van de spelers zit in dezelfde ploeg als vorig seizoen. ` +
+      'Vermoedelijk geeft de bond nog de indeling van vorig jaar. Kijk hieronder na voor je uitvoert.</p>'
+    : '';
+  return `${vorig}<p>Dit zou er gebeuren: ${veilig(ledentelling(plan))}. Er is nog niets gewijzigd.</p>
     ${delen || '<p>Geen enkele ploeg wijzigt.</p>'}
     <button type="button" id="ledenuitvoeren">Uitvoeren</button>`;
 }
