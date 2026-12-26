@@ -45,6 +45,7 @@ const MAG_ZONDER = {
   'officials/voorkeuren.js': [1, EEN],
   'routes/aanmeldlink.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'routes/aanwezigheid-opgave.js': [2, ZELF],
+  'routes/admin/aanmeldingen.js': [2, 'de testpersoon wordt apart geweigerd; en een adres is uniek over iedereen'],
   'routes/admin/logboek.js': [1, 'de naam bij een logregel'],
   'routes/admin/persoon.js': [6, EEN],
   'routes/admin/sjabloon.js': [1, 'zoekt op adres, en dat is uniek over iedereen'],

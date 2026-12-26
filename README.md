@@ -519,8 +519,8 @@ vervangt een niet-toegelaten adres zonder iets te melden, dus het lijkt op een
 fout in de applicatie.
 
 **"Nog geen toegang" na een geslaagde aanmelding.** Het adres uit het token staat
-niet bij een actieve persoon. Kijk in `aanmeldingen_wachtrij`: daar staat het
-adres waarmee je binnenkwam. Het verschil met `personen.email` is meestal een
+niet bij een actieve persoon. Kijk in de app bij *Personen → Wie raakt niet
+binnen?*, of in `aanmeldingen_wachtrij`: daar staat het adres waarmee je binnenkwam. Het verschil met `personen.email` is meestal een
 hoofdletter, een plusadres, of bij Gmail een punt.
 
 **"Er is nog geen actief seizoen ingesteld."** Elke route weigert met een 409

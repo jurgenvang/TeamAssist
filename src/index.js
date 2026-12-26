@@ -59,6 +59,8 @@ import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './ro
 import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
+import { aanmeldhulp } from './routes/aanmeldhulp.js';
+import { aanmeldingenTonen, aanmeldingKoppelen, aanmeldingWeg } from './routes/admin/aanmeldingen.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
@@ -133,6 +135,8 @@ export const ROUTES = [
   // en antwoordt altijd hetzelfde zodat ze niet te gebruiken is om uit te zoeken
   // wie er lid is.
   { methode: 'POST', pad: '/api/aanmeldlink', publiek: true, doe: aanmeldlink },
+  // Wie niet binnenraakt (0.68.0): ook altijd hetzelfde antwoord, en begrensd per dag.
+  { methode: 'POST', pad: '/api/aanmeldhulp', publiek: true, doe: aanmeldhulp },
   // De sessie (T20): publiek, want ze zijn de aanmelding zelf. Het
   // verversingstoken zit in een HttpOnly-cookie die enkel deze paden zien.
   { methode: 'POST', pad: '/api/sessie/start', publiek: true, doe: sessieStarten },
@@ -289,6 +293,9 @@ export const ROUTES = [
     doe: teamLeden,
   },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
+  { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
+  { methode: 'POST', pad: '/api/admin/aanmeldingen/koppelen', recht: 'personen.beheren', doe: aanmeldingKoppelen },
+  { methode: 'POST', pad: '/api/admin/aanmeldingen/weg', recht: 'personen.beheren', doe: aanmeldingWeg },
   { methode: 'GET', pad: '/api/admin/personen', recht: 'personen.beheren', doe: personenZoeken },
 
   // Eén persoon bekijken en aanpassen. Wat de bond levert, is zichtbaar maar

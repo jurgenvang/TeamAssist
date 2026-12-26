@@ -45,7 +45,7 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // de voornaam en de activiteit, enkel tegen een ondertekende link (antwoordlink.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
+    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
   ]);
 });

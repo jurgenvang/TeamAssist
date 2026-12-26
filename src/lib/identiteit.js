@@ -60,6 +60,8 @@ export async function identiteitVoor(db, { sub, email }) {
   await db.batch([
     db.prepare(`DELETE FROM accounts WHERE persoon_id = ? OR sub = ?`).bind(persoon.id, sub),
     db.prepare(`INSERT INTO accounts (sub, persoon_id, email) VALUES (?, ?, ?)`).bind(sub, persoon.id, email),
+    // Binnen: dan hoeft een beheerder er niet meer naar te kijken (0.68.0).
+    db.prepare(`DELETE FROM aanmeldingen_wachtrij WHERE sub = ? OR email = ?`).bind(sub, email),
   ]);
 
   await logSchrijf(db, {

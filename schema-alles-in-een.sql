@@ -174,7 +174,8 @@ CREATE TABLE aanmeldingen_wachtrij (
   email          TEXT NOT NULL,
   eerste_poging  TEXT NOT NULL DEFAULT (datetime('now')),
   laatste_poging TEXT NOT NULL DEFAULT (datetime('now')),
-  pogingen       INTEGER NOT NULL DEFAULT 1
+  pogingen       INTEGER NOT NULL DEFAULT 1,
+  naam           TEXT                               -- enkel bij wie zelf hulp vroeg; `sub` is dan 'vraag:' + adres
 );
 
 -- ---------------------------------------------------------------------------

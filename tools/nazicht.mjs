@@ -422,6 +422,23 @@ for (const t of tabs) {
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
   if (t === 'personen') {
+    // Wie raakt niet binnen (0.68.0): hulp vragen op het aanmeldscherm, en dan koppelen.
+    const c = await b.newContext({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' }); const q = await c.newPage();
+    q.on('pageerror', (e) => fouten.push(`aanmelden: ${e.message}`));
+    await q.route('**/api/sessie/vernieuw', (r) => r.fulfill({ status: 401, json: { fout: 'aanmelden vereist' } }));
+    await q.route('**/api/aanmeldlink', (r) => r.fulfill({ json: { boodschap: 'Is dat adres bij ons bekend, dan is er een link onderweg. Ze blijft een uur geldig.' } }));
+    await q.goto(`http://localhost:${poort}/`); await q.waitForSelector('#aanmelden:not([hidden])');
+    for (const [adres, naam] of [['niels.nieuw@voorbeeld.be', 'Niemand Niels'], ['iemand.met.een.heel.lang.adres@sportclub-voorbeeld.be', 'Oma Van Lena'], ['cora@x.be', 'Cora']]) {
+      await q.fill('#email', adres); await q.click('#aanmeldform button'); await q.waitForSelector('#hulpsectie:not([hidden])');
+      await q.$eval('#hulpsectie', (d) => { d.open = true; }); await q.fill('#hulpnaam', naam); await q.click('#hulpknop'); await q.waitForSelector('#hulpmelding:not([hidden])'); await q.waitForTimeout(150);
+    }
+    await q.screenshot({ path: `${UIT}/hulp.png` }); console.log(`  hulp: ${await q.$eval('#hulpmelding', (x) => x.innerText)}`); await c.close();
+    await p.evaluate(async () => (await import('/js/schermen/aanmeldingen.js')).laadAanmeldingen()); await p.$eval('#aanmeldingen', (d) => { d.open = true; });
+    const lang = p.locator('#aanmeldingenlijst > ul > li', { hasText: 'Oma' }); await lang.locator('input').fill('lena'); await lang.locator('button[type=submit]').click(); await p.waitForTimeout(300);
+    await p.locator('#aanmeldingen').screenshot({ path: `${UIT}/aanmeldingen.png` }); console.log(`  ${await p.$eval('#aanmeldingentitel', (x) => x.innerText)}`);
+    await p.evaluate(() => { window.confirm = (v) => { window.vraagtekst = v; return true; }; }); await p.click('#aanmeldingenlijst [data-koppel="nul"]'); await p.waitForSelector('#aanmeldingenmelding:not([hidden])');
+    console.log(`    ${(await p.evaluate(() => window.vraagtekst)).replace(/\n+/g, ' / ')} — ${await p.$eval('#aanmeldingenmelding', (x) => x.innerText)} — ${await p.$eval('#aanmeldingentitel', (x) => x.innerText)}`);
+    await p.reload(); await p.waitForSelector('#app:not([hidden])'); await naarTab('personen'); await p.$eval('#zonderploeg', (d) => { d.open = true; });
     // Wie nergens meer bij hoort (0.63.0): iemand aanduiden.
     await p.waitForTimeout(300);
     console.log(`  zonder ploeg: ${await p.$$eval('#zonderploeglijst li', (x) => x.map((y) => y.innerText.replace(/\s+/g, ' ')).join(' | '))}`);

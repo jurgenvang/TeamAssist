@@ -62,7 +62,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
         ],
       },
       { titel: 'Wat we bewaren, waarom, wie het ziet en hoelang', gegevens: true, tekst: [
-        `Meldt iemand zich aan met een e-mailadres dat we niet kennen, dan bewaren we dat adres tot ${WACHTRIJ_DAGEN} dagen na de laatste poging. ` +
+        `Meldt iemand zich aan met een e-mailadres dat we niet kennen, of vraagt iemand hulp bij het aanmelden, dan bewaren we dat adres, en de naam als die ingevuld is, tot ${WACHTRIJ_DAGEN} dagen na de laatste poging. ` +
           'Van scheidsrechters die geen lid zijn, bewaren we enkel de naam bij hun wedstrijd, zoals de bond die doorgeeft.',
         'De beheerders van de app kunnen ook rechtstreeks aan de databank, om problemen op te lossen.',
         'In een herinnering per mail staan knoppen om te antwoorden zonder aan te melden. Wie die mail heeft, kan ze gebruiken tot de antwoordtermijn voorbij is.',

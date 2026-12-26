@@ -81,6 +81,21 @@
         <button type="submit">Bevestigen</button>
       </form>
     </details>
+
+    <!-- Hulp vragen (0.68.0): pas zichtbaar na een poging -->
+    <details id="hulpsectie" hidden>
+      <summary>Geen mail gekregen, of raak je niet binnen?</summary>
+      <p class="klein">
+        Kijk eerst bij je ongewenste mail. Staat er niets, dan kent de club
+        <strong id="hulpadres"></strong> misschien niet. Vul je naam in, dan kijkt een beheerder het na.
+        Je naam en adres verdwijnen na een maand uit die lijst.
+      </p>
+      <form id="hulpform">
+        <input type="text" id="hulpnaam" placeholder="voornaam en naam" aria-label="Je voornaam en naam" required minlength="2" maxlength="100" autocomplete="name">
+        <button type="submit" id="hulpknop">Hulp vragen</button>
+      </form>
+      <div id="hulpmelding" class="melding" role="status" hidden></div>
+    </details>
     <p class="klein"><a href="/privacy.html" data-privacylink hidden>Privacyverklaring</a></p>
   </section>
 
@@ -363,6 +378,14 @@
         <tbody id="zoeklijf"></tbody>
       </table>
       <p id="zoekmelding" class="klein"></p>
+
+      <!-- Mislukte aanmeldingen (0.68.0) -->
+      <details class="deel" id="aanmeldingen">
+        <summary id="aanmeldingentitel">Wie raakt niet binnen?</summary>
+        <p class="klein">Wie op het aanmeldscherm hulp vroeg, of zich aanmeldde met een adres dat bij niemand staat. Koppel het adres aan het juiste lid. De app keek niet na of iemand is wie hij zegt. Twijfel je, bel dan eerst.</p>
+        <div id="aanmeldingenlijst"></div>
+        <div id="aanmeldingenmelding" class="melding" role="status" hidden></div>
+      </details>
 
       <details class="deel" id="zonderploeg">
         <summary>Wie hoort nergens meer bij?</summary>

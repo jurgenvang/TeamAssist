@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
+  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, vraagAanmeldhulp, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
 } from './api.js';
 import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
@@ -15,6 +15,7 @@ import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
 import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
+import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel } from './schermen/instellingen.js';
@@ -185,6 +186,9 @@ function laadScherm(tab, rechten) {
   if (tab === 'logboek') {
     laadLogboek();
   }
+  if (tab === 'personen') {
+    laadAanmeldingen();
+  }
   if (tab === 'ploegen') {
     laadPloegen();
     // De zaalkeuze van het reeksformulier: enkel voor wie reeksen aanmaakt.
@@ -314,9 +318,10 @@ async function voltooiAanmelding(start) {
     toon(
       'aanmeldmelding',
       'Je bent aangemeld, maar dit adres is nog niet gekoppeld aan iemand in TeamAssist. ' +
-        'Een beheerder moet je toevoegen.',
+        'Vraag hieronder hulp aan de club.',
       true
     );
+    toonHulp(uitkomst.body?.email);
     return;
   }
   if (uitkomst.status === 409) {
@@ -360,9 +365,30 @@ el('aanmeldform').addEventListener('submit', async (e) => {
     // tabblad.
     el('codesectie').dataset.email = email;
     el('codesectie').hidden = false;
+    toonHulp(email);
   } catch (fout) {
     toon('aanmeldmelding', `Versturen lukte niet: ${fout.message}`, true);
   }
+});
+
+/** Hulp vragen (0.68.0): pas na een poging, en voor het adres van die poging. */
+function toonHulp(email) {
+  if (!email) return;
+  el('hulpsectie').dataset.email = email;
+  el('hulpadres').textContent = email;
+  el('hulpsectie').hidden = false;
+}
+
+el('hulpform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  el('hulpknop').disabled = true;
+  try {
+    const mis = await vraagAanmeldhulp(el('hulpsectie').dataset.email, el('hulpnaam').value);
+    toon('hulpmelding', mis ? `Versturen lukte niet: ${mis}` : 'De club weet het. Je hoort het zodra je je kan aanmelden.', Boolean(mis));
+  } catch (fout) {
+    toon('hulpmelding', `Versturen lukte niet: ${fout.message}`, true);
+  }
+  el('hulpknop').disabled = false;
 });
 
 el('codeform').addEventListener('submit', async (e) => {
@@ -478,6 +504,7 @@ el('sjabloondownload').addEventListener('click', downloadSjabloon);
 el('sjabloonupload').addEventListener('click', uploadSjabloon);
 el('zoekknop').addEventListener('click', zoekPersonen);
 koppelZonderPloeg();
+koppelAanmeldingen();
 el('zoekterm').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();

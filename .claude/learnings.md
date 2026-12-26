@@ -228,3 +228,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   kent geen seizoen, dus een wedstrijd in het verkeerde seizoen blokkeert daarna de hele ploeg (0.67.0).
 - **Leid het seizoen van iets uit zijn datum af, niet uit wat nu actief is**, als het over het verleden gaat:
   juni wordt afgesloten in juli (0.67.0).
+- **Kijk na of een tabel ooit gevuld raakt voor je er een scherm op bouwt.** `aanmeldingen_wachtrij` bestond sinds het
+  begin, maar `aanmeldlink` houdt onbekende adressen al vóór Supabase tegen, dus er kwam bijna nooit iets in (0.68.0).

@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.67.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.66.0)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.67.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.66.0). **0.68.0** staat klaar op de werktak en vraagt eerst `migratie-0.68.0.sql`
 
 ---
 
@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.68.0 (wie raakt niet binnen)** — `migratie-0.68.0.sql` uitvoeren op `teamassist`, dan `schema-controle.sql`.
 - **0.67.0 (nieuw seizoen)** — *Configuratie → Nieuw seizoen* bekijken: klopt de stand van 2026-2027? Starten
   kan pas vanaf 1 mei 2027. Geen SQL.
 - **0.66.0 (antwoorden vanuit de mail)** — bij één ploeg de herinnering aanzetten en met het testadres
@@ -118,8 +119,8 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
-- Uit de doorlichting van 25 december 2026, nog niet beslist: de wachtrij van mislukte
-  aanmeldingen tonen, en leesbare namen bij Instellingen.
+- Uit de doorlichting van 25 december 2026, nog niet beslist: leesbare namen bij
+  Instellingen.
 - Niets meer vóór de overschakeling (I1 fase 5).
 
 ### Nog uit te klaren vóór er gebouwd kan worden
@@ -463,6 +464,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.68.0 | Wie raakt niet binnen? `aanmeldlink` weigert een onbekend adres vóór Supabase en bewaart het bewust niet, dus de wachtrij bleef leeg. Daarom kan wie niet binnenraakt zelf hulp vragen (`/api/aanmeldhulp`: naam en adres, altijd hetzelfde antwoord, 20 per dag samen, één bericht per dag). Een beheerder koppelt bij Personen, nooit vanzelf; bericht naar het oude adres; niet voor een ADMIN met een adres. SQL: `aanmeldingen_wachtrij.naam`. 1339 tests. |
 | 0.67.0 | Een nieuw seizoen starten (`src/routes/admin/seizoen.js`). Eén bundel: seizoen, ploegen met instellingen, naar keuze zaaluren, trainingsuren en begeleiding van de club, en dan pas actief. Kan vanaf 1 mei; terug tot de eerste antwoorden. Na een wissel wacht de nachtelijke ledenophaling (`leden_bron`). De gewone wedstrijdophaling filtert nu ook op het seizoen in de GUID. De facturatie leidt het seizoen af uit de maand. Taak `seizoen` (maandag 9 uur). Geen SQL. 1329 tests. |
 | 0.66.0 | Antwoorden vanuit de mail (`/antwoord.html`, `POST /api/antwoord`). De link is ondertekend (`src/lib/antwoordlink.js`), per speler, activiteit en ontvanger, en telt het mailadres mee: een nieuw adres maakt oude mails waardeloos. Openen en bevestigen zijn twee stappen, voor mailscanners. `verwittig()` krijgt daarvoor `mailInhoud`: links staan nooit in Mijn berichten, push of logboek. Omgeleid naar het testadres bewaart een link niets. Geen SQL. 1313 tests. |
 | 0.65.0 | De privacyverklaring (GDPR, deel 3; was gepland als 0.62.1), op `/privacy.html`, zonder aanmelden. De tekst staat in `src/lib/privacy.js`; termijnen en wie het ziet komen uit `inzage.js`. Een ontwerp tot een beheerder ze publiceert, en dat kan niet zonder contactadres. De drie instellingen zitten niet in de backup zonder persoonsgegevens, zodat een herstel nooit iets publiceert. Geen SQL. 1304 tests. |

@@ -231,6 +231,17 @@ export async function vraagAanmeldlink(email) {
   return body?.boodschap ?? '';
 }
 
+/** Laat de club weten dat je niet binnenraakt (0.68.0). Geeft null, of wat er misging. */
+export async function vraagAanmeldhulp(email, naam) {
+  const antwoord = await fetch('/api/aanmeldhulp', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, naam }),
+  });
+  if (antwoord.ok) return null;
+  return (await antwoord.json().catch(() => null))?.fout ?? `status ${antwoord.status}`;
+}
+
 /**
  * Bevestigt de zescijferige code uit de mail rechtstreeks bij Supabase, in
  * plaats van op de link te klikken.
