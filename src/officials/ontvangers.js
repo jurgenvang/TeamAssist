@@ -21,6 +21,9 @@ async function metRol(db, rollen) {
 /** Wie de officials beheert: elke actieve YOADM en ADMIN. */
 export const beheerders = (db) => metRol(db, ['YOADM', 'ADMIN']);
 
+/** De beheerders van de club: elke actieve ADMIN. */
+export const clubbeheerders = (db) => metRol(db, ['ADMIN']);
+
 /** Wie ook vanaf U14 fluit: elke actieve YO+. */
 export const yoPlus = (db) => metRol(db, ['YOPLUS']);
 

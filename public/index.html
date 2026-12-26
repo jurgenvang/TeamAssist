@@ -31,6 +31,7 @@
         <span>
           <strong id="topbalknaam"></strong>
           <span id="topbalkrollen" class="topbalk-rollen"></span>
+          <span id="topbalklidnr" class="topbalk-lidnr" hidden></span>
         </span>
       </button>
       <!-- Het meldingenbolletje: een badge op de naamknop, met een eigen klik
@@ -38,6 +39,8 @@
            eronder, die het menu opent. -->
       <button type="button" class="berichtenbadge" id="berichtenbadge" hidden>0</button>
       <div class="naammenu" id="naammenu" role="menu" hidden>
+        <!-- Het lidnummer op een telefoon; op een breder scherm staat het in de balk. -->
+        <div class="naammenu-kop" id="menulidnr" hidden></div>
         <!-- Enkel voor een beheerder; daaronder wat van jezelf is. -->
         <button type="button" role="menuitem" id="naammenu-testrol" hidden>Kijken als …</button>
         <button type="button" role="menuitem" id="naammenu-als" hidden>Aanmelden als …</button>
@@ -725,7 +728,47 @@
       <div class="paneel-kop"><h2>Mijn gegevens</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <p class="adres" id="emailadres"></p>
       <p class="klein" id="seizoenregel"></p>
-      <h3>Rollen</h3>
+
+      <!-- Gevuld door mijn-gegevens.js (0.62.0) -->
+      <label class="veld" id="gegevenswieblok" hidden><span>Gegevens van</span><select id="gegevenswie"></select></label>
+      <p id="gegevenslidnr"></p>
+      <div id="gegevensmelding" class="melding" role="status" hidden></div>
+      <form id="gegevensform" class="gegevensform">
+        <div id="gegevensvelden" class="gegevensvelden"></div>
+        <button type="submit">Bewaren</button>
+      </form>
+
+      <details class="deel" id="emaildeel">
+        <summary>E-mailadres wijzigen</summary>
+        <p class="klein">Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets.</p>
+        <form id="emailform">
+          <input type="email" id="nieuwemail" placeholder="nieuw e-mailadres" aria-label="Nieuw e-mailadres" autocomplete="email" required>
+          <button type="submit">Stuur een code</button>
+        </form>
+        <form id="emailcodeform" hidden>
+          <input type="text" id="emailcode" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="code uit de mail" aria-label="Code uit de mail" autocomplete="one-time-code" required>
+          <button type="submit">Bevestigen</button>
+        </form>
+        <div id="emailmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <details class="deel" id="inzagedeel">
+        <summary>Wat bewaren we?</summary>
+        <div id="inzagelijst"></div>
+        <button type="button" class="stil" id="inzagedownload" hidden>Alles downloaden</button>
+      </details>
+
+      <details class="deel">
+        <summary>Iets laten verbeteren of wissen</summary>
+        <p class="klein">Voor wat je hier niet zelf kan aanpassen. Je vraag gaat naar de beheerders van de club; je krijgt binnen een maand antwoord.</p>
+        <form id="vraagform" class="gegevensform">
+          <textarea id="vraagtekst" rows="4" maxlength="1000" aria-label="Je vraag" required></textarea>
+          <button type="submit">Versturen</button>
+        </form>
+        <div id="vraagmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <h3>Jouw rollen</h3>
       <ul class="lijst-rijen" id="rollenlijst"></ul>
       <p class="klein" id="geenrollen" hidden>Je hebt geen rol in de club. Een speler of ouder heeft die ook niet nodig.</p>
 

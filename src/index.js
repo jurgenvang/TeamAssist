@@ -24,6 +24,7 @@ import { agenda } from './routes/agenda.js';
 import { ploeggenoten } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
+import { gegevensTonen, gegevensBewaren, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
 import { meelezenTonen, meelezenZetten, meelezenAntwoord } from './routes/meelezen.js';
 import {
   officialsWedstrijden, beschikbaarheidZetten, probleemMelden, kandidatenTonen, aanduiden, vrijgeven,
@@ -130,6 +131,13 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: (c) => sessieStoppen(c) },
 
   { methode: 'GET', pad: '/api/mij', doe: mij },
+  // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt dat na.
+  { methode: 'GET', pad: '/api/mij/gegevens', doe: gegevensTonen },
+  { methode: 'POST', pad: '/api/mij/gegevens', doe: gegevensBewaren },
+  { methode: 'POST', pad: '/api/mij/gegevens/vraag', enkelZelf: true, doe: vraagAanClub },
+  { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
+  { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
+  { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
   // Aanmelden als iemand anders (T12). `enkelZelf`: kan niet terwijl je als een
   // ander aangemeld bent — omdat het van de persoon zelf moet komen, omdat het
   // zijn toestellen of zijn ongelezen berichten raakt, of omdat anderen er

@@ -1,0 +1,158 @@
+// Alles wat er over één persoon bewaard is (0.62.0, het recht op inzage).
+//
+// Per groep: de rijen, wie ze ziet en hoelang ze blijven. Een test legt dit
+// naast schema.sql: een nieuwe tabel of kolom met iemands gegevens die hier
+// ontbreekt, valt daar op. De termijnen staan in opkuis.js.
+//
+// Van anderen staat hier enkel wat die persoon in de app ook al ziet: de naam
+// van zijn ouder of kind. Wie iets invulde of wijzigde, blijft anoniem.
+
+import { meelezen } from './namens.js';
+
+const TOT_VERTREK = 'Tot 180 dagen nadat de club je als vertrokken aanduidt.';
+const DAARNA_ZONDER_NAAM = `${TOT_VERTREK} Daarna blijft het zonder je naam bewaard, voor de statistieken.`;
+const jaNee = (kolom) => `CASE ${kolom} WHEN 1 THEN 'ja' WHEN 0 THEN 'nee' END`;
+const WEDSTRIJD = `w.datum || ' ' || w.begin || ' tegen ' || coalesce(w.tegenstander, '?')`;
+
+/** Kolommen van `personen` die niet getoond worden, met de reden. */
+export const NIET_GETOOND = {
+  id: 'intern nummer', rel_guid: 'interne sleutel van de bond', is_testpersoon: 'nooit een echte persoon',
+  agenda_sleutel: 'geheim: wie de sleutel heeft, leest de agenda', agenda_sleutel_alles: 'idem',
+  laatste_aanmeldlink: 'staat bij Aanmelden', gsm_delen: 'wordt nergens gebruikt',
+  aanmelden_als: 'enkel voor beheerders', verborgen_tabs: 'staat bij Voorkeuren', donkere_modus: 'idem',
+  kanaal_voorkeur: 'idem', ouders_meelezen: 'idem',
+};
+
+export const GROEPEN = [
+  {
+    naam: 'Wie je bent', tabellen: ['personen'],
+    wie: 'Jij en de beheerders. Je naam en lidnummer ook de begeleiding van je ploeg; je naam ook je ploeggenoten en hun ouders.',
+    hoelang: TOT_VERTREK,
+    sql: `SELECT voornaam, achternaam, naam_vbl AS 'naam bij de bond', lid_nr AS lidnummer, geboortedatum,
+                 CASE naam_bron WHEN 'club' THEN 'de club of jezelf' ELSE 'de bond' END AS 'naam komt van',
+                 CASE geboortedatum_bron WHEN 'vbl' THEN 'de bond' ELSE 'de club of jezelf' END AS 'geboortedatum komt van',
+                 email AS 'e-mail', tel_gsm AS gsm, tel_vast AS 'vaste telefoon', straat, nummer, bus, postcode, gemeente,
+                 ${jaNee('actief')} AS actief, inactief_sinds AS 'niet meer actief sinds', aangemaakt AS toegevoegd, gewijzigd
+            FROM personen WHERE id = ?1`,
+  },
+  {
+    naam: 'Aanmelden', tabellen: ['accounts'], wie: 'De beheerders.', hoelang: TOT_VERTREK,
+    sql: `SELECT a.email AS 'e-mail', a.eerste_aanmelding AS 'eerste keer', a.laatste_aanmelding AS 'laatste keer',
+                 p.laatste_aanmeldlink AS 'laatste link of code'
+            FROM accounts a JOIN personen p ON p.id = a.persoon_id WHERE a.persoon_id = ?1`,
+  },
+  {
+    naam: 'Voorkeuren', tabellen: ['officials_voorkeuren'], wie: 'Jij en de beheerders.', hoelang: TOT_VERTREK,
+    sql: `SELECT p.donkere_modus AS uitzicht, p.kanaal_voorkeur AS 'berichten via', nullif(p.verborgen_tabs, '[]') AS 'verborgen schermen',
+                 ${jaNee('p.ouders_meelezen')} AS 'ouders lezen mee',
+                 ${jaNee('v.herinner_avond')} AS 'herinnering de avond ervoor', ${jaNee('v.herinner_ochtend')} AS 'herinnering de ochtend zelf',
+                 ${jaNee('v.gsm_delen')} AS 'gsm delen met wie mee fluit', v.bond_naam AS 'naam als scheidsrechter bij de bond',
+                 ${jaNee('v.bond_agenda')} AS 'aanduidingen van de bond in de agenda'
+            FROM personen p LEFT JOIN officials_voorkeuren v ON v.persoon_id = p.id WHERE p.id = ?1`,
+  },
+  {
+    naam: 'Toestellen voor meldingen', tabellen: ['push_abonnementen'], wie: 'Niemand anders.',
+    hoelang: 'Tot je de meldingen uitzet of het toestel ze weigert.',
+    sql: `SELECT toestel, aangemaakt AS sinds, laatst_ok AS 'laatste melding' FROM push_abonnementen WHERE persoon_id = ?1 ORDER BY id`,
+  },
+  {
+    naam: 'Ploegen', tabellen: ['team_spelers'], wie: 'De begeleiding, je ploeggenoten en hun ouders, en de beheerders.', hoelang: TOT_VERTREK,
+    sql: `SELECT ts.seizoen, coalesce(t.naam, ts.team_guid) AS ploeg, CASE ts.bron WHEN 'vbl' THEN 'de bond' ELSE 'de club' END AS 'komt van'
+            FROM team_spelers ts LEFT JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen
+           WHERE ts.persoon_id = ?1 ORDER BY ts.seizoen DESC, ploeg`,
+  },
+  {
+    naam: 'Rollen', tabellen: ['rollen'], wie: 'De beheerders. Van een coach ook zijn ploeg.', hoelang: TOT_VERTREK,
+    sql: `SELECT r.rol, t.naam AS ploeg, r.seizoen, CASE r.bron WHEN 'vbl' THEN 'de bond' ELSE 'de club' END AS 'komt van'
+            FROM rollen r LEFT JOIN teams t ON t.guid = r.team_guid AND t.seizoen = r.seizoen WHERE r.persoon_id = ?1 ORDER BY r.id`,
+  },
+  {
+    naam: 'Familie', tabellen: ['ouder_kind', 'ouder_toestemming'], wie: 'Je ouder of kind, en de beheerders.', hoelang: TOT_VERTREK,
+    sql: `SELECT CASE WHEN ok.kind_id = ?1 THEN 'ouder' ELSE 'kind' END AS band, p.voornaam || ' ' || p.achternaam AS naam,
+                 o.gevraagd_op AS 'toestemming gevraagd op', o.antwoord
+            FROM ouder_kind ok
+            JOIN personen p ON p.id = CASE WHEN ok.kind_id = ?1 THEN ok.ouder_id ELSE ok.kind_id END
+            LEFT JOIN ouder_toestemming o ON o.kind_id = ok.kind_id AND o.ouder_id = ok.ouder_id
+           WHERE ok.kind_id = ?1 OR ok.ouder_id = ?1 ORDER BY band DESC, naam`,
+  },
+  {
+    naam: 'Aanwezigheden', tabellen: ['aanwezigheden'], wie: 'De begeleiding van de ploeg en de beheerders.', hoelang: DAARNA_ZONDER_NAAM,
+    sql: `SELECT coalesce(tr.datum, w.datum) AS datum, a.soort, a.opgave_status AS 'zelf gezegd', a.opgave_reden AS reden,
+                 a.opgave_toelichting AS toelichting, a.vaststelling_status AS 'aan de zaal',
+                 CASE a.uitgesloten WHEN 1 THEN coalesce(a.uitgesloten_reden, 'ja') END AS 'niet geselecteerd'
+            FROM aanwezigheden a
+            LEFT JOIN trainingen tr ON a.soort = 'training' AND tr.id = a.activiteit_id
+            LEFT JOIN wedstrijden w ON a.soort = 'wedstrijd' AND w.id = a.activiteit_id
+           WHERE a.persoon_id = ?1 ORDER BY datum DESC`,
+  },
+  {
+    naam: 'Selecties', tabellen: ['wedstrijdselecties'], wie: 'De begeleiding; eens gepubliceerd ook de ploeg.', hoelang: TOT_VERTREK,
+    // Een klad is nog niet beslist en hoort niemand hier als eerste te lezen.
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd FROM wedstrijdselecties s JOIN wedstrijden w ON w.id = s.wedstrijd_id
+           WHERE s.persoon_id = ?1 AND w.selectie_gepubliceerd = 1 ORDER BY w.datum DESC`,
+  },
+  {
+    naam: 'Taken bij een wedstrijd', tabellen: ['wedstrijdtaken'], wie: 'De begeleiding, de ploeg en de beheerders.', hoelang: DAARNA_ZONDER_NAAM,
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, k.taak, k.probleem_reden AS 'gemeld probleem'
+            FROM wedstrijdtaken k JOIN wedstrijden w ON w.id = k.wedstrijd_id WHERE k.persoon_id = ?1 ORDER BY w.datum DESC`,
+  },
+  {
+    naam: 'Berichten', tabellen: ['berichten', 'mededeling_gezien'], priveVoorOuder: true, wie: 'Jij, en je ouders als zij meelezen.',
+    hoelang: '120 dagen. De welkomstmail tot je vertrek.',
+    sql: `SELECT verzonden, kanaal, onderwerp, inhoud, gelezen_op AS gelezen FROM berichten WHERE persoon_id = ?1
+          UNION ALL SELECT mg.weggeklikt_op, 'app', 'mededeling weggeklikt', m.tekst, NULL
+            FROM mededeling_gezien mg JOIN mededelingen m ON m.id = mg.mededeling_id WHERE mg.persoon_id = ?1
+          ORDER BY 1 DESC`,
+  },
+  {
+    naam: 'Mijn club', tabellen: ['mijnclub_ploegen'], wie: 'Niemand anders.', hoelang: TOT_VERTREK,
+    sql: `SELECT DISTINCT coalesce((SELECT t.naam FROM teams t WHERE t.guid = m.team_guid ORDER BY t.seizoen DESC LIMIT 1), m.team_guid) AS ploeg,
+                 ${jaNee('m.tonen')} AS tonen, ${jaNee('m.op_de_hoogte')} AS 'op de hoogte' FROM mijnclub_ploegen m WHERE m.persoon_id = ?1 ORDER BY ploeg`,
+  },
+  {
+    naam: 'Fluiten: beschikbaar', tabellen: ['officials_beschikbaarheid'], wie: 'De beheerders van de officials.', hoelang: TOT_VERTREK,
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, b.status, b.gewijzigd FROM officials_beschikbaarheid b JOIN wedstrijden w ON w.id = b.wedstrijd_id
+           WHERE b.persoon_id = ?1 ORDER BY w.datum DESC`,
+  },
+  {
+    naam: 'Fluiten: aangeduid', tabellen: ['officials_aanduidingen', 'officials_problemen', 'officials_vbl_aanduidingen'],
+    wie: 'De andere officials en de beheerders van de officials.', hoelang: `${TOT_VERTREK} Aanduidingen van de bond tot de wedstrijd voorbij is.`,
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, 'door de club' AS aangeduid, a.status,
+                 (SELECT group_concat(p.bericht, ' / ') FROM officials_problemen p WHERE p.wedstrijd_id = a.wedstrijd_id AND p.persoon_id = a.persoon_id) AS 'gemeld probleem'
+            FROM officials_aanduidingen a JOIN wedstrijden w ON w.id = a.wedstrijd_id WHERE a.persoon_id = ?1
+          UNION ALL SELECT ${WEDSTRIJD}, NULL, 'niet meer aangeduid', p.bericht
+            FROM officials_problemen p JOIN wedstrijden w ON w.id = p.wedstrijd_id
+           WHERE p.persoon_id = ?1 AND NOT EXISTS (SELECT 1 FROM officials_aanduidingen a WHERE a.wedstrijd_id = p.wedstrijd_id AND a.persoon_id = p.persoon_id)
+          UNION ALL SELECT datum || ' ' || uur || ' ' || thuis_naam || ' - ' || uit_naam, 'door de bond', NULL, NULL
+            FROM officials_vbl_aanduidingen WHERE persoon_id = ?1
+          ORDER BY 1 DESC`,
+  },
+  {
+    naam: 'Vergoedingen', tabellen: ['officials_vergoeding_regels', 'officials_vergoeding_verwerkt'],
+    wie: 'De financieel beheerder en de beheerders.', hoelang: 'Blijft met je naam bewaard, voor de boekhouding van de club.',
+    sql: `SELECT maand, soort, cat_label AS reeks, aantal, bedrag_cent / 100.0 AS euro FROM officials_vergoeding_regels
+           WHERE persoon_id = ?1 ORDER BY maand DESC, id`,
+  },
+  {
+    naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders.',
+    hoelang: 'Een jaar. Wat nog opvolging vraagt, tot het afgehandeld is.',
+    // Zonder de details: daar kunnen namen van anderen in staan.
+    sql: `SELECT tijdstip, wat FROM logboek WHERE wie = ?1 ORDER BY id DESC LIMIT 1000`,
+  },
+];
+
+/** @param {{id, email, geboortedatum, ouders_meelezen}} persoon  @param {boolean} doorOuder */
+export async function inzageVan(db, persoon, { doorOuder = false } = {}) {
+  // Beslisten kind en ouders dat de berichten enkel naar het kind gaan, dan
+  // zijn ze ook hier niet te lezen.
+  const afgeschermd = doorOuder && !meelezen(persoon).aan;
+  return Promise.all(
+    GROEPEN.map(async ({ naam, wie, hoelang, sql, priveVoorOuder }) => {
+      if (afgeschermd && priveVoorOuder) return { naam, wie, hoelang, rijen: [], afgeschermd: true };
+      const r = await db.prepare(sql).bind(persoon.id).all();
+      // Een leeg veld zegt niets; weglaten houdt het leesbaar.
+      const rijen = (r.results ?? []).map((rij) => Object.fromEntries(Object.entries(rij).filter(([, v]) => v !== null && v !== '')));
+      return { naam, wie, hoelang, rijen };
+    })
+  );
+}

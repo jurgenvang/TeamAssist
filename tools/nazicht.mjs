@@ -144,6 +144,7 @@ db._sqlite.exec(`
     ('leden-sync', datetime('now', '-2 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
     ('supabase-ping', datetime('now', '-70 minutes'), 'ok', 'wakker, geschreven'),
     ('supabase-ping', datetime('now', '-10 minutes'), 'ok', 'wakker, geschreven');
+  UPDATE personen SET lid_nr = '1' || substr('00000' || rowid * 7919, -5) WHERE id <> 'nul';
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
 `);
 
@@ -357,7 +358,31 @@ if (await p.$('[data-samen]')) {
   console.log(`  samen: ${await p.$eval('#agendamelding', (x) => x.innerText)} — nog ${await p.$eval('#agendalijst .teller b', (x) => x.innerText)}`);
   await foto('gezin-na');
 }
-await p.click('#naammenuknop'); await p.click('#naammenu-gegevens'); await foto('paneel-gegevens'); await p.keyboard.press('Escape');
+// Mijn gegevens (0.62.0): aanpassen, inkijken, en voor een kind.
+await p.click('#naammenuknop'); await p.screenshot({ path: `${UIT}/naammenu.png` });
+console.log(`  lidnummer: balk ${await p.isVisible('#topbalklidnr')}, menu ${await p.isVisible('#menulidnr')}`);
+await p.click('#naammenu-gegevens'); await foto('paneel-gegevens');
+const melding = async (id) => { await p.waitForTimeout(400); return p.$eval(`#${id}`, (x) => (x.hidden ? '(geen melding)' : x.innerText.replace(/\n/g, ' '))); };
+await p.fill('[data-gegeven=gemeente]', 'Leuven'); await p.click('#gegevensform [type=submit]');
+console.log(`  gegevens: ${await melding('gegevensmelding')}`);
+await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', 'max@x.be'); await p.click('#emailform button');
+console.log(`  e-mail: ${await melding('emailmelding')}`);
+await p.click('#inzagedeel > summary'); await p.waitForTimeout(500);
+await p.$$eval('#inzagelijst details', (d) => d.forEach((x) => { x.open = true; }));
+await p.click('#gegevensscherm > details:has(#vraagform) > summary'); await p.fill('#vraagtekst', 'Wis mijn vaste telefoon.'); await p.click('#vraagform button');
+console.log(`  vraag: ${await melding('vraagmelding')}`);
+await p.evaluate(() => { document.getElementById('gegevensscherm').scrollTop = 0; });
+await meet('gegevens-open');
+// Het paneel schuift zelf; voor de foto even zo hoog als zijn inhoud.
+await p.setViewportSize({ width: breedte, height: await p.$eval('#gegevensscherm', (x) => Math.min(x.scrollHeight + 100, 6000)) });
+await p.screenshot({ path: `${UIT}/gegevens-open.png` });
+await p.setViewportSize({ width: breedte, height: 800 });
+const [bestand] = await Promise.all([p.waitForEvent('download'), p.click('#inzagedownload')]);
+console.log(`  download: ${bestand.suggestedFilename()}, ${JSON.parse(readFileSync(await bestand.path(), 'utf8')).groepen.length} groepen`);
+if (await p.isVisible('#gegevenswie')) {
+  await p.selectOption('#gegevenswie', { index: 1 }); await p.waitForTimeout(400); await foto('gegevens-kind');
+}
+await p.keyboard.press('Escape');
 // Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
 if (await p.$('#mijnploegenlijst details')) {
   await p.click('#mijnploegenlijst details summary');

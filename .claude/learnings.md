@@ -204,3 +204,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   als *finn* en *yara* wel (0.60.0).
 - **Een nieuwe instelling krijgt `groep`, `naam` en bij een keuze `namen`** in `INSTELBAAR`. Een
   test houdt keuzes en namen naast elkaar: verwisseld zou 'testadres' naar de leden sturen (0.60.0).
+- **Het e-mailadres is de sleutel van een account.** Laat het enkel wijzigen met een bewijs dat iemand
+  de mailbox heeft, en neem het adres uit dat bewijs, niet uit het verzoek (0.62.0).
+- **Een nieuwe tabel of kolom met iets over een persoon hoort in `src/lib/inzage.js`**; een test
+  vergelijkt met het schema. Zet een query altijd tussen backticks: `testpersoon.test.mjs` leest enkel die (0.62.0).
+- **Een veld dat iemand zelf mag wijzigen, kan elders een recht bepalen.** De geboortedatum bepaalt of
+  ouders meelezen (0.62.0).

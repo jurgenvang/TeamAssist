@@ -29,6 +29,7 @@ const AANGEDUID = 'enkel wie aangeduid is, en de testpersoon kan niet aangeduid 
 const MAG_ZONDER = {
   'lib/aanmeldenals.js': [1, EEN],
   'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
+  'lib/inzage.js': [4, `${EEN}; en ${ZELF}`],
   'lib/namens.js': [1, ZELF],
   'lib/opkuis.js': [1, 'wissen wat op te verwijderen staat'],
   'lib/persoonwijzigen.js': [1, EEN],
@@ -53,6 +54,7 @@ const MAG_ZONDER = {
   'routes/berichten.js': [2, ZELF],
   'routes/meelezen.js': [2, EEN],
   'routes/mij.js': [1, ZELF],
+  'routes/mijngegevens.js': [4, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/push.js': [2, EEN],
 };
 

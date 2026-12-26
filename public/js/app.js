@@ -6,6 +6,7 @@ import {
 import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
@@ -82,7 +83,14 @@ function toonApp(gegevens) {
   el('topbalknaam').textContent = naam;
   el('topbalkrollen').textContent = (gegevens.rollen ?? []).join(', ') || 'geen rol';
 
-  el('emailadres').textContent = gegevens.persoon.email || '';
+  // Het lidnummer: in de balk waar er plaats is, anders bovenaan het menu (CSS).
+  const lidnr = gegevens.persoon.lid_nr;
+  for (const id of ['topbalklidnr', 'menulidnr']) {
+    el(id).hidden = !lidnr;
+    el(id).textContent = lidnr ? `lidnr. ${lidnr}` : '';
+  }
+
+  el('emailadres').textContent = gegevens.persoon.email ? `Aangemeld met ${gegevens.persoon.email}` : '';
   el('seizoenregel').textContent = `Seizoen ${gegevens.seizoen.naam}`;
 
   const rollen = gegevens.rollen ?? [];
@@ -432,8 +440,9 @@ el('naammenu-documenten').addEventListener('click', () => {
 });
 el('naammenu-gegevens').addEventListener('click', () => {
   sluitNaammenu();
-  openPaneel('gegevensscherm');
+  toonMijnGegevens();
 });
+koppelMijnGegevens();
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();
 });

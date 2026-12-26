@@ -64,6 +64,13 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/agenda',
       // De agendalink (0.57.0): enkel van wie aangemeld is.
       '/api/mij/agendalink',
+      // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt ouder_kind na.
+      '/api/mij/gegevens',
+      '/api/mij/gegevens',
+      '/api/mij/gegevens/vraag',
+      '/api/mij/inzage',
+      '/api/mij/email/code',
+      '/api/mij/email',
       // Mijn club (T7): enkel je eigen keuze en de wedstrijden van gevolgde ploegen.
       '/api/mijnclub',
       '/api/mijnclub/ploegen',

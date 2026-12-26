@@ -99,8 +99,11 @@ async function isEnigeBeheerder(db, id) {
  * de UPDATE terecht — een aanroeper die alle velden aanbiedt zonder dat ze
  * veranderen, zou anders elke bron-vlag op 'club' zetten en de synchronisatie
  * voor die persoon voorgoed uitschakelen.
+ *
+ * `bewezen`: het nieuwe adres is al bevestigd met een code (mijngegevens.js).
+ * Een tikfout kan dan niet meer, dus ook de enige beheerder mag.
  */
-export async function pasPersoonAan(db, id, aangeboden) {
+export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}) {
   // Een adres altijd in kleine letters: zo staat het ook in het token, en met
   // een hoofdletter erin raakte die persoon niet binnen.
   const velden = aangeboden.email ? { ...aangeboden, email: aangeboden.email.toLowerCase() } : aangeboden;
@@ -116,7 +119,7 @@ export async function pasPersoonAan(db, id, aangeboden) {
   // Een nieuw adres sluit het oude meteen af (identiteit.js). Een tikfout bij de
   // enige beheerder zou de club dus buitensluiten.
   const nieuwAdres = Object.hasOwn(velden, 'email') && velden.email !== String(bestaand.email ?? '').toLowerCase();
-  if (nieuwAdres && bestaand.email && (await isEnigeBeheerder(db, id))) {
+  if (!bewezen && nieuwAdres && bestaand.email && (await isEnigeBeheerder(db, id))) {
     return { fout: 'dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten' };
   }
 

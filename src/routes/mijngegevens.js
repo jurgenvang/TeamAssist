@@ -1,0 +1,208 @@
+// Mijn gegevens: bekijken, aanpassen en opvragen (0.62.0).
+//
+// Zoals bij de voorkeuren wijzigt iemand hier enkel zichzelf, of zijn eigen
+// minderjarig kind. De persoon komt uit het token; `voor` telt pas als
+// ouder_kind het bevestigt.
+
+import { json, fout, leesJson } from '../lib/http.js';
+import { logSchrijf } from '../lib/logboek.js';
+import { schoon, pasPersoonAan } from '../lib/persoonwijzigen.js';
+import { isMinderjarig, kinderenVan, oudersVan } from '../lib/namens.js';
+import { inzageVan } from '../lib/inzage.js';
+import { verifieerToken } from '../lib/supabase.js';
+import { verwittig } from '../lib/verwittigen.js';
+import { clubbeheerders } from '../officials/ontvangers.js';
+import { normaliseerEmail, vraagLinkAan, WACHTTIJD_SECONDEN } from './aanmeldlink.js';
+
+// Het lidnummer en de naam bij de bond horen hier bewust niet bij: die zijn van
+// Basketbal Vlaanderen. Het e-mailadres heeft een eigen weg, met een code.
+export const ZELF_AANPASBAAR = ['voornaam', 'achternaam', 'geboortedatum', 'tel_gsm', 'tel_vast', 'straat', 'nummer', 'bus', 'postcode', 'gemeente'];
+const VERPLICHT = { voornaam: 'een voornaam is verplicht', achternaam: 'een achternaam is verplicht' };
+const MAX_LENGTE = 100;
+export const CODES_PER_DAG = 5;
+export const VRAGEN_PER_DAG = 3;
+const VRAAG_LOGREGEL = 'vraag over bewaarde gegevens';
+const CODE_LOGREGEL = 'code voor een nieuw e-mailadres gevraagd';
+
+const vandaagAl = (db, id, wat) =>
+  db.prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 day')`).bind(id, wat).first('n');
+
+/** De persoon om wie het gaat, of null als dat niet mag. */
+async function doelwit(db, persoon, voor) {
+  if (!voor || voor === persoon.id) return { doel: persoon, namens: false };
+  const kind = (await kinderenVan(db, persoon.id)).find((k) => k.id === voor);
+  // Een meerderjarig kind beslist zelf over zijn gegevens.
+  if (!kind || !isMinderjarig(kind.geboortedatum)) return null;
+  return { doel: await db.prepare(`SELECT * FROM personen WHERE id = ?`).bind(voor).first(), namens: true };
+}
+
+/**
+ * Een minderjarige met ouders in de app past zijn geboortedatum niet zelf aan:
+ * wie zich meerderjarig maakt, zet daarmee het meelezen van zijn ouders uit
+ * zonder hun toestemming (namens.js).
+ */
+async function vast(db, { doel, namens }) {
+  if (namens || !isMinderjarig(doel.geboortedatum)) return [];
+  return (await oudersVan(db, doel.id)).length ? ['geboortedatum'] : [];
+}
+
+/** GET /api/mij/gegevens?voor= */
+export async function gegevensTonen({ db, persoon, request }) {
+  const wie = await doelwit(db, persoon, new URL(request.url).searchParams.get('voor'));
+  if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
+  const { doel } = wie;
+  const kinderen = (await kinderenVan(db, persoon.id)).filter((k) => isMinderjarig(k.geboortedatum));
+  return json({
+    id: doel.id,
+    velden: Object.fromEntries(ZELF_AANPASBAAR.map((v) => [v, doel[v] ?? null])),
+    vast: await vast(db, wie),
+    email: doel.email ?? null,
+    email_aanpasbaar: !wie.namens,
+    lid_nr: doel.lid_nr ?? null,
+    kinderen: kinderen.map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim() })),
+  });
+}
+
+/** POST /api/mij/gegevens  { voor?, voornaam?, … } */
+export async function gegevensBewaren({ db, persoon, request }) {
+  const body = (await leesJson(request)) ?? {};
+  const wie = await doelwit(db, persoon, body.voor);
+  if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
+
+  const velden = {};
+  for (const veld of ZELF_AANPASBAAR) if (Object.hasOwn(body, veld)) velden[veld] = schoon(body[veld]);
+  if (!Object.keys(velden).length) return fout(400, 'er valt niets te wijzigen');
+  for (const [veld, uitleg] of Object.entries(VERPLICHT)) {
+    if (Object.hasOwn(velden, veld) && !velden[veld]) return fout(400, uitleg);
+  }
+  if (Object.values(velden).some((v) => v && v.length > MAX_LENGTE)) return fout(400, `hoogstens ${MAX_LENGTE} tekens per veld`);
+  const vandaag = new Date().toISOString().slice(0, 10);
+  if (velden.geboortedatum && (velden.geboortedatum > vandaag || velden.geboortedatum < '1900')) return fout(400, 'die geboortedatum kan niet');
+  for (const veld of await vast(db, wie)) {
+    if (Object.hasOwn(velden, veld) && velden[veld] !== (wie.doel[veld] ?? null)) {
+      return fout(403, 'je geboortedatum laat je door je ouder of de club aanpassen');
+    }
+  }
+
+  const uit = await pasPersoonAan(db, wie.doel.id, velden);
+  if (uit.fout) return fout(400, uit.fout);
+  if (uit.gewijzigd.length) {
+    // De namen van de velden, niet de waarden: het logboek is geen adreslijst.
+    await logSchrijf(db, {
+      soort: 'beheer', wie: persoon.id, wat: wie.namens ? 'gegevens van een kind aangepast' : 'eigen gegevens aangepast',
+      details: `${wie.doel.voornaam} ${wie.doel.achternaam}: ${uit.gewijzigd.join(', ')}`,
+    });
+  }
+  return json({ gewijzigd: uit.gewijzigd });
+}
+
+/**
+ * POST /api/mij/email/code  { email } — stap 1 van een nieuw adres.
+ *
+ * Het adres is de sleutel om binnen te raken. Een tikfout sluit iemand buiten,
+ * en met andermans adres kan die binnen. Daarom stuurt Supabase eerst een code
+ * naar het nieuwe adres, zoals bij het aanmelden.
+ */
+export async function emailCode({ db, env, persoon, request }) {
+  const email = normaliseerEmail((await leesJson(request))?.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > MAX_LENGTE) return fout(400, 'dat is geen e-mailadres');
+  if (email === String(persoon.email ?? '').toLowerCase()) return fout(400, 'dat is al je adres');
+
+  const [wacht, vandaag] = await Promise.all([
+    db.prepare(`SELECT 1 AS ja FROM personen WHERE id = ? AND laatste_aanmeldlink > datetime('now', ?)`).bind(persoon.id, `-${WACHTTIJD_SECONDEN} seconds`).first(),
+    vandaagAl(db, persoon.id, CODE_LOGREGEL),
+  ]);
+  if (wacht) return fout(429, 'er vertrok net al een mail; wacht een minuut');
+  if (vandaag >= CODES_PER_DAG) return fout(429, 'dat was de laatste poging voor vandaag; vraag de club om je adres te wijzigen');
+
+  // Eerst noteren: zonder regel telt de grens niet, en dan vertrekt er niets.
+  if (!(await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: CODE_LOGREGEL }))) return fout(503, 'dat lukt nu even niet');
+  await db.prepare(`UPDATE personen SET laatste_aanmeldlink = datetime('now') WHERE id = ?`).bind(persoon.id).run();
+
+  // Staat het adres al bij iemand, dan vertrekt er niets, en is het antwoord
+  // hetzelfde: anders kan elk lid uitzoeken wie er nog lid is.
+  const bezet = await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ?`).bind(email).first();
+  if (!bezet) {
+    try {
+      await vraagLinkAan(env, email, new URL(request.url).origin);
+    } catch (e) {
+      await logSchrijf(db, { soort: 'fout', wie: persoon.id, wat: 'code voor een nieuw e-mailadres niet verstuurd', details: String(e.message || e), afgehandeld: 0 });
+      return fout(502, 'de mail kon niet vertrekken; probeer het straks opnieuw');
+    }
+  }
+  return json({ ok: true });
+}
+
+/**
+ * POST /api/mij/email  { bewijs } — stap 2. `bewijs` is het token dat Supabase gaf
+ * voor de code: het adres komt daaruit, nooit uit het verzoek zelf.
+ */
+export async function emailWijzigen(ctx) {
+  const { db, env, persoon, request } = ctx;
+  const bewijs = (await leesJson(request))?.bewijs;
+  if (typeof bewijs !== 'string' || !bewijs) return fout(400, 'het bewijs ontbreekt');
+  let email;
+  try {
+    ({ email } = await verifieerToken(bewijs, env));
+  } catch (e) {
+    return e.storing ? fout(503, 'het aanmeldsysteem is even niet bereikbaar') : fout(400, 'die code is niet meer geldig');
+  }
+  if (await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ? AND id <> ?`).bind(email, persoon.id).first()) {
+    return fout(409, 'dat e-mailadres staat al bij iemand anders');
+  }
+  // Naar het oude adres, dus voor de wijziging: wie dit niet zelf deed, moet het weten.
+  if (persoon.email && persoon.email.toLowerCase() !== email) {
+    await verwittig(ctx, {
+      persoon_id: persoon.id, soort: 'systeem', onderwerp: 'Je e-mailadres is gewijzigd', kort: 'Je e-mailadres is gewijzigd',
+      inhoud: `Je meldt je voortaan aan met ${email}.\n\nWas jij dit niet? Laat het meteen weten aan de club.`,
+    });
+  }
+  const uit = await pasPersoonAan(db, persoon.id, { email }, { bewezen: true });
+  if (uit.fout) return fout(uit.fout.includes('iemand anders') ? 409 : 400, uit.fout);
+  await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'eigen e-mailadres gewijzigd' });
+  return json({ email });
+}
+
+/** GET /api/mij/inzage?voor= — alles wat er over iemand bewaard is. */
+export async function inzage({ db, persoon, request }) {
+  const wie = await doelwit(db, persoon, new URL(request.url).searchParams.get('voor'));
+  if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
+  return json({
+    naam: `${wie.doel.voornaam} ${wie.doel.achternaam}`.trim(),
+    opgemaakt: new Date().toISOString(),
+    groepen: await inzageVan(db, wie.doel, { doorOuder: wie.namens }),
+  });
+}
+
+/**
+ * POST /api/mij/gegevens/vraag  { voor?, tekst } — iets laten verbeteren of wissen.
+ *
+ * De regel in het logboek blijft open tot een beheerder ze afhandelt: de club
+ * heeft een maand om te antwoorden, ook als de mail niet aankwam.
+ */
+export async function vraagAanClub(ctx) {
+  const { db, persoon, request } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  const wie = await doelwit(db, persoon, body.voor);
+  if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
+  const tekst = schoon(body.tekst);
+  if (!tekst) return fout(400, 'schrijf eerst wat je wil laten verbeteren of wissen');
+  if (tekst.length > 1000) return fout(400, 'hoogstens 1000 tekens');
+  if ((await vandaagAl(db, persoon.id, VRAAG_LOGREGEL)) >= VRAGEN_PER_DAG) return fout(429, 'je stelde vandaag al drie vragen; de club antwoordt je');
+
+  const naam = (p) => `${p.voornaam} ${p.achternaam}`.trim();
+  const over = wie.namens ? `${naam(persoon)}, over ${naam(wie.doel)}` : naam(persoon);
+  const bewaard = await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: VRAAG_LOGREGEL, details: `${over}: ${tekst}`, afgehandeld: 0 });
+  if (!bewaard) return fout(503, 'dat lukt nu even niet');
+  for (const id of await clubbeheerders(db)) {
+    try {
+      await verwittig(ctx, {
+        persoon_id: id, soort: 'systeem', onderwerp: 'Vraag over bewaarde gegevens', kort: `Vraag over bewaarde gegevens van ${over}`,
+        inhoud: `${over}, vraagt:\n\n${tekst}\n\nAntwoord binnen een maand${persoon.email ? `, op ${persoon.email}` : ''}. De vraag staat open in het logboek tot je ze afhandelt.`,
+      });
+    } catch {
+      // De vraag staat in het logboek; een mislukt bericht verandert daar niets aan.
+    }
+  }
+  return json({ ok: true });
+}

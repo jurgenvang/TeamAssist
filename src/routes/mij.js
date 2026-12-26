@@ -99,6 +99,7 @@ export async function mij(ctx) {
       voornaam: persoon.voornaam,
       achternaam: persoon.achternaam,
       email: persoon.email,
+      lid_nr: persoon.lid_nr ?? null,
       donkere_modus: persoon.donkere_modus,
       kanaal_voorkeur: persoon.kanaal_voorkeur,
     },

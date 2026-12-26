@@ -147,6 +147,12 @@
   .topbalk-rollen { display: block; font-size: .7rem; letter-spacing: .04em; opacity: .75; }
   .topbalk-rollen.beheer { color: var(--merk-accent, #e8a317); opacity: 1; font-weight: 600; }
 
+  .topbalk-lidnr { display: block; font-size: .65rem; opacity: .65; }
+  #menulidnr { text-transform: none; }
+  /* Op een telefoon nemen naam en rollen de plaats al in: het lidnummer staat dan in het menu. */
+  @media (max-width: 30rem) { .topbalk-lidnr { display: none; } }
+  @media (min-width: 30.01rem) { #menulidnr { display: none; } }
+
   .naammenu {
     position: absolute;
     right: 0;
@@ -881,3 +887,18 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .samen > .alslink { min-height: 44px; }
 .samen-rij { padding: .5rem 0; min-height: 44px; border-top: 1px solid var(--lijn); font-size: .92rem; }
 .samen-wat { display: block; }
+
+/* Mijn gegevens (0.62.0) */
+.gegevensform { display: block; margin-bottom: 1rem; }
+.gegevensform textarea { display: block; width: 100%; margin-bottom: .5rem; }
+.gegevensvelden { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem .6rem; margin-bottom: .75rem; }
+.gegevensvelden .veld { grid-column: span 3; margin: 0; }
+.gegevensvelden .breed { grid-column: span 6; }
+.gegevensvelden .derde { grid-column: span 2; }
+.gegevensvelden .rest { grid-column: span 4; }
+.gegevensvelden input:disabled { background: var(--vlak); color: var(--gedempt); }
+.inzagerij { margin: .5rem 0; padding: .5rem 0; border-top: 1px solid var(--lijn); font-size: .85rem; overflow-wrap: anywhere; }
+.inzagerij div { margin: .1rem 0; }
+.inzagerij b { font-weight: 400; color: var(--gedempt); }
+#inzagelijst details { margin: .3rem 0; }
+#inzagedownload { margin-top: .75rem; }
