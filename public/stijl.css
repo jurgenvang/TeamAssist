@@ -669,7 +669,7 @@ textarea {
 .log-regel button { margin: 0; padding: .25rem .6rem; font-size: .78rem; }
 .log-status { font-size: .78rem; font-weight: 700; color: var(--gedempt); }
 .log-status[data-status="ok"] { color: var(--groen-tekst); }
-.log-status[data-status="fout"] { color: var(--rood-tekst); }
+.log-status[data-status="fout"], .log-status[data-status="stil"] { color: var(--rood-tekst); }
 .log-status[data-status="deels"] { color: var(--amber-tekst); }
 .log-taak { margin: .3rem 0; font-size: .88rem; }
 .log-taak summary { font-weight: 400; font-size: .88rem; }

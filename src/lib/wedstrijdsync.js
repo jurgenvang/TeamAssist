@@ -70,6 +70,7 @@ export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILL
   const uitslagBijgewerkt = [];
   const onleesbareDatums = [];
   const onvolledig = [];
+  const zonderMoment = [];
 
   for (const ruw of gevonden) {
     const w = verwerkVblRij(ruw);
@@ -77,7 +78,11 @@ export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILL
 
     const oud = bestaandOpGuid.get(w.wedstrijd_guid);
     if (!oud) {
-      nieuw.push(w);
+      // Nog zonder datum of uur: die komt erbij zodra de bond ze invult. Tot
+      // 0.60.1 telde ze elke ronde opnieuw als 'nieuw', zonder ooit bewaard te
+      // worden.
+      if (w.datum && w.begin) nieuw.push(w);
+      else zonderMoment.push(w);
       continue;
     }
 
@@ -128,6 +133,7 @@ export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILL
     genegeerd_verdwenen: teVeelWeg ? verdwenen : [],
     onleesbare_datums: onleesbareDatums,
     onvolledig,
+    zonder_moment: zonderMoment,
     status: teVeelWeg ? 'deels' : 'ok',
     melding: teVeelWeg
       ? `${verdwenen.length} van ${bestaand.length} wedstrijden ontbraken; er is niets ` +

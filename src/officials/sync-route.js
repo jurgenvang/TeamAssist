@@ -3,7 +3,8 @@
 // de rijen van gevolgde ploegen er dan al staan.
 
 import { json, fout } from '../lib/http.js';
-import { logSchrijf } from '../lib/logboek.js';
+import { logSchrijf, logSchrijfAlle } from '../lib/logboek.js';
+import { voerBundelUit } from '../lib/bundel.js';
 import { haalVbl } from '../lib/vbl.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { maakOfficialsplan, orgMatchesUrl } from './sync.js';
@@ -35,32 +36,38 @@ async function lees(db, seizoen) {
 }
 
 async function voerUit(db, seizoen, plan) {
+  // Alles in bundels (zie bundel.js): dit zijn er meer dan duizend per ronde.
+  const opdrachten = [];
+  const logregels = [];
+
   for (const w of plan.nieuweWedstrijden) {
-    await db
-      .prepare(
-        `INSERT OR IGNORE INTO wedstrijden
-               (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander,
-                locatie_tekst, vbl_acc_guid, uitslag, wijzigingshash, laatst_gezien)
-             VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, datetime('now'))`
-      )
-      .bind(w.wedstrijd_guid, w.team_guid, seizoen, w.datum, w.begin, w.tegenstander,
-        w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(
+          `INSERT OR IGNORE INTO wedstrijden
+                 (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander,
+                  locatie_tekst, vbl_acc_guid, uitslag, wijzigingshash, laatst_gezien)
+               VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, datetime('now'))`
+        )
+        .bind(w.wedstrijd_guid, w.team_guid, seizoen, w.datum, w.begin, w.tegenstander,
+          w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash)
+    );
   }
 
   for (const w of plan.basisGewijzigd) {
-    await db
-      .prepare(
-        `UPDATE wedstrijden SET datum = ?, begin = ?, tegenstander = ?, locatie_tekst = ?, vbl_acc_guid = ?,
-                uitslag = ?, wijzigingshash = ?, bij_bond = 1, laatst_gezien = datetime('now')
-          WHERE id = ?`
-      )
-      .bind(w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash, w.id)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(
+          `UPDATE wedstrijden SET datum = ?, begin = ?, tegenstander = ?, locatie_tekst = ?, vbl_acc_guid = ?,
+                  uitslag = ?, wijzigingshash = ?, bij_bond = 1, laatst_gezien = datetime('now')
+            WHERE id = ?`
+        )
+        .bind(w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash, w.id)
+    );
     // Enkel wat nog moet komen: een verschuiving van een gespeelde wedstrijd
     // vraagt niemands aandacht.
     if (w.toekomst) {
-      await logSchrijf(db, {
+      logregels.push({
         soort: 'officials',
         wat: `wedstrijd gewijzigd: ${w.wedstrijd_guid}`,
         details: `was ${w.was.datum} ${w.was.begin} ${w.was.locatie_tekst ?? ''}, wordt ${w.datum} ${w.begin} ${w.locatie_tekst ?? ''}`,
@@ -72,41 +79,42 @@ async function voerUit(db, seizoen, plan) {
   // Een uitslag of een niet-gewijzigde rij van een niet-gevolgde ploeg: enkel
   // als gezien markeren en de uitslag bijwerken.
   for (const w of plan.officialsBijwerken) {
-    await db
-      .prepare(`UPDATE wedstrijden SET uitslag = coalesce(?, uitslag), laatst_gezien = datetime('now') WHERE id = ? AND bron = 'vbl'`)
-      .bind(w.uitslag, w.id)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(`UPDATE wedstrijden SET uitslag = coalesce(?, uitslag), laatst_gezien = datetime('now') WHERE id = ? AND bron = 'vbl'`)
+        .bind(w.uitslag, w.id)
+    );
   }
 
+  // Een nieuwe wedstrijd kreeg haar id pas hierboven, in dezelfde bundel: D1
+  // zoekt het zelf op.
   for (const o of plan.officialsNieuw) {
-    const id = o.id ?? (await db
-      .prepare(`SELECT id FROM wedstrijden WHERE wedstrijd_guid = ? AND team_guid = ?`)
-      .bind(o.wedstrijd_guid, o.team_guid)
-      .first('id'));
-    if (!id) continue;
-    await db
-      .prepare(
-        `INSERT OR IGNORE INTO officials_wedstrijd
-               (wedstrijd_id, cat_code, poule_naam, off_namen, off_aantal, forfait, scope, scope_reden, scope_op, hash)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(id, o.cat_code, o.poule_naam, JSON.stringify(o.off_namen), o.off_aantal, o.forfait,
-        o.scope ? 1 : 0, o.scope ? 'auto' : null, o.scope ? new Date().toISOString() : null, o.hash)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(
+          `INSERT OR IGNORE INTO officials_wedstrijd
+                 (wedstrijd_id, cat_code, poule_naam, off_namen, off_aantal, forfait, scope, scope_reden, scope_op, hash)
+               SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM wedstrijden WHERE wedstrijd_guid = ? AND team_guid = ?`
+        )
+        .bind(o.cat_code, o.poule_naam, JSON.stringify(o.off_namen), o.off_aantal, o.forfait,
+          o.scope ? 1 : 0, o.scope ? 'auto' : null, o.scope ? new Date().toISOString() : null, o.hash,
+          o.wedstrijd_guid, o.team_guid)
+    );
   }
 
   // De scheidsrechters van de bond zitten bewust niet in de hash: ze
   // veranderen vaak. Ze worden wel altijd bijgewerkt — de woensdagregel en
   // 'nog nodig' leunen erop. Scope en de bevestiging blijven staan.
   for (const o of plan.officialsBijwerken) {
-    await db
-      .prepare(
-        `UPDATE officials_wedstrijd
-            SET cat_code = ?, poule_naam = ?, off_namen = ?, off_aantal = ?, off_gewist = 0, forfait = ?, hash = ?
-          WHERE wedstrijd_id = ?`
-      )
-      .bind(o.cat_code, o.poule_naam, JSON.stringify(o.off_namen), o.off_aantal, o.forfait, o.hash, o.id)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(
+          `UPDATE officials_wedstrijd
+              SET cat_code = ?, poule_naam = ?, off_namen = ?, off_aantal = ?, off_gewist = 0, forfait = ?, hash = ?
+            WHERE wedstrijd_id = ?`
+        )
+        .bind(o.cat_code, o.poule_naam, JSON.stringify(o.off_namen), o.off_aantal, o.forfait, o.hash, o.id)
+    );
   }
 
   const vandaag = new Date().toISOString().slice(0, 10);
@@ -115,7 +123,7 @@ async function voerUit(db, seizoen, plan) {
     // zichtbaar maken. Voorbije forfaits niet: dat gaf in YOAssist bij de
     // eerste ronde een vloed aan openstaande regels.
     if (f.datum >= vandaag) {
-      await logSchrijf(db, {
+      logregels.push({
         soort: 'officials',
         wat: `forfait: ${f.wedstrijd_guid}`,
         details: `${f.datum} ${f.begin} — ${f.forfait === 'thuis' ? 'thuisploeg' : f.forfait === 'uit' ? 'bezoekers' : 'beide ploegen'}`,
@@ -125,8 +133,11 @@ async function voerUit(db, seizoen, plan) {
   }
 
   for (const w of plan.verdwenen) {
-    await db.prepare(`UPDATE wedstrijden SET bij_bond = 0 WHERE id = ?`).bind(w.id).run();
+    opdrachten.push(db.prepare(`UPDATE wedstrijden SET bij_bond = 0 WHERE id = ?`).bind(w.id));
   }
+
+  await voerBundelUit(db, opdrachten);
+  await logSchrijfAlle(db, logregels);
 
   // Namen van scheidsrechters wissen vanaf een dag na de wedstrijd; het aantal
   // blijft, dat is nodig voor de historiek. Filteren op een voorwaarde, niet op

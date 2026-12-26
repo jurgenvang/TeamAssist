@@ -11,6 +11,7 @@
 
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { voerBundelUit } from '../../lib/bundel.js';
 import { haalVbl, relatiesUrl, leesLeden } from '../../lib/vbl.js';
 import { maakLedenplan } from '../../lib/ledensync.js';
 import { instellingLezen } from './instellingen.js';
@@ -81,9 +82,8 @@ async function contextVoorPloeg(db, guid, seizoen) {
   };
 }
 
-async function schrijfPersoon(db, lid) {
-  const id = nieuwId('p');
-  await db
+function schrijfPersoon(db, id, lid) {
+  return db
     .prepare(
       `INSERT INTO personen (id, voornaam, achternaam, naam_vbl, naam_bron,
                              rel_guid, lid_nr, geboortedatum, geboortedatum_bron)
@@ -98,34 +98,30 @@ async function schrijfPersoon(db, lid) {
       lid.lid_nr,
       lid.geboortedatum,
       lid.geboortedatum ? 'vbl' : 'club'
-    )
-    .run();
-  return id;
+    );
 }
 
-async function zetInPloeg(db, persoonId, guid, seizoen) {
-  await db
+function zetInPloeg(db, persoonId, guid, seizoen) {
+  return db
     .prepare(
       `INSERT INTO team_spelers (persoon_id, team_guid, seizoen, bron, bij_bond)
             VALUES (?, ?, ?, 'vbl', 1)
        ON CONFLICT (persoon_id, team_guid, seizoen)
        DO UPDATE SET bij_bond = 1`
     )
-    .bind(persoonId, guid, seizoen)
-    .run();
+    .bind(persoonId, guid, seizoen);
 }
 
-async function zetCoach(db, persoonId, guid, seizoen) {
+function zetCoach(db, persoonId, guid, seizoen) {
   // De staf van de bond klopt in de praktijk, dus de rol wordt toegekend en niet
   // enkel voorgesteld. Een handmatig toegevoegde coach draagt bron 'club' en
   // blijft daardoor buiten schot.
-  await db
+  return db
     .prepare(
       `INSERT OR IGNORE INTO rollen (persoon_id, rol, team_guid, seizoen, bron)
             VALUES (?, 'COACH', ?, ?, 'vbl')`
     )
-    .bind(persoonId, guid, seizoen)
-    .run();
+    .bind(persoonId, guid, seizoen);
 }
 
 async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
@@ -134,82 +130,85 @@ async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
 
   if (!uitvoeren) return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 
+  // Alles van één ploeg in één bundel (zie bundel.js).
+  const opdrachten = [];
+
   // Wie in dezelfde ploeg speelt én coacht, staat twee keer in het plan.
   const geschreven = new Map();
   for (const lid of plan.nieuw) {
-    const id = geschreven.get(lid.rel_guid) ?? (await schrijfPersoon(db, lid));
+    let id = geschreven.get(lid.rel_guid);
+    if (!id) {
+      id = nieuwId('p');
+      opdrachten.push(schrijfPersoon(db, id, lid));
+    }
     if (lid.rel_guid) geschreven.set(lid.rel_guid, id);
-    if (lid.soort === 'speler') await zetInPloeg(db, id, ploeg.guid, seizoen);
-    else await zetCoach(db, id, ploeg.guid, seizoen);
+    if (lid.soort === 'speler') opdrachten.push(zetInPloeg(db, id, ploeg.guid, seizoen));
+    else opdrachten.push(zetCoach(db, id, ploeg.guid, seizoen));
   }
 
   // Koppelen: een bestaande persoon krijgt de sleutel van de bond erbij.
   for (const lid of plan.koppelen) {
-    await db
+    opdrachten.push(db
       .prepare(
         `UPDATE personen SET rel_guid = ?, lid_nr = coalesce(?, lid_nr),
                              naam_vbl = ?, gewijzigd = datetime('now')
           WHERE id = ?`
       )
-      .bind(lid.rel_guid, lid.lid_nr, lid.naam_vbl, lid.persoon_id)
-      .run();
-    if (lid.soort === 'speler') await zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen);
-    else await zetCoach(db, lid.persoon_id, ploeg.guid, seizoen);
+      .bind(lid.rel_guid, lid.lid_nr, lid.naam_vbl, lid.persoon_id));
+    if (lid.soort === 'speler') opdrachten.push(zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen));
+    else opdrachten.push(zetCoach(db, lid.persoon_id, ploeg.guid, seizoen));
   }
 
   for (const lid of plan.bijwerken) {
     if (lid.verschillen.includes('naam')) {
-      await db
+      opdrachten.push(db
         .prepare(
           `UPDATE personen SET naam_vbl = ?, voornaam = ?, achternaam = ?,
                                naam_bron = 'afgeleid', gewijzigd = datetime('now')
             WHERE id = ? AND naam_bron <> 'club'`
         )
-        .bind(lid.naam_vbl, lid.voornaam, lid.achternaam, lid.persoon_id)
-        .run();
+        .bind(lid.naam_vbl, lid.voornaam, lid.achternaam, lid.persoon_id));
     }
     if (lid.verschillen.includes('geboortedatum')) {
-      await db
+      opdrachten.push(db
         .prepare(
           `UPDATE personen SET geboortedatum = ?, geboortedatum_bron = 'vbl',
                                gewijzigd = datetime('now')
             WHERE id = ? AND geboortedatum_bron <> 'club'`
         )
-        .bind(lid.geboortedatum, lid.persoon_id)
-        .run();
+        .bind(lid.geboortedatum, lid.persoon_id));
     }
     if (lid.verschillen.includes('lidnummer')) {
-      await db
+      opdrachten.push(db
         .prepare(`UPDATE personen SET lid_nr = ?, gewijzigd = datetime('now') WHERE id = ?`)
-        .bind(lid.lid_nr, lid.persoon_id)
-        .run();
+        .bind(lid.lid_nr, lid.persoon_id));
     }
-    if (lid.soort === 'speler') await zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen);
-    else await zetCoach(db, lid.persoon_id, ploeg.guid, seizoen);
+    if (lid.soort === 'speler') opdrachten.push(zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen));
+    else opdrachten.push(zetCoach(db, lid.persoon_id, ploeg.guid, seizoen));
   }
 
   for (const lid of plan.ongewijzigd) {
-    if (lid.soort === 'speler') await zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen);
-    else await zetCoach(db, lid.persoon_id, ploeg.guid, seizoen);
+    if (lid.soort === 'speler') opdrachten.push(zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen));
+    else opdrachten.push(zetCoach(db, lid.persoon_id, ploeg.guid, seizoen));
   }
 
   // Wie niet meer bij de bond staat, blijft in de ploeg met een vlag. Er hangen
   // aanwezigheden aan, en een speler die één keer ontbreekt is nog geen speler
   // die weg is.
   for (const rij of plan.uit_ploeg) {
-    await db
+    opdrachten.push(db
       .prepare(
         `UPDATE team_spelers SET bij_bond = 0
           WHERE persoon_id = ? AND team_guid = ? AND seizoen = ?`
       )
-      .bind(rij.persoon_id, ploeg.guid, seizoen)
-      .run();
+      .bind(rij.persoon_id, ploeg.guid, seizoen));
   }
 
   for (const rol of plan.rollen_weg) {
-    await db.prepare(`DELETE FROM rollen WHERE id = ? AND bron = 'vbl'`).bind(rol.id).run();
+    opdrachten.push(db.prepare(`DELETE FROM rollen WHERE id = ? AND bron = 'vbl'`).bind(rol.id));
   }
 
+  await voerBundelUit(db, opdrachten);
   return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 }
 

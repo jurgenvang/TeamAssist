@@ -11,6 +11,7 @@
 
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { voerBundelUit } from '../../lib/bundel.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { haalVbl, teamMatchesUrl, leesWedstrijden } from '../../lib/vbl.js';
 import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
@@ -99,38 +100,8 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
 
   if (!uitvoeren) return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
 
-  for (const w of plan.nieuw) {
-    if (!w.datum || !w.begin) continue; // een onleesbare datum/uur wordt niet blind weggeschreven
-    const uit = await db
-      .prepare(
-        `INSERT INTO wedstrijden
-               (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander,
-                locatie_tekst, vbl_acc_guid, uitslag, wijzigingshash, laatst_gezien)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
-      )
-      .bind(
-        w.wedstrijd_guid, ploeg.guid, seizoen, w.datum, w.begin, w.thuis ? 1 : 0,
-        w.tegenstander, w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash
-      )
-      .run();
-
-    // De open taakslots (T1) ontstaan hier meteen mee — eerst de behoefte,
-    // dan de invulling. Geen taken bij een onbekende categorie: liever niets
-    // dan verkeerd gokken (zie wedstrijdtaken.js).
-    const wedstrijdId = uit.meta?.last_row_id;
-    if (wedstrijdId) {
-      const taken = takenVoorWedstrijd({ categorie: ploeg.categorie, thuis: w.thuis });
-      for (const taak of taken) {
-        await db
-          .prepare(`INSERT INTO wedstrijdtaken (wedstrijd_id, taak) VALUES (?, ?)`)
-          .bind(wedstrijdId, taak)
-          .run();
-      }
-    }
-  }
-
-  for (const w of plan.gewijzigd) {
-    await db
+  const wijzig = (w) =>
+    db
       .prepare(
         `UPDATE wedstrijden
             SET datum = ?, begin = ?, thuis = ?, tegenstander = ?, locatie_tekst = ?,
@@ -144,41 +115,80 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
         // (in 0.30.1 bij elke thuiswedstrijd de tegenstander), dan kwam de
         // uitslag pas een synchronisatie later binnen.
         w.uitslag, w.hash, w.wedstrijd_guid, ploeg.guid
-      )
-      .run();
+      );
 
-    if (w.meldbaar) {
-      const aantal = await meldWijziging(ctx, ploeg, seizoen, w);
-      await logSchrijf(db, {
-        soort: 'sync',
-        wat: `wedstrijd gewijzigd: ${w.wedstrijd_guid}`,
-        details: `${ploeg.naam}: was ${w.was.datum} ${w.was.begin}, wordt ${w.datum} ${w.begin} — ${aantal} verwittigd`,
-        afgehandeld: aantal > 0 ? 1 : 0,
-      });
+  // Alles van één ploeg in één bundel (zie bundel.js).
+  const opdrachten = [];
+  for (const w of plan.nieuw) {
+    opdrachten.push(
+      db
+        .prepare(
+          `INSERT INTO wedstrijden
+                 (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander,
+                  locatie_tekst, vbl_acc_guid, uitslag, wijzigingshash, laatst_gezien)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+        )
+        .bind(
+          w.wedstrijd_guid, ploeg.guid, seizoen, w.datum, w.begin, w.thuis ? 1 : 0,
+          w.tegenstander, w.locatie_tekst, w.vbl_acc_guid, w.uitslag, w.hash
+        )
+    );
+    // De open taakslots (T1) ontstaan hier meteen mee — eerst de behoefte,
+    // dan de invulling. Geen taken bij een onbekende categorie: liever niets
+    // dan verkeerd gokken (zie wedstrijdtaken.js). Het id zoekt D1 zelf op:
+    // binnen een bundel is het hier nog niet gekend.
+    for (const taak of takenVoorWedstrijd({ categorie: ploeg.categorie, thuis: w.thuis })) {
+      opdrachten.push(
+        db
+          .prepare(
+            `INSERT INTO wedstrijdtaken (wedstrijd_id, taak)
+             SELECT id, ? FROM wedstrijden WHERE wedstrijd_guid = ? AND team_guid = ?`
+          )
+          .bind(taak, w.wedstrijd_guid, ploeg.guid)
+      );
     }
   }
 
+  for (const w of plan.gewijzigd) if (!w.meldbaar) opdrachten.push(wijzig(w));
+
   for (const w of plan.uitslag_bijgewerkt) {
-    await db
-      .prepare(`UPDATE wedstrijden SET uitslag = ?, laatst_gezien = datetime('now') WHERE wedstrijd_guid = ? AND team_guid = ?`)
-      .bind(w.uitslag, w.wedstrijd_guid, ploeg.guid)
-      .run();
+    opdrachten.push(
+      db
+        .prepare(`UPDATE wedstrijden SET uitslag = ?, laatst_gezien = datetime('now') WHERE wedstrijd_guid = ? AND team_guid = ?`)
+        .bind(w.uitslag, w.wedstrijd_guid, ploeg.guid)
+    );
   }
 
   // Een onvolledige wedstrijd (datum of uur weg bij de bond) is wel gezien:
-  // ze houdt haar gekende moment, maar telt niet als verdwenen.
-  for (const w of [...plan.ongewijzigd, ...plan.onvolledig]) {
-    await db
-      .prepare(`UPDATE wedstrijden SET laatst_gezien = datetime('now') WHERE wedstrijd_guid = ? AND team_guid = ?`)
-      .bind(w.wedstrijd_guid, ploeg.guid)
-      .run();
-  }
+  // ze houdt haar gekende moment, maar telt niet als verdwenen. Als één
+  // JSON-parameter: D1 staat er honderd toe per opdracht.
+  const metGuids = (sql, lijst) => {
+    if (lijst.length) opdrachten.push(db.prepare(sql).bind(ploeg.guid, JSON.stringify(lijst.map((w) => w.wedstrijd_guid))));
+  };
+  metGuids(
+    `UPDATE wedstrijden SET laatst_gezien = datetime('now')
+      WHERE team_guid = ? AND wedstrijd_guid IN (SELECT value FROM json_each(?))`,
+    [...plan.ongewijzigd, ...plan.onvolledig]
+  );
+  metGuids(
+    `UPDATE wedstrijden SET bij_bond = 0 WHERE team_guid = ? AND wedstrijd_guid IN (SELECT value FROM json_each(?))`,
+    plan.verdwenen
+  );
+  await voerBundelUit(db, opdrachten);
 
-  for (const w of plan.verdwenen) {
-    await db
-      .prepare(`UPDATE wedstrijden SET bij_bond = 0 WHERE wedstrijd_guid = ? AND team_guid = ?`)
-      .bind(w.wedstrijd_guid, ploeg.guid)
-      .run();
+  // Bewust een voor een: pas wegschrijven als ook het bericht eraan komt.
+  // Breekt de Worker hier af, dan ziet de volgende ronde de rest nog altijd als
+  // gewijzigd, en mist niemand zijn bericht.
+  for (const w of plan.gewijzigd) {
+    if (!w.meldbaar) continue;
+    await wijzig(w).run();
+    const aantal = await meldWijziging(ctx, ploeg, seizoen, w);
+    await logSchrijf(db, {
+      soort: 'sync',
+      wat: `wedstrijd gewijzigd: ${w.wedstrijd_guid}`,
+      details: `${ploeg.naam}: was ${w.was.datum} ${w.was.begin}, wordt ${w.datum} ${w.begin} — ${aantal} verwittigd`,
+      afgehandeld: aantal > 0 ? 1 : 0,
+    });
   }
 
   return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
@@ -249,7 +259,7 @@ export async function wedstrijdenSync(ctx) {
   const totalen = {
     nieuw: tel('nieuw'), gewijzigd: tel('gewijzigd'), ongewijzigd: tel('ongewijzigd'),
     uitslag_bijgewerkt: tel('uitslag_bijgewerkt'), verdwenen: tel('verdwenen'),
-    onvolledig: tel('onvolledig'),
+    onvolledig: tel('onvolledig'), zonder_moment: tel('zonder_moment'),
   };
 
   if (uitvoeren) {
@@ -257,7 +267,8 @@ export async function wedstrijdenSync(ctx) {
     await logSchrijf(db, {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',
       details: `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.gewijzigd} gewijzigd, ` +
-        `${totalen.uitslag_bijgewerkt} uitslagen bijgewerkt`,
+        `${totalen.uitslag_bijgewerkt} uitslagen bijgewerkt` +
+        (totalen.zonder_moment ? `; ${totalen.zonder_moment} nog zonder datum of uur bij de bond` : ''),
     });
   }
 

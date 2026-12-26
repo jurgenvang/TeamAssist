@@ -22,7 +22,7 @@ const TAAK = {
   'ploegen-woensdag': 'Ploegen verwittigen (woensdag)', 'ploegen-donderdag': 'Ploegen verwittigen (donderdag)',
 };
 const PERIODES = [[7, '7 dagen'], [30, '30 dagen'], [90, '90 dagen'], [365, 'een jaar']];
-const STATUS = { ok: 'gelukt', deels: 'deels gelukt', fout: 'mislukt', bezig: 'bezig' };
+const STATUS = { ok: 'gelukt', deels: 'deels gelukt', fout: 'mislukt', bezig: 'bezig', stil: 'loopt niet meer' };
 
 const filter = { soort: '', dagen: 30, open: false, zoek: '' };
 // De nieuwste regel die op het scherm staat, voor Alles afvinken.
@@ -49,11 +49,12 @@ const statusHtml = (status) =>
 
 export function taakHtml(t) {
   const [laatste] = t.runs;
-  const uitleg = t.mislukt && t.mislukt.aantal > 1
+  // De laatste run zegt dan niets over vandaag, ook als hij lukte.
+  const uitleg = t.stil ? `laatst gelopen op ${momentTekst(laatste.tijdstip)}` : t.mislukt && t.mislukt.aantal > 1
     ? `${t.mislukt.aantal} keer na elkaar, sinds ${momentTekst(t.mislukt.sinds)}`
     : momentTekst(laatste.tijdstip);
   const melding = leesbareMelding(laatste.melding);
-  return `<details class="log-taak"><summary><b>${veilig(TAAK[t.taak] ?? t.taak)}</b> ${statusHtml(laatste.status)}
+  return `<details class="log-taak"><summary><b>${veilig(TAAK[t.taak] ?? t.taak)}</b> ${statusHtml(t.stil ? 'stil' : laatste.status)}
       <span class="log-meta">${veilig(uitleg)}${melding ? ` &middot; ${veilig(melding)}` : ''}</span></summary>
     <ul class="lijst">${t.runs.map((r) => {
     const m = leesbareMelding(r.melding);
@@ -63,10 +64,10 @@ export function taakHtml(t) {
 
 export function takenHtml({ stil, taken }) {
   if (!taken.length) return '<p class="klein">Nog geen enkele geplande taak gelopen.</p>';
-  const fout = taken.filter((t) => t.mislukt).length;
+  const fout = taken.filter((t) => t.mislukt || t.stil).length;
   return `${stil ? '<p class="melding fout">De geplande taken lopen niet meer: de ping, die elk uur hoort te gaan, bleef al meer dan drie uur uit. Kijk bij Cloudflare na of de cron van de Worker nog aanstaat.</p>' : ''}
     <details class="log-taken"${fout || stil ? ' open' : ''}><summary>Geplande taken
-      <span class="aantal">${fout ? `${fout} mislukt` : `alle ${taken.length} gelukt`}</span></summary>
+      <span class="aantal">${fout ? `${fout} mislukt of stilgevallen` : `alle ${taken.length} gelukt`}</span></summary>
       ${taken.map(taakHtml).join('')}</details>`;
 }
 

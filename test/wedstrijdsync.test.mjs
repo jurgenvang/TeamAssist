@@ -118,7 +118,8 @@ test('eigen stille periodes kunnen meegegeven worden', () => {
 test('een onleesbare datum wordt gemeld, niet stil genegeerd', () => {
   const plan = maakWedstrijdplan([ruw({ datum_ruw: '31-02-2026' })], []);
   assert.equal(plan.onleesbare_datums.length, 1);
-  assert.equal(plan.nieuw[0].datum, null);
+  assert.equal(plan.nieuw.length, 0, 'ze wordt niet bewaard, dus is ze ook niet nieuw');
+  assert.equal(plan.zonder_moment[0].datum, null);
 });
 
 test('een lege lijst zet niets weg', () => {

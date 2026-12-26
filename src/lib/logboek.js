@@ -4,15 +4,30 @@
 // volle databank of een gewijzigd schema hoort een aanduiding niet tegen te
 // houden.
 
-export async function logSchrijf(db, { soort, wie = null, wat, details = null, afgehandeld = 1 }) {
+import { voerBundelUit } from './bundel.js';
+
+function logOpdracht(db, { soort, wie = null, wat, details = null, afgehandeld = 1 }) {
+  return db
+    .prepare(
+      `INSERT INTO logboek (soort, wie, wat, details, afgehandeld)
+            VALUES (?, ?, ?, ?, ?)`
+    )
+    .bind(soort, wie, wat, details, afgehandeld);
+}
+
+/** Meerdere regels in één opdracht aan D1 (zie bundel.js). */
+export async function logSchrijfAlle(db, regels) {
   try {
-    await db
-      .prepare(
-        `INSERT INTO logboek (soort, wie, wat, details, afgehandeld)
-              VALUES (?, ?, ?, ?, ?)`
-      )
-      .bind(soort, wie, wat, details, afgehandeld)
-      .run();
+    await voerBundelUit(db, regels.map((r) => logOpdracht(db, r)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function logSchrijf(db, regel) {
+  try {
+    await logOpdracht(db, regel).run();
     return true;
   } catch {
     return false;

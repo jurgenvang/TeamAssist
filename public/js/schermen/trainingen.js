@@ -280,7 +280,8 @@ export async function synchroniseerWedstrijden(teamGuid) {
   const t = proef.body.totalen;
   const samenvatting =
     `${proef.body.ploegen.length} ploegen: ${t.nieuw} nieuw, ${t.gewijzigd} gewijzigd, ` +
-    `${t.uitslag_bijgewerkt} uitslagen bijgewerkt, ${t.verdwenen} niet meer bij de bond`;
+    `${t.uitslag_bijgewerkt} uitslagen bijgewerkt, ${t.verdwenen} niet meer bij de bond` +
+    (t.zonder_moment ? `, ${t.zonder_moment} nog zonder datum of uur` : '');
 
   if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;

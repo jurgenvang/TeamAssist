@@ -138,6 +138,21 @@ test('blijft de ping uit, dan staat de cron stil', async () => {
   assert.match(takenHtml(uit), /<details class="log-taken" open>/);
 });
 
+test('een dagelijkse taak die geen spoor meer nalaat, valt op, ook als haar laatste run lukte', async () => {
+  const db = maakDb();
+  run(db, 'supabase-ping', 0, 'ok');
+  run(db, 'officials-sync', 300, 'ok');
+  run(db, 'wedstrijden-sync', 7, 'ok');
+  run(db, 'herinnering-avond', 300, 'ok'); // heeft een schakelaar
+  run(db, 'vakanties-sync', 300, 'ok'); // enkel op maandag
+  const uit = await taken(db);
+  assert.deepEqual(uit.taken.filter((t) => t.stil).map((t) => t.taak), ['officials-sync']);
+  assert.equal(uit.taken[0].taak, 'officials-sync', 'bovenaan');
+  const html = takenHtml(uit);
+  assert.match(html, /1 mislukt of stilgevallen/);
+  assert.match(html, /data-status="stil">loopt niet meer<.*?laatst gelopen op/s);
+});
+
 test('een sync-antwoord wordt leesbaar, ook als het ingekort is', () => {
   assert.equal(leesbareMelding('wakker, geschreven'), 'wakker, geschreven');
   assert.equal(leesbareMelding('{"seizoen":"2026-27","nieuw_lid":2,"weg":0,"ploegen":[{"naam":"U12","n":7},{"na'), 'nieuw lid: 2');

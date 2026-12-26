@@ -18,6 +18,13 @@ const RUNS_PER_TAAK = 24;
 // De ping loopt elk uur. Blijft hij uren weg, dan draait de cron zelf niet, en
 // dus geen enkele taak: dat geeft nergens een mislukte run.
 const PING_STIL_UREN = 3;
+// Deze lopen elke dag, met of zonder resultaat. Staat er langer niets, dan is
+// de taak onderweg afgebroken voor ze zelf iets kon noteren: de wedstrijden
+// voor de officials lagen zo in december 2026 stil zonder dat het ergens
+// opviel (0.60.1). Taken met een schakelaar, of een vaste weekdag, horen hier
+// niet bij.
+const DAGELIJKS = ['wedstrijden-sync', 'officials-sync', 'teams-sync', 'leden-sync', 'regio-sync', 'bond-sync', 'opkuis-logboek'];
+const DAGELIJKS_STIL_UREN = 30;
 
 const isGeheel = (n) => Number.isInteger(n) && n > 0;
 
@@ -121,7 +128,7 @@ export async function logboekAllesAfvinken({ db, request, persoon }) {
 }
 
 /** GET /api/admin/taken — elke geplande taak met haar laatste runs. */
-export async function takenTonen({ db }) {
+export async function takenTonen({ db, nu = new Date() }) {
   const [runs, sinds, stil] = await Promise.all([
     db.prepare(
       `SELECT taak, tijdstip, status, melding FROM (
@@ -145,12 +152,15 @@ export async function takenTonen({ db }) {
 
   const taken = new Map();
   for (const r of runs.results ?? []) {
-    if (!taken.has(r.taak)) taken.set(r.taak, { taak: r.taak, mislukt: null, runs: [] });
+    if (!taken.has(r.taak)) {
+      const oud = nu - Date.parse(`${r.tijdstip.replace(' ', 'T')}Z`) > DAGELIJKS_STIL_UREN * 3600000;
+      taken.set(r.taak, { taak: r.taak, mislukt: null, stil: oud && DAGELIJKS.includes(r.taak), runs: [] });
+    }
     taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: r.melding });
   }
   for (const m of sinds.results ?? []) taken.get(m.taak).mislukt = { sinds: m.sinds, aantal: m.aantal };
-  // Wat mislukt eerst, dan de ping (daar hangt het aanmelden van af), dan op naam.
-  const rang = (t) => (t.mislukt ? 0 : t.taak === PING_TAAK ? 1 : 2);
+  // Wat mislukt of stilligt eerst, dan de ping (daar hangt het aanmelden van af), dan op naam.
+  const rang = (t) => (t.mislukt || t.stil ? 0 : t.taak === PING_TAAK ? 1 : 2);
   return json({
     stil: stil.runs > 0 && !stil.recent,
     taken: [...taken.values()].sort((a, b) => rang(a) - rang(b) || a.taak.localeCompare(b.taak)),

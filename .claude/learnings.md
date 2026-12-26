@@ -55,6 +55,12 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een Worker mag per aanroep maar een beperkt aantal uitgaande oproepen
   doen** (50 op het gratis plan). Eén oproep per ploeg loopt snel op; de
   officials gebruiken daarom één `OrgMatchesByGuid` voor de hele club.
+- **D1 staat duizend opdrachten per aanroep toe op het gratis plan; een `batch` telt als één.** Alle
+  geplande taken van hetzelfde uur delen die duizend. Eén opdracht per wedstrijd ging goed tot het
+  seizoen volliep. Boven de grens lukt ook `taak_runs` en het logboek niet meer: de taak laat dan
+  geen spoor na. Wat per rij schrijft, gaat dus via `bundel.js` (0.60.1).
+- **Een taak die niets noteert, is geen taak die lukt.** Een alarm op mislukkingen ziet ze niet; het
+  logboek vergelijkt daarom ook hoe lang de laatste run geleden is (0.60.1).
 
 ## Supabase
 
