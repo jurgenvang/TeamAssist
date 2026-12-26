@@ -1,0 +1,192 @@
+// Het Overzicht voor een gezin (0.59.0).
+//
+// Het zwaartepunt: samen beantwoorden volgt dezelfde regels als één antwoord,
+// en overschrijft nooit wat er intussen al stond. Een ouder antwoordt enkel
+// voor zijn eigen gezin.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { maakDb } from './d1.mjs';
+import { opgavenZetten, MAX_SAMEN } from '../src/routes/aanwezigheid-opgave.js';
+import { agenda } from '../src/routes/agenda.js';
+import { rechtenVoor } from '../src/lib/rechten-db.js';
+import { brusselDatum, plusDagen } from '../src/lib/klok.js';
+import { personenIn, kiezerHtml, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
+import { openstaand } from '../public/js/schermen/agenda.js';
+import { rolNaam } from '../public/js/hulp.js';
+
+const S = 'nu';
+const dag = (n) => plusDagen(brusselDatum(), n);
+
+function zetKlaar() {
+  const db = maakDb();
+  db._sqlite.exec(`
+    INSERT INTO seizoenen (code, naam, actief) VALUES ('${S}', 'Nu', 1);
+    INSERT INTO teams (guid, seizoen, naam) VALUES ('T1', '${S}', 'G14 A'), ('T2', '${S}', 'G12 A');
+    INSERT INTO teams (guid, seizoen, naam, opgave_toegelaten_training) VALUES ('T3', '${S}', 'G10 A', 0);
+    INSERT INTO personen (id, voornaam, achternaam) VALUES ('mama', 'Mia', 'Mama'), ('papa', 'Pol', 'Papa'), ('jan', 'Jan Willem', 'Kind'), ('eva', 'Eva', 'Kind'), ('vreemd', 'Vic', 'Vreemd');
+    INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('mama', 'jan'), ('mama', 'eva'), ('papa', 'jan');
+    INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('jan', 'T1', '${S}'), ('eva', 'T1', '${S}'), ('eva', 'T3', '${S}'), ('mama', 'T2', '${S}'), ('vreemd', 'T1', '${S}');
+    INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde, status) VALUES
+      (1, 'T1', '${S}', '${dag(3)}', '18:00', '19:00', 'gepland'), (2, 'T1', '${S}', '${dag(4)}', '18:00', '19:00', 'verplaatst'), (3, 'T1', '${S}', '${dag(5)}', '18:00', '19:00', 'afgelast'),
+      (4, 'T1', '${S}', '${dag(-1)}', '18:00', '19:00', 'gepland'), (5, 'T2', '${S}', '${dag(3)}', '20:00', '21:00', 'gepland'), (6, 'T3', '${S}', '${dag(3)}', '17:00', '18:00', 'gepland');
+    INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis) VALUES (1, 'W1', 'T1', '${S}', '${dag(6)}', '10:00', 1);
+  `);
+  const doe = async (route, wie, body) => {
+    const r = await route({
+      db, env: {}, persoon: db._sqlite.prepare(`SELECT * FROM personen WHERE id = ?`).get(wie), rechten: await rechtenVoor(db, wie, S), seizoen: { code: S, naam: S },
+      request: new Request('https://x/x', body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  const samen = (wie, items, over = {}) => doe(opgavenZetten, wie, { status: 'aanwezig', items: items.map(([soort, activiteit_id, persoon_id]) => ({ soort, activiteit_id, persoon_id })), ...over });
+  const stand = () => db._sqlite.prepare(`SELECT persoon_id AS p, soort AS s, activiteit_id AS i, opgave_status AS o FROM aanwezigheden WHERE opgave_status IS NOT NULL ORDER BY 1, 2, 3`).all().map((r) => `${r.p} ${r.s[0]}${r.i} ${r.o}`);
+  return { db, doe, samen, stand, sql: (q) => db._sqlite.exec(q) };
+}
+const T = 'training';
+const W = 'wedstrijd';
+
+test('een ouder beantwoordt in één keer voor zichzelf en beide kinderen', async () => {
+  const k = zetKlaar();
+  const r = await k.samen('mama', [[T, 1, 'jan'], [T, 1, 'eva'], [W, 1, 'jan'], [T, 5], [T, 1, 'jan']]);
+  assert.deepEqual([r.status, r.body], [200, { gezet: 4, overgeslagen: [] }]);
+  assert.deepEqual(k.stand(), ['eva t1 aanwezig', 'jan t1 aanwezig', 'jan w1 aanwezig', 'mama t5 aanwezig']);
+  const rij = (p) => ({ ...k.db._sqlite.prepare(`SELECT team_guid, seizoen, hoedanigheid, opgave_door, opgave_tijdstip IS NOT NULL AS t FROM aanwezigheden WHERE persoon_id = ?`).get(p) });
+  assert.deepEqual(rij('eva'), { team_guid: 'T1', seizoen: S, hoedanigheid: 'OUVO', opgave_door: 'mama', t: 1 });
+  assert.deepEqual(rij('mama'), { team_guid: 'T2', seizoen: S, hoedanigheid: 'SPELER', opgave_door: 'mama', t: 1 });
+  const log = k.db._sqlite.prepare(`SELECT wie, details FROM logboek`).all();
+  assert.equal(log.length, 1);
+  assert.match(log[0].details, /aanwezig, 4 samen: jan training 1, eva training 1/);
+});
+
+test('wat al een antwoord heeft blijft staan, ook als het de andere ouder was', async () => {
+  const k = zetKlaar();
+  await k.samen('papa', [[T, 1, 'jan']], { status: 'afwezig', reden: 'ziek' });
+  const r = await k.samen('mama', [[T, 1, 'jan'], [T, 1, 'eva']]);
+  assert.equal(r.body.gezet, 1);
+  assert.deepEqual(r.body.overgeslagen, [{ soort: T, activiteit_id: 1, persoon_id: 'jan', reden: 'intussen al beantwoord' }]);
+  assert.deepEqual(k.stand(), ['eva t1 aanwezig', 'jan t1 afwezig']);
+  assert.equal(k.db._sqlite.prepare(`SELECT opgave_reden AS r FROM aanwezigheden WHERE persoon_id = 'jan'`).get().r, 'ziek');
+});
+
+test('een rij zonder antwoord, van de coach, wordt aangevuld en niet vervangen', async () => {
+  const k = zetKlaar();
+  k.sql(`INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, vaststelling_status) VALUES ('training', 1, 'T1', '${S}', 'jan', 'SPELER', 'te_laat');
+    INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, uitgesloten, uitgesloten_reden) VALUES ('training', 1, 'T1', '${S}', 'eva', 'SPELER', 1, 'geschorst')`);
+  const r = await k.samen('mama', [[T, 1, 'jan'], [T, 1, 'eva']]);
+  assert.equal(r.body.gezet, 1);
+  assert.match(r.body.overgeslagen[0].reden, /uitgesloten: geschorst/);
+  assert.deepEqual({ ...k.db._sqlite.prepare(`SELECT opgave_status AS o, vaststelling_status AS v, hoedanigheid AS h FROM aanwezigheden WHERE persoon_id = 'jan'`).get() }, { o: 'aanwezig', v: 'te_laat', h: 'SPELER' });
+});
+
+test('dezelfde regels als één antwoord: afgelast, voorbij, niet gevraagd of niet je ploeg', async () => {
+  const k = zetKlaar();
+  const r = await k.samen('mama', [[T, 2, 'jan'], [T, 3, 'jan'], [T, 4, 'jan'], [T, 6, 'eva'], [T, 5, 'jan'], [W, 77, 'jan']]);
+  assert.equal(r.body.gezet, 1);
+  assert.deepEqual(r.body.overgeslagen.map((o) => o.reden), ['dit gaat niet door', 'de opgavetermijn is verstreken', 'vooraf opgeven staat uit voor deze ploeg',
+    'niet gevonden in een ploeg van deze persoon', 'niet gevonden in een ploeg van deze persoon']);
+  assert.deepEqual(k.stand(), ['jan t2 aanwezig']);
+  k.sql(`UPDATE teams SET opgave_termijn_wedstrijd_uren = 240`);
+  assert.equal((await k.samen('mama', [[W, 1, 'jan'], [T, 1, 'jan']])).body.gezet, 1, 'de termijn van een wedstrijd geldt niet voor een training');
+});
+
+test('training 3 en wedstrijd 3 zijn niet dezelfde', async () => {
+  const k = zetKlaar();
+  k.sql(`INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis) VALUES (3, 'W3', 'T1', '${S}', '${dag(6)}', '14:00', 1)`);
+  assert.equal((await k.samen('mama', [[T, 3, 'jan']])).body.overgeslagen[0].reden, 'dit gaat niet door');
+  assert.match((await k.samen('mama', [[W, 2, 'jan']])).body.overgeslagen[0].reden, /niet gevonden/, 'er is enkel een training 2');
+  await k.samen('mama', [[T, 1, 'jan']]);
+  assert.equal((await k.samen('mama', [[W, 1, 'jan']])).body.gezet, 1, 'een antwoord op training 1 telt niet voor wedstrijd 1');
+  assert.deepEqual(k.stand(), ['jan t1 aanwezig', 'jan w1 aanwezig']);
+});
+
+test('voor een vreemd kind gaat er niets door, ook de rest niet', async () => {
+  const k = zetKlaar();
+  assert.equal((await k.samen('papa', [[T, 1, 'jan'], [T, 1, 'eva']])).status, 403);
+  assert.equal((await k.samen('jan', [[T, 1, 'mama']])).status, 403, 'een kind antwoordt niet voor zijn ouder');
+  assert.deepEqual(k.stand(), []);
+});
+
+test('een onleesbaar verzoek wordt geweigerd', async () => {
+  const k = zetKlaar();
+  const goed = [[T, 1, 'jan']];
+  for (const [items, over] of [[goed, { status: 'misschien' }], [goed, { status: 'afwezig' }], [[], {}], [goed, { items: 'x' }], [[['feest', 1]], {}], [[[T, '1']], {}], [[[T, 1, 7]], {}],
+    [goed, { items: [null] }], [Array.from({ length: MAX_SAMEN + 1 }, () => goed[0]), {}]]) {
+    assert.equal((await k.samen('mama', items, over)).status, 400, JSON.stringify([items.slice(0, 2), over]));
+  }
+  assert.deepEqual(k.stand(), []);
+  assert.equal(MAX_SAMEN, MAX_SCHERM, 'het scherm en de route kennen dezelfde grens');
+});
+
+test('de agenda geeft de voornaam mee, voluit als twee van het gezin dezelfde hebben', async () => {
+  const k = zetKlaar();
+  const kort = async () => [...new Set((await k.doe(agenda, 'mama')).body.agenda.map((i) => i.voor.kort))].sort();
+  assert.deepEqual(await kort(), ['Eva', 'Jan Willem', 'Mia']);
+  k.sql(`UPDATE personen SET voornaam = 'Mia', achternaam = 'Dochter' WHERE id = 'eva'`);
+  assert.deepEqual(await kort(), ['Jan Willem', 'Mia Dochter', 'Mia Mama']);
+});
+
+// --- schermen ------------------------------------------------------------------
+
+const ik = { id: 'm', ik: true, naam: 'Mia Mama', kort: 'Mia' };
+const jan = { id: 'j', ik: false, naam: 'Jan Kind', kort: 'Jan' };
+const eva = { id: 'e', ik: false, naam: 'Eva Kind', kort: '<Eva>' };
+const it = (n, voor, over = {}) => ({ sleutel: `s${n}`, soort: 'training', id: n, datum: '2026-03-10', uur: '18:00', ploeg: 'U14', status: 'gepland', voor, antwoord_kan: true, opgave_status: null, ...over });
+
+test('de keuze van wie: jezelf eerst, en niets te kiezen bij één naam', () => {
+  const p = personenIn([it(1, jan), it(2, eva), it(3, jan)], [{ ...ik, aantal: 2 }]);
+  assert.deepEqual(p.map(wieTekst), ['jij', '<Eva>', 'Jan']);
+  const h = kiezerHtml(p, 'j');
+  assert.match(h, /data-wie="j" aria-pressed="true">Jan</);
+  assert.equal(h.match(/aria-pressed="true"/g).length, 1);
+  assert.match(h, /&lt;Eva&gt;/);
+  assert.match(h, />Jij</);
+  assert.match(kiezerHtml(p, null), /data-wie="" aria-pressed="true">Iedereen</);
+  assert.equal(kiezerHtml([jan], null), '');
+});
+
+test('openstaand: enkel waar nog een antwoord kan, van wie gekozen is, deze en volgende maand', () => {
+  const l = [it(1, jan), it(2, eva), it(3, jan, { opgave_status: 'afwezig' }), it(4, jan, { antwoord_kan: false }), it(5, jan, { status: 'afgelast' }), it(6, jan, { uitgesloten: true }),
+    it(7, jan, { geselecteerd: false }), it(8, jan, { datum: '2026-05-01' }), it(9, jan, { soort: 'fluiten', antwoord_kan: undefined }), it(10, jan, { status: 'verplaatst', geselecteerd: true })];
+  assert.deepEqual(openstaand(l, null, '2026-05').map((x) => x.id), [1, 2, 10]);
+  assert.deepEqual(openstaand(l, 'j', '2026-05').map((x) => x.id), [1, 10]);
+});
+
+test('samen beantwoorden: de rijen, het aantal, en geen knop zonder iets aangevinkt', () => {
+  const l = [it(1, jan), it(2, eva, { soort: 'wedstrijd', tegenstander: '<X>' })];
+  const maak = (gekozen, over = {}) => wachtendHtml(l, { vraagt: true, samen: { gekozen: new Set(gekozen), afwezig: false }, metNaam: true, ...over });
+  assert.match(wachtendHtml(l, { vraagt: true, samen: null }), /<b>2<\/b>[\s\S]*samen beantwoorden/);
+  assert.doesNotMatch(wachtendHtml(l, { vraagt: true, samen: null }), /checkbox/);
+  const h = maak(['s1']);
+  assert.match(h, /data-samen-item="s1" checked>/);
+  assert.match(h, /data-samen-item="s2">/);
+  assert.match(h, /1 van 2 aangevinkt[\s\S]*data-samen-ja>/);
+  assert.match(h, /U14 – &lt;X&gt;/);
+  assert.match(h, /voor-label">&lt;Eva&gt;/);
+  assert.match(h, /Alles aanvinken/);
+  assert.match(maak(['s1', 's2']), /Niets aanvinken/);
+  assert.match(maak([]), /data-samen-ja disabled>[\s\S]*data-samen-nee[^>]* disabled>/);
+  assert.doesNotMatch(h, /data-samen-bevestig/);
+  assert.match(maak(['s1'], { samen: { gekozen: new Set(['s1']), afwezig: true } }), /data-reden[\s\S]*value="gekwetst"[\s\S]*data-samen-bevestig>/);
+  assert.doesNotMatch(maak(['s1'], { metNaam: false }), /voor-label/);
+  const een = wachtendHtml([l[0]], { vraagt: true, samen: null });
+  assert.match(een, /activiteit wacht op/);
+  assert.doesNotMatch(een, /data-samen/, 'één antwoord geef je op de kaart zelf');
+  assert.match(wachtendHtml([], { vraagt: true }), /is beantwoord/);
+  assert.equal(wachtendHtml([], { vraagt: false }), '', 'wie enkel fluit, heeft niets beantwoord');
+});
+
+test('de melding zegt wat er niet lukte, elke reden één keer', () => {
+  assert.equal(samenTekst({ gezet: 1, overgeslagen: [] }), '1 antwoord bewaard.');
+  assert.equal(samenTekst({ gezet: 4, overgeslagen: [{ reden: 'a' }, { reden: 'a' }, { reden: 'b' }] }), '4 antwoorden bewaard. 3 niet: a; b.');
+});
+
+test('rollen als tekst, en Mijn gegevens uit het Overzicht', () => {
+  assert.deepEqual([rolNaam('PLOEGV'), rolNaam('IETS')], ['Ploegverantwoordelijke', 'IETS']);
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const mij = html.slice(html.indexOf('id="tab-mij"'), html.indexOf('id="tab-ploegen"'));
+  for (const id of ['emailadres', 'rollenlijst', 'rechtenblok']) assert.ok(!mij.includes(`id="${id}"`) && html.includes(`id="${id}"`), id);
+  const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /el\('nietgekoppeld'\)\.hidden = rollen\.length > 0 \|\| ploegen\.length > 0 \|\| heeftAgenda !== false;/);
+});

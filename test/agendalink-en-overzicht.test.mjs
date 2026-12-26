@@ -143,7 +143,7 @@ test('aanduidingen van de bond: enkel voor wie ze in zijn agendalink wil, op het
 
 test('titels: thuis en uit, fluiten, een taak, een forfait, en wie', () => {
   const ik = { id: 'm', naam: 'Mia Mama', ik: true };
-  const kim = { id: 'k', naam: 'Kim Kind', ik: false };
+  const kim = { id: 'k', naam: 'Kim Kind', kort: 'Kim', ik: false };
   const basis = { datum: '2030-01-01', uur: '10:00', ploeg: 'U14 A', tegenstander: 'Gent', status: 'gepland' };
   const t = (...items) => afspraken({ agenda: items.map((x, i) => ({ id: i, voor: ik, ...basis, ...x })), begeleiding: [] }).map((a) => a.titel);
   assert.deepEqual(t({ soort: 'wedstrijd', thuis: true }), ['U14 A - Gent']);

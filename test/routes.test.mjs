@@ -94,6 +94,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/push/toestellen',
       '/api/mij/testbericht',
       '/api/aanwezigheid/opgave',
+      '/api/aanwezigheid/opgaven',
       '/api/aanwezigheid/mijn',
       // Welke ploeg, volgt uit de training of uit het verzoek (0.56.0).
       '/api/admin/trainingen/wijzigen',

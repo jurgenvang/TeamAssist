@@ -55,7 +55,7 @@ import {
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
-import { opgaveZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
+import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
@@ -230,6 +230,7 @@ export const ROUTES = [
   // routes. De route controleert dit zelf, met ctx.persoon als enige bron
   // voor wie de aanroeper is.
   { methode: 'POST', pad: '/api/aanwezigheid/opgave', doe: opgaveZetten },
+  { methode: 'POST', pad: '/api/aanwezigheid/opgaven', doe: opgavenZetten },
   { methode: 'GET', pad: '/api/aanwezigheid/mijn', doe: mijnOpgaven },
 
   // Enkel voor wie het systeem beheert: het toont ruwe gegevens van de bond.

@@ -44,7 +44,7 @@ test('het label van het type enkel waar gevraagd, en voor wie in een gezin', () 
   assert.match(zonder, /data-soort="fluiten"/);
   const met = kaart({ datum: '2026-11-14', soort: 'taak', label: true, voor: 'Max', ploeg: 'U10 B' });
   assert.match(met, /<span class="soort-label" data-soort="taak">Taak<\/span>/);
-  assert.match(met, /<span class="voor-label">voor Max<\/span>/);
+  assert.match(met, /<span class="voor-label">Max<\/span>/);
   assert.ok(!kaart({ datum: '2026-11-14', ploeg: 'x', thuis: null }).includes('thuisuit'), 'thuis/uit enkel als het gekend is');
 });
 

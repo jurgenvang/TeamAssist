@@ -145,7 +145,7 @@ test('nog te beantwoorden: per official van het gezin, met diens eigen rechten',
   // niet (beantwoord), VER niet (na deze en volgende maand) — tenzij die maand
   // er nog bij hoort.
   const ver = dag(90) < grensDatum(brusselDatum()) ? 1 : 0;
-  assert.deepEqual(r.te_beantwoorden, [{ id: 'max', naam: 'Max Kind', ik: false, aantal: 1 + ver }]);
+  assert.deepEqual(r.te_beantwoorden, [{ id: 'max', naam: 'Max Kind', ik: false, kort: 'Max', aantal: 1 + ver }]);
 });
 
 test('nog te beantwoorden telt precies wat Aanduidingen als open toont, vóór de grens', async () => {

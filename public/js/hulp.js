@@ -26,3 +26,10 @@ export function veilig(waarde) {
 export function datum(waarde) {
   return waarde ?? '';
 }
+
+const ROLNAMEN = {
+  ADMIN: 'Beheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14',
+  COORD: 'Coördinator', COACH: 'Coach', PLOEGV: 'Ploegverantwoordelijke', SPELER: 'Speler', OUVO: 'Ouder of voogd',
+};
+/** Een rolcode als gewone tekst; een onbekende code blijft zichtbaar. */
+export const rolNaam = (code) => ROLNAMEN[code] ?? code;

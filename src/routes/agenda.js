@@ -5,7 +5,7 @@
 // Eén route in plaats van vier oproepen vanuit de browser: het venster, de
 // volgorde en vooral de botsing tussen spelen en fluiten horen op één plaats,
 // waar ze apart te testen zijn. Beslist met Jurgen, 10 november 2026:
-//  - een ouder ziet één lijst voor het hele gezin, met 'voor …' bij elk item;
+//  - een ouder ziet één lijst voor het hele gezin, met de voornaam bij elk item;
 //  - fluiten: enkel wat aangeduid is; wat nog een antwoord vraagt, blijft in
 //    Aanduidingen, met hier enkel een teller die ernaar verwijst;
 //  - een botsing wordt getoond, nooit geweigerd: de club beslist.
@@ -171,6 +171,12 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       .all()
   ).results ?? [];
   const personen = [{ id: persoon.id, naam: naam(persoon), ik: true }, ...kinderen.map((k) => ({ id: k.id, naam: naam(k), ik: false }))].slice(0, MAX_PERSONEN);
+  // De naam op de kaart (0.59.0): de voornaam, tenzij twee van het gezin dezelfde hebben.
+  const voornamen = new Map([[persoon.id, persoon.voornaam], ...kinderen.map((k) => [k.id, k.voornaam])]);
+  for (const p of personen) {
+    const eigen = voornamen.get(p.id);
+    p.kort = eigen && [...voornamen.values()].filter((v) => v === eigen).length === 1 ? eigen : p.naam;
+  }
   const wie = new Map(personen.map((p) => [p.id, p]));
   const ids = personen.map((p) => p.id);
   const plek = ids.map(() => '?').join(',');
@@ -300,7 +306,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     if (!r.mag('officials.opgeven')) continue;
     isOfficial = true;
     const aantal = await aantalTeBeantwoorden(db, seizoen.code, p.id, r.mag('officials.vanaf_u14'), grens);
-    if (aantal) teBeantwoorden.push({ id: p.id, naam: p.naam, ik: p.ik, aantal });
+    if (aantal) teBeantwoorden.push({ ...p, aantal });
   }
 
   // Wie speelt noch fluit noch een taak heeft (bv. enkel ADMIN), krijgt geen

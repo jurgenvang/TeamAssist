@@ -48,6 +48,7 @@
         <div class="naammenu-scheiding" id="naammenu-scheiding" hidden></div>
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
+        <button type="button" role="menuitem" id="naammenu-gegevens">Mijn gegevens</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
         <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
@@ -183,40 +184,22 @@
 
     <!-- Overzicht -->
     <section id="tab-mij" hidden>
-      <p class="adres" id="emailadres"></p>
-      <p class="klein" id="seizoenregel"></p>
-
       <!-- Mijn agenda (T21): trainingen, wedstrijden, fluiten en taken van het
            gezin, per dag, op de gedeelde kaart. Verborgen voor wie speelt noch
            fluit. -->
       <div id="agendablok" hidden>
         <h2>Mijn agenda</h2>
-        <p class="klein" id="agendauitleg">
-          Geef aan of je komt. Dat kan tot de opgavetermijn van je ploeg verstrijkt; daarna
-          vult enkel nog de begeleiding in.
-        </p>
+        <div id="agendamelding" class="melding" role="status" hidden></div>
         <div id="agendalijst"></div>
       </div>
 
-      <h2>Rollen</h2>
-      <ul class="rollen" id="rollenlijst"></ul>
-      <p id="geenrollen" class="melding" hidden>
-        Je bent aangemeld, maar er is je nog geen rol toegekend. Een beheerder van de club doet dat; tot dan zie je enkel Mijn club.
-      </p>
+      <p id="nietgekoppeld" class="melding" hidden>Je bent aangemeld, maar je hangt nog aan geen ploeg, kind of rol. Vraag de club om je te koppelen; tot dan zie je enkel Mijn club.</p>
 
-      <h2>Mijn ploegen</h2>
-      <!-- Elke ploeg klapt open met de namen (T23), pas dan opgehaald. -->
-      <div id="mijnploegenlijst" class="ploeglijst"></div>
-      <p id="geenploegen" class="melding" hidden>Je hangt aan geen enkele ploeg in dit seizoen.</p>
-
-      <!-- Enkel voor een beheerder, ook als hij met een andere rol kijkt (T23). -->
-      <details id="rechtenblok" hidden>
-        <summary>Rechten</summary>
-        <table>
-          <thead><tr><th>Recht</th><th>Waar</th></tr></thead>
-          <tbody id="rechtenlijf"></tbody>
-        </table>
-      </details>
+      <div id="mijnploegenblok" hidden>
+        <h2>Mijn ploegen</h2>
+        <!-- Elke ploeg klapt open met de namen (T23), pas dan opgehaald. -->
+        <div id="mijnploegenlijst" class="ploeglijst"></div>
+      </div>
     </section>
 
     <!-- Ploegen: de lijst, één ploeg in drie delen, en de aanwezigheid bij één
@@ -749,6 +732,26 @@
         <button type="button" class="stil" id="testrolsluiten">Sluiten</button>
       </form>
       <p id="testrolmelding" class="klein"></p>
+    </section>
+
+    <!-- Mijn gegevens (0.59.0): wie je bent voor de app. Stond tot dan op het
+         Overzicht, waar het de agenda naar beneden duwde. -->
+    <section id="gegevensscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn gegevens" hidden>
+      <div class="paneel-kop"><h2>Mijn gegevens</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <p class="adres" id="emailadres"></p>
+      <p class="klein" id="seizoenregel"></p>
+      <h3>Rollen</h3>
+      <ul class="lijst-rijen" id="rollenlijst"></ul>
+      <p class="klein" id="geenrollen" hidden>Je hebt geen rol in de club. Een speler of ouder heeft die ook niet nodig.</p>
+
+      <!-- Enkel voor een beheerder, ook als hij met een andere rol kijkt (T23). -->
+      <details id="rechtenblok" hidden>
+        <summary>Rechten</summary>
+        <table>
+          <thead><tr><th>Recht</th><th>Waar</th></tr></thead>
+          <tbody id="rechtenlijf"></tbody>
+        </table>
+      </details>
     </section>
 
     <!-- Mijn berichten, via het naammenu of het bolletje op de naam -->

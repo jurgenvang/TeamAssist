@@ -190,3 +190,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   0.58.0 'Bewaard', ook bij een weigering. Zet de knop terug als het niet lukte.
 - **Een id is enkel uniek binnen zijn soort.** Training 1 en wedstrijd 1 bestaan allebei:
   gebruik `soort-id` als sleutel zodra ze in één lijst staan (0.58.0).
+- **Een actie op veel rijen tegelijk werkt met een oud scherm.** Laat ze enkel invullen wat
+  nog leeg is, ook in de SQL zelf (`ON CONFLICT … WHERE … IS NULL`), en zeg wat er oversloeg.
+  Eén antwoord wijzigen mag wel overschrijven: dat is een bewuste tik (0.59.0).

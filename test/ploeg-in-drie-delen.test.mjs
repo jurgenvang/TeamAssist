@@ -235,7 +235,7 @@ test('Mijn agenda: geen knoppen die niet meer werken, en geen geel waar niets te
   assert.equal(toestandVan(dicht), null);
   assert.match(acties({ ...it, geselecteerd: true }), /Geselecteerd[\s\S]*data-opgave/);
   assert.match(acties({ ...it, geselecteerd: false }), /Je staat deze keer niet op de selectie/);
-  assert.match(acties({ ...it, geselecteerd: false, voor: { ik: false, naam: '<i> Ja' } }), />&lt;i&gt; staat deze keer/);
+  assert.match(acties({ ...it, geselecteerd: false, voor: { ik: false, naam: '<i> Ja', kort: '<i>' } }), />&lt;i&gt; staat deze keer/);
   assert.doesNotMatch(acties({ ...it, geselecteerd: false }), /<button/);
   assert.equal(toestandVan({ ...it, geselecteerd: false, opgave_status: 'aanwezig' }), null);
 });

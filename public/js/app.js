@@ -3,7 +3,7 @@
 import {
   api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
 } from './api.js';
-import { el, toon, veilig } from './hulp.js';
+import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { toonDocumenten } from './schermen/documenten.js';
@@ -76,8 +76,7 @@ function toonApp(gegevens) {
   const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim() || gegevens.persoon.email;
 
   // De topbalk: naam met de rol(len) eronder, zoals bij YOAssist. Compact, dus
-  // een korte opsomming — de volledige lijst met rechten staat verderop bij
-  // Overzicht voor wie meer wil zien.
+  // een korte opsomming — voluit staat het bij Mijn gegevens.
   el('topbalkik').hidden = false;
   el('topbalknaam').textContent = naam;
   el('topbalkrollen').textContent = (gegevens.rollen ?? []).join(', ') || 'geen rol';
@@ -86,12 +85,12 @@ function toonApp(gegevens) {
   el('seizoenregel').textContent = `Seizoen ${gegevens.seizoen.naam}`;
 
   const rollen = gegevens.rollen ?? [];
-  el('rollenlijst').innerHTML = rollen.map((r) => `<li>${veilig(r)}</li>`).join('');
+  el('rollenlijst').innerHTML = rollen.map((r) => `<li>${veilig(rolNaam(r))}</li>`).join('');
   el('geenrollen').hidden = rollen.length > 0;
 
   const ploegen = gegevens.ploegen ?? [];
   toonMijnPloegen(ploegen);
-  el('geenploegen').hidden = ploegen.length > 0;
+  el('mijnploegenblok').hidden = !ploegen.length;
 
   toonTestbalk(gegevens);
   toonAlsbalk(gegevens);
@@ -111,7 +110,12 @@ function toonApp(gegevens) {
   // Mijn agenda (T21). Of ze er staat, zegt de backend: wie niet speelt,
   // fluit, begeleidt of een taak heeft (bv. enkel ADMIN), krijgt geen lege
   // lijst.
-  laadAgenda();
+  // Een speler of ouder heeft geen rol, en is toch gekoppeld (0.59.0): enkel wie
+  // nergens iets heeft, krijgt de raad om de club te vragen.
+  el('nietgekoppeld').hidden = true;
+  laadAgenda().then((heeftAgenda) => {
+    el('nietgekoppeld').hidden = rollen.length > 0 || ploegen.length > 0 || heeftAgenda !== false;
+  });
 
   const isOfficial = 'officials.opgeven' in rechten;
   const kinderen = gegevens.officials_kinderen ?? [];
@@ -439,6 +443,10 @@ el('naammenu-vergoeding').addEventListener('click', () => {
 el('naammenu-documenten').addEventListener('click', () => {
   sluitNaammenu();
   toonDocumenten();
+});
+el('naammenu-gegevens').addEventListener('click', () => {
+  sluitNaammenu();
+  openPaneel('gegevensscherm');
 });
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();

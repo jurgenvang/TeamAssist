@@ -42,7 +42,7 @@ export function afspraken({ agenda, begeleiding }) {
     const a = per.get(sleutel);
     if (wie) a.wie.push(wie);
   };
-  for (const it of agenda) zet(it, it.voor.ik ? 'ik' : it.voor.naam.split(' ')[0]);
+  for (const it of agenda) zet(it, it.voor.ik ? 'ik' : it.voor.kort);
   for (const b of begeleiding) for (const it of b.agenda) zet(it, null);
   return [...per.values()]
     .sort((a, b) => `${a.it.datum} ${a.it.uur}`.localeCompare(`${b.it.datum} ${b.it.uur}`))

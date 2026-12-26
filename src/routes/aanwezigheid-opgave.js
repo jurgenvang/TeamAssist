@@ -125,6 +125,107 @@ export async function opgaveZetten(ctx) {
   return json({ soort, activiteit_id, persoon_id: voorPersoonId, ...velden });
 }
 
+// Genoeg voor twee maanden van een gezin met meerdere kinderen.
+export const MAX_SAMEN = 200;
+
+/**
+ * POST /api/aanwezigheid/opgaven { status, reden, toelichting, items: [{ soort, activiteit_id, persoon_id }] } (0.59.0)
+ *
+ * Meerdere activiteiten in één keer beantwoorden, ook van meerdere kinderen.
+ * Dezelfde regels als hierboven, met één verschil: wat al een antwoord heeft,
+ * blijft staan. Het scherm vraagt enkel naar wat nog openstaat; antwoordde de
+ * andere ouder intussen 'ziek', dan mag een oud scherm dat niet overschrijven.
+ * Eén query om te lezen en één om te schrijven, hoeveel het er ook zijn.
+ */
+export async function opgavenZetten(ctx) {
+  const { db, persoon: aanroeper, request } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  let velden;
+  try {
+    velden = bouwOpgave({ status: body.status, reden: body.reden, toelichting: body.toelichting, doorPersoonId: aanroeper.id });
+  } catch (e) {
+    return fout(400, e.message);
+  }
+  if (!Array.isArray(body.items) || !body.items.length) return fout(400, 'items ontbreekt');
+  if (body.items.length > MAX_SAMEN) return fout(400, `hoogstens ${MAX_SAMEN} in één keer`);
+  const items = new Map();
+  for (const i of body.items) {
+    if (!['training', 'wedstrijd'].includes(i?.soort) || !Number.isInteger(i.activiteit_id)) return fout(400, 'een item klopt niet');
+    const persoon = i.persoon_id ?? aanroeper.id;
+    if (typeof persoon !== 'string') return fout(400, 'een item klopt niet');
+    items.set(`${i.soort}-${i.activiteit_id}-${persoon}`, { soort: i.soort, id: i.activiteit_id, persoon });
+  }
+
+  const kinderen = await db.prepare(`SELECT kind_id FROM ouder_kind WHERE ouder_id = ?`).bind(aanroeper.id).all();
+  const gezin = new Set([aanroeper.id, ...(kinderen.results ?? []).map((r) => r.kind_id)]);
+  if ([...items.values()].some((i) => !gezin.has(i.persoon))) return fout(403, 'je mag niet namens deze persoon invullen');
+
+  const rijen = (
+    await db
+      .prepare(
+        `WITH vraag AS (SELECT json_extract(value, '$.soort') AS soort, json_extract(value, '$.id') AS id, json_extract(value, '$.persoon') AS persoon FROM json_each(?1)),
+              act AS (
+                SELECT v.soort, v.id, v.persoon, t.team_guid, t.seizoen, t.datum, t.begin, t.status FROM vraag v JOIN trainingen t ON v.soort = 'training' AND t.id = v.id
+                UNION ALL
+                SELECT v.soort, v.id, v.persoon, w.team_guid, w.seizoen, w.datum, w.begin, w.status FROM vraag v JOIN wedstrijden w ON v.soort = 'wedstrijd' AND w.id = v.id)
+         SELECT act.*, tm.opgave_toegelaten_training, tm.opgave_termijn_training_uren, tm.opgave_toegelaten_wedstrijd, tm.opgave_termijn_wedstrijd_uren,
+                a.opgave_status, a.uitgesloten, a.uitgesloten_reden
+           FROM act
+           JOIN team_spelers ts ON ts.persoon_id = act.persoon AND ts.team_guid = act.team_guid AND ts.seizoen = act.seizoen
+           JOIN teams tm ON tm.guid = act.team_guid AND tm.seizoen = act.seizoen
+           LEFT JOIN aanwezigheden a ON a.soort = act.soort AND a.activiteit_id = act.id AND a.persoon_id = act.persoon`
+      )
+      .bind(JSON.stringify([...items.values()]))
+      .all()
+  ).results ?? [];
+  const gekend = new Map(rijen.map((r) => [`${r.soort}-${r.id}-${r.persoon}`, r]));
+
+  const goed = [];
+  const overgeslagen = [];
+  for (const [sleutel, i] of items) {
+    const r = gekend.get(sleutel);
+    let reden = null;
+    if (!r) reden = 'niet gevonden in een ploeg van deze persoon';
+    else {
+      const toelating = magOpgaveZetten({
+        huidigeRij: r,
+        activiteit: r,
+        teamInstelling: { opgave_toegelaten: r[`opgave_toegelaten_${r.soort}`], opgave_termijn_uren: r[`opgave_termijn_${r.soort}_uren`] },
+      });
+      if (!toelating.mag) reden = toelating.reden;
+      else if (r.opgave_status) reden = 'intussen al beantwoord';
+    }
+    if (reden) overgeslagen.push({ soort: i.soort, activiteit_id: i.id, persoon_id: i.persoon, reden });
+    else goed.push({ ...i, team: r.team_guid, seizoen: r.seizoen, hoedanigheid: i.persoon === aanroeper.id ? 'SPELER' : 'OUVO' });
+  }
+
+  let gezet = 0;
+  if (goed.length) {
+    const uit = await db
+      .prepare(
+        `INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid,
+                                    opgave_status, opgave_reden, opgave_toelichting, opgave_door, opgave_tijdstip)
+         SELECT json_extract(value, '$.soort'), json_extract(value, '$.id'), json_extract(value, '$.team'), json_extract(value, '$.seizoen'),
+                json_extract(value, '$.persoon'), json_extract(value, '$.hoedanigheid'), ?2, ?3, ?4, ?5, datetime('now')
+           FROM json_each(?1) WHERE true
+         ON CONFLICT (soort, activiteit_id, persoon_id) DO UPDATE
+            SET opgave_status = excluded.opgave_status, opgave_reden = excluded.opgave_reden, opgave_toelichting = excluded.opgave_toelichting,
+                opgave_door = excluded.opgave_door, opgave_tijdstip = excluded.opgave_tijdstip
+          WHERE aanwezigheden.opgave_status IS NULL AND aanwezigheden.uitgesloten = 0`
+      )
+      .bind(JSON.stringify(goed), velden.opgave_status, velden.opgave_reden, velden.opgave_toelichting, velden.opgave_door)
+      .run();
+    gezet = uit.meta.changes ?? 0;
+    await logSchrijf(db, {
+      soort: 'beheer',
+      wie: aanroeper.id,
+      wat: 'aanwezigheid opgegeven',
+      details: `${velden.opgave_status}, ${goed.length} samen: ${goed.map((g) => `${g.persoon} ${g.soort} ${g.id}`).join(', ')}`,
+    });
+  }
+  return json({ gezet, overgeslagen });
+}
+
 /**
  * Geeft de eerstvolgende trainingen en wedstrijden van de aanroeper zelf en
  * zijn kinderen, met de bestaande opgave erbij.

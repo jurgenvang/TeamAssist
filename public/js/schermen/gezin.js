@@ -1,0 +1,76 @@
+// Het Overzicht voor een gezin (0.59.0): wie van de lijst wil je zien, wat
+// wacht er nog op een antwoord, en meerdere trainingen in één keer beantwoorden.
+//
+// Zuivere functies die HTML of een lijst teruggeven; de toestand en de tikken
+// zitten in agenda.js.
+
+import { veilig } from '../hulp.js';
+import { dagTitel } from '../kaart.js';
+
+export const REDENEN = { ziek: 'ziek', gekwetst: 'gekwetst', ander: 'andere reden' };
+
+/** Hoeveel er in één keer mee kunnen; de route weigert meer. */
+export const MAX_SAMEN = 200;
+
+export const redenKeuzes = () => Object.entries(REDENEN).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+
+/** Bij wie hoort dit, kort: 'jij' of de voornaam. */
+export const wieTekst = (voor) => (voor.ik ? 'jij' : voor.kort ?? voor.naam);
+
+/** Wie van het gezin heeft er iets staan? Eerst jezelf, dan de kinderen op naam. */
+export function personenIn(agenda, teBeantwoorden = []) {
+  const per = new Map();
+  for (const v of [...agenda.map((it) => it.voor), ...teBeantwoorden]) if (!per.has(v.id)) per.set(v.id, v);
+  return [...per.values()].sort((a, b) => Number(b.ik) - Number(a.ik) || wieTekst(a).localeCompare(wieTekst(b)));
+}
+
+/** De keuze bovenaan. Met één naam valt er niets te kiezen. */
+export function kiezerHtml(personen, gekozen) {
+  if (personen.length < 2) return '';
+  const knop = (id, tekst) => `<button type="button" class="wie-knop" data-wie="${veilig(id)}" aria-pressed="${(gekozen ?? '') === id}">${veilig(tekst)}</button>`;
+  return `<div class="wie-kiezer" role="group" aria-label="Van wie">${knop('', 'Iedereen')}${personen.map((p) => knop(p.id, p.ik ? 'Jij' : wieTekst(p))).join('')}</div>`;
+}
+
+const wat = (it) => (it.soort === 'training' ? `Training ${it.ploeg}` : `${it.ploeg} – ${it.tegenstander ?? '?'}`);
+
+/**
+ * Wat nog op een antwoord wacht, met de knop om het samen te doen.
+ *
+ * @param {object[]} open     de onbeantwoorde items
+ * @param {boolean} vraagt    is er iets waarop geantwoord kan worden, beantwoord of niet?
+ * @param {object|null} samen { gekozen: Set van sleutels, afwezig: boolean } als het formulier openstaat
+ * @param {boolean} metNaam   bij elke rij zeggen voor wie het is
+ */
+export function wachtendHtml(open, { vraagt, samen, metNaam }) {
+  if (!open.length) return vraagt ? '<p class="teller klaar"><b>✓</b><span>Alles van deze en volgende maand is beantwoord.</span></p>' : '';
+  const een = open.length === 1;
+  const kop = `<div class="teller open"><b>${open.length}</b><span>${een ? 'activiteit wacht' : 'activiteiten wachten'} op een antwoord${
+    een ? '' : ` — <button type="button" class="alslink" data-samen aria-expanded="${Boolean(samen)}">${samen ? 'sluiten' : 'samen beantwoorden'}</button>`}</span></div>`;
+  if (!samen || een) return kop;
+  const n = open.filter((it) => samen.gekozen.has(it.sleutel)).length;
+  const rijen = open.map((it) => `<label class="vinkregel samen-rij"><input type="checkbox" data-samen-item="${veilig(it.sleutel)}"${samen.gekozen.has(it.sleutel) ? ' checked' : ''}>
+      <span><b>${veilig(dagTitel(it.datum))}, ${veilig(it.uur)}</b>${metNaam ? ` <span class="voor-label">${veilig(wieTekst(it.voor))}</span>` : ''}<span class="klein samen-wat">${veilig(wat(it))}</span></span></label>`).join('');
+  const uit = n ? '' : ' disabled';
+  return `${kop}<div class="samen">
+      <button type="button" class="alslink" data-samen-alles>${n === open.length ? 'Niets aanvinken' : 'Alles aanvinken'}</button>
+      ${rijen}
+      <p class="klein" aria-live="polite">${n} van ${open.length} aangevinkt.</p>
+      <div class="wed-acties">
+        <button type="button" class="keuze" data-keuze="ja" data-samen-ja${uit}>Aanwezig</button>
+        <button type="button" class="keuze" data-keuze="nee" data-samen-nee aria-pressed="${samen.afwezig}"${uit}>Afwezig</button>
+      </div>
+      ${samen.afwezig ? `<div class="afwezig-vorm">
+        <select data-reden aria-label="Reden">${redenKeuzes()}</select>
+        <input type="text" data-toelichting placeholder="toelichting (bij een andere reden)">
+        <button type="button" data-samen-bevestig${uit}>Bevestigen</button>
+      </div>` : ''}
+    </div>`;
+}
+
+/** Wat de route antwoordde, als zin. */
+export function samenTekst({ gezet, overgeslagen }) {
+  const klaar = `${gezet} ${gezet === 1 ? 'antwoord' : 'antwoorden'} bewaard.`;
+  if (!overgeslagen.length) return klaar;
+  const redenen = [...new Set(overgeslagen.map((o) => o.reden))].join('; ');
+  return `${klaar} ${overgeslagen.length} niet: ${redenen}.`;
+}

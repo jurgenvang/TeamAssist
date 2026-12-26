@@ -65,7 +65,7 @@ db._sqlite.exec(`
     ('ann', 'YOPLUS', NULL, NULL), ('max', 'YO', NULL, NULL), ('carl', 'COACH', '${C}G12  1', '2026-27'),
     ('cora', 'COORD', '${C}G12  1', '2026-27'), ('cora', 'COORD', '${C}G14  1', '2026-27'), ('cora', 'PLOEGV', '${C}G14  1', '2026-27'),
     ('yara', 'YOADM', NULL, NULL), ('finn', 'FINADM', NULL, NULL);
-  INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jurgen', 'max'), ('petra', 'lena');
+  INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jurgen', 'max'), ('petra', 'lena'), ('petra', 'max');
   INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('max', '${C}G12  1', '2026-27'), ('lena', '${C}G14  1', '2026-27');
   INSERT INTO zalen (id, naam, adres, vbl_acc_guid) VALUES ('tb', 'Sporthal Ter Bank', 'Tervuursevest, Leuven', 'A1'), ('kl', 'Sportoase Kessel-Lo', NULL, 'A2');
   INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde) VALUES ('tb', '2026-27', 2, '18:00', '20:00'), ('tb', '2026-27', 2, '20:00', '22:00'), ('tb', '2026-27', 4, '17:00', '18:30'), ('kl', '2026-27', 3, '18:00', '19:30');
@@ -327,6 +327,22 @@ const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.t
 console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
 await foto('00-start');
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
+// Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.
+if (await p.$('.wie-knop')) {
+  console.log(`  gezin: ${(await p.$$eval('.wie-knop', (x) => x.map((y) => y.innerText))).join(', ')}`);
+  await p.click('.wie-knop:last-child'); await foto('gezin-een');
+  await p.click('.wie-knop:first-child');
+}
+if (await p.$('[data-samen]')) {
+  await p.click('[data-samen]');
+  await p.click('[data-samen-item]');
+  await p.click('[data-samen-nee]'); await foto('gezin-samen');
+  if (await p.isChecked('[data-samen-item]')) fouten.push('een uitgevinkte rij staat na hertekenen weer aan');
+  await p.click('[data-samen-nee]'); await p.click('[data-samen-ja]'); await p.waitForTimeout(700);
+  console.log(`  samen: ${await p.$eval('#agendamelding', (x) => x.innerText)} — nog ${await p.$eval('#agendalijst .teller b', (x) => x.innerText)}`);
+  await foto('gezin-na');
+}
+await p.click('#naammenuknop'); await p.click('#naammenu-gegevens'); await foto('paneel-gegevens'); await p.keyboard.press('Escape');
 // Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
 if (await p.$('#mijnploegenlijst details')) {
   await p.click('#mijnploegenlijst details summary');

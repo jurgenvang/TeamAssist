@@ -44,7 +44,7 @@ export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null :
  * @param {string} [k.blad]       URL van het wedstrijdblad
  * @param {string} [k.uitslag]
  * @param {string} [k.forfait]    'thuis' | 'uit' | 'beide'
- * @param {string} [k.voor]       'voor Max', in een lijst voor het hele gezin
+ * @param {string} [k.voor]       'Max' of 'jij', in een lijst voor het hele gezin
  * @param {string} [k.toestand]   zet de kleur van de rand (data-toestand)
  * @param {string} [k.inhoud]     HTML onder de kop (scheidsrechters, botsing, …)
  * @param {string} [k.acties]     HTML met de knoppen
@@ -66,7 +66,7 @@ export function kaart(k) {
     .join('');
   const labels = [
     k.label && k.soort ? `<span class="soort-label" data-soort="${veilig(k.soort)}">${veilig(SOORTEN[k.soort] ?? k.soort)}</span>` : '',
-    k.voor ? `<span class="voor-label">voor ${veilig(k.voor)}</span>` : '',
+    k.voor ? `<span class="voor-label">${veilig(k.voor)}</span>` : '',
   ].join('');
   const plaats = typeof k.thuis === 'boolean' ? `<span class="thuisuit">${k.thuis ? 'thuis' : 'uit'}</span>` : '';
   // De thuisploeg staat vooraan, zoals bij de bond: de uitslag is altijd
