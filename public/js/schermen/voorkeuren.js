@@ -30,24 +30,50 @@ export function bewaarLokaleModus(modus) {
   }
 }
 
+// Wie er aangemeld is, zoals /api/mij hem gaf. Een bewaarde keuze komt hier
+// terug in: tot 0.59.0 toonde het scherm na heropenen weer de oude waarde.
+let ik = null;
+
 export function toonVoorkeuren(persoon) {
-  el('voorkeurmodus').value = persoon.donkere_modus ?? 'systeem';
-  el('voorkeurkanaal').value = persoon.kanaal_voorkeur ?? 'mail';
-  el('voorkeurenmelding').hidden = true;
+  ik = persoon;
+  vulKeuzes();
+  for (const id of ['voorkeurkanaalmelding', 'voorkeurmodusmelding']) el(id).hidden = true;
   openPaneel('voorkeuren');
   toonMeldingenstatus();
   toonMeelezen();
 }
 
-export async function bewaarVoorkeuren() {
-  const donkere_modus = el('voorkeurmodus').value;
-  const kanaal_voorkeur = el('voorkeurkanaal').value;
+function vulKeuzes() {
+  el('voorkeurmodus').value = ik.donkere_modus ?? 'systeem';
+  el('voorkeurkanaal').value = ik.kanaal_voorkeur ?? 'mail';
+}
 
-  pasDonkereModusToe(donkere_modus);
-  bewaarLokaleModus(donkere_modus);
+/**
+ * Kiezen is bewaren (0.60.0), zoals bij de tabbladen en Mijn club. Er stond één
+ * knop Bewaren voor twee van de tien keuzes op dit scherm; wie de andere
+ * wijzigde, wist niet of hij die ook nodig had. Lukt het niet, dan springt de
+ * keuze terug: wat er staat, is wat er bewaard is.
+ */
+async function bewaar(veld, waarde, melding) {
+  const uit = await api('/api/mij/voorkeuren', 'POST', { [veld]: waarde });
+  if (uit.status !== 200) {
+    vulKeuzes();
+    toon(melding, `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    return false;
+  }
+  ik[veld] = waarde;
+  toon(melding, 'Bewaard.');
+  return true;
+}
 
-  const uit = await api('/api/mij/voorkeuren', 'POST', { donkere_modus, kanaal_voorkeur });
-  toon('voorkeurenmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+export function koppelVoorkeuren() {
+  el('voorkeurkanaal').addEventListener('change', () => bewaar('kanaal_voorkeur', el('voorkeurkanaal').value, 'voorkeurkanaalmelding'));
+  el('voorkeurmodus').addEventListener('change', async () => {
+    const modus = el('voorkeurmodus').value;
+    if (!(await bewaar('donkere_modus', modus, 'voorkeurmodusmelding'))) return;
+    pasDonkereModusToe(modus);
+    bewaarLokaleModus(modus);
+  });
 }
 
 /**

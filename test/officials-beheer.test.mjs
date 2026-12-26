@@ -11,7 +11,7 @@ import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { officialsInstellingenTonen, officialsInstellingBewaren } from '../src/officials/instellingen.js';
 import { bouwRechten } from '../src/lib/rechten.js';
-import { menuTabbladen, tabbalkTabbladen } from '../public/js/navigatie.js';
+import { tabbalkTabbladen } from '../public/js/navigatie.js';
 import { bronVanDag } from '../public/js/schermen/regio.js';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
@@ -54,13 +54,14 @@ test('de routes van 4d vragen officials.beheren', () => {
 
 // --- wie ziet wat --------------------------------------------------------------------
 
-test('een YOADM ziet Regio en de twee panelen, een coach niets daarvan', () => {
+test('een YOADM ziet Regio en zijn beheerschermen, een coach niets daarvan', () => {
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
   assert.ok(tabbalkTabbladen(yoadm).some((t) => t.id === 'regio'));
-  assert.deepEqual(menuTabbladen(yoadm).map((t) => t.id), ['vergoedingen', 'dagelijksbeheer', 'configuratie']);
+  const beheer = (r) => tabbalkTabbladen(r).filter((t) => t.groep === 'beheer').map((t) => t.id);
+  assert.deepEqual(beheer(yoadm), ['vergoedingen', 'dagelijksbeheer', 'configuratie']);
   const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: 'BVBL1125J16  1' }] }).overzicht();
   assert.ok(!tabbalkTabbladen(coach).some((t) => t.id === 'regio'));
-  assert.deepEqual(menuTabbladen(coach), []);
+  assert.deepEqual(beheer(coach), []);
 });
 
 test('elke sectie van Dagelijks beheer en Configuratie zegt voor wie ze is', () => {

@@ -8,15 +8,32 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
+// `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
+// (0.60.0). Ze staan hier, naast de sleutel, zodat een nieuwe instelling nooit
+// zonder leesbare naam op het scherm komt.
 export const INSTELBAAR = {
-  clubnaam: { soort: 'tekst' },
-  club_guid: { soort: 'tekst' },
-  bericht_modus: { soort: 'keuze', keuzes: ['uit', 'omleiden', 'normaal'] },
-  bericht_omleidadres: { soort: 'tekst' },
-  mail_afzender: { soort: 'tekst' },
-  // Laat een beheerder kiezen met welke rol hij wil werken. Staat uit bij een
-  // verse installatie en hoort uit te staan zodra de club er echt mee werkt.
-  testrol_toegelaten: { soort: 'vlag' },
+  clubnaam: { soort: 'tekst', groep: 'Club', naam: 'Naam van de club' },
+  club_guid: { soort: 'tekst', groep: 'Club', naam: 'Clubnummer bij de bond', uitleg: 'BVBL en vier cijfers. Hiermee haalt de app ploegen, leden en wedstrijden op.' },
+  bericht_modus: {
+    soort: 'keuze',
+    groep: 'Berichten',
+    naam: 'Berichten gaan naar',
+    keuzes: ['uit', 'omleiden', 'normaal'],
+    namen: ['Niemand', 'Enkel het testadres', 'De leden zelf'],
+    uitleg: 'Zolang de club nog niet met de app werkt: enkel het testadres.',
+  },
+  bericht_omleidadres: { soort: 'tekst', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
+  mail_afzender: { soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
+  // De automatische taken van de officials: woensdagregel, terugval en
+  // avondcontrole (0.34.0), herinneringen en het weekoverzicht (0.35.0),
+  // forfaits vrijgeven en de berichten aan PV's en coaches (0.37.0). Uit tot de overstap van YOAssist (I1, fase 5):
+  // tot dan komt de woensdaglijst bij YOAssist binnen.
+  officials_automatisch: {
+    soort: 'vlag',
+    groep: 'Officials',
+    naam: 'Automatische taken voor de officials',
+    uitleg: 'De woensdaglijst, herinneringen, het weekoverzicht en forfaits. Pas aanzetten als YOAssist stopt, anders krijgt iedereen alles dubbel.',
+  },
   // Huisstijl. Elke kleur wordt bij het bewaren gecontroleerd op leesbaarheid
   // (zie src/lib/kleur.js) — een afgekeurde kleur wordt geweigerd, nooit
   // stilzwijgend aangepast. Het logo is een URL, geen upload: D1 is geen
@@ -27,18 +44,16 @@ export const INSTELBAAR = {
   // achtergrondkleur — de felle merkkleur van een club faalt daar vaak de
   // eis van de accentkleur (te weinig contrast met wit), maar leest wél goed
   // met zwarte tekst erop. Vandaar een eigen, ruimere contrastregel.
-  clubkleur_accent: { soort: 'kleur', kleurcontrole: 'accent' },
-  clubkleur_topbalk: { soort: 'kleur', kleurcontrole: 'achtergrond' },
-  clublogo_url: { soort: 'tekst' },
+  clubkleur_accent: { soort: 'kleur', kleurcontrole: 'accent', groep: 'Huisstijl', naam: 'Kleur van knoppen en links' },
+  clubkleur_topbalk: { soort: 'kleur', kleurcontrole: 'achtergrond', groep: 'Huisstijl', naam: 'Kleur van de strook bovenaan' },
   // clublogo_bron (vbl/eigen) is geschrapt (T19, 0.44.0): ze werd geschreven
   // maar nergens gelezen, en een veld zonder effect verwart. Het logo komt van
   // de bond; komt er ooit een eigen upload, dan komt de keuze terug met die
   // functie. Een rij die al in `instellingen` staat, doet geen kwaad.
-  // De automatische taken van de officials: woensdagregel, terugval en
-  // avondcontrole (0.34.0), herinneringen en het weekoverzicht (0.35.0),
-  // forfaits vrijgeven en de berichten aan PV's en coaches (0.37.0). Uit tot de overstap van YOAssist (I1, fase 5):
-  // tot dan komt de woensdaglijst bij YOAssist binnen.
-  officials_automatisch: { soort: 'vlag' },
+  clublogo_url: { soort: 'tekst', groep: 'Huisstijl', naam: 'Webadres van het logo' },
+  // Laat een beheerder kiezen met welke rol hij wil werken. Staat uit bij een
+  // verse installatie en hoort uit te staan zodra de club er echt mee werkt.
+  testrol_toegelaten: { soort: 'vlag', groep: 'Uitproberen', naam: 'Beheerders mogen kijken als een andere rol', uitleg: 'Zet „Kijken als …” in het menu onder je naam.' },
 };
 
 export async function instellingLezen(db, sleutel, standaard = null) {

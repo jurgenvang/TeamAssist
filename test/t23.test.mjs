@@ -176,6 +176,8 @@ test('elke lijst heeft haar eigen venster: deze en volgende maand, de rest op vr
 test('naar de aanwezigheid gaat via de navigatie, niet via een knop die verborgen kan zijn', () => {
   const app = lees('../public/js/app.js');
   assert.match(app, /vraagAanwezigheid\(doel\);\s*gaNaar\('ploegen'\)/);
+  assert.match(app, /naarAanduidingen: \(\) => gaNaar\('aanduidingen'\)/);
+  assert.match(lees('../public/js/schermen/agenda.js'), /kiesOfficial\([^\n]*\n\s*naarAanduidingen\(\);/);
   assert.equal((app.match(/gaNaar = bouwNavigatie\(/g) ?? []).length, 2, 'ook na een wijziging van de tabbladen');
 });
 

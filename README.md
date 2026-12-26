@@ -417,7 +417,8 @@ de overstap (fase 5), want tot dan komt ze bij YOAssist binnen:
    `forwarding-noreply@google.com` en `info@basketbal.vlaanderen` (0.55.0): van een
    ander zou het phishing in naam van de app zijn. Komt er niets door, kijk dan in
    het logboek bij *mail genegeerd* welk adres het stuurde.
-3. Beheer → Configuratie: `officials_automatisch` aanzetten. Zonder lopen de
+3. Beheer → Configuratie: *Automatische taken voor de officials* aanzetten
+   (`officials_automatisch`). Zonder lopen de
    woensdagregel om 14 uur, de terugval om 20 uur en de avondcontrole niet.
 
 Of de lijst binnenkomt: `GET /api/admin/officials/woensdaglijst`.
@@ -580,8 +581,8 @@ gelezen), is opgelost in 0.39.1 — zie `WIJZIGINGEN-0.39.1.md`.
 
 ## Wat er nog niet is
 
-Berichten gaan nog niet naar de leden. De instelling `bericht_modus` staat bij een
-verse installatie op `omleiden` en hoort daar te blijven tot de club van start
+Berichten gaan nog niet naar de leden. De instelling *Berichten gaan naar* (`bericht_modus`) staat
+bij een verse installatie op *Enkel het testadres* (`omleiden`) en hoort daar te blijven tot de club van start
 gaat — er is geen aparte testomgeving, dus dat is de enige rem.
 
 De rechten `financieel.bekijken`, `personen.beheren` en

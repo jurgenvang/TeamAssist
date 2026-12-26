@@ -13,11 +13,15 @@ import { bouwRechten, beperkTot } from '../src/lib/rechten.js';
 // keuzefunctie getest. Die uit het bestand halen houdt de test los van een
 // browser.
 const bron = readFileSync(new URL('../public/js/navigatie.js', import.meta.url), 'utf8');
-const { TABBLADEN, zichtbareTabbladen, tabbalkTabbladen, menuTabbladen } = await import(
+const { GROEPEN, TABBLADEN, zichtbareTabbladen, tabbalkTabbladen, groepenVan } = await import(
   `data:text/javascript,${encodeURIComponent(
     bron.replace(/^import .*$/m, '').replace(/export function bouwNavigatie[\s\S]*$/, '')
   )}`
 );
+
+// { fluiten: ['aanduidingen', …], … }, zoals het op het scherm staat.
+const indeling = (rechten, extra) => Object.fromEntries(groepenVan(tabbalkTabbladen(rechten, extra)).map((g) => [g.id, g.tabs.map((t) => t.id)]));
+const BEHEER = ['vergoedingen', 'dagelijksbeheer', 'configuratie', 'zaalbeheer'];
 
 const J16 = 'BVBL1125J16  2';
 
@@ -38,8 +42,8 @@ test('Overzicht staat altijd vooraan, ook voor een official (T22); een ouder van
   assert.deepEqual(tabbalkTabbladen(ouder, { ouderVanOfficial: true }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen']);
   // Iemand met alles: Overzicht eerst, de rest in de beslisde volgorde.
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek']);
-  assert.deepEqual(menuTabbladen(ouder, { ouderVanOfficial: true }), [], 'geen beheer voor een ouder');
+  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek', ...BEHEER]);
+  assert.ok(!('beheer' in indeling(ouder, { ouderVanOfficial: true })), 'geen beheer voor een ouder');
 });
 
 test('een coach ziet geen beheer en geen personen', () => {
@@ -74,54 +78,149 @@ test('het overzicht heeft geen recht nodig', () => {
   assert.equal(TABBLADEN.find((t) => t.id === 'mij').recht, null);
 });
 
-test('de beheerschermen staan in het naammenu, niet in de tabbalk', () => {
-  const rechten = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(rechten).map((t) => t.id), ['mij', 'mijnclub', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek']);
-  assert.deepEqual(menuTabbladen(rechten).map((t) => t.id), ['vergoedingen', 'dagelijksbeheer', 'configuratie', 'zaalbeheer']);
+// --- 0.60.0: hoogstens vijf hoofdtabbladen -------------------------------------------
+
+test('hoogstens vijf hoofdtabbladen, en elk scherm hoort bij een ervan', () => {
+  assert.deepEqual(GROEPEN.map((g) => g.naam), ['Overzicht', 'Club', 'Fluiten', 'Ploegen', 'Beheer']);
+  for (const t of TABBLADEN) assert.ok(GROEPEN.some((g) => g.id === t.groep), t.id);
+  for (const g of GROEPEN) assert.match(g.pad, /^M[\d .\-a-zA-Z]+$/, `${g.id} heeft een tekening`);
+  const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
+  assert.deepEqual(indeling(alles, { verborgen: [] }), {
+    overzicht: ['mij'], club: ['mijnclub'], fluiten: ['aanduidingen', 'cluboverzicht', 'regio'], ploegen: ['ploegen'],
+    beheer: ['personen', 'logboek', ...BEHEER],
+  });
 });
 
-test('wie de officials beheert, ziet het Cluboverzicht in de tabbalk, en geen clubbeheer', () => {
+test('een hoofdtabblad zonder schermen staat er niet', () => {
+  const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: J16 }] }).overzicht();
+  assert.deepEqual(indeling(coach), { overzicht: ['mij'], club: ['mijnclub'], ploegen: ['ploegen'] });
+  assert.deepEqual(indeling(coach, { verborgen: ['mijnclub'] }), { overzicht: ['mij'], ploegen: ['ploegen'] });
+});
+
+test('wie de officials beheert, krijgt Fluiten en zijn deel van Beheer', () => {
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(yoadm).map((t) => t.id), ['mij', 'mijnclub', 'cluboverzicht', 'regio']);
   // Dagelijks beheer en Configuratie, maar enkel met de secties van de
   // officials (data-recht); Zaalbeheer niet (0.41.0).
-  assert.deepEqual(menuTabbladen(yoadm).map((t) => t.id), ['vergoedingen', 'dagelijksbeheer', 'configuratie']);
+  assert.deepEqual(indeling(yoadm), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['cluboverzicht', 'regio'], beheer: ['vergoedingen', 'dagelijksbeheer', 'configuratie'] });
   // De penningmeester sluit de maand af, maar beheert de officials niet.
   const finadm = bouwRechten({ rollen: [{ rol: 'FINADM', team_guid: null }] }).overzicht();
-  assert.ok(!tabbalkTabbladen(finadm).some((t) => t.id === 'cluboverzicht'));
-  assert.deepEqual(menuTabbladen(finadm).map((t) => t.id), ['vergoedingen']);
+  assert.deepEqual(indeling(finadm), { overzicht: ['mij'], club: ['mijnclub'], beheer: ['vergoedingen'] });
   const yo = bouwRechten({ rollen: [{ rol: 'YO', team_guid: null }] }).overzicht();
-  assert.ok(!tabbalkTabbladen(yo).some((t) => t.id === 'cluboverzicht'), 'een official ziet het niet');
-  assert.deepEqual(menuTabbladen(yo), [], 'ook geen Vergoedingen club');
+  assert.deepEqual(indeling(yo), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['aanduidingen'] });
 });
 
-test('een coach heeft niets onder Beheer', () => {
-  const rechten = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: J16 }] }).overzicht();
-  assert.deepEqual(menuTabbladen(rechten), []);
-});
-
-test('een beheerder die als coach kijkt, verliest ook Beheer in het menu', () => {
+test('een beheerder die als coach kijkt, verliest ook het tabblad Beheer', () => {
   const echt = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
-  assert.deepEqual(menuTabbladen(beperkTot(echt, 'COACH', J16).overzicht()), []);
+  assert.ok(!('beheer' in indeling(beperkTot(echt, 'COACH', J16).overzicht())));
 });
 
-// --- T22: de tabbalk als het blok van YOAssist, op één rij die schuift -------------
+// --- het gedrag, met een nagemaakte DOM ------------------------------------------------
 
-test('T22: de tabbalk is één rij die schuift, nooit over meerdere regels', () => {
+// Net genoeg element om bouwNavigatie te laten lopen: de knoppen worden uit de
+// HTML gelezen die de code zelf schreef.
+async function maakScherm(verborgen = [], rollen = [{ rol: 'ADMIN', team_guid: null }]) {
+  const maak = (id) => ({
+    id, hidden: true, knoppen: [], html: '',
+    set innerHTML(h) {
+      this.html = h;
+      this.knoppen = [...h.matchAll(/<button[^>]*data-(groep|tab)="(\w+)"[^>]*>/g)].map((m) => ({
+        dataset: { [m[1]]: m[2] }, stand: m[0].match(/aria-current="(\w+)"/)?.[1],
+        setAttribute(k, v) { this.stand = v; }, focus() { gefocust = m[2]; }, closest() { return this; },
+      }));
+    },
+    querySelectorAll() { return this.knoppen; },
+    querySelector(s) { return this.knoppen.find((k) => s.includes(`"${k.dataset.tab}"`)); },
+  });
+  let gefocust = null;
+  const vakken = Object.fromEntries(['navigatie', 'subnavigatie', ...TABBLADEN.map((t) => `tab-${t.id}`)].map((id) => [id, maak(id)]));
+  const klassen = new Set();
+  let geschoven = 0;
+  globalThis.document = { getElementById: (id) => vakken[id], body: { classList: { toggle: (k, aan) => (aan ? klassen.add(k) : klassen.delete(k)) } } };
+  globalThis.window = { scrollTo: () => { geschoven += 1; } };
+  // Een eigen exemplaar per test: de module onthoudt waar je was.
+  const { bouwNavigatie } = await import(`../public/js/navigatie.js?${Math.random()}`);
+  const geladen = [];
+  const rechten = bouwRechten({ rollen }).overzicht();
+  const bouw = (v) => bouwNavigatie(rechten, (id) => geladen.push(id), { verborgen: v });
+  const tik = (balk, naam) => { const k = vakken[balk].knoppen.find((x) => Object.values(x.dataset)[0] === naam); vakken[balk].onclick({ target: k }); };
+  const kies = bouw(verborgen);
+  return {
+    vakken, klassen, geladen, bouw, kies,
+    groep: (naam) => tik('navigatie', naam), scherm: (naam) => tik('subnavigatie', naam),
+    open: () => TABBLADEN.filter((t) => !vakken[`tab-${t.id}`].hidden).map((t) => t.id),
+    gekozen: () => vakken.navigatie.knoppen.filter((k) => k.stand === 'true').map((k) => k.dataset.groep),
+    rij: () => (vakken.subnavigatie.hidden ? null : vakken.subnavigatie.knoppen.map((k) => (k.stand === 'true' ? `*${k.dataset.tab}` : k.dataset.tab))),
+    geschoven: () => geschoven, gefocust: () => gefocust,
+  };
+}
+
+test('een hoofdtabblad opent zijn eerste scherm, en daarna het laatst gekozene', async () => {
+  const s = await maakScherm(['regio']);
+  assert.deepEqual([s.open(), s.gekozen(), s.rij()], [['mij'], ['overzicht'], null]);
+  s.groep('beheer');
+  assert.deepEqual([s.open(), s.gekozen()], [['personen'], ['beheer']]);
+  assert.deepEqual(s.rij(), ['*personen', 'logboek', ...BEHEER]);
+  s.scherm('logboek');
+  assert.deepEqual([s.open(), s.gekozen(), s.gefocust()], [['logboek'], ['beheer'], 'logboek']);
+  s.groep('overzicht');
+  s.groep('beheer');
+  assert.deepEqual(s.open(), ['logboek'], 'terug waar je was');
+  assert.deepEqual(s.geladen, ['mij', 'personen', 'logboek', 'mij', 'logboek'], 'elk scherm laadt bij het openen');
+});
+
+test('één scherm: geen tweede rij, behalve bij Beheer', async () => {
+  const s = await maakScherm(['regio']);
+  s.groep('fluiten');
+  assert.deepEqual([s.open(), s.rij()], [['cluboverzicht'], null]);
+  const f = await maakScherm([], [{ rol: 'FINADM', team_guid: null }]);
+  f.groep('beheer');
+  assert.deepEqual(f.rij(), ['*vergoedingen'], "'Beheer' alleen zegt niet welk scherm het is");
+});
+
+test('na een wijziging bij Mijn voorkeuren blijf je waar je was; was het dat scherm, dan naar Overzicht', async () => {
+  const s = await maakScherm([]);
+  s.groep('beheer');
+  s.scherm('logboek');
+  s.bouw(['regio']);
+  assert.deepEqual(s.open(), ['logboek']);
+  s.bouw(['regio', 'logboek']);
+  assert.deepEqual(s.open(), ['mij']);
+  s.groep('beheer');
+  assert.deepEqual(s.open(), ['personen'], 'niet naar het scherm dat er niet meer staat');
+});
+
+test('naar een scherm dat je verborg, kan nog altijd vanuit een ander scherm', async () => {
+  const s = await maakScherm(['ploegen']);
+  s.kies('ploegen');
+  assert.deepEqual([s.open(), s.gekozen(), s.rij()], [['ploegen'], [], null]);
+});
+
+test('een ander scherm begint bovenaan; hetzelfde opnieuw laden schuift niet', async () => {
+  const s = await maakScherm([]);
+  const na = s.geschoven();
+  s.groep('club');
+  assert.equal(s.geschoven(), na + 1);
+  s.groep('club');
+  assert.equal(s.geschoven(), na + 1);
+});
+
+test('met één tabblad is er geen balk, en ook geen ruimte ervoor', async () => {
+  const s = await maakScherm(['mijnclub'], []);
+  assert.equal(s.vakken.navigatie.hidden, true);
+  assert.ok(!s.klassen.has('met-tabbalk'));
+  const t = await maakScherm([], []);
+  assert.equal(t.vakken.navigatie.hidden, false);
+  assert.ok(t.klassen.has('met-tabbalk'));
+});
+
+test('op een telefoon staat de balk onderaan, onder de panelen, en verdwijnt er niets achter', () => {
   const css = readFileSync(new URL('../public/stijl.css', import.meta.url), 'utf8');
-  const nav = css.slice(css.indexOf('\nnav {'), css.indexOf('}', css.indexOf('\nnav {')));
-  assert.match(nav, /overflow-x: auto/);
-  assert.ok(!/flex-wrap:\s*wrap/.test(nav), 'geen tweede regel');
-  assert.match(nav, /background: var\(--tabs-vlak\)/, 'het grijze blok van YOAssist');
-  const knop = css.slice(css.indexOf('\nnav button {'), css.indexOf('}', css.indexOf('\nnav button {')));
-  assert.match(knop, /white-space: nowrap/, 'een tabblad breekt niet af');
-  assert.match(knop, /flex: 1 0 auto/, 'weinig tabbladen vullen de breedte, veel tabbladen schuiven');
-  assert.match(css, /nav button\[aria-current='true'\] \{\s*background: var\(--kaart\)/, 'het gekozen tabblad als wit vlak');
-});
-
-test('T22: het gekozen tabblad schuift in beeld, en een rand vervaagt waar er nog meer is', () => {
-  const bron = readFileSync(new URL('../public/js/navigatie.js', import.meta.url), 'utf8');
-  assert.match(bron, /nav\.scrollTo\(\{ left:/);
-  assert.match(bron, /classList\.toggle\('meer-rechts'/);
-  assert.match(bron, /classList\.toggle\('meer-links'/);
+  const tel = css.slice(css.indexOf('@media (max-width: 40rem) {\n  nav {'), css.indexOf('@media print { nav'));
+  assert.match(tel, /position: fixed; left: 0; right: 0; bottom: 0; z-index: 30/);
+  assert.match(tel, /env\(safe-area-inset-bottom\)/);
+  assert.match(tel, /body\.met-tabbalk main \{ padding-bottom: calc\(5rem/);
+  assert.match(css, /\.paneel-achtergrond \{[^}]*z-index: 50/);
+  // Zonder viewport-fit=cover zijn de safe-area-waarden op een iPhone nul.
+  assert.match(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /viewport-fit=cover/);
+  assert.match(css, /\.subtabs \{ display: flex; flex-wrap: wrap/, 'de tweede rij toont alles, ze schuift niet');
 });

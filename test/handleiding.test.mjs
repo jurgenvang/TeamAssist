@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { TABBLADEN } from '../public/js/navigatie.js';
+import { GROEPEN, TABBLADEN } from '../public/js/navigatie.js';
 
 const lees = (pad) => readFileSync(new URL(`../public/${pad}`, import.meta.url), 'utf8');
 const plat = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
@@ -16,7 +16,8 @@ const genoemd = [...handleiding.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
 const js = readdirSync(new URL('../public/js/', import.meta.url), { recursive: true })
   .map(String).filter((f) => f.endsWith('.js') && f !== 'handleiding.js')
   .map((f) => lees(`js/${f}`).replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')).join('\n');
-const app = plat(`${lees('index.html')}\n${js}`);
+// De namen van de instellingen komen uit de backend (0.60.0).
+const app = plat(`${lees('index.html')}\n${js}\n${lees('../src/routes/admin/instellingen.js')}`);
 
 test('elke knop, titel of keuze die de handleiding noemt, bestaat letterlijk in de app', () => {
   assert.ok(genoemd.length > 60);
@@ -27,7 +28,9 @@ test('elke knop, titel of keuze die de handleiding noemt, bestaat letterlijk in 
 });
 
 test('elk tabblad en elk punt van het naammenu komt aan bod', () => {
-  for (const t of TABBLADEN) assert.ok(genoemd.includes(t.naam), `${t.naam} ontbreekt`);
+  for (const g of GROEPEN) assert.ok(genoemd.includes(g.naam), `${g.naam} ontbreekt`);
+  // 'Mijn club' heet op het scherm Club: het is het enige scherm van dat tabblad.
+  for (const t of TABBLADEN.filter((x) => x.id !== 'mijnclub')) assert.ok(genoemd.includes(t.naam), `${t.naam} ontbreekt`);
   for (const n of ['Mijn berichten', 'Mijn vergoeding', 'Mijn voorkeuren', 'Documenten', 'Afmelden']) assert.ok(genoemd.includes(n), `${n} ontbreekt`);
 });
 

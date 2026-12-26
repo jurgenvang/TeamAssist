@@ -51,7 +51,8 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+  /* Een toestel met een inkeping, liggend: de tekst blijft ernaast (viewport-fit=cover). */
+  main { max-width: 44rem; margin: 0 auto; padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left)); }
 
   /* De kopstrook van YOAssist (I1): een donkere strook over de volle breedte,
      appnaam met de club eronder links, naam met de rol(len) eronder rechts.
@@ -66,7 +67,7 @@
   .topbalk {
     background: var(--topbalk-achtergrond, #12161c);
     color: var(--topbalk-tekst, #ffffff);
-    padding: calc(.9rem + env(safe-area-inset-top)) 1.25rem .9rem;
+    padding: calc(.9rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) .9rem max(1.25rem, env(safe-area-inset-left));
     position: sticky;
     top: 0;
     z-index: 40;
@@ -187,17 +188,12 @@
   .naammenu button:hover, .naammenu a:hover { background: var(--vlak); }
 
   h2 { font-size: 1rem; margin: 2rem 0 .6rem; }
-  /* De titel van een beheerscherm: die opent uit het naammenu, er licht dus
-     geen tabblad op dat zegt waar je bent. */
-  h2.paneelkop { font-size: 1.2rem; margin-top: .5rem; }
-
   /* Panelen (paneel.js), zoals in YOAssist: wat het naammenu opent, schuift
      van rechts over de pagina; op een telefoon vult het het scherm. */
   .paneel-achtergrond { position: fixed; inset: 0; background: rgba(18, 22, 28, .45); z-index: 50; }
   section.paneel { position: fixed; top: 0; right: 0; bottom: 0; width: min(32rem, 100%); z-index: 51;
     margin: 0; overflow-y: auto; background: var(--achtergrond);
     padding: calc(1rem + env(safe-area-inset-top)) 1rem 3rem; box-shadow: -8px 0 30px rgba(18, 22, 28, .2); }
-  section.paneel.breed { width: min(52rem, 100%); }
   section.paneel[hidden], .paneel-achtergrond[hidden] { display: none; }
   .paneel-kop { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
   .paneel-kop h2 { margin: 0; font-size: 1.15rem; }
@@ -399,36 +395,60 @@
   footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--lijn); color: var(--gedempt); font-size: .82rem; }
   [hidden] { display: none !important; }
 
-/* Navigatie (T22): het blok van YOAssist — een grijs vlak met de tabbladen
-   naast elkaar, het gekozen tabblad als wit vlak erin. Altijd één rij: zijn
-   er meer tabbladen dan er passen (iemand die ADMIN, coach en official is,
-   heeft er zes), dan schuift de rij met de vinger, en het gekozen tabblad
-   schuift vanzelf in beeld (navigatie.js). Wie er weinig heeft, ziet ze de
-   breedte vullen, zoals in YOAssist. Overal hetzelfde blok, ook breed. */
+/* Navigatie: het blok van YOAssist (T22) — een grijs vlak met de tabbladen naast
+   elkaar, het gekozen tabblad als wit vlak erin. Sinds 0.60.0 hoogstens vijf, dus
+   ze passen altijd en de rij schuift niet meer. Op een telefoon staat ze
+   onderaan, waar de duim is; de schermen van een tabblad staan er als tweede rij
+   onder, en die mag over meerdere regels: alles is dan in één oogopslag te zien. */
 :root { --tabs-vlak: #ebedf0; }
 [data-modus="donker"] { --tabs-vlak: #26292e; }
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] { --tabs-vlak: #26292e; } }
 nav {
-  position: relative; /* offsetLeft van een knop telt dan vanaf de rij zelf */
   display: flex; gap: .3rem; margin: 1rem 0 1.25rem; padding: .25rem;
   background: var(--tabs-vlak); border-radius: 10px;
-  overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: .25rem; scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
-nav::-webkit-scrollbar { display: none; }
-nav.meer-rechts { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
-nav.meer-links { -webkit-mask-image: linear-gradient(to left, #000 85%, transparent); mask-image: linear-gradient(to left, #000 85%, transparent); }
-nav.meer-links.meer-rechts { -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); }
 nav button {
-  flex: 1 0 auto; margin: 0; width: auto; white-space: nowrap; scroll-snap-align: start;
-  padding: .45rem .75rem; border: 0; border-radius: 8px; background: transparent;
+  flex: 1 1 0; min-width: 0; margin: 0; width: auto; white-space: nowrap;
+  padding: .45rem .3rem; border: 0; border-radius: 8px; background: transparent;
   font: inherit; font-size: .87rem; font-weight: 600; color: var(--gedempt); cursor: pointer;
 }
+nav svg { display: none; }
 nav button[aria-current='true'] {
   background: var(--kaart); color: var(--inkt); box-shadow: var(--schaduw);
 }
 [data-modus="donker"] nav button[aria-current='true'] { background: var(--achtergrond); }
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] nav button[aria-current='true'] { background: var(--achtergrond); } }
+
+.subtabs { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0 0 1.25rem; }
+.subtabs button {
+  width: auto; margin: 0; padding: .4rem .7rem; border: 1px solid var(--lijn); border-radius: 999px;
+  background: transparent; color: var(--inkt); font: inherit; font-size: .84rem; cursor: pointer;
+}
+.subtabs button[aria-current='true'] { background: var(--inkt); border-color: var(--inkt); color: var(--achtergrond); font-weight: 600; }
+
+@media (max-width: 40rem) {
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; border-radius: 0;
+    border-top: 1px solid var(--lijn); background: var(--achtergrond);
+    padding: .3rem max(.3rem, env(safe-area-inset-right)) calc(.3rem + env(safe-area-inset-bottom)) max(.3rem, env(safe-area-inset-left));
+  }
+  nav button { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-height: 48px; padding: .25rem 0; font-size: .72rem; }
+  nav svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  nav button[aria-current='true'], [data-modus] nav button[aria-current='true'] { background: var(--tabs-vlak); box-shadow: none; }
+  /* Genoeg ruimte om de laatste regel boven de balk te kunnen schuiven, ook als
+     iets met het toetsenbord gekozen wordt. */
+  body.met-tabbalk main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  html:has(body.met-tabbalk) { scroll-padding-bottom: 5rem; }
+  .subtabs { margin-top: 1rem; gap: .4rem; }
+  .subtabs button { min-height: 44px; }
+}
+@media print { nav, .subtabs { display: none; } }
+
+/* Instellingen van de club en Mijn voorkeuren in delen (0.60.0) */
+.instelling { margin: 0 0 1rem; }
+.instelling .klein { display: block; margin: .2rem 0 0; }
+details.deel { margin: 0; padding: .4rem 0; border-top: 1px solid var(--lijn); }
+details.deel > summary { padding: .5rem 0; }
 
 /* De agendalink is één woord van tachtig tekens: zonder dit schuift het paneel
    opzij (0.54.0). */
@@ -782,14 +802,6 @@ table.kiezer th:nth-child(2), table.kiezer th:nth-child(3) { text-align: center;
 .ploegnamen h4 { margin: .6rem 0 .2rem; font-size: .82rem; color: var(--gedempt); }
 ul.namen { list-style: none; margin: 0; padding: 0; columns: 14rem; font-size: .92rem; }
 ul.namen li { padding: .15rem 0; break-inside: avoid; }
-
-/* Zeven tabbladen (iemand die alles is) passen op een laptop net naast elkaar
-   als de knoppen iets smaller zijn (T23). Op een telefoon blijft de ruimte
-   voor de vinger; daar schuift de rij toch. */
-@media (min-width: 720px) {
-  nav { gap: .1rem; }
-  nav button { padding-inline: .55rem; }
-}
 
 /* De welkomstmail (0.53.0): de tekst zoals hij vertrekt, met zijn regels. */
 .mailvoorbeeld { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; margin: .5rem 0 0; }

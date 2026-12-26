@@ -4,7 +4,7 @@ import {
   api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
 } from './api.js';
 import { el, toon, veilig, rolNaam } from './hulp.js';
-import { bouwNavigatie, menuTabbladen, verbergbareTabbladen } from './navigatie.js';
+import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
@@ -14,7 +14,7 @@ import { zoekPersonen } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel, downloadBackup } from './schermen/instellingen.js';
-import { toonVoorkeuren, bewaarVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
+import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
 import { laadAgenda, koppelAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
@@ -112,9 +112,11 @@ function toonApp(gegevens) {
   // lijst.
   // Een speler of ouder heeft geen rol, en is toch gekoppeld (0.59.0): enkel wie
   // nergens iets heeft, krijgt de raad om de club te vragen.
-  el('nietgekoppeld').hidden = true;
+  for (const id of ['nietgekoppeld', 'geeneigenagenda']) el(id).hidden = true;
   laadAgenda().then((heeftAgenda) => {
-    el('nietgekoppeld').hidden = rollen.length > 0 || ploegen.length > 0 || heeftAgenda !== false;
+    const leeg = ploegen.length === 0 && heeftAgenda === false;
+    el('nietgekoppeld').hidden = !leeg || rollen.length > 0;
+    el('geeneigenagenda').hidden = !leeg || rollen.length === 0;
   });
 
   const isOfficial = 'officials.opgeven' in rechten;
@@ -126,8 +128,7 @@ function toonApp(gegevens) {
   navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, verborgen: gegevens.verborgen_tabs ?? [] } };
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
 
-  bouwBeheermenu(rechten, gegevens.testrol_mogelijk === true);
-  el('naammenu-als').hidden = alsStand?.aan !== true;
+  toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
 
   startTeller();
@@ -151,8 +152,7 @@ function toonApp(gegevens) {
 
 /**
  * Elk scherm laadt pas wanneer het geopend wordt: dat scheelt oproepen voor
- * schermen die iemand nooit bekijkt. Gedeeld door de tabbalk en de panelen
- * onder Beheer.
+ * schermen die iemand nooit bekijkt.
  */
 function laadScherm(tab, rechten) {
   if (tab === 'mijnclub') {
@@ -200,36 +200,21 @@ function laadScherm(tab, rechten) {
 }
 
 /**
- * Het deel Beheer bovenaan het naammenu.
- *
- * Welke schermen erin staan, volgt uit dezelfde rechten als de tabbalk
- * (navigatie.js) — geen eigen lijst hier. Gemak, geen beveiliging: elke route
- * achter deze schermen controleert het recht zelf opnieuw.
+ * Wat een beheerder meer heeft in het naammenu: kijken en aanmelden als iemand
+ * anders. De beheerschermen zelf staan sinds 0.60.0 bij het tabblad Beheer.
  */
-function bouwBeheermenu(rechten, testrolMogelijk) {
-  const schermen = menuTabbladen(rechten);
-  const vak = el('naammenu-beheer');
-  vak.innerHTML = schermen
-    .map((t) => `<button type="button" role="menuitem" data-scherm="${t.id}">${veilig(t.naam)}</button>`)
-    .join('');
-  for (const knop of vak.querySelectorAll('button[data-scherm]')) {
-    knop.addEventListener('click', () => {
-      sluitNaammenu();
-      // Een paneel over de pagina, zoals in YOAssist: het tabblad eronder
-      // blijft staan waar het stond.
-      openPaneel(`tab-${knop.dataset.scherm}`);
-      laadScherm(knop.dataset.scherm, rechten);
-    });
-  }
-
+function toonBeheerInMenu(rechten, testrolMogelijk) {
   el('naammenu-testrol').hidden = !testrolMogelijk;
-  const iets = schermen.length > 0 || testrolMogelijk;
-  el('naammenu-beheer-kop').hidden = !iets;
-  el('naammenu-scheiding').hidden = !iets;
+  toonAlsInMenu(alsStand?.aan === true);
   // De rol in de kopbalk in de accentkleur van de strook, zoals in YOAssist:
   // een beheerder ziet in één oogopslag dat hij meer mag dan een gewone
   // official — en een beheerder die als coach kijkt, ziet dat het niet zo is.
-  el('topbalkrollen').classList.toggle('beheer', schermen.length > 0);
+  el('topbalkrollen').classList.toggle('beheer', zichtbareTabbladen(rechten).some((t) => t.groep === 'beheer'));
+}
+
+function toonAlsInMenu(aan) {
+  el('naammenu-als').hidden = !aan;
+  el('naammenu-scheiding').hidden = !aan && el('naammenu-testrol').hidden;
 }
 
 /**
@@ -466,10 +451,7 @@ el('testrolsluiten').addEventListener('click', () => {
   sluitPaneel();
 });
 
-el('voorkeurenbewaren').addEventListener('click', bewaarVoorkeuren);
-el('voorkeurensluiten').addEventListener('click', () => {
-  sluitPaneel();
-});
+koppelVoorkeuren();
 
 el('backupdownload').addEventListener('click', downloadBackup);
 
@@ -511,6 +493,7 @@ koppelAgenda({
     vraagAanwezigheid(doel);
     gaNaar('ploegen');
   },
+  naarAanduidingen: () => gaNaar('aanduidingen'),
 });
 koppelMijnPloegen();
 koppelMijnClub();
@@ -528,7 +511,7 @@ koppelTestrol();
 koppelAanmeldenAls({
   naSchakelen: (aan) => {
     alsStand = { ...alsStand, aan };
-    el('naammenu-als').hidden = !aan;
+    toonAlsInMenu(aan);
     // Wie het net aanzet, werkt nu als zichzelf: niet bij elke herlaadbeurt vragen.
     bewaarAls(aan ? { zelf: true } : null);
   },

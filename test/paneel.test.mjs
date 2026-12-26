@@ -5,14 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TABBLADEN } from '../public/js/navigatie.js';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const html = lees('../public/index.html');
 const app = lees('../public/js/app.js');
 
-const PERSOONLIJK = ['berichtenscherm', 'vergoedingscherm', 'voorkeuren', 'testrolscherm'];
-const BEHEER = TABBLADEN.filter((t) => t.inMenu).map((t) => `tab-${t.id}`);
+const PANELEN = ['berichtenscherm', 'vergoedingscherm', 'voorkeuren', 'testrolscherm', 'gegevensscherm', 'documentenscherm'];
 
 function sectie(id) {
   const start = html.indexOf(`<section id="${id}"`);
@@ -21,10 +19,10 @@ function sectie(id) {
 }
 
 test('elk scherm uit het naammenu is een paneel, met een titel en een ×', () => {
-  for (const id of [...PERSOONLIJK, ...BEHEER]) {
+  for (const id of PANELEN) {
     const s = sectie(id);
     const kop = s.slice(0, s.indexOf('>'));
-    assert.match(kop, /class="paneel( breed)?"/, `${id} is een paneel`);
+    assert.match(kop, /class="paneel"/, `${id} is een paneel`);
     assert.match(kop, /hidden/, `${id} staat standaard dicht`);
     assert.match(s, /<div class="paneel-kop"><h2>[^<]+<\/h2><button type="button" class="sluit" data-sluit/, `${id} heeft een kop met ×`);
   }
@@ -36,15 +34,18 @@ test('niemand zet een paneel nog rechtstreeks open of dicht', () => {
   // staan en de achtergrond weg — precies de fout van 0.40.0.
   const bronnen = ['../public/js/app.js', '../public/js/schermen/berichten.js', '../public/js/schermen/mijn-vergoeding.js',
     '../public/js/schermen/voorkeuren.js'].map(lees).join('\n');
-  for (const id of [...PERSOONLIJK, ...BEHEER]) {
+  for (const id of PANELEN) {
     assert.ok(!new RegExp(`el\\('${id}'\\)\\.hidden =`).test(bronnen), id);
   }
   assert.match(app, /openPaneel\('testrolscherm'\)/);
 });
 
-test('de tabbalk raakt de panelen niet', () => {
-  const nav = lees('../public/js/navigatie.js');
-  assert.match(nav, /for \(const tab of TABBLADEN\.filter\(\(t\) => !t\.inMenu\)\)/);
+test('de beheerschermen zijn tabbladen, geen panelen meer (0.60.0)', () => {
+  for (const id of ['vergoedingen', 'dagelijksbeheer', 'configuratie', 'zaalbeheer']) {
+    const s = sectie(`tab-${id}`);
+    assert.doesNotMatch(s.slice(0, s.indexOf('>')), /paneel|dialog/, id);
+    assert.ok(!s.includes('data-sluit'), id);
+  }
 });
 
 // --- het gedrag, met een nagemaakte DOM -------------------------------------

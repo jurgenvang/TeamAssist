@@ -253,7 +253,9 @@ test('het scherm zegt eerlijk wat er vertrok', () => {
   assert.deepEqual(uitkomstTekst({ verstuurd: 3, mislukt: 0 }), { tekst: 'Verstuurd naar 3 personen.', fout: false });
   assert.match(uitkomstTekst({ verstuurd: 0, mislukt: 0, reden: 'modus uit' }).tekst, /niets verstuurd/);
   assert.match(uitkomstTekst({ verstuurd: 0, mislukt: 0, reden: 'geen omleidadres' }).tekst, /niets verstuurd/);
-  assert.match(uitkomstTekst({ verstuurd: 0, mislukt: 0, omgeleid: true }).tekst, /omleidadres/);
+  assert.match(uitkomstTekst({ verstuurd: 0, mislukt: 0, omgeleid: true }).tekst, /testadres/);
+  // Wat op het scherm staat, noemt geen sleutel uit de databank (0.60.0).
+  for (const reden of ['modus uit', 'geen omleidadres']) assert.doesNotMatch(uitkomstTekst({ verstuurd: 0, mislukt: 0, reden }).tekst, /bericht_modus|omleid/);
   const deels = uitkomstTekst({ verstuurd: 100, mislukt: 31 });
   assert.equal(deels.fout, true);
   assert.match(deels.tekst, /31 mislukt/);

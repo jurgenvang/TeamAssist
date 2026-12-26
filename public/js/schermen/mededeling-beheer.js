@@ -82,7 +82,7 @@ export async function plaatsMededeling() {
   toon(
     'mededelingplan',
     b.omgeleid
-      ? 'Geplaatst. De berichten gingen naar het omleidadres (bericht_modus staat op omleiden).'
+      ? 'Geplaatst. De berichten gingen enkel naar het testadres (Configuratie → Instellingen).'
       : `Geplaatst. ${b.verstuurd} verstuurd${b.mislukt ? `, ${b.mislukt} mislukt (zie logboek)` : ''}.`,
     Boolean(b.mislukt)
   );

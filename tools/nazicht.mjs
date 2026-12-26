@@ -323,8 +323,23 @@ const trainingWijzigen = async () => {
   console.log(`    uitgevoerd: ${await p.$eval('#programmamelding', (x) => x.innerText)}`);
   await foto('training-na');
 };
-const tabs = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.tab));
-console.log(`${wie} ${breedte} ${modus} — tabs: ${tabs.join(', ') || '(geen tabbalk)'}`);
+// Alle schermen: elk hoofdtabblad open, en dan zijn tweede rij (0.60.0).
+const tabs = [];
+const groepVan = {};
+const groepen = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.groep));
+for (const g of groepen) {
+  await p.click(`#navigatie [data-groep="${g}"]`); await p.waitForTimeout(150);
+  let ids = await p.$$eval('#subnavigatie [data-tab]', (x) => x.map((y) => y.dataset.tab));
+  if (!ids.length) ids = [await p.evaluate(() => [...document.querySelectorAll('section[id^=tab-]')].find((x) => !x.hidden).id.slice(4))];
+  for (const id of ids) { tabs.push(id); groepVan[id] = g; }
+}
+const naarTab = async (t) => {
+  await p.click(`#navigatie [data-groep="${groepVan[t]}"]`);
+  if (await p.isVisible(`#subnavigatie [data-tab="${t}"]`)) await p.click(`#subnavigatie [data-tab="${t}"]`);
+  if (await p.$eval(`#tab-${t}`, (x) => x.hidden)) fouten.push(`tabblad ${t} gaat niet open`);
+};
+if (groepen.length) await p.click('#navigatie [data-groep="overzicht"]');
+console.log(`${wie} ${breedte} ${modus} — ${groepen.join(', ') || '(geen tabbalk)'} — schermen: ${tabs.join(', ')}`);
 await foto('00-start');
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
 // Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.
@@ -355,7 +370,8 @@ if (await p.$('#agendalijst [data-naar-aanwezigheid]')) {
   await foto('mij-naar-aanwezigheid');
 }
 for (const t of tabs) {
-  await p.$eval(`#navigatie button[data-tab="${t}"]`, (k) => k.click());
+  await naarTab(t);
+  if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { x.open = true; }));
   await foto(`tab-${t}`);
   if (t === 'ploegen') {
     for (const k of await p.$$('#ploegenlijf button[data-toon]')) {
@@ -385,6 +401,7 @@ for (const t of tabs) {
       if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
     }
   }
+  if (t === 'dagelijksbeheer') { await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');
@@ -395,14 +412,13 @@ for (const t of tabs) {
 if (await p.$('#naammenuknop')) {
   await p.click('#naammenuknop');
   await foto('menu');
-  const items = await p.$$eval('#naammenu button:not([hidden])', (x) => x.map((y) => y.id || `beheer:${y.dataset.scherm}`));
+  const items = await p.$$eval('#naammenu button:not([hidden])', (x) => x.map((y) => y.id));
   console.log(`  menu: ${items.join(', ')}`);
   await p.click('#naammenuknop');
   for (const it of items) {
     if (it === 'naammenu-afmelden') continue;
     if (await p.$eval('#naammenu', (m) => m.hidden)) await p.click('#naammenuknop');
-    const sel = it.startsWith('beheer:') ? `#naammenu-beheer [data-scherm="${it.slice(7)}"]` : `#${it}`;
-    await p.click(sel, { timeout: 3000 }).catch((e) => fouten.push(`klik ${it}: ${e.message.split('\n')[0]}`));
+    await p.click(`#${it}`, { timeout: 3000 }).catch((e) => fouten.push(`klik ${it}: ${e.message.split('\n')[0]}`));
     await p.waitForTimeout(500);
     // Alle uitklapsecties open, om ze te zien.
     await p.$$eval('.paneel:not([hidden]) details', (d) => d.forEach((x) => { x.open = true; }));
@@ -411,16 +427,15 @@ if (await p.$('#naammenuknop')) {
     await p.setViewportSize({ width: breedte, height: Math.min(h + 40, 9000) });
     await p.waitForTimeout(200);
     await meet(`paneel-${it}`);
-    if (it === 'beheer:dagelijksbeheer') { await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
     if (it === 'naammenu-voorkeuren') await uitproberen();
-    await p.screenshot({ path: `${UIT}/paneel-${it.replace('naammenu-', '').replace('beheer:', '')}.png` });
+    await p.screenshot({ path: `${UIT}/paneel-${it.replace('naammenu-', '')}.png` });
     await p.setViewportSize({ width: breedte, height: 800 });
     await p.keyboard.press('Escape');
     await p.waitForTimeout(150);
   }
 }
 if (tabs.includes('personen')) {
-  await p.click('#navigatie button[data-tab="personen"]');
+  await naarTab('personen');
   await p.fill('#zoekterm', 'Anna'); await p.press('#zoekterm', 'Enter'); await p.waitForTimeout(500);
   await p.click('#zoeklijf button'); await p.waitForTimeout(700);
   await welkom('persoonwelkom', 'fiche');

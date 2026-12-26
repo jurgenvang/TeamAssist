@@ -4,7 +4,7 @@
 // Iedereen kiest voor zichzelf welke tabbladen hij niet wil zien. Het gaat
 // enkel om weergave: wat iemand mag, volgt uit de rechten en verandert hier
 // niet. Overzicht kan niet weg, zodat niemand een lege app overhoudt; de
-// schermen onder Beheer zijn panelen, geen tabbladen.
+// eigenlijke beheerschermen (Configuratie e.d.) ook niet.
 //
 // Dezelfde lijst staat in public/js/navigatie.js (`verbergbaar`,
 // `standaardUit`); een test legt beide naast elkaar.

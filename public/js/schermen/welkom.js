@@ -40,10 +40,10 @@ export function planHtml(b) {
 
 /** Wat er gebeurd is, in één zin. */
 export function uitkomstTekst(b) {
-  if (b.reden === 'modus uit') return { tekst: 'Er is niets verstuurd: bericht_modus staat op uit (Configuratie → Instellingen).', fout: true };
-  if (b.reden === 'geen omleidadres') return { tekst: 'Er is niets verstuurd: bericht_modus staat op omleiden, maar er is geen omleidadres ingevuld.', fout: true };
+  if (b.reden === 'modus uit') return { tekst: 'Er is niets verstuurd: berichten gaan nu naar niemand (Beheer → Configuratie → Instellingen).', fout: true };
+  if (b.reden === 'geen omleidadres') return { tekst: 'Er is niets verstuurd: berichten gaan enkel naar het testadres, maar er is er geen ingevuld (Beheer → Configuratie → Instellingen).', fout: true };
   if (b.omgeleid) {
-    return { tekst: 'Eén voorbeeld ging naar het omleidadres: bericht_modus staat op omleiden. De ontvangers kregen niets, en tellen dus nog mee voor een volgende keer.', fout: false };
+    return { tekst: 'Eén voorbeeld ging naar het testadres: berichten gaan nog niet naar de leden zelf. De ontvangers kregen niets, en tellen dus nog mee voor een volgende keer.', fout: false };
   }
   if (b.mislukt) {
     return { tekst: `${b.verstuurd} verstuurd, ${b.mislukt} mislukt (zie het logboek). Wie ze niet kreeg, zit er een volgende keer weer bij.`, fout: true };

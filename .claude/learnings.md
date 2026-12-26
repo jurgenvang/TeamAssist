@@ -193,3 +193,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een actie op veel rijen tegelijk werkt met een oud scherm.** Laat ze enkel invullen wat
   nog leeg is, ook in de SQL zelf (`ON CONFLICT … WHERE … IS NULL`), en zeg wat er oversloeg.
   Eén antwoord wijzigen mag wel overschrijven: dat is een bewuste tik (0.59.0).
+- **Verhuis je iets van een scherm, bekijk dan wie enkel dát had.** Na 0.59.0 was Overzicht
+  leeg voor wie enkel beheert (de penningmeester); geen test of fout meldde het. Het nazicht
+  als *finn* en *yara* wel (0.60.0).
+- **Een nieuwe instelling krijgt `groep`, `naam` en bij een keuze `namen`** in `INSTELBAAR`. Een
+  test houdt keuzes en namen naast elkaar: verwisseld zou 'testadres' naar de leden sturen (0.60.0).

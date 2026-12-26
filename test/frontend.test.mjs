@@ -146,15 +146,12 @@ test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', ()
   assert.ok(html.includes('id="topbalkrollen"'), 'rol(len) hoort onder de naam te staan, zoals bij YOAssist');
 });
 
-test('beheer bestaat uit drie schermen, waaronder zaalbeheer, en die staan in het naammenu', () => {
+test('de beheerschermen: Dagelijks beheer en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
   const nav = lees('../public/js/navigatie.js');
-  // Dagelijks beheer en Configuratie ook voor wie de officials beheert (0.41.0).
-  assert.ok(nav.includes("id: 'dagelijksbeheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'officials.beheren'], inMenu: true"));
-  assert.ok(nav.includes("id: 'zaalbeheer', naam: 'Zaalbeheer', recht: 'systeem.beheren', inMenu: true"));
-  assert.ok(nav.includes("id: 'configuratie', naam: 'Configuratie', recht: ['systeem.beheren', 'officials.beheren'], inMenu: true"));
-  assert.ok(html.includes('id="tab-dagelijksbeheer"'));
-  assert.ok(html.includes('id="tab-zaalbeheer"'));
-  assert.ok(html.includes('id="tab-configuratie"'));
+  assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'officials.beheren'] }"));
+  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: 'systeem.beheren' }"));
+  assert.ok(nav.includes("naam: 'Configuratie', recht: ['systeem.beheren', 'officials.beheren'] }"));
+  for (const id of ['dagelijksbeheer', 'zaalbeheer', 'configuratie']) assert.ok(html.includes(`id="tab-${id}"`));
 });
 
 test('zalen, periodes en de sjablonen staan samen onder zaalbeheer, niet meer verspreid', () => {
@@ -453,42 +450,26 @@ test('de link- en de codeflow komen samen in dezelfde afrondingslogica', () => {
   assert.ok(aantalAanroepen >= 2, 'zowel de URL-tokenflow als de codeflow roepen voltooiAanmelding aan');
 });
 
-test('het naammenu heeft Beheer bovenaan en het persoonlijke deel eronder, zoals bij YOAssist', () => {
-  assert.ok(html.includes('id="naammenu"'));
-  assert.ok(html.includes('id="naammenuknop"'));
-  const beheer = html.indexOf('id="naammenu-beheer-kop"');
-  const scheiding = html.indexOf('id="naammenu-scheiding"');
-  const voorkeuren = html.indexOf('id="naammenu-voorkeuren"');
-  assert.ok(beheer !== -1 && beheer < scheiding && scheiding < voorkeuren);
-  assert.ok(html.includes('id="naammenu-afmelden"'));
-});
-
-test('de kop Beheer en de scheiding staan standaard verborgen', () => {
-  for (const id of ['naammenu-beheer-kop', 'naammenu-scheiding', 'naammenu-testrol']) {
+test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wat van jezelf is', () => {
+  // De beheerschermen staan sinds 0.60.0 bij het tabblad Beheer.
+  const menu = html.slice(html.indexOf('id="naammenu"'), html.indexOf('</header>'));
+  const ids = [...menu.matchAll(/id="(naammenu-\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
+    'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-handleiding', 'naammenu-afmelden']);
+  for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als']) {
     const start = html.indexOf(`id="${id}"`);
     assert.match(html.slice(start, html.indexOf('>', start)), /hidden/, id);
   }
-});
-
-test('de knoppen onder Beheer komen uit de rechten, niet uit een vaste lijst in app.js', () => {
-  assert.ok(app.includes('menuTabbladen(rechten)'));
-  assert.ok(!app.includes("huidigeKies('zaalbeheer')"), 'geen vaste knop per scherm meer');
-  assert.match(app, /naammenu-beheer-kop'\)\.hidden = !iets/);
+  assert.match(app, /naammenu-scheiding'\)\.hidden = !aan && el\('naammenu-testrol'\)\.hidden/, 'geen streep boven niets');
 });
 
 test('Kijken als … staat enkel in het menu als de backend zegt dat het werkt', () => {
-  assert.match(app, /bouwBeheermenu\(rechten, gegevens\.testrol_mogelijk === true\)/);
+  assert.match(app, /toonBeheerInMenu\(rechten, gegevens\.testrol_mogelijk === true\)/);
   assert.match(app, /naammenu-testrol'\)\.hidden = !testrolMogelijk/);
   // Niet meer bij Configuratie: daar blijft enkel de instelling zelf.
   const configBlok = html.slice(html.indexOf('id="tab-configuratie"'), html.indexOf('id="tab-zaalbeheer"'));
   assert.ok(!configBlok.includes('id="testrolrol"'));
   assert.ok(html.includes('id="testrolscherm"'));
-});
-
-test('de beheerschermen hebben een titel, want er licht geen tabblad op', () => {
-  for (const titel of ['Configuratie', 'Zaalbeheer', 'Dagelijks beheer', 'Vergoedingen club']) {
-    assert.match(html, new RegExp(`<div class="paneel-kop"><h2>${titel}</h2>`), titel);
-  }
 });
 
 test('de oude losse afmeldknop op Overzicht bestaat niet meer, enkel die in het naammenu', () => {
@@ -505,7 +486,6 @@ test('klikken buiten het naammenu sluit het', () => {
 test('Mijn voorkeuren toont dark mode en het communicatiekanaal', () => {
   assert.ok(html.includes('id="voorkeurmodus"'));
   assert.ok(html.includes('id="voorkeurkanaal"'));
-  assert.ok(html.includes('id="voorkeurenbewaren"'));
   const bron = lees('../public/js/schermen/voorkeuren.js');
   assert.ok(bron.includes("api('/api/mij/voorkeuren'"));
 });
@@ -523,10 +503,8 @@ test('bij het aanmelden wint de databank, niet de lokale opslag', () => {
   assert.match(app, /pasDonkereModusToe\(gegevens\.persoon\.donkere_modus\)/);
 });
 
-test('de knoppen onder Beheer openen een paneel en laden het zoals de tabbalk', () => {
-  // Eén laadfunctie voor tabbalk en panelen: geen tweede lijst die uit de pas loopt.
+test('elk tabblad laadt langs dezelfde functie', () => {
   assert.match(app, /bouwNavigatie\(rechten, \(tab\) => laadScherm\(tab, rechten\)/);
-  assert.match(app, /openPaneel\(`tab-\$\{knop\.dataset\.scherm\}`\);\s*laadScherm\(knop\.dataset\.scherm, rechten\)/);
 });
 
 test('dark mode gebruikt de accentkleur enkel als achtergrond, niet als tekst op de donkere pagina', () => {

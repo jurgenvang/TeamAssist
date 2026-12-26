@@ -32,6 +32,7 @@ const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, same
 
 const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als ploegverantwoordelijke' };
 let naarAanwezigheid = () => {};
+let naarAanduidingen = () => {};
 
 /** De toestand voor de rand van de kaart, uit wat er van dit item gekend is. */
 export function toestandVan(it) {
@@ -253,6 +254,7 @@ async function meldProbleem(it) {
 
 export function koppelAgenda(opties = {}) {
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
+  naarAanduidingen = opties.naarAanduidingen ?? naarAanduidingen;
   el('agendalijst').addEventListener('click', (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
@@ -304,7 +306,7 @@ export function koppelAgenda(opties = {}) {
       if (it) meldProbleem(it);
     } else if ('naarAanduidingen' in knop.dataset) {
       kiesOfficial(knop.dataset.naarAanduidingen || null);
-      document.querySelector('#navigatie button[data-tab="aanduidingen"]')?.click();
+      naarAanduidingen();
     }
   });
   el('agendalijst').addEventListener('change', (e) => {

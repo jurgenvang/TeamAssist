@@ -4,27 +4,46 @@ import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { pasHuisstijlToe } from '../huisstijl.js';
 
+/** Eén instelling: de naam, het veld, en wat uitleg waar het nodig is. */
+function instellingHtml(sleutel, def) {
+  const uitleg = def.uitleg ? `<span class="klein">${veilig(def.uitleg)}</span>` : '';
+  const naam = veilig(def.naam);
+  if (def.soort === 'vlag') {
+    return `<label class="vinkje"><input type="checkbox" data-sleutel="${sleutel}" ${def.waarde === '1' ? 'checked' : ''}> ${naam}</label>${uitleg}`;
+  }
+  let invoer;
+  if (def.soort === 'keuze') {
+    invoer = `<select data-sleutel="${sleutel}">${def.keuzes
+      .map((k, i) => `<option value="${veilig(k)}" ${k === def.waarde ? 'selected' : ''}>${veilig(def.namen?.[i] ?? k)}</option>`)
+      .join('')}</select>`;
+  } else if (def.soort === 'kleur') {
+    invoer = `<input type="color" data-sleutel="${sleutel}" value="${veilig(def.waarde || '#000000')}">`;
+  } else {
+    invoer = `<input type="text" data-sleutel="${sleutel}" value="${veilig(def.waarde)}">`;
+  }
+  // De knop buiten het label: anders opent een tik op de naam de verkeerde.
+  const standaard = def.soort === 'kleur'
+    ? `<button type="button" class="stil" data-wiskleur="${sleutel}" aria-label="${naam}: standaard">Standaard</button>`
+    : '';
+  return `<label class="veld"><span>${naam}</span>${invoer}</label>${standaard}${uitleg}`;
+}
+
+/** Alle instellingen, met een titel per groep in de volgorde van de backend. */
+export function instellingenHtml(inst) {
+  let groep = null;
+  return Object.entries(inst)
+    .map(([sleutel, def]) => {
+      const titel = def.groep === groep ? '' : `<h3>${veilig(def.groep)}</h3>`;
+      groep = def.groep;
+      return `${titel}<div class="instelling">${instellingHtml(sleutel, def)}</div>`;
+    })
+    .join('');
+}
+
 export async function laadInstellingen() {
   const uitkomst = await api('/api/admin/instellingen');
   if (uitkomst.status !== 200) return;
-
-  const inst = uitkomst.body.instellingen;
-  el('instellingenlijf').innerHTML = Object.entries(inst)
-    .map(([sleutel, def]) => {
-      const invoer =
-        def.soort === 'vlag'
-          ? `<input type="checkbox" data-sleutel="${sleutel}" ${def.waarde === '1' ? 'checked' : ''}>`
-          : def.soort === 'keuze'
-            ? `<select data-sleutel="${sleutel}">${def.keuzes
-                .map((k) => `<option ${k === def.waarde ? 'selected' : ''}>${veilig(k)}</option>`)
-                .join('')}</select>`
-            : def.soort === 'kleur'
-              ? `<input type="color" data-sleutel="${sleutel}" value="${veilig(def.waarde || '#000000')}">
-                 <button type="button" class="stil" data-wiskleur="${sleutel}">Standaard</button>`
-              : `<input type="text" data-sleutel="${sleutel}" value="${veilig(def.waarde)}">`;
-      return `<tr><td>${sleutel}</td><td>${invoer}</td></tr>`;
-    })
-    .join('');
+  el('instellingenlijf').innerHTML = instellingenHtml(uitkomst.body.instellingen);
 
   for (const invoer of el('instellingenlijf').querySelectorAll('[data-sleutel]')) {
     invoer.addEventListener('change', () => bewaarInstelling(invoer.dataset.sleutel, invoer));

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TeamAssist</title>
 <link rel="stylesheet" href="/stijl.css">
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
@@ -38,11 +38,7 @@
            eronder, die het menu opent. -->
       <button type="button" class="berichtenbadge" id="berichtenbadge" hidden>0</button>
       <div class="naammenu" id="naammenu" role="menu" hidden>
-        <!-- Beheer bovenaan, het persoonlijke deel eronder: voor wie geen
-             beheerder is, blijft enkel het tweede deel over. De knoppen van
-             Beheer worden gebouwd uit de rechten (navigatie.js). -->
-        <div class="naammenu-kop" id="naammenu-beheer-kop" hidden>Beheer</div>
-        <div id="naammenu-beheer"></div>
+        <!-- Enkel voor een beheerder; daaronder wat van jezelf is. -->
         <button type="button" role="menuitem" id="naammenu-testrol" hidden>Kijken als …</button>
         <button type="button" role="menuitem" id="naammenu-als" hidden>Aanmelden als …</button>
         <div class="naammenu-scheiding" id="naammenu-scheiding" hidden></div>
@@ -122,7 +118,10 @@
       <button type="button" class="sluit-klein" id="mededelingweg" aria-label="Wegklikken">×</button>
     </div>
 
-    <nav id="navigatie" hidden></nav>
+    <!-- Hoogstens vijf hoofdtabbladen (0.60.0); op een telefoon onderaan het
+         scherm. Daaronder de schermen van het gekozen tabblad (navigatie.js). -->
+    <nav id="navigatie" aria-label="Hoofdmenu" hidden></nav>
+    <div id="subnavigatie" class="subtabs" role="group" aria-label="Schermen" hidden></div>
 
     <!-- Aanduidingen: het scherm van een official (0.38.0) -->
     <section id="tab-aanduidingen" hidden>
@@ -146,9 +145,8 @@
       <div id="regiolijst"></div>
     </section>
 
-    <!-- Vergoedingen club (0.40.0), via Beheer in het naammenu -->
-    <section id="tab-vergoedingen" class="paneel breed" role="dialog" aria-modal="true" aria-label="Vergoedingen club" hidden>
-      <div class="paneel-kop"><h2>Vergoedingen club</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+    <!-- Vergoedingen club (0.40.0), bij Beheer -->
+    <section id="tab-vergoedingen" aria-label="Vergoedingen club" hidden>
       <p class="klein">
         Een maand afsluiten kan vanaf de eerste dag van de volgende maand. Eerst zie je wat er betaald
         wordt; daarna liggen de bedragen vast, en wat nog verandert komt als correctie in de volgende maand.
@@ -194,6 +192,8 @@
       </div>
 
       <p id="nietgekoppeld" class="melding" hidden>Je bent aangemeld, maar je hangt nog aan geen ploeg, kind of rol. Vraag de club om je te koppelen; tot dan zie je enkel Mijn club.</p>
+      <!-- Wie enkel iets beheert (0.60.0): anders bleef dit tabblad helemaal leeg. -->
+      <p id="geeneigenagenda" class="klein" hidden>Je hebt zelf geen trainingen, wedstrijden of taken. Wat je beheert, vind je in de andere tabbladen.</p>
 
       <div id="mijnploegenblok" hidden>
         <h2>Mijn ploegen</h2>
@@ -374,8 +374,7 @@
     </section>
 
     <!-- Beheer -->
-    <section id="tab-configuratie" class="paneel breed" role="dialog" aria-modal="true" aria-label="Configuratie" hidden>
-      <div class="paneel-kop"><h2>Configuratie</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+    <section id="tab-configuratie" aria-label="Configuratie" hidden>
       <details data-recht="systeem.beheren">
         <summary>Huisstijl</summary>
         <p class="klein">
@@ -391,11 +390,9 @@
 
       <details open data-recht="systeem.beheren">
         <summary>Instellingen</summary>
-        <table>
-          <thead><tr><th>Instelling</th><th>Waarde</th></tr></thead>
-          <tbody id="instellingenlijf"></tbody>
-        </table>
-        <p id="instellingmelding" class="klein"></p>
+        <!-- Gevuld door instellingen.js, met de namen uit de backend -->
+        <div id="instellingenlijf"></div>
+        <p id="instellingmelding" class="klein" role="status"></p>
       </details>
 
       <details data-recht="systeem.beheren">
@@ -447,11 +444,10 @@
       </details>
     </section>
 
-    <section id="tab-zaalbeheer" class="paneel breed" role="dialog" aria-modal="true" aria-label="Zaalbeheer" hidden>
-      <div class="paneel-kop"><h2>Zaalbeheer</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+    <section id="tab-zaalbeheer" aria-label="Zaalbeheer" hidden>
       <details open>
         <summary>Zalen</summary>
-        <table>
+        <table class="stapel">
           <thead><tr><th>Zaal</th><th>Blokken</th><th>Feestdagen</th></tr></thead>
           <tbody id="zalenlijf"></tbody>
         </table>
@@ -566,8 +562,7 @@
       </details>
     </section>
 
-    <section id="tab-dagelijksbeheer" class="paneel breed" role="dialog" aria-modal="true" aria-label="Dagelijks beheer" hidden>
-      <div class="paneel-kop"><h2>Dagelijks beheer</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+    <section id="tab-dagelijksbeheer" aria-label="Dagelijks beheer" hidden>
       <details open data-recht="systeem.beheren">
         <summary>Belangrijk nieuws</summary>
         <div id="mededelinghuidig"></div>
@@ -716,7 +711,7 @@
       </details>
     </section>
 
-    <!-- Kijken als …, bereikbaar via Beheer in het naammenu. Enkel daar
+    <!-- Kijken als …, bereikbaar via het naammenu. Enkel daar
          zichtbaar als testrol_toegelaten aanstaat (/api/mij geeft
          testrol_mogelijk mee). -->
     <section id="testrolscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Kijken als …" hidden>
@@ -786,92 +781,76 @@
 
     <section id="voorkeuren" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn voorkeuren" hidden>
       <div class="paneel-kop"><h2>Mijn voorkeuren</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
-      <label class="veld">
-        <span>Uiterlijk</span>
-        <select id="voorkeurmodus">
-          <option value="systeem">Volgt het toestel</option>
-          <option value="licht">Licht</option>
-          <option value="donker">Donker</option>
-        </select>
-      </label>
-      <label class="veld">
-        <span>Hoe je verwittigd wil worden</span>
-        <select id="voorkeurkanaal">
-          <option value="mail">Mail</option>
-          <option value="push">Melding op het toestel</option>
-          <option value="beide">Beide</option>
-        </select>
-      </label>
-      <p class="klein">
-        Kies je enkel meldingen, zet ze dan hieronder ook aan op je toestel. Komt er
-        op geen enkel toestel een melding aan, dan krijg je het bericht toch per mail.
-      </p>
-      <form>
-        <button type="button" id="voorkeurenbewaren">Bewaren</button>
-        <button type="button" class="stil" id="voorkeurensluiten">Sluiten</button>
-      </form>
-      <div id="voorkeurenmelding" class="melding" hidden></div>
+      <p class="klein">Wat je kiest, wordt meteen bewaard, behalve waar een knop Bewaren staat.</p>
 
-      <!-- Aanmelden als (0.51.0), enkel voor een beheerder -->
-      <div id="alsblok" hidden>
-        <h3>Aanmelden als iemand anders</h3>
-        <label class="vinkje"><input type="checkbox" id="alsaan"> Na het aanmelden kiezen als wie ik werk</label>
-        <p class="klein">Om na te kijken wat een official, coach of ouder ziet. Berichten gaan dan enkel naar de gekozen persoon, met [TEST] in het onderwerp.</p>
-        <div id="alsschakelmelding" class="melding" hidden></div>
-      </div>
+      <!-- In delen (0.60.0): het was één lijst van tien onderwerpen onder elkaar. -->
+      <details class="deel" open>
+        <summary>Berichten</summary>
+        <label class="veld">
+          <span>Hoe je verwittigd wil worden</span>
+          <select id="voorkeurkanaal">
+            <option value="mail">Mail</option>
+            <option value="push">Melding op het toestel</option>
+            <option value="beide">Beide</option>
+          </select>
+        </label>
+        <div id="voorkeurkanaalmelding" class="melding" role="status" hidden></div>
+        <p class="klein">
+          Kies je enkel meldingen, zet ze dan hieronder ook aan op je toestel. Komt er
+          op geen enkel toestel een melding aan, dan krijg je het bericht toch per mail.
+        </p>
 
-      <!-- Tabbladen per stuk uitzetten (0.42.0); gevuld door voorkeuren.js -->
-      <div id="tabbladenblok" hidden>
-        <h3>Tabbladen</h3>
-        <p class="klein">Wat je uitvinkt, verdwijnt uit je tabbalk. Je mag er wel nog bij; Overzicht blijft altijd staan.</p>
-        <div id="tabbladenkeuze"></div>
-        <div id="tabbladenmelding" class="melding" hidden></div>
-      </div>
-
-      <!-- Mijn club (T7): dezelfde vinkjes als de knop in het tabblad -->
-      <h3>Mijn club</h3>
-      <div id="voorkeurenmijnclub"></div>
-
-      <!-- De agendalink voor iedereen (0.57.0); gevuld door agendalink.js -->
-      <h3>Mijn agenda in je eigen agenda-app</h3>
-      <p class="klein">
-        Een link waarmee Google Agenda, Apple Kalender of Outlook alles uit Mijn agenda toont: van
-        jezelf, je kinderen en de ploegen die je begeleidt. Je agenda-app ververst zo'n
-        abonnement pas na enkele uren, nooit meteen. Een afgelasting lees je dus eerst in je berichten.
-      </p>
-      <form><button type="button" class="stil" id="allesagendaknop">Link tonen</button></form>
-      <div id="allesagenda" hidden>
-        <p id="allesagendatekst"></p>
-        <p class="klein">Wie deze link heeft, ziet waar en wanneer jullie trainen en spelen. Geef hem niet door. Is dat toch gebeurd, maak dan een nieuwe.</p>
+        <h3>Meldingen op dit toestel</h3>
+        <p class="klein" id="meldingenstatus"></p>
+        <p class="klein" id="meldingeniphone" hidden>
+          Open TeamAssist in Safari, tik op het deelicoon (het vierkantje met de pijl
+          omhoog), kies <strong>Zet op beginscherm</strong>, en open de app daarna via dat
+          icoon. Pas dan kan je hier meldingen aanzetten. Dat is een regel van Apple.
+        </p>
         <form>
-          <button type="button" id="allesagendakopieer">Link kopiëren</button>
-          <button type="button" class="stil" id="allesagendanieuw">Nieuwe link maken</button>
+          <button type="button" id="meldingenaan" hidden>Meldingen aanzetten</button>
+          <button type="button" class="stil" id="meldingenuit" hidden>Uitzetten op dit toestel</button>
         </form>
-      </div>
-      <div id="allesagendamelding" class="melding" hidden></div>
+        <div id="meldingenmelding" class="melding" hidden></div>
 
-      <h3>Meldingen op dit toestel</h3>
-      <p class="klein" id="meldingenstatus"></p>
-      <p class="klein" id="meldingeniphone" hidden>
-        Open TeamAssist in Safari, tik op het deelicoon (het vierkantje met de pijl
-        omhoog), kies <strong>Zet op beginscherm</strong>, en open de app daarna via dat
-        icoon. Pas dan kan je hier meldingen aanzetten. Dat is een regel van Apple.
-      </p>
-      <form>
-        <button type="button" id="meldingenaan" hidden>Meldingen aanzetten</button>
-        <button type="button" class="stil" id="meldingenuit" hidden>Uitzetten op dit toestel</button>
-      </form>
-      <div id="meldingenmelding" class="melding" hidden></div>
+        <!-- Een testbericht over beide kanalen (0.54.0, uit YOAssist) -->
+        <h3>Uitproberen</h3>
+        <p class="klein">Stuurt een testbericht naar jezelf: per mail, en naar elk toestel waarop je meldingen aanzette.</p>
+        <form><button type="button" class="stil" id="testberichtknop">Testbericht sturen</button></form>
+        <div id="testberichtmelding" class="melding" hidden></div>
 
-      <!-- Een testbericht over beide kanalen (0.54.0, uit YOAssist) -->
-      <h3>Uitproberen</h3>
-      <p class="klein">Stuurt een testbericht naar jezelf: per mail, en naar elk toestel waarop je meldingen aanzette.</p>
-      <form><button type="button" class="stil" id="testberichtknop">Testbericht sturen</button></form>
-      <div id="testberichtmelding" class="melding" hidden></div>
+        <!-- Berichten ook naar de ouders (0.32.0); gevuld door meelezen.js -->
+        <div id="meelezen" hidden>
+          <h3>Berichten aan je ouders</h3>
+          <div id="meelezenzelf"></div>
+          <div id="meelezenkinderen"></div>
+          <div id="meelezenmelding" class="melding" hidden></div>
+        </div>
+      </details>
+
+      <details class="deel">
+        <summary>Mijn agenda in je eigen agenda-app</summary>
+        <!-- De agendalink voor iedereen (0.57.0); gevuld door agendalink.js -->
+        <p class="klein">
+          Een link waarmee Google Agenda, Apple Kalender of Outlook alles uit Mijn agenda toont: van
+          jezelf, je kinderen en de ploegen die je begeleidt. Je agenda-app ververst zo'n
+          abonnement pas na enkele uren, nooit meteen. Een afgelasting lees je dus eerst in je berichten.
+        </p>
+        <form><button type="button" class="stil" id="allesagendaknop">Link tonen</button></form>
+        <div id="allesagenda" hidden>
+          <p id="allesagendatekst"></p>
+          <p class="klein">Wie deze link heeft, ziet waar en wanneer jullie trainen en spelen. Geef hem niet door. Is dat toch gebeurd, maak dan een nieuwe.</p>
+          <form>
+            <button type="button" id="allesagendakopieer">Link kopiëren</button>
+            <button type="button" class="stil" id="allesagendanieuw">Nieuwe link maken</button>
+          </form>
+        </div>
+        <div id="allesagendamelding" class="melding" hidden></div>
+      </details>
 
       <!-- Voor officials (0.38.0); gevuld door officials-voorkeuren.js -->
-      <div id="officialsvoorkeuren" hidden>
-        <h3>Als official</h3>
+      <details id="officialsvoorkeuren" class="deel" hidden>
+        <summary>Als official</summary>
         <div id="officialsvoorkeurennamens"></div>
         <label class="vinkje"><input type="checkbox" id="herinneravond"> Herinnering de avond voor ik fluit</label>
         <label class="vinkje"><input type="checkbox" id="herinnerochtend"> Herinnering de ochtend zelf</label>
@@ -896,15 +875,42 @@
           </form>
         </div>
         <div id="officialsvoorkeurenmelding" class="melding" hidden></div>
-      </div>
+      </details>
 
-      <!-- Berichten ook naar de ouders (0.32.0); gevuld door meelezen.js -->
-      <div id="meelezen" hidden>
-        <h3>Berichten aan je ouders</h3>
-        <div id="meelezenzelf"></div>
-        <div id="meelezenkinderen"></div>
-        <div id="meelezenmelding" class="melding" hidden></div>
-      </div>
+      <details class="deel">
+        <summary>Mijn club</summary>
+        <!-- Mijn club (T7): dezelfde vinkjes als de knop in het tabblad -->
+        <div id="voorkeurenmijnclub"></div>
+      </details>
+
+      <details class="deel">
+        <summary>Uiterlijk en tabbladen</summary>
+        <label class="veld">
+          <span>Licht of donker</span>
+          <select id="voorkeurmodus">
+            <option value="systeem">Volgt het toestel</option>
+            <option value="licht">Licht</option>
+            <option value="donker">Donker</option>
+          </select>
+        </label>
+        <div id="voorkeurmodusmelding" class="melding" role="status" hidden></div>
+
+        <!-- Tabbladen per stuk uitzetten (0.42.0); gevuld door voorkeuren.js -->
+        <div id="tabbladenblok" hidden>
+          <h3>Tabbladen</h3>
+          <p class="klein">Wat je uitvinkt, verdwijnt uit je tabbalk. Je mag er wel nog bij; Overzicht blijft altijd staan.</p>
+          <div id="tabbladenkeuze"></div>
+          <div id="tabbladenmelding" class="melding" hidden></div>
+        </div>
+      </details>
+
+      <!-- Aanmelden als (0.51.0), enkel voor een beheerder -->
+      <details id="alsblok" class="deel" hidden>
+        <summary>Aanmelden als iemand anders</summary>
+        <label class="vinkje"><input type="checkbox" id="alsaan"> Na het aanmelden kiezen als wie ik werk</label>
+        <p class="klein">Om na te kijken wat een official, coach of ouder ziet. Berichten gaan dan enkel naar de gekozen persoon, met [TEST] in het onderwerp.</p>
+        <div id="alsschakelmelding" class="melding" hidden></div>
+      </details>
     </section>
 
     <!-- Detail van één persoon, over de tabbladen heen -->

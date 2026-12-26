@@ -188,5 +188,8 @@ test('rollen als tekst, en Mijn gegevens uit het Overzicht', () => {
   const mij = html.slice(html.indexOf('id="tab-mij"'), html.indexOf('id="tab-ploegen"'));
   for (const id of ['emailadres', 'rollenlijst', 'rechtenblok']) assert.ok(!mij.includes(`id="${id}"`) && html.includes(`id="${id}"`), id);
   const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /el\('nietgekoppeld'\)\.hidden = rollen\.length > 0 \|\| ploegen\.length > 0 \|\| heeftAgenda !== false;/);
+  assert.match(app, /const leeg = ploegen\.length === 0 && heeftAgenda === false;/);
+  assert.match(app, /el\('nietgekoppeld'\)\.hidden = !leeg \|\| rollen\.length > 0;/);
+  // Wie enkel iets beheert, kreeg een leeg tabblad (0.60.0).
+  assert.match(app, /el\('geeneigenagenda'\)\.hidden = !leeg \|\| rollen\.length === 0;/);
 });
