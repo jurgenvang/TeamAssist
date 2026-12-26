@@ -142,7 +142,16 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
 
 /** GET /api/mij/agenda */
 export async function agenda(ctx) {
-  const { db, persoon, rechten, seizoen } = ctx;
+  return json(await agendaVan(ctx));
+}
+
+/**
+ * Alles van Mijn agenda, voor het scherm en voor de agendalink (agendalink.js):
+ * één bron, zodat beide altijd hetzelfde tonen.
+ *
+ * @param {boolean} [o.bondVoorAgenda]  aanduidingen van de bond enkel voor wie ze in zijn agendalink wil
+ */
+export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAgenda = false } = {}) {
   const vandaag = brusselDatum();
 
   const kinderen = (
@@ -227,7 +236,7 @@ export async function agenda(ctx) {
       .all()
   ).results ?? [];
 
-  const bond = await bondAanduidingen(db, ids, { van: vandaag });
+  const bond = await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 
   const voor = (id) => wie.get(id);
   const items = [
@@ -295,7 +304,7 @@ export async function agenda(ctx) {
   // lege eigen lijst boven zijn ploegen.
   const eigen = speelt || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0;
 
-  return json({
+  return {
     tonen: eigen || begeleiding.length > 0,
     eigen,
     gezin: personen.length > 1,
@@ -303,5 +312,5 @@ export async function agenda(ctx) {
     agenda: items,
     te_beantwoorden: teBeantwoorden,
     begeleiding,
-  });
+  };
 }

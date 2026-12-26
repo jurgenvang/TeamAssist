@@ -44,7 +44,7 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // verversingstoken (sessie.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldlink', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/',
+    '/api/aanmeldlink', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
   ]);
 });
@@ -62,6 +62,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.
       '/api/mij/agenda',
+      // De agendalink (0.57.0): enkel van wie aangemeld is.
+      '/api/mij/agendalink',
       // Mijn club (T7): enkel je eigen keuze en de wedstrijden van gevolgde ploegen.
       '/api/mijnclub',
       '/api/mijnclub/ploegen',

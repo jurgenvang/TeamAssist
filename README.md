@@ -491,6 +491,10 @@ aanmeldsysteem even niet bereikbaar is, en de sessie blijft.
 - **Het logboek** bewaart hoogstens vijf dezelfde regels per uur van wat iemand zonder
   aanmelding kan uitlokken.
 
+- **De agendalinks** (`/api/kalender/…`) werken zonder aanmelden: de sleutel in de link is
+  het bewijs. Gaf iemand hem door, dan maakt die persoon zelf een nieuwe bij *Mijn
+  voorkeuren*. Is de persoon niet meer actief, dan stopt zijn link vanzelf.
+
 ## Als er iets misgaat bij het aanmelden
 
 **Er staat geen code in de mail.** De sjablonen in Supabase missen

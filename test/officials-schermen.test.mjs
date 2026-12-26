@@ -23,6 +23,7 @@ const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const scherm = lees('../public/js/schermen/aanduidingen.js');
 const vergoeding = lees('../public/js/schermen/mijn-vergoeding.js');
 const voorkeuren = lees('../public/js/schermen/officials-voorkeuren.js');
+const agendalink = lees('../public/js/schermen/agendalink.js');
 const app = lees('../public/js/app.js');
 const html = lees('../public/index.html');
 const seizoen = { code: '2026-27', naam: '2026-2027' };
@@ -57,7 +58,8 @@ test('elke oproep van het official-scherm geeft namens mee', () => {
   assert.match(scherm, /metNamens\('\/api\/officials\/wedstrijden'\)/);
   assert.match(vergoeding, /\/api\/officials\/vergoeding\$\{namens \?/);
   assert.match(voorkeuren, /namens,\s*herinner_avond/);
-  assert.match(voorkeuren, /\{ namens, vernieuw \}/);
+  assert.match(voorkeuren, /'\/api\/officials\/agenda',\s*\(\) => \(\{ namens \}\)/);
+  assert.match(agendalink, /\{ \.\.\.body\(\), vernieuw \}/);
 });
 
 test('namen en teksten uit de databank worden ontsmet', () => {
@@ -68,7 +70,7 @@ test('namen en teksten uit de databank worden ontsmet', () => {
   }
   assert.match(scherm, /gedeeldeKaart\(\{[\s\S]*ploeg: w\.ploeg,[\s\S]*tegenstander: w\.tegenstander/);
   assert.ok(vergoeding.includes('veilig(wedstrijdTekst(w))'));
-  assert.ok(voorkeuren.includes('veilig(agendaUrl)'));
+  assert.ok(agendalink.includes('veilig(url)'));
 });
 
 test('de sectie-indeling ligt vast per bezoek, de teller niet', () => {
@@ -77,7 +79,7 @@ test('de sectie-indeling ligt vast per bezoek, de teller niet', () => {
 });
 
 test('een nieuwe agendalink vraagt bevestiging, want de oude stopt te werken', () => {
-  assert.match(voorkeuren, /if \(vernieuw && !confirm\(/);
+  assert.match(agendalink, /if \(vernieuw && !confirm\(/);
 });
 
 test('Aanduidingen, Mijn vergoeding en de voorkeuren hangen aan official of ouder van een official', () => {

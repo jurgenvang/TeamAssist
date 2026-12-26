@@ -180,3 +180,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   op `GAAT_NIET_DOOR` (`aanwezigheidregels.js`) of `gaatNietDoor()` (`kaart.js`).
 - **Een training zoek je in haar reeks op `oorspronkelijke_datum`**, niet op haar huidige dag
   (`trainingsgenerator.js`, 0.56.0).
+- **Een kolom achteraan in `personen` breekt de tests die een oud schema uit het nieuwe
+  afleiden** (`tabbladen`, `testpersoon`), ook via een index op die kolom. Haal daar beide
+  weg (0.57.0).
+- **Een sleutel in een URL hoort in geen enkel antwoord aan iemand anders**, ook niet via
+  `SELECT *` (de fiche van een persoon gaf tot 0.57.0 `agenda_sleutel` mee), en niet in
+  het logboek.

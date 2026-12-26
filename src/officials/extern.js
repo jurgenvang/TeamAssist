@@ -14,6 +14,7 @@ import { json, fout } from '../lib/http.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
 import { bondAanduidingen } from './bond.js';
+import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, SLEUTEL } from '../lib/ics.js';
 
 /** 'Ann Aerts' → 'A.A.' */
 export function initialen(voornaam, achternaam) {
@@ -87,17 +88,6 @@ export async function externeAanduidingen({ db, env, request }) {
   });
 }
 
-const ics = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-
-/** 'jjjj-mm-dd' + 'uu:mm' als iCalendar-tijd in Brusselse lokale tijd (TZID). */
-const lokaal = (datum, uur) => `${datum.replace(/-/g, '')}T${uur.replace(':', '')}00`;
-
-function plusTweeUur(datum, uur) {
-  const d = new Date(`${datum}T${uur}:00Z`);
-  d.setUTCHours(d.getUTCHours() + 2);
-  return lokaal(d.toISOString().slice(0, 10), d.toISOString().slice(11, 16));
-}
-
 /**
  * GET /api/kalender/<sleutel>.ics — de persoonlijke agenda.
  *
@@ -110,7 +100,7 @@ function plusTweeUur(datum, uur) {
  */
 export async function kalender({ db, request }) {
   const sleutel = new URL(request.url).pathname.replace(/^\/api\/kalender\//, '').replace(/\.ics$/, '');
-  if (!/^[A-Za-z0-9_-]{16,}$/.test(sleutel)) return fout(404, 'deze agendalink is niet (meer) geldig');
+  if (!SLEUTEL.test(sleutel)) return fout(404, 'deze agendalink is niet (meer) geldig');
   const p = await db.prepare(`SELECT id, voornaam FROM personen WHERE agenda_sleutel = ? AND actief = 1`).bind(sleutel).first();
   if (!p) return fout(404, 'deze agendalink is niet (meer) geldig');
 
@@ -135,36 +125,7 @@ export async function kalender({ db, request }) {
       .filter(Boolean)
       .join('\r\n')
   );
-  const inhoud = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//TeamAssist//officials//NL',
-    'CALSCALE:GREGORIAN',
-    `X-WR-CALNAME:${ics(`Fluiten — ${p.voornaam}`)}`,
-    'X-WR-TIMEZONE:Europe/Brussels',
-    // Outlook leest TZID enkel met een VTIMEZONE erbij.
-    'BEGIN:VTIMEZONE', 'TZID:Europe/Brussels',
-    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000',
-    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
-    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000',
-    'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
-    'END:VTIMEZONE',
-    ...events,
-    'END:VCALENDAR',
-  ].join('\r\n');
-  return new Response(inhoud, {
-    headers: {
-      'content-type': 'text/calendar; charset=utf-8',
-      'content-disposition': 'inline; filename="fluiten.ics"',
-      'cache-control': 'no-cache',
-    },
-  });
-}
-
-function nieuweSleutel() {
-  const b = new Uint8Array(24);
-  crypto.getRandomValues(b);
-  return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return agendaAntwoord({ naam: `Fluiten — ${p.voornaam}`, bestand: 'fluiten.ics', prodid: 'officials', events });
 }
 
 /**

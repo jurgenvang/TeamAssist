@@ -32,6 +32,8 @@ import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededel
 import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
+import { koppelAllesAgenda } from './schermen/agendalink.js';
+import { koppelOverzicht } from './schermen/aanwezigheid-overzicht.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
 import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
@@ -512,6 +514,8 @@ koppelLogboek();
 koppelOfficialsBeheer();
 koppelEigenWedstrijden();
 koppelOfficialsVoorkeuren();
+koppelAllesAgenda();
+koppelOverzicht();
 koppelTestrol();
 koppelAanmeldenAls({
   naSchakelen: (aan) => {

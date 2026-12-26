@@ -16,7 +16,7 @@ test('op een telefoon geen logo in de topbalk, en die regel staat na de gewone',
 });
 
 test('de lange agendalink breekt af in plaats van het paneel opzij te schuiven', () => {
-  assert.match(lees('stijl.css'), /#agendalinktekst \{ overflow-wrap: anywhere; \}/);
+  assert.match(lees('stijl.css'), /#agendalinktekst, #allesagendatekst \{ overflow-wrap: anywhere; \}/);
 });
 
 test('documenten: elke link is https, bij de bond of FIBA, en opent apart', () => {

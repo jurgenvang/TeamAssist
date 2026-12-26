@@ -52,8 +52,11 @@ export async function persoonTonen(ctx) {
     ouders_meelezen: meelezen(k).aan,
   }));
 
+  // De sleutels van de agendalinks zijn van de persoon zelf: wie er een heeft,
+  // leest zijn agenda zonder aan te melden (0.57.0).
+  const { agenda_sleutel, agenda_sleutel_alles, ...zonderSleutels } = persoon;
   return json({
-    persoon,
+    persoon: zonderSleutels,
     ploegen: ploegen.results ?? [],
     rollen: rollen.results ?? [],
     ouders: ouders.map((o) => ({ id: o.id, voornaam: o.voornaam, achternaam: o.achternaam })),

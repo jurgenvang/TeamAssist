@@ -6,6 +6,7 @@ import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { kaart, gegroepeerd, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
 import { openWijzigen } from './training-wijzigen.js';
+import { overzichtVoor } from './aanwezigheid-overzicht.js';
 
 let huidigeActiviteit = null; // { soort, id }
 
@@ -48,6 +49,7 @@ let ploeg = { team: null, zalen: [] };
 const nogTeKomen = (t) => new Date(`${t.datum}T${t.begin}:00`) > new Date();
 
 export async function laadTrainingenVoorAanwezigheid(teamGuid) {
+  overzichtVoor(teamGuid);
   const uitkomst = await api(`/api/admin/trainingen?team=${encodeURIComponent(teamGuid)}`);
   if (uitkomst.status !== 200) return;
   const lijst = uitkomst.body.trainingen ?? [];
@@ -146,6 +148,7 @@ export async function toonAanwezigheid(soort, activiteitId) {
       await api('/api/admin/aanwezigheid/vaststellen', 'POST', {
         soort, activiteit_id: activiteitId, persoon_id: invoer.dataset.vaststelling, status: invoer.value,
       });
+      overzichtVoor(ploeg.team); // de tellingen kloppen niet meer
       toon('aanwezigheidmelding', 'Bewaard.');
     });
   }

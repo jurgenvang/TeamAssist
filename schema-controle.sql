@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.56.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.57.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -32,6 +32,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_ouder_kind_kind'),
   ('index', 'idx_periodes_seizoen'),
   ('index', 'idx_personen_agenda'),
+  ('index', 'idx_personen_agenda_alles'),
   ('index', 'idx_personen_email'),
   ('index', 'idx_personen_relguid'),
   ('index', 'idx_push_persoon'),
@@ -316,6 +317,7 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('personen', 'verborgen_tabs'),
   ('personen', 'aanmelden_als'),
   ('personen', 'is_testpersoon'),
+  ('personen', 'agenda_sleutel_alles'),
   ('push_abonnementen', 'id'),
   ('push_abonnementen', 'persoon_id'),
   ('push_abonnementen', 'endpoint'),
@@ -465,7 +467,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.56.0' AS naam
+       'structuur versie 0.57.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

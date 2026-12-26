@@ -77,7 +77,7 @@ test('/api/mij geeft de verborgen tabbladen mee, en de app bouwt de tabbalk erme
 
 test('migratie-0.42.0.sql: het schema van 0.41.0 plus de migratie is het schema van nu', () => {
   // Kolommen van latere versies (0.51.0) eerst weg: dit gaat over 0.42.0.
-  const nu = lees('../schema.sql').replace(/(verborgen_tabs\s+TEXT),\n[\s\S]*?\n\);/, '$1\n);');
+  const nu = lees('../schema.sql').replace(/(verborgen_tabs\s+TEXT),\n[\s\S]*?\n\);/, '$1\n);').replace(/CREATE UNIQUE INDEX idx_personen_agenda_alles[^\n]*\n/, '');
   const oud = nu.replace(/,\n(\s*--[^\n]*\n)*\s*verborgen_tabs\s+TEXT\n\);/, '\n);');
   assert.notEqual(oud, nu, 'de kolom staat in schema.sql');
   const kolommen = (sql) => {

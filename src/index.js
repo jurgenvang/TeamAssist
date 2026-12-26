@@ -42,6 +42,8 @@ import {
   volgClubsTonen, volgClubToevoegen, volgClubWeg, regioTonen, regioSync, regioLeegmaken,
 } from './officials/regio.js';
 import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
+import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
+import { aanwezigheidOverzicht } from './routes/admin/aanwezigheid-overzicht.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
 import { clubOverzicht } from './officials/overzicht.js';
@@ -137,6 +139,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/als/testpersoon', recht: 'systeem.beheren', enkelZelf: true, doe: testpersoonMaken },
   // Mijn agenda (T21): trainingen, wedstrijden, fluiten en taken van het gezin.
   { methode: 'GET', pad: '/api/mij/agenda', doe: agenda },
+  { methode: 'POST', pad: '/api/mij/agendalink', enkelZelf: true, doe: agendalinkAlles },
   // Mijn club (T7): over jezelf; de route kijkt zelf welke ploegen je ziet.
   { methode: 'GET', pad: '/api/mijnclub', doe: mijnclubTonen },
   { methode: 'GET', pad: '/api/mijnclub/ploegen', doe: mijnclubPloegen },
@@ -193,6 +196,8 @@ export const ROUTES = [
   // header (extern) of in de URL (kalender, want een agenda-app kan geen
   // header meesturen). Het pad van de kalender bevat de sleutel: een prefix.
   { methode: 'GET', pad: '/api/extern/aanduidingen', publiek: true, doe: externeAanduidingen },
+  // Alles uit Mijn agenda (0.57.0), vóór de kortere prefix eronder.
+  { methode: 'GET', pad: '/api/kalender/alles/', prefix: true, publiek: true, doe: kalenderAlles },
   { methode: 'GET', pad: '/api/kalender/', prefix: true, publiek: true, doe: kalender },
   { methode: 'POST', pad: '/api/officials/agenda', enkelZelf: true, doe: agendaLink },
   { methode: 'GET', pad: '/api/officials/voorkeuren', doe: officialsVoorkeurenTonen },
@@ -367,6 +372,13 @@ export const ROUTES = [
   // rechtencontrole kan gebeuren — de routes doen dit zelf, met dezelfde
   // rechten.mag() die de rest van de app gebruikt.
   { methode: 'GET', pad: '/api/admin/aanwezigheid', doe: aanwezigheidTonen },
+  {
+    methode: 'GET',
+    pad: '/api/admin/aanwezigheid/overzicht',
+    recht: 'team.aanwezigheid.bekijken',
+    team: (request) => new URL(request.url).searchParams.get('team'),
+    doe: aanwezigheidOverzicht,
+  },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/uitsluiten', doe: uitsluiten },
   { methode: 'POST', pad: '/api/admin/selectie', doe: selectieZetten },

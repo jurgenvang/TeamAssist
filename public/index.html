@@ -280,6 +280,11 @@
           <label class="vinkregel"><input type="checkbox" id="herinneringaan"> Herinner wie nog niet antwoordde</label>
           <p class="klein">Eén bericht, om 19 uur op de avond voor de dag waarop het antwoorden sluit. Voor trainingen en wedstrijden van deze ploeg.</p>
         </div>
+        <details id="aanwezigheidoverzicht">
+          <summary>Overzicht per speler</summary>
+          <p class="klein">Dit seizoen, tot nu toe. De vaststelling telt; staat die er niet, dan wat de speler of ouder opgaf.</p>
+          <div id="aanwezigheidoverzichtlijst"></div>
+        </details>
         <div id="trainingenmelding" class="melding" hidden></div>
         <div id="aanwezigheidtrainingenlijst"></div>
       </div>
@@ -808,6 +813,24 @@
       <h3>Mijn club</h3>
       <div id="voorkeurenmijnclub"></div>
 
+      <!-- De agendalink voor iedereen (0.57.0); gevuld door agendalink.js -->
+      <h3>Mijn agenda in je eigen agenda-app</h3>
+      <p class="klein">
+        Een link waarmee Google Agenda, Apple Kalender of Outlook alles uit Mijn agenda toont: van
+        jezelf, je kinderen en de ploegen die je begeleidt. Je agenda-app ververst zo'n
+        abonnement pas na enkele uren, nooit meteen. Een afgelasting lees je dus eerst in je berichten.
+      </p>
+      <form><button type="button" class="stil" id="allesagendaknop">Link tonen</button></form>
+      <div id="allesagenda" hidden>
+        <p id="allesagendatekst"></p>
+        <p class="klein">Wie deze link heeft, ziet waar en wanneer jullie trainen en spelen. Geef hem niet door. Is dat toch gebeurd, maak dan een nieuwe.</p>
+        <form>
+          <button type="button" id="allesagendakopieer">Link kopiëren</button>
+          <button type="button" class="stil" id="allesagendanieuw">Nieuwe link maken</button>
+        </form>
+      </div>
+      <div id="allesagendamelding" class="melding" hidden></div>
+
       <h3>Meldingen op dit toestel</h3>
       <p class="klein" id="meldingenstatus"></p>
       <p class="klein" id="meldingeniphone" hidden>
@@ -839,7 +862,7 @@
         <p class="klein">Zo herkent de app je bij wedstrijden die de bond je geeft. Laat leeg als je naam klopt. Een andere naam werkt pas na de volgende nacht.</p>
         <form>
           <button type="button" id="officialsvoorkeurenbewaren">Bewaren</button>
-          <button type="button" class="stil" id="agendalinkknop">Agendalink</button>
+          <button type="button" class="stil" id="agendalinkknop">Agendalink enkel voor fluiten</button>
         </form>
         <div id="agendalink" hidden>
           <p class="klein">

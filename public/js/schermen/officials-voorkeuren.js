@@ -4,10 +4,10 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { koppelAgendalink } from './agendalink.js';
 import { huidigNamens, namensKeuzeHtml } from './aanduidingen.js';
 
 let namens = null;
-let agendaUrl = null;
 
 export async function toonOfficialsVoorkeuren(zichtbaar) {
   el('officialsvoorkeuren').hidden = !zichtbaar;
@@ -51,39 +51,11 @@ async function bewaar() {
   toon('officialsvoorkeurenmelding', uit.status === 200 ? 'Bewaard.' : uit.body?.fout ?? `Fout ${uit.status}`, uit.status !== 200);
 }
 
-async function agenda(vernieuw) {
-  if (vernieuw && !confirm('Een nieuwe link maken? De oude stopt dan te werken, ook in je agenda-app.')) return;
-  const uit = await api('/api/officials/agenda', 'POST', { namens, vernieuw });
-  if (uit.status !== 200) {
-    toon('officialsvoorkeurenmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
-    return;
-  }
-  agendaUrl = `${location.origin}${uit.body.pad}`;
-  el('agendalink').hidden = false;
-  el('agendalinktekst').innerHTML = `<code>${veilig(agendaUrl)}</code>`;
-  await kopieer(false);
-}
-
-/**
- * De link op het klembord. Na het ophalen lukt dat niet overal: Safari laat het
- * enkel toe rechtstreeks uit een tik, en dan zit de oproep naar de server
- * ertussen. Daarom is er ook een eigen knop (0.54.0). Lukt die ook niet, dan
- * staat de link geselecteerd, klaar om zelf te kopiëren.
- */
-async function kopieer(viaKnop) {
-  try {
-    await navigator.clipboard.writeText(agendaUrl);
-    toon('officialsvoorkeurenmelding', 'De link staat op je klembord. Voeg hem toe als agenda-abonnement.');
-  } catch {
-    if (!viaKnop) return; // de link en de knop staan er
-    getSelection().selectAllChildren(el('agendalinktekst'));
-    toon('officialsvoorkeurenmelding', 'Kopiëren lukte niet vanzelf. De link is geselecteerd: kopieer hem zelf.', true);
-  }
-}
-
 export function koppelOfficialsVoorkeuren() {
   el('officialsvoorkeurenbewaren').addEventListener('click', bewaar);
-  el('agendalinkknop').addEventListener('click', () => agenda(false));
-  el('agendalinkkopieer').addEventListener('click', () => kopieer(true));
-  el('agendalinknieuw').addEventListener('click', () => agenda(true));
+  koppelAgendalink(
+    { knop: 'agendalinkknop', blok: 'agendalink', tekst: 'agendalinktekst', kopieer: 'agendalinkkopieer', nieuw: 'agendalinknieuw', melding: 'officialsvoorkeurenmelding' },
+    '/api/officials/agenda',
+    () => ({ namens })
+  );
 }

@@ -49,6 +49,7 @@ const MAG_ZONDER = {
   'routes/admin/wedstrijden.js': [1, 'wie zelf aanvinkte dat hij op de hoogte wil blijven'],
   'routes/admin/wedstrijdtaken.js': [1, 'de naam bij een taak, en de testpersoon kan er geen krijgen'],
   'routes/agenda.js': [1, ZELF],
+  'routes/agendalink.js': [2, EEN],
   'routes/berichten.js': [2, ZELF],
   'routes/meelezen.js': [2, EEN],
   'routes/mij.js': [1, ZELF],
@@ -142,13 +143,16 @@ test('de backup: niets van hem, wel wat hij bij een ander wijzigde', async () =>
 test('migratie-0.51.0.sql geeft het schema van nu, en een tweede keer faalt luid', () => {
   const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const nieuw = lees('schema.sql');
-  let oud = nieuw.replace(/(verborgen_tabs\s+TEXT),\n[\s\S]*?\n\);/, '$1\n);');
+  // Ook wat na 0.51.0 bij personen kwam (de agendalink van 0.57.0) hoort hier niet.
+  const van51 = nieuw.replace(/CREATE UNIQUE INDEX idx_personen_agenda_alles[^\n]*\n/, '').replace(/,\n(\s*--[^\n]*\n)*\s*agenda_sleutel_alles TEXT\n/, '\n');
+  assert.doesNotMatch(van51, /agenda_sleutel_alles/);
+  let oud = van51.replace(/(verborgen_tabs\s+TEXT),\n[\s\S]*?\n\);/, '$1\n);');
   oud = oud.replace(/(gelezen_op TEXT,)\n[^\n]*\n\s*is_test [^\n]*/, '$1');
   assert.doesNotMatch(oud, /is_test/);
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db._sqlite; };
   const kolommen = (s) => ['personen', 'berichten'].map((t) => s.prepare(`PRAGMA table_info(${t})`).all().map((k) => `${k.name} ${k.type} ${k.notnull} ${k.dflt_value}`));
   const na = maak(oud);
   na.exec(lees('migratie-0.51.0.sql'));
-  assert.deepEqual(kolommen(na), kolommen(maak(nieuw)));
+  assert.deepEqual(kolommen(na), kolommen(maak(van51)));
   assert.throws(() => na.exec(lees('migratie-0.51.0.sql')), /duplicate column/);
 });

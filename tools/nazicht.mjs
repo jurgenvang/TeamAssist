@@ -271,6 +271,15 @@ const uitproberen = async () => {
   await p.click('#testberichtknop'); await p.waitForTimeout(400);
   db._sqlite.exec(`UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus'`);
   console.log(`  testbericht: ${await p.$eval('#testberichtmelding', (x) => x.innerText)}`);
+  await p.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  // De link met alles (0.57.0), en wat een agenda-app ermee ophaalt.
+  await p.click('#allesagendaknop'); await p.waitForTimeout(400);
+  await p.locator('#allesagenda').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${UIT}/agendalink.png` });
+  const feed = await p.evaluate(async () => (await fetch(document.getElementById('allesagendatekst').innerText.trim())).text());
+  if (!feed.startsWith('BEGIN:VCALENDAR')) fouten.push(`de agendalink geeft geen agenda: ${feed.slice(0, 80)}`);
+  console.log(`  agendalink met alles: ${(feed.match(/BEGIN:VEVENT/g) ?? []).length} afspraken`);
+  await meet('agendalink');
   if (!(await p.isVisible('#agendalinkknop'))) return;
   await p.click('#agendalinkknop'); await p.waitForTimeout(400);
   await p.context().grantPermissions(['clipboard-write', 'clipboard-read']);
@@ -281,6 +290,11 @@ const uitproberen = async () => {
 };
 // Een training verplaatsen en afgelasten, en de herinnering aanzetten (0.56.0).
 const trainingWijzigen = async () => {
+  await p.click('#aanwezigheidoverzicht summary'); await p.waitForTimeout(400);
+  console.log(`  overzicht: ${(await p.$eval('#aanwezigheidoverzichtlijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`);
+  await meet('overzicht-per-speler');
+  await p.locator('#aanwezigheidoverzicht').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${UIT}/overzicht-per-speler.png` });
   const knoppen = await p.$$('#aanwezigheidtrainingenlijst [data-training-wijzigen]');
   console.log(`  trainingen te wijzigen: ${knoppen.length}, herinnering ${(await p.isVisible('#herinneringblok')) ? 'zichtbaar' : 'verborgen'}`);
   if (!knoppen.length) return;

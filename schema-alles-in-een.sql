@@ -141,12 +141,17 @@ CREATE TABLE personen (
   aanmelden_als      INTEGER NOT NULL DEFAULT 0 CHECK (aanmelden_als IN (0, 1)),
   -- De vaste testpersoon. Hoort in geen enkele lijst met echte mensen:
   -- test/testpersoon.test.mjs loopt elke query op deze tabel na.
-  is_testpersoon     INTEGER NOT NULL DEFAULT 0 CHECK (is_testpersoon IN (0, 1))
+  is_testpersoon     INTEGER NOT NULL DEFAULT 0 CHECK (is_testpersoon IN (0, 1)),
+  -- De agendalink met alles uit Mijn agenda (0.57.0). Een eigen sleutel, los van
+  -- agenda_sleutel: wie die link van zijn wedstrijden als official ooit doorgaf,
+  -- gaf niet de trainingen van zijn kinderen door.
+  agenda_sleutel_alles TEXT
 );
 
 CREATE INDEX idx_personen_email ON personen (email);
 CREATE INDEX idx_personen_relguid ON personen (rel_guid);
 CREATE UNIQUE INDEX idx_personen_agenda ON personen (agenda_sleutel);
+CREATE UNIQUE INDEX idx_personen_agenda_alles ON personen (agenda_sleutel_alles);
 
 -- ---------------------------------------------------------------------------
 -- Accounts
