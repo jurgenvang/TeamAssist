@@ -44,7 +44,7 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // verversingstoken (sessie.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldlink', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/',
+    '/api/aanmeldlink', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
   ]);
 });

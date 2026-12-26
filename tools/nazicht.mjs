@@ -430,6 +430,17 @@ for (const t of tabs) {
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
   if (t === 'configuratie') {
+    // De privacyverklaring (0.65.0): eerst geweigerd, dan ingevuld en gepubliceerd.
+    const stand = () => p.$eval('#privacystand', (x) => x.innerText);
+    const na = async () => { await p.waitForTimeout(500); return p.$eval('#instellingmelding', (x) => x.innerText); };
+    await p.waitForSelector('#privacyontwerp h2'); console.log(`  privacy: ${await stand()}`);
+    await p.click('[data-sleutel="privacy_gepubliceerd"]'); console.log(`    zonder adres: ${await na()}, vinkje ${await p.isChecked('[data-sleutel="privacy_gepubliceerd"]')}`);
+    for (const [k, w] of [['privacy_contact', 'privacy@voorbeeld.be'], ['privacy_zetel', 'vzw Voorbeeld, Straat 1, 3000 Leuven']]) { await p.fill(`[data-sleutel="${k}"]`, w); await p.press(`[data-sleutel="${k}"]`, 'Tab'); await na(); }
+    await p.click('[data-sleutel="privacy_gepubliceerd"]'); console.log(`    ${await na()} ${await stand()} link ${await p.$eval('#naammenu-privacy', (x) => !x.hidden)}`);
+    await p.locator('#privacystand').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/privacy-beheer.png` });
+    const q = await b.newPage({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' }); await q.goto(new URL('/privacy.html', p.url()).href); await q.waitForSelector('#privacytekst h2');
+    await q.screenshot({ path: `${UIT}/privacy.png`, fullPage: true });
+    console.log(`    pagina: ${(await q.$$('h2')).length} delen, breder dan het scherm: ${await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`); await q.close();
     // De backup (0.64.0): downloaden, iets wijzigen, terugzetten.
     const melding = async (id, tot) => { await p.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById(i).innerText), [id, tot], { timeout: 20000 }); return p.$eval(`#${id}`, (x) => x.innerText); };
     const neem = async (knop) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(knop)]); const pad = `${UIT}/${d.suggestedFilename()}`; await d.saveAs(pad); return pad; };

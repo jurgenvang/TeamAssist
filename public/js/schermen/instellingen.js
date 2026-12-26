@@ -1,6 +1,7 @@
 // Instellingen, waaronder de schakelaar voor de testrol en de huisstijl.
 
 import { api } from '../api.js';
+import { laadPrivacy } from './privacy.js';
 import { el, toon, veilig } from '../hulp.js';
 import { pasHuisstijlToe } from '../huisstijl.js';
 
@@ -84,17 +85,19 @@ async function bewaarInstelling(sleutel, invoer) {
   const uit = await api('/api/admin/instellingen', 'POST', { sleutel, waarde });
   el('instellingmelding').textContent =
     uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`;
-  if (uit.status !== 200 && invoer.type === 'color') {
+  if (uit.status !== 200 && (invoer.type === 'color' || invoer.type === 'checkbox')) {
     // Een afgekeurde kleur (te weinig contrast) springt terug naar wat er
     // daarvoor stond, in plaats van de geweigerde waarde te laten staan alsof
-    // ze bewaard was.
+    // ze bewaard was. Een vinkje dat geweigerd werd ook.
     await laadInstellingen();
     return;
   }
   // De testrolschakelaar verandert wat er op het scherm hoort te staan.
   if (sleutel === 'testrol_toegelaten') location.reload();
-  const beinvloedtHuisstijl = ['clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url'];
+  const beinvloedtHuisstijl = ['clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_contact', 'privacy_gepubliceerd'];
   if (beinvloedtHuisstijl.includes(sleutel)) await pasHuisstijlToe();
+  // De verklaring noemt deze waarden zelf.
+  if (sleutel.startsWith('privacy_') || ['clubnaam', 'opkuis_vorig_seizoen', 'extern_namen'].includes(sleutel)) await laadPrivacy();
 }
 
 // --- Voorstel ophalen bij de bond -------------------------------------------

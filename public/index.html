@@ -51,6 +51,7 @@
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
         <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
+        <a role="menuitem" id="naammenu-privacy" href="/privacy.html" data-privacylink hidden>Privacyverklaring</a>
         <button type="button" role="menuitem" id="naammenu-afmelden">Afmelden</button>
       </div>
     </div>
@@ -80,6 +81,7 @@
         <button type="submit">Bevestigen</button>
       </form>
     </details>
+    <p class="klein"><a href="/privacy.html" data-privacylink hidden>Privacyverklaring</a></p>
   </section>
 
   <!-- Aanmelden als (0.51.0): na het aanmelden, enkel voor een beheerder die het
@@ -404,6 +406,14 @@
         <!-- Gevuld door instellingen.js, met de namen uit de backend -->
         <div id="instellingenlijf"></div>
         <p id="instellingmelding" class="klein" role="status"></p>
+      </details>
+
+      <details data-recht="systeem.beheren">
+        <summary>Privacyverklaring</summary>
+        <p id="privacystand"></p>
+        <button type="button" class="stil" id="privacykopie">Tekst kopiëren</button>
+        <div id="privacymelding" class="melding" role="status" hidden></div>
+        <div id="privacyontwerp" class="privacyontwerp"></div>
       </details>
 
       <details data-recht="systeem.beheren">

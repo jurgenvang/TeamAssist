@@ -140,9 +140,9 @@ export function watJeDoet(k) {
  * nadruk op de code.
  *
  * @param {object} k  een rij uit welkomKandidaten()
- * @param {{adres: string, clubnaam?: string, extra?: string}} info
+ * @param {{adres: string, clubnaam?: string, extra?: string, privacy?: boolean}} info
  */
-export function welkomTekst(k, { adres, clubnaam = '', extra = '' }) {
+export function welkomTekst(k, { adres, clubnaam = '', extra = '', privacy = false }) {
   const club = String(clubnaam || '').trim() || 'de club';
   const doet = watJeDoet(k);
   const delen = [
@@ -159,7 +159,7 @@ export function welkomTekst(k, { adres, clubnaam = '', extra = '' }) {
       `Android: open ${adres} in Chrome, tik op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm".\n\n` +
       'Open je de app daarna via het icoon, meld je dan aan met de code uit de mail. Op een iPhone werkt de link daar niet.\n' +
       'Meldingen op je telefoon zet je aan bij "Mijn voorkeuren", onder je naam rechtsboven.',
-    `MEER UITLEG\nDe handleiding staat onder je naam rechtsboven, en op ${adres}/handleiding.html`
+    `MEER UITLEG\nDe handleiding staat onder je naam rechtsboven, en op ${adres}/handleiding.html${privacy ? `\nWat we met je gegevens doen, lees je op ${adres}/privacy.html` : ''}`
   );
   return delen.join('\n\n');
 }

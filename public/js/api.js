@@ -294,3 +294,10 @@ export function leesTokensUitUrl() {
   history.replaceState(null, '', location.pathname + location.search);
   return uit;
 }
+
+/** De privacyverklaring (0.65.0), publiek zoals de huisstijl. */
+export async function haalPrivacy() {
+  const antwoord = await fetch('/api/privacy');
+  if (!antwoord.ok) throw new Error(String(antwoord.status));
+  return antwoord.json();
+}

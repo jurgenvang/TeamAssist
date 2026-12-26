@@ -4,6 +4,7 @@
 // persoon vanuit zijn fiche. Altijd eerst een droogloop, met de tekst zoals de
 // eerste ontvanger hem krijgt — een beheerder hoort te zien wat er vertrekt.
 
+import { privacyVan } from '../../lib/privacy.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { verwittigVelen } from '../../lib/verwittigen.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -53,6 +54,7 @@ export async function welkomVersturen(ctx) {
     adres: new URL(request.url).origin,
     clubnaam: await instellingLezen(db, 'clubnaam', ''),
     extra,
+    privacy: (await privacyVan(db)).gepubliceerd,
   };
   const tellers = { heeft_account: w.heeft_account, al_verwelkomd: w.al_verwelkomd, zonder_mail: w.zonder_mail };
 

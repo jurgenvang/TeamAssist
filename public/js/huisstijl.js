@@ -55,6 +55,9 @@ export async function pasHuisstijlToe() {
     root.removeProperty('--merk-accent');
   }
 
+  // De link staat er pas als er iets te lezen valt (0.65.0).
+  for (const link of document.querySelectorAll('[data-privacylink]')) link.hidden = !gegevens.privacy;
+
   const clubnaamEl = el('clubnaam');
   if (clubnaamEl && gegevens.clubnaam) clubnaamEl.textContent = gegevens.clubnaam;
 

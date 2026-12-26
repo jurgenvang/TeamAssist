@@ -73,7 +73,7 @@ export async function brandingTonen(ctx) {
   const rijen = await db
     .prepare(
       `SELECT sleutel, waarde FROM instellingen
-        WHERE sleutel IN ('clubnaam', 'clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url')`
+        WHERE sleutel IN ('clubnaam', 'clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_gepubliceerd', 'privacy_contact')`
     )
     .all();
   const gevonden = Object.fromEntries((rijen.results ?? []).map((r) => [r.sleutel, r.waarde]));
@@ -93,5 +93,7 @@ export async function brandingTonen(ctx) {
     // plaats die weet welke tekstkleur bij welke achtergrond hoort.
     kleur_topbalk_tekst: topbalkKleur ? kiesLeesbareTekstkleur(topbalkKleur) : null,
     logo_url: gevonden.clublogo_url || null,
+    // Of er een privacyverklaring te lezen is; het adres zelf hoort hier niet.
+    privacy: gevonden.privacy_gepubliceerd === '1' && Boolean(gevonden.privacy_contact),
   });
 }

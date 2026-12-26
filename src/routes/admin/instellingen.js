@@ -33,6 +33,10 @@ export const INSTELBAAR = {
     standaard: OPKUIS_STANDAARD,
     uitleg: 'Vanaf die dag wist de app de reden van elke afwezigheid (ziek, gekwetst, ander) van het seizoen dat op 30 juni eindigde. Dat iemand afwezig was, blijft staan. Gewist is gewist.',
   },
+  // De privacyverklaring (0.65.0, src/lib/privacy.js).
+  privacy_contact: { soort: 'tekst', groep: 'Privacy', naam: 'Contactadres voor privacy', uitleg: 'Een e-mailadres dat iemand van de club leest, liefst geen adres van één persoon. Iedereen kan het zien.' },
+  privacy_zetel: { soort: 'tekst', groep: 'Privacy', naam: 'Volledige naam en adres van de vereniging', uitleg: 'Zoals in de statuten, bijvoorbeeld: vzw Voorbeeld, Straat 1, 3000 Leuven. Iedereen kan het zien.' },
+  privacy_gepubliceerd: { soort: 'vlag', groep: 'Privacy', naam: 'Privacyverklaring publiceren', uitleg: 'Pas aanzetten als het bestuur de tekst nalas. Daarna kan iedereen ze lezen, ook zonder aan te melden.' },
   // De automatische taken van de officials: woensdagregel, terugval en
   // avondcontrole (0.34.0), herinneringen en het weekoverzicht (0.35.0),
   // forfaits vrijgeven en de berichten aan PV's en coaches (0.37.0). Uit tot de overstap van YOAssist (I1, fase 5):
@@ -100,6 +104,15 @@ export async function instellingBewaren(ctx) {
   }
 
   if (def.soort === 'dagmaand' && !isDagMaand(waarde)) return fout(400, 'die dag bestaat niet elk jaar');
+
+  // Een verklaring zonder adres laat niemand zijn rechten gebruiken.
+  if (sleutel === 'privacy_contact' && waarde && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(waarde)) return fout(400, 'dat is geen e-mailadres');
+  if (sleutel === 'privacy_contact' && !waarde && (await instellingLezen(db, 'privacy_gepubliceerd', '0')) === '1') {
+    return fout(400, 'de privacyverklaring is gepubliceerd en heeft een contactadres nodig');
+  }
+  if (sleutel === 'privacy_gepubliceerd' && waarde === '1' && !(await instellingLezen(db, 'privacy_contact', ''))) {
+    return fout(400, 'vul eerst het contactadres voor privacy in');
+  }
 
   // Een lege clubkleur betekent 'terug naar de standaard' en mag dus door de
   // controle heen; enkel een ingevulde waarde wordt op leesbaarheid getoetst.

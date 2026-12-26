@@ -218,3 +218,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   vergelijken gebeurt daar, de Worker leest bladen en kijkt na wat mag (0.64.0).
 - **D1 zelf nabootsen kan met miniflare 4** buiten de repo: zo is nagekeken dat `PRAGMA table_info`,
   `foreign_key_list`, `index_list` en `index_info` er werken (0.64.0).
+- **Belooft een tekst iets over de app, haal het dan uit de code** (termijnen, wie iets ziet), of leg er een test
+  naast. Een groep in `inzage.js` zonder uitleg in `src/lib/privacy.js` valt daar op (0.65.0).

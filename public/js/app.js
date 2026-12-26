@@ -11,6 +11,7 @@ import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
 import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
+import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { koppelBackup } from './schermen/backup.js';
 import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
@@ -193,6 +194,7 @@ function laadScherm(tab, rechten) {
   const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'configuratie') {
     if (mag('systeem.beheren')) laadInstellingen();
+    if (mag('systeem.beheren')) laadPrivacy();
     if (mag('officials.beheren')) laadConfiguratieOfficials();
   }
   if (tab === 'dagelijksbeheer') {
@@ -465,6 +467,7 @@ el('testrolsluiten').addEventListener('click', () => {
 koppelVoorkeuren();
 
 koppelBackup();
+koppelPrivacy();
 
 el('ploegenladen').addEventListener('click', laadPloegen);
 el('ploegensync').addEventListener('click', synchroniseerPloegen);

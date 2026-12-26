@@ -40,7 +40,7 @@ test('het scherm toont de namen, bewaart de sleutels en ontsmet wat iemand invul
   assert.match(uit, /data-sleutel="officials_automatisch" checked>/);
   assert.doesNotMatch(uit, /data-sleutel="testrol_toegelaten" checked/);
   assert.ok(!uit.includes('<script>'));
-  assert.deepEqual([...uit.matchAll(/<h3>([^<]*)</g)].map((m) => m[1]), ['Club', 'Berichten', 'Bewaren', 'Officials', 'Huisstijl', 'Uitproberen']);
+  assert.deepEqual([...uit.matchAll(/<h3>([^<]*)</g)].map((m) => m[1]), ['Club', 'Berichten', 'Bewaren', 'Privacy', 'Officials', 'Huisstijl', 'Uitproberen']);
   assert.equal((uit.match(/data-wiskleur/g) ?? []).length, 2);
   // Een knop binnen een label krijgt de tik op de naam: dan wist je de kleur per ongeluk.
   for (const [label] of uit.matchAll(/<label[\s\S]*?<\/label>/g)) assert.ok(!label.includes('<button'));

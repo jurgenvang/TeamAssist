@@ -90,6 +90,7 @@ import {
 } from './routes/admin/aanwezigheid-beheer.js';
 import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelden, taakKandidaten } from './routes/admin/wedstrijdtaken.js';
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
+import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
 import { VERSIE } from './versie.js';
 
 export const ROUTES = [
@@ -117,6 +118,9 @@ export const ROUTES = [
   // Publiek, net als /api/config: het aanmeldscherm mag de huisstijl al kennen
   // vóór iemand ingelogd is. Enkel wat op het scherm komt, nooit gevoelige
   // gegevens.
+  // De privacyverklaring (0.65.0): een ontwerp komt hier niet naar buiten.
+  { methode: 'GET', pad: '/api/privacy', publiek: true, doe: privacyTonen },
+  { methode: 'GET', pad: '/api/admin/privacy', recht: 'systeem.beheren', doe: privacyOntwerp },
   { methode: 'GET', pad: '/api/branding', publiek: true, doe: brandingTonen },
 
   // Publiek, want wie een link vraagt is per definitie nog niet aangemeld. De

@@ -437,6 +437,7 @@ Verstuur dus per groep of ploeg. Mislukt een batch, dan zit wie erin zat er de
 volgende keer gewoon weer bij.
 
 De handleiding voor de gebruikers is `public/handleiding.html`.
+De privacyverklaring staat in `src/lib/privacy.js`; `public/privacy.html` toont ze pas na publicatie.
 
 ## Bij een volgende versie
 

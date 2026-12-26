@@ -88,7 +88,7 @@ test('over elke tabel en elke kolom is beslist of ze in een clubbackup mag', asy
   for (const n of [...BIJWERKEN, ...NOOIT_TERUG]) assert.ok((await alleTabellen(db)).includes(n), n);
   // Een adres is van iemand; de rest van de instellingen mag mee.
   const nietMee = Object.keys(INSTELBAAR).filter((k) => !CLUBINSTELLINGEN.includes(k));
-  assert.deepEqual(nietMee, ['bericht_omleidadres', 'mail_afzender']);
+  assert.deepEqual(nietMee, ['bericht_omleidadres', 'mail_afzender', 'privacy_contact', 'privacy_zetel', 'privacy_gepubliceerd']);
 });
 
 test('de clubbackup bevat geen enkele naam, geen adres en geen persoonsnummer', async () => {

@@ -13,7 +13,7 @@ const LOGBOEK_DAGEN = 365;
 const TAAK_RUNS_DAGEN = 30;
 const BERICHTEN_DAGEN = 120;
 const INACTIEF_DAGEN = 180;
-const WACHTRIJ_DAGEN = 30;
+export const WACHTRIJ_DAGEN = 30;
 
 /**
  * Een afgehandelde logboekregel ouder dan een jaar. `afgehandeld = 0`
