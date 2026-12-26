@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.62.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.61.0)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.62.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.61.0); **0.63.0** klaar op een werkbranch
 
 ---
 
@@ -22,6 +22,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
+- **0.63.0 (bewaren)** — *Personen → Wie hoort nergens meer bij?* nalopen, en bij *Instellingen* de
+  opkuisdag nakijken (1 augustus). Geen SQL.
 - **0.62.0 (Mijn gegevens)** — één keer zelf een nieuw e-mailadres proberen: een adres dat Supabase
   nog niet kent, krijgt het sjabloon *Confirm signup*, dus ook daar moet `{{ .Token }}` in staan. Geen SQL.
 - **0.60.1 (ophalingen)** — staat op `main`. In het logboek zien of *Wedstrijden voor
@@ -98,7 +100,8 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 | Versie | Wat | Hangt af van |
 |---|---|---|
 | 0.62.1 | De privacyverklaring, voor iedereen te lezen, ook zonder aanmelden. Losgemaakt van 0.62.0 omdat het contactadres nog ontbreekt | contactadres van de club |
-| 0.63.0 | GDPR, deel 2: minder en korter bewaren. Reden van afwezigheid (ziek, gekwetst: gezondheidsgegevens) wissen kort na de activiteit; `aanmeldingen_wachtrij` opkuisen; het account bij Supabase mee verwijderen, ook het oude na een nieuw e-mailadres (0.62.0); wie in geen enkele ploeg meer zit voorstellen aan de beheerder | bewaartermijnen |
+| 0.64.0 | Voorstel, vraag van Jurgen (26 december 2026), nog te bevestigen: een backup kunnen terugzetten vanuit de app. Standaard zonder persoonsgegevens (instellingen, ploegen, zalen, blokken, reeksen, trainingen, wedstrijden, tarieven); de volledige backup en het terugzetten ervan enkel met een eigen rol, versleuteld met een wachtwoord en in het logboek. Eerst een droogloop. Een lijst van gewiste personen, zodat een oude backup niemand terugbrengt. Voor een ongeval is er daarnaast Time Travel van D1 (7 dagen op het gratis plan), dat niet vanuit de app kan | keuze van Jurgen |
+| Te kiezen | Het account bij Supabase mee verwijderen (ook het oude na een nieuw e-mailadres). Kan enkel met `SUPABASE_SECRET_KEY`, en die staat bewust niet bij de Worker (README). Tot dan met de hand in Supabase | keuze van Jurgen |
 | Te kiezen | Voorstel: antwoorden vanuit de mail (knoppen *Aanwezig* en *Afwezig*, zonder aanmelden) — grootste winst voor ouders, vraagt een zorgvuldig ontwerp want de link is dan het bewijs | — |
 | Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
@@ -456,6 +459,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.63.0 | Minder en korter bewaren (GDPR, deel 2). De reden van een afwezigheid blijft het hele seizoen en verdwijnt op een instelbare dag, standaard 1 augustus (beslist door Jurgen, 26 december 2026; een termijn van 14 dagen was te kort). Een seizoen loopt daarvoor van 1 juli tot 30 juni, op datum en niet op het actieve seizoen. Aanmeldpogingen met een onbekend adres verdwijnen na 30 dagen. *Wie hoort nergens meer bij?* stelt voor wie weg mag; de beheerder beslist. Geen SQL. 1288 tests. |
 | 0.62.0 | Mijn gegevens (vraag van Jurgen; GDPR, deel 1): leden passen zelf naam, geboortedatum, telefoon en adres aan, ook voor hun minderjarig kind. Lidnummer enkel te lezen, ook in de topbalk (op een telefoon bovenaan het naammenu). Een nieuw e-mailadres pas na een code naar dat adres. *Wat bewaren we?* toont alles met wie het ziet en hoelang, met een download; een vraag om te verbeteren of te wissen gaat naar de beheerders en blijft open in het logboek. Een minderjarige met ouders in de app wijzigt zijn geboortedatum niet zelf: anders zette hij het meelezen uit. Geen SQL. 1281 tests. |
 | 0.61.0 | Zaalbeheer (vraag van Jurgen): alle zalen om te kijken, één gekozen zaal om te wijzigen. Een blok wijzigen kon nog niet; de trainingsuren blijven staan en de app zegt welke ploeg nog op het oude uur traint. Geen SQL. 1263 tests. |
 | 0.60.1 | De ophaling voor de officials viel sinds eind 2026 stil zonder spoor: samen met die van de wedstrijden ging ze over de duizend opdrachten per aanroep van D1. Wedstrijden, officials en leden schrijven nu in bundels (`bundel.js`). Een dagelijkse taak zonder recente run staat in het logboek als 'loopt niet meer'. Een wedstrijd zonder datum of uur telt niet meer telkens als nieuw. Geen SQL. 1263 tests. |

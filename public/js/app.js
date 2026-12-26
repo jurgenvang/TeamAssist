@@ -11,7 +11,7 @@ import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
 import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
-import { zoekPersonen } from './schermen/personen.js';
+import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { laadInstellingen, haalBrandingvoorstel, downloadBackup } from './schermen/instellingen.js';
@@ -471,6 +471,7 @@ el('ledensync').addEventListener('click', synchroniseerLeden);
 el('sjabloondownload').addEventListener('click', downloadSjabloon);
 el('sjabloonupload').addEventListener('click', uploadSjabloon);
 el('zoekknop').addEventListener('click', zoekPersonen);
+koppelZonderPloeg();
 el('zoekterm').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();

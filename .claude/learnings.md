@@ -210,3 +210,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   vergelijkt met het schema. Zet een query altijd tussen backticks: `testpersoon.test.mjs` leest enkel die (0.62.0).
 - **Een veld dat iemand zelf mag wijzigen, kan elders een recht bepalen.** De geboortedatum bepaalt of
   ouders meelezen (0.62.0).
+- **Een termijn die aan een seizoen hangt, reken je op de datum** (`seizoensgrens.js`), niet op het actieve
+  seizoen: vergeet iemand het nieuwe aan te zetten, dan loopt de termijn toch (0.63.0).

@@ -8,6 +8,8 @@
 // van zijn ouder of kind. Wie iets invulde of wijzigde, blijft anoniem.
 
 import { meelezen } from './namens.js';
+import { instellingLezen } from '../routes/admin/instellingen.js';
+import { dagMaandTekst, OPKUIS_STANDAARD } from './seizoensgrens.js';
 
 const TOT_VERTREK = 'Tot 180 dagen nadat de club je als vertrokken aanduidt.';
 const DAARNA_ZONDER_NAAM = `${TOT_VERTREK} Daarna blijft het zonder je naam bewaard, voor de statistieken.`;
@@ -76,7 +78,8 @@ export const GROEPEN = [
            WHERE ok.kind_id = ?1 OR ok.ouder_id = ?1 ORDER BY band DESC, naam`,
   },
   {
-    naam: 'Aanwezigheden', tabellen: ['aanwezigheden'], wie: 'De begeleiding van de ploeg en de beheerders.', hoelang: DAARNA_ZONDER_NAAM,
+    naam: 'Aanwezigheden', tabellen: ['aanwezigheden'], wie: 'De begeleiding van de ploeg en de beheerders.',
+    hoelang: `De reden en de toelichting tot {opkuis} na het seizoen. De rest: ${DAARNA_ZONDER_NAAM}`,
     sql: `SELECT coalesce(tr.datum, w.datum) AS datum, a.soort, a.opgave_status AS 'zelf gezegd', a.opgave_reden AS reden,
                  a.opgave_toelichting AS toelichting, a.vaststelling_status AS 'aan de zaal',
                  CASE a.uitgesloten WHEN 1 THEN coalesce(a.uitgesloten_reden, 'ja') END AS 'niet geselecteerd'
@@ -146,8 +149,10 @@ export async function inzageVan(db, persoon, { doorOuder = false } = {}) {
   // Beslisten kind en ouders dat de berichten enkel naar het kind gaan, dan
   // zijn ze ook hier niet te lezen.
   const afgeschermd = doorOuder && !meelezen(persoon).aan;
+  const opkuis = dagMaandTekst(await instellingLezen(db, 'opkuis_vorig_seizoen', OPKUIS_STANDAARD));
   return Promise.all(
-    GROEPEN.map(async ({ naam, wie, hoelang, sql, priveVoorOuder }) => {
+    GROEPEN.map(async ({ naam, wie, hoelang: termijn, sql, priveVoorOuder }) => {
+      const hoelang = termijn.replace('{opkuis}', opkuis);
       if (afgeschermd && priveVoorOuder) return { naam, wie, hoelang, rijen: [], afgeschermd: true };
       const r = await db.prepare(sql).bind(persoon.id).all();
       // Een leeg veld zegt niets; weglaten houdt het leesbaar.

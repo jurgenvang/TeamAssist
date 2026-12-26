@@ -62,7 +62,7 @@ import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
 import { ledenSync } from './routes/admin/leden.js';
-import { teamLeden, personenZoeken } from './routes/admin/bekijken.js';
+import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
 import {
   persoonTonen, persoonBewaren, persoonActief, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
   ouderKoppelen, ouderOntkoppelen,
@@ -279,6 +279,7 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: teamLeden,
   },
+  { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
   { methode: 'GET', pad: '/api/admin/personen', recht: 'personen.beheren', doe: personenZoeken },
 
   // Eén persoon bekijken en aanpassen. Wat de bond levert, is zichtbaar maar

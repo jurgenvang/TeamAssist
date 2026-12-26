@@ -33,14 +33,14 @@ test('het scherm toont de namen, bewaart de sleutels en ontsmet wat iemand invul
   const uit = instellingenHtml(instellingen);
   const tekst = uit.replace(/<[^>]*>/g, ' ');
   for (const sleutel of Object.keys(INSTELBAAR)) {
-    assert.ok(uit.includes(`data-sleutel="${sleutel}"`), sleutel);
+    assert.ok(uit.includes(`data-sleutel="${sleutel}"`) || uit.includes(`data-dagmaand="${sleutel}"`), sleutel);
     assert.ok(!tekst.includes(sleutel), `${sleutel} staat als tekst op het scherm`);
   }
   assert.match(uit, /<option value="omleiden" selected>Enkel het testadres<\/option>/);
   assert.match(uit, /data-sleutel="officials_automatisch" checked>/);
   assert.doesNotMatch(uit, /data-sleutel="testrol_toegelaten" checked/);
   assert.ok(!uit.includes('<script>'));
-  assert.deepEqual([...uit.matchAll(/<h3>([^<]*)</g)].map((m) => m[1]), ['Club', 'Berichten', 'Officials', 'Huisstijl', 'Uitproberen']);
+  assert.deepEqual([...uit.matchAll(/<h3>([^<]*)</g)].map((m) => m[1]), ['Club', 'Berichten', 'Bewaren', 'Officials', 'Huisstijl', 'Uitproberen']);
   assert.equal((uit.match(/data-wiskleur/g) ?? []).length, 2);
   // Een knop binnen een label krijgt de tik op de naam: dan wist je de kleur per ongeluk.
   for (const [label] of uit.matchAll(/<label[\s\S]*?<\/label>/g)) assert.ok(!label.includes('<button'));

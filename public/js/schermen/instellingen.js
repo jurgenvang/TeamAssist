@@ -4,6 +4,18 @@ import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { pasHuisstijlToe } from '../huisstijl.js';
 
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+/** Een dag van het jaar ('mm-dd'): twee keuzelijsten die samen één waarde zijn. */
+function dagMaandHtml(sleutel, naam, waarde) {
+  const [m, d] = waarde.split('-');
+  const twee = (n) => String(n).padStart(2, '0');
+  const keuze = (w, tekst, nu) => `<option value="${w}"${w === nu ? ' selected' : ''}>${tekst}</option>`;
+  return `<div class="veld" data-dagmaand="${sleutel}"><span>${naam}</span>` +
+    `<select aria-label="${naam}: dag">${Array.from({ length: 31 }, (_, i) => keuze(twee(i + 1), i + 1, d)).join('')}</select> ` +
+    `<select aria-label="${naam}: maand">${MAANDEN.map((t, i) => keuze(twee(i + 1), t, m)).join('')}</select></div>`;
+}
+
 /** Eén instelling: de naam, het veld, en wat uitleg waar het nodig is. */
 function instellingHtml(sleutel, def) {
   const uitleg = def.uitleg ? `<span class="klein">${veilig(def.uitleg)}</span>` : '';
@@ -11,6 +23,7 @@ function instellingHtml(sleutel, def) {
   if (def.soort === 'vlag') {
     return `<label class="vinkje"><input type="checkbox" data-sleutel="${sleutel}" ${def.waarde === '1' ? 'checked' : ''}> ${naam}</label>${uitleg}`;
   }
+  if (def.soort === 'dagmaand') return dagMaandHtml(sleutel, naam, def.waarde) + uitleg;
   let invoer;
   if (def.soort === 'keuze') {
     invoer = `<select data-sleutel="${sleutel}">${def.keuzes
@@ -47,6 +60,10 @@ export async function laadInstellingen() {
 
   for (const invoer of el('instellingenlijf').querySelectorAll('[data-sleutel]')) {
     invoer.addEventListener('change', () => bewaarInstelling(invoer.dataset.sleutel, invoer));
+  }
+  for (const vak of el('instellingenlijf').querySelectorAll('[data-dagmaand]')) {
+    const [dag, maand] = vak.querySelectorAll('select');
+    vak.addEventListener('change', () => bewaarInstelling(vak.dataset.dagmaand, { value: `${maand.value}-${dag.value}` }));
   }
   for (const knop of el('instellingenlijf').querySelectorAll('[data-wiskleur]')) {
     // Een kleur 'wissen' is een lege waarde bewaren, niet een kleur raden: dat

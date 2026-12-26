@@ -261,11 +261,11 @@ test('opkuis draait zonder een actief seizoen — opruiming hangt daar niet van 
   assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM taak_runs WHERE taak = 'iets'`).get().n, 0);
 });
 
-test('opkuis logt elk van de vier onderdelen apart in taak_runs', async () => {
+test('opkuis logt elk onderdeel apart in taak_runs', async () => {
   const db = zetKlaarMetPloeg();
   await voerGeplandeTakenUit(['opkuis'], db, env);
   const namen = db._sqlite.prepare(`SELECT taak FROM taak_runs ORDER BY taak`).all().map((r) => r.taak);
-  assert.deepEqual(namen, ['opkuis-berichten', 'opkuis-logboek', 'opkuis-personen', 'opkuis-taak_runs']);
+  assert.deepEqual(namen, ['opkuis-berichten', 'opkuis-logboek', 'opkuis-personen', 'opkuis-redenen', 'opkuis-taak_runs', 'opkuis-wachtrij']);
 });
 
 test('opkuis verwijdert echt oude, afgehandelde logboekregels bij het echt draaien', async () => {

@@ -6,10 +6,14 @@
 // van een beheerder. Dat is bewust: een bewaartermijn is een beleidskeuze die
 // al vastligt (zie de backlog), geen actie die telkens bevestigd moet worden.
 
+import { instellingLezen } from '../routes/admin/instellingen.js';
+import { grensVorigSeizoen, OPKUIS_STANDAARD } from './seizoensgrens.js';
+
 const LOGBOEK_DAGEN = 365;
 const TAAK_RUNS_DAGEN = 30;
 const BERICHTEN_DAGEN = 120;
 const INACTIEF_DAGEN = 180;
+const WACHTRIJ_DAGEN = 30;
 
 /**
  * Een afgehandelde logboekregel ouder dan een jaar. `afgehandeld = 0`
@@ -52,6 +56,39 @@ export async function kuisBerichtenOp(db) {
   const uit = await db
     .prepare(`DELETE FROM berichten WHERE verzonden < datetime('now', ?) AND coalesce(soort, '') <> 'welkom'`)
     .bind(`-${BERICHTEN_DAGEN} days`)
+    .run();
+  return uit.meta?.changes ?? 0;
+}
+
+/**
+ * De reden en de toelichting bij een afwezigheid van een vorig seizoen (0.63.0,
+ * zie seizoensgrens.js). Dat iemand afwezig was, blijft staan. De dag van de
+ * activiteit telt; bestaat die niet meer, dan de dag van het antwoord.
+ */
+export async function kuisRedenenOp(db, vandaag = new Date().toISOString().slice(0, 10)) {
+  const grens = grensVorigSeizoen(vandaag, await instellingLezen(db, 'opkuis_vorig_seizoen', OPKUIS_STANDAARD));
+  const uit = await db
+    .prepare(
+      `UPDATE aanwezigheden SET opgave_reden = NULL, opgave_toelichting = NULL
+        WHERE (opgave_reden IS NOT NULL OR opgave_toelichting IS NOT NULL)
+          AND coalesce(
+                CASE soort WHEN 'training' THEN (SELECT t.datum FROM trainingen t WHERE t.id = activiteit_id)
+                           ELSE (SELECT w.datum FROM wedstrijden w WHERE w.id = activiteit_id) END,
+                date(opgave_tijdstip), date(aangemaakt)) < ?`
+    )
+    .bind(grens)
+    .run();
+  return uit.meta?.changes ?? 0;
+}
+
+/**
+ * Wie zich aanmeldde met een adres dat niemand kent (0.63.0): na een maand
+ * zonder nieuwe poging heeft de club dat adres niet meer nodig.
+ */
+export async function kuisWachtrijOp(db) {
+  const uit = await db
+    .prepare(`DELETE FROM aanmeldingen_wachtrij WHERE laatste_poging < datetime('now', ?)`)
+    .bind(`-${WACHTRIJ_DAGEN} days`)
     .run();
   return uit.meta?.changes ?? 0;
 }

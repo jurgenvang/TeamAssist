@@ -135,3 +135,38 @@ export async function personenZoeken(ctx) {
     })),
   });
 }
+
+export const ZONDER_PLOEG_MAXIMUM = 100;
+
+/**
+ * GET /api/admin/personen/zonder-ploeg — wie dit seizoen nergens meer bij hoort
+ * (0.63.0). Enkel een voorstel: een beheerder duidt aan wie weg mag, en pas 180
+ * dagen later wordt iemand gewist (opkuis.js).
+ *
+ * Er niet bij: wie een rol heeft, ouder is van iemand die er wel bij hoort, of de
+ * laatste maand toegevoegd is.
+ */
+export async function zonderPloeg({ db, seizoen }) {
+  // Is er nog geen enkele speler dit seizoen, dan staat de hele club hier.
+  const spelers = await db.prepare(`SELECT 1 AS ja FROM team_spelers WHERE seizoen = ? AND bij_bond = 1 LIMIT 1`).bind(seizoen.code).first();
+  if (!spelers) return json({ wacht: true, personen: [], meer: false });
+
+  const r = await db
+    .prepare(
+      `WITH erbij AS (
+         SELECT persoon_id FROM team_spelers WHERE seizoen = ?1 AND (bij_bond = 1 OR bron = 'club')
+         UNION SELECT persoon_id FROM rollen WHERE seizoen IS NULL OR seizoen = ?1)
+       SELECT p.id, p.voornaam, p.achternaam, date(a.laatste_aanmelding) AS laatst,
+              (SELECT max(ts.seizoen) FROM team_spelers ts WHERE ts.persoon_id = p.id AND ts.seizoen < ?1) AS vorig_seizoen
+         FROM personen p LEFT JOIN accounts a ON a.persoon_id = p.id
+        WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.aangemaakt < datetime('now', '-30 days')
+          AND p.id NOT IN (SELECT persoon_id FROM erbij)
+          AND NOT EXISTS (SELECT 1 FROM ouder_kind ok JOIN personen k ON k.id = ok.kind_id AND k.actief = 1
+                           WHERE ok.ouder_id = p.id AND ok.kind_id IN (SELECT persoon_id FROM erbij))
+        ORDER BY lower(p.achternaam), lower(p.voornaam) LIMIT ${ZONDER_PLOEG_MAXIMUM + 1}`
+    )
+    .bind(seizoen.code)
+    .all();
+  const alle = r.results ?? [];
+  return json({ wacht: false, meer: alle.length > ZONDER_PLOEG_MAXIMUM, personen: alle.slice(0, ZONDER_PLOEG_MAXIMUM) });
+}

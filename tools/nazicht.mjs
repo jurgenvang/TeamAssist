@@ -144,6 +144,7 @@ db._sqlite.exec(`
     ('leden-sync', datetime('now', '-2 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
     ('supabase-ping', datetime('now', '-70 minutes'), 'ok', 'wakker, geschreven'),
     ('supabase-ping', datetime('now', '-10 minutes'), 'ok', 'wakker, geschreven');
+  INSERT INTO personen (id, voornaam, achternaam, aangemaakt) VALUES ('weg1', 'Wim', 'Weg', '2025-01-01 10:00:00'), ('weg2', 'Wendy', 'Weg <b>', '2025-01-01 10:00:00');
   UPDATE personen SET lid_nr = '1' || substr('00000' || rowid * 7919, -5) WHERE id <> 'nul';
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
 `);
@@ -418,6 +419,23 @@ for (const t of tabs) {
     console.log(`    open: ${await p.$eval('#zaalfilter', (x) => x.selectedOptions[0].text)}`);
     await p.selectOption('#zaalfilter', '');
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  }
+  if (t === 'personen') {
+    // Wie nergens meer bij hoort (0.63.0): iemand aanduiden.
+    await p.waitForTimeout(300);
+    console.log(`  zonder ploeg: ${await p.$$eval('#zonderploeglijst li', (x) => x.map((y) => y.innerText.replace(/\s+/g, ' ')).join(' | '))}`);
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    await p.check('#zonderploeglijst input'); await p.click('#zonderploegweg'); await p.waitForTimeout(500);
+    console.log(`    ${await p.$eval('#zonderploegmelding', (x) => x.innerText)} — nog ${(await p.$$('#zonderploeglijst li')).length}`);
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  }
+  if (t === 'configuratie') {
+    const [dagKeuze, maandKeuze] = await p.$$('[data-dagmaand] select');
+    await maandKeuze.selectOption('02'); await dagKeuze.selectOption('30'); await p.waitForTimeout(300);
+    console.log(`  opkuisdag 30 februari: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
+    await maandKeuze.selectOption('09'); await p.waitForTimeout(300);
+    console.log(`    30 september: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
+    await p.locator('[data-dagmaand]').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/opkuisdag.png` });
   }
   if (t === 'ploegen') {
     for (const k of await p.$$('#ploegenlijf button[data-toon]')) {

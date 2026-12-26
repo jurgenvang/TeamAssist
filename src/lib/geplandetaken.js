@@ -26,7 +26,7 @@ import { synchroniseerBond } from '../officials/bond.js';
 import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { json } from './http.js';
-import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, verwijderInactievePersonenOp } from './opkuis.js';
+import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, verwijderInactievePersonenOp } from './opkuis.js';
 
 const OFFICIALS_AUTOMATISCH = [
   'woensdagregel', 'woensdag-terugval', 'avondcontrole', 'herinnering-avond', 'herinnering-ochtend', 'weekoverzicht',
@@ -143,6 +143,8 @@ export async function voerGeplandeTakenUit(taken, db, env) {
     await voerOpkuisFunctieUit(db, env, 'opkuis-logboek', kuisLogboekOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-taak_runs', kuisTaakRunsOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-berichten', kuisBerichtenOp);
+    await voerOpkuisFunctieUit(db, env, 'opkuis-redenen', (d) => kuisRedenenOp(d));
+    await voerOpkuisFunctieUit(db, env, 'opkuis-wachtrij', kuisWachtrijOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-personen', verwijderInactievePersonenOp);
   }
 

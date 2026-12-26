@@ -6,6 +6,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
 // `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
@@ -24,6 +25,14 @@ export const INSTELBAAR = {
   },
   bericht_omleidadres: { soort: 'tekst', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
   mail_afzender: { soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
+  // Een dag van het jaar, als 'mm-dd' (0.63.0).
+  opkuis_vorig_seizoen: {
+    soort: 'dagmaand',
+    groep: 'Bewaren',
+    naam: 'Vorig seizoen opruimen op',
+    standaard: OPKUIS_STANDAARD,
+    uitleg: 'Vanaf die dag wist de app de reden van elke afwezigheid (ziek, gekwetst, ander) van het seizoen dat op 30 juni eindigde. Dat iemand afwezig was, blijft staan. Gewist is gewist.',
+  },
   // De automatische taken van de officials: woensdagregel, terugval en
   // avondcontrole (0.34.0), herinneringen en het weekoverzicht (0.35.0),
   // forfaits vrijgeven en de berichten aan PV's en coaches (0.37.0). Uit tot de overstap van YOAssist (I1, fase 5):
@@ -70,7 +79,7 @@ export async function instellingenTonen(ctx) {
   // Een installatie van vóór een nieuwe instelling mist die rij anders.
   const uit = {};
   for (const [sleutel, def] of Object.entries(INSTELBAAR)) {
-    uit[sleutel] = { waarde: gevonden[sleutel] ?? (def.soort === 'vlag' ? '0' : ''), ...def };
+    uit[sleutel] = { waarde: gevonden[sleutel] ?? def.standaard ?? (def.soort === 'vlag' ? '0' : ''), ...def };
   }
   return json({ instellingen: uit });
 }
@@ -89,6 +98,8 @@ export async function instellingBewaren(ctx) {
   if (def.soort === 'keuze' && !def.keuzes.includes(waarde)) {
     return fout(400, `waarde moet een van deze zijn: ${def.keuzes.join(', ')}`);
   }
+
+  if (def.soort === 'dagmaand' && !isDagMaand(waarde)) return fout(400, 'die dag bestaat niet elk jaar');
 
   // Een lege clubkleur betekent 'terug naar de standaard' en mag dus door de
   // controle heen; enkel een ingevulde waarde wordt op leesbaarheid getoetst.
