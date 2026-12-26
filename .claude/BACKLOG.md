@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.63.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.62.0); **0.64.0** klaar op een werkbranch
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.64.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.63.0)
 
 ---
 
@@ -22,9 +22,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
-- **0.64.0 (backup)** — vóór het live zetten `migratie-0.64.0.sql` uitvoeren op `teamassist`, dan
-  `schema-controle.sql`. Daarna jezelf de rol BACKUP geven, een volledige backup nemen, en het wachtwoord
-  apart van het bestand bewaren.
+- **0.64.0 (backup)** — SQL uitgevoerd op 26 december 2026. Nog: jezelf de rol BACKUP geven, een volledige
+  backup nemen, het wachtwoord apart bewaren, en de oude onversleutelde backups verwijderen.
 - **0.63.0 (bewaren)** — *Personen → Wie hoort nergens meer bij?* nalopen, en bij *Instellingen* de
   opkuisdag nakijken (1 augustus). Geen SQL.
 - **0.62.0 (Mijn gegevens)** — één keer zelf een nieuw e-mailadres proberen: een adres dat Supabase
