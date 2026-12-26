@@ -41,10 +41,11 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // De externe API en de agendafeed (0.37.0) wel, maar enkel met een eigen
   // sleutel: die controleren ze zelf (officials-regio.test.mjs). De sessie
   // (T20) geeft enkel een toegangstoken, en enkel tegen een geldig
-  // verversingstoken (sessie.test.mjs).
+  // verversingstoken (sessie.test.mjs). Antwoorden vanuit een mail (0.66.0) geeft
+  // de voornaam en de activiteit, enkel tegen een ondertekende link (antwoordlink.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldlink', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
+    '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
   ]);
 });

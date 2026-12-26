@@ -28,6 +28,7 @@ const AANGEDUID = 'enkel wie aangeduid is, en de testpersoon kan niet aangeduid 
 // bestand → [aantal queries zonder uitsluiting, waarom]
 const MAG_ZONDER = {
   'lib/aanmeldenals.js': [1, EEN],
+  'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
   'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/inzage.js': [4, `${EEN}; en ${ZELF}`],
   'lib/namens.js': [1, ZELF],

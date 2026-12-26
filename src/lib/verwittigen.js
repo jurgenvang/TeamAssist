@@ -31,6 +31,7 @@
 //               in `berichten`; bij een mislukking enkel in het logboek.
 
 import { verstuurMail, verstuurMailBatch } from './mailer.js';
+import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
 import { logSchrijf } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
@@ -116,6 +117,11 @@ function pushTekst(kort, inhoud) {
  *   mag niet stranden op een instelling die leden tegen testmails beschermt.
  *   Nooit voor een bericht aan leden.
  *
+ * @param {function} [bericht.mailInhoud] (ontvanger, {test}) → de tekst van de
+ *   mail, als die per ontvanger verschilt: knoppen om te antwoorden (0.66.0).
+ *   Enkel in de mail. `inhoud` gaat naar Mijn berichten, push en het logboek,
+ *   en bevat dus nooit zo'n persoonlijke link.
+ *
  * Geen kanaal-parameter: deze functie bepaalt zelf hoe, aan de hand van
  * `personen.kanaal_voorkeur`:
  *  - 'mail'  — enkel mail;
@@ -128,7 +134,7 @@ function pushTekst(kort, inhoud) {
  *
  * @returns {{verstuurd, omgeleid?, mail?, push?, reden?}}
  */
-export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false }) {
+export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false, mailInhoud = null }) {
   const { db } = ctx;
   const als = ctx.env?.ALS_PERSOON ?? null;
   if (als) {
@@ -166,7 +172,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
     return { verstuurd: false, reden: 'modus uit' };
   }
 
-  const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, { onderwerp, inhoud, kort });
+  const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, { onderwerp, inhoud, kort, mailInhoud: als ? null : mailInhoud });
 
   // De kopie: het onderwerp zegt voor wie, en de mail zegt het nog eens bovenaan.
   // Geen eigen rij in `berichten` — de ouder ziet het bericht van zijn kind in
@@ -177,6 +183,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
     const kopie = await bezorg(ctx, modus, ouder, {
       onderwerp: `Voor ${persoon.voornaam || naam}: ${onderwerp}`,
       inhoud: `Dit bericht is voor ${naam}.\n\n${inhoud}`,
+      mailInhoud: mailInhoud && (async (...x) => `Dit bericht is voor ${naam}.\n\n${await mailInhoud(...x)}`),
       kort: kort ? `Voor ${persoon.voornaam || naam}: ${kort}` : null,
     });
     if (kopie.verstuurd) ouderBereikt += 1;
@@ -215,7 +222,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
  *
  * @returns {{verstuurd, mail, push, reden?}}
  */
-async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort }) {
+async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInhoud = null }) {
   const { db, env } = ctx;
   // De terugval op 'mail' is defensief: kanaal_voorkeur is NOT NULL DEFAULT
   // 'mail', dit pad bestaat enkel voor een rij die buiten de app om veranderde.
@@ -251,7 +258,9 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort }) {
       }
 
       try {
-        await verstuurMail({ van, naar: bestemming, onderwerp, tekst: inhoud }, env);
+        // Omgeleid naar het testadres: een link die daar getikt wordt, mag niets bewaren.
+        const tekst = mailInhoud ? await mailInhoud(ontvanger, { test: modus === 'omleiden' }) : inhoud;
+        await verstuurMail({ van, naar: bestemming, onderwerp, tekst, html: mailInhoud ? mailHtml(tekst) : null }, env);
         mail = true;
       } catch (e) {
         await logSchrijf(db, {

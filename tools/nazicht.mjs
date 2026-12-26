@@ -17,6 +17,7 @@
 //
 // Vraagt Playwright met Chromium; geen deel van `npm test`. Staat Playwright
 // niet naast het project, zet dan PLAYWRIGHT_MAP op de map met node_modules.
+import { maakLink, antwoordSleutel } from '../src/lib/antwoordlink.js';
 import http from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -542,6 +543,26 @@ if (tabs.includes('personen')) {
   await p.fill('#zoekterm', 'Anna'); await p.press('#zoekterm', 'Enter'); await p.waitForTimeout(500);
   await p.click('#zoeklijf button'); await p.waitForTimeout(700);
   await welkom('persoonwelkom', 'fiche');
+}
+// Antwoorden vanuit een mail (0.66.0), zonder aanmelding: afwezig met een reden, en daarna een kapotte link.
+{
+  const t = db._sqlite.prepare(`SELECT t.id, ts.persoon_id AS persoon, p.email FROM trainingen t JOIN team_spelers ts ON ts.team_guid = t.team_guid AND ts.seizoen = t.seizoen
+    JOIN personen p ON p.id = ts.persoon_id AND p.email IS NOT NULL AND p.actief = 1 LEFT JOIN aanwezigheden a ON a.soort = 'training' AND a.activiteit_id = t.id AND a.persoon_id = p.id
+    WHERE t.datum > date('now', '+2 days') AND t.status = 'gepland' AND coalesce(a.uitgesloten, 0) = 0 LIMIT 1`).get();
+  if (!t) fouten.push('geen training om op te antwoorden');
+  else {
+    const link = await maakLink(await antwoordSleutel(db, { maken: true }), { soort: 'training', id: t.id, persoon: t.persoon, door: t.persoon, email: t.email });
+    const q = await b.newPage({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' });
+    q.on('pageerror', (e) => fouten.push(`antwoord: ${e.message}`));
+    await q.goto(`http://localhost:${poort}/antwoord.html#n.${link}`); await q.waitForSelector('#antwoordform:not([hidden])');
+    await q.screenshot({ path: `${UIT}/antwoord-open.png` });
+    await q.click('#antwoordknop'); await q.waitForSelector('#antwoordmelding:not([hidden])');
+    await q.screenshot({ path: `${UIT}/antwoord-klaar.png` });
+    console.log(`  antwoord uit de mail: ${await q.$eval('#antwoordmelding', (x) => x.innerText)} breder: ${await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`);
+    await q.goto(`http://localhost:${poort}/antwoord.html#j.${link}x`); await q.waitForSelector('#antwoordmelding:not([hidden])');
+    console.log(`  kapotte link: ${await q.$eval('#antwoordmelding', (x) => x.innerText)}, formulier ${await q.isVisible('#antwoordform')}`);
+    await q.close();
+  }
 }
 // De handleiding, vanuit het naammenu.
 if (await p.$('#naammenuknop')) {

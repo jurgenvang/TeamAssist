@@ -301,3 +301,11 @@ export async function haalPrivacy() {
   if (!antwoord.ok) throw new Error(String(antwoord.status));
   return antwoord.json();
 }
+
+/** Antwoorden vanuit een mail (0.66.0): publiek, de link is het bewijs. */
+export async function antwoordLink(deel, gegevens) {
+  const antwoord = await fetch(`/api/antwoord${deel}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(gegevens),
+  });
+  return { status: antwoord.status, body: await antwoord.json().catch(() => null) };
+}

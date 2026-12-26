@@ -227,7 +227,7 @@ test('public/_headers zegt hetzelfde als kopregels.js', () => {
 test('geen code of stijl in de pagina zelf: de CSP zou ze blokkeren', () => {
   const csp = KOPREGELS['content-security-policy'];
   assert.ok(!csp.includes('unsafe'), 'geen unsafe-inline of unsafe-eval');
-  const bestanden = ['index.html', 'handleiding.html', 'privacy.html'].map((f) => `public/${f}`);
+  const bestanden = ['index.html', 'handleiding.html', 'privacy.html', 'antwoord.html'].map((f) => `public/${f}`);
   for (const f of readdirSync(new URL('../public/js', import.meta.url), { recursive: true })) {
     if (String(f).endsWith('.js')) bestanden.push(`public/js/${f}`);
   }

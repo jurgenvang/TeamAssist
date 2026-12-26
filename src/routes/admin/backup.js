@@ -12,6 +12,7 @@
 // De volledige routes vragen het recht van de rol BACKUP én dat van een
 // beheerder, en kunnen niet terwijl je als iemand anders werkt (enkelZelf).
 
+import { SLEUTELNAAM } from '../../lib/antwoordlink.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { alleTabellen, structuur, CLUBTABELLEN, CLUBINSTELLINGEN, INSTELLING_BLIJFT } from '../../lib/backup.js';
@@ -76,6 +77,8 @@ async function blad({ db, request }, soort) {
   const weg = ['_blad', ...(soort === 'club' ? Object.keys(CLUBTABELLEN[naam]) : [])];
   rijen = rijen.map((rij) => Object.fromEntries(Object.entries(rij).filter(([k]) => !weg.includes(k))));
   if (soort === 'club' && naam === 'instellingen') rijen = rijen.filter((x) => CLUBINSTELLINGEN.includes(x.sleutel));
+  // Wie die sleutel heeft, kan antwoordlinks namaken. Na een herstel maakt de app een nieuwe.
+  if (naam === 'instellingen') rijen = rijen.filter((x) => x.sleutel !== SLEUTELNAAM);
   if (soort === 'volledig') {
     const test = await db.prepare(`SELECT id FROM personen WHERE is_testpersoon = 1`).all();
     rijen = zonderTestpersoon(rijen, new Set((test.results ?? []).map((x) => x.id)));

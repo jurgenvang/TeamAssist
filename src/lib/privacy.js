@@ -65,6 +65,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
         `Meldt iemand zich aan met een e-mailadres dat we niet kennen, dan bewaren we dat adres tot ${WACHTRIJ_DAGEN} dagen na de laatste poging. ` +
           'Van scheidsrechters die geen lid zijn, bewaren we enkel de naam bij hun wedstrijd, zoals de bond die doorgeeft.',
         'De beheerders van de app kunnen ook rechtstreeks aan de databank, om problemen op te lossen.',
+        'In een herinnering per mail staan knoppen om te antwoorden zonder aan te melden. Wie die mail heeft, kan ze gebruiken tot de antwoordtermijn voorbij is.',
         'Moeten we iets herstellen, dan gebruiken we een reservekopie. Wie intussen gewist is, zetten we daarbij niet terug. Daarvoor houden we enkel een intern nummer bij, zonder naam. In een oude reservekopie zelf kunnen nog gegevens staan die in de app al weg zijn.',
         `De website van de club kan bij de app opvragen wie welke wedstrijd fluit, met ${externVoluit ? 'de volledige naam' : 'enkel de initialen'}.`,
       ] },

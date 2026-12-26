@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.65.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.64.0)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.65.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.64.0). **0.66.0** staat klaar op de werktak
 
 ---
 
@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.66.0 (antwoorden vanuit de mail)** — bij één ploeg de herinnering aanzetten en met het testadres
+  de mail en de knoppen nakijken. Geen SQL.
 - **0.65.0 (privacyverklaring)** — het ontwerp bij *Configuratie → Privacyverklaring* kopiëren en laten nalezen door
   het bestuur, het contactadres en de naam van de vereniging invullen, en dan pas publiceren. Geen SQL.
 - **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
@@ -104,7 +106,6 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 | Versie | Wat | Hangt af van |
 |---|---|---|
 | Te kiezen | Het account bij Supabase mee verwijderen (ook het oude na een nieuw e-mailadres). Kan enkel met `SUPABASE_SECRET_KEY`, en die staat bewust niet bij de Worker (README). Tot dan met de hand in Supabase | keuze van Jurgen |
-| Te kiezen | Voorstel: antwoorden vanuit de mail (knoppen *Aanwezig* en *Afwezig*, zonder aanmelden) — grootste winst voor ouders, vraagt een zorgvuldig ontwerp want de link is dan het bewijs | — |
 | Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
 | 1.1.0 | T25: het account van de bond, dan het wedstrijdverloop bij de eigen ploegen | een secret bij de Worker |
@@ -461,6 +462,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.66.0 | Antwoorden vanuit de mail (`/antwoord.html`, `POST /api/antwoord`). De link is ondertekend (`src/lib/antwoordlink.js`), per speler, activiteit en ontvanger, en telt het mailadres mee: een nieuw adres maakt oude mails waardeloos. Openen en bevestigen zijn twee stappen, voor mailscanners. `verwittig()` krijgt daarvoor `mailInhoud`: links staan nooit in Mijn berichten, push of logboek. Omgeleid naar het testadres bewaart een link niets. Geen SQL. 1313 tests. |
 | 0.65.0 | De privacyverklaring (GDPR, deel 3; was gepland als 0.62.1), op `/privacy.html`, zonder aanmelden. De tekst staat in `src/lib/privacy.js`; termijnen en wie het ziet komen uit `inzage.js`. Een ontwerp tot een beheerder ze publiceert, en dat kan niet zonder contactadres. De drie instellingen zitten niet in de backup zonder persoonsgegevens, zodat een herstel nooit iets publiceert. Geen SQL. 1304 tests. |
 | 0.64.0 | Backup in twee soorten, en terugzetten vanuit de app (vraag van Jurgen, 26 december 2026). Zonder persoonsgegevens voor elke beheerder, volgens een lijst van wat mag. De volledige enkel met de nieuwe rol BACKUP naast ADMIN, op het toestel versleuteld met een wachtwoord, in het logboek, en met een bericht aan alle beheerders als iemand de rol krijgt. Terugzetten toont eerst wat verandert, verwijdert nooit iets, en brengt geen gewiste persoon, ingetrokken rol of oud adres terug. Tabel `gewiste_personen` en `migratie-0.64.0.sql`. 1299 tests. |
 | 0.63.0 | Minder en korter bewaren (GDPR, deel 2). De reden van een afwezigheid blijft het hele seizoen en verdwijnt op een instelbare dag, standaard 1 augustus (beslist door Jurgen, 26 december 2026; een termijn van 14 dagen was te kort). Een seizoen loopt daarvoor van 1 juli tot 30 juni, op datum en niet op het actieve seizoen. Aanmeldpogingen met een onbekend adres verdwijnen na 30 dagen. *Wie hoort nergens meer bij?* stelt voor wie weg mag; de beheerder beslist. Geen SQL. 1288 tests. |

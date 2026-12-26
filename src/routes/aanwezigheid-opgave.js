@@ -39,26 +39,32 @@ async function haalTeamInstelling(db, teamGuid, seizoen, soort) {
  *
  * @param {string} voorPersoonId  wie het opgeeft (de speler zelf of het kind)
  */
-async function controleerNamens(db, aanroeper, voorPersoonId) {
-  if (voorPersoonId === aanroeper.id) {
-    return { ok: true, hoedanigheid: 'SPELER', doorPersoonId: aanroeper.id };
+async function controleerNamens(db, door, voorPersoonId) {
+  if (voorPersoonId === door) {
+    return { ok: true, hoedanigheid: 'SPELER', doorPersoonId: door };
   }
-  if (!(await magNamens(db, aanroeper.id, voorPersoonId))) {
+  if (!(await magNamens(db, door, voorPersoonId))) {
     return { ok: false, status: 403, fout: 'je mag niet namens deze persoon invullen' };
   }
-  return { ok: true, hoedanigheid: 'OUVO', doorPersoonId: aanroeper.id };
+  return { ok: true, hoedanigheid: 'OUVO', doorPersoonId: door };
 }
 
 export async function opgaveZetten(ctx) {
   const { db, persoon: aanroeper, request } = ctx;
   const body = await leesJson(request);
   const { soort, activiteit_id, status, reden, toelichting } = body ?? {};
-  const voorPersoonId = body?.persoon_id ?? aanroeper.id;
+  return bewaarOpgave(db, { soort, activiteit_id, voor: body?.persoon_id ?? aanroeper.id, door: aanroeper.id, status, reden, toelichting });
+}
 
+/**
+ * Eén antwoord bewaren, met alle regels. `door` is nagekeken door de aanroeper:
+ * uit het token, of uit een ondertekende link in een mail (antwoord.js).
+ */
+export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, viaMail = false }) {
   if (!['training', 'wedstrijd'].includes(soort)) return fout(400, 'soort moet training of wedstrijd zijn');
   if (!activiteit_id) return fout(400, 'activiteit_id ontbreekt');
 
-  const namens = await controleerNamens(db, aanroeper, voorPersoonId);
+  const namens = await controleerNamens(db, door, voorPersoonId);
   if (!namens.ok) return fout(namens.status, namens.fout);
 
   const activiteit = await haalActiviteit(db, soort, activiteit_id);
@@ -117,9 +123,9 @@ export async function opgaveZetten(ctx) {
 
   await logSchrijf(db, {
     soort: 'beheer',
-    wie: aanroeper.id,
+    wie: door,
     wat: 'aanwezigheid opgegeven',
-    details: `${voorPersoonId}: ${soort} ${activiteit_id} → ${velden.opgave_status}`,
+    details: `${voorPersoonId}: ${soort} ${activiteit_id} → ${velden.opgave_status}${viaMail ? ' (vanuit een mail)' : ''}`,
   });
 
   return json({ soort, activiteit_id, persoon_id: voorPersoonId, ...velden });

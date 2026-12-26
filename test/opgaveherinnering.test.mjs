@@ -50,7 +50,7 @@ test('de avond ervoor: één bericht per speler, met alles samen, en de ouder le
   assert.deepEqual(r.aan, ['a@x.be', 'b@x.be', 'mia@x.be']);
   assert.deepEqual(r.uit, { activiteiten: 2, personen: 3, verstuurd: 3 });
   const a = r.voor('a@x.be');
-  assert.match(a, /- Training U14 A: woensdag 13 januari om 18:30, Zaal A — antwoord morgen voor 17:30\n- Training U16 A: woensdag 13 januari om 20:00, Zaal A — antwoord morgen voor 19:00/);
+  assert.match(a, /Training U14 A: woensdag 13 januari om 18:30, Zaal A — antwoord morgen voor 17:30\nAanwezig: \S+\nAfwezig: \S+\n\nTraining U16 A: woensdag 13 januari om 20:00, Zaal A — antwoord morgen voor 19:00/);
   assert.doesNotMatch(r.voor('b@x.be'), /U16/);
   assert.match(r.mails.find((m) => [m.to].flat()[0] === 'mia@x.be').subject, /^Voor Kim: Kom je\?/);
 });

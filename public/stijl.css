@@ -907,3 +907,11 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .privacyontwerp { margin-top: 1rem; padding: .2rem 1rem 1rem; border: 1px solid var(--lijn); border-radius: var(--radius); }
 .privacyontwerp h2 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
 .privacyontwerp h3 { color: var(--inkt); margin: 1rem 0 .2rem; }
+
+/* Antwoorden vanuit een mail (0.66.0). */
+.antwoord { max-width: 30rem; }
+.antwoord #antwoordform { display: block; margin-top: 1rem; }
+.antwoord #antwoordform[hidden] { display: none; }
+.antwoord .keuze { min-height: 48px; font-size: 1rem; }
+.antwoord select { width: 100%; }
+.antwoord #antwoordknop { width: 100%; min-height: 48px; margin-top: 1rem; }

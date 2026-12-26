@@ -6,14 +6,14 @@
 // zonder netwerk te testen is (met een eigen fetcher meegegeven, zoals overal
 // elders in dit project waar een externe dienst wordt aangeroepen).
 
-export async function verstuurMail({ van, naar, onderwerp, tekst }, env, fetcher = fetch) {
+export async function verstuurMail({ van, naar, onderwerp, tekst, html = null }, env, fetcher = fetch) {
   const antwoord = await fetcher('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       authorization: `Bearer ${env.RESEND_API_KEY}`,
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ from: van, to: naar, subject: onderwerp, text: tekst }),
+    body: JSON.stringify({ from: van, to: naar, subject: onderwerp, text: tekst, ...(html ? { html } : {}) }),
   });
 
   if (!antwoord.ok) {

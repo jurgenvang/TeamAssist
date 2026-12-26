@@ -13,6 +13,7 @@
 // vanzelf maar één keer over. Loopt de taak door een storing twee keer op
 // dezelfde avond, dan houdt taak_runs de tweede tegen.
 
+import { antwoordSleutel, maakLink, linkRegels, APP } from './antwoordlink.js';
 import { verwittig } from './verwittigen.js';
 import { logSchrijf } from './logboek.js';
 import { opgaveSluit } from './aanwezigheidregels.js';
@@ -24,16 +25,36 @@ export const MAX_PERSONEN = 100;
 // Verder vooruit kijken heeft geen zin: niemand zet een termijn van drie weken.
 const DAGEN_VOORUIT = 21;
 
+/** 'Training U14 A' of 'U14 A tegen Lier'. */
+export const activiteitNaam = (r) => (r.soort === 'training'
+  ? `Training ${r.naam_kort || r.ploeg_naam}`
+  : `${r.naam_kort || r.ploeg_naam} tegen ${r.tegenstander ?? '?'}`);
+
+const regelVan = (a) => `${a.naam}: ${dagTekst(a.datum)} om ${a.begin}${a.plaats ? `, ${a.plaats}` : ''} — antwoord morgen voor ${a.sluit}`;
+
+/**
+ * De mail zelf (0.66.0): dezelfde tekst, met bij elke activiteit de twee
+ * links van wie de mail krijgt. In Mijn berichten staan die links niet: daar
+ * leest ook een ander gezinslid mee.
+ */
+export async function mailOpgave(sleutel, { persoon, voornaam, activiteiten }, ontvanger, { test }) {
+  const delen = [];
+  for (const a of activiteiten) {
+    const link = await maakLink(sleutel, { soort: a.soort, id: a.id, persoon, door: ontvanger.id, email: ontvanger.email, test });
+    delen.push(`${regelVan(a)}\n${linkRegels(link)}`);
+  }
+  return `Dag${voornaam ? ` ${voornaam}` : ''},\n\nJe zei nog niet of je komt. Antwoorden kan meteen hier, zonder aan te melden:\n\n${delen.join('\n\n')}\n\n` +
+    `Stuur deze mail niet door: wie de links heeft, kan in jouw plaats antwoorden.\n\nLiever in de app? ${APP}`;
+}
+
 /** De tekst van de herinnering, voor alle activiteiten van één speler samen. */
 export function tekstOpgave({ voornaam, activiteiten }) {
-  const regels = activiteiten.map(
-    (a) => `- ${a.naam}: ${dagTekst(a.datum)} om ${a.begin}${a.plaats ? `, ${a.plaats}` : ''} — antwoord morgen voor ${a.sluit}`
-  );
+  const regels = activiteiten.map((a) => `- ${regelVan(a)}`);
   const een = activiteiten.length === 1;
   return {
     onderwerp: een ? `Kom je? ${activiteiten[0].naam}, ${dagTekst(activiteiten[0].datum)}` : `Kom je? ${activiteiten.length} keer nog geen antwoord`,
     inhoud: `Dag${voornaam ? ` ${voornaam}` : ''},\n\nJe zei nog niet of je komt:\n\n${regels.join('\n')}\n\n` +
-      'Tik in de app bij Mijn agenda op Aanwezig of Afwezig: https://teamassist.clubassist.org',
+      'Tik in de app bij Mijn agenda op Aanwezig of Afwezig: ' + APP,
     kort: een ? `Kom je? ${activiteiten[0].naam}, ${dagTekst(activiteiten[0].datum)} om ${activiteiten[0].begin}` : `Kom je? ${activiteiten.length} keer nog geen antwoord`,
   };
 }
@@ -73,9 +94,7 @@ async function activiteitenDieSluiten(db, seizoen, vandaag) {
     .map((r) => ({
       ...r,
       sluit: brusselTijd(r.moment),
-      naam: r.soort === 'training'
-        ? `Training ${r.naam_kort || r.ploeg_naam}`
-        : `${r.naam_kort || r.ploeg_naam} tegen ${r.tegenstander ?? '?'}`,
+      naam: activiteitNaam(r),
     }));
 }
 
@@ -123,8 +142,12 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
 
   let verstuurd = 0;
   const lijst = [...per];
+  const sleutel = lijst.length ? await antwoordSleutel(db, { maken: true }) : null;
   for (const [persoon_id, p] of lijst.slice(0, MAX_PERSONEN)) {
-    const uit = await verwittig(ctx, { persoon_id, soort: 'herinnering', ...tekstOpgave(p) }).catch(() => ({ verstuurd: false }));
+    const uit = await verwittig(ctx, {
+      persoon_id, soort: 'herinnering', ...tekstOpgave(p),
+      mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, hoe),
+    }).catch(() => ({ verstuurd: false }));
     if (uit?.verstuurd) verstuurd += 1;
   }
   if (lijst.length > MAX_PERSONEN) {

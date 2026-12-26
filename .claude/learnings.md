@@ -220,3 +220,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   `foreign_key_list`, `index_list` en `index_info` er werken (0.64.0).
 - **Belooft een tekst iets over de app, haal het dan uit de code** (termijnen, wie iets ziet), of leg er een test
   naast. Een groep in `inzage.js` zonder uitleg in `src/lib/privacy.js` valt daar op (0.65.0).
+- **Een persoonlijke link hoort enkel in de mail van wie hem kreeg.** `berichten` wordt ook door ouders gelezen en
+  het logboek door beheerders: geef de tekst mét link apart mee (`mailInhoud`), nooit via `inhoud` (0.66.0).
+- **Een GET op een link uit een mail mag niets wijzigen**: mailscanners openen elke link (0.66.0).
