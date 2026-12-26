@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
-import { zalenTonen, zaalAanmaken, blokAanmaken, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen } from '../src/routes/admin/zalen.js';
+import { zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen } from '../src/routes/admin/zalen.js';
 
 const seizoen = { code: '2026-27', naam: '2026-2027' };
 const persoon = { id: 'p-admin' };
@@ -21,7 +21,7 @@ function verzoek(pad, body) {
 }
 
 test('de beheerroutes voor zalen vragen het recht om het systeem te beheren', () => {
-  for (const pad of ['/api/admin/zalen', '/api/admin/zalen/blok']) {
+  for (const pad of ['/api/admin/zalen', '/api/admin/zalen/blok', '/api/admin/zalen/blok/wijzigen']) {
     const route = ROUTES.find((r) => r.pad === pad && r.methode === 'POST');
     assert.equal(route.recht, 'systeem.beheren');
   }
@@ -190,9 +190,34 @@ test('T18: elk blok zegt of het bezet is en door wie, ook bij een verfijnd uur',
   assert.deepEqual(vrij.map((b) => b.weekdag), [3, 4, 5]);
 });
 
-test('T18: Zaalbeheer toont een vrij blok met het woord vrij, een bezet blok met wie erop zit', () => {
-  const bron = readFileSync(new URL('../public/js/schermen/trainingen.js', import.meta.url), 'utf8');
-  assert.match(bron, /class="\$\{b\.bezet \? 'bezet' : 'vrij'\}"/);
-  assert.match(bron, /<span class="blok-vrij">vrij<\/span>/);
-  assert.match(bron, /veilig\(b\.ploegen\.join\(' · '\)\)/);
+test('een blok wijzigen (0.61.0): dezelfde controles, en wie er niet meer op traint komt mee', async () => {
+  const db = zetKlaar();
+  db._sqlite.exec(`
+    INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd) VALUES ('T1', '2026-27', 'U12 A', 'U12 A', 'G12', 1), ('T2', '2026-27', 'U14 A', 'U14 A', 'G14', 1);
+    INSERT INTO seizoenen (code, naam, actief) VALUES ('2025-26', '2025-2026', 0);
+    INSERT INTO zalen (id, naam) VALUES ('za', 'Zaal A');
+    INSERT INTO zaal_blokken (id, zaal_id, seizoen, weekdag, begin, einde) VALUES
+      (1, 'za', '2026-27', 2, '18:00', '20:00'), (2, 'za', '2026-27', 3, '18:00', '20:00'), (3, 'za', '2025-26', 2, '18:00', '20:00');
+    INSERT INTO trainingsreeksen (team_guid, seizoen, zaal_id, weekdag, begin, einde, van, tot, actief) VALUES
+      ('T1', '2026-27', 'za', 2, '18:00', '19:00', '2026-09-01', '2027-05-31', 1),
+      ('T2', '2026-27', 'za', 2, '19:00', '20:00', '2026-09-01', '2027-05-31', 1);`);
+  const wijzig = (body) => blokWijzigen({ db, persoon, seizoen, request: verzoek('/x', body) });
+  const goed = { id: 1, weekdag: 2, begin: '19:00', einde: '21:00' };
+  for (const slecht of [{ id: undefined }, { weekdag: 8 }, { weekdag: '2' }, { begin: '' }, { begin: '9u' }, { begin: '25:00' }, { einde: '9u' }, { einde: '19:00' }]) {
+    assert.equal((await wijzig({ ...goed, ...slecht })).status, 400, JSON.stringify(slecht));
+  }
+  assert.equal((await wijzig({ ...goed, id: 99 })).status, 404);
+  assert.equal((await wijzig({ ...goed, id: 3 })).status, 404, 'een vorig seizoen wijzigt niet mee');
+
+  const uit = await wijzig(goed);
+  assert.equal(uit.status, 200);
+  assert.deepEqual((await uit.json()).los, ['U12 A'], 'U14 A traint nog binnen het blok');
+  const blokken = db._sqlite.prepare('SELECT id, weekdag, begin, einde FROM zaal_blokken ORDER BY id').all().map((b) => ({ ...b }));
+  assert.deepEqual(blokken, [
+    { id: 1, weekdag: 2, begin: '19:00', einde: '21:00' },
+    { id: 2, weekdag: 3, begin: '18:00', einde: '20:00' },
+    { id: 3, weekdag: 2, begin: '18:00', einde: '20:00' },
+  ]);
+  assert.equal(db._sqlite.prepare(`SELECT begin FROM trainingsreeksen WHERE team_guid = 'T1'`).get().begin, '18:00', 'de training blijft staan');
+  assert.match(db._sqlite.prepare(`SELECT details FROM logboek WHERE wat = 'zaalblok gewijzigd'`).get().details, /Zaal A: dinsdag 18:00-20:00 → dinsdag 19:00-21:00/);
 });

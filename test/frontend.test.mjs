@@ -120,7 +120,6 @@ test('de trainingenmodule gebruikt api() en geen kale fetch', () => {
 
 test('waarden in de trainingenmodule worden ontsmet', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('veilig(z.naam)'));
   assert.ok(bron.includes('veilig(r.zaal_naam'));
 });
 
@@ -302,15 +301,11 @@ test('een periode verwijderen vraagt bevestiging en is enkel zichtbaar bij handm
   assert.ok(bron.includes("p.bron === 'club'"), 'de knop hoort enkel bij handmatige periodes te staan');
 });
 
-test('een zaalblok kan verwijderd worden, met bevestiging', () => {
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.match(/data-blok-verwijderen[\s\S]*?confirm\(/));
-});
-
-test('een zaalsluiting kan gemeld worden vanuit het scherm', () => {
-  assert.ok(html.includes('id="sluitingzaal"'));
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('export async function maakSluiting'));
+test('zaalbeheer: verwijderen vraagt een bevestiging, en een mislukte schakelaar springt terug', () => {
+  const bron = lees('../public/js/schermen/zaalbeheer.js');
+  assert.match(bron, /if \(!confirm\(`Dit blok verwijderen\?[\s\S]{0,120}blok\/verwijderen/);
+  assert.match(bron, /zalen\/feestdagen[\s\S]{0,200}e\.target\.checked = !open/);
+  assert.match(bron, /zalen\/sluiting/);
 });
 
 test('geen twee elementen in index.html delen dezelfde id', () => {
@@ -359,17 +354,6 @@ test('feestdag is een keuzeoptie bij het handmatig toevoegen van een periode', (
 test('feestdagen ophalen toont eerst een droogloop', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
   assert.ok(bron.match(/synchroniseerFeestdagen[\s\S]*?confirm\(/));
-});
-
-test('open_op_feestdagen per zaal is een schakelaar die meteen bewaart', () => {
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('data-open-feestdagen'));
-  assert.ok(bron.includes("api('/api/admin/zalen/feestdagen'"));
-});
-
-test('een fout bij het zetten van open_op_feestdagen draait de schakelaar terug', () => {
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.match(/data-open-feestdagen[\s\S]{0,400}invoer\.checked = !invoer\.checked/));
 });
 
 test('de dichtstbevolkte secties zijn samenvouwbaar met <details>, geen kale <h2>/<h3> meer in die twee tabbladen', () => {
@@ -560,21 +544,6 @@ test('de backup gebruikt apiRuw en createObjectURL, geen kale link naar de route
   const start = bron.indexOf('export async function downloadBackup');
   const functie = bron.slice(start);
   assert.ok(functie.includes('createObjectURL'));
-});
-
-test('blokken bij Zaalbeheer staan gegroepeerd per weekdag, als losse blokjes (T17)', () => {
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('function blokkenPerDag'));
-  assert.ok(bron.includes('dagblokken'));
-  assert.ok(bron.includes('class="blokjes"'));
-  // Geen komma-gescheiden join meer voor de weergave van blokken.
-  const functie = bron.slice(bron.indexOf('function blokkenPerDag'), bron.indexOf('export async function laadZalen'));
-  assert.ok(!functie.includes("join(', ')"), 'niet langer één regel doorlopende, komma-gescheiden tekst');
-});
-
-test('elk blokje behoudt het bestaande verwijderkruisje', () => {
-  const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('data-blok-verwijderen'));
 });
 
 test('de blokjes-CSS gebruikt neutrale kleuren, geen accentkleur — geen rolbadge', () => {

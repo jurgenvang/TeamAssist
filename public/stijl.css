@@ -261,7 +261,20 @@
     font-size: .82rem;
     white-space: nowrap;
   }
-  .blokjes li button { margin-left: .3rem; }
+  /* Bij één gekozen zaal is een blokje zelf de knop (0.61.0): groot genoeg voor
+     een duim, en de kleur van het blokje blijft zichtbaar. */
+  .blokjes li:has(> button) { padding: 0; }
+  .blokjes li button { margin: 0; padding: .3rem .7rem; min-height: 40px; background: none; border: 0; color: inherit; font: inherit; }
+  .blokjes li.blok-nieuw { background: none; border-style: dashed; color: var(--gedempt); }
+  .zaal { padding: .8rem 0; border-bottom: 1px solid var(--lijn); }
+  .zaal-kop { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+  .zaal-kop button { margin: 0 0 0 auto; padding: .3rem .7rem; font-size: .82rem; }
+  .zaalkiezer select { max-width: 100%; }
+  .blokformulier { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: .3rem 0 .6rem; padding: .7rem; background: var(--vlak); border-radius: var(--radius); }
+  .blokformulier .veld { margin: 0; }
+  .blokknoppen { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .blokknoppen button { margin: 0; }
+  .veld-vink { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .5rem; }
   /* T18: een vrij blok valt op — gestippeld, in de gele tint die overal
      'nog open' betekent — en een bezet blok zegt wie erop traint. */
   .blokjes li.vrij { background: var(--amber-zacht); border: 1px dashed var(--amber); }

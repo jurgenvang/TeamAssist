@@ -447,27 +447,16 @@
     <section id="tab-zaalbeheer" aria-label="Zaalbeheer" hidden>
       <details open>
         <summary>Zalen</summary>
-        <table class="stapel">
-          <thead><tr><th>Zaal</th><th>Blokken</th><th>Feestdagen</th></tr></thead>
-          <tbody id="zalenlijf"></tbody>
-        </table>
-        <form>
-          <input type="text" id="nieuwezaalnaam" placeholder="naam van de zaal">
-          <button type="button" id="zaalmaken">Zaal aanmaken</button>
-        </form>
-        <form>
-          <select id="zaalkeuze"></select>
-          <select id="blokweekdag">
-            <option value="1">maandag</option><option value="2">dinsdag</option>
-            <option value="3">woensdag</option><option value="4">donderdag</option>
-            <option value="5">vrijdag</option><option value="6">zaterdag</option>
-            <option value="7">zondag</option>
-          </select>
-          <input type="time" id="blokbegin">
-          <input type="time" id="blokeinde">
-          <button type="button" id="blokmaken">Blok toevoegen</button>
-        </form>
-        <div id="zalenmelding" class="melding" hidden></div>
+        <label class="veld zaalkiezer"><span>Toon</span> <select id="zaalfilter"></select></label>
+        <div id="zalenmelding" class="melding" role="status" hidden></div>
+        <div id="zalenlijf"></div>
+        <details class="deel">
+          <summary>Een zaal toevoegen</summary>
+          <form id="zaalformulier">
+            <input type="text" id="nieuwezaalnaam" placeholder="naam van de zaal" aria-label="Naam van de zaal">
+            <button type="submit" id="zaalmaken">Zaal toevoegen</button>
+          </form>
+        </details>
       </details>
 
       <details>
@@ -483,6 +472,7 @@
           <input type="text" id="sluitingreden" placeholder="reden (optioneel)">
           <button type="button" id="sluitingmaken">Melden</button>
         </form>
+        <div id="sluitingmelding" class="melding" role="status" hidden></div>
         <table>
           <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th></tr></thead>
           <tbody id="sluitingenlijf"></tbody>

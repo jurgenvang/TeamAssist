@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.60.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.59.0); **0.60.1** klaar op een werkbranch
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.60.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.59.0); **0.60.1** en **0.61.0** klaar op een werkbranch
 
 ---
 
@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
 - **0.60.1 (ophalingen)** — nakijken en naar `main`. Daarna in het logboek zien of *Wedstrijden voor
   de officials ophalen* na 0, 6, 12 of 18 uur weer lukt.
 - **0.60.0 (navigatie)** — op een iPhone nakijken of de tabbladen onderaan vrij blijven van
@@ -42,6 +43,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   alle clubs aan de beurt kwamen (ongeveer 248).
 - **0.49.0 (leden)** — *Ploegen → Spelers en staf ophalen*, de droogloop nakijken
   en uitvoeren. Tot dan wacht de nachtelijke ophaling. Geen migratie.
+- **GDPR, buiten de app** — verwerkersovereenkomsten (Cloudflare, Supabase, Resend) en in welke regio
+  de gegevens staan; een register van verwerkingen; een contactadres voor privacy; wie wat doet bij
+  een datalek (melden binnen 72 uur). Tekst en termijnen laten nalezen door iemand die dit kent.
 - **N** — de bond bevestiging vragen voor de ledenlijst. Dringender sinds 0.49.0:
   de app haalt nu de lijst van de hele club op.
 - **0.48.0 (logboek)** — het tabblad *Logboek* openen: staat bij de ping
@@ -91,6 +95,8 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 
 | Versie | Wat | Hangt af van |
 |---|---|---|
+| 0.62.0 | GDPR, deel 1 (vraag van Jurgen): *Mijn gegevens* toont alles wat er bewaard is, met herkomst, wie het ziet en hoelang; downloaden; een vraag om verbetering of verwijdering; ook voor de eigen minderjarige kinderen; een privacyverklaring die iedereen kan lezen, ook zonder aanmelden | contactadres van de club |
+| 0.63.0 | GDPR, deel 2: minder en korter bewaren. Reden van afwezigheid (ziek, gekwetst: gezondheidsgegevens) wissen kort na de activiteit; `aanmeldingen_wachtrij` opkuisen; het account bij Supabase mee verwijderen; wie in geen enkele ploeg meer zit voorstellen aan de beheerder | bewaartermijnen |
 | Te kiezen | Voorstel: antwoorden vanuit de mail (knoppen *Aanwezig* en *Afwezig*, zonder aanmelden) — grootste winst voor ouders, vraagt een zorgvuldig ontwerp want de link is dan het bewijs | — |
 | Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
@@ -448,6 +454,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.61.0 | Zaalbeheer (vraag van Jurgen): alle zalen om te kijken, één gekozen zaal om te wijzigen. Een blok wijzigen kon nog niet; de trainingsuren blijven staan en de app zegt welke ploeg nog op het oude uur traint. Geen SQL. 1263 tests. |
 | 0.60.1 | De ophaling voor de officials viel sinds eind 2026 stil zonder spoor: samen met die van de wedstrijden ging ze over de duizend opdrachten per aanroep van D1. Wedstrijden, officials en leden schrijven nu in bundels (`bundel.js`). Een dagelijkse taak zonder recente run staat in het logboek als 'loopt niet meer'. Een wedstrijd zonder datum of uur telt niet meer telkens als nieuw. Geen SQL. 1263 tests. |
 | 0.60.0 | Navigatie: hoogstens vijf hoofdtabbladen (Overzicht, Club, Fluiten, Ploegen, Beheer), op een telefoon onderaan; de schermen van een tabblad als tweede rij, die mag afbreken. Besluit: de beheerschermen zijn geen panelen uit het naammenu meer (afwijking van YOAssist). Mijn voorkeuren in delen en kiezen is bewaren; de instellingen van de club met namen uit `INSTELBAAR`. Geen migratie. 1257 tests. |
 | 0.47.0 | T23, uit het nazicht. **Ploeggenoten**: bij *Mijn ploegen* op het Overzicht klapt een ploeg open met de namen van de spelers en de begeleiding — enkel namen, ook in het antwoord van de nieuwe route `GET /api/ploeg/namen` (recht `team.spelers.namen`, dat al sinds 0.1.0 bestond). **De begeleiding ziet haar ploeg in Mijn agenda**, in een sectie per functie (*Als coach*, *Als coördinator*, *Als ploegverantwoordelijke*), als de gedeelde kaart met een link die de aanwezigheid bij Ploegen meteen opent; ook bij *Kijken als …*; een beheerder zonder functie krijgt geen sectie. **De tabel *Rechten*** staat dichtgeklapt en is er enkel nog voor een beheerder, ook terwijl hij met een andere rol kijkt. Datums bij de gemelde problemen en de woensdaglijsten voluit, de ontvangst in Brusselse tijd; zeven tabbladen passen op een laptop. Geen schemawijziging. 1056 tests. |

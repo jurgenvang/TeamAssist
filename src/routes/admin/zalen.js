@@ -7,6 +7,8 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 
+const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+
 function nieuwId() {
   return `z-${crypto.randomUUID()}`;
 }
@@ -83,14 +85,56 @@ export async function zaalAanmaken(ctx) {
   return json({ id, naam });
 }
 
+const UUR = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Waarom dit geen geldig blok is, of null. */
+function bezwaarTegenBlok({ weekdag, begin, einde } = {}) {
+  if (!weekdag || !begin || !einde) return 'weekdag, begin en einde zijn verplicht';
+  if (!Number.isInteger(weekdag) || weekdag < 1 || weekdag > 7) return 'weekdag moet 1 (maandag) tot 7 (zondag) zijn';
+  if (!UUR.test(begin) || !UUR.test(einde)) return 'begin en einde moeten een uur zijn, zoals 18:30';
+  if (einde <= begin) return 'einde moet na begin liggen';
+  return null;
+}
+
+/**
+ * POST /api/admin/zalen/blok/wijzigen  { id, weekdag, begin, einde }
+ *
+ * De trainingsuren van een ploeg blijven staan (zie blokVerwijderen). `los`
+ * zegt welke ploegen op het oude blok trainden en niet op het nieuwe, zodat
+ * wie wijzigt weet dat daar nog werk is.
+ */
+export async function blokWijzigen(ctx) {
+  const { db, persoon, request, seizoen } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  if (!body.id) return fout(400, 'id ontbreekt');
+  const bezwaar = bezwaarTegenBlok(body);
+  if (bezwaar) return fout(400, bezwaar);
+
+  const oud = await db
+    .prepare(`SELECT b.*, z.naam FROM zaal_blokken b JOIN zalen z ON z.id = b.zaal_id WHERE b.id = ? AND b.seizoen = ?`)
+    .bind(body.id, seizoen.code)
+    .first();
+  if (!oud) return fout(404, 'dat blok bestaat niet meer');
+  const { weekdag, begin, einde } = body;
+  await db.prepare(`UPDATE zaal_blokken SET weekdag = ?, begin = ?, einde = ? WHERE id = ?`).bind(weekdag, begin, einde, oud.id).run();
+
+  const reeksen = await actieveReeksen(db, seizoen.code, oud.zaal_id);
+  const erop = new Set(ploegenOpBlok({ ...oud, weekdag, begin, einde }, reeksen));
+  const los = [...new Set(ploegenOpBlok(oud, reeksen))].filter((p) => !erop.has(p));
+  await logSchrijf(db, {
+    soort: 'beheer', wie: persoon.id, wat: 'zaalblok gewijzigd',
+    details: `${oud.naam}: ${DAG[oud.weekdag]} ${oud.begin}-${oud.einde} → ${DAG[weekdag]} ${begin}-${einde}`,
+  });
+  return json({ id: oud.id, los });
+}
+
 export async function blokAanmaken(ctx) {
   const { db, persoon, request, seizoen } = ctx;
   const body = await leesJson(request);
   const { zaal_id, weekdag, begin, einde } = body ?? {};
-
-  if (!zaal_id || !weekdag || !begin || !einde) return fout(400, 'zaal_id, weekdag, begin en einde zijn verplicht');
-  if (weekdag < 1 || weekdag > 7) return fout(400, 'weekdag moet 1 (maandag) tot 7 (zondag) zijn');
-  if (einde <= begin) return fout(400, 'einde moet na begin liggen');
+  if (!zaal_id) return fout(400, 'zaal_id ontbreekt');
+  const bezwaar = bezwaarTegenBlok(body);
+  if (bezwaar) return fout(400, bezwaar);
 
   const zaal = await db.prepare(`SELECT id FROM zalen WHERE id = ?`).bind(zaal_id).first();
   if (!zaal) return fout(404, 'die zaal bestaat niet');

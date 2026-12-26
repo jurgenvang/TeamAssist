@@ -21,10 +21,11 @@ import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js
 import { toonDiagnose } from './schermen/diagnose.js';
 import { pasHuisstijlToe } from './huisstijl.js';
 import {
-  laadZalen, maakZaal, maakBlok, maakSluiting, laadPeriodes, maakPeriode, synchroniseerVakanties, synchroniseerFeestdagen, maakReeks,
+  laadPeriodes, maakPeriode, synchroniseerVakanties, synchroniseerFeestdagen, maakReeks,
   synchroniseerWedstrijden,
   downloadZaalsjabloon, uploadZaalsjabloon, downloadReeksensjabloon, uploadReeksensjabloon,
 } from './schermen/trainingen.js';
+import { laadZalen, koppelZaalbeheer } from './schermen/zaalbeheer.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
@@ -467,9 +468,7 @@ el('zoekterm').addEventListener('keydown', (e) => {
     zoekPersonen();
   }
 });
-el('zaalmaken').addEventListener('click', maakZaal);
-el('blokmaken').addEventListener('click', maakBlok);
-el('sluitingmaken').addEventListener('click', maakSluiting);
+koppelZaalbeheer();
 el('periodemaken').addEventListener('click', maakPeriode);
 el('zaalsjabloondownload').addEventListener('click', downloadZaalsjabloon);
 el('zaalsjabloonupload').addEventListener('click', uploadZaalsjabloon);

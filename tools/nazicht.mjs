@@ -373,6 +373,27 @@ for (const t of tabs) {
   await naarTab(t);
   if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { x.open = true; }));
   await foto(`tab-${t}`);
+  if (t === 'zaalbeheer') {
+    // Eén zaal kiezen, een blok wijzigen, er een bijzetten en weer weghalen (0.61.0).
+    const meld = async (stap) => { await p.waitForTimeout(400); console.log(`  zaal ${stap}: ${await p.$eval('#zalenmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    await p.click('#zalenlijf [data-zaal="tb"]');
+    await p.click('#zalenlijf .bezet [data-blok]');
+    await foto('zaal-blok');
+    await p.fill('.blokformulier [data-veld=begin]', '20:30'); await p.fill('.blokformulier [data-veld=einde]', '20:00');
+    await p.click('.blokformulier [type=submit]'); await meld('fout uur');
+    await p.fill('.blokformulier [data-veld=einde]', '22:00'); await p.keyboard.press('Enter'); await meld('gewijzigd');
+    await foto('zaal-na');
+    await p.click('#zalenlijf [data-nieuw="5"]'); await p.fill('.blokformulier [data-veld=begin]', '18:00'); await p.fill('.blokformulier [data-veld=einde]', '19:30');
+    await p.click('.blokformulier [type=submit]'); await meld('erbij');
+    await p.click('#zalenlijf .dagblokken:nth-of-type(5) [data-blok]'); await p.click('.blokformulier [data-verwijder]'); await meld('weg');
+    await p.check('#zaalfeestdagen'); await meld('feestdagen');
+    console.log(`  zaalkeuze volgt: sluiten staat op ${await p.$eval('#sluitingzaal', (x) => x.selectedOptions[0].text)}, vinkje ${await p.isChecked('#zaalfeestdagen')}`);
+    await p.fill('#nieuwezaalnaam', 'Zaal <Nieuw>'); await p.click('#zaalmaken'); await meld('nieuw');
+    console.log(`    open: ${await p.$eval('#zaalfilter', (x) => x.selectedOptions[0].text)}`);
+    await p.selectOption('#zaalfilter', '');
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  }
   if (t === 'ploegen') {
     for (const k of await p.$$('#ploegenlijf button[data-toon]')) {
       if ((await k.getAttribute('data-toon')).includes('G14')) { await k.click(); break; }

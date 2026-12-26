@@ -70,7 +70,7 @@ import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
 import { backupExporteren } from './routes/admin/backup.js';
 import {
-  zalenTonen, zaalAanmaken, blokAanmaken, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
+  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
@@ -299,6 +299,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zalenTonen },
   { methode: 'POST', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zaalAanmaken },
   { methode: 'POST', pad: '/api/admin/zalen/blok', recht: 'systeem.beheren', doe: blokAanmaken },
+  { methode: 'POST', pad: '/api/admin/zalen/blok/wijzigen', recht: 'systeem.beheren', doe: blokWijzigen },
   { methode: 'POST', pad: '/api/admin/zalen/blok/verwijderen', recht: 'systeem.beheren', doe: blokVerwijderen },
   { methode: 'GET', pad: '/api/admin/zalen/vrij', recht: 'systeem.beheren', doe: vrijeBlokken },
   // Sluitingen mag ook een coördinator melden.
