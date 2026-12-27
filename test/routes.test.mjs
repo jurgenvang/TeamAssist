@@ -61,6 +61,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
     zonderRecht.sort(),
     [
       '/api/mij',
+      // Een bericht aan de ploeg (0.70.0): de route kijkt het recht op die ploeg na.
+      '/api/admin/ploeg/bericht',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.
       '/api/mij/agenda',
       // De agendalink (0.57.0): enkel van wie aangemeld is.

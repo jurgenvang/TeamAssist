@@ -86,7 +86,7 @@ async function inWachtrij(db, mails, { onderwerp, dringend, geldigTot }) {
   await db
     .prepare(
       `INSERT INTO mail_wachtrij (persoon_id, email, onderwerp, tekst, html, dringend, geldig_tot)
-       SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), ?2, json_extract(value, '$.tekst'), json_extract(value, '$.html'),
+       SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), coalesce(json_extract(value, '$.onderwerp'), ?2), json_extract(value, '$.tekst'), json_extract(value, '$.html'),
               ?3, coalesce(?4, datetime('now', '+${GELDIG_DAGEN} days')) FROM json_each(?1)`
     )
     .bind(JSON.stringify(mails), onderwerp, dringend ? 1 : 0, geldigTot)
@@ -143,18 +143,19 @@ export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringe
 }
 
 /**
- * Veel gewone mails, hoogstens honderd: zoveel als er nog bij kunnen, de rest wacht.
- * @param {Array<{id, email, tekst}>} groep
+ * Veel mails, hoogstens honderd: zoveel als er nog bij kunnen, de rest wacht.
+ * @param {Array<{id, email, tekst, onderwerp?}>} groep  een eigen onderwerp gaat voor
  * @returns {Promise<{verstuurd: number, uitgesteld: number}>}  gooit als Resend weigert; dan wacht de rest wel
  */
-export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot = null }) {
+export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend = false, geldigTot = null }) {
+  const deel = dringend ? DEEL_DRINGEND : DEEL_GEWOON;
   const stand = await mailstand(db);
-  let n = Math.max(0, Math.min(groep.length, stand.gewoon - stand.gebruikt));
-  if (n && !(await neemPlaats(db, n, DEEL_GEWOON))) n = 0;
+  let n = Math.max(0, Math.min(groep.length, (dringend ? stand.dringend : stand.gewoon) - stand.gebruikt));
+  if (n && !(await neemPlaats(db, n, deel))) n = 0;
   let mislukt = null;
   if (n) {
     try {
-      await stelBij(db, await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp, tekst: o.tekst })), env));
+      await stelBij(db, await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp: o.onderwerp ?? onderwerp, tekst: o.tekst })), env));
     } catch (e) {
       await tel(db, -n);
       if (!teVeel(e)) mislukt = e;
@@ -162,7 +163,7 @@ export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigT
     }
   }
   const rest = groep.slice(n);
-  if (rest.length) await inWachtrij(db, rest.map((o) => ({ persoon_id: o.id, tekst: o.tekst })), { onderwerp, dringend: false, geldigTot });
+  if (rest.length) await inWachtrij(db, rest.map((o) => ({ persoon_id: o.id, onderwerp: o.onderwerp, tekst: o.tekst })), { onderwerp, dringend, geldigTot });
   return { verstuurd: mislukt ? 0 : n, uitgesteld: rest.length, mislukt };
 }
 

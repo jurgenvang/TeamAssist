@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.67.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.66.0). **0.68.0** staat klaar op de werktak en vraagt eerst `migratie-0.68.0.sql`. **0.69.0** staat daarbovenop klaar en vraagt ook `migratie-0.69.0.sql`
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.67.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.66.0). **0.68.0** staat klaar op de werktak en vraagt eerst `migratie-0.68.0.sql`. **0.69.0** staat daarbovenop klaar en vraagt ook `migratie-0.69.0.sql`. **0.70.0** staat daarbovenop klaar, zonder SQL
 
 ---
 
@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.70.0 (bericht aan de ploeg)** — beslissen of een ploegverantwoordelijke (PLOEGV) dit ook mag. Nu niet. Geen SQL.
 - **0.69.0 (daggrens van de mails)** — na die van 0.68.0 ook `migratie-0.69.0.sql` uitvoeren, dan `schema-controle.sql`
   van 0.69.0. Bij een betalend plan van Resend: *Hoogstens zoveel mails per dag* hoger zetten.
 - **0.68.0 (wie raakt niet binnen)** — `migratie-0.68.0.sql` uitvoeren op `teamassist`, dan `schema-controle.sql`.
@@ -121,6 +122,9 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- Een training afgelasten en een maand afsluiten versturen elke mail apart. Een Worker op het gratis plan mag er vijftig
+  oproepen per verzoek doen, dus bij een grote ploeg of veel officials kunnen de laatste mislukken. Oplossing: dezelfde
+  bundeling als `verwittigPloeg()` (0.70.0).
 - Uit de doorlichting van 25 december 2026, nog niet beslist: leesbare namen bij
   Instellingen.
 - Niets meer vóór de overschakeling (I1 fase 5).
@@ -466,6 +470,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.70.0 | Een bericht van de coach aan zijn eigen ploeg: het deel *Bericht* bij een ploeg, voor de hele ploeg, de spelers of de begeleiding, met de ouders die meelezen. Nieuw recht `team.bericht.sturen` (COACH, COORD, ADMIN). Eerst bekijken, dan versturen; naam van de afzender eronder; hoogstens vijf per ploeg per dag; *Dit is dringend* voor de daggrens. `verwittigPloeg()` bundelt alle mails in één oproep. De tekst staat niet in het logboek, wel in Mijn berichten van de afzender. Ook: het maandoverzicht van een official blijft veertien dagen geldig als de mail moet wachten. Geen SQL. |
 | 0.69.0 | Daggrens van de mails. Resend gratis laat er 100 per dag toe, de aanmeldcodes van Supabase inbegrepen. `maildienst.js` telt over 24 uur (`mail_teller`, bijgesteld met `x-resend-daily-quota`): gewone berichten tot 60 %, dringende tot 90 %, de rest voor aanmeldcodes. Wat niet past, gaat in `mail_wachtrij` en vertrekt elk uur tussen 7 en 20 uur, dringend eerst, tot het geen zin meer heeft. Het bericht staat meteen in Mijn berichten. Beheerders horen het één keer per 24 uur. Instelling `mail_daggrens`, scherm *Mails* bij Dagelijks beheer. Vraagt `migratie-0.69.0.sql`. |
 | 0.68.0 | Wie raakt niet binnen? `aanmeldlink` weigert een onbekend adres vóór Supabase en bewaart het bewust niet, dus de wachtrij bleef leeg. Daarom kan wie niet binnenraakt zelf hulp vragen (`/api/aanmeldhulp`: naam en adres, altijd hetzelfde antwoord, 20 per dag samen, één bericht per dag). Een beheerder koppelt bij Personen, nooit vanzelf; bericht naar het oude adres; niet voor een ADMIN met een adres. SQL: `aanmeldingen_wachtrij.naam`. 1339 tests. |
 | 0.67.0 | Een nieuw seizoen starten (`src/routes/admin/seizoen.js`). Eén bundel: seizoen, ploegen met instellingen, naar keuze zaaluren, trainingsuren en begeleiding van de club, en dan pas actief. Kan vanaf 1 mei; terug tot de eerste antwoorden. Na een wissel wacht de nachtelijke ledenophaling (`leden_bron`). De gewone wedstrijdophaling filtert nu ook op het seizoen in de GUID. De facturatie leidt het seizoen af uit de maand. Taak `seizoen` (maandag 9 uur). Geen SQL. 1329 tests. |

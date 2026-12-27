@@ -225,7 +225,7 @@ export async function trainingenTonen(ctx) {
 
   // Wat het scherm mag aanbieden (0.56.0): gemak, geen beveiliging. De zalen
   // enkel voor wie een training kan verplaatsen, en enkel id en naam.
-  const mag = { wijzigen: rechten.mag('team.trainingen.wijzigen', team), configureren: rechten.mag('team.configureren', team) };
+  const mag = { wijzigen: rechten.mag('team.trainingen.wijzigen', team), configureren: rechten.mag('team.configureren', team), bericht: rechten.mag('team.bericht.sturen', team) };
   const zalen = mag.wijzigen
     ? (await db.prepare(`SELECT id, naam FROM zalen WHERE actief = 1 ORDER BY naam`).all()).results ?? []
     : [];

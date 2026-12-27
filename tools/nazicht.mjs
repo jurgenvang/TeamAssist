@@ -514,6 +514,16 @@ for (const t of tabs) {
     await p.waitForTimeout(700);
     await foto('tab-ploegen-ploeg');
     await trainingWijzigen();
+    // Een bericht aan de ploeg (0.70.0).
+    if (await p.isVisible('#deelknopbericht')) {
+      await p.click('#deelknopbericht');
+      await p.fill('#ploegbericht [data-veld=onderwerp]', 'Truitjes en een lange zin over zaterdag');
+      await p.fill('#ploegbericht [data-veld=tekst]', 'Breng zaterdag je truitje mee.\nWe vertrekken om 9 uur aan de sporthal.');
+      await foto('ploeg-bericht');
+      await p.click('#ploegbericht [data-bekijk]'); await p.waitForTimeout(500); await foto('ploeg-bericht-voorbeeld');
+      await p.click('#ploegbericht [data-verstuur]'); await p.waitForTimeout(500); await foto('ploeg-bericht-klaar');
+      await p.click('#ploegdelen [data-deel=programma]'); await p.waitForTimeout(500);
+    }
     const w = await p.$('#programmalijst [data-aanwezigheid=wedstrijd]');
     if (w) { await w.click(); await p.waitForTimeout(600); await foto('ploeg-aanwezigheid-wedstrijd'); await p.click('#aanwezigheidterug'); await p.waitForTimeout(500); }
     // Aan de zaal (0.58.0): iets wat voorbij is, iedereen aanwezig en één uitzondering.

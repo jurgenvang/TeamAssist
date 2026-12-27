@@ -15,6 +15,7 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittig, verwittigExtern } from '../lib/verwittigen.js';
+import { alsTijd } from '../lib/maildienst.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
 import {
@@ -331,6 +332,8 @@ async function verstuurOverzichten(ctx, maand, b) {
     await verwittig(ctx, {
       persoon_id: o.persoonId,
       soort: 'vergoeding',
+      // Moet de mail wachten op de daggrens, dan blijft ze lang geldig (0.70.0).
+      geldigTot: alsTijd(new Date(Date.now() + 14 * 86400000)),
       onderwerp: `Je vergoeding voor ${maand}`,
       kort: `${maand}: ${alsBedrag(o.totaalCent)}`,
       inhoud:

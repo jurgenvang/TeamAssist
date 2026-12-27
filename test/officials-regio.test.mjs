@@ -125,6 +125,8 @@ test('Regio: de synchronisatie werkt bij, ruimt op, laat de woensdaglijst staan,
   assert.deepEqual([uit.clubs, uit.gevonden, uit.fouten.length], [2, 3, 1]);
 
   db._sqlite.exec(`UPDATE officials_volg_wedstrijden SET bond_officials = 0 WHERE guid IN ('A', 'B')`);
+  // De stempel telt in milliseconden: twee keer in dezelfde geeft niets te ruimen.
+  await new Promise((klaar) => { setTimeout(klaar, 5); });
   await metFetch(() => synchroniseerVolgClubs(db), {
     BVBL9999: [rec('A', 'J16', dag(3), { wedOff: ['Jan'] }), rec('B', 'J18', dag(4), { beginTijd: '16.00' })],
   });

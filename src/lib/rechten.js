@@ -22,6 +22,7 @@ export const RECHTEN = [
   'team.spelers.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen', // één training afgelasten of verplaatsen (0.56.0)
+  'team.bericht.sturen', // een bericht aan de hele ploeg (0.70.0)
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
   'team.selectie.beheren',
@@ -50,6 +51,7 @@ const ADMIN_RECHTEN = [
   'team.spelers.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',
+  'team.bericht.sturen',
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
   'team.selectie.beheren',
@@ -68,6 +70,7 @@ const BEGELEIDING_RECHTEN = [
   'team.spelers.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',
+  'team.bericht.sturen',
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
   'team.selectie.beheren',

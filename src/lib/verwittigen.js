@@ -498,6 +498,124 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
 }
 
 /**
+ * Hetzelfde bericht aan de mensen van één ploeg, en aan de ouders die meelezen
+ * (0.70.0, een bericht van de coach).
+ *
+ * Volgt per persoon dezelfde regels als verwittig(): zijn kanaal, en de ouders bij
+ * een kind. Maar de mails vertrekken in één oproep. Een ploeg van vijftien kinderen
+ * met elk twee ouders geeft er al meer dan veertig, en een Worker mag er per verzoek
+ * maar vijftig doen. Een ouder met twee kinderen in de ploeg krijgt één mail.
+ *
+ * @param {string[]} ids
+ * @param {string} bericht.afzender  krijgt zelf geen mail, maar wel het bericht in
+ *   Mijn berichten: zo kan hij nalezen wat hij stuurde.
+ * @returns {{verstuurd, uitgesteld, niet, namen, omgeleid?, reden?}}  in personen, niet in mails
+ */
+export async function verwittigPloeg(ctx, ids, { onderwerp, inhoud, soort = null, kort = null, dringend = false, geldigTot = null, afzender = null }) {
+  const { db, env } = ctx;
+  const personen = (
+    await db
+      .prepare(
+        `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, geboortedatum, ouders_meelezen FROM personen
+          WHERE actief = 1 AND is_testpersoon = 0 AND id IN (SELECT value FROM json_each(?)) ORDER BY voornaam, achternaam`
+      )
+      .bind(JSON.stringify(ids))
+      .all()
+  ).results ?? [];
+  const naam = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
+  // Eén rij per ontvanger, met voor wie van de ploeg hij het krijgt.
+  const per = new Map(personen.map((p) => [p.id, { ...p, zelf: true, voor: [p] }]));
+  const ouders = (
+    await db
+      .prepare(
+        `SELECT ok.kind_id, p.id, p.email, p.kanaal_voorkeur FROM ouder_kind ok JOIN personen p ON p.id = ok.ouder_id
+          WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id IS NOT ?2 AND ok.kind_id IN (SELECT value FROM json_each(?1))
+          ORDER BY ok.kind_id`
+      )
+      .bind(JSON.stringify(personen.filter((p) => meelezen(p).aan).map((p) => p.id)), afzender)
+      .all()
+  ).results ?? [];
+  for (const o of ouders) {
+    const kind = per.get(o.kind_id).voor[0];
+    if (per.has(o.id)) per.get(o.id).voor.push(kind);
+    else per.set(o.id, { ...o, zelf: false, voor: [kind] });
+  }
+  const tekstVoor = (o) => {
+    if (o.zelf) return { onderwerp, tekst: inhoud, kort };
+    const wie = (f) => o.voor.map(f).join(' en ');
+    const roep = wie((p) => p.voornaam || naam(p));
+    return { onderwerp: `Voor ${roep}: ${onderwerp}`, tekst: `Dit bericht is voor ${wie(naam)}.\n\n${inhoud}`, kort: kort ? `Voor ${roep}: ${kort}` : null };
+  };
+
+  const niets = (reden) => ({ verstuurd: 0, uitgesteld: 0, niet: personen.length, namen: [], reden });
+  const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
+  if (modus !== 'normaal' || env?.ALS_PERSOON) {
+    // Uit, of één mail naar het testadres: hetzelfde als bij een mededeling.
+    const uit = await verwittigVelen(ctx, [...per.values()], { onderwerp, inhoud, soort, kort, geldigTot });
+    return uit.omgeleid ? { ...niets(null), niet: 0, omgeleid: true } : niets(uit.reden ?? 'geen e-mailadres');
+  }
+
+  const bereikt = new Map(); // persoon_id → 'mail' of 'push'
+  const later = new Set();
+  let reden = null;
+  const kwamAan = (o, kanaal) => { for (const p of o.voor) if (bereikt.get(p.id) !== 'mail') bereikt.set(p.id, kanaal); };
+  const mails = [];
+  for (const o of per.values()) {
+    const t = tekstVoor(o);
+    const push = ['push', 'beide'].includes(o.kanaal_voorkeur)
+      ? (await pushNaarToestellen(ctx, o.id, { titel: t.onderwerp, tekst: pushTekst(t.kort, t.tekst) })).verstuurd
+      : 0;
+    if (push) kwamAan(o, 'push');
+    if ((o.kanaal_voorkeur !== 'push' || !push) && o.email) mails.push({ ...t, id: o.id, email: o.email, o });
+  }
+
+  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const mislukt = async (wie, e) => {
+    reden = 'versturen mislukt';
+    await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${wie}: ${onderwerp} — ${e.message}`, afgehandeld: 0 });
+  };
+  const wacht = (m) => { kwamAan(m.o, 'mail'); for (const p of m.o.voor) later.add(p.id); };
+  for (let i = 0; i < mails.length; i += 100) {
+    const groep = mails.slice(i, i + 100);
+    const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend, geldigTot });
+    const eerst = groep.slice(0, groep.length - uit.uitgesteld);
+    groep.slice(eerst.length).forEach(wacht);
+    if (!uit.mislukt) eerst.forEach((m) => kwamAan(m.o, 'mail'));
+    else if (![400, 422].includes(uit.mislukt.status)) await mislukt(`${eerst.length} ontvangers`, uit.mislukt);
+    else {
+      // Eén onmogelijk adres, en Resend weigert ze allemaal. Dan apart: de rest van
+      // de ploeg mag er niet onder lijden.
+      for (const m of eerst) {
+        try {
+          const hoe = await mailOfWacht({ db, env }, { van, naar: m.email, onderwerp: m.onderwerp, tekst: m.tekst }, { persoon_id: m.id, dringend, geldigTot });
+          if (hoe === 'uitgesteld') wacht(m);
+          else if (hoe === 'verstuurd') kwamAan(m.o, 'mail');
+        } catch (e) {
+          await mislukt(m.email, e);
+        }
+      }
+    }
+  }
+
+  // Eén rij per persoon van de ploeg; een ouder ziet die van zijn kind.
+  const rijen = personen.filter((p) => bereikt.has(p.id)).map((p) => ({ id: p.id, kanaal: bereikt.get(p.id), onderwerp }));
+  if (afzender) rijen.push({ id: afzender, kanaal: 'mail', onderwerp: `Verstuurd: ${onderwerp}`, gelezen: 1 });
+  await db
+    .prepare(
+      `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, gelezen_op)
+       SELECT json_extract(value, '$.id'), json_extract(value, '$.kanaal'), json_extract(value, '$.onderwerp'), ?2, ?3, ?4,
+              CASE WHEN json_extract(value, '$.gelezen') = 1 THEN datetime('now') END FROM json_each(?1)`
+    )
+    .bind(JSON.stringify(rijen), inhoud, soort, kort)
+    .run();
+  const nietBereikt = personen.filter((p) => !bereikt.has(p.id));
+  return {
+    verstuurd: bereikt.size, uitgesteld: later.size, niet: nietBereikt.length, namen: nietBereikt.map(naam),
+    reden: nietBereikt.length ? reden ?? 'geen e-mailadres' : null,
+  };
+}
+
+/**
  * Een bericht naar adressen die geen persoon in de app zijn (0.36.0): de
  * ontvangers van de verzamelstaat (`facturatie_ontvangers`) — de
  * penningmeester hoeft daarvoor geen account te hebben. Geen voorkeuren, geen

@@ -16,7 +16,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { verwittig } from '../../lib/verwittigen.js';
-import { meelezenSql } from '../../lib/namens.js';
+import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst } from '../../lib/klok.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
@@ -133,43 +133,6 @@ async function sluitingOp(db, t) {
     .first();
 }
 
-/**
- * Wie bericht krijgt: de spelers en de begeleiding van de ploeg, behalve wie de
- * wijziging zelf doet. De ouders volgen vanzelf (verwittigen.js); hier staat
- * enkel hoeveel het er zijn, en wie geen enkele mail kan krijgen.
- */
-async function ontvangersVan(db, training, doorWie) {
-  const rijen = (
-    await db
-      .prepare(
-        `SELECT p.id, p.voornaam, p.achternaam,
-                EXISTS (SELECT 1 FROM team_spelers ts WHERE ts.persoon_id = p.id AND ts.team_guid = ?1 AND ts.seizoen = ?2) AS speler,
-                CASE WHEN ${meelezenSql('p')} THEN 1 ELSE 0 END AS leest_mee,
-                CASE WHEN p.email IS NULL OR p.email = '' THEN 0 ELSE 1 END AS mail
-           FROM personen p
-          WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id <> ?3
-            AND (EXISTS (SELECT 1 FROM team_spelers ts WHERE ts.persoon_id = p.id AND ts.team_guid = ?1 AND ts.seizoen = ?2)
-              OR EXISTS (SELECT 1 FROM rollen r WHERE r.persoon_id = p.id AND r.team_guid = ?1 AND r.seizoen = ?2
-                          AND r.rol IN ('COACH', 'COORD', 'PLOEGV')))
-          ORDER BY p.voornaam, p.achternaam`
-      )
-      .bind(training.team_guid, training.seizoen, doorWie)
-      .all()
-  ).results ?? [];
-  const ouders = (
-    await db
-      .prepare(
-        `SELECT ok.kind_id, ok.ouder_id FROM ouder_kind ok JOIN personen o ON o.id = ok.ouder_id
-          WHERE o.actief = 1 AND o.is_testpersoon = 0 AND o.email <> ''
-            AND ok.kind_id IN (SELECT value FROM json_each(?))`
-      )
-      .bind(JSON.stringify(rijen.filter((r) => r.leest_mee).map((r) => r.id)))
-      .all()
-  ).results ?? [];
-  const metOuder = new Set(ouders.map((o) => o.kind_id));
-  return { rijen, ouders: new Set(ouders.map((o) => o.ouder_id)).size, zonder: rijen.filter((r) => !r.mail && !metOuder.has(r.id)) };
-}
-
 /** Staat de training weer precies zoals haar reeks ze zou zetten? */
 async function zoalsReeks(db, training, na, vanDag) {
   if (!training.reeks_id || na.datum !== vanDag) return false;
@@ -259,7 +222,7 @@ export async function trainingWijzigen(ctx) {
         .bind(training.id)
         .first('n')
     : 0;
-  const { rijen, ouders, zonder } = await ontvangersVan(db, training, persoon.id);
+  const { rijen, ouders, zonder } = bereik(await ploegOntvangers(db, training, persoon.id));
   const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
   const gegevens = { actie, voor: training, na, reden };
   const antwoord = andereDag && training.opgave_toegelaten_training === 1;

@@ -1,4 +1,4 @@
-// Eén ploeg (0.58.0), in drie delen: Programma, Spelers en Instellingen.
+// Eén ploeg (0.58.0), in delen: Programma, Spelers, Bericht (0.70.0) en Instellingen.
 //
 // Tot 0.58.0 stond alles van een ploeg onder elkaar, onder de lijst van ploegen:
 // op een telefoon vier tot vijf schermen, met de trainingen, waarvoor een coach
@@ -12,9 +12,10 @@ import { lijst } from './agenda.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
 import { openWijzigen } from './training-wijzigen.js';
 import { laadSpelers, koppelSpelers } from './ploeg-spelers.js';
+import { toonBericht } from './ploeg-bericht.js';
 import { toonReeksen } from './trainingen.js';
 
-const DELEN = ['programma', 'spelers', 'instellingen'];
+const DELEN = ['programma', 'spelers', 'bericht', 'instellingen'];
 const staat = { ploeg: null, deel: 'programma', programma: null, alles: false, scroll: 0 };
 
 export const huidigePloeg = () => staat.ploeg?.guid ?? null;
@@ -40,6 +41,8 @@ export async function openPloeg(ploeg, { terug = true } = {}) {
   el('ploegterug').hidden = !terug;
   for (const id of ['programmamelding', 'instellingenmelding', 'reeksenmelding', 'wedstrijdenplan', 'sjabloonplan']) el(id).hidden = true;
   el('programmalijst').innerHTML = '';
+  // Pas zichtbaar als het programma zegt dat je het mag.
+  el('deelknopbericht').hidden = true;
   el('spelerslijst').innerHTML = '';
   toonLaag('ploeg');
   await toonDeel('programma');
@@ -53,6 +56,7 @@ async function toonDeel(deel) {
   // Elk deel laadt pas als het opengaat, en dan vers.
   if (deel === 'programma') await laadProgramma();
   if (deel === 'spelers') await laadSpelers(team);
+  if (deel === 'bericht') toonBericht(team);
   if (deel === 'instellingen') await Promise.all([laadInstellingen(), toonReeksen(team)]);
 }
 
@@ -107,6 +111,7 @@ export async function laadProgramma() {
   staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [] };
   onthoud('training', staat.programma.trainingen ?? []);
   onthoud('wedstrijd', staat.programma.wedstrijden);
+  el('deelknopbericht').hidden = staat.programma.mag?.bericht !== true;
   tekenProgramma();
 }
 

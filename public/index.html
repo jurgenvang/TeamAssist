@@ -251,6 +251,7 @@
         <div class="deeltabs" id="ploegdelen" role="group" aria-label="Deel van de ploeg">
           <button type="button" data-deel="programma" aria-current="true">Programma</button>
           <button type="button" data-deel="spelers">Spelers</button>
+          <button type="button" data-deel="bericht" id="deelknopbericht" hidden>Bericht</button>
           <button type="button" data-deel="instellingen">Instellingen</button>
         </div>
 
@@ -280,6 +281,11 @@
           </form>
           <div id="sjabloonplan" class="melding" hidden></div>
           </div>
+        </div>
+
+        <!-- Een bericht aan de ploeg (0.70.0) -->
+        <div id="deel-bericht" hidden>
+          <div id="ploegbericht"></div>
         </div>
 
         <div id="deel-instellingen" hidden>

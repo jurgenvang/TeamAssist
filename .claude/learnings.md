@@ -236,3 +236,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Eén ongeldig adres laat bij Resend de hele batch mislukken** (400 of 422). In een wachtrij moet zo'n mail eruit,
   anders houdt ze elk uur de rest tegen (0.69.0).
 - **Geen extra taak om 21 of 22 uur**: dan gebruikt de bond bijna alle oproepen die een Worker mag doen (0.69.0).
+- **Bundel mails aan een ploeg in één oproep** (`verwittigPloeg()`): vijftien kinderen met elk twee ouders geven er al
+  meer dan veertig, en een Worker op het gratis plan mag vijftig oproepen per verzoek doen (0.70.0).
+- **Een tijdstempel in milliseconden als versie** laat een test af en toe mislukken: twee rondes kunnen in dezelfde
+  milliseconde vallen (`officials-regio.test.mjs`, 0.70.0).
