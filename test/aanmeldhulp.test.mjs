@@ -110,7 +110,7 @@ test('koppelen: aanmelden lukt, het oude adres niet meer, en beide krijgen beric
   await z.hulp('nieuw@x.be', 'Eva De Smet');
   z.mails.length = 0;
   const uit = await z.koppel({ email: 'nieuw@x.be', persoon_id: 'eva', vorig: 'oud@x.be' });
-  assert.deepEqual(uit, { status: 200, body: { ok: true, bericht: true } });
+  assert.deepEqual(uit, { status: 200, body: { ok: true, bericht: true, later: false } });
   assert.deepEqual(z.mails.map((m) => [m.to].flat()[0]), ['oud@x.be', 'nieuw@x.be']);
   assert.match(JSON.stringify(z.mails[0]), /Laat het meteen weten/);
   assert.match(JSON.stringify(z.mails[1]), /https:\/\/app\.test/);
@@ -146,7 +146,7 @@ test('koppelen wordt geweigerd als er iets niet klopt', async () => {
 test('gaan de berichten niet naar de leden, dan zegt het antwoord dat', async () => {
   const z = zetKlaar('uit');
   await z.hulp('nieuw@x.be', 'Bob Zonder');
-  assert.deepEqual((await z.koppel({ email: 'nieuw@x.be', persoon_id: 'bob', vorig: null })).body, { ok: true, bericht: false });
+  assert.deepEqual((await z.koppel({ email: 'nieuw@x.be', persoon_id: 'bob', vorig: null })).body, { ok: true, bericht: false, later: false });
   assert.equal(z.mails.length, 0);
 });
 

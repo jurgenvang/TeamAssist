@@ -103,12 +103,13 @@ export async function mededelingPlaatsen(ctx) {
     .bind(m.tekst, m.link, m.link_tekst, m.doelgroep, m.team_guid, seizoen.code, m.geldig_tot, persoon.id)
     .run();
 
-  let uitkomst = { verstuurd: 0, mislukt: 0, zonderMail: 0 };
+  let uitkomst = { verstuurd: 0, uitgesteld: 0, mislukt: 0, zonderMail: 0 };
   if (metBericht && lijst.length) {
     uitkomst = await verwittigVelen(ctx, lijst, {
       onderwerp: 'Bericht van de club',
       inhoud: m.tekst + (m.link ? `\n\n${m.link_tekst ? `${m.link_tekst}: ` : ''}${m.link}` : ''),
       soort: 'nieuws',
+      geldigTot: m.geldig_tot.slice(0, 19).replace('T', ' '),
       kort: korteRegel(null, m.tekst),
     });
   }
@@ -118,7 +119,7 @@ export async function mededelingPlaatsen(ctx) {
     wie: persoon.id,
     wat: 'mededeling geplaatst',
     details: `${m.doelgroep}${m.team_guid ? ` ${m.team_guid}` : ''}, tot ${m.geldig_tot}: ${m.tekst.slice(0, 120)}` +
-      ` — ${uitkomst.verstuurd} verstuurd, ${uitkomst.mislukt} mislukt`,
+      ` — ${uitkomst.verstuurd} verstuurd, ${uitkomst.uitgesteld} later, ${uitkomst.mislukt} mislukt`,
   });
 
   return json({ uitgevoerd: true, id: res.meta?.last_row_id ?? null, ontvangers: lijst.length, ...uitkomst });

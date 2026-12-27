@@ -44,6 +44,7 @@ const db = maakDb();
 db._sqlite.exec(`
   INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
   UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus';
+  INSERT INTO mail_teller (uur, aantal) VALUES (strftime('%Y-%m-%dT%H', 'now', '-2 hours'), 61);
   INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd, officials) VALUES
     ('${C}G12  1', '2026-27', 'AB InBev Leuven Bears G12 A', 'U12 A', 'G12', 1, 1),
     ('${C}G14  1', '2026-27', 'AB InBev Leuven Bears G14 A', 'U14 A', 'G14', 1, 1),
@@ -61,6 +62,10 @@ db._sqlite.exec(`
     ('yara', 'Yara', 'Adm', 'yara@x.be', NULL, '1990-01-01'),
     ('finn', 'Finn', 'Geld', 'finn@x.be', NULL, '1970-01-01'),
     ('nul', 'Niels', 'Niemand', 'nul@x.be', NULL, '1999-01-01');
+  -- Op de daggrens (0.69.0): dringend, veel van hetzelfde, en een lang onderwerp.
+  INSERT INTO mail_wachtrij (persoon_id, onderwerp, tekst, dringend, geldig_tot) VALUES
+    ('ann', 'Training afgelast: U14 A, zaterdag 2 januari om 18:30 in Sporthal De Zeer Lange Naam', 'x', 1, datetime('now', '+6 hours')),
+    ('ann', 'Welkom bij TeamAssist', 'x', 0, datetime('now', '+10 days')), ('max', 'Welkom bij TeamAssist', 'x', 0, datetime('now', '+10 days'));
   INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES
     ('jurgen', 'ADMIN', NULL, NULL), ('jurgen', 'YOPLUS', NULL, NULL), ('jurgen', 'BACKUP', NULL, NULL), ('jurgen', 'COACH', '${C}G14  1', '2026-27'),
     ('ann', 'YOPLUS', NULL, NULL), ('max', 'YO', NULL, NULL), ('carl', 'COACH', '${C}G12  1', '2026-27'),
@@ -530,7 +535,7 @@ for (const t of tabs) {
       if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
     }
   }
-  if (t === 'dagelijksbeheer') { await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
+  if (t === 'dagelijksbeheer') { await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');

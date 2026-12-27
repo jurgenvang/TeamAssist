@@ -1,0 +1,231 @@
+// De daggrens van de mails (0.69.0).
+//
+// Het gratis plan van Resend laat honderd mails per dag toe, voor alles samen:
+// ook de aanmeldcodes, die Supabase langs dezelfde weg verstuurt. Zonder grens in
+// de app kan één avond herinneringen de afgelasting van morgen tegenhouden, en
+// iedereen buitensluiten die zich wil aanmelden.
+//
+// Drie delen: gewone berichten tot 60 % van de grens, dringende tot 90 %, en de
+// laatste 10 % blijft voor aanmeldcodes. Wat er niet meer bij kan, gaat in
+// `mail_wachtrij` en vertrekt later (verstuurWachtrij, elk uur overdag), tenzij het
+// dan geen zin meer heeft.
+//
+// Geteld over de laatste 24 uur. De documentatie van Resend zegt nu eens dat de
+// teller om middernacht UTC herbegint, dan weer dat hij over 24 uur loopt; 24 uur is
+// in beide gevallen veilig.
+//
+// Enkel verwittigen.js en geplandetaken.js roepen dit aan.
+
+import { verstuurMail, verstuurMailBatch } from './mailer.js';
+import { logSchrijf } from './logboek.js';
+
+export const DAGGRENS_STANDAARD = 100;
+export const DEEL_GEWOON = 0.6;
+export const DEEL_DRINGEND = 0.9;
+const GELDIG_DAGEN = 3;
+const LOS_PER_RONDE = 10;
+export const GRENS_LOGREGEL = 'daggrens van de mails bereikt: gewone berichten wachten';
+
+/** Wat niet kan wachten. De rest zijn herinneringen, overzichten, nieuws en de welkomstmail. */
+export const DRINGEND = ['training', 'wedstrijd', 'selectie', 'taak', 'systeem'];
+
+const UUR = `strftime('%Y-%m-%dT%H', 'now')`;
+const GEBRUIKT = `(SELECT coalesce(sum(aantal), 0) FROM mail_teller WHERE uur >= strftime('%Y-%m-%dT%H', 'now', '-24 hours'))`;
+const GRENS = `coalesce((SELECT CAST(waarde AS INTEGER) FROM instellingen WHERE sleutel = 'mail_daggrens' AND waarde <> ''), ${DAGGRENS_STANDAARD})`;
+
+/** Een moment zoals SQLite het schrijft. */
+export const alsTijd = (d) => d.toISOString().slice(0, 19).replace('T', ' ');
+
+/**
+ * Tot wanneer een bericht over een activiteit zin heeft: tot ze begint, en
+ * hoogstens drie dagen. Brussel loopt één of twee uur voor op UTC; twee uur
+ * aftrekken is dus nooit te laat.
+ */
+export function totActiviteit(datum, begin) {
+  const start = new Date(new Date(`${datum}T${begin || '12:00'}:00Z`).getTime() - 2 * 3600000);
+  const drieDagen = new Date(Date.now() + GELDIG_DAGEN * 86400000);
+  return alsTijd(start < drieDagen ? start : drieDagen);
+}
+
+export async function mailstand(db) {
+  const r = await db.prepare(`SELECT ${GRENS} AS grens, ${GEBRUIKT} AS gebruikt`).first();
+  return { ...r, gewoon: Math.floor(r.grens * DEEL_GEWOON), dringend: Math.floor(r.grens * DEEL_DRINGEND) };
+}
+
+/** Neemt `n` plaatsen in, of geen enkele. In één opdracht: twee verzoeken tegelijk gaan er dus niet samen over. */
+async function neemPlaats(db, n, deel) {
+  const uit = await db
+    .prepare(
+      `INSERT INTO mail_teller (uur, aantal) SELECT ${UUR}, ?1 WHERE ${GEBRUIKT} + ?1 <= ${GRENS} * ?2
+       ON CONFLICT (uur) DO UPDATE SET aantal = aantal + excluded.aantal`
+    )
+    .bind(n, deel)
+    .run();
+  return (uit.meta?.changes ?? 0) > 0;
+}
+
+const tel = (db, n) =>
+  db.prepare(`INSERT INTO mail_teller (uur, aantal) VALUES (${UUR}, ?) ON CONFLICT (uur) DO UPDATE SET aantal = aantal + excluded.aantal`).bind(n).run();
+
+/** Resend zegt op het gratis plan hoeveel er al weg zijn, ook de aanmeldcodes. Is dat meer dan wij telden, dan telt dat. */
+async function stelBij(db, antwoord) {
+  if (!antwoord?.gebruikt) return;
+  await db
+    .prepare(
+      `INSERT INTO mail_teller (uur, aantal) SELECT ${UUR}, ?1 - ${GEBRUIKT} WHERE ?1 > ${GEBRUIKT}
+       ON CONFLICT (uur) DO UPDATE SET aantal = aantal + excluded.aantal`
+    )
+    .bind(antwoord.gebruikt)
+    .run();
+}
+
+/** 429: te veel, per dag, per maand of per seconde. Dan is de mail niet slecht, enkel te vroeg. */
+const teVeel = (e) => e?.status === 429;
+
+async function inWachtrij(db, mails, { onderwerp, dringend, geldigTot }) {
+  await db
+    .prepare(
+      `INSERT INTO mail_wachtrij (persoon_id, email, onderwerp, tekst, html, dringend, geldig_tot)
+       SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), ?2, json_extract(value, '$.tekst'), json_extract(value, '$.html'),
+              ?3, coalesce(?4, datetime('now', '+${GELDIG_DAGEN} days')) FROM json_each(?1)`
+    )
+    .bind(JSON.stringify(mails), onderwerp, dringend ? 1 : 0, geldigTot)
+    .run();
+  await meldGrens(db);
+}
+
+/**
+ * De beheerders weten het, hoogstens één keer per 24 uur. Enkel in Mijn berichten:
+ * een mail over te veel mails zou zelf plaats innemen.
+ */
+async function meldGrens(db) {
+  if (await db.prepare(`SELECT 1 AS ja FROM logboek WHERE wat = ? AND tijdstip > datetime('now', '-24 hours') LIMIT 1`).bind(GRENS_LOGREGEL).first()) return;
+  await logSchrijf(db, { soort: 'beheer', wat: GRENS_LOGREGEL });
+  await db
+    .prepare(
+      `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort)
+       SELECT DISTINCT p.id, 'mail', ?1, ?2, 'systeem', ?1 FROM rollen r JOIN personen p ON p.id = r.persoon_id
+        WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
+    )
+    .bind(
+      'Een deel van de mails vertrekt later',
+      'De app verstuurt bijna zoveel mails als er per dag kunnen. Wat er niet bij kan, vertrekt vanzelf zodra er plaats is. Dringende berichten, zoals een afgelasting, gaan voor.\n\n' +
+        'Hoeveel er wachten, zie je bij Beheer, Dagelijks beheer, onder Mails. Gebeurt dit vaak, dan is een betalend plan bij Resend de oplossing.'
+    )
+    .run();
+}
+
+/**
+ * Eén mail versturen, of laten wachten.
+ *
+ * @param {object} mail  { van, naar, onderwerp, tekst, html }
+ * @param {object} opties
+ * @param {string} [opties.persoon_id]  van wie `naar` het adres is. Een wachtende mail volgt dan een nieuw
+ *   adres, en vertrekt niet als de berichten intussen niet meer naar de leden gaan.
+ * @param {boolean} [opties.altijd]     geen grens: het alarm dat niemand kan aanmelden
+ * @param {string}  [opties.geldigTot]  daarna heeft de mail geen zin meer (UTC, zoals SQLite)
+ * @returns {Promise<'verstuurd'|'uitgesteld'|'te laat'>}  gooit als Resend de mail weigert
+ */
+export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringend = false, altijd = false, geldigTot = null } = {}) {
+  if (altijd) await tel(db, 1);
+  if (altijd || (await neemPlaats(db, 1, dringend ? DEEL_DRINGEND : DEEL_GEWOON))) {
+    try {
+      await stelBij(db, await verstuurMail(mail, env));
+      return 'verstuurd';
+    } catch (e) {
+      await tel(db, -1);
+      if (altijd || !teVeel(e)) throw e;
+    }
+  }
+  if (geldigTot && geldigTot <= alsTijd(new Date())) return 'te laat';
+  await inWachtrij(db, [{ persoon_id, email: persoon_id ? null : mail.naar, tekst: mail.tekst, html: mail.html ?? null }], { onderwerp: mail.onderwerp, dringend, geldigTot });
+  return 'uitgesteld';
+}
+
+/**
+ * Veel gewone mails, hoogstens honderd: zoveel als er nog bij kunnen, de rest wacht.
+ * @param {Array<{id, email, tekst}>} groep
+ * @returns {Promise<{verstuurd: number, uitgesteld: number}>}  gooit als Resend weigert; dan wacht de rest wel
+ */
+export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot = null }) {
+  const stand = await mailstand(db);
+  let n = Math.max(0, Math.min(groep.length, stand.gewoon - stand.gebruikt));
+  if (n && !(await neemPlaats(db, n, DEEL_GEWOON))) n = 0;
+  let mislukt = null;
+  if (n) {
+    try {
+      await stelBij(db, await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp, tekst: o.tekst })), env));
+    } catch (e) {
+      await tel(db, -n);
+      if (!teVeel(e)) mislukt = e;
+      else n = 0;
+    }
+  }
+  const rest = groep.slice(n);
+  if (rest.length) await inWachtrij(db, rest.map((o) => ({ persoon_id: o.id, tekst: o.tekst })), { onderwerp, dringend: false, geldigTot });
+  return { verstuurd: mislukt ? 0 : n, uitgesteld: rest.length, mislukt };
+}
+
+const wis = (db, ids) => db.prepare(`DELETE FROM mail_wachtrij WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).run();
+
+/**
+ * Elk uur overdag (planner.js): wat wacht, vertrekt voor zover er plaats is.
+ * Dringend eerst, dan wat het eerst vervalt.
+ */
+export async function verstuurWachtrij({ db, env }) {
+  await db.prepare(`DELETE FROM mail_teller WHERE uur < strftime('%Y-%m-%dT%H', 'now', '-3 days')`).run();
+  const verlopen = (await db.prepare(`DELETE FROM mail_wachtrij WHERE geldig_tot <= datetime('now') RETURNING onderwerp`).all()).results ?? [];
+  if (verlopen.length) {
+    await logSchrijf(db, {
+      soort: 'fout', wat: `${verlopen.length} mail(s) niet vertrokken: te laat door de daggrens`,
+      details: [...new Set(verlopen.map((r) => r.onderwerp))].join('; ').slice(0, 500), afgehandeld: 0,
+    });
+  }
+
+  const instelling = async (s) => (await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = ?`).bind(s).first('waarde')) || null;
+  const modus = (await instelling('bericht_modus')) || 'omleiden';
+  const klaar = { verstuurd: 0, vervallen: verlopen.length };
+  if (modus === 'uit') return klaar;
+  // Staat de app intussen op het testadres, dan mag niets meer naar een lid.
+  const rijen = (
+    await db
+      .prepare(
+        `SELECT m.id, m.onderwerp, m.tekst, m.html, m.dringend, coalesce(p.email, m.email) AS naar
+           FROM mail_wachtrij m LEFT JOIN personen p ON p.id = m.persoon_id
+          WHERE (m.persoon_id IS NULL AND m.email IS NOT NULL) OR (?1 = 'normaal' AND p.actief = 1 AND p.email IS NOT NULL)
+          ORDER BY m.dringend DESC, m.geldig_tot, m.id LIMIT 100`
+      )
+      .bind(modus)
+      .all()
+  ).results ?? [];
+  const stand = await mailstand(db);
+  const kies = rijen.filter((r, i) => stand.gebruikt + i < (r.dringend ? stand.dringend : stand.gewoon));
+  if (!kies.length || !(await neemPlaats(db, kies.length, DEEL_DRINGEND))) return klaar;
+
+  const van = (await instelling('mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const mails = kies.map((r) => ({ van, naar: r.naar, onderwerp: r.onderwerp, tekst: r.tekst, html: r.html }));
+  try {
+    await stelBij(db, await verstuurMailBatch(mails, env));
+    await wis(db, kies.map((r) => r.id));
+    return { ...klaar, verstuurd: kies.length };
+  } catch (e) {
+    await tel(db, -kies.length);
+    if (teVeel(e)) return klaar;
+    // Eén onmogelijk adres laat bij Resend de hele batch mislukken. Dan enkele
+    // apart, en wat geweigerd wordt gaat eruit: anders houdt het de rest tegen.
+    if (![400, 422].includes(e.status)) throw e;
+  }
+  for (const [i, mail] of mails.slice(0, LOS_PER_RONDE).entries()) {
+    if (!(await neemPlaats(db, 1, DEEL_DRINGEND))) break;
+    try {
+      await stelBij(db, await verstuurMail(mail, env));
+      klaar.verstuurd += 1;
+    } catch (e) {
+      await tel(db, -1);
+      if (![400, 422].includes(e.status)) break;
+      await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${mail.naar}: ${mail.onderwerp} — ${e.message}`, afgehandeld: 0 });
+    }
+    await wis(db, [kies[i].id]);
+  }
+  return klaar;
+}

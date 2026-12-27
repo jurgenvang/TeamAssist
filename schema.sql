@@ -323,6 +323,31 @@ CREATE TABLE berichten (
 CREATE INDEX idx_berichten_persoon ON berichten (persoon_id, verzonden);
 
 -- ---------------------------------------------------------------------------
+-- De daggrens van de mails (0.69.0, src/lib/maildienst.js)
+-- ---------------------------------------------------------------------------
+-- Hoeveel mails er per uur vertrokken, en welke nog moeten. `persoon_id` leeg: een
+-- vast adres (het testadres, de penningmeester). Anders telt het adres van de
+-- persoon op het moment van versturen.
+CREATE TABLE mail_teller (
+  uur    TEXT PRIMARY KEY,
+  aantal INTEGER NOT NULL
+);
+
+CREATE TABLE mail_wachtrij (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  persoon_id TEXT,
+  email      TEXT,
+  onderwerp  TEXT NOT NULL,
+  tekst      TEXT NOT NULL,
+  html       TEXT,
+  dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
+  geldig_tot TEXT NOT NULL,
+  aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  CHECK (persoon_id IS NOT NULL OR email IS NOT NULL)
+);
+
+-- ---------------------------------------------------------------------------
 -- Pushabonnementen: de toestellen die meldingen krijgen (0.29.0, uit YOAssist)
 -- ---------------------------------------------------------------------------
 -- Eén rij per toestel (per browser), niet per persoon: iemand met een gsm en

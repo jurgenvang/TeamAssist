@@ -237,6 +237,14 @@ test('herinnering de avond ervoor: één bericht per persoon, volgens de voorkeu
   const ochtend = await metMails(async () => herinner(await ctx(db, 'baas'), { avond: false }));
   assert.deepEqual(ochtend.mails.map((m) => m.to), ['ann@x.be']);
   assert.match(ochtend.mails[0].text, /Vandaag moet je fluiten/);
+
+  // Op de daggrens (0.69.0): 'morgen' klopt enkel vanavond nog.
+  db._sqlite.exec(`INSERT OR REPLACE INTO mail_teller (uur, aantal) VALUES (strftime('%Y-%m-%dT%H', 'now'), 100)`);
+  const vol = await metMails(async () => herinner(await ctx(db, 'baas'), { avond: true }));
+  assert.equal(vol.mails.length, 0);
+  const tot = `${brusselDatum()} 21:30:00`;
+  const wacht = db._sqlite.prepare('SELECT geldig_tot FROM mail_wachtrij').all().map((r) => r.geldig_tot);
+  assert.deepEqual(wacht, tot > new Date().toISOString().slice(0, 19).replace('T', ' ') ? [tot] : []);
 });
 
 test('weekoverzicht: wat de komende week nog open staat, naar de beheerders', async () => {

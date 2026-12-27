@@ -28,6 +28,7 @@ export const CLUBTABELLEN = {
 
 /** Tabellen die enkel in de volledige backup zitten, met de reden. */
 export const ENKEL_VOLLEDIG = {
+  mail_teller: 'geen nut na een herstel', mail_wachtrij: 'berichten aan personen',
   personen: 'personen', accounts: 'personen', aanmeldingen_wachtrij: 'e-mailadressen', gewiste_personen: 'nummers van personen',
   rollen: 'wie wat mag', team_spelers: 'wie waar speelt', ouder_kind: 'gezinnen', ouder_toestemming: 'gezinnen',
   logboek: 'namen in de tekst', berichten: 'berichten aan personen', push_abonnementen: 'toestellen', mededelingen: 'vrije tekst',
@@ -41,7 +42,7 @@ export const ENKEL_VOLLEDIG = {
 
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
-  'clubnaam', 'club_guid', 'bericht_modus', 'opkuis_vorig_seizoen', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
+  'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'opkuis_vorig_seizoen', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
   'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen',
 ];
 
@@ -58,8 +59,9 @@ export const BIJWERKEN = [
   'teams', 'instellingen', 'zalen', 'zaal_blokken', 'zaal_sluitingen', 'periodes', 'trainingsreeksen', 'trainingen', 'officials_categorieen',
 ];
 
-// Nooit teruggezet: een aanmeldpoging of een afgelopen taak heeft dan geen zin.
-export const NOOIT_TERUG = ['aanmeldingen_wachtrij', 'taak_runs'];
+// Nooit teruggezet: een aanmeldpoging, een afgelopen taak of een mail die toen
+// wachtte, heeft dan geen zin.
+export const NOOIT_TERUG = ['aanmeldingen_wachtrij', 'taak_runs', 'mail_teller', 'mail_wachtrij'];
 
 /** De tabellen van de databank zelf, zonder die van SQLite en D1. */
 export async function alleTabellen(db) {

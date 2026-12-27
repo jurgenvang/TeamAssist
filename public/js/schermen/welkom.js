@@ -48,7 +48,7 @@ export function uitkomstTekst(b) {
   if (b.mislukt) {
     return { tekst: `${b.verstuurd} verstuurd, ${b.mislukt} mislukt (zie het logboek). Wie ze niet kreeg, zit er een volgende keer weer bij.`, fout: true };
   }
-  return { tekst: b.verstuurd ? `Verstuurd naar ${mensen(b.verstuurd)}.` : 'Er was niemand meer om de mail naar te sturen.', fout: false };
+  return { tekst: b.uitgesteld ? `${b.verstuurd} verstuurd. ${b.uitgesteld} ${b.uitgesteld === 1 ? 'vertrekt' : 'vertrekken'} later, zodra de daggrens van de mails het toelaat.` : b.verstuurd ? `Verstuurd naar ${mensen(b.verstuurd)}.` : 'Er was niemand meer om de mail naar te sturen.', fout: false };
 }
 
 /**

@@ -31,6 +31,7 @@ const MAG_ZONDER = {
   'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
   'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/inzage.js': [4, `${EEN}; en ${ZELF}`],
+  'lib/maildienst.js': [1, 'het adres bij een mail die al voor die persoon klaarstond'],
   'lib/namens.js': [1, ZELF],
   'lib/opkuis.js': [1, 'wissen wat op te verwijderen staat'],
   'lib/persoonwijzigen.js': [1, EEN],

@@ -128,6 +128,7 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM ouder_kind WHERE ouder_id = ? OR kind_id = ?`).bind(id, id).run();
     await db.prepare(`DELETE FROM wedstrijdselecties WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM berichten WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM mail_wachtrij WHERE persoon_id = ?`).bind(id).run();
     // Sinds 0.28.0: wie welke mededeling wegklikte. Zonder dit blokkeert de
     // foreign key het verwijderen van de persoon zelf.
     await db.prepare(`DELETE FROM mededeling_gezien WHERE persoon_id = ?`).bind(id).run();

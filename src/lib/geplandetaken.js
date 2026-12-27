@@ -26,6 +26,7 @@ import { synchroniseerVolgClubs } from '../officials/regio.js';
 import { synchroniseerBond } from '../officials/bond.js';
 import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
+import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
 import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, verwijderInactievePersonenOp } from './opkuis.js';
 
@@ -149,7 +150,11 @@ export async function voerGeplandeTakenUit(taken, db, env) {
     await voerOpkuisFunctieUit(db, env, 'opkuis-personen', verwijderInactievePersonenOp);
   }
 
-  const overige = taken.filter((t) => t !== 'opkuis');
+  // Ook los van een seizoen. Staat vooraan: wat al wacht, gaat voor op wat dit
+  // uur nog bijkomt.
+  if (taken.includes('mails')) await voerTaakUit(db, env, 'mails', async () => json(await verstuurWachtrij({ db, env })));
+
+  const overige = taken.filter((t) => !['opkuis', 'mails'].includes(t));
   if (!overige.length) return;
 
   const seizoen = await actiefSeizoen(db);

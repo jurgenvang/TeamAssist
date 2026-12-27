@@ -151,3 +151,14 @@ test('de klok: een uur uit de databank is Brusselse tijd, zomer en winter', () =
   const m = (nu) => magOpgaveZetten({ activiteit: { datum: '2027-01-12', begin: '18:30' }, teamInstelling: { opgave_toegelaten: 1, opgave_termijn_uren: 1 }, nu: new Date(nu) }).mag;
   assert.deepEqual([m('2027-01-12T16:29:00Z'), m('2027-01-12T16:30:00Z')], [true, false]);
 });
+
+test('op de daggrens wacht ze, maar niet langer dan de eerste termijn (0.69.0)', async (t) => {
+  const { db, loop } = zetKlaar();
+  t.mock.timers.enable({ apis: ['Date'], now: NU });
+  db._sqlite.exec(`INSERT INTO mail_teller (uur, aantal) VALUES (strftime('%Y-%m-%dT%H', 'now'), 100)`);
+  const { uit, mails } = await loop();
+  assert.equal(mails.length, 0);
+  const termijn = brusselMoment(na(1), '17:30').toISOString().slice(0, 19).replace('T', ' ');
+  assert.equal(uit.verstuurd, 3);
+  assert.deepEqual(db._sqlite.prepare('SELECT DISTINCT geldig_tot FROM mail_wachtrij').all().map((r) => r.geldig_tot), [termijn]);
+});

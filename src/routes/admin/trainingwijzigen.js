@@ -11,6 +11,7 @@
 // terreinen trainen drie ploegen op hetzelfde uur, en de app kent de terreinen
 // niet. Hetzelfde principe als bij de botsingen in Mijn agenda.
 
+import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
@@ -304,12 +305,17 @@ export async function trainingWijzigen(ctx) {
   ]);
 
   const berichtBegeleiding = tekstWijziging(gegevens);
-  const berichten = { verstuurd: 0, omgeleid: 0, niet: 0, reden: null };
+  const berichten = { verstuurd: 0, uitgesteld: 0, omgeleid: 0, niet: 0, reden: null };
+  // Een mail die moet wachten, heeft enkel zin voor de vroegste van de twee momenten.
+  const geldigTot = [totActiviteit(training.datum, training.begin), totActiviteit(na.datum, na.begin)].sort()[0];
   for (const r of rijen) {
-    const uit = await verwittig(ctx, { persoon_id: r.id, soort: 'training', ...(r.speler ? berichtSpeler : berichtBegeleiding) })
+    const uit = await verwittig(ctx, { persoon_id: r.id, soort: 'training', geldigTot, ...(r.speler ? berichtSpeler : berichtBegeleiding) })
       .catch((e) => ({ verstuurd: false, reden: String(e?.message ?? e) }));
     if (uit.omgeleid) berichten.omgeleid += 1;
-    else if (uit.verstuurd) berichten.verstuurd += 1;
+    else if (uit.verstuurd) {
+      berichten.verstuurd += 1;
+      if (uit.uitgesteld) berichten.uitgesteld += 1;
+    }
     else {
       berichten.niet += 1;
       berichten.reden ??= uit.reden ?? null;

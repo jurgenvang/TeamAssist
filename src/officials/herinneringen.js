@@ -84,10 +84,12 @@ export async function herinner(ctx, { avond, nu = new Date() }) {
     per.set(b.persoon_id, p);
   }
 
+  // 'Morgen' klopt enkel vandaag, en 'Vandaag' enkel tot die dag om is.
+  const geldigTot = `${avond ? plusDagen(dag, -1) : dag} 21:30:00`;
   let verstuurd = 0;
   for (const [persoon_id, p] of per) {
     const t = tekstHerinnering({ voornaam: p.voornaam, wanneer: avond ? 'Morgen' : 'Vandaag', wedstrijden: p.wedstrijden });
-    const uit = await verwittig(ctx, { persoon_id, soort: 'herinnering', onderwerp: t.onderwerp, inhoud: t.tekst, kort: t.kort })
+    const uit = await verwittig(ctx, { persoon_id, soort: 'herinnering', geldigTot, onderwerp: t.onderwerp, inhoud: t.tekst, kort: t.kort })
       .catch(() => ({ verstuurd: false }));
     if (uit?.verstuurd) verstuurd += 1;
   }

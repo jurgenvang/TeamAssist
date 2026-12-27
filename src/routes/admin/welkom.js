@@ -7,6 +7,7 @@
 import { privacyVan } from '../../lib/privacy.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { verwittigVelen } from '../../lib/verwittigen.js';
+import { alsTijd } from '../../lib/maildienst.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { instellingLezen } from './instellingen.js';
 import {
@@ -78,6 +79,8 @@ export async function welkomVersturen(ctx) {
     onderwerp: ONDERWERP,
     inhoud: (k) => welkomTekst(k, info),
     soort: 'welkom',
+    // Aan de hele club duurt op het gratis plan meerdere dagen, en ze blijft kloppen.
+    geldigTot: alsTijd(new Date(Date.now() + 14 * 86400000)),
     kort: KORT,
   });
 
@@ -89,9 +92,9 @@ export async function welkomVersturen(ctx) {
     wie: persoon.id,
     wat: 'welkomstmail verstuurd',
     details:
-      `${uit.verstuurd} verstuurd, ${uit.mislukt} mislukt${uit.omgeleid ? ', omgeleid' : ''}${uit.reden ? ` (${uit.reden})` : ''}` +
+      `${uit.verstuurd} verstuurd, ${uit.uitgesteld} later, ${uit.mislukt} mislukt${uit.omgeleid ? ', omgeleid' : ''}${uit.reden ? ` (${uit.reden})` : ''}` +
       ` — ${namen.slice(0, 20).join(', ')}${namen.length > 20 ? ` en nog ${namen.length - 20}` : ''}`,
   });
 
-  return json({ uitgevoerd: true, ontvangers: namen, ...tellers, verstuurd: uit.verstuurd, mislukt: uit.mislukt, omgeleid: uit.omgeleid, reden: uit.reden });
+  return json({ uitgevoerd: true, ontvangers: namen, ...tellers, verstuurd: uit.verstuurd, uitgesteld: uit.uitgesteld, mislukt: uit.mislukt, omgeleid: uit.omgeleid, reden: uit.reden });
 }

@@ -46,7 +46,8 @@ test('de ping loopt elk uur, precies één keer (0.47.1)', () => {
 });
 
 test('een rustig uur heeft enkel de ping', () => {
-  assert.deepEqual(takenVoorUur(9, 3), ['ping']);
+  assert.deepEqual(takenVoorUur(4, 3).filter((t) => t !== 'bond'), ['ping']);
+  assert.deepEqual(takenVoorUur(9, 3), ['mails', 'ping']);
 });
 
 test('opkuis loopt elke dag om 2 uur', () => {

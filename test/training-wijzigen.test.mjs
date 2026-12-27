@@ -97,7 +97,7 @@ test('afgelasten: bewaard, en de spelers, de ouder en de andere begeleiding krij
   assert.deepEqual([rij().status, rij().opmerking, rij().datum, rij().handmatig_gewijzigd, rij().oorspronkelijke_datum], ['afgelast', 'zaal onder water', D, 1, null]);
   assert.deepEqual(r.mails.map((m) => [m.to].flat()[0]).sort(), ['gus@x.be', 'hans@x.be', 'mia@x.be', 'pia@x.be']);
   assert.match(r.mails.find((m) => [m.to].flat()[0] === 'mia@x.be').subject, /^Voor Kim: Training afgelast/);
-  assert.deepEqual(r.body.berichten, { verstuurd: 4, omgeleid: 0, niet: 1, reden: 'geen e-mailadres' });
+  assert.deepEqual(r.body.berichten, { verstuurd: 4, uitgesteld: 0, omgeleid: 0, niet: 1, reden: 'geen e-mailadres' });
   assert.equal(db._sqlite.prepare(`SELECT opgave_status AS s FROM aanwezigheden WHERE activiteit_id = 1`).get().s, 'afwezig', 'het antwoord blijft staan');
   const log = db._sqlite.prepare(`SELECT wie, details FROM logboek WHERE wat = 'training afgelast'`).get();
   assert.equal(log.wie, 'coach');

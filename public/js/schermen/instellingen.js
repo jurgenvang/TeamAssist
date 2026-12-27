@@ -32,6 +32,8 @@ function instellingHtml(sleutel, def) {
       .join('')}</select>`;
   } else if (def.soort === 'kleur') {
     invoer = `<input type="color" data-sleutel="${sleutel}" value="${veilig(def.waarde || '#000000')}">`;
+  } else if (def.soort === 'getal') {
+    invoer = `<input type="number" inputmode="numeric" min="${Number(def.van)}" max="${Number(def.tot)}" data-sleutel="${sleutel}" value="${veilig(def.waarde)}">`;
   } else {
     invoer = `<input type="text" data-sleutel="${sleutel}" value="${veilig(def.waarde)}">`;
   }

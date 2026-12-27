@@ -15,6 +15,7 @@
 
 import { antwoordSleutel, maakLink, linkRegels, APP } from './antwoordlink.js';
 import { verwittig } from './verwittigen.js';
+import { alsTijd } from './maildienst.js';
 import { logSchrijf } from './logboek.js';
 import { opgaveSluit } from './aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, dagTekst, plusDagen } from './klok.js';
@@ -146,6 +147,8 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
   for (const [persoon_id, p] of lijst.slice(0, MAX_PERSONEN)) {
     const uit = await verwittig(ctx, {
       persoon_id, soort: 'herinnering', ...tekstOpgave(p),
+      // Na de eerste termijn klopt de mail niet meer.
+      geldigTot: alsTijd(new Date(Math.min(...p.activiteiten.map((a) => a.moment)))),
       mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, hoe),
     }).catch(() => ({ verstuurd: false }));
     if (uit?.verstuurd) verstuurd += 1;

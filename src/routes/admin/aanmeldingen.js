@@ -97,16 +97,18 @@ export async function aanmeldingKoppelen(ctx) {
   await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: 'adres gekoppeld na een mislukte aanmelding', details: `${doel.voornaam} ${doel.achternaam}` });
 
   let bericht = false;
+  let later = false;
   try {
     const r = await verwittig(ctx, {
       persoon_id: doel.id, soort: 'systeem', onderwerp: 'Je kan je nu aanmelden', kort: 'Je kan je nu aanmelden',
       inhoud: `De club kent je adres nu. Meld je aan met ${email}:\n\n${new URL(request.url).origin}`,
     });
+    later = Boolean(r?.uitgesteld && !r.omgeleid);
     bericht = Boolean(r?.verstuurd && !r.omgeleid && r.mail);
   } catch {
     // Het adres staat goed; het scherm zegt dat de mail niet vertrok.
   }
-  return json({ ok: true, bericht });
+  return json({ ok: true, bericht, later });
 }
 
 /** POST /api/admin/aanmeldingen/weg  { email } */

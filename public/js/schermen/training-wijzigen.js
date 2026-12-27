@@ -69,9 +69,10 @@ export function voorbeeld(p) {
 /** Wat er gebeurd is, als één zin. */
 export function uitslag(b) {
   const wat = { afgelasten: 'De training is afgelast.', verplaatsen: 'De training is verplaatst.', herstellen: 'De training gaat toch door.' }[b.actie];
-  const { verstuurd, omgeleid, niet, reden } = b.berichten;
+  const { verstuurd, uitgesteld, omgeleid, niet, reden } = b.berichten;
   const delen = [wat];
   if (verstuurd) delen.push(`${meervoud(verstuurd, 'persoon is', 'personen zijn')} verwittigd.`);
+  if (uitgesteld) delen.push(`Bij ${uitgesteld === 1 ? '1 persoon' : `${uitgesteld} personen`} vertrekt minstens één mail later, want de daggrens is bereikt. Is het dringend, bel dan.`);
   if (omgeleid) delen.push(`${meervoud(omgeleid, 'bericht ging', 'berichten gingen')} naar het testadres, niet naar de mensen zelf.`);
   if (niet) delen.push(`${meervoud(niet, 'persoon kreeg', 'personen kregen')} geen bericht${reden ? ` (${reden})` : ''}: verwittig hen zelf.`);
   return delen.join(' ');

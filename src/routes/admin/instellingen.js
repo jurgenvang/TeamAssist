@@ -6,6 +6,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { DAGGRENS_STANDAARD } from '../../lib/maildienst.js';
 import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
@@ -25,6 +26,11 @@ export const INSTELBAAR = {
   },
   bericht_omleidadres: { soort: 'tekst', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
   mail_afzender: { soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
+  // De daggrens (0.69.0, src/lib/maildienst.js).
+  mail_daggrens: {
+    soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
+    uitleg: 'Het gratis plan van Resend laat er 100 toe, aanmeldcodes inbegrepen. Wat er niet bij kan, vertrekt later. Neem je een betalend plan, zet hier dan een hoger getal.',
+  },
   // Een dag van het jaar, als 'mm-dd' (0.63.0).
   opkuis_vorig_seizoen: {
     soort: 'dagmaand',
@@ -101,6 +107,10 @@ export async function instellingBewaren(ctx) {
 
   if (def.soort === 'keuze' && !def.keuzes.includes(waarde)) {
     return fout(400, `waarde moet een van deze zijn: ${def.keuzes.join(', ')}`);
+  }
+
+  if (def.soort === 'getal' && !(/^\d{1,6}$/.test(waarde) && Number(waarde) >= def.van && Number(waarde) <= def.tot)) {
+    return fout(400, `geef een getal van ${def.van} tot ${def.tot}`);
   }
 
   if (def.soort === 'dagmaand' && !isDagMaand(waarde)) return fout(400, 'die dag bestaat niet elk jaar');

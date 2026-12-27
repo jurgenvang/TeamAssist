@@ -101,6 +101,7 @@ test('uitvoeren bewaart de mededeling, mailt in één batch en vult Mijn bericht
 
 test('meer dan honderd ontvangers gaan in groepen van honderd', async () => {
   const db = zetKlaar();
+  db._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('mail_daggrens', '1000')`);
   const ins = db._sqlite.prepare(`INSERT INTO personen (id, email) VALUES (?, ?)`);
   const acc = db._sqlite.prepare(`INSERT INTO accounts (sub, persoon_id, email) VALUES (?, ?, ?)`);
   for (let i = 0; i < 150; i++) { ins.run(`p${i}`, `p${i}@x.be`); acc.run(`sub${i}`, `p${i}`, `p${i}@x.be`); }

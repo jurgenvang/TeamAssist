@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.68.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.69.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -55,6 +55,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'gewiste_personen'),
   ('table', 'instellingen'),
   ('table', 'logboek'),
+  ('table', 'mail_teller'),
+  ('table', 'mail_wachtrij'),
   ('table', 'mededeling_gezien'),
   ('table', 'mededelingen'),
   ('table', 'mijnclub_ploegen'),
@@ -145,6 +147,17 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('logboek', 'wat'),
   ('logboek', 'details'),
   ('logboek', 'afgehandeld'),
+  ('mail_teller', 'uur'),
+  ('mail_teller', 'aantal'),
+  ('mail_wachtrij', 'id'),
+  ('mail_wachtrij', 'persoon_id'),
+  ('mail_wachtrij', 'email'),
+  ('mail_wachtrij', 'onderwerp'),
+  ('mail_wachtrij', 'tekst'),
+  ('mail_wachtrij', 'html'),
+  ('mail_wachtrij', 'dringend'),
+  ('mail_wachtrij', 'geldig_tot'),
+  ('mail_wachtrij', 'aangemaakt'),
   ('mededeling_gezien', 'mededeling_id'),
   ('mededeling_gezien', 'persoon_id'),
   ('mededeling_gezien', 'weggeklikt_op'),
@@ -471,7 +484,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.68.0' AS naam
+       'structuur versie 0.69.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

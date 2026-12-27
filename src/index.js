@@ -59,6 +59,7 @@ import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './ro
 import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
+import { mailsTonen } from './routes/admin/mails.js';
 import { aanmeldhulp } from './routes/aanmeldhulp.js';
 import { aanmeldingenTonen, aanmeldingKoppelen, aanmeldingWeg } from './routes/admin/aanmeldingen.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
@@ -293,6 +294,7 @@ export const ROUTES = [
     doe: teamLeden,
   },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
+  { methode: 'GET', pad: '/api/admin/mails', recht: 'systeem.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/koppelen', recht: 'personen.beheren', doe: aanmeldingKoppelen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/weg', recht: 'personen.beheren', doe: aanmeldingWeg },

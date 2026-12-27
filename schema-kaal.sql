@@ -29,6 +29,8 @@ DROP TABLE IF EXISTS instellingen;
 DROP TABLE IF EXISTS mededeling_gezien;
 DROP TABLE IF EXISTS mededelingen;
 DROP TABLE IF EXISTS push_abonnementen;
+DROP TABLE IF EXISTS mail_wachtrij;
+DROP TABLE IF EXISTS mail_teller;
 DROP TABLE IF EXISTS berichten;
 DROP TABLE IF EXISTS logboek;
 DROP TABLE IF EXISTS ouder_toestemming;
@@ -217,6 +219,25 @@ CREATE TABLE berichten (
 );
 
 CREATE INDEX idx_berichten_persoon ON berichten (persoon_id, verzonden);
+
+CREATE TABLE mail_teller (
+  uur    TEXT PRIMARY KEY,
+  aantal INTEGER NOT NULL
+);
+
+CREATE TABLE mail_wachtrij (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  persoon_id TEXT,
+  email      TEXT,
+  onderwerp  TEXT NOT NULL,
+  tekst      TEXT NOT NULL,
+  html       TEXT,
+  dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
+  geldig_tot TEXT NOT NULL,
+  aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  CHECK (persoon_id IS NOT NULL OR email IS NOT NULL)
+);
 
 CREATE TABLE push_abonnementen (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,

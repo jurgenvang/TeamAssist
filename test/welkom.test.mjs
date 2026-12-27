@@ -139,7 +139,7 @@ test('elke hoedanigheid heeft haar alinea, en een beheerder krijgt er geen dubbe
 
 test('mislukt het versturen, dan telt niemand als verwelkomd', async () => {
   const db = zetKlaar();
-  const uit = await stuur(db, { groep: 'iedereen', uitvoeren: true }, { resend: 429 });
+  const uit = await stuur(db, { groep: 'iedereen', uitvoeren: true }, { resend: 500 });
   assert.deepEqual([uit.verstuurd, uit.mislukt], [0, 5]);
   assert.equal(namen(await stuur(db, { groep: 'iedereen' })).length, 5);
 });
@@ -194,16 +194,17 @@ test('het logboek zegt wie ze kreeg, ook na honderd ontvangers en in één query
     s.exec(`INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('x${i}', 'Nr', '${String(i).padStart(3, '0')}', 'x${i}@x.be');
             INSERT INTO rollen (persoon_id, rol) VALUES ('x${i}', 'YO')`);
   }
+  s.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('mail_daggrens', '1000')`);
   let queries = 0;
   const geteld = { ...db, prepare: (q) => { queries += 1; return db.prepare(q); } };
   const uit = await stuur(geteld, { groep: 'officials', uitvoeren: true });
   assert.equal(uit.verstuurd, 231);
   assert.equal(new Set(uit.mails.map((m) => m.to)).size, 231);
   assert.equal(bewaard(db).length, 231);
-  assert.ok(queries < 15, `${queries} queries`);
+  assert.ok(queries < 25, `${queries} queries`);
   const log = s.prepare(`SELECT * FROM logboek WHERE wat = 'welkomstmail verstuurd'`).get();
   assert.equal(log.wie, 'baas');
-  assert.match(log.details, /^231 verstuurd, 0 mislukt — Nr 000, .* en nog 211$/);
+  assert.match(log.details, /^231 verstuurd, 0 later, 0 mislukt — Nr 000, .* en nog 211$/);
 });
 
 test('een mededeling geeft iedereen nog altijd dezelfde tekst, bewaard zoals ze vertrok', async () => {

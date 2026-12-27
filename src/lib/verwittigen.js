@@ -30,7 +30,7 @@
 //  'normaal'  — echt versturen naar de echte ontvanger. Bij succes komt het
 //               in `berichten`; bij een mislukking enkel in het logboek.
 
-import { verstuurMail, verstuurMailBatch } from './mailer.js';
+import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
 import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
 import { logSchrijf } from './logboek.js';
@@ -132,9 +132,20 @@ function pushTekst(kort, inhoud) {
  * niet naar een testadres omgeleid worden, en naar de echte persoon mag ze
  * dan net niet.
  *
- * @returns {{verstuurd, omgeleid?, mail?, push?, reden?}}
+ * @param {boolean} [bericht.dringend]  gaat voor bij de daggrens van de mails
+ *   (maildienst.js). Standaard volgens de soort.
+ * @param {string} [bericht.geldigTot]  tot wanneer een mail die moet wachten nog
+ *   zin heeft; standaard drie dagen.
+ *
+ * `uitgesteld`: minstens één mail vertrekt later. Het bericht staat dan wel al in
+ * Mijn berichten, en `verstuurd` is waar.
+ *
+ * @returns {{verstuurd, omgeleid?, mail?, push?, uitgesteld?, reden?}}
  */
-export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false, mailInhoud = null }) {
+export async function verwittig(ctx, {
+  persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false, mailInhoud = null,
+  dringend = DRINGEND.includes(soort), geldigTot = null,
+}) {
   const { db } = ctx;
   const als = ctx.env?.ALS_PERSOON ?? null;
   if (als) {
@@ -172,12 +183,15 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
     return { verstuurd: false, reden: 'modus uit' };
   }
 
-  const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, { onderwerp, inhoud, kort, mailInhoud: als ? null : mailInhoud });
+  const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, {
+    onderwerp, inhoud, kort, mailInhoud: als ? null : mailInhoud, wachten: { dringend, geldigTot, altijd },
+  });
 
   // De kopie: het onderwerp zegt voor wie, en de mail zegt het nog eens bovenaan.
   // Geen eigen rij in `berichten` — de ouder ziet het bericht van zijn kind in
   // zijn eigen Mijn berichten (berichten.js), zodat er één exemplaar is.
   let ouderBereikt = 0;
+  let uitgesteld = Boolean(zelf.uitgesteld);
   const naam = `${persoon?.voornaam ?? ''} ${persoon?.achternaam ?? ''}`.trim();
   for (const ouder of ouders) {
     const kopie = await bezorg(ctx, modus, ouder, {
@@ -185,8 +199,10 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
       inhoud: `Dit bericht is voor ${naam}.\n\n${inhoud}`,
       mailInhoud: mailInhoud && (async (...x) => `Dit bericht is voor ${naam}.\n\n${await mailInhoud(...x)}`),
       kort: kort ? `Voor ${persoon.voornaam || naam}: ${kort}` : null,
+      wachten: { dringend, geldigTot, altijd },
     });
     if (kopie.verstuurd) ouderBereikt += 1;
+    if (kopie.uitgesteld) uitgesteld = true;
   }
 
   if (!zelf.verstuurd && !ouderBereikt) {
@@ -201,7 +217,7 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
     return { verstuurd: false, reden: zelf.reden };
   }
 
-  if (modus === 'omleiden') return { verstuurd: true, omgeleid: true, ouders: ouderBereikt };
+  if (modus === 'omleiden') return { verstuurd: true, omgeleid: true, ouders: ouderBereikt, uitgesteld };
 
   // modus === 'normaal': aangekomen bij de persoon, bij een ouder, of beide.
   // Eén rij, bij de persoon zelf — Mijn berichten hoort een bericht niet twee
@@ -209,10 +225,10 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
   // die vertrok, anders push; kwam het enkel bij de ouders, dan 'mail'.
   await db
     .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, is_test) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-    .bind(persoon_id, zelf.mail || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort, als ? 1 : 0)
+    .bind(persoon_id, zelf.mail || zelf.uitgesteld || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort, als ? 1 : 0)
     .run();
 
-  return { verstuurd: true, omgeleid: false, mail: zelf.mail, push: zelf.push, ouders: ouderBereikt };
+  return { verstuurd: true, omgeleid: false, mail: zelf.mail, push: zelf.push, ouders: ouderBereikt, uitgesteld };
 }
 
 /**
@@ -220,9 +236,9 @@ export async function verwittig(ctx, { persoon_id, onderwerp, inhoud, soort = nu
  * omgeleid. Schrijft niets in `berichten` — dat beslist verwittig(), dat weet
  * voor wie het bericht eigenlijk is.
  *
- * @returns {{verstuurd, mail, push, reden?}}
+ * @returns {{verstuurd, mail, push, uitgesteld?, reden?}}
  */
-async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInhoud = null }) {
+async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInhoud = null, wachten = {} }) {
   const { db, env } = ctx;
   // De terugval op 'mail' is defensief: kanaal_voorkeur is NOT NULL DEFAULT
   // 'mail', dit pad bestaat enkel voor een rij die buiten de app om veranderde.
@@ -236,6 +252,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
   const mailNodig = voorkeur !== 'push' || push.verstuurd === 0;
 
   let mail = false;
+  let uitgesteld = false;
   if (mailNodig) {
     if (!ontvanger.email) {
       if (push.verstuurd === 0) return { verstuurd: false, mail: false, push: 0, reden: 'geen e-mailadres' };
@@ -260,8 +277,12 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
       try {
         // Omgeleid naar het testadres: een link die daar getikt wordt, mag niets bewaren.
         const tekst = mailInhoud ? await mailInhoud(ontvanger, { test: modus === 'omleiden' }) : inhoud;
-        await verstuurMail({ van, naar: bestemming, onderwerp, tekst, html: mailInhoud ? mailHtml(tekst) : null }, env);
-        mail = true;
+        const hoe = await mailOfWacht({ db, env }, { van, naar: bestemming, onderwerp, tekst, html: mailInhoud ? mailHtml(tekst) : null }, {
+          ...wachten, persoon_id: modus === 'normaal' ? ontvanger.id : null,
+        });
+        if (hoe === 'te laat') throw new Error('de daggrens van de mails is bereikt, en later heeft geen zin');
+        mail = hoe === 'verstuurd';
+        uitgesteld = hoe === 'uitgesteld';
       } catch (e) {
         await logSchrijf(db, {
           soort: 'fout',
@@ -275,10 +296,10 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
       if (modus === 'omleiden') {
         await logSchrijf(db, {
           soort: 'beheer',
-          wat: 'bericht verstuurd (omgeleid)',
+          wat: uitgesteld ? 'bericht wacht op de daggrens (omgeleid)' : 'bericht verstuurd (omgeleid)',
           details: `voor ${ontvanger.email}, echt naar ${bestemming}: ${onderwerp}`,
         });
-        return { verstuurd: true, mail: true, push: 0 };
+        return { verstuurd: true, mail, uitgesteld, push: 0 };
       }
     }
   }
@@ -293,7 +314,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
     });
   }
 
-  return { verstuurd: true, mail, push: push.verstuurd };
+  return { verstuurd: true, mail, uitgesteld, push: push.verstuurd };
 }
 
 /** Zoveel testmails per persoon per uur: het gratis plan van Resend geeft er honderd per dag, voor de hele club. */
@@ -313,7 +334,7 @@ const TESTREGEL = 'testbericht aan zichzelf';
  * krijgen, is dat van wie op de knop drukte. De mail gaat dan naar het
  * testadres, zoals elke mail. In de modus 'uit' vertrekt niets, ook geen test.
  *
- * @returns {{modus, mail?: 'verstuurd'|'omgeleid'|'mislukt'|'geen adres'|'geen omleidadres'|'te veel', push?: {verstuurd, verlopen, toestellen}}}
+ * @returns {{modus, mail?: 'verstuurd'|'omgeleid'|'mislukt'|'geen adres'|'geen omleidadres'|'te veel'|'uitgesteld', push?: {verstuurd, verlopen, toestellen}}}
  */
 export async function verwittigTest(ctx, persoon_id) {
   const { db, env } = ctx;
@@ -350,15 +371,17 @@ async function testmail({ db, env }, persoon_id, modus) {
   const onderwerp = 'TeamAssist — testbericht';
   const tekst = 'Als je dit leest, werken mails van TeamAssist.';
   try {
-    await verstuurMail(
+    const hoe = await mailOfWacht(
+      { db, env },
       {
         van: (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>',
         naar,
         onderwerp,
         tekst: modus === 'omleiden' ? `[Omgeleid: bedoeld voor ${persoon.email}]\n\n${tekst}` : tekst,
       },
-      env
+      { persoon_id: modus === 'omleiden' ? null : persoon_id }
     );
+    if (hoe === 'uitgesteld') return 'uitgesteld';
     return modus === 'omleiden' ? 'omgeleid' : 'verstuurd';
   } catch (e) {
     // De reden van Resend is voor een beheerder, niet voor wie op de knop drukte.
@@ -384,13 +407,14 @@ async function testmail({ db, env }, persoon_id, modus) {
  * @param {string|function} bericht.inhoud  dezelfde tekst voor iedereen, of een
  *   functie die ze per ontvanger maakt (de welkomstmail, 0.53.0). Bij omleiden
  *   vertrekt dan de tekst van de eerste ontvanger, als voorbeeld.
- * @returns {{verstuurd, mislukt, zonderMail, omgeleid?, reden?}}
+ * @param {string} [bericht.geldigTot]  zie verwittig()
+ * @returns {{verstuurd, uitgesteld, mislukt, zonderMail, omgeleid?, reden?}}
  */
-export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null }) {
+export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null, geldigTot = null }) {
   const { db, env } = ctx;
   const metMail = ontvangers.filter((o) => o.email);
   const zonderMail = ontvangers.length - metMail.length;
-  const uitkomst = { verstuurd: 0, mislukt: 0, zonderMail };
+  const uitkomst = { verstuurd: 0, uitgesteld: 0, mislukt: 0, zonderMail };
   const tekstVoor = typeof inhoud === 'function' ? inhoud : () => inhoud;
   if (!metMail.length) return uitkomst;
   if (env?.ALS_PERSOON) {
@@ -423,7 +447,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     }
     const tekst = `[Omgeleid: bedoeld voor ${metMail.length} ontvanger(s)]\n\n${tekstVoor(metMail[0])}`;
     try {
-      await verstuurMail({ van, naar: omleidadres, onderwerp, tekst }, env);
+      await mailOfWacht({ db, env }, { van, naar: omleidadres, onderwerp, tekst }, { geldigTot });
     } catch (e) {
       await logSchrijf(db, {
         soort: 'fout',
@@ -443,23 +467,23 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
 
   for (let i = 0; i < metMail.length; i += 100) {
     const groep = metMail.slice(i, i + 100).map((o) => ({ id: o.id, email: o.email, tekst: tekstVoor(o) }));
-    try {
-      await verstuurMailBatch(
-        groep.map((o) => ({ van, naar: o.email, onderwerp, tekst: o.tekst })),
-        env
-      );
-    } catch (e) {
-      uitkomst.mislukt += groep.length;
+    const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot });
+    if (uit.mislukt) {
+      const aantal = groep.length - uit.uitgesteld;
+      uitkomst.mislukt += aantal;
       await logSchrijf(db, {
         soort: 'fout',
         wat: 'bericht versturen mislukt',
-        details: `${groep.length} ontvangers (${groep[0].email} …): ${onderwerp} — ${e.message}`,
+        details: `${aantal} ontvangers (${groep[0].email} …): ${onderwerp} — ${uit.mislukt.message}`,
         afgehandeld: 0,
       });
-      continue;
+      groep.splice(0, aantal);
     }
-    // Enkel wie in een geslaagde batch zat: 'Mijn berichten' toont wat echt
-    // vertrok, zoals bij verwittig().
+    uitkomst.verstuurd += uit.verstuurd;
+    uitkomst.uitgesteld += uit.uitgesteld;
+    if (!groep.length) continue;
+    // Enkel wie in een geslaagde batch zat, of van wie de mail wacht: 'Mijn
+    // berichten' toont wat vertrok of nog vertrekt, zoals bij verwittig().
     // In één query per batch (0.53.0): D1 staat per verzoek maar een beperkt
     // aantal queries toe, en één per ontvanger haalt dat bij een hele club niet.
     await db
@@ -469,7 +493,6 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
       )
       .bind(JSON.stringify(groep.map(({ id, tekst }) => ({ id, tekst }))), onderwerp, soort, kort)
       .run();
-    uitkomst.verstuurd += groep.length;
   }
   return uitkomst;
 }
@@ -517,7 +540,7 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
 
   for (const adres of naar) {
     try {
-      await verstuurMail({ van, naar: adres, onderwerp, tekst }, env);
+      await mailOfWacht({ db, env }, { van, naar: adres, onderwerp, tekst }, { dringend: true });
       uitkomst.verstuurd += 1;
     } catch (e) {
       uitkomst.mislukt += 1;

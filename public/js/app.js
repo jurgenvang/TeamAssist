@@ -15,6 +15,7 @@ import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
 import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
+import { laadMails } from './schermen/mails.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
@@ -205,6 +206,7 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'dagelijksbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
+    if (mag('systeem.beheren')) laadMails();
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) {
       laadDagelijksOfficials();

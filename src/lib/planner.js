@@ -49,6 +49,11 @@ export function takenVoorUur(uur, dag) {
   if (uur === 7) taken.push('herinnering-ochtend');
   if (uur === 8 && dag === 1) taken.push('weekoverzicht');
 
+  // Mails die op de daggrens wachten (0.69.0). Niet 's nachts: dan maakt een
+  // melding van je mailprogramma je wakker. En niet om 21 uur: dan gebruikt de
+  // bond bijna alle oproepen die een Worker mag doen.
+  if (uur >= 7 && uur <= 20) taken.push('mails');
+
   // Is het seizoen voorbij en het nieuwe niet gestart (0.67.0)?
   if (uur === 9 && dag === 1) taken.push('seizoen');
 

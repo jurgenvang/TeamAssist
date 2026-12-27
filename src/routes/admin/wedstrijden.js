@@ -9,6 +9,7 @@
 // en taken. Elke UPDATE hier filtert daarom ook op team_guid — enkel op
 // wedstrijd_guid zou de andere ploeg mee overschrijven.
 
+import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { voerBundelUit } from '../../lib/bundel.js';
@@ -55,7 +56,7 @@ async function meldWijziging(ctx, ploeg, seizoen, w) {
     `Was: ${wedstrijdBeschrijving(w.was)}\n` +
     `Wordt: ${wedstrijdBeschrijving(w)}`;
   for (const persoon of begeleiding) {
-    await verwittig(ctx, { persoon_id: persoon.id, onderwerp, inhoud, soort: 'wedstrijd' });
+    await verwittig(ctx, { persoon_id: persoon.id, onderwerp, inhoud, soort: 'wedstrijd', geldigTot: [totActiviteit(w.was.datum, w.was.begin), totActiviteit(w.datum, w.begin)].sort()[0] });
   }
   return begeleiding.length;
 }
@@ -225,6 +226,7 @@ export async function verwittigVolgers(ctx, ploegen, uitslagen) {
       await verwittig(ctx, {
         persoon_id: persoonId,
         soort: 'wedstrijd',
+        dringend: false, // enkel ter info: wie erbij moet zijn, krijgt een eigen bericht
         onderwerp: `Mijn club — ${lijst.length === 1 ? '1 wijziging' : `${lijst.length} wijzigingen`}`,
         kort: lijst.length === 1 ? lijst[0] : `${lijst.length} wijzigingen bij de ploegen die je volgt`,
         inhoud: `Bij de ploegen die je volgt in Mijn club:\n\n${lijst.map((r) => `• ${r}`).join('\n')}`,

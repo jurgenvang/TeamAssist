@@ -436,8 +436,11 @@ Of de lijst binnenkomt: `GET /api/admin/officials/woensdaglijst`.
 Op `omleiden` gaat er één voorbeeld naar het omleidadres, en telt het niet mee.
 
 Het gratis plan van Resend laat honderd mails per dag toe, voor alles samen.
-Verstuur dus per groep of ploeg. Mislukt een batch, dan zit wie erin zat er de
-volgende keer gewoon weer bij.
+Sinds 0.69.0 bewaakt de app dat zelf (`src/lib/maildienst.js`, instelling *Hoogstens
+zoveel mails per dag*): gewone berichten tot 60 %, dringende tot 90 %, de rest is
+voor aanmeldcodes. Wat er niet bij kan, vertrekt later, elk uur tussen 7 en 20 uur.
+Met een betalend plan zet je de instelling hoger. Mislukt een batch, dan zit wie
+erin zat er de volgende keer gewoon weer bij.
 
 De handleiding voor de gebruikers is `public/handleiding.html`.
 De privacyverklaring staat in `src/lib/privacy.js`; `public/privacy.html` toont ze pas na publicatie.

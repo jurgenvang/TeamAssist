@@ -230,3 +230,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   juni wordt afgesloten in juli (0.67.0).
 - **Kijk na of een tabel ooit gevuld raakt voor je er een scherm op bouwt.** `aanmeldingen_wachtrij` bestond sinds het
   begin, maar `aanmeldlink` houdt onbekende adressen al vóór Supabase tegen, dus er kwam bijna nooit iets in (0.68.0).
+- **De daggrens van Resend geldt ook voor de aanmeldcodes**, en de bronnen spreken elkaar tegen over wanneer ze
+  herbegint. Tel daarom over 24 uur en hou een deel vrij. Een nieuwe soort bericht die niet kan wachten, moet in
+  `DRINGEND` (`maildienst.js`); een bericht dat snel veroudert, geeft `geldigTot` mee (0.69.0).
+- **Eén ongeldig adres laat bij Resend de hele batch mislukken** (400 of 422). In een wachtrij moet zo'n mail eruit,
+  anders houdt ze elk uur de rest tegen (0.69.0).
+- **Geen extra taak om 21 of 22 uur**: dan gebruikt de bond bijna alle oproepen die een Worker mag doen (0.69.0).

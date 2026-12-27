@@ -178,6 +178,7 @@ test('berichten van de verwijderde persoon gaat volledig mee weg', async () => {
   const db = zetKlaar();
   persoonKlaarVoorVerwijdering(db);
   db._sqlite.exec(`INSERT INTO berichten (persoon_id, kanaal, onderwerp) VALUES ('p1', 'mail', 'test')`);
+  db._sqlite.exec(`INSERT INTO mail_wachtrij (persoon_id, onderwerp, tekst, geldig_tot) VALUES ('p1', 'test', 'x', '2999-01-01')`);
   await verwijderInactievePersonenOp(db);
   assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM berichten WHERE persoon_id = 'p1'`).get().n, 0);
 });

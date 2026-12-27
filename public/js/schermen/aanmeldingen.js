@@ -60,7 +60,7 @@ async function koppel(email, knop) {
     return toon('aanmeldingenmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
   }
   await laadAanmeldingen();
-  toon('aanmeldingenmelding', `${naam} kan zich nu aanmelden met ${email}. ${uit.body.bericht ? 'Er vertrok een mail.' : 'Er vertrok geen mail: laat het zelf weten.'}`);
+  toon('aanmeldingenmelding', `${naam} kan zich nu aanmelden met ${email}. ${uit.body.bericht ? 'Er vertrok een mail.' : uit.body.later ? 'De mail vertrekt later: de daggrens is bereikt.' : 'Er vertrok geen mail: laat het zelf weten.'}`);
 }
 
 async function haalWeg(email) {

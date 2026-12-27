@@ -153,6 +153,7 @@ export function testberichtTekst({ modus, mail, push }) {
     mislukt: 'Mail: mislukt. De reden staat in het logboek van de beheerder.',
     'geen adres': 'Mail: niet verstuurd, want de club heeft geen e-mailadres van je.',
     'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld.',
+    uitgesteld: 'Mail: vertrekt later. Er zijn vandaag al bijna zoveel mails verstuurd als er kunnen.',
     'te veel': 'Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.',
   }[mail];
   let pushTekst = 'Melding: geen enkel toestel ingeschreven.';
@@ -161,7 +162,7 @@ export function testberichtTekst({ modus, mail, push }) {
   return {
     tekst: `${mailTekst} ${pushTekst}`,
     // Geen toestel ingeschreven is geen fout: de meesten krijgen enkel mail.
-    fout: !['verstuurd', 'omgeleid'].includes(mail) || (push.toestellen > 0 && !push.verstuurd),
+    fout: !['verstuurd', 'omgeleid', 'uitgesteld'].includes(mail) || (push.toestellen > 0 && !push.verstuurd),
   };
 }
 

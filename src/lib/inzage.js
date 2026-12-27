@@ -100,11 +100,12 @@ export const GROEPEN = [
             FROM wedstrijdtaken k JOIN wedstrijden w ON w.id = k.wedstrijd_id WHERE k.persoon_id = ?1 ORDER BY w.datum DESC`,
   },
   {
-    naam: 'Berichten', tabellen: ['berichten', 'mededeling_gezien'], priveVoorOuder: true, wie: 'Jij, en je ouders als zij meelezen.',
+    naam: 'Berichten', tabellen: ['berichten', 'mededeling_gezien', 'mail_wachtrij'], priveVoorOuder: true, wie: 'Jij, en je ouders als zij meelezen.',
     hoelang: '120 dagen. De welkomstmail tot je vertrek.',
     sql: `SELECT verzonden, kanaal, onderwerp, inhoud, gelezen_op AS gelezen FROM berichten WHERE persoon_id = ?1
           UNION ALL SELECT mg.weggeklikt_op, 'app', 'mededeling weggeklikt', m.tekst, NULL
             FROM mededeling_gezien mg JOIN mededelingen m ON m.id = mg.mededeling_id WHERE mg.persoon_id = ?1
+          UNION ALL SELECT aangemaakt, 'mail die nog vertrekt', onderwerp, NULL, NULL FROM mail_wachtrij WHERE persoon_id = ?1
           ORDER BY 1 DESC`,
   },
   {
