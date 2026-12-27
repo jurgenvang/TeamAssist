@@ -14,14 +14,14 @@
 // dezelfde avond, dan houdt taak_runs de tweede tegen.
 
 import { antwoordSleutel, maakLink, linkRegels, APP } from './antwoordlink.js';
-import { verwittig } from './verwittigen.js';
+import { verwittigBundel } from './verwittigen.js';
 import { alsTijd } from './maildienst.js';
 import { logSchrijf } from './logboek.js';
 import { opgaveSluit } from './aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, dagTekst, plusDagen } from './klok.js';
 
-// Een Worker mag per aanroep maar een beperkt aantal oproepen doen, en één
-// bericht kost er een handvol. Wat erboven zit, komt in het logboek.
+// Meer kan het gratis plan van Resend op één dag niet versturen. Wat erboven zit,
+// komt in het logboek.
 export const MAX_PERSONEN = 100;
 // Verder vooruit kijken heeft geen zin: niemand zet een termijn van drie weken.
 const DAGEN_VOORUIT = 21;
@@ -31,7 +31,7 @@ export const activiteitNaam = (r) => (r.soort === 'training'
   ? `Training ${r.naam_kort || r.ploeg_naam}`
   : `${r.naam_kort || r.ploeg_naam} tegen ${r.tegenstander ?? '?'}`);
 
-const regelVan = (a) => `${a.naam}: ${dagTekst(a.datum)} om ${a.begin}${a.plaats ? `, ${a.plaats}` : ''} — antwoord morgen voor ${a.sluit}`;
+const regelVan = (a) => `${a.naam}: ${dagTekst(a.datum)} om ${a.begin}${a.plaats ? `, ${a.plaats}` : ''} — antwoord ${a.sluit}`;
 
 /**
  * De mail zelf (0.66.0): dezelfde tekst, met bij elke activiteit de twee
@@ -94,9 +94,46 @@ async function activiteitenDieSluiten(db, seizoen, vandaag) {
     .filter((r) => brusselDatum(r.moment) === morgen)
     .map((r) => ({
       ...r,
-      sluit: brusselTijd(r.moment),
+      sluit: `morgen voor ${brusselTijd(r.moment)}`,
       naam: activiteitNaam(r),
     }));
+}
+
+/**
+ * Wie erbij hoort en nog niets zei. Een uitgesloten speler hoeft niet te
+ * antwoorden, en kan het ook niet. Wie niet op een gepubliceerde selectie
+ * staat, hoeft er niet te zijn (0.58.0).
+ */
+export async function wieNietAntwoordde(db, activiteiten, seizoen) {
+  return (
+    await db
+      .prepare(
+        `SELECT json_extract(j.value, '$.soort') AS soort, json_extract(j.value, '$.id') AS id, p.id AS persoon_id, p.voornaam, p.achternaam
+           FROM json_each(?1) j
+           JOIN team_spelers ts ON ts.team_guid = json_extract(j.value, '$.team') AND ts.seizoen = ?2
+           JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+           LEFT JOIN aanwezigheden a ON a.soort = json_extract(j.value, '$.soort')
+                AND a.activiteit_id = json_extract(j.value, '$.id') AND a.persoon_id = p.id
+          WHERE a.opgave_status IS NULL AND coalesce(a.uitgesloten, 0) = 0
+            AND (json_extract(j.value, '$.selectie') = 0 OR EXISTS (
+              SELECT 1 FROM wedstrijdselecties s WHERE s.wedstrijd_id = json_extract(j.value, '$.id') AND s.persoon_id = p.id))
+          ORDER BY p.id`
+      )
+      .bind(JSON.stringify(activiteiten.map((a) => ({ soort: a.soort, id: a.id, team: a.team_guid, selectie: a.selectie }))), seizoen)
+      .all()
+  ).results ?? [];
+}
+
+/** De herinnering versturen. `lijst`: [persoon_id, { voornaam, activiteiten }]. */
+export async function stuurOpgave(ctx, lijst) {
+  if (!lijst.length) return { verstuurd: 0, uitgesteld: 0, niet: 0, namen: [], reden: null };
+  const sleutel = await antwoordSleutel(ctx.db, { maken: true });
+  return verwittigBundel(ctx, lijst.map(([persoon_id, p]) => ({
+    persoon_id, ...tekstOpgave(p),
+    // Na de eerste termijn klopt de mail niet meer.
+    geldigTot: alsTijd(new Date(Math.min(...p.activiteiten.map((a) => a.moment)))),
+    mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, hoe),
+  })), { soort: 'herinnering' });
 }
 
 /** Elke avond om 19 uur (planner.js). */
@@ -111,26 +148,7 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
   const activiteiten = await activiteitenDieSluiten(db, seizoen.code, brusselDatum(nu));
   if (!activiteiten.length) return { activiteiten: 0, personen: 0, verstuurd: 0 };
 
-  // Wie erbij hoort en nog niets zei. Een uitgesloten speler hoeft niet te
-  // antwoorden, en kan het ook niet. Wie niet op een gepubliceerde selectie
-  // staat, hoeft er niet te zijn (0.58.0).
-  const wie = (
-    await db
-      .prepare(
-        `SELECT json_extract(j.value, '$.soort') AS soort, json_extract(j.value, '$.id') AS id, p.id AS persoon_id, p.voornaam
-           FROM json_each(?1) j
-           JOIN team_spelers ts ON ts.team_guid = json_extract(j.value, '$.team') AND ts.seizoen = ?2
-           JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
-           LEFT JOIN aanwezigheden a ON a.soort = json_extract(j.value, '$.soort')
-                AND a.activiteit_id = json_extract(j.value, '$.id') AND a.persoon_id = p.id
-          WHERE a.opgave_status IS NULL AND coalesce(a.uitgesloten, 0) = 0
-            AND (json_extract(j.value, '$.selectie') = 0 OR EXISTS (
-              SELECT 1 FROM wedstrijdselecties s WHERE s.wedstrijd_id = json_extract(j.value, '$.id') AND s.persoon_id = p.id))
-          ORDER BY p.id`
-      )
-      .bind(JSON.stringify(activiteiten.map((a) => ({ soort: a.soort, id: a.id, team: a.team_guid, selectie: a.selectie }))), seizoen.code)
-      .all()
-  ).results ?? [];
+  const wie = await wieNietAntwoordde(db, activiteiten, seizoen.code);
 
   const per = new Map();
   for (const a of activiteiten) {
@@ -141,18 +159,9 @@ export async function herinnerOpgave(ctx, { nu = new Date() } = {}) {
     }
   }
 
-  let verstuurd = 0;
   const lijst = [...per];
-  const sleutel = lijst.length ? await antwoordSleutel(db, { maken: true }) : null;
-  for (const [persoon_id, p] of lijst.slice(0, MAX_PERSONEN)) {
-    const uit = await verwittig(ctx, {
-      persoon_id, soort: 'herinnering', ...tekstOpgave(p),
-      // Na de eerste termijn klopt de mail niet meer.
-      geldigTot: alsTijd(new Date(Math.min(...p.activiteiten.map((a) => a.moment)))),
-      mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, hoe),
-    }).catch(() => ({ verstuurd: false }));
-    if (uit?.verstuurd) verstuurd += 1;
-  }
+  const uit = await stuurOpgave(ctx, lijst.slice(0, MAX_PERSONEN));
+  const verstuurd = uit.omgeleid ?? uit.verstuurd;
   if (lijst.length > MAX_PERSONEN) {
     await logSchrijf(db, {
       soort: 'taak',

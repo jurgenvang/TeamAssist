@@ -15,7 +15,7 @@ import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
-import { verwittig } from '../../lib/verwittigen.js';
+import { verwittigBundel } from '../../lib/verwittigen.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst } from '../../lib/klok.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
@@ -268,22 +268,11 @@ export async function trainingWijzigen(ctx) {
   ]);
 
   const berichtBegeleiding = tekstWijziging(gegevens);
-  const berichten = { verstuurd: 0, uitgesteld: 0, omgeleid: 0, niet: 0, reden: null };
   // Een mail die moet wachten, heeft enkel zin voor de vroegste van de twee momenten.
   const geldigTot = [totActiviteit(training.datum, training.begin), totActiviteit(na.datum, na.begin)].sort()[0];
-  for (const r of rijen) {
-    const uit = await verwittig(ctx, { persoon_id: r.id, soort: 'training', geldigTot, ...(r.speler ? berichtSpeler : berichtBegeleiding) })
-      .catch((e) => ({ verstuurd: false, reden: String(e?.message ?? e) }));
-    if (uit.omgeleid) berichten.omgeleid += 1;
-    else if (uit.verstuurd) {
-      berichten.verstuurd += 1;
-      if (uit.uitgesteld) berichten.uitgesteld += 1;
-    }
-    else {
-      berichten.niet += 1;
-      berichten.reden ??= uit.reden ?? null;
-    }
-  }
+  const uit = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
+    .catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: rijen.length, reden: String(e?.message ?? e) }));
+  const berichten = { verstuurd: uit.verstuurd, uitgesteld: uit.uitgesteld, omgeleid: uit.omgeleid ?? 0, niet: uit.niet, reden: uit.reden };
 
   await logSchrijf(db, {
     soort: 'beheer',

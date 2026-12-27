@@ -62,7 +62,7 @@ test('kiezen is bewaren; lukt het niet, dan springt de keuze terug', async () =>
   const opslag = {};
   globalThis.localStorage = { getItem: (k) => opslag[k] ?? null, setItem: (k, v) => { opslag[k] = v; } };
   globalThis.document = {
-    documentElement: kleur, getElementById: (id) => (vakken[id] ??= vak()), querySelectorAll: () => [],
+    querySelector: () => null, documentElement: kleur, getElementById: (id) => (vakken[id] ??= vak()), querySelectorAll: () => [],
     body: { classList: { add() {}, remove() {} } }, addEventListener() {},
   };
   const verstuurd = [];

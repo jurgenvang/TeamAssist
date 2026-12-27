@@ -227,7 +227,7 @@ test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel o
   const oude = globalThis.fetch;
   globalThis.fetch = async (url, opties) => {
     if (String(url).includes('resend.com')) {
-      opgevangenMails.push(JSON.parse(opties.body));
+      opgevangenMails.push(...[JSON.parse(opties.body)].flat());
       return new Response(JSON.stringify({ id: 'x' }), { status: 200 });
     }
     return new Response('onverwacht', { status: 500 });
@@ -265,7 +265,7 @@ test('publiceren verwittigt enkel spelers van de eigen ploeg, geen begeleiding',
   const opgevangenMails = [];
   const oude = globalThis.fetch;
   globalThis.fetch = async (url, opties) => {
-    if (String(url).includes('resend.com')) opgevangenMails.push(JSON.parse(opties.body).to);
+    if (String(url).includes('resend.com')) opgevangenMails.push(...[JSON.parse(opties.body)].flat().map((m) => m.to));
     return new Response(JSON.stringify({ id: 'x' }), { status: 200 });
   };
   try {

@@ -33,7 +33,7 @@
 import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
 import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
-import { logSchrijf } from './logboek.js';
+import { logSchrijf, logSchrijfAlle } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
 
 // Aangemeld als iemand anders (T12): een derde begrenzing, naast bericht_modus.
@@ -469,7 +469,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     const groep = metMail.slice(i, i + 100).map((o) => ({ id: o.id, email: o.email, tekst: tekstVoor(o) }));
     const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot });
     if (uit.mislukt) {
-      const aantal = groep.length - uit.uitgesteld;
+      const aantal = uit.geprobeerd.length;
       uitkomst.mislukt += aantal;
       await logSchrijf(db, {
         soort: 'fout',
@@ -497,34 +497,60 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
   return uitkomst;
 }
 
+/** Zoveel meldingen op een toestel per bundel; daarna mail. Elke melding is een aparte oproep. */
+export const MAX_PUSH = 25;
+/** Zoveel oproepen om slechte adressen uit een geweigerde bundel te zoeken. */
+const MAX_ZOEKEN = 16;
+
 /**
- * Hetzelfde bericht aan de mensen van één ploeg, en aan de ouders die meelezen
- * (0.70.0, een bericht van de coach).
+ * Berichten aan veel mensen, met alle mails in één oproep (0.70.0 voor een ploeg,
+ * sinds 0.71.0 ook met een eigen tekst per persoon).
  *
  * Volgt per persoon dezelfde regels als verwittig(): zijn kanaal, en de ouders bij
- * een kind. Maar de mails vertrekken in één oproep. Een ploeg van vijftien kinderen
- * met elk twee ouders geeft er al meer dan veertig, en een Worker mag er per verzoek
- * maar vijftig doen. Een ouder met twee kinderen in de ploeg krijgt één mail.
+ * een kind. Maar een ploeg van vijftien kinderen met elk twee ouders geeft al meer
+ * dan veertig mails, en een Worker mag er per verzoek maar vijftig oproepen voor
+ * doen. Krijgt iemand twee keer precies hetzelfde (een ouder met twee kinderen in de
+ * ploeg), dan is dat één mail.
  *
- * @param {string[]} ids
- * @param {string} bericht.afzender  krijgt zelf geen mail, maar wel het bericht in
- *   Mijn berichten: zo kan hij nalezen wat hij stuurde.
- * @returns {{verstuurd, uitgesteld, niet, namen, omgeleid?, reden?}}  in personen, niet in mails
+ * @param {Array<{persoon_id, onderwerp, inhoud, kort?, mailInhoud?, geldigTot?}>} berichten
+ *   hoogstens één per persoon. De velden: zie verwittig().
+ * @param {string} [opties.afzender]  krijgt zelf geen mail, maar wel het bericht in
+ *   Mijn berichten: zo kan hij nalezen wat hij stuurde. Hij ziet op zijn scherm wie
+ *   niets kreeg; zonder afzender komt dat in het logboek.
+ * @param {boolean} [opties.ookVertrokken]  ook wie niet meer actief is: wie stopt met
+ *   fluiten, krijgt zijn laatste vergoeding nog te zien.
+ * @returns {{verstuurd, uitgesteld, niet, namen, omgeleid?, reden}}  in personen, niet in mails
  */
-export async function verwittigPloeg(ctx, ids, { onderwerp, inhoud, soort = null, kort = null, dringend = false, geldigTot = null, afzender = null }) {
+export async function verwittigBundel(ctx, berichten, { soort = null, dringend = DRINGEND.includes(soort), afzender = null, ookVertrokken = false } = {}) {
   const { db, env } = ctx;
+  if (env?.ALS_PERSOON) {
+    // Aangemeld als iemand anders: verwittig() houdt alles tegen, behalve naar hem.
+    let verstuurd = 0;
+    for (const b of berichten) if ((await verwittig(ctx, { ...b, soort, dringend })).verstuurd) verstuurd += 1;
+    return { verstuurd, uitgesteld: 0, niet: berichten.length - verstuurd, namen: [], reden: REDEN_ALS };
+  }
   const personen = (
     await db
       .prepare(
         `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, geboortedatum, ouders_meelezen FROM personen
-          WHERE actief = 1 AND is_testpersoon = 0 AND id IN (SELECT value FROM json_each(?)) ORDER BY voornaam, achternaam`
+          WHERE (actief = 1 OR ?2 = 1) AND is_testpersoon = 0 AND id IN (SELECT value FROM json_each(?1)) ORDER BY voornaam, achternaam`
       )
-      .bind(JSON.stringify(ids))
+      .bind(JSON.stringify(berichten.map((b) => b.persoon_id)), ookVertrokken ? 1 : 0)
       .all()
   ).results ?? [];
   const naam = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
-  // Eén rij per ontvanger, met voor wie van de ploeg hij het krijgt.
-  const per = new Map(personen.map((p) => [p.id, { ...p, zelf: true, voor: [p] }]));
+  const van = new Map(berichten.map((b) => [b.persoon_id, b]));
+
+  // Eén stuk per ontvanger en tekst, met voor wie hij het krijgt.
+  const stukken = new Map();
+  const voegToe = (o, p, zelf) => {
+    const b = van.get(p.id);
+    const sleutel = JSON.stringify([o.id, b.onderwerp, b.inhoud, b.mailInhoud ? p.id : 0]);
+    if (stukken.has(sleutel)) stukken.get(sleutel).voor.push(p);
+    else stukken.set(sleutel, { o, b, zelf, voor: [p] });
+  };
+  for (const p of personen) voegToe(p, p, true);
+  const kinderen = new Map(personen.filter((p) => meelezen(p).aan).map((p) => [p.id, p]));
   const ouders = (
     await db
       .prepare(
@@ -532,88 +558,153 @@ export async function verwittigPloeg(ctx, ids, { onderwerp, inhoud, soort = null
           WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id IS NOT ?2 AND ok.kind_id IN (SELECT value FROM json_each(?1))
           ORDER BY ok.kind_id`
       )
-      .bind(JSON.stringify(personen.filter((p) => meelezen(p).aan).map((p) => p.id)), afzender)
+      .bind(JSON.stringify([...kinderen.keys()]), afzender)
       .all()
   ).results ?? [];
-  for (const o of ouders) {
-    const kind = per.get(o.kind_id).voor[0];
-    if (per.has(o.id)) per.get(o.id).voor.push(kind);
-    else per.set(o.id, { ...o, zelf: false, voor: [kind] });
-  }
-  const tekstVoor = (o) => {
-    if (o.zelf) return { onderwerp, tekst: inhoud, kort };
-    const wie = (f) => o.voor.map(f).join(' en ');
-    const roep = wie((p) => p.voornaam || naam(p));
-    return { onderwerp: `Voor ${roep}: ${onderwerp}`, tekst: `Dit bericht is voor ${wie(naam)}.\n\n${inhoud}`, kort: kort ? `Voor ${roep}: ${kort}` : null };
-  };
+  for (const o of ouders) voegToe(o, kinderen.get(o.kind_id), false);
 
-  const niets = (reden) => ({ verstuurd: 0, uitgesteld: 0, niet: personen.length, namen: [], reden });
   const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
-  if (modus !== 'normaal' || env?.ALS_PERSOON) {
-    // Uit, of één mail naar het testadres: hetzelfde als bij een mededeling.
-    const uit = await verwittigVelen(ctx, [...per.values()], { onderwerp, inhoud, soort, kort, geldigTot });
-    return uit.omgeleid ? { ...niets(null), niet: 0, omgeleid: true } : niets(uit.reden ?? 'geen e-mailadres');
-  }
+  if (modus !== 'normaal') return bundelProef(ctx, modus, [...stukken.values()], personen.length);
 
   const bereikt = new Map(); // persoon_id → 'mail' of 'push'
   const later = new Set();
   let reden = null;
-  const kwamAan = (o, kanaal) => { for (const p of o.voor) if (bereikt.get(p.id) !== 'mail') bereikt.set(p.id, kanaal); };
-  const mails = [];
-  for (const o of per.values()) {
-    const t = tekstVoor(o);
-    const push = ['push', 'beide'].includes(o.kanaal_voorkeur)
-      ? (await pushNaarToestellen(ctx, o.id, { titel: t.onderwerp, tekst: pushTekst(t.kort, t.tekst) })).verstuurd
-      : 0;
-    if (push) kwamAan(o, 'push');
-    if ((o.kanaal_voorkeur !== 'push' || !push) && o.email) mails.push({ ...t, id: o.id, email: o.email, o });
-  }
-
-  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
-  const mislukt = async (wie, e) => {
+  const kwamAan = (m, kanaal) => { for (const p of m.voor) if (bereikt.get(p.id) !== 'mail') bereikt.set(p.id, kanaal); };
+  const logs = [];
+  const mislukt = (wie, onderwerp, e) => {
     reden = 'versturen mislukt';
-    await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${wie}: ${onderwerp} — ${e.message}`, afgehandeld: 0 });
+    logs.push({ soort: 'fout', wat: 'bericht versturen mislukt', details: `${wie}: ${onderwerp} — ${e.message}`, afgehandeld: 0 });
   };
-  const wacht = (m) => { kwamAan(m.o, 'mail'); for (const p of m.o.voor) later.add(p.id); };
-  for (let i = 0; i < mails.length; i += 100) {
-    const groep = mails.slice(i, i + 100);
-    const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend, geldigTot });
-    const eerst = groep.slice(0, groep.length - uit.uitgesteld);
-    groep.slice(eerst.length).forEach(wacht);
-    if (!uit.mislukt) eerst.forEach((m) => kwamAan(m.o, 'mail'));
-    else if (![400, 422].includes(uit.mislukt.status)) await mislukt(`${eerst.length} ontvangers`, uit.mislukt);
-    else {
-      // Eén onmogelijk adres, en Resend weigert ze allemaal. Dan apart: de rest van
-      // de ploeg mag er niet onder lijden.
-      for (const m of eerst) {
-        try {
-          const hoe = await mailOfWacht({ db, env }, { van, naar: m.email, onderwerp: m.onderwerp, tekst: m.tekst }, { persoon_id: m.id, dringend, geldigTot });
-          if (hoe === 'uitgesteld') wacht(m);
-          else if (hoe === 'verstuurd') kwamAan(m.o, 'mail');
-        } catch (e) {
-          await mislukt(m.email, e);
-        }
-      }
+
+  const mails = [];
+  let meldingen = 0;
+  for (const m of stukken.values()) {
+    const { o, b, zelf } = m;
+    const wie = (f) => m.voor.map(f).join(' en ');
+    const roep = zelf ? '' : wie((p) => p.voornaam || naam(p));
+    const kop = zelf ? '' : `Dit bericht is voor ${wie(naam)}.\n\n`;
+    const onderwerp = zelf ? b.onderwerp : `Voor ${roep}: ${b.onderwerp}`;
+    let push = 0;
+    if (['push', 'beide'].includes(o.kanaal_voorkeur) && meldingen < MAX_PUSH) {
+      const uit = await pushNaarToestellen(ctx, o.id, { titel: onderwerp, tekst: pushTekst(b.kort && !zelf ? `Voor ${roep}: ${b.kort}` : b.kort, kop + b.inhoud) });
+      meldingen += uit.toestellen;
+      push = uit.verstuurd;
     }
+    if (push) kwamAan(m, 'push');
+    if (!o.email || (o.kanaal_voorkeur === 'push' && push)) continue;
+    if (o.kanaal_voorkeur === 'push') {
+      logs.push({ soort: 'beheer', wat: 'bericht via mail, terwijl de voorkeur push is', details: `${o.id}: ${b.onderwerp}` });
+    }
+    const tekst = kop + (b.mailInhoud ? await b.mailInhoud(o, { test: false }) : b.inhoud);
+    mails.push({ id: o.id, email: o.email, onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null, voor: m.voor });
   }
 
-  // Eén rij per persoon van de ploeg; een ouder ziet die van zijn kind.
-  const rijen = personen.filter((p) => bereikt.has(p.id)).map((p) => ({ id: p.id, kanaal: bereikt.get(p.id), onderwerp }));
-  if (afzender) rijen.push({ id: afzender, kanaal: 'mail', onderwerp: `Verstuurd: ${onderwerp}`, gelezen: 1 });
+  const afzenderAdres = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  let zoeken = MAX_ZOEKEN;
+  const verstuur = async (groep) => {
+    const uit = await mailsOfWacht({ db, env }, groep, { van: afzenderAdres, dringend });
+    for (const m of uit.wacht) {
+      kwamAan(m, 'mail');
+      for (const p of m.voor) later.add(p.id);
+    }
+    for (const m of uit.teLaat) mislukt(m.email, m.onderwerp, new Error('de daggrens van de mails is bereikt, en later heeft geen zin'));
+    if (!uit.mislukt) return uit.geprobeerd.forEach((m) => kwamAan(m, 'mail'));
+    const n = uit.geprobeerd.length;
+    // Eén onmogelijk adres, en Resend weigert ze allemaal. Dan telkens in twee: zo
+    // vind je het in enkele oproepen, en krijgt de rest zijn mail.
+    if ([400, 422].includes(uit.mislukt.status) && n > 1 && zoeken >= 2) {
+      zoeken -= 2;
+      await verstuur(uit.geprobeerd.slice(0, n >> 1));
+      return verstuur(uit.geprobeerd.slice(n >> 1));
+    }
+    return mislukt(n === 1 ? uit.geprobeerd[0].email : `${n} ontvangers`, uit.geprobeerd[0].onderwerp, uit.mislukt);
+  };
+  for (let i = 0; i < mails.length; i += 100) await verstuur(mails.slice(i, i + 100));
+
+  // Eén rij per persoon; een ouder ziet die van zijn kind.
+  const rijen = personen.filter((p) => bereikt.has(p.id)).map((p) => {
+    const { onderwerp, inhoud, kort = null } = van.get(p.id);
+    return { id: p.id, kanaal: bereikt.get(p.id), onderwerp, inhoud, kort };
+  });
+  if (afzender) {
+    const { onderwerp, inhoud, kort = null } = berichten[0];
+    rijen.push({ id: afzender, kanaal: 'mail', onderwerp: `Verstuurd: ${onderwerp}`, inhoud, kort, gelezen: 1 });
+  }
   await db
     .prepare(
       `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, gelezen_op)
-       SELECT json_extract(value, '$.id'), json_extract(value, '$.kanaal'), json_extract(value, '$.onderwerp'), ?2, ?3, ?4,
-              CASE WHEN json_extract(value, '$.gelezen') = 1 THEN datetime('now') END FROM json_each(?1)`
+       SELECT json_extract(value, '$.id'), json_extract(value, '$.kanaal'), json_extract(value, '$.onderwerp'), json_extract(value, '$.inhoud'), ?2,
+              json_extract(value, '$.kort'), CASE WHEN json_extract(value, '$.gelezen') = 1 THEN datetime('now') END FROM json_each(?1)`
     )
-    .bind(JSON.stringify(rijen), inhoud, soort, kort)
+    .bind(JSON.stringify(rijen), soort)
     .run();
+
   const nietBereikt = personen.filter((p) => !bereikt.has(p.id));
+  const metAdres = new Set(mails.flatMap((m) => m.voor.map((p) => p.id)));
+  const zonder = nietBereikt.filter((p) => !metAdres.has(p.id));
+  if (zonder.length && !afzender) {
+    logs.push({ soort: 'fout', wat: 'bericht niet verstuurd: geen e-mailadres', details: `${zonder.map((p) => p.id).join(', ')}: ${van.get(zonder[0].id).onderwerp}`, afgehandeld: 0 });
+  }
+  if (logs.length) await logSchrijfAlle(db, logs);
   return {
     verstuurd: bereikt.size, uitgesteld: later.size, niet: nietBereikt.length, namen: nietBereikt.map(naam),
     reden: nietBereikt.length ? reden ?? 'geen e-mailadres' : null,
   };
 }
+
+/**
+ * Een bundel in de modus 'uit' of 'omleiden'. Naar het testadres gaat elke
+ * verschillende tekst één keer, met voor hoeveel mensen ze bedoeld was: niet dertig
+ * keer dezelfde mail.
+ */
+async function bundelProef({ db, env }, modus, stukken, aantal) {
+  const niets = (reden) => ({ verstuurd: 0, uitgesteld: 0, niet: aantal, namen: [], reden });
+  const per = new Map();
+  const bereikt = new Set();
+  for (const m of stukken.filter((x) => x.o.email)) {
+    for (const p of m.voor) bereikt.add(p.id);
+    const sleutel = JSON.stringify([m.b.onderwerp, m.b.inhoud, m.b.mailInhoud ? m.voor[0].id : 0]);
+    if (per.has(sleutel)) per.get(sleutel).n += 1;
+    else per.set(sleutel, { ...m, n: 1 });
+  }
+  const teksten = [...per.values()];
+  if (!teksten.length) return niets('geen e-mailadres');
+  if (modus === 'uit') {
+    await logSchrijfAlle(db, teksten.map(({ b, n }) => ({
+      soort: 'beheer', wat: 'bericht niet verstuurd (modus uit)', details: `${n} ontvanger(s): ${b.onderwerp} — ${b.inhoud}`,
+    })));
+    return niets('modus uit');
+  }
+  const omleidadres = await instelling(db, 'bericht_omleidadres');
+  const { onderwerp } = teksten[0].b;
+  if (!omleidadres) {
+    await logSchrijf(db, { soort: 'fout', wat: 'omleiden ingesteld maar geen omleidadres gevuld', details: onderwerp, afgehandeld: 0 });
+    return niets('geen omleidadres');
+  }
+  const mails = [];
+  for (const { o, b, n } of teksten) {
+    // Een link die op het testadres getikt wordt, mag niets bewaren.
+    const tekst = `[Omgeleid: bedoeld voor ${n} ontvanger(s)]\n\n${b.mailInhoud ? await b.mailInhoud(o, { test: true }) : b.inhoud}`;
+    mails.push({ id: null, email: omleidadres, onderwerp: b.onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null });
+  }
+  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  for (let i = 0; i < mails.length; i += 100) {
+    const uit = await mailsOfWacht({ db, env }, mails.slice(i, i + 100), { van });
+    if (uit.mislukt) {
+      await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${omleidadres}: ${onderwerp} — ${uit.mislukt.message}`, afgehandeld: 0 });
+      return niets('versturen mislukt');
+    }
+  }
+  await logSchrijf(db, {
+    soort: 'beheer', wat: 'bericht verstuurd (omgeleid)', details: `${mails.length} mail(s) voor ${aantal} mensen, echt naar ${omleidadres}: ${onderwerp}`,
+  });
+  const niet = aantal - bereikt.size;
+  return { ...niets(niet ? 'geen e-mailadres' : null), niet, omgeleid: bereikt.size };
+}
+
+/** Hetzelfde bericht aan de mensen van één ploeg (0.70.0). Zie verwittigBundel(). */
+export const verwittigPloeg = (ctx, ids, { onderwerp, inhoud, kort = null, geldigTot = null, ...opties }) =>
+  verwittigBundel(ctx, ids.map((persoon_id) => ({ persoon_id, onderwerp, inhoud, kort, geldigTot })), opties);
 
 /**
  * Een bericht naar adressen die geen persoon in de app zijn (0.36.0): de

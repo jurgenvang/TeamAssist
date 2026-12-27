@@ -35,7 +35,7 @@ function zetKlaar() {
   const loop = async (nu = NU) => {
     const mails = [];
     const oud = globalThis.fetch;
-    globalThis.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return new Response('{"id":"1"}'); };
+    globalThis.fetch = async (url, o) => { mails.push(...[JSON.parse(o.body)].flat()); return new Response('{"id":"1"}'); };
     try {
       const uit = await herinnerOpgave({ db, env: { RESEND_API_KEY: 'x' }, seizoen: { code: S } }, { nu });
       return { uit, mails, aan: mails.map((m) => [m.to].flat()[0]).sort(), voor: (wie) => mails.find((m) => [m.to].flat()[0] === wie)?.text ?? '' };

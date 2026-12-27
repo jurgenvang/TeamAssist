@@ -58,7 +58,7 @@ function zetKlaar(modus = 'normaal') {
     const persoon = db._sqlite.prepare(`SELECT * FROM personen WHERE id = ?`).get(wie);
     const mails = [];
     const oud = globalThis.fetch;
-    globalThis.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return new Response('{"id":"1"}'); };
+    globalThis.fetch = async (url, o) => { mails.push(...[JSON.parse(o.body)].flat()); return new Response('{"id":"1"}'); };
     try {
       const r = await route({
         db, env: { RESEND_API_KEY: 'x' }, persoon, rechten: await rechtenVoor(db, wie, seizoen), seizoen: { code: seizoen, naam: seizoen },

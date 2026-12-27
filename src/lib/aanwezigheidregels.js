@@ -58,8 +58,7 @@ export function magOpgaveZetten({ huidigeRij, activiteit, teamInstelling, nu = n
     };
   }
   const termijn = magNogOpgeven(activiteit, teamInstelling, nu);
-  if (!termijn.mag) return termijn;
-  return { mag: true };
+  return termijn;
 }
 
 // Standaardtermijn: één uur, of 48 uur zodra een ploeg selecteert (8.5). Dit

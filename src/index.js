@@ -46,6 +46,7 @@ import {
 import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
 import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
 import { ploegInstellingenTonen, ploegInstellingenBewaren } from './routes/admin/ploeginstellingen.js';
+import { herinneren } from './routes/admin/herinneren.js';
 import { aanwezigheidOverzicht } from './routes/admin/aanwezigheid-overzicht.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
@@ -432,6 +433,7 @@ export const ROUTES = [
   },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/iedereen', doe: iedereenVaststellen },
+  { methode: 'POST', pad: '/api/admin/aanwezigheid/herinneren', enkelZelf: true, doe: herinneren },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/uitsluiten', doe: uitsluiten },
   { methode: 'POST', pad: '/api/admin/selectie', doe: selectieZetten },
   { methode: 'POST', pad: '/api/admin/selectie/publiceren', doe: selectiePubliceren },

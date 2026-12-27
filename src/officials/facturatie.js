@@ -14,7 +14,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
-import { verwittig, verwittigExtern } from '../lib/verwittigen.js';
+import { verwittigBundel, verwittigExtern } from '../lib/verwittigen.js';
 import { alsTijd } from '../lib/maildienst.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
@@ -317,7 +317,7 @@ export async function facturatieAfsluiten(ctx) {
 /** Elke official zijn eigen overzicht, plus de verzamelstaat naar de ontvangers. */
 async function verstuurOverzichten(ctx, maand, b) {
   const { db } = ctx;
-  for (const o of b.officials) {
+  const berichten = b.officials.map((o) => {
     const regels = o.regels
       .map((x) => {
         const wat = x.soort === 'correctie'
@@ -329,9 +329,8 @@ async function verstuurOverzichten(ctx, maand, b) {
     // De wedstrijden zelf erbij: wie '2 × U12' leest, wil kunnen nagaan welke
     // twee dat waren zonder de app te openen.
     const lijst = (b.wedstrijden.get(o.persoonId) ?? []).map((w) => `  ${wedstrijdRegel(w)}`).join('\n');
-    await verwittig(ctx, {
+    return {
       persoon_id: o.persoonId,
-      soort: 'vergoeding',
       // Moet de mail wachten op de daggrens, dan blijft ze lang geldig (0.70.0).
       geldigTot: alsTijd(new Date(Date.now() + 14 * 86400000)),
       onderwerp: `Je vergoeding voor ${maand}`,
@@ -341,8 +340,10 @@ async function verstuurOverzichten(ctx, maand, b) {
         `Totaal: ${alsBedrag(o.totaalCent)}\n\n` +
         (lijst ? `Wedstrijden:\n${lijst}\n\n` : '') +
         'Je vindt dit ook terug in de app bij Mijn vergoeding.',
-    }).catch(() => null);
-  }
+    };
+  });
+  // De maand is al afgesloten: een storing bij het versturen mag dat niet als een fout tonen.
+  if (berichten.length) await verwittigBundel(ctx, berichten, { soort: 'vergoeding', ookVertrokken: true }).catch(() => null);
 
   const naar = await ontvangers(db);
   if (naar.length) {

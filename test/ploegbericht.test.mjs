@@ -175,7 +175,7 @@ test('één slecht adres houdt de ploeg niet tegen; een storing staat in het log
 test('testadres en uit: niets naar de leden, en het antwoord zegt dat', async () => {
   const z = zetKlaar({ modus: 'omleiden' });
   const r = await z.stuur();
-  assert.equal(r.body.berichten.omgeleid, true);
+  assert.deepEqual([r.body.berichten.omgeleid, r.body.berichten.niet], [5, 1]);
   assert.deepEqual(z.mails().map((m) => m.to), ['test@x.be']);
   assert.equal(z.alles('SELECT id FROM berichten').length, 0);
   assert.match(uitslag(r.body), /testadres/);

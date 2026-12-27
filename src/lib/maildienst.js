@@ -87,7 +87,7 @@ async function inWachtrij(db, mails, { onderwerp, dringend, geldigTot }) {
     .prepare(
       `INSERT INTO mail_wachtrij (persoon_id, email, onderwerp, tekst, html, dringend, geldig_tot)
        SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), coalesce(json_extract(value, '$.onderwerp'), ?2), json_extract(value, '$.tekst'), json_extract(value, '$.html'),
-              ?3, coalesce(?4, datetime('now', '+${GELDIG_DAGEN} days')) FROM json_each(?1)`
+              ?3, coalesce(json_extract(value, '$.geldigTot'), ?4, datetime('now', '+${GELDIG_DAGEN} days')) FROM json_each(?1)`
     )
     .bind(JSON.stringify(mails), onderwerp, dringend ? 1 : 0, geldigTot)
     .run();
@@ -144,8 +144,10 @@ export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringe
 
 /**
  * Veel mails, hoogstens honderd: zoveel als er nog bij kunnen, de rest wacht.
- * @param {Array<{id, email, tekst, onderwerp?}>} groep  een eigen onderwerp gaat voor
- * @returns {Promise<{verstuurd: number, uitgesteld: number}>}  gooit als Resend weigert; dan wacht de rest wel
+ * @param {Array<{id, email, tekst, onderwerp?, html?, geldigTot?}>} groep  een eigen onderwerp of termijn gaat voor.
+ *   Zonder `id` is `email` geen adres van een lid (het testadres).
+ * @returns {Promise<{verstuurd: number, uitgesteld: number, geprobeerd: Array, wacht: Array, teLaat: Array, mislukt: Error|null}>}
+ *   `mislukt`: Resend weigerde `geprobeerd`; de rest wacht wel. `teLaat`: geen plaats, en wachten heeft geen zin
  */
 export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend = false, geldigTot = null }) {
   const deel = dringend ? DEEL_DRINGEND : DEEL_GEWOON;
@@ -155,7 +157,7 @@ export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringen
   let mislukt = null;
   if (n) {
     try {
-      await stelBij(db, await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp: o.onderwerp ?? onderwerp, tekst: o.tekst })), env));
+      await stelBij(db, await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp: o.onderwerp ?? onderwerp, tekst: o.tekst, html: o.html })), env));
     } catch (e) {
       await tel(db, -n);
       if (!teVeel(e)) mislukt = e;
@@ -163,8 +165,13 @@ export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringen
     }
   }
   const rest = groep.slice(n);
-  if (rest.length) await inWachtrij(db, rest.map((o) => ({ persoon_id: o.id, onderwerp: o.onderwerp, tekst: o.tekst })), { onderwerp, dringend, geldigTot });
-  return { verstuurd: mislukt ? 0 : n, uitgesteld: rest.length, mislukt };
+  const nu = alsTijd(new Date());
+  const heeftZin = (o) => !((o.geldigTot ?? geldigTot) <= nu && (o.geldigTot ?? geldigTot));
+  const wacht = rest.filter(heeftZin);
+  if (wacht.length) {
+    await inWachtrij(db, wacht.map((o) => ({ persoon_id: o.id, email: o.id ? null : o.email, onderwerp: o.onderwerp, tekst: o.tekst, html: o.html, geldigTot: o.geldigTot })), { onderwerp: onderwerp ?? '', dringend, geldigTot });
+  }
+  return { verstuurd: mislukt ? 0 : n, uitgesteld: wacht.length, mislukt, geprobeerd: groep.slice(0, n), wacht, teLaat: rest.filter((o) => !heeftZin(o)) };
 }
 
 const wis = (db, ids) => db.prepare(`DELETE FROM mail_wachtrij WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).run();

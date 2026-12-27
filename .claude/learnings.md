@@ -240,3 +240,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   meer dan veertig, en een Worker op het gratis plan mag vijftig oproepen per verzoek doen (0.70.0).
 - **Een tijdstempel in milliseconden als versie** laat een test af en toe mislukken: twee rondes kunnen in dezelfde
   milliseconde vallen (`officials-regio.test.mjs`, 0.70.0).
+- **Veel mails met een eigen tekst: `verwittigBundel()`**, nooit een lus met `verwittig()` (0.71.0). Een test die mails uit
+  `fetch` leest, moet een lijst aankunnen: `[JSON.parse(o.body)].flat()`.
+- **Safari kleurt zijn rand met de achtergrond van wat bovenaan vastzit.** De kleur van de topbalk staat daarom op
+  `::before`, onder `safe-area-inset-top` (0.71.0). Bekijken kan in Chromium met `Emulation.setSafeAreaInsetsOverride`.
+- **Een knop die in het nazicht ontbreekt, kan juist zijn**: het nazicht zet zelf een antwoordtermijn van 48 uur (0.71.0).

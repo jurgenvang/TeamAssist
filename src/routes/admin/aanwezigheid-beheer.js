@@ -4,7 +4,8 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { verwittig } from '../../lib/verwittigen.js';
+import { verwittigBundel } from '../../lib/verwittigen.js';
+import { teHerinneren } from './herinneren.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { brusselDatum } from '../../lib/klok.js';
@@ -37,15 +38,15 @@ async function meldSelectiePublicatie(ctx, wed) {
   const beschrijving = wedstrijdBeschrijving(wed);
   const onderwerp = `Selectie bekend — ${beschrijving}`;
 
-  let aantal = 0;
-  for (const speler of roster.results ?? []) {
-    const inhoud = geselecteerdeIds.has(speler.persoon_id)
+  const berichten = (roster.results ?? []).map(({ persoon_id }) => ({
+    persoon_id,
+    onderwerp,
+    inhoud: geselecteerdeIds.has(persoon_id)
       ? `Je staat op de selectie voor de wedstrijd van ${beschrijving}.`
-      : `De selectie voor de wedstrijd van ${beschrijving} is bekend. Je staat er deze keer niet bij.`;
-    await verwittig(ctx, { persoon_id: speler.persoon_id, onderwerp, inhoud, soort: 'selectie' });
-    aantal += 1;
-  }
-  return aantal;
+      : `De selectie voor de wedstrijd van ${beschrijving} is bekend. Je staat er deze keer niet bij.`,
+  }));
+  if (berichten.length) await verwittigBundel(ctx, berichten, { soort: 'selectie' });
+  return berichten.length;
 }
 
 async function haalActiviteit(db, soort, id) {
@@ -131,7 +132,8 @@ export async function aanwezigheidTonen(ctx) {
     uitsluiten: magBijActiviteit(ctx, 'speler.uitsluiten', activiteit),
     selectie: magBijActiviteit(ctx, 'team.selectie.beheren', activiteit),
   };
-  return json({ spelers: spelers.results ?? [], selectie, mag, iedereen: mag.vaststellen && kanIedereen(activiteit) === null });
+  const herinneren = magBijActiviteit(ctx, 'team.bericht.sturen', activiteit) ? (await teHerinneren(db, soort, activiteit.id)).wie.length : 0;
+  return json({ spelers: spelers.results ?? [], selectie, mag, herinneren, iedereen: mag.vaststellen && kanIedereen(activiteit) === null });
 }
 
 /** Kan 'iedereen aanwezig' hier? null = ja, anders waarom niet. */

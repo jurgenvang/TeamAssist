@@ -4,6 +4,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { toonHerinner } from './herinner.js';
 import { kaart, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
 
 let huidigeActiviteit = null; // { soort, id }
@@ -95,6 +96,7 @@ export async function toonAanwezigheid(soort, activiteitId) {
   el('aanwezigheidlijf').innerHTML = '';
   el('aanwezigheidmelding').hidden = true;
   el('aanwezigheidiedereen').hidden = true;
+  toonHerinner(soort, activiteitId, 0);
   el('aanwezigheidsamenvatting').textContent = '';
   el('selectieblok').hidden = true;
   el('selectiemelding').hidden = true;
@@ -114,6 +116,7 @@ export async function toonAanwezigheid(soort, activiteitId) {
   spelers = b.spelers;
   el('aanwezigheidsamenvatting').textContent = samenvatting(spelers);
   el('aanwezigheidiedereen').hidden = !b.iedereen;
+  toonHerinner(soort, activiteitId, b.herinneren);
   el('aanwezigheidlijf').innerHTML = spelers.length
     ? spelers.map((s) => spelerRij(s, b.mag)).join('')
     : '<li class="klein">Deze ploeg heeft geen spelers.</li>';

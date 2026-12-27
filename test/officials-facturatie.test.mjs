@@ -115,7 +115,7 @@ async function metMails(fn) {
   const mails = [];
   const oude = globalThis.fetch;
   globalThis.fetch = async (url, opties) => {
-    mails.push(JSON.parse(opties.body));
+    mails.push(...[JSON.parse(opties.body)].flat());
     return new Response('{"id":"m"}', { status: 200 });
   };
   try {
@@ -211,6 +211,8 @@ test('niet meer bij de bond: niet meegeteld maar gemeld; zonder tarief: afsluite
 test('de maandmail noemt de wedstrijden; de verzamelstaat gaat naar adressen zonder account', async () => {
   const db = zetKlaar();
   wed(db, 'A1', `${M1}-05`, 'T12', 'G12', ['ann']);
+  // Wie intussen stopte, krijgt zijn laatste vergoeding nog te zien.
+  db._sqlite.exec(`UPDATE personen SET actief = 0 WHERE id = 'ann'`);
   const z = await json(await ontvangersZetten(await ctx(db, 'baas', { body: { ontvangers: 'kas@club.be; boek@club.be' } })));
   assert.deepEqual(z.ontvangers, ['kas@club.be', 'boek@club.be']);
   assert.equal((await ontvangersZetten(await ctx(db, 'baas', { body: { ontvangers: 'geen adres' } }))).status, 400);

@@ -64,8 +64,12 @@
      Zonder die instelling de donkere YOAssist-strook met witte tekst. Alles
      wat erop staat, rekent met currentColor, zodat het ook op een lichte
      clubkleur leesbaar blijft. */
+  /* De kleur begint onder het uur en de batterij van een iPhone (0.71.0): dat stuk
+     houdt de kleur van de pagina. Het vlak staat op ::before en niet op de balk zelf,
+     want Safari kleurt zijn eigen rand met de achtergrond van wat bovenaan vastzit. */
+  .topbalk::before { content: ''; position: absolute; inset: env(safe-area-inset-top) 0 0; z-index: -1; background: var(--topbalk-achtergrond, #12161c); }
   .topbalk {
-    background: var(--topbalk-achtergrond, #12161c);
+    background: var(--achtergrond);
     color: var(--topbalk-tekst, #ffffff);
     padding: calc(.9rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) .9rem max(1.25rem, env(safe-area-inset-left));
     position: sticky;
@@ -743,8 +747,8 @@ ul.lijst li.fout b { color: var(--accent); }
 .wijzigvak .velden { display: flex; flex-wrap: wrap; gap: .5rem; }
 .wijzigvak .velden label { flex: 1; min-width: 8rem; font-size: .8rem; color: var(--gedempt); }
 .wijzigvak .velden input, .wijzigvak .velden select { width: 100%; margin: .15rem 0 0; }
-.wijzigvak .knoppen, #ploegbericht .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-.wijzigvak .knoppen button, #ploegbericht .knoppen button { margin: 0; }
+.wijzigvak .knoppen, :is(#ploegbericht, #herinnerblok) .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.wijzigvak .knoppen button, :is(#ploegbericht, #herinnerblok) .knoppen button { margin: 0; }
 .wijzigvak .bericht, #ploegbericht .bericht { white-space: pre-line; overflow-wrap: anywhere; border-left: 3px solid var(--lijn); padding-left: .6rem; margin: .4rem 0; }
 .botsing { margin-top: .4rem; padding: .3rem .5rem; border-radius: 6px; background: var(--amber-zacht);
   color: var(--amber-tekst); font-size: .8rem; }

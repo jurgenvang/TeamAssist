@@ -117,12 +117,12 @@ test('dezelfde regels als in de app: termijn, uitgesloten, afgelast', async () =
   }
 });
 
-async function stuur(db) {
+async function stuur(db, uit = {}) {
   const mails = [];
   const oud = globalThis.fetch;
-  globalThis.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return new Response('{"id":"1"}'); };
+  globalThis.fetch = async (url, o) => { mails.push(...[JSON.parse(o.body)].flat()); return new Response('{"id":"1"}'); };
   try {
-    await herinnerOpgave({ db, env: { RESEND_API_KEY: 'x' }, seizoen: { code: 'S' } }, { nu: brusselMoment(plusDagen(MORGEN, -1), '19:00') });
+    Object.assign(uit, await herinnerOpgave({ db, env: { RESEND_API_KEY: 'x' }, seizoen: { code: 'S' } }, { nu: brusselMoment(plusDagen(MORGEN, -1), '19:00') }));
   } finally { globalThis.fetch = oud; }
   return mails;
 }
@@ -153,8 +153,10 @@ test('de herinnering: elke ontvanger zijn eigen links, en die staan enkel in de 
 test('omgeleid naar het testadres: de link toont alles en bewaart niets', async () => {
   const { db, sql, bekijk, geef, rijen } = await zetKlaar('omleiden');
   sql(`DELETE FROM trainingen WHERE id = 2; UPDATE wedstrijden SET status = 'afgelast'; DELETE FROM team_spelers WHERE persoon_id = 'ada'`);
-  const mails = await stuur(db);
+  const uit = {};
+  const mails = await stuur(db, uit);
   assert.deepEqual(mails.map((m) => m.to), ['test@x.be']);
+  assert.equal(uit.verstuurd, 1, 'de taak noteert dat er iets vertrok');
   const [l] = links(mails[0].text);
   assert.equal((await bekijk(l)).body.test, true);
   assert.deepEqual((await geef(l, { status: 'aanwezig' })).body, { status: 'aanwezig', test: true });

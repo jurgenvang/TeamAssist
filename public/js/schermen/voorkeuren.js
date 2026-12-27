@@ -19,6 +19,8 @@ const OPSLAG_MODUS = 'teamassist.donkere_modus';
 export function pasDonkereModusToe(modus) {
   const gekozen = modus ?? localStorage.getItem(OPSLAG_MODUS) ?? 'systeem';
   document.documentElement.dataset.modus = gekozen;
+  // Het stuk naast het uur en de batterij van het toestel volgt de pagina (0.71.0).
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--achtergrond').trim() || '#ffffff');
 }
 
 export function bewaarLokaleModus(modus) {

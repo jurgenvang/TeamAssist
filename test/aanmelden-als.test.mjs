@@ -50,7 +50,7 @@ const kies = (vraag, id, wie = 'baas') => vraag('/api/mij/als', { wie, body: { p
 async function metMails(doe) {
   const mails = [];
   const oud = globalThis.fetch;
-  globalThis.fetch = async (url, o) => { mails.push(JSON.parse(o.body)); return new Response('{"id":"1"}'); };
+  globalThis.fetch = async (url, o) => { mails.push(...[JSON.parse(o.body)].flat()); return new Response('{"id":"1"}'); };
   try { await doe(); } finally { globalThis.fetch = oud; }
   return mails;
 }
@@ -128,6 +128,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/email/code', '/api/mij/email',
     '/api/admin/ploeg/bericht',
+    '/api/admin/aanwezigheid/herinneren',
   ];
   assert.deepEqual(ROUTES.filter((r) => r.enkelZelf && r.methode === 'POST').map((r) => r.pad).sort(), [...verwacht].sort());
   for (const pad of verwacht) {

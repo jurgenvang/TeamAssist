@@ -525,7 +525,21 @@ for (const t of tabs) {
       await p.click('#ploegdelen [data-deel=programma]'); await p.waitForTimeout(500);
     }
     const w = await p.$('#programmalijst [data-aanwezigheid=wedstrijd]');
-    if (w) { await w.click(); await p.waitForTimeout(600); await foto('ploeg-aanwezigheid-wedstrijd'); await p.click('#aanwezigheidterug'); await p.waitForTimeout(500); }
+    if (w) {
+      await w.click(); await p.waitForTimeout(600); await foto('ploeg-aanwezigheid-wedstrijd');
+      await p.click('#aanwezigheidterug'); await p.waitForTimeout(500); }
+    // Herinneren (0.71.0), bij een wedstrijd die ver genoeg is: de eerste is al gesloten.
+    const ver = p.locator('#programmalijst .wed', { hasText: /Haacht|Lier/ }).locator('[data-aanwezigheid=wedstrijd]').first();
+    if (await ver.count()) {
+      await ver.click(); await p.waitForTimeout(600);
+      if (!(await p.isVisible('#herinnerblok'))) fouten.push('geen knop om te herinneren');
+      else {
+        await foto('herinner-knop');
+        await p.click('#herinnerblok [data-herinner]'); await p.waitForTimeout(500); await foto('herinner-vraag');
+        await p.click('#herinnerblok [data-herinner=ja]'); await p.waitForTimeout(500); await foto('herinner-klaar');
+      }
+      await p.click('#aanwezigheidterug'); await p.waitForTimeout(500);
+    }
     // Aan de zaal (0.58.0): iets wat voorbij is, iedereen aanwezig en één uitzondering.
     const v = await p.$('#programmalijst details.voorbij summary');
     if (v) {
