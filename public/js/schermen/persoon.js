@@ -25,7 +25,7 @@ const VELDEN = [
   ['postcode', 'Postcode', 'derde', 'text'],
   ['gemeente', 'Gemeente', 'rest', 'text'],
 ];
-const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 let huidige = null;
 let welkom = null;
@@ -219,7 +219,8 @@ export function koppelPersoonscherm(nieuweOuder) {
     const rol = el('persoonrolkeuze').value;
     const team_guid = CLUBBREDE_ROLLEN.includes(rol) ? undefined : el('persoonrolteam').value;
     if (team_guid === '') return;
-    if (rol === 'ADMIN' && !confirm(`${naamVan(huidige)} beheerder maken? Die persoon mag dan alles in de app.`)) return;
+    if (rol === 'ADMIN' && !confirm(`${naamVan(huidige)} clubbeheerder maken? Die persoon mag dan personen beheren en rollen geven.`)) return;
+    if (rol === 'ITADM' && !confirm(`${naamVan(huidige)} IT-beheerder maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de clubbeheerders, tenzij ze deze rol ook hebben.`)) return;
     doe((persoon_id) => api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id, rol, team_guid }), `${rolNaam(rol)}: gegeven.`);
   });
 

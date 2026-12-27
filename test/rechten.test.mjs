@@ -18,8 +18,12 @@ const ANDER_TEAM = 'BVBL1125G12  1';
 // Wat elke rol hoort te mogen. Alles wat hier niet staat, hoort geweigerd te
 // worden.
 const VERWACHT = {
+  // Zonder IT-beheerder; met een: it-beheerder.test.mjs.
   ADMIN: [
     'systeem.beheren',
+    'techniek.beheren',
+    'logboek.bekijken',
+    'instellingen.wijzigen',
     'personen.beheren',
     'persoonsgegevens.bekijken',
     'financieel.bekijken',
@@ -36,6 +40,8 @@ const VERWACHT = {
     'officials.beheren',
     'officials.vergoedingen',
   ],
+  // De IT-beheerder (0.75.0): geen personen, geen ploegen, geen rollen.
+  ITADM: ['techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen'],
   FINADM: ['financieel.bekijken', 'officials.vergoedingen'],
   // De module Officials (0.30.0). YOADM beheert de officials en niets anders:
   // geen personen, geen zalen, geen aanwezigheden.
@@ -78,7 +84,7 @@ const VERWACHT = {
   OUVO: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind'],
 };
 
-const GLOBALE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const GLOBALE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 function metRol(rol) {
   if (GLOBALE_ROLLEN.includes(rol)) {

@@ -69,11 +69,11 @@ test('elke sectie van Dagelijks beheer en Configuratie zegt voor wie ze is', () 
     const s = html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section>', html.indexOf(`<section id="${id}"`)));
     const secties = s.match(/<details[^>]*>/g) ?? [];
     assert.ok(secties.length >= 4, id);
-    for (const d of secties) assert.match(d, /data-recht="(systeem|officials|personen)\.beheren"/, `${id}: ${d}`);
+    for (const d of secties) assert.match(d, /data-recht="((systeem|techniek|officials|personen)\.beheren|instellingen\.wijzigen)[ "]/, `${id}: ${d}`);
   }
-  assert.match(app, /sectie\.hidden = !Object\.hasOwn\(rechten \?\? \{\}, sectie\.dataset\.recht\)/);
+  assert.match(app, /sectie\.hidden = !sectie\.dataset\.recht\.split\(' '\)\.some\(\(r\) => Object\.hasOwn\(rechten \?\? \{\}, r\)\)/);
   // Elk deel laadt enkel voor wie het mag: anders een 403 bij de YOADM.
-  assert.match(app, /if \(mag\('systeem\.beheren'\)\) laadInstellingen\(\);/);
+  assert.match(app, /if \(mag\('instellingen\.wijzigen'\)\) laadInstellingen\(\);/);
   assert.match(app, /if \(mag\('officials\.beheren'\)\) laadConfiguratieOfficials\(\);/);
   assert.match(app, /if \(mag\('systeem\.beheren'\)\) laadMededelingBeheer\(\);/);
   assert.match(app, /if \(mag\('personen\.beheren'\)\) laadWelkom\(\);/);

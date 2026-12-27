@@ -16,6 +16,7 @@
 //
 // Enkel verwittigen.js en geplandetaken.js roepen dit aan.
 
+import { techniekbeheerders } from './techniek.js';
 import { verstuurMail, verstuurMailBatch } from './mailer.js';
 import { logSchrijf } from './logboek.js';
 
@@ -104,13 +105,13 @@ async function meldGrens(db) {
   await db
     .prepare(
       `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort)
-       SELECT DISTINCT p.id, 'mail', ?1, ?2, 'systeem', ?1 FROM rollen r JOIN personen p ON p.id = r.persoon_id
-        WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
+       SELECT value, 'mail', ?1, ?2, 'systeem', ?1 FROM json_each(?3)`
     )
     .bind(
       'Een deel van de mails vertrekt later',
       'De app verstuurt bijna zoveel mails als er per dag kunnen. Wat er niet bij kan, vertrekt vanzelf zodra er plaats is. Dringende berichten, zoals een afgelasting, gaan voor.\n\n' +
-        'Hoeveel er wachten, zie je bij Beheer, Dagelijks beheer, onder Mails. Gebeurt dit vaak, dan is een betalend plan bij Resend de oplossing.'
+        'Hoeveel er wachten, zie je bij Beheer, Dagelijks beheer, onder Mails. Gebeurt dit vaak, dan is een betalend plan bij Resend de oplossing.',
+      JSON.stringify(await techniekbeheerders(db))
     )
     .run();
 }

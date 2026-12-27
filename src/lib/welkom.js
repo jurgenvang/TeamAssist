@@ -34,6 +34,7 @@ const kind = (wat) =>
 
 const HOEDANIGHEDEN = `
   ${rol('p.id', `'ADMIN'`)} AS admin,
+  ${rol('p.id', `'ITADM'`)} AS itadm,
   ${rol('p.id', `'YOADM'`)} AS yoadm,
   ${rol('p.id', `'FINADM'`)} AS finadm,
   ${rol('p.id', OFFICIAL)} AS official,
@@ -43,7 +44,7 @@ const HOEDANIGHEDEN = `
   ${kind(speelt)} AS ouder_speler,
   ${kind((id) => rol(id, OFFICIAL))} AS ouder_official`;
 
-const NAMEN = ['admin', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
+const NAMEN = ['admin', 'itadm', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
 
 const VELDEN = `
   p.id, p.voornaam, p.achternaam, p.email,
@@ -122,6 +123,7 @@ export function watJeDoet(k) {
   } else if (k.ploegv) {
     uit.push('Als ploegverantwoordelijke: in het tabblad "Ploegen" zie je wie er komt.');
   }
+  if (k.itadm) uit.push('Als IT-beheerder: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.');
   if (k.admin) {
     uit.push('Als beheerder: onder je naam rechtsboven staat "Beheer".');
   } else {

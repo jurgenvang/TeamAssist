@@ -4,8 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bouwRechten } from '../src/lib/rechten.js';
 import { maakDb } from './d1.mjs';
 import { INSTELBAAR, instellingenTonen } from '../src/routes/admin/instellingen.js';
+
+const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const html = lees('../public/index.html');
@@ -29,7 +32,7 @@ test('het scherm toont de namen, bewaart de sleutels en ontsmet wat iemand invul
   const db = maakDb();
   db._sqlite.exec(`UPDATE instellingen SET waarde = '"><script>x</script>' WHERE sleutel = 'clubnaam';
     INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('officials_automatisch', '1')`);
-  const { instellingen } = await (await instellingenTonen({ db })).json();
+  const { instellingen } = await (await instellingenTonen({ db, rechten: ADMINRECHTEN })).json();
   const uit = instellingenHtml(instellingen);
   const tekst = uit.replace(/<[^>]*>/g, ' ');
   for (const sleutel of Object.keys(INSTELBAAR)) {

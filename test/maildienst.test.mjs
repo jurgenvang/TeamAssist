@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bouwRechten } from '../src/lib/rechten.js';
 import { maakDb } from './d1.mjs';
 import { verwittig, verwittigVelen, verwittigExtern, verwittigTest } from '../src/lib/verwittigen.js';
 import { mailstand, verstuurWachtrij, totActiviteit, alsTijd, GRENS_LOGREGEL } from '../src/lib/maildienst.js';
@@ -12,6 +13,8 @@ import { takenVoorUur } from '../src/lib/planner.js';
 import { voerGeplandeTakenUit } from '../src/lib/geplandetaken.js';
 import { ROUTES } from '../src/index.js';
 import { mailsHtml } from '../public/js/schermen/mails.js';
+
+const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
 
 /** Grens 20: gewoon tot 12, dringend tot 18. */
 function zetKlaar({ gebruikt = 0, grens = 20, modus = 'normaal' } = {}) {
@@ -227,7 +230,7 @@ test('het scherm: de stand, wat wacht zonder namen, en geen opmaak uit een onder
   const z = zetKlaar({ gebruikt: 12 });
   rij(z, { onderwerp: '<img src=x>' });
   rij(z, { onderwerp: '<img src=x>', persoon_id: 'tweede' });
-  const b = await (await mailsTonen({ db: z.db })).json();
+  const b = await (await mailsTonen({ db: z.db, rechten: ADMINRECHTEN })).json();
   assert.deepEqual([b.grens, b.gebruikt, b.gewoon, b.dringend, b.wacht], [20, 12, 12, 18, 2]);
   assert.deepEqual(b.onderwerpen, [{ onderwerp: '<img src=x>', aantal: 2, dringend: false, geldig_tot: '2999-01-01 00:00:00' }]);
   const html = mailsHtml(b);
@@ -235,12 +238,12 @@ test('het scherm: de stand, wat wacht zonder namen, en geen opmaak uit een onder
   assert.match(html, /Er wachten 2 mails/);
   assert.doesNotMatch(html, /<img/);
   assert.match(mailsHtml({ ...b, wacht: 0, onderwerpen: [] }), /Er wacht niets/);
-  assert.equal(ROUTES.find((r) => r.pad === '/api/admin/mails').recht, 'systeem.beheren');
+  assert.equal(ROUTES.find((r) => r.pad === '/api/admin/mails').recht, 'techniek.beheren');
 });
 
 test('de grens is een getal tussen 20 en 50000', async () => {
   const z = zetKlaar();
-  const bewaar = (waarde) => instellingBewaren({ db: z.db, persoon: { id: 'baas' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel: 'mail_daggrens', waarde }) }) });
+  const bewaar = (waarde) => instellingBewaren({ db: z.db, rechten: ADMINRECHTEN, persoon: { id: 'baas' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel: 'mail_daggrens', waarde }) }) });
   for (const w of ['', '0', '19', '50001', 'veel', '1e3', '-100', '30.5']) assert.equal((await bewaar(w)).status, 400, w);
   assert.equal((await bewaar('500')).status, 200);
   assert.equal((await mailstand(z.db)).gewoon, 300);

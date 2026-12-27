@@ -148,7 +148,7 @@ export const GROEPEN = [
     sql: `SELECT 'versleuteld bewaard' AS account, getest_op AS 'laatst getest', geweigerd_op AS 'geweigerd op' FROM bond_accounts WHERE persoon_id = ?1`,
   },
   {
-    naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders.',
+    naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders. Een IT-beheerder ziet enkel technische regels, zonder je naam.',
     hoelang: 'Een jaar. Wat nog opvolging vraagt, tot het afgehandeld is.',
     // Zonder de details: daar kunnen namen van anderen in staan.
     sql: `SELECT tijdstip, wat FROM logboek WHERE wie = ?1 ORDER BY id DESC LIMIT 1000`,

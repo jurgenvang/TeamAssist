@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.75.0 (IT-beheerder)** — `migratie-0.75.0.sql` uitvoeren na die van 0.72.0 en 0.73.0, dan één keer
+  `schema-controle.sql`. Na het live zetten jezelf bij *Personen* ook de rol IT-beheerder geven, vóór iemand anders ze krijgt.
 - **0.73.0 (eigen account van de bond, dagelijkse controle)** — na 0.72.0 ook `migratie-0.73.0.sql` uitvoeren, dan
   `schema-controle.sql`. `BOND_SLEUTEL` als *Secret* bij de Worker zetten (README). Na het live zetten zelf het eerste
   account proberen, in de app: stap 3 en 4 van het aanmelden zijn nog nooit met een echt account gelopen.
@@ -475,6 +477,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.75.0 | T27 — een IT-beheerder (ITADM) naast de clubbeheerder (ADMIN), gevraagd door Jurgen. Drie nieuwe rechten: `techniek.beheren`, `logboek.bekijken`, `instellingen.wijzigen`. Is er geen bruikbare ITADM (actief, met e-mailadres, geen testpersoon), dan houdt ADMIN alles (`src/lib/techniek.js`). ITADM ziet in het logboek enkel sync, taak en fout, zonder namen: een foutsoort die niet in `FOUT_ZONDER_NAAM` staat, toont geen details. Besluiten bij het bouwen: ADMIN houdt het volledige logboek (vragen over privacy), en `bericht_modus` en `bericht_omleidadres` blijven bij de club, want daarmee kan iemand alle mails naar zichzelf sturen. Migratie: `migratie-0.75.0.sql` (heropbouw van `rollen`). 1455 tests |
 | 0.74.0 | T26 — het scherm Personen vernieuwd, gevraagd door Jurgen. Zoeken tijdens het typen, filteren op ploeg, functie en wat ontbreekt; kaartjes met waar iemand bij hoort, ook coaches en ouders. De fiche is een paneel: eerst wie iemand is en wat ontbreekt, de velden achter *Gegevens wijzigen*. Rollen met hun gewone naam en een uitleg, bevestigen bij ADMIN. Nieuw: een persoon of ouder toevoegen (`/api/admin/persoon/nieuw`), met een vraag bij dezelfde naam omdat twee fiches achteraf niet samen te voegen zijn. Geen SQL |
 | 0.73.1 | De fiche van een persoon toonde nooit zijn ploegen en rollen: het scherm zocht ze in `persoon`, het antwoord heeft ze ernaast. Ook de melding na het bewaren was onzichtbaar. Geen SQL |
 | 0.73.0 | Het eigen account bij Basketbal Vlaanderen (T25, stap 1): bij *Mijn gegevens*, niet verplicht, met uitleg waarom. Meteen getest (`src/lib/bondlogin.js`), dan pas versleuteld bewaard (`src/lib/kluis.js`, AES-GCM met `BOND_SLEUTEL`), en een bericht. Hoogstens vijf pogingen per dag. In geen enkele backup (`NOOIT_IN_BACKUP`), weg zodra iemand geen lid meer is. Instelling `bond_account`: niemand, begeleiding (standaard) of iedereen. En elke dag om 10 uur de controle van alle oproepen bij de bond (`src/lib/bondcontrole.js`, tabel `bond_controles`): een verdwenen veld, een andere schrijfwijze of twee dagen geen antwoord geeft een bericht aan de beheerders |
@@ -1826,18 +1829,6 @@ de uitwerking, nog te bevestigen:
   een GUID van buitenaf doorsturen;
 - kort bewaren, zodat de bond één oproep krijgt en niet één per kijker;
 - namen van de tegenstander en mailadressen weglaten vóór het antwoord vertrekt.
-
-### T27 — IT-beheerder en clubbeheerder splitsen
-**Gevraagd door Jurgen (27 december 2026).** Nu heeft ADMIN beide:
-`systeem.beheren` dekt zowel logboek en backup als zalen, seizoen en trainingen.
-Voorstel, nog te bevestigen: een rol ITADM naast ADMIN, en `systeem.beheren`
-splitsen in een recht voor de techniek en een voor de club.
-- ITADM: logboek, geplande taken, wachtende mails, clubbackup, technische
-  instellingen, en de technische berichten. Geen personen, ploegen of rollen;
-- ADMIN: al de rest, en als enige rollen toekennen;
-- is er geen ITADM, dan houdt ADMIN alles, zodat niemand iets kwijt raakt;
-- in het logboek staan ook namen: voor ITADM enkel fouten, taken en syncs;
-- de tabel `rollen` heeft een CHECK op de rol: dat vraagt een nieuwe tabel in SQL.
 
 ---
 

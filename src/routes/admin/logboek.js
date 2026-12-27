@@ -11,6 +11,7 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { PING_TAAK } from '../../lib/ping.js';
+import { zonderAdressen } from '../../lib/techniek.js';
 
 export const SOORTEN = ['beheer', 'sync', 'officials', 'taak', 'fout', 'aanmelding'];
 const LIMIET = 200;
@@ -26,20 +27,50 @@ const PING_STIL_UREN = 3;
 const DAGELIJKS = ['wedstrijden-sync', 'officials-sync', 'teams-sync', 'leden-sync', 'regio-sync', 'bond-sync', 'opkuis-logboek'];
 const DAGELIJKS_STIL_UREN = 30;
 
+// Wie geen personen mag beheren (de IT-beheerder, 0.75.0), ziet enkel deze
+// soorten: de andere gaan over wat iemand deed.
+const TECHNISCH = ['sync', 'taak', 'fout'];
+// Een foutregel kan een naam of een persoonlijk onderwerp noemen. Enkel van deze
+// weten we dat ze dat niet doen; een nieuwe soort fout blijft dus dicht tot
+// iemand ze hier bijzet.
+const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$|supabase)/;
+
+const zietNamen = (rechten) => rechten.mag('personen.beheren');
+
+/** De details van een regel voor wie geen namen mag zien, of null als dat niet zeker is. */
+function technischeDetails(r) {
+  if (r.soort !== 'fout' || FOUT_ZONDER_NAAM.test(r.wat)) return zonderAdressen(r.details);
+  // 'adres: onderwerp — wat er misging': enkel dat laatste, dat van de maildienst komt.
+  if (r.wat === 'bericht versturen mislukt' && r.details?.includes(' — ')) return zonderAdressen(r.details.split(' — ').at(-1));
+  return null;
+}
+
+/**
+ * De melding van een taak zonder de lijsten erin. Een ophaling bewaart haar hele
+ * antwoord, soms met namen van leden; het scherm gebruikt enkel de getallen vooraan.
+ */
+function enkelGetallen(melding) {
+  if (!melding?.startsWith('{')) return zonderAdressen(melding);
+  const vooraan = melding.slice(1).split(/[[{]/)[0];
+  return JSON.stringify(Object.fromEntries([...vooraan.matchAll(/"(\w+)":(\d+)(?=[,}])/g)].map(([, k, n]) => [k, Number(n)])));
+}
+
 const isGeheel = (n) => Number.isInteger(n) && n > 0;
 
 /** GET /api/admin/logboek?soort=&dagen=&open=1&zoek= — nieuwste eerst. */
-export async function logboekTonen({ db, request }) {
+export async function logboekTonen({ db, request, rechten }) {
+  const namen = zietNamen(rechten);
+  const soorten = namen ? SOORTEN : TECHNISCH;
   const vraag = new URL(request.url).searchParams;
   const soort = vraag.get('soort') || null;
-  if (soort && !SOORTEN.includes(soort)) return fout(400, 'onbekende soort');
+  if (soort && !soorten.includes(soort)) return fout(400, 'onbekende soort');
   const dagen = Math.min(Math.max(Math.trunc(Number(vraag.get('dagen'))) || 30, 1), 400);
   const open = vraag.get('open') === '1';
   const zoek = (vraag.get('zoek') ?? '').trim().slice(0, 100);
   const sinds = `-${dagen} days`;
 
-  const waar = [];
-  const waarden = [];
+  const waar = [`l.soort IN (${soorten.map(() => '?').join(', ')})`];
+  const waarden = [...soorten];
   // Wat openstaat, blijft zichtbaar tot iemand het afvinkt, ook buiten de
   // gekozen periode: anders verdwijnt een vergeten probleem vanzelf.
   if (open) waar.push('l.afgehandeld = 0');
@@ -48,7 +79,8 @@ export async function logboekTonen({ db, request }) {
   if (zoek) {
     // Een % of _ in de zoekterm is tekst, geen jokerteken.
     const patroon = `%${zoek.replace(/[\\%_]/g, '\\$&')}%`;
-    const velden = ['l.wat', 'l.details', `p.voornaam || ' ' || p.achternaam`, 't.naam', 't.naam_kort', 'w.tegenstander'];
+    // Zoeken in wat iemand niet mag lezen, zou het toch verklappen.
+    const velden = ['l.wat', ...(namen ? ['l.details', `p.voornaam || ' ' || p.achternaam`] : []), 't.naam', 't.naam_kort', 'w.tegenstander'];
     waar.push(`(${velden.map((v) => `${v} LIKE ? ESCAPE '\\'`).join(' OR ')})`);
     waarden.push(...velden.map(() => patroon));
   }
@@ -74,8 +106,8 @@ export async function logboekTonen({ db, request }) {
     // Los van de filters: zo blijft zichtbaar wat er in de andere soorten zit.
     db.prepare(
       `SELECT soort, sum(tijdstip >= datetime('now', ?)) AS aantal, sum(afgehandeld = 0) AS open
-         FROM logboek GROUP BY soort`
-    ).bind(sinds).all(),
+         FROM logboek WHERE soort IN (${soorten.map(() => '?').join(', ')}) GROUP BY soort`
+    ).bind(sinds, ...soorten).all(),
   ]);
 
   const rijen = regels.results ?? [];
@@ -88,20 +120,24 @@ export async function logboekTonen({ db, request }) {
       tijdstip: r.tijdstip,
       soort: r.soort,
       wat: r.wat,
-      details: r.details,
+      details: namen ? r.details : technischeDetails(r),
       open: !r.afgehandeld,
       // Wie intussen verwijderd is, laat enkel zijn id achter.
-      wie: r.wie ? (r.voornaam ? `${r.voornaam} ${r.achternaam}` : 'verwijderde persoon') : null,
+      wie: r.wie && !namen ? 'iemand van de club' : r.wie ? (r.voornaam ? `${r.voornaam} ${r.achternaam}` : 'verwijderde persoon') : null,
       wedstrijd: r.ploeg ? { datum: r.datum, thuis: Boolean(r.thuis), ploeg: r.ploeg, tegenstander: r.tegenstander } : null,
     })),
   });
 }
 
 /** POST /api/admin/logboek/afvinken  { id, open? } — of open: true, om een vergissing terug te draaien. */
-export async function logboekAfvinken({ db, request }) {
+export async function logboekAfvinken({ db, request, rechten }) {
   const body = await leesJson(request);
   if (!isGeheel(body?.id)) return fout(400, 'id ontbreekt');
-  const r = await db.prepare('UPDATE logboek SET afgehandeld = ? WHERE id = ?').bind(body.open === true ? 0 : 1, body.id).run();
+  const soorten = zietNamen(rechten) ? SOORTEN : TECHNISCH;
+  const r = await db
+    .prepare(`UPDATE logboek SET afgehandeld = ? WHERE id = ? AND soort IN (${soorten.map(() => '?').join(', ')})`)
+    .bind(body.open === true ? 0 : 1, body.id, ...soorten)
+    .run();
   if (!r.meta?.changes) return fout(404, 'die regel bestaat niet');
   return json({ id: body.id, open: body.open === true });
 }
@@ -112,13 +148,15 @@ export async function logboekAfvinken({ db, request }) {
  * `tot` is de nieuwste regel die op het scherm stond: wat er intussen bijkwam,
  * heeft niemand gezien en blijft dus open.
  */
-export async function logboekAllesAfvinken({ db, request, persoon }) {
+export async function logboekAllesAfvinken({ db, request, persoon, rechten }) {
   const body = await leesJson(request);
   if (!isGeheel(body?.tot)) return fout(400, 'tot ontbreekt');
-  if (body.soort && !SOORTEN.includes(body.soort)) return fout(400, 'onbekende soort');
+  const soorten = zietNamen(rechten) ? SOORTEN : TECHNISCH;
+  if (body.soort && !soorten.includes(body.soort)) return fout(400, 'onbekende soort');
+  const kies = body.soort ? [body.soort] : soorten;
   const r = await db
-    .prepare(`UPDATE logboek SET afgehandeld = 1 WHERE afgehandeld = 0 AND id <= ?${body.soort ? ' AND soort = ?' : ''}`)
-    .bind(body.tot, ...(body.soort ? [body.soort] : []))
+    .prepare(`UPDATE logboek SET afgehandeld = 1 WHERE afgehandeld = 0 AND id <= ? AND soort IN (${kies.map(() => '?').join(', ')})`)
+    .bind(body.tot, ...kies)
     .run();
   const aantal = r.meta?.changes ?? 0;
   if (aantal) {
@@ -128,7 +166,8 @@ export async function logboekAllesAfvinken({ db, request, persoon }) {
 }
 
 /** GET /api/admin/taken — elke geplande taak met haar laatste runs. */
-export async function takenTonen({ db, nu = new Date() }) {
+export async function takenTonen({ db, rechten, nu = new Date() }) {
+  const namen = zietNamen(rechten);
   const [runs, sinds, stil] = await Promise.all([
     db.prepare(
       `SELECT taak, tijdstip, status, melding FROM (
@@ -156,7 +195,7 @@ export async function takenTonen({ db, nu = new Date() }) {
       const oud = nu - Date.parse(`${r.tijdstip.replace(' ', 'T')}Z`) > DAGELIJKS_STIL_UREN * 3600000;
       taken.set(r.taak, { taak: r.taak, mislukt: null, stil: oud && DAGELIJKS.includes(r.taak), runs: [] });
     }
-    taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: r.melding });
+    taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: namen ? r.melding : enkelGetallen(r.melding) });
   }
   for (const m of sinds.results ?? []) taken.get(m.taak).mislukt = { sinds: m.sinds, aantal: m.aantal };
   // Wat mislukt of stilligt eerst, dan de ping (daar hangt het aanmelden van af), dan op naam.

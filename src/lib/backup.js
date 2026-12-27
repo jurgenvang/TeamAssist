@@ -1,6 +1,6 @@
 // Wat er in een backup zit, en hoe een tabel terugkomt (0.64.0).
 //
-// Twee soorten. 'club' bevat geen persoonsgegevens en is voor elke beheerder;
+// Twee soorten. 'club' bevat geen persoonsgegevens en vraagt `techniek.beheren`;
 // 'volledig' bevat alles en vraagt de rol BACKUP.
 //
 // De lijst hieronder zegt wat er WEL in een clubbackup mag. Een nieuwe tabel of

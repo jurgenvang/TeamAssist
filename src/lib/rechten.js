@@ -13,7 +13,13 @@
 
 // Alle rechten die de applicatie kent. Een route vraagt er precies één.
 export const RECHTEN = [
-  'systeem.beheren',
+  'systeem.beheren', // de club: ploegen, zalen, seizoen, huisstijl, nieuws
+  // De techniek (T27, 0.75.0): geplande taken, mails, clubbackup. Van de
+  // IT-beheerder, en van ADMIN zolang er geen is (zie bouwRechten).
+  'techniek.beheren',
+  // Voor allebei; de routes tonen elk enkel het deel dat bij hen hoort.
+  'logboek.bekijken',
+  'instellingen.wijzigen',
   'personen.beheren',
   'persoonsgegevens.bekijken',
   'financieel.bekijken',
@@ -43,6 +49,8 @@ export const RECHTEN = [
 // Rechten die clubbreed gelden, los van een ploeg.
 const ADMIN_RECHTEN = [
   'systeem.beheren',
+  'logboek.bekijken',
+  'instellingen.wijzigen',
   'personen.beheren',
   'persoonsgegevens.bekijken',
   'financieel.bekijken',
@@ -80,6 +88,9 @@ const BEGELEIDING_RECHTEN = [
 export const ROLRECHTEN = {
   // Clubbreed
   ADMIN: { bereik: 'globaal', rechten: ADMIN_RECHTEN },
+  // De IT-beheerder (T27, 0.75.0): enkel de techniek. Bewust geen
+  // personen.beheren: hij ziet geen leden en geeft geen rollen.
+  ITADM: { bereik: 'globaal', rechten: ['techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen'] },
   FINADM: { bereik: 'globaal', rechten: ['financieel.bekijken', 'officials.vergoedingen'] },
   // De officials (0.30.0). YOADM beheert ze zonder beheerder van de hele club
   // te zijn: geen personen, zalen of aanwezigheden.
@@ -185,7 +196,8 @@ export function beperkTot(echteRechten, rol, teamGuid) {
   const nagebootst = ROLRECHTEN[rol]
     ? bouwRechten(
         ROLRECHTEN[rol].bereik === 'globaal'
-          ? { rollen: [{ rol, team_guid: null }] }
+          // Wie zelf ook IT-beheerder is, ziet als ADMIN net wat een gewone clubbeheerder dan ziet.
+          ? { rollen: [{ rol, team_guid: null }], techniekApart: echteRechten.heeftRol('ITADM') }
           : rol === 'SPELER'
             ? { ploegenAlsSpeler: [teamGuid] }
             : rol === 'OUVO'
@@ -236,8 +248,9 @@ export function beperkTot(echteRechten, rol, teamGuid) {
  *        Toegekende rollen: ADMIN, FINADM, COORD, COACH, PLOEGV.
  * @param {string[]} bron.ploegenAlsSpeler  ploeg-GUID's waar hij zelf speelt
  * @param {string[]} bron.ploegenViaKind    ploeg-GUID's waar een kind van hem speelt
+ * @param {boolean} bron.techniekApart  er is een IT-beheerder: ADMIN doet de techniek dan niet meer zelf
  */
-export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind = [] } = {}) {
+export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind = [], techniekApart = false } = {}) {
   const globaal = new Set();
   // recht -> Set van ploeg-GUID's
   const perTeam = new Map();
@@ -261,6 +274,7 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
     // meer opleveren dan bedoeld.
     if (!definitie) return;
     rolnamen.add(rol);
+    if (rol === 'ADMIN' && !techniekApart) globaal.add('techniek.beheren');
     if (definitie.bereik === 'team' && teamGuid) perRol.set(rol, (perRol.get(rol) ?? new Set()).add(teamGuid));
     for (const recht of definitie.rechten) {
       if (definitie.bereik === 'globaal') globaal.add(recht);

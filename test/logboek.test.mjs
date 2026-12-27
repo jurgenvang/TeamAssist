@@ -10,6 +10,8 @@ import { bouwRechten } from '../src/lib/rechten.js';
 import { SOORTEN, logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from '../src/routes/admin/logboek.js';
 import { leesbareMelding, regelHtml, regelsHtml, takenHtml } from '../public/js/schermen/logboek.js';
 
+const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
+
 const U12 = 'BVBL1125G12  1';
 const U14 = 'BVBL1125G14  1';
 
@@ -32,16 +34,16 @@ function zetKlaar() {
   `);
   return db;
 }
-const lees = async (db, vraag = '') => (await logboekTonen({ db, request: new Request(`https://x/api/admin/logboek${vraag}`) })).json();
+const lees = async (db, vraag = '') => (await logboekTonen({ rechten: ADMINRECHTEN, db, request: new Request(`https://x/api/admin/logboek${vraag}`) })).json();
 const post = (body) => new Request('https://x/', { method: 'POST', body: JSON.stringify(body) });
 const ids = (uit) => uit.regels.map((r) => r.id);
 const open = (db) => db._sqlite.prepare('SELECT id FROM logboek WHERE afgehandeld = 0 ORDER BY id').all().map((r) => r.id);
 
 test('elke route van het logboek is enkel voor wie het systeem beheert', () => {
   const paden = ['/api/admin/logboek', '/api/admin/logboek/afvinken', '/api/admin/logboek/alles-afvinken', '/api/admin/taken'];
-  for (const pad of paden) assert.equal(ROUTES.find((r) => r.pad === pad)?.recht, 'systeem.beheren', pad);
+  assert.deepEqual(paden.map((pad) => ROUTES.find((r) => r.pad === pad)?.recht), ['logboek.bekijken', 'logboek.bekijken', 'logboek.bekijken', 'techniek.beheren']);
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
-  assert.ok(!Object.hasOwn(yoadm, 'systeem.beheren'));
+  for (const recht of ['logboek.bekijken', 'techniek.beheren']) assert.ok(!Object.hasOwn(yoadm, recht));
 });
 
 test('nieuwste eerst, dertig dagen, met namen in plaats van ids', async () => {
@@ -58,7 +60,7 @@ test('filters: soort, periode, en enkel open kent geen periode', async () => {
   assert.deepEqual(ids(await lees(db, '?soort=beheer')), [3]);
   assert.deepEqual(ids(await lees(db, '?dagen=150')), [5, 4, 3, 2]);
   assert.deepEqual(ids(await lees(db, '?open=1&dagen=7')), [5, 4, 1], 'een vergeten probleem blijft in beeld');
-  assert.equal((await logboekTonen({ db, request: new Request('https://x/?soort=quatsch') })).status, 400);
+  assert.equal((await logboekTonen({ rechten: ADMINRECHTEN, db, request: new Request('https://x/?soort=quatsch') })).status, 400);
   const { tellers } = await lees(db, '?soort=beheer');
   assert.deepEqual(tellers.taak, { aantal: 0, open: 1 });
   assert.deepEqual(tellers.beheer, { aantal: 1, open: 0 });
@@ -82,22 +84,22 @@ test('meer dan tweehonderd regels: ingekort, en dat staat erbij', async () => {
 
 test('afvinken: één regel, terugdraaien, en een onbekende regel', async () => {
   const db = zetKlaar();
-  await logboekAfvinken({ db, request: post({ id: 4 }) });
+  await logboekAfvinken({ rechten: ADMINRECHTEN, db, request: post({ id: 4 }) });
   assert.deepEqual(open(db), [1, 5]);
-  await logboekAfvinken({ db, request: post({ id: 4, open: true }) });
+  await logboekAfvinken({ rechten: ADMINRECHTEN, db, request: post({ id: 4, open: true }) });
   assert.deepEqual(open(db), [1, 4, 5]);
-  assert.equal((await logboekAfvinken({ db, request: post({ id: 999 }) })).status, 404);
-  assert.equal((await logboekAfvinken({ db, request: post({ id: '4' }) })).status, 400);
+  assert.equal((await logboekAfvinken({ rechten: ADMINRECHTEN, db, request: post({ id: 999 }) })).status, 404);
+  assert.equal((await logboekAfvinken({ rechten: ADMINRECHTEN, db, request: post({ id: '4' }) })).status, 400);
 });
 
 test('alles afvinken: enkel wat op het scherm stond, en het wordt zelf gelogd', async () => {
   const db = zetKlaar();
   const persoon = { id: 'admin' };
-  assert.equal((await logboekAllesAfvinken({ db, persoon, request: post({}) })).status, 400);
+  assert.equal((await logboekAllesAfvinken({ rechten: ADMINRECHTEN, db, persoon, request: post({}) })).status, 400);
   assert.deepEqual(open(db), [1, 4, 5]);
-  await logboekAllesAfvinken({ db, persoon, request: post({ tot: 5, soort: 'sync' }) });
+  await logboekAllesAfvinken({ rechten: ADMINRECHTEN, db, persoon, request: post({ tot: 5, soort: 'sync' }) });
   assert.deepEqual(open(db), [1, 5]);
-  await logboekAllesAfvinken({ db, persoon, request: post({ tot: 4 }) });
+  await logboekAllesAfvinken({ rechten: ADMINRECHTEN, db, persoon, request: post({ tot: 4 }) });
   assert.deepEqual(open(db), [5], 'regel 5 kwam er na het laden bij');
   const laatste = db._sqlite.prepare('SELECT wie, wat, details FROM logboek ORDER BY id DESC LIMIT 1').get();
   assert.deepEqual({ ...laatste }, { wie: 'admin', wat: 'logboek: alles afgevinkt', details: '1 regel' });
@@ -107,7 +109,7 @@ function run(db, taak, uren, status, melding = '') {
   db._sqlite.prepare(`INSERT INTO taak_runs (taak, geeindigd, status, melding) VALUES (?, datetime('now', ?), ?, ?)`)
     .run(taak, `-${uren} hours`, status, melding);
 }
-const taken = async (db) => (await takenTonen({ db })).json();
+const taken = async (db) => (await takenTonen({ rechten: ADMINRECHTEN, db })).json();
 
 test('geplande taken: mislukt eerst, dan de ping, met de laatste 24 runs', async () => {
   const db = maakDb();

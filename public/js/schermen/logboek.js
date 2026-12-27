@@ -139,8 +139,9 @@ async function laadTaken() {
     : `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
 }
 
-export async function laadLogboek() {
-  await Promise.all([laadTaken(), laadRegels()]);
+/** De geplande taken zijn er enkel voor wie de techniek doet (0.75.0). */
+export async function laadLogboek(metTaken) {
+  await Promise.all([metTaken ? laadTaken() : el('logtaken').replaceChildren(), laadRegels()]);
 }
 
 async function vinkAf(pad, body) {

@@ -111,6 +111,9 @@ niemand meer binnen raakt.
 
 ### Een tweede beheerder
 
+Een IT-beheerder (ITADM, sinds 0.75.0) is iets anders: die doet enkel de techniek en kan
+geen rollen geven. Je geeft die rol in de app, bij *Personen*.
+
 Doen vóór je verdergaat. Nu hangt alle toegang aan één rij; raakt dat adres
 onbruikbaar, dan blijft enkel de D1-console over.
 
@@ -488,6 +491,7 @@ Een scherm nakijken zoals een gebruiker het ziet (sinds 0.46.1):
 ```
 node tools/nazicht.mjs carl 390 licht     # een coach die geen beheerder is, op telefoonbreedte
 node tools/nazicht.mjs petra 390 donker   # een ouder, donkere modus
+node tools/nazicht.mjs ivo 390 licht      # een IT-beheerder; IT=1 bij een ander: er is er een
 ```
 
 Het script opent elk tabblad en elk paneel in Chromium, tegen de echte routes

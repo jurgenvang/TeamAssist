@@ -440,7 +440,7 @@
         <div id="brandingvoorstel" class="melding" hidden></div>
       </details>
 
-      <details open data-recht="systeem.beheren">
+      <details open data-recht="instellingen.wijzigen">
         <summary>Instellingen</summary>
         <!-- Gevuld door instellingen.js, met de namen uit de backend -->
         <div id="instellingenlijf"></div>
@@ -461,10 +461,10 @@
         <div id="privacyontwerp" class="privacyontwerp"></div>
       </details>
 
-      <details data-recht="systeem.beheren">
+      <details data-recht="techniek.beheren persoonsgegevens.backup">
         <summary>Backup</summary>
-        <p class="klein">Instellingen, ploegen, zalen, trainingen, wedstrijden en tarieven. Zonder persoonsgegevens: leden, rollen en aanwezigheden zitten er niet in.</p>
-        <button type="button" class="stil" id="backupdownload">Backup downloaden</button>
+        <p class="klein" data-recht="techniek.beheren">Instellingen, ploegen, zalen, trainingen, wedstrijden en tarieven. Zonder persoonsgegevens: leden, rollen en aanwezigheden zitten er niet in.</p>
+        <button type="button" class="stil" id="backupdownload" data-recht="techniek.beheren">Backup downloaden</button>
         <div id="backupmelding" class="melding" role="status" hidden></div>
 
         <div data-recht="persoonsgegevens.backup">
@@ -672,7 +672,7 @@
       </details>
 
       <!-- De daggrens van de mails (0.69.0) -->
-      <details data-recht="systeem.beheren" id="mailsblok">
+      <details data-recht="techniek.beheren" id="mailsblok">
         <summary>Mails</summary>
         <div id="mailslijf"></div>
       </details>
@@ -1085,7 +1085,8 @@
             <option value="YOPLUS">Youth Official, ook vanaf U14</option>
             <option value="YOADM">Beheerder van de officials</option>
             <option value="FINADM">Financieel beheerder</option>
-            <option value="ADMIN">Beheerder</option>
+            <option value="ITADM">IT-beheerder</option>
+            <option value="ADMIN">Clubbeheerder</option>
             <option value="BACKUP">Volledige backup</option>
           </select>
           <select id="persoonrolteam" aria-label="Ploeg voor deze rol"></select>

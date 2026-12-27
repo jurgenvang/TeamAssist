@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bouwRechten } from '../src/lib/rechten.js';
 import { maakDb } from './d1.mjs';
 import worker, { ROUTES } from '../src/index.js';
 import { GROEPEN } from '../src/lib/inzage.js';
@@ -16,8 +17,10 @@ import { verklaringHtml } from '../public/js/privacy-tekst.js';
 import { privacyStand } from '../public/js/schermen/privacy.js';
 import { REDENEN } from '../public/js/schermen/gezin.js';
 
+const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
+
 const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const zet = (db, sleutel, waarde) => instellingBewaren({ db, persoon: { id: 'p' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel, waarde }) }) });
+const zet = (db, sleutel, waarde) => instellingBewaren({ db, rechten: ADMINRECHTEN, persoon: { id: 'p' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel, waarde }) }) });
 const publiek = async (db, pad) => (await worker.fetch(new Request(`https://x${pad}`), { DB: db })).json();
 
 test('een ontwerp komt niet naar buiten; gepubliceerd kan iedereen ze lezen', async () => {

@@ -11,11 +11,14 @@ import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
 // `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
-// (0.60.0). Ze staan hier, naast de sleutel, zodat een nieuwe instelling nooit
+// (0.60.0). `techniek: true` hoort bij de IT-beheerder (0.75.0), al de rest bij de
+// club. Ook het testadres en naar wie de berichten gaan: wie die twee kan zetten,
+// kan de mails van alle leden naar zichzelf sturen.
+// Ze staan hier, naast de sleutel, zodat een nieuwe instelling nooit
 // zonder leesbare naam op het scherm komt.
 export const INSTELBAAR = {
   clubnaam: { soort: 'tekst', groep: 'Club', naam: 'Naam van de club' },
-  club_guid: { soort: 'tekst', groep: 'Club', naam: 'Clubnummer bij de bond', uitleg: 'BVBL en vier cijfers. Hiermee haalt de app ploegen, leden en wedstrijden op.' },
+  club_guid: { techniek: true, soort: 'tekst', groep: 'Club', naam: 'Clubnummer bij de bond', uitleg: 'BVBL en vier cijfers. Hiermee haalt de app ploegen, leden en wedstrijden op.' },
   bericht_modus: {
     soort: 'keuze',
     groep: 'Berichten',
@@ -25,10 +28,10 @@ export const INSTELBAAR = {
     uitleg: 'Zolang de club nog niet met de app werkt: enkel het testadres.',
   },
   bericht_omleidadres: { soort: 'tekst', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
-  mail_afzender: { soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
+  mail_afzender: { techniek: true, soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
   // De daggrens (0.69.0, src/lib/maildienst.js).
   mail_daggrens: {
-    soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
+    techniek: true, soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
     uitleg: 'Het gratis plan van Resend laat er 100 toe, aanmeldcodes inbegrepen. Wat er niet bij kan, vertrekt later. Neem je een betalend plan, zet hier dan een hoger getal.',
   },
   // Het eigen account bij de bond (0.73.0, src/routes/bondaccount.js).
@@ -81,13 +84,15 @@ export const INSTELBAAR = {
   testrol_toegelaten: { soort: 'vlag', groep: 'Uitproberen', naam: 'Beheerders mogen kijken als een andere rol', uitleg: 'Zet „Kijken als …” in het menu onder je naam.' },
 };
 
+const mag = (rechten, def) => rechten.mag(def.techniek ? 'techniek.beheren' : 'systeem.beheren');
+
 export async function instellingLezen(db, sleutel, standaard = null) {
   const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = ?`).bind(sleutel).first();
   return rij?.waarde ?? standaard;
 }
 
 export async function instellingenTonen(ctx) {
-  const { db } = ctx;
+  const { db, rechten } = ctx;
   const rijen = await db.prepare(`SELECT sleutel, waarde FROM instellingen`).all();
   const gevonden = Object.fromEntries((rijen.results ?? []).map((r) => [r.sleutel, r.waarde]));
 
@@ -95,17 +100,19 @@ export async function instellingenTonen(ctx) {
   // Een installatie van vóór een nieuwe instelling mist die rij anders.
   const uit = {};
   for (const [sleutel, def] of Object.entries(INSTELBAAR)) {
+    if (!mag(rechten, def)) continue;
     uit[sleutel] = { waarde: gevonden[sleutel] ?? def.standaard ?? (def.soort === 'vlag' ? '0' : ''), ...def };
   }
   return json({ instellingen: uit });
 }
 
 export async function instellingBewaren(ctx) {
-  const { db, persoon, request } = ctx;
+  const { db, persoon, request, rechten } = ctx;
   const body = await leesJson(request);
   const sleutel = body?.sleutel;
   const def = INSTELBAAR[sleutel];
   if (!def) return fout(400, 'onbekende instelling');
+  if (!mag(rechten, def)) return fout(403, 'die instelling is niet voor jouw rol');
 
   let waarde = body?.waarde;
   if (def.soort === 'vlag') waarde = body?.waarde ? '1' : '0';

@@ -260,3 +260,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   ploegen en rollen. Test een scherm met het echte antwoord van de route, niet met een nagemaakt object (0.73.1).
 - **`input[type=search]` en gewone links hebben hier geen eigen opmaak**: het zoekveld bleef onopgemaakt en een `mailto:`-link
   donkerblauw op zwart. Kijk bij een nieuw soort veld of een link altijd ook in donkere modus (0.74.0).
+- **Een nieuwe technische melding gaat naar `techniekbeheerders()`** (`src/lib/techniek.js`), nooit rechtstreeks naar ADMIN. Een
+  nieuwe foutregel zonder naam erin hoort in `FOUT_ZONDER_NAAM` (`routes/admin/logboek.js`), anders ziet een IT-beheerder
+  enkel de titel (0.75.0).
+- **Wie bepaalt waar berichten heen gaan, kan ze allemaal lezen**: `bericht_modus` en het testadres zijn geen technische
+  instelling (0.75.0).
+- **Een recht dat van andere mensen afhangt** (ADMIN zonder ITADM) hoort terug te vallen als die ander niet meer kan
+  aanmelden, anders is er niemand meer die het kan (0.75.0).

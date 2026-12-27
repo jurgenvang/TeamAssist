@@ -3,8 +3,8 @@
 import { json } from '../../lib/http.js';
 import { mailstand } from '../../lib/maildienst.js';
 
-/** GET /api/admin/mails — zonder namen: per onderwerp hoeveel er wachten. */
-export async function mailsTonen({ db }) {
+/** GET /api/admin/mails — per onderwerp hoeveel er wachten. */
+export async function mailsTonen({ db, rechten }) {
   const { results = [] } = await db
     .prepare(
       `SELECT onderwerp, count(*) AS aantal, max(dringend) AS dringend, min(geldig_tot) AS geldig_tot
@@ -12,5 +12,6 @@ export async function mailsTonen({ db }) {
     )
     .all();
   const wacht = await db.prepare(`SELECT count(*) AS n FROM mail_wachtrij`).first('n');
-  return json({ ...(await mailstand(db)), wacht, onderwerpen: results.map((r) => ({ ...r, dringend: r.dringend === 1 })) });
+  return json({ ...(await mailstand(db)), wacht, // Een onderwerp kan een naam noemen ('Voor Max: …'). Een IT-beheerder ziet enkel hoeveel er wachten.
+    onderwerpen: !rechten.mag('personen.beheren') ? [] : results.map((r) => ({ ...r, dringend: r.dringend === 1 })) });
 }

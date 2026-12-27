@@ -5,13 +5,14 @@
 // lag stil, en niemand merkte het tot aanmelden niet meer lukte. Een
 // logboekregel zie je enkel als je gaat kijken.
 //
-// Dus: bij de tweede mislukking na elkaar een bericht naar elke actieve
-// ADMIN, en zolang het blijft mislukken één keer per week opnieuw — vaker
+// Dus: bij de tweede mislukking na elkaar een bericht naar elke
+// IT-beheerder (is er geen: elke actieve ADMIN), en zolang het blijft mislukken één keer per week opnieuw — vaker
 // zou bij de wedstrijdsync (vier keer per dag) een stroom mails geven over
 // één en hetzelfde probleem. Via verwittigen.js, zoals elk bericht; de mail
 // gaat via Resend en komt dus ook aan als Supabase zelf stilligt.
 
 import { logSchrijf } from './logboek.js';
+import { techniekbeheerders } from './techniek.js';
 import { verwittig } from './verwittigen.js';
 
 export const HERHAAL_DAGEN = 7;
@@ -30,17 +31,6 @@ export async function mislukkingenNaElkaar(db, taak) {
     .bind(taak, taak)
     .first();
   return rij?.n ?? 0;
-}
-
-/** De nummers van elke actieve beheerder. */
-export async function beheerders(db) {
-  const rijen = await db
-    .prepare(
-      `SELECT DISTINCT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
-        WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
-    )
-    .all();
-  return (rijen.results ?? []).map((r) => r.id);
 }
 
 function alarmregel(taak) {
@@ -85,7 +75,7 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '', { al
       if (await recentGelogd(db, gemistregel(taak), OPNIEUW_DAGEN)) return 0;
     }
 
-    const ontvangers = await beheerders(db);
+    const ontvangers = await techniekbeheerders(db);
     // Geen beheerder (een verse installatie): niets te versturen, en geen
     // regel 'verwittigd' die doet alsof — de onafgehandelde regel van de
     // aanroeper staat er al.

@@ -9,7 +9,9 @@
 //   node tools/nazicht.mjs <persoon> <breedte> <licht|donker> [poort] [map]
 //   ALS=ann node tools/nazicht.mjs jurgen …   aanmelden als ann (0.51.0)
 //
-// Personen: jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
+//   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
+//
+// Personen: ivo (enkel IT-beheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
 // petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
 // ploegverantwoordelijke van één), yara (YOADM), finn (FINADM), nul (geen
 // rol). Draai het minstens als carl en petra op 390: wat een beheerder ziet,
@@ -157,6 +159,7 @@ db._sqlite.exec(`
 
 // ALS=<persoon> doorloopt aanmelden als (0.51.0): het keuzescherm, en dan alles
 // als die persoon.
+if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
 const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
@@ -480,7 +483,7 @@ for (const t of tabs) {
     console.log(`    ${await p.$eval('#zonderploegmelding', (x) => x.innerText)} — nog ${(await p.$$('#zonderploeglijst li')).length}`);
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
-  if (t === 'configuratie') {
+  if (t === 'configuratie' && await p.isVisible('#seizoenblok')) {
     // Nieuw seizoen (0.67.0): eerst zoals het nu is, dan alsof het 1 mei voorbij is.
     const echt = async () => { await p.waitForSelector('#seizoenlijf h3', { state: 'attached' }); await p.$eval('#seizoenblok', (d) => { d.open = true; }); await p.locator('#seizoenblok').scrollIntoViewIfNeeded(); };
     await echt(); await p.locator('#seizoenblok').screenshot({ path: `${UIT}/seizoen.png` });
@@ -504,8 +507,10 @@ for (const t of tabs) {
     const melding = async (id, tot) => { await p.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById(i).innerText), [id, tot], { timeout: 20000 }); return p.$eval(`#${id}`, (x) => x.innerText); };
     const neem = async (knop) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(knop)]); const pad = `${UIT}/${d.suggestedFilename()}`; await d.saveAs(pad); return pad; };
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
-    const club = await neem('#backupdownload');
-    console.log(`  backup: ${await melding('backupmelding', 'gedownload')}`);
+    // Is er een IT-beheerder, dan heeft de clubbeheerder enkel nog de volledige backup (0.75.0).
+    const metClub = await p.isVisible('#backupdownload');
+    const club = metClub && await neem('#backupdownload');
+    console.log(`  backup: ${metClub ? await melding('backupmelding', 'gedownload') : 'enkel de volledige'}`);
     if (await p.isVisible('#backupvolledig')) {
       await p.fill('#backupwachtwoord', 'kort'); await p.click('#backupvolledig');
       console.log(`    te kort: ${await melding('backupvolledigmelding', 'minstens')}`);
@@ -521,12 +526,14 @@ for (const t of tabs) {
       console.log(`    ${await melding('backupterugmelding', 'niets gewijzigd')} ${await p.$eval('#backupvergelijking', (x) => x.innerText.replace(/\s+/g, ' '))}`);
       await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
     }
-    db._sqlite.exec(`DELETE FROM zaal_sluitingen; UPDATE trainingsreeksen SET begin = '18:15'; UPDATE instellingen SET waarde = 'Fout' WHERE sleutel = 'clubnaam'`);
-    await p.setInputFiles('#backupbestand', club); await p.click('#backupbekijk');
-    console.log(`    club: ${await melding('backupterugmelding', 'niets gewijzigd|lukte niet')} ${await p.$eval('#backupvergelijking', (x) => x.innerText.replace(/\s+/g, ' '))}`);
-    await p.locator('#backupdownload').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup.png` });
-    await p.locator('#backupterug').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup2.png` });
-    await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
+    if (metClub) {
+      db._sqlite.exec(`DELETE FROM zaal_sluitingen; UPDATE trainingsreeksen SET begin = '18:15'; UPDATE instellingen SET waarde = 'Fout' WHERE sleutel = 'clubnaam'`);
+      await p.setInputFiles('#backupbestand', club); await p.click('#backupbekijk');
+      console.log(`    club: ${await melding('backupterugmelding', 'niets gewijzigd|lukte niet')} ${await p.$eval('#backupvergelijking', (x) => x.innerText.replace(/\s+/g, ' '))}`);
+      await p.locator('#backupdownload').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup.png` });
+      await p.locator('#backupterug').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/backup2.png` });
+      await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
+    }
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
     const [dagKeuze, maandKeuze] = await p.$$('[data-dagmaand] select');
     await maandKeuze.selectOption('02'); await dagKeuze.selectOption('30'); await p.waitForTimeout(300);
@@ -587,7 +594,7 @@ for (const t of tabs) {
       if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
     }
   }
-  if (t === 'dagelijksbeheer') { await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
+  if (t === 'dagelijksbeheer') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');

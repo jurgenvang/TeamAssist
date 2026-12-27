@@ -306,7 +306,7 @@ export const ROUTES = [
     doe: teamLeden,
   },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
-  { methode: 'GET', pad: '/api/admin/mails', recht: 'systeem.beheren', doe: mailsTonen },
+  { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/koppelen', recht: 'personen.beheren', doe: aanmeldingKoppelen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/weg', recht: 'personen.beheren', doe: aanmeldingWeg },
@@ -329,22 +329,22 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/seizoen', recht: 'systeem.beheren', doe: seizoenTonen },
   { methode: 'POST', pad: '/api/admin/seizoen/start', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenStarten },
   { methode: 'POST', pad: '/api/admin/seizoen/terug', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenTerug },
-  { methode: 'GET', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingenTonen },
-  { methode: 'POST', pad: '/api/admin/instellingen', recht: 'systeem.beheren', doe: instellingBewaren },
-  // Backup (T14, 0.64.0). Zonder persoonsgegevens voor elke beheerder; de
+  { methode: 'GET', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingenTonen },
+  { methode: 'POST', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingBewaren },
+  // Backup (T14, 0.64.0). Zonder persoonsgegevens voor wie de techniek doet; de
   // volledige enkel met de rol BACKUP, en nooit terwijl je als iemand anders werkt.
-  { methode: 'GET', pad: '/api/admin/backup', recht: 'systeem.beheren', doe: clubInhoud },
-  { methode: 'GET', pad: '/api/admin/backup/tabel', recht: 'systeem.beheren', doe: clubBlad },
-  { methode: 'POST', pad: '/api/admin/backup/terugzetten', recht: 'systeem.beheren', enkelZelf: true, doe: clubTerugzetten },
+  { methode: 'GET', pad: '/api/admin/backup', recht: 'techniek.beheren', doe: clubInhoud },
+  { methode: 'GET', pad: '/api/admin/backup/tabel', recht: 'techniek.beheren', doe: clubBlad },
+  { methode: 'POST', pad: '/api/admin/backup/terugzetten', recht: 'techniek.beheren', enkelZelf: true, doe: clubTerugzetten },
   { methode: 'GET', pad: '/api/admin/backup/volledig', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigInhoud },
   { methode: 'GET', pad: '/api/admin/backup/volledig/tabel', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigBlad },
   { methode: 'POST', pad: '/api/admin/backup/volledig/terugzetten', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigTerugzetten },
-  // Het logboek (0.48.0): namen, adressen en foutmeldingen van de hele club,
-  // dus enkel wie het systeem beheert.
-  { methode: 'GET', pad: '/api/admin/logboek', recht: 'systeem.beheren', doe: logboekTonen },
-  { methode: 'POST', pad: '/api/admin/logboek/afvinken', recht: 'systeem.beheren', doe: logboekAfvinken },
-  { methode: 'POST', pad: '/api/admin/logboek/alles-afvinken', recht: 'systeem.beheren', doe: logboekAllesAfvinken },
-  { methode: 'GET', pad: '/api/admin/taken', recht: 'systeem.beheren', doe: takenTonen },
+  // Het logboek (0.48.0). Een IT-beheerder ziet enkel de technische regels,
+  // zonder namen (0.75.0): dat regelt logboek.js zelf.
+  { methode: 'GET', pad: '/api/admin/logboek', recht: 'logboek.bekijken', doe: logboekTonen },
+  { methode: 'POST', pad: '/api/admin/logboek/afvinken', recht: 'logboek.bekijken', doe: logboekAfvinken },
+  { methode: 'POST', pad: '/api/admin/logboek/alles-afvinken', recht: 'logboek.bekijken', doe: logboekAllesAfvinken },
+  { methode: 'GET', pad: '/api/admin/taken', recht: 'techniek.beheren', doe: takenTonen },
 
   // Zalen: clubbrede infrastructuur, dus enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zalenTonen },

@@ -46,7 +46,7 @@ export const TABBLADEN = [
   { id: 'personen', groep: 'beheer', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
   // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
   // standaard aan: een probleem dat openstaat, moet iemand zien.
-  { id: 'logboek', groep: 'beheer', naam: 'Logboek', recht: 'systeem.beheren', verbergbaar: true },
+  { id: 'logboek', groep: 'beheer', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
   // Tot 0.59.0 openden de volgende vier als paneel uit het naammenu. Nu er een
   // hoofdtabblad Beheer is, staan ze daar naast Personen en Logboek: al het
   // beheer op één plaats, en het naammenu blijft voor wat van jezelf is. Niet te
@@ -62,8 +62,8 @@ export const TABBLADEN = [
   // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
   // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
   // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'officials.beheren'] },
-  { id: 'configuratie', groep: 'beheer', naam: 'Configuratie', recht: ['systeem.beheren', 'officials.beheren'] },
+  { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren'] },
+  { id: 'configuratie', groep: 'beheer', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
   { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: 'systeem.beheren' },
 ];
 

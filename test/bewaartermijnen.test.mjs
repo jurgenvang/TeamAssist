@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { bouwRechten } from '../src/lib/rechten.js';
 import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { isDagMaand, dagMaandTekst, grensVorigSeizoen } from '../src/lib/seizoensgrens.js';
@@ -12,6 +13,8 @@ import { instellingenTonen, instellingBewaren } from '../src/routes/admin/instel
 import { zonderPloeg, ZONDER_PLOEG_MAXIMUM } from '../src/routes/admin/bekijken.js';
 import { zonderPloegHtml } from '../public/js/schermen/personen.js';
 import { instellingenHtml } from '../public/js/schermen/instellingen.js';
+
+const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
 
 const S = { code: '2026-27', naam: 'x' };
 function zetKlaar() {
@@ -66,8 +69,8 @@ test('de reden verdwijnt van het vorige seizoen, de afwezigheid blijft', async (
 
 test('de instelling verschuift de dag, en een onmogelijke wordt geweigerd', async () => {
   const { db, met } = metAfwezigheden();
-  const bewaar = (waarde) => instellingBewaren({ db, persoon: { id: 'p' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel: 'opkuis_vorig_seizoen', waarde }) }) });
-  const tonen = async () => (await (await instellingenTonen({ db })).json()).instellingen;
+  const bewaar = (waarde) => instellingBewaren({ db, rechten: ADMINRECHTEN, persoon: { id: 'p' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel: 'opkuis_vorig_seizoen', waarde }) }) });
+  const tonen = async () => (await (await instellingenTonen({ db, rechten: ADMINRECHTEN })).json()).instellingen;
   assert.equal((await tonen()).opkuis_vorig_seizoen.waarde, '08-01', 'de standaard staat er zonder SQL');
   for (const w of ['02-30', '', 'morgen']) assert.equal((await bewaar(w)).status, 400, w);
   assert.equal((await bewaar('09-15')).status, 200);

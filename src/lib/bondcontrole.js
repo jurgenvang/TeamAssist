@@ -18,7 +18,7 @@
 import { bondPagina } from './bondlogin.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
 import { logSchrijf } from './logboek.js';
-import { beheerders } from './taakalarm.js';
+import { techniekbeheerders } from './techniek.js';
 import { haalVbl, orgDetailUrl, relatiesUrl, sleutelpaden, teamDetailUrl, teamMatchesUrl } from './vbl.js';
 import { verwittig } from './verwittigen.js';
 import { orgMatchesUrl } from '../officials/sync.js';
@@ -154,7 +154,7 @@ export async function controleerBond(ctx, fetcher = fetch) {
     const erg = nieuws.some(({ nu }) => nu.stand === 'stuk' || nu.stand === 'onbereikbaar');
     await logSchrijf(db, { soort: erg ? 'fout' : 'sync', wat: 'wijziging bij Basketbal Vlaanderen', details: regels.join('\n').slice(0, 1500), afgehandeld: erg ? 0 : 1 });
     const onderwerp = erg ? 'TeamAssist: iets werkt niet meer bij Basketbal Vlaanderen' : 'TeamAssist: wijziging bij Basketbal Vlaanderen';
-    for (const id of await beheerders(db)) {
+    for (const id of await techniekbeheerders(db)) {
       await verwittig(ctx, {
         persoon_id: id, onderwerp, soort: 'systeem', kort: onderwerp,
         inhoud: `De dagelijkse controle van de gegevens van Basketbal Vlaanderen vond dit:\n\n${regels.join('\n')}\n\n` +

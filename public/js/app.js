@@ -185,7 +185,7 @@ function laadScherm(tab, rechten) {
     laadRegio();
   }
   if (tab === 'logboek') {
-    laadLogboek();
+    laadLogboek(Object.hasOwn(rechten ?? {}, 'techniek.beheren'));
   }
   if (tab === 'personen') {
     laadPersonen();
@@ -200,14 +200,14 @@ function laadScherm(tab, rechten) {
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
   const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'configuratie') {
-    if (mag('systeem.beheren')) laadInstellingen();
+    if (mag('instellingen.wijzigen')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
     if (mag('systeem.beheren')) laadSeizoen();
     if (mag('officials.beheren')) laadConfiguratieOfficials();
   }
   if (tab === 'dagelijksbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
-    if (mag('systeem.beheren')) laadMails();
+    if (mag('techniek.beheren')) laadMails();
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) {
       laadDagelijksOfficials();
@@ -240,11 +240,11 @@ function toonAlsInMenu(aan) {
 
 /**
  * Een sectie met data-recht staat er enkel voor wie dat recht heeft (0.41.0).
- * Gemak, geen beveiliging: de routes erachter controleren het zelf.
+ * Staan er twee, dan volstaat één ervan (0.75.0). Gemak, geen beveiliging: de routes erachter controleren het zelf.
  */
 function toonSectiesVolgensRechten(rechten) {
   for (const sectie of document.querySelectorAll('[data-recht]')) {
-    sectie.hidden = !Object.hasOwn(rechten ?? {}, sectie.dataset.recht);
+    sectie.hidden = !sectie.dataset.recht.split(' ').some((r) => Object.hasOwn(rechten ?? {}, r));
   }
 }
 

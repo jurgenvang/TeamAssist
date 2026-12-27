@@ -109,7 +109,7 @@ test('een clubroute geeft geen tabel met personen, ook niet als je erom vraagt',
 test('de volledige backup vraagt de rol BACKUP en ook ADMIN', async () => {
   for (const r of ROUTES.filter((x) => x.pad.startsWith('/api/admin/backup'))) {
     const volledig = r.pad.includes('/volledig');
-    assert.equal(r.recht, volledig ? 'persoonsgegevens.backup' : 'systeem.beheren', r.pad);
+    assert.equal(r.recht, volledig ? 'persoonsgegevens.backup' : 'techniek.beheren', r.pad);
     if (volledig || r.methode === 'POST') assert.equal(r.enkelZelf, true, r.pad);
   }
   assert.equal(rol('ADMIN').mag('persoonsgegevens.backup'), false);
@@ -321,7 +321,8 @@ test('BACKUP enkel naast ADMIN, en elke beheerder krijgt een bericht', async (t)
 });
 
 test('migratie-0.64.0.sql geeft het schema van nu, met alle rollen, en een tweede keer faalt', () => {
-  const nieuw = lees('schema.sql');
+  // Zonder ITADM, dat pas in 0.75.0 kwam (it-beheerder.test.mjs).
+  const nieuw = lees('schema.sql').replaceAll("'ADMIN', 'ITADM'", "'ADMIN'");
   const oud = nieuw.replaceAll("'YOPLUS', 'BACKUP'", "'YOPLUS'").replace(/CREATE TABLE gewiste_personen \([\s\S]*?\n\);/, '');
   assert.doesNotMatch(oud, /BACKUP'|CREATE TABLE gewiste/);
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };
