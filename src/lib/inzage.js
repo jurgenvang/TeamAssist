@@ -89,6 +89,11 @@ export const GROEPEN = [
            WHERE a.persoon_id = ?1 ORDER BY datum DESC`,
   },
   {
+    naam: 'Langere afwezigheden', tabellen: ['afwezigheden'], wie: 'Jij en je ouders. De begeleiding van de ploeg en de beheerders zien ze bij elke training en wedstrijd.',
+    hoelang: 'Tot {opkuis} na het seizoen.',
+    sql: `SELECT van, tot, reden, toelichting FROM afwezigheden WHERE persoon_id = ?1 ORDER BY van DESC`,
+  },
+  {
     naam: 'Selecties', tabellen: ['wedstrijdselecties'], wie: 'De begeleiding; eens gepubliceerd ook de ploeg.', hoelang: TOT_VERTREK,
     // Een klad is nog niet beslist en hoort niemand hier als eerste te lezen.
     sql: `SELECT ${WEDSTRIJD} AS wedstrijd FROM wedstrijdselecties s JOIN wedstrijden w ON w.id = s.wedstrijd_id

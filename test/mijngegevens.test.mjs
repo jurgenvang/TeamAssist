@@ -201,6 +201,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth, toestel) VALUES ('${p}', 'https://push/${p}', 'k', 'a', 'gsm van ${p}');
       INSERT INTO officials_voorkeuren (persoon_id, bond_naam) VALUES ('${p}', 'bond ${p}');
       INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_toelichting) VALUES ('wedstrijd', 1, 'T1', 'S', '${p}', 'SPELER', 'afwezig', 'uitleg ${p}');
+      INSERT INTO afwezigheden (persoon_id, van, tot, reden, toelichting) VALUES ('${p}', '2026-11-01', '2026-11-08', 'ander', 'reis ${p}');
       INSERT INTO wedstrijdselecties (wedstrijd_id, persoon_id) VALUES (1, '${p}'), (2, '${p}');
       INSERT INTO wedstrijdtaken (wedstrijd_id, taak, persoon_id) VALUES (1, '${p === 'mama' ? 'klok' : 'tablet'}', '${p}');
       INSERT INTO mededeling_gezien (mededeling_id, persoon_id) VALUES (1, '${p}');
@@ -217,7 +218,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   const { groepen } = (await vraag('/api/mij/inzage')).body;
   assert.deepEqual(groepen.filter((g) => !g.rijen.length).map((g) => g.naam), [], 'elke groep heeft iets');
   const tekst = JSON.stringify(groepen);
-  for (const w of ['gsm van', 'bond', 'uitleg', 'probleem', 'oud probleem', 'Thuis', 'actie']) {
+  for (const w of ['gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie']) {
     assert.ok(tekst.includes(`${w} mama`), w);
     assert.ok(!tekst.includes(`${w} ander`), w);
   }

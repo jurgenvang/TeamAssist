@@ -78,7 +78,10 @@ export async function kuisRedenenOp(db, vandaag = new Date().toISOString().slice
     )
     .bind(grens)
     .run();
-  return uit.meta?.changes ?? 0;
+  // Een langere afwezigheid (0.72.0) is niets anders dan een reden met datums.
+  await db.prepare(`UPDATE aanwezigheden SET afwezigheid_id = NULL WHERE afwezigheid_id IN (SELECT id FROM afwezigheden WHERE tot < ?)`).bind(grens).run();
+  const perioden = await db.prepare(`DELETE FROM afwezigheden WHERE tot < ?`).bind(grens).run();
+  return (uit.meta?.changes ?? 0) + (perioden.meta?.changes ?? 0);
 }
 
 /**
@@ -145,6 +148,10 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM mijnclub_ploegen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 
+    // Sinds 0.72.0: de langere afwezigheden, en zijn spoor in die van zijn kind.
+    await db.prepare(`UPDATE aanwezigheden SET afwezigheid_id = NULL WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM afwezigheden WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE afwezigheden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE aanwezigheden SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE aanwezigheden SET opgave_door = NULL WHERE opgave_door = ?`).bind(id).run();
     await db.prepare(`UPDATE aanwezigheden SET uitgesloten_door = NULL WHERE uitgesloten_door = ?`).bind(id).run();

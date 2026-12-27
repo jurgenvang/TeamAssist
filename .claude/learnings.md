@@ -245,3 +245,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Safari kleurt zijn rand met de achtergrond van wat bovenaan vastzit.** De kleur van de topbalk staat daarom op
   `::before`, onder `safe-area-inset-top` (0.71.0). Bekijken kan in Chromium met `Emulation.setSafeAreaInsetsOverride`.
 - **Een knop die in het nazicht ontbreekt, kan juist zijn**: het nazicht zet zelf een antwoordtermijn van 48 uur (0.71.0).
+- **Een periode is geen reden om elk scherm aan te passen**: vul gewone antwoorden in en onthoud welke van de periode
+  kwamen. Nieuwe code die een antwoord schrijft of leegmaakt, zet `afwezigheid_id` op NULL (0.72.0).
+- **In het nazicht wint de eerste `dialog`-luisteraar**: `p.once` naast de vaste weigeraar werkt niet; eerst
+  `removeAllListeners` (0.72.0).
+- **De lokale tak `main` loopt achter**: vergelijk met de commit van de vorige versie of met `origin/main` (0.72.0).

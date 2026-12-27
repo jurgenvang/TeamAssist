@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS officials_categorieen;
 DROP TABLE IF EXISTS taak_runs;
 DROP TABLE IF EXISTS wedstrijdtaken;
 DROP TABLE IF EXISTS wedstrijdselecties;
+DROP TABLE IF EXISTS afwezigheden;
 DROP TABLE IF EXISTS aanwezigheden;
 DROP TABLE IF EXISTS wedstrijden;
 DROP TABLE IF EXISTS trainingen;
@@ -763,6 +764,10 @@ CREATE TABLE aanwezigheden (
   vaststelling_tijdstip TEXT,
 
   aangemaakt          TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Kwam het antwoord van een langere afwezigheid (0.72.0)? Enkel dan mag de
+  -- app het zelf weer weghalen. Geen foreign key: het nummer verdwijnt samen
+  -- met de periode, en wordt nooit hergebruikt (AUTOINCREMENT).
+  afwezigheid_id      INTEGER,
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   FOREIGN KEY (team_guid, seizoen) REFERENCES teams (guid, seizoen),
   CHECK (uitgesloten = 0 OR uitgesloten_reden IS NOT NULL)
@@ -774,6 +779,25 @@ CREATE TABLE aanwezigheden (
 CREATE UNIQUE INDEX idx_aanwezigheden_uniek ON aanwezigheden (soort, activiteit_id, persoon_id);
 CREATE INDEX idx_aanwezigheden_activiteit ON aanwezigheden (soort, activiteit_id);
 CREATE INDEX idx_aanwezigheden_persoon ON aanwezigheden (persoon_id, seizoen);
+CREATE INDEX idx_aanwezigheden_afwezigheid ON aanwezigheden (afwezigheid_id) WHERE afwezigheid_id IS NOT NULL;
+
+-- Een langere afwezigheid (0.72.0): vakantie of blessure, van en tot en met.
+-- Twee periodes van dezelfde persoon overlappen nooit (routes/afwezigheid.js).
+-- `opgegeven_op` telt voor de antwoordtermijn, en schuift op als het einde
+-- wijzigt. Verdwijnt samen met de redenen van het vorige seizoen (opkuis.js).
+CREATE TABLE afwezigheden (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  persoon_id   TEXT NOT NULL,
+  van          TEXT NOT NULL,
+  tot          TEXT NOT NULL,
+  reden        TEXT NOT NULL CHECK (reden IN ('ziek', 'gekwetst', 'ander')),
+  toelichting  TEXT,
+  door         TEXT,                                 -- persoon_id: de speler zelf, of een ouder namens
+  opgegeven_op TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  CHECK (tot >= van)
+);
+CREATE INDEX idx_afwezigheden_persoon ON afwezigheden (persoon_id, tot);
 
 -- ---------------------------------------------------------------------------
 -- Wedstrijdselecties

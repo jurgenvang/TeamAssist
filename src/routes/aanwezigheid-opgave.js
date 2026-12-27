@@ -101,7 +101,7 @@ export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoon
       .prepare(
         `UPDATE aanwezigheden
             SET opgave_status = ?, opgave_reden = ?, opgave_toelichting = ?,
-                opgave_door = ?, opgave_tijdstip = datetime('now')
+                opgave_door = ?, opgave_tijdstip = datetime('now'), afwezigheid_id = NULL
           WHERE id = ?`
       )
       .bind(velden.opgave_status, velden.opgave_reden, velden.opgave_toelichting, velden.opgave_door, huidigeRij.id)
@@ -216,7 +216,7 @@ export async function opgavenZetten(ctx) {
            FROM json_each(?1) WHERE true
          ON CONFLICT (soort, activiteit_id, persoon_id) DO UPDATE
             SET opgave_status = excluded.opgave_status, opgave_reden = excluded.opgave_reden, opgave_toelichting = excluded.opgave_toelichting,
-                opgave_door = excluded.opgave_door, opgave_tijdstip = excluded.opgave_tijdstip
+                opgave_door = excluded.opgave_door, opgave_tijdstip = excluded.opgave_tijdstip, afwezigheid_id = NULL
           WHERE aanwezigheden.opgave_status IS NULL AND aanwezigheden.uitgesloten = 0`
       )
       .bind(JSON.stringify(goed), velden.opgave_status, velden.opgave_reden, velden.opgave_toelichting, velden.opgave_door)

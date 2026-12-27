@@ -32,7 +32,7 @@ export const ENKEL_VOLLEDIG = {
   personen: 'personen', accounts: 'personen', aanmeldingen_wachtrij: 'e-mailadressen', gewiste_personen: 'nummers van personen',
   rollen: 'wie wat mag', team_spelers: 'wie waar speelt', ouder_kind: 'gezinnen', ouder_toestemming: 'gezinnen',
   logboek: 'namen in de tekst', berichten: 'berichten aan personen', push_abonnementen: 'toestellen', mededelingen: 'vrije tekst',
-  mededeling_gezien: 'personen', aanwezigheden: 'personen', wedstrijdselecties: 'personen', wedstrijdtaken: 'personen',
+  mededeling_gezien: 'personen', aanwezigheden: 'personen', afwezigheden: 'personen', wedstrijdselecties: 'personen', wedstrijdtaken: 'personen',
   taak_runs: 'geen nut na een herstel', officials_beschikbaarheid: 'personen', officials_aanduidingen: 'personen',
   officials_problemen: 'personen', officials_maanden: 'adressen en personen', officials_vergoeding_regels: 'vergoedingen van personen',
   officials_vergoeding_verwerkt: 'vergoedingen van personen', officials_voorkeuren: 'personen', officials_vbl_clubs: 'komt vanzelf terug',

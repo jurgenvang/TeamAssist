@@ -320,6 +320,21 @@ npx wrangler secret put VAPID_PRIVE                 # de tweede regel
 npx wrangler secret put VAPID_CONTACT               # een mailadres, bv. beheer@clubassist.org
 ```
 
+Zonder Node kan het ook in de console van de browser (F12), op een lege
+bladzijde als `about:blank`. Plak dit, en zet de twee uitkomsten in het
+dashboard: Workers & Pages → `teamassist` → Settings → Variables and Secrets →
+Add, telkens als *Secret*.
+
+```js
+(async () => {
+  const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const b = new Uint8Array(await crypto.subtle.exportKey('raw', p.publicKey));
+  const publiek = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const prive = (await crypto.subtle.exportKey('jwk', p.privateKey)).d;
+  console.log('VAPID_PUBLIEK\n' + publiek + '\n\nVAPID_PRIVE\n' + prive);
+})();
+```
+
 Zonder deze drie werkt alles gewoon per mail; Mijn voorkeuren zegt dan dat
 meldingen nog niet ingesteld zijn. Maak het paar maar één keer: een nieuw paar
 maakt elk ingeschreven toestel ongeldig. De sleutels van YOAssist kunnen ook,
@@ -328,10 +343,6 @@ maar het abonnement hangt aan het domein — officials schrijven zich op
 
 De publishable key is geen geheim — ze staat in de pagina, zoals bedoeld. Ze gaat
 hier toch als secret mee, omdat wat in `wrangler.toml` staat bij elke deploy
-overschreven wordt.
-
-De publieke sleutel is geen geheim — ze staat in de pagina, zoals bedoeld. Ze
-gaat hier toch als secret mee, omdat wat in `wrangler.toml` staat bij elke deploy
 overschreven wordt.
 
 De D1-databank heet `teamassist` en heeft id

@@ -22,6 +22,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
+import { koppelAfwezig, toonAfwezig } from './afwezig.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, wachtendHtml, samenTekst } from './gezin.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
@@ -56,6 +57,7 @@ export async function laadAgenda() {
   }
   blok.hidden = false;
   staat.gegevens = uit.body;
+  toonAfwezig(uit.body);
   teken();
   return true;
 }
@@ -253,6 +255,7 @@ async function meldProbleem(it) {
 }
 
 export function koppelAgenda(opties = {}) {
+  koppelAfwezig(laadAgenda);
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
   naarAanduidingen = opties.naarAanduidingen ?? naarAanduidingen;
   el('agendalijst').addEventListener('click', (e) => {

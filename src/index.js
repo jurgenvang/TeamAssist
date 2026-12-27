@@ -58,6 +58,7 @@ import {
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
+import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht } from './routes/admin/ploegbericht.js';
@@ -255,6 +256,9 @@ export const ROUTES = [
   // voor wie de aanroeper is.
   { methode: 'POST', pad: '/api/aanwezigheid/opgave', doe: opgaveZetten },
   { methode: 'POST', pad: '/api/aanwezigheid/opgaven', doe: opgavenZetten },
+  { methode: 'POST', pad: '/api/aanwezigheid/afwezigheid', doe: afwezigheidOpgeven },
+  { methode: 'POST', pad: '/api/aanwezigheid/afwezigheid/einde', doe: afwezigheidEinde },
+  { methode: 'POST', pad: '/api/aanwezigheid/afwezigheid/schrappen', doe: afwezigheidSchrappen },
   { methode: 'GET', pad: '/api/aanwezigheid/mijn', doe: mijnOpgaven },
 
   // Enkel voor wie het systeem beheert: het toont ruwe gegevens van de bond.

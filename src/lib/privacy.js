@@ -22,6 +22,7 @@ export const WAT_EN_WAAROM = {
   Rollen: ['Wat je in de club doet, zoals coach of beheerder.', 'Bepalen wat je in de app mag.'],
   Familie: ['Wie ouder is van wie, en de toestemming om mee te lezen.', 'Ouders laten antwoorden voor hun kind en berichten laten meelezen.'],
   Aanwezigheden: ['Of je komt, de reden als je niet komt, en of je er was.', 'De ploeg en de zaal regelen.'],
+  'Langere afwezigheden': ['Van wanneer tot wanneer je er niet bent, met de reden.', 'Je trainingen en wedstrijden in één keer afzeggen.'],
   Selecties: ['Voor welke wedstrijden je geselecteerd bent.', 'De ploeg samenstellen.'],
   'Taken bij een wedstrijd': ['Of je aan de klok, de 24 seconden of het tablet zit, of ploegafgevaardigde bent.', 'Wedstrijden laten doorgaan.'],
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],

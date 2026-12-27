@@ -26,6 +26,11 @@ export function takenVoorUur(uur, dag) {
   // dan al (0.33.0, module Officials).
   if ([0, 6, 12, 18].includes(uur)) taken.push('officials');
 
+  // Langere afwezigheden (0.72.0): elk uur, want er komen altijd trainingen en
+  // wedstrijden bij. Na de wedstrijden van deze ronde en voor de herinnering van
+  // 19 uur, zodat wie met vakantie is geen vraag krijgt.
+  taken.push('afwezigheden');
+
   // Ploegen en leden wijzigen veel trager dan de kalender — één keer per dag
   // volstaat. Op een rustig uur.
   if (uur === 3) taken.push('teams', 'leden');

@@ -41,6 +41,10 @@ export function plusDagen(iso, n) {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 }
 
+/** Een dag die bestaat, als 'jjjj-mm-dd'. */
+export const isDatum = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
+  !Number.isNaN(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().startsWith(x);
+
 /**
  * Het moment waarop het in Brussel 'jjjj-mm-dd' 'uu:mm' is. Datum en uur staan
  * in de databank zoals ze op de affiche staan, en de Worker draait op UTC:

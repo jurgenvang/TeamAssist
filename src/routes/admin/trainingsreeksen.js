@@ -6,6 +6,7 @@
 // een coach wel het uur van zijn eigen reeks.
 
 import { json, fout, leesJson } from '../../lib/http.js';
+import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { genereerTrainingen } from '../../lib/trainingsgenerator.js';
 
@@ -181,6 +182,7 @@ export async function reeksGenereren(ctx) {
         .run();
     }
   }
+  if (plan.nieuw.length) await werkAfwezighedenBij(db);
 
   await logSchrijf(db, {
     soort: 'beheer',

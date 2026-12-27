@@ -16,8 +16,9 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
+import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
-import { brusselMoment, dagTekst } from '../../lib/klok.js';
+import { brusselMoment, dagTekst, isDatum } from '../../lib/klok.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
 const ACTIES = ['afgelasten', 'verplaatsen', 'herstellen'];
@@ -27,8 +28,6 @@ const WEDSTRIJD_DUUR = 120;
 
 const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(3, 5));
 const isUur = (x) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
-const isDatum = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
-  !Number.isNaN(Date.parse(`${x}T00:00:00Z`)) && new Date(`${x}T00:00:00Z`).toISOString().startsWith(x);
 const ploegNaam = (t) => t.naam_kort || t.ploeg_naam || 'je ploeg';
 const wanneer = (t) => `${dagTekst(t.datum)} om ${t.begin}`;
 const plaats = (t) => t.zaal || t.locatie_tekst || null;
@@ -259,13 +258,15 @@ export async function trainingWijzigen(ctx) {
           db
             .prepare(
               `UPDATE aanwezigheden SET opgave_status = NULL, opgave_reden = NULL, opgave_toelichting = NULL,
-                      opgave_door = NULL, opgave_tijdstip = NULL
+                      opgave_door = NULL, opgave_tijdstip = NULL, afwezigheid_id = NULL
                 WHERE soort = 'training' AND activiteit_id = ?`
             )
             .bind(training.id),
         ]
       : []),
   ]);
+  // Wie op de nieuwe dag met vakantie is, staat meteen weer op afwezig (0.72.0).
+  if (andereDag) await werkAfwezighedenBij(db);
 
   const berichtBegeleiding = tekstWijziging(gegevens);
   // Een mail die moet wachten, heeft enkel zin voor de vroegste van de twee momenten.

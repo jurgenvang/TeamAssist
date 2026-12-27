@@ -365,6 +365,29 @@ if (await p.$('[data-samen]')) {
   console.log(`  samen: ${await p.$eval('#agendamelding', (x) => x.innerText)} — nog ${await p.$eval('#agendalijst .teller b', (x) => x.innerText)}`);
   await foto('gezin-na');
 }
+// Een langere afwezigheid (0.72.0): bekijken, bevestigen, wijzigen en weer schrappen.
+if (await p.$('[data-af-vorm]')) {
+  const straks = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  await p.click('[data-af-vorm]');
+  await p.click('[data-af-bekijk]'); await p.waitForTimeout(400);
+  if (!(await p.$('#afwezigproef .fout'))) fouten.push('een afwezigheid zonder einde geeft geen fout');
+  await p.fill('[data-af-van]', straks(1)); await p.fill('[data-af-tot]', straks(20));
+  if (await p.$('#afwezigproef *')) fouten.push('het voorstel blijft staan na een wijziging');
+  await p.selectOption('[data-af-reden]', 'ander'); await p.fill('[data-af-toelichting]', 'op reis');
+  await p.click('[data-af-bekijk]'); await p.waitForTimeout(500); await foto('afwezig-proef');
+  console.log(`  afwezig: ${await p.$eval('#afwezigproef', (x) => x.innerText.replace(/\s+/g, ' '))}`);
+  await p.click('[data-af-bevestig]'); await p.waitForTimeout(900);
+  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  await p.click('[data-periode-open]'); await p.fill('[data-periode-tot]', straks(8)); await foto('afwezig-periode');
+  await p.click('[data-periode-bewaar]'); await p.waitForTimeout(900);
+  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  await p.click('[data-periode-open]');
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept());
+  await p.click('[data-periode-schrap]'); await p.waitForTimeout(900);
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  if (await p.$('.afwezig-periode')) fouten.push('een geschrapte afwezigheid staat er nog');
+}
 // Mijn gegevens (0.62.0): aanpassen, inkijken, en voor een kind.
 await p.click('#naammenuknop'); await p.screenshot({ path: `${UIT}/naammenu.png` });
 console.log(`  lidnummer: balk ${await p.isVisible('#topbalklidnr')}, menu ${await p.isVisible('#menulidnr')}`);

@@ -311,17 +311,24 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
 
   // Wie speelt noch fluit noch een taak heeft (bv. enkel ADMIN), krijgt geen
   // lege agenda te zien.
-  const speelt = (
+  const spelers = (
     await db
-      .prepare(`SELECT 1 AS ja FROM team_spelers WHERE seizoen = ? AND persoon_id IN (${plek}) LIMIT 1`)
+      .prepare(`SELECT DISTINCT persoon_id FROM team_spelers WHERE seizoen = ? AND persoon_id IN (${plek})`)
       .bind(seizoen.code, ...ids)
-      .first()
-  )?.ja === 1;
+      .all()
+  ).results ?? [];
+  // Langere afwezigheden (0.72.0): wat nog loopt of moet komen.
+  const afwezigheden = (
+    await db
+      .prepare(`SELECT id, persoon_id, van, tot, reden, toelichting FROM afwezigheden WHERE persoon_id IN (${plek}) AND tot >= ? ORDER BY van, id`)
+      .bind(...ids, vandaag)
+      .all()
+  ).results ?? [];
 
   const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
   // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
   // lege eigen lijst boven zijn ploegen.
-  const eigen = speelt || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0;
+  const eigen = spelers.length > 0 || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0;
 
   return {
     tonen: eigen || begeleiding.length > 0,
@@ -330,6 +337,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     grens,
     agenda: items,
     te_beantwoorden: teBeantwoorden,
+    spelers: personen.filter((p) => spelers.some((s) => s.persoon_id === p.id)),
+    afwezigheden: afwezigheden.map(({ persoon_id, ...a }) => ({ ...a, voor: voor(persoon_id) })),
     begeleiding,
   };
 }

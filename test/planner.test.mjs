@@ -45,9 +45,16 @@ test('de ping loopt elk uur, precies één keer (0.47.1)', () => {
   }
 });
 
-test('een rustig uur heeft enkel de ping', () => {
-  assert.deepEqual(takenVoorUur(4, 3).filter((t) => t !== 'bond'), ['ping']);
-  assert.deepEqual(takenVoorUur(9, 3), ['mails', 'ping']);
+test('een rustig uur heeft enkel de ping en de afwezigheden', () => {
+  assert.deepEqual(takenVoorUur(4, 3).filter((t) => t !== 'bond'), ['afwezigheden', 'ping']);
+  assert.deepEqual(takenVoorUur(9, 3), ['afwezigheden', 'mails', 'ping']);
+});
+
+test('langere afwezigheden: elk uur, na de wedstrijden en voor de herinnering (0.72.0)', () => {
+  for (let uur = 0; uur < 24; uur++) assert.equal(takenVoorUur(uur, 2).filter((t) => t === 'afwezigheden').length, 1, `uur ${uur}`);
+  const na = (uur, a, b) => assert.ok(takenVoorUur(uur, 2).indexOf(a) < takenVoorUur(uur, 2).indexOf(b), `${a} voor ${b}`);
+  na(18, 'officials', 'afwezigheden');
+  na(19, 'afwezigheden', 'herinnering-opgave');
 });
 
 test('opkuis loopt elke dag om 2 uur', () => {

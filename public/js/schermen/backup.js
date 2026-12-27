@@ -15,7 +15,7 @@ const NAMEN = {
   zaal_sluitingen: 'Sluitingen van een zaal', periodes: 'Vakanties en examens', trainingsreeksen: 'Trainingsreeksen', trainingen: 'Trainingen',
   wedstrijden: 'Wedstrijden', officials_categorieen: 'Tarieven', officials_wedstrijd: 'Wedstrijden voor de officials',
   officials_volg_clubs: 'Gevolgde clubs', personen: 'Personen', accounts: 'Aanmeldingen', rollen: 'Rollen', team_spelers: 'Spelers in een ploeg',
-  ouder_kind: 'Ouders en kinderen', ouder_toestemming: 'Toestemmingen van ouders', aanwezigheden: 'Aanwezigheden', berichten: 'Berichten',
+  ouder_kind: 'Ouders en kinderen', ouder_toestemming: 'Toestemmingen van ouders', aanwezigheden: 'Aanwezigheden', afwezigheden: 'Langere afwezigheden', berichten: 'Berichten',
   logboek: 'Logboek', mededelingen: 'Belangrijk nieuws', mededeling_gezien: 'Weggeklikt nieuws', push_abonnementen: 'Toestellen voor meldingen',
   wedstrijdselecties: 'Selecties', wedstrijdtaken: 'Wedstrijdtaken', officials_beschikbaarheid: 'Beschikbaarheden van officials',
   officials_aanduidingen: 'Aanduidingen', officials_problemen: 'Gemelde problemen', officials_maanden: 'Afgesloten maanden',

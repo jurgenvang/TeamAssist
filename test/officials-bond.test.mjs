@@ -182,8 +182,8 @@ test('de planner geeft elke club haar beurt binnen één nacht, en een storing t
   for (let d = 1; d <= 7; d += 1) {
     const uren = Array.from({ length: 24 }, (_, u) => u).filter((u) => takenVoorUur(u, d).includes('bond'));
     assert.ok(uren.length * MAX_CLUBS >= 260);
-    // Enkel naast de ping en de opkuis: andere taken doen zelf oproepen.
-    for (const u of uren) assert.deepEqual(takenVoorUur(u, d).filter((t) => !['bond', 'ping', 'opkuis'].includes(t)), []);
+    // Enkel naast de ping en de opkuis: andere taken doen zelf oproepen. De afwezigheden (0.72.0) blijven in de databank.
+    for (const u of uren) assert.deepEqual(takenVoorUur(u, d).filter((t) => !['bond', 'ping', 'opkuis', 'afwezigheden'].includes(t)), []);
   }
   const db = zetKlaar();
   const oud = globalThis.fetch;

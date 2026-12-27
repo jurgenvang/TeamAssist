@@ -28,6 +28,7 @@ import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
+import { werkAfwezighedenBij } from './afwezigheid.js';
 import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, verwijderInactievePersonenOp } from './opkuis.js';
 
 const OFFICIALS_AUTOMATISCH = [
@@ -165,6 +166,7 @@ export async function voerGeplandeTakenUit(taken, db, env) {
   for (const taak of overige) {
     if (taak === 'wedstrijden') await voerTaakUit(db, env, 'wedstrijden-sync', () => wedstrijdenSync(ctx));
     if (taak === 'officials') await voerTaakUit(db, env, 'officials-sync', () => officialsSync(ctx));
+    if (taak === 'afwezigheden') await voerTaakUit(db, env, 'afwezigheden', async () => json(await werkAfwezighedenBij(db)));
     if (taak === 'teams') await voerTaakUit(db, env, 'teams-sync', () => teamsSync(ctx));
     if (taak === 'leden') await voerTaakUit(db, env, 'leden-sync', () => ledenSync(ctx));
     // De automatische taken van de officials staan uit tot de overstap van

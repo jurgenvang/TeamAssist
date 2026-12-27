@@ -17,6 +17,7 @@ DROP TABLE IF EXISTS officials_categorieen;
 DROP TABLE IF EXISTS taak_runs;
 DROP TABLE IF EXISTS wedstrijdtaken;
 DROP TABLE IF EXISTS wedstrijdselecties;
+DROP TABLE IF EXISTS afwezigheden;
 DROP TABLE IF EXISTS aanwezigheden;
 DROP TABLE IF EXISTS wedstrijden;
 DROP TABLE IF EXISTS trainingen;
@@ -449,6 +450,7 @@ CREATE TABLE aanwezigheden (
   vaststelling_tijdstip TEXT,
 
   aangemaakt          TEXT NOT NULL DEFAULT (datetime('now')),
+  afwezigheid_id      INTEGER,
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   FOREIGN KEY (team_guid, seizoen) REFERENCES teams (guid, seizoen),
   CHECK (uitgesloten = 0 OR uitgesloten_reden IS NOT NULL)
@@ -457,6 +459,21 @@ CREATE TABLE aanwezigheden (
 CREATE UNIQUE INDEX idx_aanwezigheden_uniek ON aanwezigheden (soort, activiteit_id, persoon_id);
 CREATE INDEX idx_aanwezigheden_activiteit ON aanwezigheden (soort, activiteit_id);
 CREATE INDEX idx_aanwezigheden_persoon ON aanwezigheden (persoon_id, seizoen);
+CREATE INDEX idx_aanwezigheden_afwezigheid ON aanwezigheden (afwezigheid_id) WHERE afwezigheid_id IS NOT NULL;
+
+CREATE TABLE afwezigheden (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  persoon_id   TEXT NOT NULL,
+  van          TEXT NOT NULL,
+  tot          TEXT NOT NULL,
+  reden        TEXT NOT NULL CHECK (reden IN ('ziek', 'gekwetst', 'ander')),
+  toelichting  TEXT,
+  door         TEXT,
+  opgegeven_op TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  CHECK (tot >= van)
+);
+CREATE INDEX idx_afwezigheden_persoon ON afwezigheden (persoon_id, tot);
 
 CREATE TABLE wedstrijdselecties (
   wedstrijd_id INTEGER NOT NULL,
