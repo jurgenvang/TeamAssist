@@ -1791,6 +1791,22 @@ van de bond, zonder aan te melden:
   breekt het.
 - **Niet geweten:** of het verloop tijdens de wedstrijd al bijwerkt.
 
+**Gewijzigd (Jurgen, 27 december 2026): niet één account van de club, maar elke
+gebruiker zijn eigen.** Hij vult het zelf in, de app test het meteen bij
+Basketbal Vlaanderen en bewaart het versleuteld. Dit gaat voor op stap 1
+hieronder. Gevolgen voor de uitwerking, nog te bevestigen:
+- bij *Mijn gegevens*, enkel door de persoon zelf: niet door een ouder, en niet
+  via *aanmelden als*;
+- pas bewaren als de test slaagt; een beperkt aantal pogingen, zodat de app
+  niemand buitensluit bij de bond;
+- AES-GCM met een sleutel als secret bij de Worker, het nummer van de persoon
+  mee verzegeld, zodat een rij niet naar iemand anders te verplaatsen is;
+- wie zelf wist of vertrekt: meteen weg. Niet in een backup, ook niet in de
+  volledige; wel in de inzage (dát er een is) en in de privacyverklaring;
+- weigert de bond later: niet blijven proberen, de gebruiker verwittigen;
+- wat de bond met iemands account toont, krijgt enkel die persoon te zien. Een
+  gedeelde kopie mag enkel van wat de bond aan iedereen toont.
+
 **Beslist (Jurgen, 24 december 2026): met een account van basketbal.vlaanderen,
 dat in te stellen is.** Niet eerst een officiële toegang vragen. Voorstel voor
 de uitwerking, nog te bevestigen:
