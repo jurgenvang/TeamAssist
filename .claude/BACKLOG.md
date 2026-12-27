@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.67.0** (op `main` sinds 26 december 2026, samen met 0.55.0 tot en met 0.66.0). **0.68.0** staat klaar op de werktak en vraagt eerst `migratie-0.68.0.sql`. **0.69.0** staat daarbovenop klaar en vraagt ook `migratie-0.69.0.sql`. **0.70.0** en **0.71.0** staan daarbovenop klaar, zonder SQL
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.71.0** (op `main` sinds 27 december 2026, samen met 0.68.0 tot en met 0.70.0; SQL uitgevoerd)
 
 ---
 
@@ -24,9 +24,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 - **0.71.0 (bundelen en herinneren)** — op een iPhone nakijken of de balk bovenaan nu onder het uur en de batterij begint
   (vanaf het beginscherm: de app zo nodig één keer verwijderen en opnieuw toevoegen). Geen SQL.
 - **0.70.0 (bericht aan de ploeg)** — beslissen of een ploegverantwoordelijke (PLOEGV) dit ook mag. Nu niet. Geen SQL.
-- **0.69.0 (daggrens van de mails)** — na die van 0.68.0 ook `migratie-0.69.0.sql` uitvoeren, dan `schema-controle.sql`
-  van 0.69.0. Bij een betalend plan van Resend: *Hoogstens zoveel mails per dag* hoger zetten.
-- **0.68.0 (wie raakt niet binnen)** — `migratie-0.68.0.sql` uitvoeren op `teamassist`, dan `schema-controle.sql`.
+- **0.69.0 (daggrens van de mails)** — SQL uitgevoerd, staat op `main`. Bij een betalend plan van Resend: *Hoogstens
+  zoveel mails per dag* hoger zetten.
 - **0.67.0 (nieuw seizoen)** — *Configuratie → Nieuw seizoen* bekijken: klopt de stand van 2026-2027? Starten
   kan pas vanaf 1 mei 2027. Geen SQL.
 - **0.66.0 (antwoorden vanuit de mail)** — bij één ploeg de herinnering aanzetten en met het testadres
