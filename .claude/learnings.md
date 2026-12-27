@@ -256,3 +256,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`bond…` als id of functienaam is van de module Officials** (aanduidingen van de bond); het eigen account heet
   `mijnbond…` (0.73.0).
 - **De bond geeft bij een fout wachtwoord HTTP 200**, met `status: "400"` in de JSON (0.73.0).
+- **Een `?? []` op een antwoord van de server verbergt een verkeerde veldnaam**: de fiche van een persoon bleef zo zonder
+  ploegen en rollen. Test een scherm met het echte antwoord van de route, niet met een nagemaakt object (0.73.1).

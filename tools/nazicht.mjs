@@ -624,6 +624,13 @@ if (tabs.includes('personen')) {
   await naarTab('personen');
   await p.fill('#zoekterm', 'Anna'); await p.press('#zoekterm', 'Enter'); await p.waitForTimeout(500);
   await p.click('#zoeklijf button'); await p.waitForTimeout(700);
+  // De fiche bleef tot 0.73.1 zonder ploegen en rollen, en niemand merkte het.
+  await p.waitForTimeout(500);
+  console.log(`  fiche: ${await p.$$eval('#persoonploegenlijf tr', (r) => r.length)} ploeg(en), ${await p.$$eval('#persoonrollenlijf tr', (r) => r.length)} rol(len)`);
+  if (!(await p.$('#persoonrollenlijf tr'))) fouten.push('de fiche toont geen rollen');
+  await p.click('#persoonbewaren'); await p.waitForTimeout(700);
+  if (!(await p.isVisible('#persoonmelding'))) fouten.push('na het bewaren van een fiche komt er geen melding');
+  await p.screenshot({ path: `${UIT}/fiche.png`, fullPage: true });
   await welkom('persoonwelkom', 'fiche');
 }
 // Antwoorden vanuit een mail (0.66.0), zonder aanmelding: afwezig met een reden, en daarna een kapotte link.

@@ -45,8 +45,8 @@ export async function toonPersoon(id) {
       <input type="text" data-veld="${veld}" value="${veilig(p[veld] ?? '')}"></label>`
   ).join('');
 
-  toonPloegen(p.ploegen ?? []);
-  toonRollen(p.rollen ?? []);
+  toonPloegen(uitkomst.body);
+  toonRollen(uitkomst.body);
   toonFamilie(uitkomst.body);
   await vulTeamkeuze();
 
@@ -57,8 +57,11 @@ export async function toonPersoon(id) {
   el('persoon').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function toonPloegen(ploegen) {
-  el('persoonploegenlijf').innerHTML = ploegen
+// Ploegen en rollen staan in het antwoord naast de persoon, niet erin. Tot 0.73.1
+// zocht dit scherm ze in de persoon zelf, en bleven beide lijsten altijd leeg.
+// Bewust zonder `?? []`: dat verborg de fout.
+export function ploegenHtml({ ploegen }) {
+  return ploegen
     .map((pl) => {
       const herkomst = pl.bron === 'club' ? 'handmatig gekoppeld' : pl.bij_bond ? 'bij de bond' : 'niet meer bij de bond';
       return `<tr>
@@ -72,6 +75,10 @@ function toonPloegen(ploegen) {
       </tr>`;
     })
     .join('');
+}
+
+function toonPloegen(body) {
+  el('persoonploegenlijf').innerHTML = ploegenHtml(body);
 
   for (const knop of el('persoonploegenlijf').querySelectorAll('[data-team-ontkoppelen]')) {
     knop.addEventListener('click', async () => {
@@ -89,8 +96,8 @@ function toonPloegen(ploegen) {
 
 const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
-function toonRollen(rollen) {
-  el('persoonrollenlijf').innerHTML = rollen
+export function rollenHtml({ rollen }) {
+  return rollen
     .map((r) => {
       const herkomst = r.bron === 'club' ? 'handmatig gekoppeld' : 'bij de bond';
       return `<tr>
@@ -105,6 +112,10 @@ function toonRollen(rollen) {
       </tr>`;
     })
     .join('');
+}
+
+function toonRollen(body) {
+  el('persoonrollenlijf').innerHTML = rollenHtml(body);
 
   for (const knop of el('persoonrollenlijf').querySelectorAll('[data-rol-ontkoppelen]')) {
     knop.addEventListener('click', async () => {
@@ -219,13 +230,14 @@ async function bewaar() {
     return;
   }
   const gewijzigd = uitkomst.body.gewijzigd;
+  // Eerst de fiche opnieuw, dan de melding: de fiche verbergt ze (0.73.1).
+  await toonPersoon(huidige.id);
   toon(
     'persoonmelding',
     gewijzigd.length
       ? `Bewaard: ${gewijzigd.join(', ')}. Wat je zelf invulde, wordt niet meer door de bond overschreven.`
       : 'Er was niets gewijzigd.'
   );
-  await toonPersoon(huidige.id);
 }
 
 export function koppelPersoonscherm() {

@@ -6,6 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { persoonTonen, persoonBewaren, persoonActief, controleer, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen } from '../src/routes/admin/persoon.js';
@@ -61,6 +62,20 @@ test('de details komen met ploegen en rollen', async () => {
   assert.equal(body.persoon.voornaam, 'Anna');
   assert.equal(body.ploegen.length, 1);
   assert.ok(body.aanpasbaar.includes('geboortedatum'));
+});
+
+test('de fiche toont de ploegen en rollen uit het echte antwoord (0.73.1)', async () => {
+  const { ploegenHtml, rollenHtml } = await import('../public/js/schermen/persoon.js');
+  const db = zetKlaar();
+  db._sqlite.exec(`INSERT INTO rollen (persoon_id, rol) VALUES ('p1', 'YO')`);
+  const body = await (await persoonTonen({ db, seizoen, request: new Request('https://x/api/admin/persoon?id=p1') })).json();
+  assert.ok(ploegenHtml(body).includes(body.ploegen[0].naam));
+  assert.match(rollenHtml(body), /<td>YO<\/td>[^]*data-rol-ontkoppelen="YO"/);
+  // Het scherm geeft het hele antwoord door, niet enkel de persoon.
+  const bron = readFileSync(new URL('../public/js/schermen/persoon.js', import.meta.url), 'utf8');
+  assert.match(bron, /toonPloegen\(uitkomst\.body\);\s+toonRollen\(uitkomst\.body\);/);
+  const bewaar = bron.slice(bron.indexOf('async function bewaar'), bron.indexOf('export function koppelPersoonscherm'));
+  assert.ok(bewaar.indexOf('await toonPersoon') < bewaar.indexOf('Bewaard:'), 'de fiche verbergt de melding, dus eerst de fiche');
 });
 
 test('een naamcorrectie zet de bron op club', async () => {
