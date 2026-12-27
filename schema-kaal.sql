@@ -17,6 +17,8 @@ DROP TABLE IF EXISTS officials_categorieen;
 DROP TABLE IF EXISTS taak_runs;
 DROP TABLE IF EXISTS wedstrijdtaken;
 DROP TABLE IF EXISTS wedstrijdselecties;
+DROP TABLE IF EXISTS bond_controles;
+DROP TABLE IF EXISTS bond_accounts;
 DROP TABLE IF EXISTS afwezigheden;
 DROP TABLE IF EXISTS aanwezigheden;
 DROP TABLE IF EXISTS wedstrijden;
@@ -474,6 +476,24 @@ CREATE TABLE afwezigheden (
   CHECK (tot >= van)
 );
 CREATE INDEX idx_afwezigheden_persoon ON afwezigheden (persoon_id, tot);
+
+CREATE TABLE bond_accounts (
+  persoon_id   TEXT PRIMARY KEY,
+  versleuteld  TEXT NOT NULL,
+  getest_op    TEXT NOT NULL DEFAULT (datetime('now')),
+  geweigerd_op TEXT,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE TABLE bond_controles (
+  oproep   TEXT PRIMARY KEY,
+  stand    TEXT NOT NULL,
+  melding  TEXT,
+  dagen    INTEGER NOT NULL DEFAULT 0,
+  gemeld   INTEGER NOT NULL DEFAULT 0,
+  vorm     TEXT NOT NULL,
+  tijdstip TEXT NOT NULL DEFAULT (datetime('now'))
+);
 
 CREATE TABLE wedstrijdselecties (
   wedstrijd_id INTEGER NOT NULL,

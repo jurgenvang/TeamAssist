@@ -75,6 +75,11 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/inzage',
       '/api/mij/email/code',
       '/api/mij/email',
+      // Het eigen account bij de bond (0.73.0): enkel van wie aangemeld is.
+      '/api/mij/bond',
+      '/api/mij/bond',
+      '/api/mij/bond/test',
+      '/api/mij/bond/wissen',
       // Mijn club (T7): enkel je eigen keuze en de wedstrijden van gevolgde ploegen.
       '/api/mijnclub',
       '/api/mijnclub/ploegen',

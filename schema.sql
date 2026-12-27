@@ -745,6 +745,29 @@ CREATE TABLE afwezigheden (
 );
 CREATE INDEX idx_afwezigheden_persoon ON afwezigheden (persoon_id, tot);
 
+-- Het account van iemand bij Basketbal Vlaanderen (0.73.0). `versleuteld` bevat
+-- gebruikersnaam en wachtwoord samen (src/lib/kluis.js); de sleutel staat als
+-- secret bij de Worker. Gaat nooit mee in een backup, ook niet in de volledige.
+CREATE TABLE bond_accounts (
+  persoon_id   TEXT PRIMARY KEY,
+  versleuteld  TEXT NOT NULL,
+  getest_op    TEXT NOT NULL DEFAULT (datetime('now')),
+  geweigerd_op TEXT,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+-- De dagelijkse controle van de oproepen bij de bond (0.73.0, bondcontrole.js).
+-- `vorm`: de namen van de velden, als JSON, nooit wat erin staat.
+CREATE TABLE bond_controles (
+  oproep   TEXT PRIMARY KEY,
+  stand    TEXT NOT NULL,
+  melding  TEXT,
+  dagen    INTEGER NOT NULL DEFAULT 0,
+  gemeld   INTEGER NOT NULL DEFAULT 0,
+  vorm     TEXT NOT NULL,
+  tijdstip TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ---------------------------------------------------------------------------
 -- Wedstrijdselecties
 -- ---------------------------------------------------------------------------

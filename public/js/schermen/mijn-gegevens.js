@@ -3,6 +3,7 @@
 
 import { api, verifieerCode, startSessie } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
 import { openPaneel } from '../paneel.js';
 
 // [veld, naam, breedte, invoer, autocomplete]
@@ -68,6 +69,9 @@ async function laad(voor) {
   el('gegevenslidnr').textContent = lidnrTekst(gegevens.lid_nr);
   el('gegevensvelden').innerHTML = veldenHtml(gegevens.velden, gegevens.vast);
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
+  // Enkel voor jezelf, nooit voor je kind.
+  if (voor) el('mijnbonddeel').hidden = true;
+  else toonBondaccount();
   el('inzagedeel').open = false;
   el('inzagelijst').innerHTML = '';
   el('inzagedownload').hidden = true;
@@ -76,7 +80,7 @@ async function laad(voor) {
 
 export async function toonMijnGegevens() {
   openPaneel('gegevensscherm');
-  for (const id of ['gegevensmelding', 'emailmelding', 'vraagmelding']) el(id).hidden = true;
+  for (const id of ['gegevensmelding', 'emailmelding', 'mijnbondmelding', 'vraagmelding']) el(id).hidden = true;
   el('emailcodeform').hidden = true;
   if (!(await laad())) return;
   el('gegevenswieblok').hidden = !gegevens.kinderen.length;
@@ -159,6 +163,7 @@ async function verstuurVraag(e) {
 }
 
 export function koppelMijnGegevens() {
+  koppelBondaccount();
   el('gegevenswie').addEventListener('change', () => {
     el('gegevensmelding').hidden = true;
     el('vraagmelding').hidden = true;

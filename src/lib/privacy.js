@@ -30,6 +30,7 @@ export const WAT_EN_WAAROM = {
   'Fluiten: beschikbaar': ['Wanneer je kan fluiten.', 'Scheidsrechters vinden.'],
   'Fluiten: aangeduid': ['Welke wedstrijden je fluit.', 'Scheidsrechters aanduiden.'],
   Vergoedingen: ['Wat je als scheidsrechter kreeg.', 'Je uitbetalen en de boekhouding.'],
+  'Account van Basketbal Vlaanderen': ['Je gebruikersnaam en wachtwoord bij de bond, versleuteld. Enkel als je ze zelf invult.', 'In jouw naam opvragen wat de bond aan jou toont.'],
   Logboek: ['Wat je in de app wijzigde, en wanneer.', 'Fouten en misbruik kunnen nagaan.'],
 };
 

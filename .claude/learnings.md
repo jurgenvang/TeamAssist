@@ -250,3 +250,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **In het nazicht wint de eerste `dialog`-luisteraar**: `p.once` naast de vaste weigeraar werkt niet; eerst
   `removeAllListeners` (0.72.0).
 - **De lokale tak `main` loopt achter**: vergelijk met de commit van de vorige versie of met `origin/main` (0.72.0).
+- **Een nieuwe oproep bij de bond hoort in `OPROEPEN`** (`src/lib/bondcontrole.js`), met de velden die de app leest. Enkel
+  veldnamen bewaren of melden, nooit een stuk van het antwoord: er staan namen van kinderen in (0.73.0).
+- **Wat nooit in een backup mag, staat in `NOOIT_IN_BACKUP`** (`backup.js`), niet in `ENKEL_VOLLEDIG` (0.73.0).
+- **`bond…` als id of functienaam is van de module Officials** (aanduidingen van de bond); het eigen account heet
+  `mijnbond…` (0.73.0).
+- **De bond geeft bij een fout wachtwoord HTTP 200**, met `status: "400"` in de JSON (0.73.0).

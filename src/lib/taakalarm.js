@@ -32,6 +32,17 @@ export async function mislukkingenNaElkaar(db, taak) {
   return rij?.n ?? 0;
 }
 
+/** De nummers van elke actieve beheerder. */
+export async function beheerders(db) {
+  const rijen = await db
+    .prepare(
+      `SELECT DISTINCT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
+        WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
+    )
+    .all();
+  return (rijen.results ?? []).map((r) => r.id);
+}
+
 function alarmregel(taak) {
   return `${taak}: beheerders verwittigd`;
 }
@@ -74,13 +85,7 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '', { al
       if (await recentGelogd(db, gemistregel(taak), OPNIEUW_DAGEN)) return 0;
     }
 
-    const beheerders = await db
-      .prepare(
-        `SELECT DISTINCT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
-          WHERE r.rol = 'ADMIN' AND p.actief = 1 AND p.is_testpersoon = 0`
-      )
-      .all();
-    const ontvangers = beheerders.results ?? [];
+    const ontvangers = await beheerders(db);
     // Geen beheerder (een verse installatie): niets te versturen, en geen
     // regel 'verwittigd' die doet alsof — de onafgehandelde regel van de
     // aanroeper staat er al.
@@ -97,7 +102,7 @@ export async function alarmeerBijHerhaling(ctx, taak, melding, uitleg = '', { al
     // beheerder was, ook als er niets vertrok — en dan bleef het een week stil.
     let bereikt = 0;
     let reden = null;
-    for (const { id } of ontvangers) {
+    for (const id of ontvangers) {
       const uit = await verwittig(ctx, { persoon_id: id, onderwerp, inhoud, soort: 'systeem', kort: onderwerp, altijd });
       if (uit.verstuurd) bereikt += 1;
       else reden = uit.reden;

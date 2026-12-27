@@ -58,6 +58,7 @@ import {
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
+import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
@@ -155,6 +156,11 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
   { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
+  // Het eigen account bij Basketbal Vlaanderen (0.73.0): enkel door de persoon zelf.
+  { methode: 'GET', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondTonen },
+  { methode: 'POST', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondBewaren },
+  { methode: 'POST', pad: '/api/mij/bond/test', enkelZelf: true, doe: mijnBondTesten },
+  { methode: 'POST', pad: '/api/mij/bond/wissen', enkelZelf: true, doe: mijnBondWissen },
   // Aanmelden als iemand anders (T12). `enkelZelf`: kan niet terwijl je als een
   // ander aangemeld bent — omdat het van de persoon zelf moet komen, omdat het
   // zijn toestellen of zijn ongelezen berichten raakt, of omdat anderen er

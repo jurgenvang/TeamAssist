@@ -24,12 +24,13 @@ import { herinnerAanSeizoen } from './seizoenalarm.js';
 import { herinnerOpgave } from './opgaveherinnering.js';
 import { synchroniseerVolgClubs } from '../officials/regio.js';
 import { synchroniseerBond } from '../officials/bond.js';
+import { controleerBond } from './bondcontrole.js';
 import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
 import { werkAfwezighedenBij } from './afwezigheid.js';
-import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, verwijderInactievePersonenOp } from './opkuis.js';
+import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisBondaccountsOp, verwijderInactievePersonenOp } from './opkuis.js';
 
 const OFFICIALS_AUTOMATISCH = [
   'woensdagregel', 'woensdag-terugval', 'avondcontrole', 'herinnering-avond', 'herinnering-ochtend', 'weekoverzicht',
@@ -148,6 +149,7 @@ export async function voerGeplandeTakenUit(taken, db, env) {
     await voerOpkuisFunctieUit(db, env, 'opkuis-berichten', kuisBerichtenOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-redenen', (d) => kuisRedenenOp(d));
     await voerOpkuisFunctieUit(db, env, 'opkuis-wachtrij', kuisWachtrijOp);
+    await voerOpkuisFunctieUit(db, env, 'opkuis-bondaccounts', kuisBondaccountsOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-personen', verwijderInactievePersonenOp);
   }
 
@@ -209,6 +211,7 @@ export async function voerGeplandeTakenUit(taken, db, env) {
         return json(r, r.fouten.length && !r.opgehaald ? 502 : 200);
       });
     }
+    if (taak === 'bondcontrole') await voerTaakUit(db, env, 'bondcontrole', async () => json(await controleerBond(ctx)));
     if (taak === 'periodes') {
       await voerTaakUit(db, env, 'vakanties-sync', () => vakantiesSync(ctx));
       await voerTaakUit(db, env, 'feestdagen-sync', () => feestdagenSync(ctx));

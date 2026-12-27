@@ -143,6 +143,11 @@ export const GROEPEN = [
            WHERE persoon_id = ?1 ORDER BY maand DESC, id`,
   },
   {
+    naam: 'Account van Basketbal Vlaanderen', tabellen: ['bond_accounts'], wie: 'Jij ziet je gebruikersnaam. Het wachtwoord toont de app aan niemand.',
+    hoelang: 'Tot je het wist. Ben je geen lid meer, dan verdwijnt het binnen een dag.',
+    sql: `SELECT 'versleuteld bewaard' AS account, getest_op AS 'laatst getest', geweigerd_op AS 'geweigerd op' FROM bond_accounts WHERE persoon_id = ?1`,
+  },
+  {
     naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders.',
     hoelang: 'Een jaar. Wat nog opvolging vraagt, tot het afgehandeld is.',
     // Zonder de details: daar kunnen namen van anderen in staan.

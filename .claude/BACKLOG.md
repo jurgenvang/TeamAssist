@@ -21,6 +21,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.73.0 (eigen account van de bond, dagelijkse controle)** — na 0.72.0 ook `migratie-0.73.0.sql` uitvoeren, dan
+  `schema-controle.sql`. `BOND_SLEUTEL` als *Secret* bij de Worker zetten (README). Na het live zetten zelf het eerste
+  account proberen, in de app: stap 3 en 4 van het aanmelden zijn nog nooit met een echt account gelopen.
 - **0.72.0 (langere afwezigheid)** — eerst `migratie-0.72.0.sql` uitvoeren, dan `schema-controle.sql`, en pas na het
   resultaat naar `main`.
 - **I1 (pushmeldingen)** — nagekeken op 27 december 2026: `vapid_publiek` is leeg op de live app. `VAPID_PUBLIEK`,
@@ -119,7 +122,7 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 | Te kiezen | Het account bij Supabase mee verwijderen (ook het oude na een nieuw e-mailadres). Kan enkel met `SUPABASE_SECRET_KEY`, en die staat bewust niet bij de Worker (README). Tot dan met de hand in Supabase | keuze van Jurgen |
 | Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
-| 1.1.0 | T25: het account van de bond, dan het wedstrijdverloop bij de eigen ploegen | een secret bij de Worker |
+| 1.1.0 | T25: het wedstrijdverloop bij de eigen ploegen, met het account uit 0.73.0 | dat het aanmelden met een echt account lukt |
 | 1.2.0 | T24: wie krijgt pushmeldingen, op welk toestel | 1.0.0 |
 
 Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
@@ -472,6 +475,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.73.0 | Het eigen account bij Basketbal Vlaanderen (T25, stap 1): bij *Mijn gegevens*, niet verplicht, met uitleg waarom. Meteen getest (`src/lib/bondlogin.js`), dan pas versleuteld bewaard (`src/lib/kluis.js`, AES-GCM met `BOND_SLEUTEL`), en een bericht. Hoogstens vijf pogingen per dag. In geen enkele backup (`NOOIT_IN_BACKUP`), weg zodra iemand geen lid meer is. Instelling `bond_account`: niemand, begeleiding (standaard) of iedereen. En elke dag om 10 uur de controle van alle oproepen bij de bond (`src/lib/bondcontrole.js`, tabel `bond_controles`): een verdwenen veld, een andere schrijfwijze of twee dagen geen antwoord geeft een bericht aan de beheerders |
 | 0.72.0 | Langere afwezigheid, van datum tot datum (S5). Tabel `afwezigheden`; de periode vult gewone antwoorden in (`src/lib/afwezigheid.js`), elk uur opnieuw en meteen na het genereren of verplaatsen van trainingen. `aanwezigheden.afwezigheid_id` zegt welke antwoorden de app zelf weer mag weghalen: wat iemand zelf antwoordde, wint altijd. De antwoordtermijn telt vanaf het melden van de periode. Eerst een droogloop, met een waarschuwing voor wie ook fluit of een taak heeft. Verdwijnt op de opkuisdag. |
 | 0.71.0 | Mails met een eigen tekst per persoon in één oproep (`verwittigBundel()`): training wijzigen, maand afsluiten, selectie publiceren, herinnering van 19 uur. Een slecht adres wordt gezocht door de bundel telkens te halveren, met een grens. Knop *Herinner wie nog niet antwoordde* bij de aanwezigheid (`herinneren.js`, recht `team.bericht.sturen`), eerst een droogloop, één keer per dag per activiteit. De kleur van de topbalk begint onder de statusbalk van het toestel (vraag van Jurgen, 27 december 2026; afwijking van YOAssist). Geen SQL. 1383 tests. |
 | 0.70.0 | Een bericht van de coach aan zijn eigen ploeg: het deel *Bericht* bij een ploeg, voor de hele ploeg, de spelers of de begeleiding, met de ouders die meelezen. Nieuw recht `team.bericht.sturen` (COACH, COORD, ADMIN). Eerst bekijken, dan versturen; naam van de afzender eronder; hoogstens vijf per ploeg per dag; *Dit is dringend* voor de daggrens. `verwittigPloeg()` bundelt alle mails in één oproep. De tekst staat niet in het logboek, wel in Mijn berichten van de afzender. Ook: het maandoverzicht van een official blijft veertien dagen geldig als de mail moet wachten. Geen SQL. |
@@ -1794,7 +1798,7 @@ van de bond, zonder aan te melden:
 **Gewijzigd (Jurgen, 27 december 2026): niet één account van de club, maar elke
 gebruiker zijn eigen.** Hij vult het zelf in, de app test het meteen bij
 Basketbal Vlaanderen en bewaart het versleuteld. Dit gaat voor op stap 1
-hieronder. Gevolgen voor de uitwerking, nog te bevestigen:
+hieronder. **Gebouwd in 0.73.0** (invullen, testen, bewaren; nog geen verloop):
 - bij *Mijn gegevens*, enkel door de persoon zelf: niet door een ouder, en niet
   via *aanmelden als*;
 - pas bewaren als de test slaagt; een beperkt aantal pogingen, zodat de app
@@ -1803,7 +1807,9 @@ hieronder. Gevolgen voor de uitwerking, nog te bevestigen:
   mee verzegeld, zodat een rij niet naar iemand anders te verplaatsen is;
 - wie zelf wist of vertrekt: meteen weg. Niet in een backup, ook niet in de
   volledige; wel in de inzage (dát er een is) en in de privacyverklaring;
-- weigert de bond later: niet blijven proberen, de gebruiker verwittigen;
+- weigert de bond later: niet blijven proberen, de gebruiker verwittigen (nu
+  enkel `geweigerd_op`, zichtbaar bij *Mijn gegevens*; het bericht hoort bij het
+  verloop, want tot dan meldt enkel de gebruiker zelf aan);
 - wat de bond met iemands account toont, krijgt enkel die persoon te zien. Een
   gedeelde kopie mag enkel van wat de bond aan iedereen toont.
 

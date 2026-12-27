@@ -40,9 +40,16 @@ export const ENKEL_VOLLEDIG = {
   officials_vbl_lijsten: 'namen van scheidsrechters',
 };
 
+/**
+ * Tabellen die nergens in zitten, ook niet in de volledige backup (0.73.0). Een
+ * bestand dat iemand bewaart, is geen plaats voor een wachtwoord, ook niet als
+ * het versleuteld is. Per tabel de reden.
+ */
+export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaanderen', bond_controles: 'maakt de app elke dag opnieuw' };
+
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
-  'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'opkuis_vorig_seizoen', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
+  'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'bond_account', 'opkuis_vorig_seizoen', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
   'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen',
 ];
 
@@ -63,7 +70,7 @@ export const BIJWERKEN = [
 // wachtte, heeft dan geen zin.
 export const NOOIT_TERUG = ['aanmeldingen_wachtrij', 'taak_runs', 'mail_teller', 'mail_wachtrij'];
 
-/** De tabellen van de databank zelf, zonder die van SQLite en D1. */
+/** De tabellen van de databank zelf, zonder die van SQLite en D1, en zonder wat nooit mee mag. */
 export async function alleTabellen(db) {
   // D1 zet zelf een tabel `_cf_KV` in sqlite_master, maar weigert elke lezing
   // ervan. Tot 0.30.1 liet die ene tabel de hele backup mislukken.
@@ -73,7 +80,7 @@ export async function alleTabellen(db) {
         WHERE type = 'table' AND substr(name, 1, 7) <> 'sqlite_' AND substr(name, 1, 4) <> '_cf_'`
     )
     .all();
-  return (rijen.results ?? []).map((r) => r.name);
+  return (rijen.results ?? []).map((r) => r.name).filter((n) => !Object.hasOwn(NOOIT_IN_BACKUP, n));
 }
 
 /** Wie waarnaar verwijst eerst, zodat een rij nooit voor haar ouder komt. */

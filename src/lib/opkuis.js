@@ -97,6 +97,15 @@ export async function kuisWachtrijOp(db) {
 }
 
 /**
+ * Het account bij de bond van wie geen lid meer is (0.73.0): meteen, en niet pas
+ * na de 180 dagen hieronder. Een wachtwoord heeft de club dan niet meer nodig.
+ */
+export async function kuisBondaccountsOp(db) {
+  const uit = await db.prepare(`DELETE FROM bond_accounts WHERE persoon_id IN (SELECT id FROM personen WHERE actief = 0)`).run();
+  return uit.meta?.changes ?? 0;
+}
+
+/**
  * Verwijdert elke persoon die 180 dagen of langer inactief is.
  *
  * Wat volledig mee verwijderd wordt — `persoon_id` is daar deel van de
@@ -145,6 +154,7 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM officials_problemen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_vbl_aanduidingen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_voorkeuren WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM bond_accounts WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM mijnclub_ploegen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 

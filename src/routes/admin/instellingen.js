@@ -31,6 +31,12 @@ export const INSTELBAAR = {
     soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
     uitleg: 'Het gratis plan van Resend laat er 100 toe, aanmeldcodes inbegrepen. Wat er niet bij kan, vertrekt later. Neem je een betalend plan, zet hier dan een hoger getal.',
   },
+  // Het eigen account bij de bond (0.73.0, src/routes/bondaccount.js).
+  bond_account: {
+    soort: 'keuze', groep: 'Basketbal Vlaanderen', naam: 'Eigen account van de bond invullen kan door', standaard: 'begeleiding',
+    keuzes: ['niemand', 'begeleiding', 'iedereen'], namen: ['Niemand', 'Coaches, coördinatoren, ploegverantwoordelijken en beheerders', 'Iedereen'],
+    uitleg: 'Bij Mijn gegevens, en nooit verplicht. Het wachtwoord wordt getest en versleuteld bewaard. Begin met een kleine groep.',
+  },
   // Een dag van het jaar, als 'mm-dd' (0.63.0).
   opkuis_vorig_seizoen: {
     soort: 'dagmaand',

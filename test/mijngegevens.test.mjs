@@ -202,6 +202,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO officials_voorkeuren (persoon_id, bond_naam) VALUES ('${p}', 'bond ${p}');
       INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_toelichting) VALUES ('wedstrijd', 1, 'T1', 'S', '${p}', 'SPELER', 'afwezig', 'uitleg ${p}');
       INSERT INTO afwezigheden (persoon_id, van, tot, reden, toelichting) VALUES ('${p}', '2026-11-01', '2026-11-08', 'ander', 'reis ${p}');
+      INSERT INTO bond_accounts (persoon_id, versleuteld) VALUES ('${p}', 'v1.onleesbaar ${p}');
       INSERT INTO wedstrijdselecties (wedstrijd_id, persoon_id) VALUES (1, '${p}'), (2, '${p}');
       INSERT INTO wedstrijdtaken (wedstrijd_id, taak, persoon_id) VALUES (1, '${p === 'mama' ? 'klok' : 'tablet'}', '${p}');
       INSERT INTO mededeling_gezien (mededeling_id, persoon_id) VALUES (1, '${p}');
@@ -222,6 +223,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
     assert.ok(tekst.includes(`${w} mama`), w);
     assert.ok(!tekst.includes(`${w} ander`), w);
   }
+  assert.ok(!tekst.includes('onleesbaar'), 'zelfs het versleutelde wachtwoord gaat niet mee');
   const van = (naam) => groepen.find((g) => g.naam === naam).rijen;
   assert.equal(van('Vergoedingen')[0].euro, 12.5);
   assert.deepEqual(van('Selecties'), [{ wedstrijd: '2026-10-01 10:00 tegen Diest' }], 'een klad hoor je niet hier te lezen');

@@ -311,6 +311,20 @@ npx wrangler secret put EXTERN_API_SLEUTEL          # dezelfde waarde als bij YO
 Enkel nodig als een andere toepassing `GET /api/extern/aanduidingen` leest
 (met `Authorization: Bearer <sleutel>`). Zonder antwoordt de route 401.
 
+### Het eigen account van de bond (sinds 0.73.0)
+
+`BOND_SLEUTEL` versleutelt de wachtwoorden die gebruikers bij *Mijn gegevens*
+invullen: 32 willekeurige bytes in base64. Maken kan in de console van de browser
+(F12), op `about:blank`:
+
+```js
+btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+```
+
+Zet de uitkomst als *Secret* bij de Worker. Zonder toont de app dat het nog niet
+ingesteld is. Wijzig je de sleutel later, dan zijn alle bewaarde accounts
+onleesbaar en moet iedereen het zijne opnieuw invullen.
+
 ### Pushmeldingen (sinds 0.29.0)
 
 ```

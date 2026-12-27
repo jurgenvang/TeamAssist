@@ -178,7 +178,7 @@ const server = http.createServer(async (req, res) => {
       if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
       else if (route.recht && !rechten.mag(route.recht, route.team ? route.team(new Request(url)) : null)) a = new Response(JSON.stringify({ fout: 'geen recht' }), { status: 403 });
-      else a = await route.doe({ db, env: {}, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
+      else a = await route.doe({ db, env: { BOND_SLEUTEL: 'A'.repeat(43) }, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
     } catch (e) {
       a = new Response(JSON.stringify({ fout: String(e.message) }), { status: 500 });
     }
@@ -397,6 +397,11 @@ await p.fill('[data-gegeven=gemeente]', 'Leuven'); await p.click('#gegevensform 
 console.log(`  gegevens: ${await melding('gegevensmelding')}`);
 await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', 'max@x.be'); await p.click('#emailform button');
 console.log(`  e-mail: ${await melding('emailmelding')}`);
+// Het eigen account bij de bond (0.73.0). Er is geen netwerk: bewaren mislukt.
+if (await p.isVisible('#mijnbonddeel')) {
+  await p.click('#mijnbonddeel > summary'); await p.fill('#mijnbondgebruiker', 'max'); await p.fill('#mijnbondwachtwoord', 'x'); await p.click('#mijnbondbewaar');
+  await p.waitForTimeout(400); console.log(`  bondsaccount: ${await melding('mijnbondmelding')}`);
+}
 await p.click('#inzagedeel > summary'); await p.waitForTimeout(500);
 await p.$$eval('#inzagelijst details', (d) => d.forEach((x) => { x.open = true; }));
 await p.click('#gegevensscherm > details:has(#vraagform) > summary'); await p.fill('#vraagtekst', 'Wis mijn vaste telefoon.'); await p.click('#vraagform button');

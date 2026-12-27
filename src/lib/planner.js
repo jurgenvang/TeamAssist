@@ -62,6 +62,9 @@ export function takenVoorUur(uur, dag) {
   // Is het seizoen voorbij en het nieuwe niet gestart (0.67.0)?
   if (uur === 9 && dag === 1) taken.push('seizoen');
 
+  // Antwoordt de bond nog zoals verwacht (0.73.0)? Overdag: er volgt soms een mail.
+  if (uur === 10) taken.push('bondcontrole');
+
   // Regio (0.37.0): elke ochtend om 5 uur, los van de hoofdcyclus.
   if (uur === 5) taken.push('regio');
   // De eigen aanduidingen van de bond (0.50.0): 45 clubs per keer, in de uren
