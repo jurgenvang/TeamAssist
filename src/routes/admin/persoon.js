@@ -9,8 +9,9 @@ import { verwittig } from '../../lib/verwittigen.js';
 import { clubbeheerders } from '../../officials/ontvangers.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { normaliseerNaam } from '../../lib/naam.js';
 import { AANPASBAAR, schoon, controleer, pasPersoonAan } from '../../lib/persoonwijzigen.js';
-import { meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
+import { isMinderjarig, meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
 import { rondAfAlsIedereenJa } from '../meelezen.js';
 
 export { AANPASBAAR, controleer };
@@ -54,11 +55,15 @@ export async function persoonTonen(ctx) {
     ouders_meelezen: meelezen(k).aan,
   }));
 
+  const account = await db.prepare(`SELECT eerste_aanmelding, laatste_aanmelding FROM accounts WHERE persoon_id = ?`).bind(id).first();
+
   // De sleutels van de agendalinks zijn van de persoon zelf: wie er een heeft,
   // leest zijn agenda zonder aan te melden (0.57.0).
   const { agenda_sleutel, agenda_sleutel_alles, ...zonderSleutels } = persoon;
   return json({
     persoon: zonderSleutels,
+    account: account ?? null,
+    minderjarig: persoon.geboortedatum ? isMinderjarig(persoon.geboortedatum) : null,
     ploegen: ploegen.results ?? [],
     rollen: rollen.results ?? [],
     ouders: ouders.map((o) => ({ id: o.id, voornaam: o.voornaam, achternaam: o.achternaam })),
@@ -66,6 +71,46 @@ export async function persoonTonen(ctx) {
     ouders_meelezen: ouders.length ? meelezen(persoon).aan : null,
     aanpasbaar: Object.keys(AANPASBAAR),
   });
+}
+
+/**
+ * POST /api/admin/persoon/nieuw  { voornaam, achternaam, geboortedatum?, email?, tel_gsm?, toch? } (0.74.0)
+ *
+ * Voor wie de bond niet kent: een ouder, een vrijwilliger, een nieuw lid. Kent de
+ * bond hem later wel, dan herkent ledensync.js hem aan naam en geboortedatum.
+ * Staat die naam er al, dan eerst een vraag: twee fiches van één persoon zijn
+ * achteraf niet samen te voegen.
+ */
+export async function persoonNieuw(ctx) {
+  const { db, persoon: beheerder, request } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  const velden = {};
+  for (const veld of ['voornaam', 'achternaam', 'geboortedatum', 'email', 'tel_gsm']) velden[veld] = schoon(body[veld]);
+  if (!velden.voornaam || !velden.achternaam) return fout(400, 'vul een voornaam en een achternaam in');
+  if (Object.values(velden).some((v) => v && v.length > 100)) return fout(400, 'hoogstens 100 tekens per veld');
+  velden.email = velden.email?.toLowerCase() ?? null;
+  const fouten = controleer(velden);
+  if (fouten.length) return fout(400, fouten.join('; '));
+
+  if (velden.email) {
+    const al = await db.prepare(`SELECT voornaam, achternaam FROM personen WHERE email = ?`).bind(velden.email).first();
+    if (al) return fout(409, `dat e-mailadres staat al bij ${`${al.voornaam} ${al.achternaam}`.trim() || 'iemand anders'}`);
+  }
+  if (body.toch !== true) {
+    // In code en niet in SQL: lower() van SQLite kent geen accenten.
+    const naam = normaliseerNaam(`${velden.voornaam} ${velden.achternaam}`);
+    const alle = await db.prepare(`SELECT id, voornaam, achternaam, geboortedatum, actief FROM personen WHERE is_testpersoon = 0`).all();
+    const zelfde = (alle.results ?? []).filter((p) => normaliseerNaam(`${p.voornaam} ${p.achternaam}`) === naam);
+    if (zelfde.length) return json({ bestaat: zelfde.map((p) => ({ ...p, actief: Boolean(p.actief) })) });
+  }
+
+  const id = `p-${crypto.randomUUID()}`;
+  await db
+    .prepare(`INSERT INTO personen (id, voornaam, achternaam, geboortedatum, email, tel_gsm) VALUES (?, ?, ?, ?, ?, ?)`)
+    .bind(id, velden.voornaam, velden.achternaam, velden.geboortedatum, velden.email, velden.tel_gsm)
+    .run();
+  await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: 'persoon toegevoegd', details: id });
+  return json({ id });
 }
 
 export async function persoonBewaren(ctx) {

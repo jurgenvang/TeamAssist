@@ -70,12 +70,11 @@ test('de fiche toont de ploegen en rollen uit het echte antwoord (0.73.1)', asyn
   db._sqlite.exec(`INSERT INTO rollen (persoon_id, rol) VALUES ('p1', 'YO')`);
   const body = await (await persoonTonen({ db, seizoen, request: new Request('https://x/api/admin/persoon?id=p1') })).json();
   assert.ok(ploegenHtml(body).includes(body.ploegen[0].naam));
-  assert.match(rollenHtml(body), /<td>YO<\/td>[^]*data-rol-ontkoppelen="YO"/);
-  // Het scherm geeft het hele antwoord door, niet enkel de persoon.
+  assert.match(rollenHtml(body), /Youth Official[^]*data-rol-ontkoppelen="YO"/);
+  // Na een wijziging eerst de fiche en dan de melding: de fiche verbergt ze.
   const bron = readFileSync(new URL('../public/js/schermen/persoon.js', import.meta.url), 'utf8');
-  assert.match(bron, /toonPloegen\(uitkomst\.body\);\s+toonRollen\(uitkomst\.body\);/);
-  const bewaar = bron.slice(bron.indexOf('async function bewaar'), bron.indexOf('export function koppelPersoonscherm'));
-  assert.ok(bewaar.indexOf('await toonPersoon') < bewaar.indexOf('Bewaard:'), 'de fiche verbergt de melding, dus eerst de fiche');
+  const doe = bron.slice(bron.indexOf('async function doe('), bron.indexOf('function bewaar('));
+  assert.ok(doe.indexOf('await toonPersoon') > 0 && doe.indexOf('await toonPersoon') < doe.indexOf('gelukt(uit.body)'));
 });
 
 test('een naamcorrectie zet de bron op club', async () => {

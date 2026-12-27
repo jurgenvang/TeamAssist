@@ -42,7 +42,15 @@ test('de koppelroute en de schermen kennen dezelfde rollen als de rechtenlaag', 
 
 test('elke toekenbare rol staat als keuze bij het persoonsscherm', () => {
   const html = lees('../public/index.html');
-  const blok = html.slice(html.indexOf('<select id="persoonrolkeuze">'), html.indexOf('</select>', html.indexOf('<select id="persoonrolkeuze">')));
+  const blok = html.slice(html.indexOf('<select id="persoonrolkeuze"'), html.indexOf('</select>', html.indexOf('<select id="persoonrolkeuze"')));
   const keuzes = [...blok.matchAll(/value="(\w+)"/g)].map((x) => x[1]).sort();
   assert.deepEqual(keuzes, toekenbaar);
+});
+
+test('elke toekenbare rol heeft een gewone naam, een uitleg en een plaats in de filter (0.74.0)', async () => {
+  const { rolNaam, ROLUITLEG } = await import('../public/js/hulp.js');
+  assert.deepEqual(Object.keys(ROLUITLEG).sort(), toekenbaar);
+  const html = lees('../public/index.html');
+  for (const rol of toekenbaar) assert.ok(html.includes(`<option value="${rol}">${rolNaam(rol)}</option>`), rol);
+  assert.deepEqual(lijst(lees('../public/js/schermen/personen.js'), 'ROLLEN'), Object.keys(ROLRECHTEN).sort());
 });

@@ -532,7 +532,7 @@ test('ontkoppelen van een rol is enkel zichtbaar bij een handmatige koppeling, e
 });
 
 test('COACH is een keuzeoptie bij het handmatig koppelen van een rol', () => {
-  assert.ok(html.includes('<option value="COACH">COACH</option>'));
+  assert.ok(html.includes('<option value="COACH">Coach</option>'));
 });
 
 test('de blokjes-CSS gebruikt neutrale kleuren, geen accentkleur — geen rolbadge', () => {

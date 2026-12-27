@@ -80,58 +80,102 @@ export async function teamLeden(ctx) {
   });
 }
 
+// Wat er bij iemand kan ontbreken (0.74.0). Een vaste lijst: de waarde uit het
+// verzoek is enkel een sleutel, nooit een stuk SQL.
+const MIST = {
+  // Ook niet via een ouder: een kind zonder adres is gewoon als zijn ouder er een heeft.
+  adres: `p.email IS NULL AND NOT EXISTS (SELECT 1 FROM ouder_kind ok JOIN personen o ON o.id = ok.ouder_id
+            WHERE ok.kind_id = p.id AND o.actief = 1 AND o.is_testpersoon = 0 AND o.email IS NOT NULL)`,
+  aanmelding: `p.email IS NOT NULL AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.persoon_id = p.id)`,
+  ouder: `p.geboortedatum > date('now', '-18 years') AND NOT EXISTS (SELECT 1 FROM ouder_kind ok WHERE ok.kind_id = p.id)`,
+};
+const ROLFILTER = {
+  SPELER: `p.id IN (SELECT persoon_id FROM team_spelers WHERE seizoen = ?2 AND (bij_bond = 1 OR bron = 'club'))`,
+  OUVO: `p.id IN (SELECT ouder_id FROM ouder_kind)`,
+};
+const HEEFT_ROL = `p.id IN (SELECT persoon_id FROM rollen WHERE rol = ?4 AND (seizoen IS NULL OR seizoen = ?2))`;
+
+/**
+ * GET /api/admin/personen?zoek=&ploeg=&rol=&mist=
+ *
+ * Zoeken, filteren, of allebei. Met een filter hoort enkel wie actief is; met
+ * enkel een zoekterm ook wie op te verwijderen staat, want die moet terug te
+ * vinden zijn. `mist=weg` toont net die laatsten.
+ */
 export async function personenZoeken(ctx) {
   const { db, request, seizoen } = ctx;
-  const zoek = (new URL(request.url).searchParams.get('zoek') ?? '').trim();
+  const vraag = new URL(request.url).searchParams;
+  const zoek = (vraag.get('zoek') ?? '').trim();
+  const ploeg = vraag.get('ploeg') || null;
+  const rol = vraag.get('rol') || null;
+  const mist = vraag.get('mist') || null;
+  if (mist && mist !== 'weg' && !Object.hasOwn(MIST, mist)) return fout(400, 'die filter bestaat niet');
 
-  // Zonder zoekterm de volledige ledenlijst teruggeven is een uitnodiging om ze
-  // ergens anders te laten belanden. Wie alles wil zien, gaat per ploeg.
-  if (zoek.length < 2) return fout(400, 'geef minstens twee tekens om op te zoeken');
+  // Zonder zoekterm of filter de volledige ledenlijst teruggeven is een
+  // uitnodiging om ze ergens anders te laten belanden.
+  const filter = Boolean(ploeg || rol || mist);
+  if (zoek.length < 2 && !(filter && !zoek)) return fout(400, 'geef minstens twee tekens om op te zoeken');
 
-  const patroon = `%${zoek.toLowerCase()}%`;
+  const waar = [];
+  if (zoek) {
+    // De voornaam nog eens achteraan: 'Kind Kim' vindt zo ook Kim Kind.
+    waar.push(`(lower(p.voornaam || ' ' || p.achternaam || ' ' || p.voornaam) LIKE ?1 OR lower(ifnull(p.naam_vbl, '')) LIKE ?1
+      OR lower(ifnull(p.email, '')) LIKE ?1 OR ifnull(p.lid_nr, '') LIKE ?1)`);
+  }
+  if (ploeg) {
+    waar.push(`p.id IN (SELECT persoon_id FROM team_spelers WHERE team_guid = ?3 AND seizoen = ?2 AND (bij_bond = 1 OR bron = 'club')
+      UNION SELECT persoon_id FROM rollen WHERE team_guid = ?3 AND seizoen = ?2)`);
+  }
+  if (rol) waar.push(Object.hasOwn(ROLFILTER, rol) ? ROLFILTER[rol] : HEEFT_ROL);
+  if (mist && mist !== 'weg') waar.push(`(${MIST[mist]})`);
+  if (filter) waar.push(`p.actief = ${mist === 'weg' ? 0 : 1}`);
+
   const rijen = await db
     .prepare(
-      `SELECT id, voornaam, achternaam, naam_vbl, naam_bron, lid_nr, geboortedatum,
-              email, actief, rel_guid
-         FROM personen
-        WHERE is_testpersoon = 0 AND (lower(voornaam || ' ' || achternaam) LIKE ?1
-           OR lower(ifnull(naam_vbl, '')) LIKE ?1
-           OR lower(ifnull(email, '')) LIKE ?1
-           OR ifnull(lid_nr, '') LIKE ?1)
-        ORDER BY actief DESC, lower(achternaam), lower(voornaam)
-        LIMIT ${ZOEK_MAXIMUM + 1}`
+      `SELECT p.id, p.voornaam, p.achternaam, p.naam_vbl, p.naam_bron, p.lid_nr, p.geboortedatum,
+              p.email, p.actief, p.rel_guid, count(*) OVER () AS totaal,
+              (SELECT a.laatste_aanmelding FROM accounts a WHERE a.persoon_id = p.id) AS laatste_aanmelding
+         FROM personen p
+        WHERE p.is_testpersoon = 0 AND ${waar.join(' AND ')} AND ?1 IS ?1 AND ?2 IS ?2 AND ?3 IS ?3 AND ?4 IS ?4
+        ORDER BY p.actief DESC, lower(p.achternaam), lower(p.voornaam)
+        LIMIT ${ZOEK_MAXIMUM}`
     )
-    .bind(patroon)
+    .bind(`%${zoek.toLowerCase()}%`, seizoen.code, ploeg, rol)
     .all();
-
   const gevonden = rijen.results ?? [];
-  const meer = gevonden.length > ZOEK_MAXIMUM;
+  const totaal = gevonden[0]?.totaal ?? 0;
 
-  // De ploegen erbij, zodat zichtbaar is waar iemand in zit. Filteren op een
-  // voorwaarde en niet op een lijst id's: D1 staat maar honderd gebonden
-  // parameters toe.
-  const ploegen = await db
+  // Waar iemand bij hoort: als speler, met een rol, of als ouder. De nummers als
+  // JSON in één parameter: D1 staat er maar honderd toe.
+  const wat = await db
     .prepare(
-      `SELECT ts.persoon_id, t.naam, t.categorie
-         FROM team_spelers ts
+      `WITH wie AS (SELECT value AS id FROM json_each(?1))
+       SELECT ts.persoon_id, 'SPELER' AS rol, t.naam, ifnull(t.naam_kort, t.naam) AS kort, 1 AS plaats FROM team_spelers ts
          JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen
-        WHERE ts.seizoen = ?`
+        WHERE ts.seizoen = ?2 AND (ts.bij_bond = 1 OR ts.bron = 'club') AND ts.persoon_id IN (SELECT id FROM wie)
+       UNION ALL
+       SELECT r.persoon_id, r.rol, t.naam, ifnull(t.naam_kort, t.naam), 2 FROM rollen r
+         LEFT JOIN teams t ON t.guid = r.team_guid AND t.seizoen = r.seizoen
+        WHERE (r.seizoen IS NULL OR r.seizoen = ?2) AND r.persoon_id IN (SELECT id FROM wie)
+       UNION ALL
+       SELECT ok.ouder_id, 'OUVO', NULL, k.voornaam || ' ' || k.achternaam, 3 FROM ouder_kind ok
+         JOIN personen k ON k.id = ok.kind_id AND k.actief = 1 AND k.is_testpersoon = 0
+        WHERE ok.ouder_id IN (SELECT id FROM wie)
+        ORDER BY plaats, kort`
     )
-    .bind(seizoen.code)
+    .bind(JSON.stringify(gevonden.map((p) => p.id)), seizoen.code)
     .all();
-
-  const perPersoon = new Map();
-  for (const rij of ploegen.results ?? []) {
-    if (!perPersoon.has(rij.persoon_id)) perPersoon.set(rij.persoon_id, []);
-    perPersoon.get(rij.persoon_id).push(rij.naam);
-  }
+  const perPersoon = new Map(gevonden.map((p) => [p.id, []]));
+  for (const w of wat.results ?? []) perPersoon.get(w.persoon_id).push(w);
 
   return json({
-    aantal: Math.min(gevonden.length, ZOEK_MAXIMUM),
-    meer,
-    personen: gevonden.slice(0, ZOEK_MAXIMUM).map((p) => ({
+    aantal: gevonden.length,
+    totaal,
+    meer: totaal > gevonden.length,
+    personen: gevonden.map(({ totaal: _, ...p }) => ({
       ...p,
-      ploegen: perPersoon.get(p.id) ?? [],
+      ploegen: perPersoon.get(p.id).filter((w) => w.rol === 'SPELER').map((w) => w.naam),
+      functies: perPersoon.get(p.id).map((w) => ({ rol: w.rol, bij: w.kort })),
     })),
   });
 }

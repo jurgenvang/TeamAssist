@@ -622,16 +622,51 @@ if (await p.$('#naammenuknop')) {
 }
 if (tabs.includes('personen')) {
   await naarTab('personen');
-  await p.fill('#zoekterm', 'Anna'); await p.press('#zoekterm', 'Enter'); await p.waitForTimeout(500);
-  await p.click('#zoeklijf button'); await p.waitForTimeout(700);
-  // De fiche bleef tot 0.73.1 zonder ploegen en rollen, en niemand merkte het.
-  await p.waitForTimeout(500);
-  console.log(`  fiche: ${await p.$$eval('#persoonploegenlijf tr', (r) => r.length)} ploeg(en), ${await p.$$eval('#persoonrollenlijf tr', (r) => r.length)} rol(len)`);
-  if (!(await p.$('#persoonrollenlijf tr'))) fouten.push('de fiche toont geen rollen');
-  await p.click('#persoonbewaren'); await p.waitForTimeout(700);
-  if (!(await p.isVisible('#persoonmelding'))) fouten.push('na het bewaren van een fiche komt er geen melding');
-  await p.screenshot({ path: `${UIT}/fiche.png`, fullPage: true });
+  const tekst = (id) => p.$eval(id, (x) => x.innerText.replace(/\n+/g, ' | ').slice(0, 260));
+  const eis = async (wat, id) => { if (!(await p.isVisible(id))) fouten.push(`personen: ${wat}`); };
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept());
+  for (const [id, waarde] of [['filterrol', 'COACH'], ['filtermist', 'adres'], ['filtermist', 'ouder'], ['filterrol', 'OUVO']]) {
+    await p.selectOption(`#${id}`, waarde); await p.waitForTimeout(300);
+    console.log(`  personen ${waarde}: ${await tekst('#zoekmelding')} ${await tekst('#zoeklijf')}`);
+    if (waarde === 'COACH') await foto('personen-filter');
+    await p.selectOption(`#${id}`, '');
+  }
+  await p.fill('#zoekterm', 'Anna'); await p.waitForTimeout(700);
+  await p.click('#zoeklijf button'); await p.waitForTimeout(500);
+  await eis('de fiche opent niet', '#persoonkop');
+  if (!(await p.$('#persoonrollenlijf [data-rol-ontkoppelen]'))) fouten.push('de fiche toont geen rollen');
+  await meet('fiche'); await p.screenshot({ path: `${UIT}/fiche.png` });
+  await p.click('#persoonwijzigen'); await p.waitForTimeout(200);
+  await meet('fiche-wijzigen'); await p.screenshot({ path: `${UIT}/fiche-wijzigen.png` });
+  await p.fill('[data-veld="gemeente"]', 'Leuven'); await p.click('#persoonbewaren'); await p.waitForTimeout(500);
+  console.log(`  fiche bewaard: ${await tekst('#persoonmelding')}`);
+  await eis('geen melding na het bewaren', '#persoonmelding');
+  await p.click('#persoon details.toevoegen:nth-of-type(1) summary'); await p.click('#persoonteamkoppelen'); await p.waitForTimeout(500);
+  await p.click('#persoon details.toevoegen:nth-of-type(2) summary'); await p.selectOption('#persoonrolkeuze', 'PLOEGV');
+  await p.click('#persoonrolkoppelen'); await p.waitForTimeout(500);
+  console.log(`  fiche: ${await tekst('#persoonploegenlijf')} — ${await tekst('#persoonrollenlijf')}`);
+  if (!(await p.$('#persoonploegenlijf [data-team-ontkoppelen]'))) fouten.push('de toegevoegde ploeg staat niet op de fiche');
+  await meet('fiche-ploeg'); await p.screenshot({ path: `${UIT}/fiche-ploeg.png` });
+  // Een ouder toevoegen die er nog niet in staat.
+  await p.click('#persoon details.toevoegen:nth-of-type(3) summary');
+  if (await p.isVisible('#persoonnieuweouder')) {
+    await p.click('#persoonnieuweouder');
+    await p.fill('#persoonnieuw [name=voornaam]', 'Oma'); await p.fill('#persoonnieuw [name=achternaam]', 'Nieuw');
+    await p.click('#persoonnieuw [type=submit]'); await p.waitForTimeout(700);
+    console.log(`  ouder toegevoegd: ${await tekst('#persoonmelding')} — ${await tekst('#persoonfamilielijf')}`);
+    if (!(await tekst('#persoonfamilielijf')).includes('Oma Nieuw')) fouten.push('de nieuwe ouder staat niet op de fiche');
+  } else fouten.push('geen knop om een ouder toe te voegen');
+  await p.click('#persoon details.deel summary');
   await welkom('persoonwelkom', 'fiche');
+  await p.keyboard.press('Escape');
+  // Dezelfde naam nog eens: eerst een vraag.
+  await p.click('#persoonnieuwknop');
+  await p.fill('#persoonnieuw [name=voornaam]', 'oma'); await p.fill('#persoonnieuw [name=achternaam]', 'NIEUW');
+  await p.click('#persoonnieuw [type=submit]'); await p.waitForTimeout(500);
+  await eis('geen vraag bij dezelfde naam', '#persoonnieuwtoch');
+  await meet('persoon-nieuw'); await p.screenshot({ path: `${UIT}/persoon-nieuw.png` });
+  await p.keyboard.press('Escape');
+  p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
 }
 // Antwoorden vanuit een mail (0.66.0), zonder aanmelding: afwezig met een reden, en daarna een kapotte link.
 {

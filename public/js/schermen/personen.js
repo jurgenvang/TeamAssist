@@ -1,38 +1,149 @@
-// Personen zoeken.
+// Personen zoeken, filteren en toevoegen (vernieuwd in 0.74.0).
 
 import { api } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
-import { toonPersoon } from './persoon.js';
+import { el, toon, veilig, rolNaam } from '../hulp.js';
+import { bijSluitenVan, openPaneel } from '../paneel.js';
+import { ficheGewijzigd, toonPersoon } from './persoon.js';
+
+const FILTERS = { ploeg: 'filterploeg', rol: 'filterrol', mist: 'filtermist' };
+const ROLLEN = ['SPELER', 'OUVO', 'COACH', 'COORD', 'PLOEGV', 'YO', 'YOPLUS', 'YOADM', 'FINADM', 'ADMIN', 'BACKUP'];
+
+/** 'Speler bij U14 A', 'Ouder van Kim Kind', 'Beheerder'. */
+export function functieTekst({ rol, bij }) {
+  if (rol === 'OUVO') return `Ouder van ${bij}`;
+  return bij ? `${rolNaam(rol)} bij ${bij}` : rolNaam(rol);
+}
+
+export function kaartHtml(p) {
+  const stand = [
+    !p.actief && 'op te verwijderen',
+    p.actief && !p.email && 'geen e-mailadres',
+    p.actief && p.email && !p.laatste_aanmelding && 'nog nooit aangemeld',
+  ].filter(Boolean);
+  const wat = p.functies.map(functieTekst).join(', ');
+  return `<li><button type="button" class="persoonkaart" data-persoon="${veilig(p.id)}">
+    <strong>${veilig(`${p.voornaam} ${p.achternaam}`.trim() || p.email || 'Zonder naam')}</strong>
+    <span>${veilig(wat || 'Geen ploeg of rol dit seizoen')}</span>
+    ${stand.length ? `<span class="klein">${veilig(stand.join(' · '))}</span>` : ''}</button></li>`;
+}
+
+export function aantalTekst({ aantal, totaal, meer }) {
+  if (!totaal) return 'Niemand gevonden.';
+  return meer ? `De eerste ${aantal} van ${totaal}. Zoek of filter verder.` : totaal === 1 ? '1 persoon' : `${totaal} personen`;
+}
+
+// Wie snel typt, mag geen ouder antwoord over het nieuwe krijgen.
+let beurt = 0;
 
 export async function zoekPersonen() {
+  const mijn = ++beurt;
+  const vraag = new URLSearchParams();
   const term = el('zoekterm').value.trim();
-  const uitkomst = await api(`/api/admin/personen?zoek=${encodeURIComponent(term)}`);
-
-  if (uitkomst.status !== 200) {
+  if (term) vraag.set('zoek', term);
+  for (const [naam, id] of Object.entries(FILTERS)) if (el(id).value) vraag.set(naam, el(id).value);
+  const metFilter = [...vraag.keys()].some((k) => k !== 'zoek');
+  if (term.length < 2 && (term || !metFilter)) {
     el('zoeklijf').innerHTML = '';
-    el('zoekmelding').textContent = uitkomst.body?.fout ?? `Fout ${uitkomst.status}`;
+    el('zoekmelding').textContent = 'Typ minstens twee tekens, of kies een filter.';
     return;
   }
+  const uit = await api(`/api/admin/personen?${vraag}`);
+  if (mijn !== beurt) return;
+  el('zoeklijf').innerHTML = uit.status === 200 ? uit.body.personen.map(kaartHtml).join('') : '';
+  el('zoekmelding').textContent = uit.status === 200 ? aantalTekst(uit.body) : `Zoeken lukte niet: ${uit.body?.fout ?? uit.status}`;
+}
 
-  const b = uitkomst.body;
-  el('zoeklijf').innerHTML = b.personen
-    .map(
-      (p) => `<tr>
-        <td><button type="button" class="alslink" data-persoon="${veilig(p.id)}">${veilig(p.voornaam)} ${veilig(p.achternaam)}</button>${p.actief ? '' : ' (inactief)'}</td>
-        <td>${veilig(p.geboortedatum ?? '')}</td>
-        <td>${veilig(p.lid_nr ?? '')}</td>
-        <td class="ploegen">${veilig(p.ploegen.join(', '))}</td>
-      </tr>`
-    )
-    .join('');
-
-  for (const knop of el('zoeklijf').querySelectorAll('button[data-persoon]')) {
-    knop.addEventListener('click', () => toonPersoon(knop.dataset.persoon));
+export async function laadPersonen() {
+  if (el('filterploeg').options.length < 2) {
+    const uit = await api('/api/admin/teams');
+    for (const t of uit.body?.teams ?? []) el('filterploeg').add(new Option(t.naam_kort ?? t.naam, t.guid));
   }
+  await zoekPersonen();
+}
 
-  el('zoekmelding').textContent = b.meer
-    ? `Meer dan ${b.aantal} treffers — verfijn de zoekterm.`
-    : `${b.aantal} gevonden.`;
+// --- Iemand toevoegen ---------------------------------------------------------
+
+// Vanaf de fiche van een kind: de nieuwe persoon wordt meteen zijn ouder.
+let ouderVan = null;
+
+export function openNieuw(kind = null) {
+  ouderVan = kind;
+  el('persoonnieuwform').reset();
+  el('persoonnieuwmelding').hidden = true;
+  vraagToch([]);
+  el('persoonnieuwkop').textContent = kind ? 'Ouder toevoegen' : 'Persoon toevoegen';
+  el('persoonnieuwuitleg').textContent = kind
+    ? `Deze persoon wordt meteen gekoppeld als ouder van ${kind.naam}.`
+    : 'Voor wie de bond niet kent, zoals een ouder of een vrijwilliger. Spelers haal je op bij Ploegen.';
+  openPaneel('persoonnieuw');
+}
+
+function vraagToch(bestaat) {
+  el('persoonnieuwtoch').hidden = !bestaat.length;
+  el('persoonnieuwbestaat').innerHTML = bestaat.map((p) =>
+    `<li><span>${veilig(`${p.voornaam} ${p.achternaam}`)}<br><span class="klein">${veilig(p.geboortedatum ? `geboren op ${p.geboortedatum}` : 'geen geboortedatum')}${p.actief ? '' : ' · op te verwijderen'}</span></span>
+      <button type="button" class="stil" data-kies="${veilig(p.id)}">${ouderVan ? 'Dit is de ouder' : 'Fiche openen'}</button></li>`).join('');
+}
+
+/** Koppelt zo nodig aan het kind, en opent dan de fiche. */
+async function rondAf(id, melding) {
+  const kind = ouderVan;
+  if (kind) {
+    const uit = await api('/api/admin/persoon/ouder-koppelen', 'POST', { ouder_id: id, kind_id: kind.id });
+    if (uit.status !== 200) {
+      // De persoon bestaat dan wel: zijn fiche tonen, met wat er niet lukte.
+      await toonPersoon(id);
+      return toon('persoonmelding', `${melding} Koppelen aan ${kind.naam} lukte niet: ${uit.body?.fout ?? uit.status}.`, true);
+    }
+  }
+  await toonPersoon(kind ? kind.id : id);
+  zoekPersonen();
+  toon('persoonmelding', kind ? `${melding} Gekoppeld als ouder van ${kind.naam}.` : melding);
+}
+
+async function voegToe(toch) {
+  const form = el('persoonnieuwform');
+  const velden = Object.fromEntries(new FormData(form));
+  const knoppen = [form.querySelector('[type=submit]'), el('persoonnieuwtoch')];
+  for (const k of knoppen) k.disabled = true;
+  const uit = await api('/api/admin/persoon/nieuw', 'POST', { ...velden, toch }).catch(() => ({ status: 0 }));
+  for (const k of knoppen) k.disabled = false;
+  if (uit.status !== 200) return toon('persoonnieuwmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  if (uit.body.bestaat) {
+    vraagToch(uit.body.bestaat);
+    return toon('persoonnieuwmelding', 'Deze naam staat er al. Is het dezelfde persoon?', true);
+  }
+  await rondAf(uit.body.id, `${velden.voornaam} ${velden.achternaam} is toegevoegd.`);
+}
+
+export function koppelPersonen() {
+  for (const rol of ROLLEN) el('filterrol').add(new Option(rolNaam(rol), rol));
+  let wacht;
+  el('zoekterm').addEventListener('input', () => {
+    clearTimeout(wacht);
+    wacht = setTimeout(zoekPersonen, 250);
+  });
+  el('zoekterm').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    clearTimeout(wacht);
+    zoekPersonen();
+  });
+  for (const id of Object.values(FILTERS)) el(id).addEventListener('change', zoekPersonen);
+  el('zoeklijf').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-persoon]');
+    if (knop) toonPersoon(knop.dataset.persoon);
+  });
+  // De lijst klopt pas weer als wat er op de fiche wijzigde, erin staat.
+  bijSluitenVan('persoon', () => { if (ficheGewijzigd()) zoekPersonen(); });
+  el('persoonnieuwknop').addEventListener('click', () => openNieuw());
+  el('persoonnieuwform').addEventListener('submit', (e) => { e.preventDefault(); voegToe(false); });
+  // Een andere naam is een andere vraag.
+  el('persoonnieuwform').addEventListener('input', () => { vraagToch([]); el('persoonnieuwmelding').hidden = true; });
+  el('persoonnieuwtoch').addEventListener('click', () => voegToe(true));
+  el('persoonnieuwbestaat').addEventListener('click', (e) => {
+    const id = e.target.closest('[data-kies]')?.dataset.kies;
+    if (id) rondAf(id, 'Er is niemand nieuw toegevoegd.');
+  });
 }
 
 // --- Wie hoort nergens meer bij? (0.63.0) ------------------------------------

@@ -44,7 +44,7 @@ async function zoek(rij) {
   const gevonden = (uit.body?.personen ?? []).filter((p) => p.actief);
   rij.querySelector('[data-keuzes]').innerHTML = keuzesHtml(gevonden.map((p) => ({ id: p.id, naam: `${p.voornaam} ${p.achternaam}`.trim(), email: p.email })));
   rij.querySelector('[data-uitleg]').textContent = uit.status !== 200 ? uit.body?.fout ?? `Fout ${uit.status}`
-    : !gevonden.length ? 'Niemand gevonden. Een ouder die nog niet in de app staat, voeg je toe met het sjabloon van de ploeg.'
+    : !gevonden.length ? 'Niemand gevonden. Een ouder die nog niet in de app staat, voeg je toe met Persoon toevoegen.'
       : uit.body.meer ? 'Er zijn er nog meer. Verfijn je zoekterm.' : '';
 }
 

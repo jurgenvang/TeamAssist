@@ -35,7 +35,7 @@ test('elk tabblad en elk punt van het naammenu komt aan bod', () => {
 });
 
 test('elke rol die een beheerder kan geven, staat in de tabel', () => {
-  const keuze = lees('index.html').match(/<select id="persoonrolkeuze">([\s\S]*?)<\/select>/)[1];
+  const keuze = lees('index.html').match(/<select id="persoonrolkeuze"[^>]*>([\s\S]*?)<\/select>/)[1];
   for (const [, tekst] of keuze.matchAll(/<option[^>]*>([^<]*)</g)) {
     assert.ok(genoemd.includes(tekst.split(' — ')[0]), `${tekst} ontbreekt`);
   }

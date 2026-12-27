@@ -48,7 +48,7 @@ const MAG_ZONDER = {
   'routes/aanwezigheid-opgave.js': [2, ZELF],
   'routes/admin/aanmeldingen.js': [2, 'de testpersoon wordt apart geweigerd; en een adres is uniek over iedereen'],
   'routes/admin/logboek.js': [1, 'de naam bij een logregel'],
-  'routes/admin/persoon.js': [6, EEN],
+  'routes/admin/persoon.js': [7, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/admin/sjabloon.js': [1, 'zoekt op adres, en dat is uniek over iedereen'],
   'routes/admin/wedstrijden.js': [1, 'wie zelf aanvinkte dat hij op de hoogte wil blijven'],
   'routes/admin/wedstrijdtaken.js': [1, 'de naam bij een taak, en de testpersoon kan er geen krijgen'],

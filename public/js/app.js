@@ -14,7 +14,7 @@ import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
 import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
-import { zoekPersonen, koppelZonderPloeg } from './schermen/personen.js';
+import { koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
 import { laadMails } from './schermen/mails.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
@@ -188,6 +188,7 @@ function laadScherm(tab, rechten) {
     laadLogboek();
   }
   if (tab === 'personen') {
+    laadPersonen();
     laadAanmeldingen();
   }
   if (tab === 'ploegen') {
@@ -504,15 +505,9 @@ el('ploegensync').addEventListener('click', synchroniseerPloegen);
 el('ledensync').addEventListener('click', synchroniseerLeden);
 el('sjabloondownload').addEventListener('click', downloadSjabloon);
 el('sjabloonupload').addEventListener('click', uploadSjabloon);
-el('zoekknop').addEventListener('click', zoekPersonen);
+koppelPersonen();
 koppelZonderPloeg();
 koppelAanmeldingen();
-el('zoekterm').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    zoekPersonen();
-  }
-});
 koppelZaalbeheer();
 el('periodemaken').addEventListener('click', maakPeriode);
 el('zaalsjabloondownload').addEventListener('click', downloadZaalsjabloon);
@@ -529,7 +524,7 @@ el('selectiepubliceren').addEventListener('click', publiceerSelectie);
 el('diagnoseknop').addEventListener('click', () => toonDiagnose(false));
 el('diagnoseruw').addEventListener('click', () => toonDiagnose(true));
 el('brandingvoorstelknop').addEventListener('click', haalBrandingvoorstel);
-koppelPersoonscherm();
+koppelPersoonscherm(openNieuw);
 koppelMeelezen();
 koppelAanduidingen();
 koppelAgenda({

@@ -258,3 +258,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **De bond geeft bij een fout wachtwoord HTTP 200**, met `status: "400"` in de JSON (0.73.0).
 - **Een `?? []` op een antwoord van de server verbergt een verkeerde veldnaam**: de fiche van een persoon bleef zo zonder
   ploegen en rollen. Test een scherm met het echte antwoord van de route, niet met een nagemaakt object (0.73.1).
+- **`input[type=search]` en gewone links hebben hier geen eigen opmaak**: het zoekveld bleef onopgemaakt en een `mailto:`-link
+  donkerblauw op zwart. Kijk bij een nieuw soort veld of een link altijd ook in donkere modus (0.74.0).

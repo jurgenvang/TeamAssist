@@ -386,7 +386,8 @@
     line-height: 1.45;
     max-height: 28rem;
   }
-  input[type=text] {
+  input[type=search] { -webkit-appearance: none; appearance: none; }
+  input[type=text], input[type=search] {
     flex: 1 1 16rem;
     padding: .55rem .7rem;
     border: 1px solid var(--lijn);
@@ -939,3 +940,28 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .aanmeldingen .lijst-rijen li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 .aanmeldingen .lijst-rijen button { flex: none; }
 .aanmeldingen .alslink { font-size: .9rem; }
+
+/* Personen (0.74.0): een kaartje per persoon, en de fiche als paneel. */
+#zoekterm { width: 100%; }
+.personenfilters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; margin: .5rem 0; }
+.personenfilters select { width: 100%; margin: 0; }
+.personenlijst { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+button.persoonkaart { display: block; width: 100%; margin: 0; padding: .6rem .25rem; min-height: 44px; text-align: left; font-weight: 400;
+  background: transparent; color: var(--inkt); border: 0; border-bottom: 1px solid var(--lijn); border-radius: 0; overflow-wrap: anywhere; }
+button.persoonkaart:hover { background: var(--vlak); }
+.persoonkaart span { display: block; font-size: .9rem; }
+.persoonkaart .klein { font-size: .82rem; }
+.persoonmelding { position: sticky; top: 0; z-index: 1; }
+.persoonsignaal { margin: .3rem 0; padding: .45rem .7rem; border-left: 3px solid var(--amber); background: var(--vlak); font-size: .9rem; }
+.persoonfeiten { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .9rem; margin: .75rem 0; }
+.persoonfeiten dt { color: var(--gedempt); font-size: .85rem; }
+.persoonfeiten dd { margin: 0; overflow-wrap: anywhere; }
+.koppelrijen { margin: .2rem 0; }
+.koppelrijen li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.koppelrijen button { margin: 0; }
+.koppelrijen li > .stil { flex: none; }
+details.toevoegen { margin: .3rem 0; }
+details.toevoegen > summary { font-size: .92rem; padding: .4rem 0; }
+.persoonfeiten a { color: var(--inkt); }
+.koppelrijen li:last-child { border-bottom: 0; }
+section.paneel details.toevoegen { border-top: 0; }

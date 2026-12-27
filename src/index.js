@@ -72,7 +72,7 @@ import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin
 import { ledenSync } from './routes/admin/leden.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
 import {
-  persoonTonen, persoonBewaren, persoonActief, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
+  persoonTonen, persoonBewaren, persoonActief, persoonNieuw, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
   ouderKoppelen, ouderOntkoppelen,
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
@@ -316,6 +316,7 @@ export const ROUTES = [
   // niet aanpasbaar; wat de club wijzigt, krijgt bron 'club'.
   { methode: 'GET', pad: '/api/admin/persoon', recht: 'personen.beheren', doe: persoonTonen },
   { methode: 'POST', pad: '/api/admin/persoon', recht: 'personen.beheren', doe: persoonBewaren },
+  { methode: 'POST', pad: '/api/admin/persoon/nieuw', recht: 'personen.beheren', doe: persoonNieuw },
   { methode: 'POST', pad: '/api/admin/persoon/actief', recht: 'personen.beheren', doe: persoonActief },
   { methode: 'POST', pad: '/api/admin/persoon/team-koppelen', recht: 'personen.beheren', doe: teamKoppelen },
   { methode: 'POST', pad: '/api/admin/persoon/team-ontkoppelen', recht: 'personen.beheren', doe: teamOntkoppelen },

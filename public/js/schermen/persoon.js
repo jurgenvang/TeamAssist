@@ -1,210 +1,141 @@
-// Eén persoon bekijken en aanpassen.
+// De fiche van één persoon: een paneel (vernieuwd in 0.74.0).
+//
+// Bovenaan staat wie iemand is en wat er ontbreekt; de velden komen pas na
+// 'Gegevens wijzigen'. Ploegen, rollen en familie staan in het antwoord van de
+// server naast de persoon, niet erin. Bewust zonder `?? []`: dat verborg tot
+// 0.73.1 dat het scherm op de verkeerde plaats zocht.
 
 import { api } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, toon, veilig, rolNaam, ROLUITLEG } from '../hulp.js';
+import { momentTekst } from '../kaart.js';
+import { openPaneel, paneelOpen } from '../paneel.js';
 import { koppelWelkom } from './welkom.js';
 
+// [veld, naam, breedte, invoer]
 const VELDEN = [
-  ['voornaam', 'Voornaam'],
-  ['achternaam', 'Achternaam'],
-  ['geboortedatum', 'Geboortedatum (jjjj-mm-dd)'],
-  ['email', 'E-mailadres'],
-  ['tel_vast', 'Telefoon vast'],
-  ['tel_gsm', 'Gsm'],
-  ['straat', 'Straat'],
-  ['nummer', 'Nummer'],
-  ['bus', 'Bus'],
-  ['postcode', 'Postcode'],
-  ['gemeente', 'Gemeente'],
+  ['voornaam', 'Voornaam', '', 'text'],
+  ['achternaam', 'Achternaam', '', 'text'],
+  ['email', 'E-mailadres', 'breed', 'email'],
+  ['tel_gsm', 'Gsm', '', 'tel'],
+  ['tel_vast', 'Vaste telefoon', '', 'tel'],
+  ['geboortedatum', 'Geboortedatum', 'breed', 'date'],
+  ['straat', 'Straat', 'breed', 'text'],
+  ['nummer', 'Nummer', '', 'text'],
+  ['bus', 'Bus', '', 'text'],
+  ['postcode', 'Postcode', 'derde', 'text'],
+  ['gemeente', 'Gemeente', 'rest', 'text'],
 ];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 let huidige = null;
 let welkom = null;
+let gewijzigd = false;
 
-export async function toonPersoon(id) {
-  const uitkomst = await api(`/api/admin/persoon?id=${encodeURIComponent(id)}`);
-  if (uitkomst.status !== 200) return;
+/** Is er iets veranderd sinds de fiche openging? Dan hoort de lijst erachter opnieuw. */
+export const ficheGewijzigd = () => gewijzigd;
 
-  const p = uitkomst.body.persoon;
-  huidige = p;
-  welkom?.sluitFiche();
-  el('persoon').hidden = false;
-  el('persoonkop').textContent = `${p.voornaam} ${p.achternaam}`;
+const naamVan = (p) => `${p.voornaam} ${p.achternaam}`.trim() || p.email || 'Zonder naam';
+const dagTekst = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  // De herkomst erbij: dat verklaart waarom een veld staat zoals het staat, en
-  // of een correctie zal blijven staan.
-  const stukken = [];
-  if (p.naam_vbl) stukken.push(`Bij de bond: ${p.naam_vbl}`);
-  if (p.lid_nr) stukken.push(`lidnummer ${p.lid_nr}`);
-  stukken.push(`naam ${p.naam_bron === 'club' ? 'handmatig gezet' : 'afgeleid van de bond'}`);
-  if (!p.actief) stukken.push('staat op te verwijderen');
-  el('persoonherkomst').textContent = stukken.join(' — ');
-
-  el('persoonvelden').innerHTML = VELDEN.map(
-    ([veld, label]) => `<label class="veld"><span>${label}</span>
-      <input type="text" data-veld="${veld}" value="${veilig(p[veld] ?? '')}"></label>`
-  ).join('');
-
-  toonPloegen(uitkomst.body);
-  toonRollen(uitkomst.body);
-  toonFamilie(uitkomst.body);
-  await vulTeamkeuze();
-
-  el('persoonverwijderen').textContent = p.actief
-    ? 'Op te verwijderen zetten'
-    : 'Toch niet verwijderen';
-  el('persoonmelding').hidden = true;
-  el('persoon').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+/** Wat er ontbreekt, als zinnen. */
+export function signalen({ persoon: p, account, ouders, minderjarig }) {
+  if (!p.actief) return ['Staat op te verwijderen. Aanmelden kan niet meer.'];
+  return [
+    !p.email && (ouders.length ? 'Geen eigen e-mailadres. Berichten gaan naar de ouders.' : 'Geen e-mailadres: deze persoon kan niet aanmelden en krijgt geen berichten.'),
+    p.email && !account && 'Heeft zich nog nooit aangemeld.',
+    minderjarig && !ouders.length && 'Minderjarig, maar er is nog geen ouder gekoppeld.',
+  ].filter(Boolean);
 }
 
-// Ploegen en rollen staan in het antwoord naast de persoon, niet erin. Tot 0.73.1
-// zocht dit scherm ze in de persoon zelf, en bleven beide lijsten altijd leeg.
-// Bewust zonder `?? []`: dat verborg de fout.
+export function overzichtHtml(body) {
+  const { persoon: p, account } = body;
+  const adres = [[p.straat, p.nummer, p.bus && `bus ${p.bus}`].filter(Boolean).join(' '), [p.postcode, p.gemeente].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const bel = (nr) => `<a href="tel:${veilig(String(nr).replace(/[^\d+]/g, ''))}">${veilig(nr)}</a>`;
+  const rijen = [
+    ['E-mail', p.email && `<a href="mailto:${veilig(encodeURIComponent(p.email).replace('%40', '@'))}">${veilig(p.email)}</a>`],
+    ['Gsm', p.tel_gsm && bel(p.tel_gsm)],
+    ['Telefoon', p.tel_vast && bel(p.tel_vast)],
+    ['Geboren', p.geboortedatum && veilig(dagTekst(p.geboortedatum))],
+    ['Adres', adres && veilig(adres)],
+    ['Lidnummer', p.lid_nr && veilig(p.lid_nr)],
+    ['Bij de bond', p.naam_vbl && p.naam_vbl !== naamVan(p) && veilig(p.naam_vbl)],
+    ['Aangemeld', account && `laatst op ${veilig(momentTekst(account.laatste_aanmelding))}`],
+  ].filter(([, waarde]) => waarde);
+  return signalen(body).map((s) => `<p class="persoonsignaal">${veilig(s)}</p>`).join('') +
+    (rijen.length ? `<dl class="persoonfeiten">${rijen.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '');
+}
+
+const leeg = (tekst) => `<li class="klein">${tekst}</li>`;
+
 export function ploegenHtml({ ploegen }) {
-  return ploegen
-    .map((pl) => {
-      const herkomst = pl.bron === 'club' ? 'handmatig gekoppeld' : pl.bij_bond ? 'bij de bond' : 'niet meer bij de bond';
-      return `<tr>
-        <td>${veilig(pl.naam)}</td>
-        <td class="ploegen">${herkomst}</td>
-        <td>${
-          pl.bron === 'club'
-            ? `<button type="button" class="alslink" data-team-ontkoppelen="${veilig(pl.guid)}">Ontkoppelen</button>`
-            : ''
-        }</td>
-      </tr>`;
-    })
-    .join('');
+  if (!ploegen.length) return leeg('Speelt dit seizoen in geen enkele ploeg.');
+  return ploegen.map((pl) => {
+    const herkomst = pl.bron === 'club' ? 'zelf toegevoegd' : pl.bij_bond ? 'via de bond' : 'niet meer bij de bond';
+    return `<li><span>${veilig(pl.naam)}<br><span class="klein">${herkomst}</span></span>${
+      pl.bron === 'club' ? `<button type="button" class="stil" data-team-ontkoppelen="${veilig(pl.guid)}">Weghalen</button>` : ''}</li>`;
+  }).join('');
 }
-
-function toonPloegen(body) {
-  el('persoonploegenlijf').innerHTML = ploegenHtml(body);
-
-  for (const knop of el('persoonploegenlijf').querySelectorAll('[data-team-ontkoppelen]')) {
-    knop.addEventListener('click', async () => {
-      if (!huidige) return;
-      if (!confirm('Deze handmatige koppeling verwijderen?')) return;
-      const uit = await api('/api/admin/persoon/team-ontkoppelen', 'POST', {
-        persoon_id: huidige.id,
-        team_guid: knop.dataset.teamOntkoppelen,
-      });
-      if (uit.status === 200) await toonPersoon(huidige.id);
-      else toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
-    });
-  }
-}
-
-const CLUBBREDE_ROLLEN = ['ADMIN', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 export function rollenHtml({ rollen }) {
-  return rollen
-    .map((r) => {
-      const herkomst = r.bron === 'club' ? 'handmatig gekoppeld' : 'bij de bond';
-      return `<tr>
-        <td>${veilig(r.rol)}</td>
-        <td class="ploegen">${veilig(r.team_naam ?? '—')}</td>
-        <td class="ploegen">${herkomst}</td>
-        <td>${
-          r.bron === 'club'
-            ? `<button type="button" class="alslink" data-rol-ontkoppelen="${veilig(r.rol)}" data-rol-team="${veilig(r.team_guid ?? '')}">Ontkoppelen</button>`
-            : ''
-        }</td>
-      </tr>`;
-    })
-    .join('');
+  if (!rollen.length) return leeg('Geen rol. Een speler of ouder heeft die ook niet nodig.');
+  return rollen.map((r) =>
+    `<li><span>${veilig(rolNaam(r.rol))}${r.team_naam ? ` bij ${veilig(r.team_naam)}` : ''}<br><span class="klein">${r.bron === 'club' ? 'zelf gegeven' : 'via de bond'}</span></span>${
+      r.bron === 'club' ? `<button type="button" class="stil" data-rol-ontkoppelen="${veilig(r.rol)}" data-rol-team="${veilig(r.team_guid ?? '')}">Weghalen</button>` : ''}</li>`
+  ).join('');
 }
 
-function toonRollen(body) {
-  el('persoonrollenlijf').innerHTML = rollenHtml(body);
-
-  for (const knop of el('persoonrollenlijf').querySelectorAll('[data-rol-ontkoppelen]')) {
-    knop.addEventListener('click', async () => {
-      if (!huidige) return;
-      if (!confirm('Deze rol verwijderen?')) return;
-      const uit = await api('/api/admin/persoon/rol-ontkoppelen', 'POST', {
-        persoon_id: huidige.id,
-        rol: knop.dataset.rolOntkoppelen,
-        team_guid: knop.dataset.rolTeam || undefined,
-      });
-      if (uit.status === 200) await toonPersoon(huidige.id);
-      else toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
-    });
-  }
-}
-
-// Ouders en kinderen (0.32.0). Koppelen kon tot dan enkel via het
-// personensjabloon; een official die geen speler is, staat daar niet in.
-function toonFamilie({ ouders = [], kinderen = [], ouders_meelezen }) {
+export function familieHtml({ persoon, ouders, kinderen }) {
   const rijen = [
-    ...ouders.map((o) => ({ ...o, is: 'ouder', ouder_id: o.id, kind_id: huidige.id })),
-    ...kinderen.map((k) => ({ ...k, is: 'kind', ouder_id: huidige.id, kind_id: k.id })),
+    ...ouders.map((o) => ({ ...o, is: 'ouder', ouder_id: o.id, kind_id: persoon.id })),
+    ...kinderen.map((k) => ({ ...k, is: `kind · berichten ${k.ouders_meelezen ? 'gaan ook naar de ouders' : 'gaan enkel naar het kind'}`, ouder_id: persoon.id, kind_id: k.id })),
   ];
-  el('persoonfamilielijf').innerHTML = rijen
-    .map(
-      (r) => `<tr>
-        <td><button type="button" class="alslink" data-persoon-open="${veilig(r.id)}">${veilig(r.voornaam)} ${veilig(r.achternaam)}</button></td>
-        <td class="ploegen">${r.is}${
-          r.is === 'kind' ? (r.ouders_meelezen ? ' — berichten ook naar de ouders' : ' — berichten enkel naar het kind') : ''
-        }</td>
-        <td><button type="button" class="alslink" data-familie-weg data-ouder="${veilig(r.ouder_id)}" data-kind="${veilig(r.kind_id)}">Ontkoppelen</button></td>
-      </tr>`
-    )
-    .join('');
-  el('persoonmeelezen').textContent =
-    ouders_meelezen === null || ouders_meelezen === undefined
-      ? ''
-      : ouders_meelezen
-        ? 'Berichten aan deze persoon gaan ook naar de ouders.'
-        : 'Berichten aan deze persoon gaan enkel naar de persoon zelf.';
-  el('persoonfamilietreffers').innerHTML = '';
-
-  for (const knop of el('persoonfamilielijf').querySelectorAll('[data-persoon-open]')) {
-    knop.addEventListener('click', () => toonPersoon(knop.dataset.persoonOpen));
-  }
-  for (const knop of el('persoonfamilielijf').querySelectorAll('[data-familie-weg]')) {
-    knop.addEventListener('click', async () => {
-      if (!confirm('Deze koppeling tussen ouder en kind verwijderen?')) return;
-      const uit = await api('/api/admin/persoon/ouder-ontkoppelen', 'POST', {
-        ouder_id: knop.dataset.ouder,
-        kind_id: knop.dataset.kind,
-      });
-      if (uit.status === 200) await toonPersoon(huidige.id);
-      else toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
-    });
-  }
+  if (!rijen.length) return leeg('Niemand gekoppeld.');
+  return rijen.map((r) =>
+    `<li><span><button type="button" class="alslink" data-persoon-open="${veilig(r.id)}">${veilig(naamVan(r))}</button><br><span class="klein">${r.is}</span></span>
+      <button type="button" class="stil" data-ouder="${veilig(r.ouder_id)}" data-kind="${veilig(r.kind_id)}">Loskoppelen</button></li>`
+  ).join('');
 }
 
-async function zoekFamilie() {
-  const term = el('persoonfamiliezoek').value.trim();
-  if (!term || !huidige) return;
-  const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(term)}`);
-  if (uit.status !== 200) {
-    toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
-    return;
-  }
-  const treffers = (uit.body.personen ?? []).filter((p) => p.id !== huidige.id);
-  el('persoonfamilietreffers').innerHTML = treffers.length
-    ? `<table><tbody>${treffers
-        .map(
-          (p) => `<tr>
-            <td>${veilig(p.voornaam)} ${veilig(p.achternaam)}</td>
-            <td><button type="button" class="alslink" data-als="ouder" data-id="${veilig(p.id)}">is ouder</button></td>
-            <td><button type="button" class="alslink" data-als="kind" data-id="${veilig(p.id)}">is kind</button></td>
-          </tr>`
-        )
-        .join('')}</tbody></table>`
-    : '<p class="klein">Niemand gevonden.</p>';
+export async function toonPersoon(id) {
+  const uit = await api(`/api/admin/persoon?id=${encodeURIComponent(id)}`);
+  if (uit.status !== 200) return;
+  const { body } = uit;
+  const zelfde = huidige?.id === body.persoon.id && paneelOpen() === 'persoon';
+  if (paneelOpen() !== 'persoon') gewijzigd = false;
+  huidige = body.persoon;
+  welkom?.sluitFiche();
 
-  for (const knop of el('persoonfamilietreffers').querySelectorAll('[data-als]')) {
-    knop.addEventListener('click', async () => {
-      const ander = knop.dataset.id;
-      const body =
-        knop.dataset.als === 'ouder' ? { ouder_id: ander, kind_id: huidige.id } : { ouder_id: huidige.id, kind_id: ander };
-      const res = await api('/api/admin/persoon/ouder-koppelen', 'POST', body);
-      if (res.status === 200) await toonPersoon(huidige.id);
-      else toon('persoonmelding', res.body?.fout ?? `Fout ${res.status}`, true);
-    });
-  }
+  el('persoonkop').textContent = naamVan(huidige);
+  el('persoonoverzicht').innerHTML = overzichtHtml(body);
+  el('persoonvelden').innerHTML = VELDEN.map(
+    ([veld, naam, breedte, soort]) => `<label class="veld ${breedte}"><span>${naam}</span>
+      <input type="${soort}" data-veld="${veld}" maxlength="100" autocomplete="off" value="${veilig(huidige[veld] ?? '')}"></label>`
+  ).join('');
+  zetForm(false);
+
+  el('persoonploegenlijf').innerHTML = ploegenHtml(body);
+  el('persoonrollenlijf').innerHTML = rollenHtml(body);
+  el('persoonfamilielijf').innerHTML = familieHtml(body);
+  el('persoonmeelezen').textContent = body.ouders_meelezen === null ? ''
+    : body.ouders_meelezen ? 'Berichten aan deze persoon gaan ook naar de ouders.' : 'Berichten aan deze persoon gaan enkel naar de persoon zelf.';
+  el('persoonfamilietreffers').innerHTML = '';
+  el('persoonfamiliezoek').value = '';
+  // Een ouder heeft zelf geen ouder in de app: ketens kunnen niet.
+  el('persoonnieuweouder').hidden = body.kinderen.length > 0;
+  el('persoonverwijderen').textContent = huidige.actief ? 'Op te verwijderen zetten' : 'Toch niet verwijderen';
+  el('persoonmelding').hidden = true;
+
+  // Na een wijziging blijft de fiche staan waar ze stond.
+  if (zelfde) return;
+  for (const d of el('persoon').querySelectorAll('details')) d.open = false;
+  openPaneel('persoon');
+  await vulTeamkeuze();
+}
+
+function zetForm(open) {
+  el('persoonform').hidden = !open;
+  el('persoonwijzigen').hidden = open;
+  el('persoonoverzicht').hidden = open;
 }
 
 async function vulTeamkeuze() {
@@ -217,78 +148,97 @@ async function vulTeamkeuze() {
   el('persoonrolteam').innerHTML = opties;
 }
 
-async function bewaar() {
-  if (!huidige) return;
-  const body = { id: huidige.id };
-  for (const invoer of el('persoonvelden').querySelectorAll('input[data-veld]')) {
-    body[invoer.dataset.veld] = invoer.value;
-  }
-
-  const uitkomst = await api('/api/admin/persoon', 'POST', body);
-  if (uitkomst.status !== 200) {
-    toon('persoonmelding', uitkomst.body?.fout ?? `Fout ${uitkomst.status}`, true);
-    return;
-  }
-  const gewijzigd = uitkomst.body.gewijzigd;
-  // Eerst de fiche opnieuw, dan de melding: de fiche verbergt ze (0.73.1).
-  await toonPersoon(huidige.id);
-  toon(
-    'persoonmelding',
-    gewijzigd.length
-      ? `Bewaard: ${gewijzigd.join(', ')}. Wat je zelf invulde, wordt niet meer door de bond overschreven.`
-      : 'Er was niets gewijzigd.'
-  );
+/** Eén wijziging: uitvoeren, de fiche verversen, en dan pas de melding (die verbergt de fiche). */
+async function doe(uitvoeren, gelukt) {
+  const id = huidige.id;
+  const uit = await uitvoeren(id).catch(() => ({ status: 0 }));
+  if (uit.status !== 200) return toon('persoonmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  gewijzigd = true;
+  await toonPersoon(id);
+  toon('persoonmelding', typeof gelukt === 'function' ? gelukt(uit.body) : gelukt);
 }
 
-export function koppelPersoonscherm() {
+function bewaar(e) {
+  e.preventDefault();
+  const velden = {};
+  for (const vak of el('persoonvelden').querySelectorAll('input[data-veld]')) velden[vak.dataset.veld] = vak.value;
+  const naam = Object.fromEntries(VELDEN.map(([veld, tekst]) => [veld, tekst.toLowerCase()]));
+  return doe((id) => api('/api/admin/persoon', 'POST', { id, ...velden }),
+    (b) => (b.gewijzigd.length ? `Bewaard: ${b.gewijzigd.map((v) => naam[v] ?? v).join(', ')}.` : 'Er was niets gewijzigd.'));
+}
+
+async function zoekFamilie(e) {
+  e.preventDefault();
+  const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(el('persoonfamiliezoek').value.trim())}`);
+  if (uit.status !== 200) return toon('persoonmelding', `Zoeken lukte niet: ${uit.body?.fout ?? uit.status}.`, true);
+  const treffers = uit.body.personen.filter((p) => p.id !== huidige.id && p.actief);
+  el('persoonfamilietreffers').innerHTML = treffers.length
+    ? treffers.map((p) => `<li><span>${veilig(naamVan(p))}${p.ploegen.length ? `<br><span class="klein">${veilig(p.ploegen.join(', '))}</span>` : ''}</span>
+        <span><button type="button" class="stil" data-als="ouder" data-id="${veilig(p.id)}">Is ouder</button>
+        <button type="button" class="stil" data-als="kind" data-id="${veilig(p.id)}">Is kind</button></span></li>`).join('')
+    : leeg('Niemand gevonden.');
+}
+
+/** @param {(kind: {id, naam}) => void} nieuweOuder  opent het formulier voor een nieuwe ouder */
+export function koppelPersoonscherm(nieuweOuder) {
   welkom = koppelWelkom(() => huidige?.id ?? null);
-  el('persoonbewaren').addEventListener('click', bewaar);
-  el('persoonfamiliezoeken').addEventListener('click', zoekFamilie);
-  el('persoonteamkoppelen').addEventListener('click', async () => {
-    if (!huidige) return;
+  el('persoonwijzigen').addEventListener('click', () => {
+    zetForm(true);
+    el('persoonmelding').hidden = true;
+  });
+  el('persoonannuleren').addEventListener('click', () => toonPersoon(huidige.id));
+  el('persoonform').addEventListener('submit', bewaar);
+
+  el('persoonploegenlijf').addEventListener('click', (e) => {
+    const team_guid = e.target.closest('[data-team-ontkoppelen]')?.dataset.teamOntkoppelen;
+    if (!team_guid || !confirm('Deze persoon uit de ploeg halen?')) return;
+    doe((persoon_id) => api('/api/admin/persoon/team-ontkoppelen', 'POST', { persoon_id, team_guid }), 'Uit de ploeg gehaald.');
+  });
+  el('persoonteamkoppelen').addEventListener('click', () => {
     const team_guid = el('persoonteamkeuze').value;
-    if (!team_guid) return;
-    const uit = await api('/api/admin/persoon/team-koppelen', 'POST', { persoon_id: huidige.id, team_guid });
-    if (uit.status === 200) await toonPersoon(huidige.id);
-    else toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
+    if (team_guid) doe((persoon_id) => api('/api/admin/persoon/team-koppelen', 'POST', { persoon_id, team_guid }), 'Toegevoegd aan de ploeg.');
   });
 
-  // Een clubbrede rol (ADMIN/FINADM) vraagt geen team — het keuzeveld
-  // verbergen voorkomt dat iemand denkt dat het wel nodig is.
+  el('persoonrollenlijf').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-rol-ontkoppelen]');
+    if (!knop) return;
+    const { rolOntkoppelen: rol, rolTeam } = knop.dataset;
+    if (!confirm(`De rol ${rolNaam(rol)} weghalen?`)) return;
+    doe((persoon_id) => api('/api/admin/persoon/rol-ontkoppelen', 'POST', { persoon_id, rol, team_guid: rolTeam || undefined }), `${rolNaam(rol)}: weggehaald.`);
+  });
+  // Een clubbrede rol vraagt geen ploeg: het keuzeveld verbergen voorkomt dat
+  // iemand denkt dat het wel nodig is.
   const toonRolteamveld = () => {
-    el('persoonrolteam').hidden = CLUBBREDE_ROLLEN.includes(el('persoonrolkeuze').value);
+    const rol = el('persoonrolkeuze').value;
+    el('persoonrolteam').hidden = CLUBBREDE_ROLLEN.includes(rol);
+    el('persoonroluitleg').textContent = ROLUITLEG[rol];
   };
   el('persoonrolkeuze').addEventListener('change', toonRolteamveld);
   toonRolteamveld();
-
-  el('persoonrolkoppelen').addEventListener('click', async () => {
-    if (!huidige) return;
+  el('persoonrolkoppelen').addEventListener('click', () => {
     const rol = el('persoonrolkeuze').value;
-    const clubbreed = CLUBBREDE_ROLLEN.includes(rol);
-    const team_guid = clubbreed ? undefined : el('persoonrolteam').value;
-    if (!clubbreed && !team_guid) return;
-    const uit = await api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id: huidige.id, rol, team_guid });
-    if (uit.status === 200) await toonPersoon(huidige.id);
-    else toon('persoonmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
+    const team_guid = CLUBBREDE_ROLLEN.includes(rol) ? undefined : el('persoonrolteam').value;
+    if (team_guid === '') return;
+    if (rol === 'ADMIN' && !confirm(`${naamVan(huidige)} beheerder maken? Die persoon mag dan alles in de app.`)) return;
+    doe((persoon_id) => api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id, rol, team_guid }), `${rolNaam(rol)}: gegeven.`);
   });
-  el('persoonsluiten').addEventListener('click', () => {
-    el('persoon').hidden = true;
-    huidige = null;
+
+  el('persoonfamilieform').addEventListener('submit', zoekFamilie);
+  el('persoonfamilielijf').addEventListener('click', (e) => {
+    const knop = e.target.closest('button');
+    if (knop?.dataset.persoonOpen) return toonPersoon(knop.dataset.persoonOpen);
+    if (!knop?.dataset.ouder || !confirm('Deze ouder en dit kind loskoppelen?')) return;
+    doe(() => api('/api/admin/persoon/ouder-ontkoppelen', 'POST', { ouder_id: knop.dataset.ouder, kind_id: knop.dataset.kind }), 'Losgekoppeld.');
   });
-  el('persoonverwijderen').addEventListener('click', async () => {
-    if (!huidige) return;
-    const naarActief = !huidige.actief;
-    if (!naarActief && !confirm('Deze persoon op te verwijderen zetten? Hij blijft zichtbaar voor beheerders.')) {
-      return;
-    }
-    const uitkomst = await api('/api/admin/persoon/actief', 'POST', {
-      id: huidige.id,
-      actief: naarActief,
-    });
-    if (uitkomst.status !== 200) {
-      toon('persoonmelding', uitkomst.body?.fout ?? `Fout ${uitkomst.status}`, true);
-      return;
-    }
-    await toonPersoon(huidige.id);
+  el('persoonfamilietreffers').addEventListener('click', (e) => {
+    const { als, id: ander } = e.target.closest('[data-als]')?.dataset ?? {};
+    if (als) doe((id) => api('/api/admin/persoon/ouder-koppelen', 'POST', als === 'ouder' ? { ouder_id: ander, kind_id: id } : { ouder_id: id, kind_id: ander }), 'Gekoppeld.');
+  });
+  el('persoonnieuweouder').addEventListener('click', () => nieuweOuder({ id: huidige.id, naam: naamVan(huidige) }));
+
+  el('persoonverwijderen').addEventListener('click', () => {
+    const actief = !huidige.actief;
+    if (!actief && !confirm(`${naamVan(huidige)} op te verwijderen zetten? Aanmelden kan dan niet meer.`)) return;
+    doe((id) => api('/api/admin/persoon/actief', 'POST', { id, actief }), actief ? 'Deze persoon blijft in de club.' : 'Staat nu op te verwijderen.');
   });
 }
