@@ -216,7 +216,9 @@ is afgesloten, en niet in een druk weekend.
     een beheerder die in Entra een app registreert, beperkt tot die ene mailbox (RBAC for Applications), en een sleutel die vervalt en
     vernieuwd moet worden. Niet via SMTP: Microsoft zet het gewone wachtwoord daarvoor vanaf eind januari 2027 uit. De aanmeldcodes van
     Supabase lopen nu wel via SMTP; die gaan dan via de *Send Email Hook* (ook in het gratis plan) naar de eigen Worker. Per club een eigen
-    mailbox. Los van aanmelden met Microsoft (VU). Mailchimp is bekeken en duurder dan Resend. Wacht op: welk abonnement, wie is beheerder.
+    mailbox. Los van aanmelden met Microsoft (VU). Mailchimp: 20 dollar per 25.000 mails bovenop
+    een Standard-plan; de club heeft misschien al een abonnement (na te vragen), dan kost het evenveel als Resend. De opties staan in de
+    presentatie. Wacht op: welke abonnementen, wie is beheerder.
   - **C39** (nieuw) een aparte module Communicatie, later; inhoud te bepalen. C6, C7, C9, C10 en C28 wachten daarop.
   - **C8** contactlijst: standaard uit; de ploeg ziet enkel wie zelf aanzette, bij een minderjarige enkel de nummers van de ouders.
   - **C31, C17, C36, C32, C11** goedgekeurd: cijfers voor het bestuur, kalender op de website, lijsten afdrukken, digitale lidkaart, Engels en Frans.
