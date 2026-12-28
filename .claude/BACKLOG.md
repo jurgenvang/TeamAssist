@@ -324,6 +324,8 @@ Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
     inbegrepen, daarna 0,35 dollar per duizend), met Resend als terugval. Nagekeken bij Cloudflare: naar elk adres versturen kan enkel in het
     betalende plan, het is nog in bèta, de daggrens van een nieuwe account staat nergens vermeld maar een hogere kan gevraagd worden, en SMTP
     bestaat ook, dus de aanmeldcodes van Supabase kunnen mee over.
+    Nagekeken bij 0.95.0 (28 december 2026): nieuwe schermafbeeldingen zonder versienummer, een slide *Voor het clubbeheer* erbij, de opties
+    voor de mails achteraan als bijlage (slide 12), en overal verbeterd dat de app al via Cloudflare kan versturen.
   - **S63** (nieuw) mails versturen via Cloudflare, met Resend als terugval: `mailer.js` krijgt een tweede weg. Volgt uit het voorstel hierboven.
   - **S33** wie de kosten draagt bij een tweede club: de clubs delen het bedrag (Jurgen, 28 december 2026). De verdeelsleutel staat nog niet vast.
   - Alternatieven voor Resend, bekeken op 28 december 2026: Brevo (300 mails per dag gratis, 9 dollar voor 5.000), Cloudflare Email Sending
