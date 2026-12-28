@@ -282,13 +282,14 @@ p.on('dialog', (d) => d.dismiss());
 
 // Wat breder is dan het scherm of buiten beeld valt: een horizontale schuifbalk
 // op de pagina, of een element dat rechts uitsteekt (de tabbalk mag schuiven).
+let breuken = 0;
 const meet = async (naam) => {
   const r = await p.evaluate(() => {
     const breed = document.documentElement.clientWidth;
     const uit = [];
     const zichtbaar = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && e.getClientRects().length; };
     for (const e of document.querySelectorAll('body *')) {
-      if (!zichtbaar(e) || e.closest('nav#navigatie') || e.closest('[hidden]')) continue;
+      if (!zichtbaar(e) || e.closest('nav#navigatie') || e.closest('[hidden]') || e.closest('.naar-inhoud')) continue;
       const k = e.getBoundingClientRect();
       if (k.width && (k.right > breed + 1 || k.left < -1)) {
         uit.push(`${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.className && typeof e.className === 'string' ? `.${e.className.split(' ').join('.')}` : ''} [${Math.round(k.left)}..${Math.round(k.right)}]`);
@@ -296,6 +297,7 @@ const meet = async (naam) => {
     }
     return { scroll: document.documentElement.scrollWidth > breed + 1, uit: uit.slice(0, 6), n: uit.length };
   });
+  if (r.scroll || r.n) breuken += 1;
   if (r.scroll || r.n) console.log(`  ⚠ ${naam}: ${r.scroll ? 'pagina schuift horizontaal; ' : ''}${r.n} element(en) buiten beeld: ${r.uit.join(' | ')}`);
 };
 const foto = async (naam) => { await p.waitForTimeout(450); await meet(naam); await p.screenshot({ path: `${UIT}/${naam}.png`, fullPage: true }); };
@@ -910,4 +912,6 @@ console.log(`  foute antwoorden: ${JSON.stringify([...new Set(slecht)])}`);
 console.log(`  schermafdrukken: ${UIT}`);
 await b.close(); server.close();
 // STRENG=1: voor de controle op GitHub (S62, 0.93.0). Een fout moet daar rood staan, niet enkel in de tekst.
-if (process.env.STRENG && (fouten.length || slecht.length)) process.exitCode = 1;
+// Een 400, 404, 409 of 503 hoort erbij: het nazicht vult met opzet ook iets fouts in.
+const echtFout = slecht.filter((x) => /^(401|403|5(?!03))/.test(x));
+if (process.env.STRENG && (fouten.length || breuken || echtFout.length)) process.exitCode = 1;
