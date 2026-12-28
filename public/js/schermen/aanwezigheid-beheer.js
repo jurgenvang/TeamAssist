@@ -241,7 +241,7 @@ async function toonTaken(soort, activiteitId) {
         }</td>
         <td>
           <select data-taak-keuze="${t.id}"></select>
-          <button type="button" class="stil" data-taak-toewijzen="${t.id}">Aanduiden</button>
+          <button type="button" class="stil" data-taak-toewijzen="${t.id}">Bewaren</button>
         </td>
       </tr>`
     )
@@ -257,7 +257,7 @@ async function toonTaken(soort, activiteitId) {
   for (const keuze of el('taaklijf').querySelectorAll('[data-taak-keuze]')) {
     const taakId = Number(keuze.dataset.taakKeuze);
     const taak = uit.body.taken.find((t) => t.id === taakId);
-    keuze.innerHTML = `<option value="">— kies —</option>${opties}`;
+    keuze.innerHTML = `<option value="">${taak?.persoon_id ? '— niemand —' : '— kies —'}</option>${opties}`;
     if (taak?.persoon_id) keuze.value = taak.persoon_id;
   }
 
@@ -265,8 +265,9 @@ async function toonTaken(soort, activiteitId) {
     knop.addEventListener('click', async () => {
       const taakId = Number(knop.dataset.taakToewijzen);
       const keuze = el('taaklijf').querySelector(`[data-taak-keuze="${taakId}"]`);
-      const persoonId = keuze?.value;
-      if (!persoonId) return;
+      const had = uit.body.taken.find((t) => t.id === taakId)?.persoon_id;
+      const persoonId = keuze?.value || null;
+      if (!persoonId && !had) return;
       const res = await api('/api/admin/wedstrijdtaken/toewijzen', 'POST', {
         wedstrijdtaak_id: taakId,
         persoon_id: persoonId,

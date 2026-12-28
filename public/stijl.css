@@ -724,6 +724,8 @@ ul.lijst li.fout b { color: var(--accent); }
    duim, en enkel de gekozen knop kleurt. */
 .wed-acties { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
 .wed-acties button { width: auto; margin: 0; }
+.vrije-taken { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--lijn); }
+.vrije-taken button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
 .keuze { flex: 1; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
   border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); }
 .keuze[data-keuze="ja"][aria-pressed="true"] { background: var(--groen-zacht); border-color: var(--groen); color: var(--groen-tekst); }

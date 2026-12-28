@@ -99,7 +99,7 @@ import { reeksensjabloonExporteren, reeksensjabloonImporteren } from './routes/a
 import {
   aanwezigheidTonen, vaststellen, iedereenVaststellen, uitsluiten, selectieZetten, selectiePubliceren,
 } from './routes/admin/aanwezigheid-beheer.js';
-import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelden, taakKandidaten } from './routes/admin/wedstrijdtaken.js';
+import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelden, taakKandidaten, wedstrijdtaakOpnemen, wedstrijdtaakTeruggeven } from './routes/admin/wedstrijdtaken.js';
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
 import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
@@ -462,6 +462,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/wedstrijdtaken/kandidaten', doe: taakKandidaten },
   { methode: 'POST', pad: '/api/admin/wedstrijdtaken/toewijzen', doe: wedstrijdtaakToewijzen },
   { methode: 'POST', pad: '/api/admin/wedstrijdtaken/probleem', doe: wedstrijdtaakProbleemMelden },
+  { methode: 'POST', pad: '/api/mij/taak/opnemen', doe: wedstrijdtaakOpnemen },
+  { methode: 'POST', pad: '/api/mij/taak/teruggeven', doe: wedstrijdtaakTeruggeven },
 
   // Clubkleur en logo: enkel een voorstel, nooit rechtstreeks bewaard.
   { methode: 'GET', pad: '/api/admin/branding-voorstel', recht: 'systeem.beheren', doe: brandingVoorstel },

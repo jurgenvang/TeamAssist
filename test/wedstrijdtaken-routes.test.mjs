@@ -11,8 +11,12 @@ import { bouwRechten } from '../src/lib/rechten.js';
 import { ROUTES } from '../src/index.js';
 import {
   wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelden,
-  taakKandidaten,
+  taakKandidaten, wedstrijdtaakOpnemen, wedstrijdtaakTeruggeven,
 } from '../src/routes/admin/wedstrijdtaken.js';
+import { agenda } from '../src/routes/agenda.js';
+import { rechtenVoor } from '../src/lib/rechten-db.js';
+import { brusselDatum, plusDagen } from '../src/lib/klok.js';
+import { acties, vrijeTakenHtml } from '../public/js/schermen/agenda.js';
 
 const T1 = 'BVBL1125J16  2';
 const T2 = 'BVBL1125J18  1';
@@ -55,11 +59,11 @@ function stilleFetch() {
 
 // --- tonen ------------------------------------------------------------------
 
-test('de drie routes staan in de routetabel', () => {
+test('de routes staan in de routetabel', () => {
   for (const pad of [
     '/api/admin/wedstrijdtaken',
     '/api/admin/wedstrijdtaken/toewijzen',
-    '/api/admin/wedstrijdtaken/probleem',
+    '/api/admin/wedstrijdtaken/probleem', '/api/mij/taak/opnemen', '/api/mij/taak/teruggeven',
   ]) {
     assert.ok(ROUTES.find((r) => r.pad === pad), pad);
   }
@@ -179,7 +183,7 @@ test('de toegewezen persoon krijgt een bericht', async () => {
   }
   assert.equal(mails.length, 1);
   assert.equal(mails[0].to, 'ida@example.org');
-  assert.match(mails[0].subject, /Klok/);
+  assert.match(mails[0].subject, /Tijdopnemer/);
 });
 
 test('opnieuw toewijzen wist een eerder gemeld probleem', async () => {
@@ -300,4 +304,107 @@ test('kandidaten zonder wedstrijd_id geeft 400', async () => {
   const db = zetKlaar();
   const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x') });
   assert.equal(res.status, 400);
+});
+
+// --- zelf opnemen (S7, 0.81.0) ------------------------------------------------
+
+const over = (n) => plusDagen(brusselDatum(), n);
+
+function gezinnen() {
+  const db = zetKlaar();
+  db._sqlite.exec(`
+    UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
+    UPDATE wedstrijden SET datum = '${over(10)}' WHERE id = 1;
+    INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('kind', 'Kim', 'Peeters', NULL), ('kind2', 'Kas', 'Peeters', NULL), ('p-ouder2', 'Omar', 'Tweede', 'omar@example.org'), ('p-vreemd', 'Vera', 'Vreemd', 'vera@example.org'), ('kind3', 'K', 'Vreemd', NULL);
+    INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('p-ouder', 'kind'), ('p-ouder', 'kind2'), ('p-ouder2', 'kind'), ('p-vreemd', 'kind3');
+    INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('kind', '${T1}', '2026-27'), ('kind2', '${T1}', '2026-27'), ('kind3', '${T2}', '2026-27');
+  `);
+  const mails = [];
+  const roep = async (fn, wie, body) => {
+    const oude = globalThis.fetch;
+    globalThis.fetch = async (url, o) => {
+      if (String(url).includes('resend.com')) mails.push(...[JSON.parse(o.body)].flat());
+      return new Response('{}', { status: 200 });
+    };
+    try {
+      const persoon = db._sqlite.prepare('SELECT * FROM personen WHERE id = ?').get(wie);
+      const res = await fn({ db, env, seizoen, persoon, rechten: await rechtenVoor(db, wie, seizoen.code), request: verzoek('/x', body) });
+      return { status: res.status, body: await res.json() };
+    } finally {
+      globalThis.fetch = oude;
+    }
+  };
+  return {
+    db, mails, roep,
+    neem: (wie, id = 1) => roep(wedstrijdtaakOpnemen, wie, { wedstrijdtaak_id: id }),
+    terug: (wie, id = 1) => roep(wedstrijdtaakTeruggeven, wie, { wedstrijdtaak_id: id }),
+    wie: (id = 1) => db._sqlite.prepare('SELECT persoon_id FROM wedstrijdtaken WHERE id = ?').get(id).persoon_id,
+    kaarten: async (wie) => (await roep(agenda, wie)).body.agenda.filter((i) => i.soort === 'wedstrijd'),
+  };
+}
+
+test('een ouder neemt een vrije taak op, één per wedstrijd, en niemand komt ertussen', async () => {
+  const z = gezinnen();
+  assert.deepEqual([(await z.neem('p-ouder')).status, z.wie()], [200, 'p-ouder']);
+  const tweede = await z.neem('p-ouder2');
+  assert.deepEqual([tweede.status, z.wie()], [409, 'p-ouder']);
+  assert.match(tweede.body.fout, /iemand anders/);
+  assert.match((await z.neem('p-ouder', 2)).body.fout, /al een taak/);
+  assert.equal(z.wie(2), null);
+  assert.equal((await z.neem('p-ouder2', 2)).status, 200);
+  assert.equal(z.mails.length, 0, 'wie zelf opneemt, hoeft geen mail');
+});
+
+test('opnemen: niet voor een ouder van een andere ploeg, een speler, een voorbije of afgelaste wedstrijd', async () => {
+  const z = gezinnen();
+  for (const wie of ['p-vreemd', 'kind', 'p-coach']) assert.equal((await z.neem(wie)).status, 403, wie);
+  assert.equal((await z.neem('p-ouder', 99)).status, 404);
+  z.db._sqlite.exec(`UPDATE wedstrijden SET datum = '${over(-1)}'`);
+  assert.equal((await z.neem('p-ouder')).status, 409);
+  z.db._sqlite.exec(`UPDATE wedstrijden SET datum = '${over(3)}', bij_bond = 0`);
+  assert.equal((await z.neem('p-ouder')).status, 409);
+  z.db._sqlite.exec(`UPDATE wedstrijden SET bij_bond = 1, status = 'afgelast'`);
+  assert.equal((await z.neem('p-ouder')).status, 409);
+  assert.equal(z.wie(), null);
+});
+
+test('teruggeven: enkel wat je zelf opnam, tot twee dagen vooraf', async () => {
+  const z = gezinnen();
+  await z.neem('p-ouder');
+  assert.equal((await z.terug('p-ouder2')).status, 403);
+  z.db._sqlite.exec(`UPDATE wedstrijden SET datum = '${over(1)}'`);
+  assert.equal((await z.terug('p-ouder')).status, 409);
+  z.db._sqlite.exec(`UPDATE wedstrijden SET datum = '${over(2)}'`);
+  assert.deepEqual([(await z.terug('p-ouder')).status, z.wie()], [200, null]);
+  await z.roep(wedstrijdtaakToewijzen, 'p-coach', { wedstrijdtaak_id: 1, persoon_id: 'p-ouder' });
+  assert.equal((await z.terug('p-ouder')).status, 409, 'aangeduid door de coach: dan een probleem melden');
+});
+
+test('de begeleiding vervangt of maakt vrij, en wie de taak had krijgt bericht', async () => {
+  const z = gezinnen();
+  await z.neem('p-ouder');
+  const zet = (persoon_id) => z.roep(wedstrijdtaakToewijzen, 'p-coach', { wedstrijdtaak_id: 1, persoon_id });
+  await zet('p-ouder2');
+  assert.deepEqual(z.mails.map((m) => [m.to, m.subject.split(' — ')[0]]).sort(), [['ida@example.org', 'Taak vervallen'], ['omar@example.org', 'Taak toegewezen']]);
+  await zet('p-ouder2');
+  assert.equal(z.mails.length, 2, 'dezelfde persoon: geen tweede bericht');
+  assert.deepEqual([(await zet(null)).status, z.wie(), z.mails.at(-1).to], [200, null, 'omar@example.org']);
+  assert.equal((await z.roep(wedstrijdtaakToewijzen, 'p-coach', { wedstrijdtaak_id: 1 })).status, 400, 'een vergeten veld maakt niets vrij');
+});
+
+test('Mijn agenda vraagt het aan een ouder, bij elk kind (hij kan op één kind filteren), en niet meer als hij al een taak heeft', async () => {
+  const z = gezinnen();
+  const namen = (l) => l.map((i) => i.vrije_taken.map((t) => t.naam));
+  const vrij = ['Tijdopnemer', '24 seconden', 'Ploegafgevaardigde'];
+  assert.deepEqual(namen(await z.kaarten('p-ouder')), [vrij, vrij]);
+  assert.deepEqual(namen(await z.kaarten('kind')), [[]]);
+  await z.neem('p-ouder');
+  assert.deepEqual(namen(await z.kaarten('p-ouder')), [[], []]);
+  assert.deepEqual(namen(await z.kaarten('p-ouder2')), [['24 seconden', 'Ploegafgevaardigde']]);
+  const taak = (await z.roep(agenda, 'p-ouder')).body.agenda.find((i) => i.soort === 'taak');
+  assert.deepEqual([taak.teruggeven, taak.voor.ik], [true, true]);
+  assert.match(acties(taak), /Teruggeven/);
+  assert.doesNotMatch(acties({ ...taak, teruggeven: false }), /Teruggeven/);
+  assert.match(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: '<b>' }] }), /data-taak-neem="3".*&lt;b&gt;/s);
+  assert.equal(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: 'x' }], status: 'afgelast' }), '');
 });

@@ -114,7 +114,8 @@ db._sqlite.exec(`
     ('B1', 'jurgen', 'BVBL1053', '${dag(1)}', '11:00', 'G14', 'GSG Aarschot G14 C', 'Koninklijke Basketbalclub Sint-Katelijne-Waver G14 B', 'Sporthal Demervallei', 'A8'),
     ('B2', 'ann', 'BVBL1053', '${dag(8)}', '20:30', 'HSE', 'Lions Leuven HSE A', 'Gent HSE', 'Sportoase', 'A5');
   INSERT INTO officials_problemen (wedstrijd_id, persoon_id, bericht) SELECT id, 'ann', 'Ik ben die dag toch op weekend met de scouts, sorry voor het late bericht.' FROM wedstrijden WHERE wedstrijd_guid = 'M1';
-  INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, 'klok' FROM wedstrijden WHERE wedstrijd_guid IN ('M1', 'M2');
+  INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, 'klok' FROM wedstrijden WHERE wedstrijd_guid IN ('M1', 'M2', 'M5');
+  INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, 'ploegafgevaardigde' FROM wedstrijden WHERE wedstrijd_guid IN ('M1', 'M5');
   INSERT INTO wedstrijdtaken (wedstrijd_id, taak) SELECT id, '24seconden' FROM wedstrijden WHERE wedstrijd_guid = 'M2';
   UPDATE wedstrijdtaken SET persoon_id = 'jurgen' WHERE taak = 'klok' AND wedstrijd_id = (SELECT id FROM wedstrijden WHERE wedstrijd_guid = 'M2');
   UPDATE wedstrijdtaken SET persoon_id = 'petra' WHERE taak = '24seconden';
@@ -430,6 +431,21 @@ if (await p.isVisible('#gegevenswie')) {
   await p.selectOption('#gegevenswie', { index: 1 }); await p.waitForTimeout(400); await foto('gegevens-kind');
 }
 await p.keyboard.press('Escape');
+// Als ouder een vrije taak opnemen en teruggeven (0.81.0).
+if (await p.$('#agendalijst [data-taak-neem]')) {
+  await p.locator('#agendalijst [data-taak-neem]').first().scrollIntoViewIfNeeded();
+  await foto('taak-vrij');
+  await meet('taak-vrij');
+  await p.evaluate(() => { window.confirm = () => true; });
+  await p.click('#agendalijst [data-taak-neem]'); await p.waitForTimeout(500);
+  console.log(`  taak: ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  await foto('taak-genomen');
+  if (await p.$('#agendalijst [data-taak-terug]')) {
+    await p.click('#agendalijst [data-taak-terug]'); await p.waitForTimeout(500);
+    console.log(`  taak: ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  }
+  await p.evaluate(() => { document.getElementById('agendamelding').hidden = true; });
+}
 // Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
 if (await p.$('#mijnploegenlijst details')) {
   await p.click('#mijnploegenlijst details summary');

@@ -33,6 +33,7 @@ export const RECHTEN = [
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
   'team.selectie.beheren',
+  'team.taak.opnemen', // zelf een vrije taak bij een wedstrijd nemen (S7, 0.81.0)
   'speler.uitsluiten',
   'aanwezigheid.opgeven.eigen',
   'aanwezigheid.opgeven.kind',
@@ -130,7 +131,7 @@ export const ROLRECHTEN = {
   },
   OUVO: {
     bereik: 'team',
-    rechten: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind'],
+    rechten: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind', 'team.taak.opnemen'],
   },
 };
 

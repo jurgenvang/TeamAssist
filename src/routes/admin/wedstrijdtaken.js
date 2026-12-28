@@ -9,13 +9,21 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
+import { brusselDatum, plusDagen } from '../../lib/klok.js';
+import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 
 export const TAAKNAMEN = {
-  klok: 'Klok',
+  // Namen volgens Jurgen (S7, 0.81.0); de codes in de databank bleven.
+  klok: 'Tijdopnemer',
   '24seconden': '24 seconden',
-  tablet: 'Tablet',
+  tablet: 'DWF/aantekenaar',
   ploegafgevaardigde: 'Ploegafgevaardigde',
 };
+
+/** Tot zoveel dagen vooraf geeft een ouder een taak zelf terug; daarna meldt hij een probleem, want dan moet iemand het weten. */
+export const TERUG_TOT_DAGEN = 2;
+
+const wanneer = (t) => `de wedstrijd van ${t.datum} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
 
 /** Alle taakslots van een wedstrijd, met naam van wie is toegewezen. */
 export async function wedstrijdtakenTonen(ctx) {
@@ -63,11 +71,12 @@ export async function wedstrijdtaakToewijzen(ctx) {
   const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
   const { wedstrijdtaak_id, persoon_id } = body ?? {};
-  if (!wedstrijdtaak_id || !persoon_id) return fout(400, 'wedstrijdtaak_id en persoon_id zijn verplicht');
+  // `null` is een keuze (niemand, 0.81.0); een veld dat ontbreekt niet.
+  if (!wedstrijdtaak_id || (persoon_id !== null && !persoon_id)) return fout(400, 'wedstrijdtaak_id en persoon_id zijn verplicht');
 
   const taak = await db
     .prepare(
-      `SELECT t.id, t.taak, t.wedstrijd_id, w.team_guid, w.seizoen, w.datum, w.begin, w.tegenstander
+      `SELECT t.id, t.taak, t.wedstrijd_id, t.persoon_id AS was, w.team_guid, w.seizoen, w.datum, w.begin, w.tegenstander
          FROM wedstrijdtaken t
          JOIN wedstrijden w ON w.id = t.wedstrijd_id
         WHERE t.id = ?`
@@ -77,10 +86,12 @@ export async function wedstrijdtaakToewijzen(ctx) {
   if (!taak) return fout(404, 'die wedstrijdtaak bestaat niet');
   if (!magBijActiviteit(ctx, 'team.selectie.beheren', taak)) return fout(403, 'geen recht op deze ploeg');
 
-  const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
-  if (!persoonRij) return fout(404, 'die persoon bestaat niet');
-  if (persoonRij.is_testpersoon) return fout(400, 'de testpersoon kan geen taak krijgen: die komt in de echte lijsten');
-  if (!persoonRij.actief) return fout(400, 'die persoon is niet actief');
+  if (persoon_id !== null) {
+    const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
+    if (!persoonRij) return fout(404, 'die persoon bestaat niet');
+    if (persoonRij.is_testpersoon) return fout(400, 'de testpersoon kan geen taak krijgen: die komt in de echte lijsten');
+    if (!persoonRij.actief) return fout(400, 'die persoon is niet actief');
+  }
 
   await db
     .prepare(
@@ -89,21 +100,32 @@ export async function wedstrijdtaakToewijzen(ctx) {
               probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL
         WHERE id = ?`
     )
-    .bind(persoon_id, beheerder.id, wedstrijdtaak_id)
+    .bind(persoon_id, persoon_id === null ? null : beheerder.id, wedstrijdtaak_id)
     .run();
 
+  const taaknaam = TAAKNAMEN[taak.taak] ?? taak.taak;
   await logSchrijf(db, {
     soort: 'beheer',
     wie: beheerder.id,
-    wat: 'wedstrijdtaak toegewezen',
-    details: `${TAAKNAMEN[taak.taak] ?? taak.taak} → ${persoon_id} (wedstrijd ${taak.wedstrijd_id})`,
+    wat: persoon_id === null ? 'wedstrijdtaak vrijgemaakt' : 'wedstrijdtaak toegewezen',
+    details: `${taaknaam} → ${persoon_id ?? 'niemand'} (wedstrijd ${taak.wedstrijd_id})`,
   });
 
-  const onderwerp = `Taak toegewezen — ${TAAKNAMEN[taak.taak] ?? taak.taak}`;
-  const inhoud =
-    `Je bent aangeduid voor ${TAAKNAMEN[taak.taak] ?? taak.taak} bij de wedstrijd van ` +
-    `${taak.datum} om ${taak.begin}${taak.tegenstander ? ` tegen ${taak.tegenstander}` : ''}.`;
-  await verwittig(ctx, { persoon_id, onderwerp, inhoud, soort: 'taak' });
+  // Wie de taak had, moet weten dat hij niet meer verwacht wordt — zeker als hij
+  // ze zelf opnam. Tot 0.81.0 hoorde hij niets.
+  if (taak.was && taak.was !== persoon_id && taak.was !== beheerder.id) {
+    await verwittig(ctx, {
+      persoon_id: taak.was, onderwerp: `Taak vervallen — ${taaknaam}`, soort: 'taak',
+      inhoud: `Je doet ${taaknaam} niet meer bij ${wanneer(taak)}. ${persoon_id === null ? 'De begeleiding maakte de taak weer vrij.' : 'De begeleiding duidde iemand anders aan.'}`,
+    });
+  }
+  // Dezelfde persoon opnieuw aanduiden wist enkel een gemeld probleem: geen tweede bericht.
+  if (persoon_id !== null && persoon_id !== taak.was) {
+    await verwittig(ctx, {
+      persoon_id, onderwerp: `Taak toegewezen — ${taaknaam}`, soort: 'taak',
+      inhoud: `Je bent aangeduid voor ${taaknaam} bij ${wanneer(taak)}.`,
+    });
+  }
 
   return json({ id: taak.id, taak: taak.taak, persoon_id });
 }
@@ -194,4 +216,81 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
   }
 
   return json({ id: taak.id, probleem_gemeld: true });
+}
+
+const taakMetWedstrijd = (db, id) =>
+  db
+    .prepare(
+      `SELECT t.id, t.taak, t.persoon_id, t.toegewezen_door, t.wedstrijd_id, w.team_guid, w.seizoen, w.datum, w.begin, w.status, w.bij_bond
+         FROM wedstrijdtaken t JOIN wedstrijden w ON w.id = t.wedstrijd_id
+        WHERE t.id = ?`
+    )
+    .bind(id)
+    .first();
+
+/**
+ * Een ouder neemt zelf een vrije taak op, bij een ploeg van zijn kind (S7, 0.81.0).
+ *
+ * Voor zichzelf, nooit voor iemand anders: wie, komt uit het token. Eén taak per
+ * wedstrijd, want niemand zit tegelijk aan de tijd en de 24 seconden. Wil iemand
+ * er toch twee doen (ploegafgevaardigde en aantekenaar), dan duidt de begeleiding aan.
+ */
+export async function wedstrijdtaakOpnemen(ctx) {
+  const { db, persoon, request } = ctx;
+  const { wedstrijdtaak_id } = (await leesJson(request)) ?? {};
+  if (!wedstrijdtaak_id) return fout(400, 'wedstrijdtaak_id ontbreekt');
+  const taak = await taakMetWedstrijd(db, wedstrijdtaak_id);
+  if (!taak) return fout(404, 'die taak bestaat niet');
+  if (!magBijActiviteit(ctx, 'team.taak.opnemen', taak)) return fout(403, 'dit kan enkel een ouder van een speler van deze ploeg');
+  if (persoon.is_testpersoon) return fout(400, 'de testpersoon kan geen taak krijgen: die komt in de echte lijsten');
+  if (taak.datum < brusselDatum()) return fout(409, 'deze wedstrijd is voorbij');
+  if (taak.bij_bond !== 1 || GAAT_NIET_DOOR.includes(taak.status)) return fout(409, 'deze wedstrijd gaat niet door');
+
+  // Beide voorwaarden in de opdracht zelf: twee ouders tikken soms op hetzelfde moment.
+  const uit = await db
+    .prepare(
+      `UPDATE wedstrijdtaken
+          SET persoon_id = ?1, toegewezen_door = ?1, toegewezen_tijdstip = datetime('now'),
+              probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL
+        WHERE id = ?2 AND persoon_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM wedstrijdtaken a WHERE a.wedstrijd_id = ?3 AND a.persoon_id = ?1)`
+    )
+    .bind(persoon.id, taak.id, taak.wedstrijd_id)
+    .run();
+  if (!uit.meta?.changes) {
+    const nu = await taakMetWedstrijd(db, taak.id);
+    return fout(409, nu?.persoon_id && nu.persoon_id !== persoon.id ? 'iemand anders was net voor' : 'je hebt al een taak bij deze wedstrijd');
+  }
+  await logSchrijf(db, {
+    soort: 'beheer', wie: persoon.id, wat: 'wedstrijdtaak zelf opgenomen',
+    details: `${TAAKNAMEN[taak.taak] ?? taak.taak} (wedstrijd ${taak.wedstrijd_id})`,
+  });
+  return json({ id: taak.id, taak: taak.taak });
+}
+
+/** Kan iemand deze taak nog zelf teruggeven? Enkel wat hij zelf opnam, en niet op het laatste moment. */
+export const magTeruggeven = (t, wie, vandaag = brusselDatum()) =>
+  t.persoon_id === wie && t.toegewezen_door === wie && t.datum >= plusDagen(vandaag, TERUG_TOT_DAGEN);
+
+export async function wedstrijdtaakTeruggeven(ctx) {
+  const { db, persoon, request } = ctx;
+  const { wedstrijdtaak_id } = (await leesJson(request)) ?? {};
+  if (!wedstrijdtaak_id) return fout(400, 'wedstrijdtaak_id ontbreekt');
+  const taak = await taakMetWedstrijd(db, wedstrijdtaak_id);
+  if (!taak) return fout(404, 'die taak bestaat niet');
+  if (taak.persoon_id !== persoon.id) return fout(403, 'dit is niet jouw taak');
+  if (!magTeruggeven(taak, persoon.id)) return fout(409, 'teruggeven kan niet meer. Meld een probleem, dan weet de begeleiding het');
+  await db
+    .prepare(
+      `UPDATE wedstrijdtaken SET persoon_id = NULL, toegewezen_door = NULL, toegewezen_tijdstip = NULL,
+              probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL
+        WHERE id = ? AND persoon_id = ?`
+    )
+    .bind(taak.id, persoon.id)
+    .run();
+  await logSchrijf(db, {
+    soort: 'beheer', wie: persoon.id, wat: 'wedstrijdtaak teruggegeven',
+    details: `${TAAKNAMEN[taak.taak] ?? taak.taak} (wedstrijd ${taak.wedstrijd_id})`,
+  });
+  return json({ id: taak.id });
 }

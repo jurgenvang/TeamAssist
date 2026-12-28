@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.81.0 (taken door ouders)** — laten nakijken door een ouder: *Mijn agenda*, onder een wedstrijd *Nog iemand nodig voor*. Geen SQL.
 - **0.80.0 (gsm-nummers en berichten)** — nakijken bij *Ploegen → Spelers*. Staat de privacyverklaring al gepubliceerd, zeg de leden dan dat ze
   wijzigde: de begeleiding ziet nu gsm-nummers. Geen SQL.
 - **0.79.0 (verplaatste wedstrijd)** — niets te doen; pas te zien als de bond een wedstrijd wijzigt. Geen SQL.
@@ -160,7 +161,7 @@ is afgesloten, en niet in een druk weekend.
   - **S6** gastspeler: niet doen.
   - **S7** taken: ouders nemen zelf een taak op, de begeleiding kan ook toewijzen; geen automatische verdeling. De taken zelf volgens Jurgen: op
     verplaatsing DWF/aantekenaar; thuis tijdopnemer, en vanaf U14 ook 24 seconden; en overal een ploegafgevaardigde. Dat is wat
-    `wedstrijdtaken.js` al doet; enkel de namen veranderen (klok → Tijdopnemer, tablet → DWF/aantekenaar), niet de codes in de databank.
+    `wedstrijdtaken.js` al doet; enkel de namen veranderen (klok → Tijdopnemer, tablet → DWF/aantekenaar), niet de codes in de databank. Gebouwd in 0.81.0.
   - **S8** rangschikking: de stand per ploeg. Eerst nakijken of de bond ze nog geeft (`TeamDetailByGuid` antwoordt sinds november 2026 `null`).
   - **S21** agenda: lijst (standaard), week en maand; de keuze wordt onthouden.
   - **S9, S10** zalen: beide, eerst de waarschuwing bij een botsing (coach en zaalbeheerder), daarna het weekoverzicht.
@@ -578,6 +579,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.81.0 | S7 — ouders nemen in *Mijn agenda* zelf een vrije taak op (recht `team.taak.opnemen`, OUVO). Namen: Tijdopnemer, 24 seconden, DWF/aantekenaar, Ploegafgevaardigde; de codes bleven. Besluiten bij het bouwen: één taak per wedstrijd als je ze zelf neemt; zelf teruggeven tot twee dagen vooraf, daarna *Probleem melden*; de begeleiding kan een taak ook weer vrijmaken, en wie ze had krijgt bericht. Geen SQL |
 | 0.80.0 | S17 — de begeleiding ziet de gsm-nummers van haar ploeg, met bellen en WhatsApp (recht `team.telefoon.bekijken`: COACH, COORD, PLOEGV, ADMIN). Besluiten bij het bouwen: bij een minderjarige ook de ouders, bij een volwassene niet; niet van een vorig seizoen; ook van de begeleiding onderling. In de privacyverklaring. S22 — PLOEGV mag berichten sturen en herinneren. Geen SQL |
 | 0.79.0 | M13 — verplaatst de bond een wedstrijd, dan krijgen ook spelers, ouders en wie een taak heeft bericht (`src/lib/wedstrijdbericht.js`). Andere dag: antwoorden vervallen. Besluiten bij het bouwen: een gepubliceerde selectie wordt dan weer een klad; binnen veertien dagen geldt de stille periode niet; één bericht per persoon per ophaling; officials pas na de overstap. Geen SQL |
 | 0.78.0 | M16 — het adres van de app staat in de databank (`app_adres`, `src/lib/adres.js`) en niet meer in de code. Besluit: niemand typt het in; het is het adres waarop de beheerder de app open heeft, dus het werkt er bewezen. Het oude adres stuurt niet door maar zegt waar de app nu is: een agendalink blijft werken en een beheerder raakt altijd binnen. S29 — de tests lopen op GitHub bij elke push. Geen SQL |

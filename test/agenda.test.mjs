@@ -85,7 +85,7 @@ test('een ouder ziet het hele gezin in één lijst, in volgorde, met voor wie', 
   assert.deepEqual([mia.opgave_status, mia.opgave_reden, mia.locatie], ['afwezig', 'ziek', 'Sporthal Ter Bank']);
   assert.equal(r.agenda.find((i) => i.datum === dag(2)).status, 'zaal_niet_beschikbaar', 'een training die niet doorgaat, blijft zichtbaar');
   const taak = r.agenda.find((i) => i.soort === 'taak');
-  assert.deepEqual([taak.taak_naam, taak.voor.ik, taak.ploeg], ['Klok', true, 'U10 B']);
+  assert.deepEqual([taak.taak_naam, taak.voor.ik, taak.ploeg], ['Tijdopnemer', true, 'U10 B']);
 });
 
 test('fluiten: enkel wat aangeduid is, niet wat vrijgegeven of enkel beantwoord is', async () => {

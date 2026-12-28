@@ -156,8 +156,15 @@ function item(it, gezin) {
     toestand: toestandVan(it),
     data: { sleutel: it.sleutel },
     inhoud: inhoud.join(''),
-    acties: acties(it),
+    acties: acties(it) + vrijeTakenHtml(it),
   });
+}
+
+/** Wat nog niemand doet bij deze wedstrijd. Als vraag aan de ouder, onder het antwoord voor het kind. */
+export function vrijeTakenHtml(it) {
+  if (!it.vrije_taken?.length || gaatNietDoor(it)) return '';
+  return `<div class="vrije-taken"><span class="klein">Nog iemand nodig voor:</span>
+    ${it.vrije_taken.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
 }
 
 export function acties(it) {
@@ -171,7 +178,8 @@ export function acties(it) {
     // ouder doet het niet namens zijn kind.
     if (it.probleem_gemeld) return '<p class="gaat-niet-door">Probleem gemeld bij de begeleiding.</p>';
     return it.voor.ik
-      ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-probleem="${veilig(it.sleutel)}">Probleem melden</button></span></div>`
+      ? `<div class="vast"><span class="vast-knoppen">${it.teruggeven ? `<button type="button" data-taak-terug="${Number(it.id)}">Teruggeven</button>` : ''}
+          <button type="button" data-probleem="${veilig(it.sleutel)}">Probleem melden</button></span></div>`
       : '';
   }
   if (gaatNietDoor(it)) return '';
@@ -256,6 +264,14 @@ async function meldProbleem(it) {
   teken();
 }
 
+async function taak(pad, id, gelukt) {
+  const uit = await api(pad, 'POST', { wedstrijdtaak_id: id }).catch(() => ({ status: 0 }));
+  // Ook na een weigering opnieuw ophalen: iemand anders was misschien net voor.
+  await laadAgenda();
+  toon('agendamelding', uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, uit.status !== 200);
+  el('agendamelding').scrollIntoView({ block: 'center' });
+}
+
 export function koppelAgenda(opties = {}) {
   koppelAfwezig(laadAgenda);
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
@@ -313,6 +329,14 @@ export function koppelAgenda(opties = {}) {
     } else if (knop.dataset.probleem) {
       const it = zoek(knop.dataset.probleem);
       if (it) meldProbleem(it);
+    } else if (d.taakNeem) {
+      if (!confirm(`Jij doet ${d.naam} bij deze wedstrijd?`)) return;
+      knop.disabled = true;
+      taak('/api/mij/taak/opnemen', Number(d.taakNeem), `Bedankt! ${d.naam} staat nu in je agenda.`);
+    } else if (d.taakTerug) {
+      if (!confirm('Deze taak teruggeven? Dan kan iemand anders ze nemen.')) return;
+      knop.disabled = true;
+      taak('/api/mij/taak/teruggeven', Number(d.taakTerug), 'De taak is weer vrij.');
     } else if ('naarAanduidingen' in knop.dataset) {
       kiesOfficial(knop.dataset.naarAanduidingen || null);
       naarAanduidingen();

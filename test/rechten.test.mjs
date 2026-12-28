@@ -86,7 +86,7 @@ const VERWACHT = {
     'team.aanwezigheid.bekijken',
   ],
   SPELER: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.eigen'],
-  OUVO: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind'],
+  OUVO: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind', 'team.taak.opnemen'],
 };
 
 const GLOBALE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
