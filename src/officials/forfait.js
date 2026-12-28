@@ -10,6 +10,7 @@
 // automatisch vrijgegeven: de official kan al ter plaatse geweest zijn, en dan
 // beslist de beheerder bij de vergoedingen.
 
+import { dagTekst } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
@@ -17,7 +18,7 @@ import { beheerders, verwittigAllen } from './ontvangers.js';
 import { maandVan } from './vergoeding.js';
 
 export function tekstForfaitBeheer({ vrijgegeven = [], teBekijken = [] }) {
-  const regel = (w) => `- ${w.datum} ${w.uur} ${w.wedstrijd}: ${w.officials.join(', ')}`;
+  const regel = (w) => `- ${dagTekst(w.datum)} ${w.uur} ${w.wedstrijd}: ${w.officials.join(', ')}`;
   const delen = [];
   if (vrijgegeven.length) delen.push(`Automatisch vrijgegeven (forfait vóór de wedstrijddag):\n${vrijgegeven.map(regel).join('\n')}`);
   if (teBekijken.length) {
@@ -88,16 +89,16 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
         .run();
       await logSchrijf(db, {
         soort: 'officials',
-        wat: `vrijgegeven (forfait): ${wedstrijd} (${m.datum} om ${m.begin})`,
+        wat: `vrijgegeven (forfait): ${wedstrijd} (${dagTekst(m.datum)} om ${m.begin})`,
         details: `${a.voornaam} ${a.achternaam}`.trim(),
       });
       await verwittig(ctx, {
         persoon_id: a.persoon_id,
         soort: 'vrijgave',
         onderwerp: `Gaat niet door (forfait): ${wedstrijd}`,
-        kort: `${m.datum} om ${m.begin} — forfait, gaat niet door`,
+        kort: `${dagTekst(m.datum)} om ${m.begin} — forfait, gaat niet door`,
         inhoud:
-          `Hallo ${a.voornaam},\n\n${wedstrijd} (${m.datum} om ${m.begin}) gaat niet door: er is forfait gegeven.\n\n` +
+          `Hallo ${a.voornaam},\n\n${wedstrijd} (${dagTekst(m.datum)} om ${m.begin}) gaat niet door: er is forfait gegeven.\n\n` +
           'Je aanduiding is daarom vervallen. Je hoeft niets te doen.',
       }).catch(() => null);
     }

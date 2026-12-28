@@ -221,7 +221,7 @@ async function automatisch() {
   const per = new Map();
   for (const t of r.toewijzingen) per.set(t.wedstrijd, [...(per.get(t.wedstrijd) ?? []), t.naam]);
   doel.innerHTML = `<div class="voorstel">
-    <h3>${r.aantal_toegewezen} aanduiding(en) over ${per.size} wedstrijd(en)</h3>
+    <h3>${r.aantal_toegewezen === 1 ? '1 aanduiding' : `${r.aantal_toegewezen} aanduidingen`} over ${per.size === 1 ? '1 wedstrijd' : `${per.size} wedstrijden`}</h3>
     <ul>${[...per].map(([w, namen]) => `<li>${veilig(w)}: <b>${namen.map(veilig).join(', ')}</b></li>`).join('')}</ul>
     ${r.onvolledig.length ? `<h4>Blijft onvolledig</h4><ul>${r.onvolledig.map((o) => `<li>${veilig(o.wedstrijd)}: nog ${o.tekort} nodig — ${veilig(o.reden)}</li>`).join('')}</ul>` : ''}
     <p class="klein">Wie aangeduid wordt, krijgt meteen bericht.</p>
@@ -234,7 +234,7 @@ async function vulNogIn() {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7));
   const zaterdag = d.toISOString().slice(0, 10);
-  if (!confirm(`Een herinnering sturen aan wie voor het weekend van ${zaterdag} nog niets invulde?`)) return;
+  if (!confirm(`Een herinnering sturen aan wie voor het weekend van ${dagTitel(zaterdag)} nog niets invulde?`)) return;
   const uit = await api('/api/admin/officials/vul-nog-in', 'POST', { zaterdag });
   alert(uit.status === 200
     ? uit.body.aantal ? `${uit.body.verstuurd} van ${uit.body.aantal} herinnering(en) verstuurd.` : uit.body.boodschap

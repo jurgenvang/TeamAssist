@@ -9,6 +9,7 @@
 // (YOADM, ADMIN).
 
 import { json, fout, leesJson } from '../lib/http.js';
+import { dagTekst } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
@@ -232,7 +233,7 @@ export async function beschikbaarheidZetten(ctx) {
   return json({ wedstrijd_id: id, status: body.status, namens: wie.namens });
 }
 
-const omschrijving = (w) => `${w.ploeg} — ${w.tegenstander ?? '?'} (${w.datum} om ${w.begin})`;
+const omschrijving = (w) => `${w.ploeg} — ${w.tegenstander ?? '?'} (${dagTekst(w.datum)} om ${w.begin})`;
 
 /**
  * POST /api/officials/probleem  { wedstrijd_id, bericht, namens? }
@@ -377,7 +378,7 @@ export async function kandidatenTonen(ctx) {
       naam: `${k.voornaam} ${k.achternaam}`.trim(),
       beschikbaarheid: k.beschikbaarheid ?? null,
       toegewezen: k.aanduiding === 'toegewezen',
-      botsingen: botsingen.map((b) => `${b.datum} ${b.uur} ${b.ploeg}`),
+      botsingen: botsingen.map((b) => `${dagTekst(b.datum)} ${b.uur} ${b.ploeg}`),
     });
   }
   return json({
@@ -437,7 +438,7 @@ export async function aanduiden(ctx) {
     [...(await aanduidingenRond(db, persoonId, w.datum)), ...((await bondRond(db, [persoonId], w.datum)).get(persoonId) ?? [])]
   );
   if (botsingen.length && !forceer) {
-    return fout(409, `${official.voornaam} staat al op ${botsingen.map((b) => `${b.datum} ${b.uur} ${b.ploeg}`).join(' en ')}; bevestig om toch aan te duiden`);
+    return fout(409, `${official.voornaam} staat al op ${botsingen.map((b) => `${dagTekst(b.datum)} ${b.uur} ${b.ploeg}`).join(' en ')}; bevestig om toch aan te duiden`);
   }
 
   await db
@@ -461,7 +462,7 @@ export async function aanduiden(ctx) {
   const voorbij = w.datum < vandaag();
   // Op een voorbije wedstrijd geen bericht: een rechtzetting achteraf.
   const verstuurd = voorbij ? false : await verwittigAanduiding(ctx, official, w);
-  return json({ aangeduid: true, voorbij, verwittigd: verstuurd, botsingen: botsingen.map((b) => `${b.datum} ${b.uur} ${b.ploeg}`) });
+  return json({ aangeduid: true, voorbij, verwittigd: verstuurd, botsingen: botsingen.map((b) => `${dagTekst(b.datum)} ${b.uur} ${b.ploeg}`) });
 }
 
 /**
@@ -476,10 +477,10 @@ export async function verwittigAanduiding(ctx, official, w) {
     persoon_id: official.id,
     soort: 'aanduiding',
     onderwerp: `Aangeduid: ${w.ploeg} — ${w.tegenstander ?? ''}`.trim(),
-    kort: `${w.datum} om ${w.begin}${w.locatie_tekst ? ` — ${w.locatie_tekst}` : ''}`,
+    kort: `${dagTekst(w.datum)} om ${w.begin}${w.locatie_tekst ? ` — ${w.locatie_tekst}` : ''}`,
     inhoud:
       `Hallo ${official.voornaam},\n\nJe bent aangeduid voor:\n\n${w.ploeg} — ${w.tegenstander ?? ''}\n` +
-      `${w.datum} om ${w.begin}\n${w.locatie_tekst || 'locatie volgt nog'}\n\n` +
+      `${dagTekst(w.datum)} om ${w.begin}\n${w.locatie_tekst || 'locatie volgt nog'}\n\n` +
       `Aanwezig op het terrein om ${opkomstUur(w.begin) ?? w.begin}.\n\n` +
       'Kan je niet, meld dat dan in de app bij deze wedstrijd — niet door gewoon niet te komen opdagen.',
   }).catch(() => ({ verstuurd: false }));
@@ -512,7 +513,7 @@ export async function vrijgeven(ctx) {
       persoon_id: body.persoon_id,
       soort: 'vrijgave',
       onderwerp: `Aanduiding vervallen: ${w.ploeg} — ${w.tegenstander ?? ''}`.trim(),
-      kort: `${w.datum} om ${w.begin} — je staat weer als beschikbaar`,
+      kort: `${dagTekst(w.datum)} om ${w.begin} — je staat weer als beschikbaar`,
       inhoud: `Hallo ${p.voornaam},\n\nJe aanduiding voor ${omschrijving(w)} is ingetrokken.\n\nJe staat weer als beschikbaar voor deze wedstrijd.`,
     }).catch(() => null);
   }

@@ -69,7 +69,7 @@ const metMoment = (t, w) => {
 };
 
 /** 'à' en 'le match' kwamen uit twee stukken: samen is dat 'au match'. */
-const netjes = (t, w) => (w.frans ? t.replace(/\bde le /g, 'du ').replace(/(?<!\p{L})à le /gu, 'au ').replace(/\bde les /g, 'des ').replace(/(?<!\p{L})à les /gu, 'aux ').replace(/\bdu (?=\d?\d:\d\d)/g, 'de ') : t);
+const netjes = (t, w) => (w.frans ? t.replace(/\bde le /g, 'du ').replace(/(?<!\p{L})à le /gu, 'au ').replace(/\bde les /g, 'des ').replace(/(?<!\p{L})à les /gu, 'aux ').replace(/\bdu (?=\d?\d:\d\d)/g, 'de ').replace(/\bde (?=(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d)/g, 'du ') : t);
 
 function patroon(t, w, diep, sterk) {
   for (const p of w.patronen) {

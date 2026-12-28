@@ -3,7 +3,9 @@
 // Overgenomen uit YOAssist (mailer.js daar), met 'YOAssist' vervangen door 'de
 // app'. Zuivere functies: tekst in, tekst uit — apart te testen.
 
-const wedRegel = (w) => `- ${w.datum} ${w.uur} ${w.thuis} - ${w.uit ?? '?'}`;
+import { dagTekst } from '../lib/klok.js';
+
+const wedRegel = (w) => `- ${dagTekst(w.datum)} ${w.uur} ${w.thuis} - ${w.uit ?? '?'}`;
 
 /** Aan de YO+'ers: er staan wedstrijden in de lijst die op hen wachten. */
 export function tekstWoensdagregel({ wedstrijden, van, tot }) {
@@ -39,7 +41,7 @@ export function tekstWoensdaglijstBeheer(r) {
     blok(
       'Gekoppeld, maar de reeks verschilt — even nakijken:',
       r.reeksAfwijking,
-      (x) => `- ${x.datum} ${x.uur} ${x.thuis}: lijst '${x.lijst}', app '${x.app}'`
+      (x) => `- ${dagTekst(x.datum)} ${x.uur} ${x.thuis}: lijst '${x.lijst}', app '${x.app}'`
     ),
     r.regioInLijst > 0 ? `Regio: ${r.regioInLijst} wedstrijd(en) bij gevolgde clubs staan in de lijst.` : null,
     blok(
@@ -124,7 +126,7 @@ export function tekstHerinnering({ voornaam, wanneer, wedstrijden }) {
  * gaat over wie al aangeduid is, dit over wie nog helemaal niets antwoordde.
  */
 export function tekstVulNogIn({ voornaam, wedstrijden, van, tot }) {
-  const lijst = wedstrijden.map((w) => `- ${w.datum} ${w.uur} ${w.thuis} - ${w.uit ?? '?'}`).join('\n');
+  const lijst = wedstrijden.map((w) => `- ${dagTekst(w.datum)} ${w.uur} ${w.thuis} - ${w.uit ?? '?'}`).join('\n');
   return {
     kort: `${wedstrijden.length} wedstrijd(en) nog te beantwoorden`,
     onderwerp: `Nog te beantwoorden: weekend van ${van}`,
@@ -137,7 +139,7 @@ export function tekstVulNogIn({ voornaam, wedstrijden, van, tot }) {
 
 /** Maandag aan de beheerders: wat de komende week nog niet volledig is aangeduid. */
 export function tekstWeekoverzicht({ u10u12, overig, van, tot }) {
-  const regel = (w) => `- ${w.datum} ${w.uur} ${w.thuis} - ${w.uit ?? '?'} (nog ${w.nogNodig} nodig)`;
+  const regel = (w) => `- ${dagTekst(w.datum)} ${w.uur} ${w.thuis} - ${w.uit ?? '?'} (nog ${w.nogNodig} nodig)`;
   const secties = [];
   if (u10u12.length) secties.push(`U10/U12 (${u10u12.length}):\n${u10u12.map(regel).join('\n')}`);
   if (overig.length) secties.push(`Overige (${overig.length}):\n${overig.map(regel).join('\n')}`);

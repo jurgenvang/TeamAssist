@@ -11,6 +11,7 @@
 // verschil, en anders hoort hij het pas in de herinnering de avond ervoor.
 
 import { json, leesJson } from '../lib/http.js';
+import { dagTekst } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { aantalNodig } from './regels.js';
 import { plan } from './autotoewijzing.js';
@@ -51,7 +52,7 @@ export async function automatischAanvullen(ctx) {
       accGuid: x.vbl_acc_guid,
       catGroep: x.cat_groep,
       rij: x,
-      omschrijving: `${x.datum} ${x.begin} ${x.ploeg} - ${x.tegenstander ?? '?'}`,
+      omschrijving: `${dagTekst(x.datum)} ${x.begin} ${x.ploeg} - ${x.tegenstander ?? '?'}`,
       nodig: aantalNodig(x.off_aantal, { bondOfficials: x.bond_officials }),
       bezet: x.bezet,
     }))

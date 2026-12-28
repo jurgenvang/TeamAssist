@@ -11,6 +11,8 @@ import { DOELGROEPEN, hoortBij, wieHoortBij } from '../lib/activiteiten.js';
 export const RECHT = 'team.activiteit.beheren';
 const isUur = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x ?? '');
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+// Wie ziet wie er komt, ziet ook de activiteiten van zijn ploeg; wijzigen vraagt meer (0.88.1).
+const magZien = (ctx, g) => ctx.rechten.mag(RECHT, g) || ctx.rechten.mag('team.aanwezigheid.bekijken', g);
 const clubbreed = (ctx) => ctx.rechten.ploegenMet(RECHT) === '*';
 
 const wanneer = (a) => `${dagTekst(a.datum)}${a.tot && a.tot !== a.datum ? ` tot ${dagTekst(a.tot)}` : ''}, ${a.begin}${a.einde ? ` tot ${a.einde}` : ''}`;
@@ -41,7 +43,7 @@ const mag = (ctx, a) => (clubbreed(ctx) ? true : a.seizoen === ctx.seizoen.code 
 export async function activiteitenTonen(ctx) {
   const { db, seizoen, rechten } = ctx;
   const team = new URL(ctx.request.url).searchParams.get('team');
-  if (team ? !rechten.mag(RECHT, team) : !clubbreed(ctx)) return fout(403, 'geen recht op deze ploeg');
+  if (team ? !magZien(ctx, team) : !clubbreed(ctx)) return fout(403, 'geen recht op deze ploeg');
   const rijen = (
     await db
       .prepare(
@@ -64,6 +66,7 @@ export async function activiteitenTonen(ctx) {
       return { ...a, ploegen: guids, ploegnamen: guids.map((g) => namen.get(g) ?? '?'), wijzigen: a.status === 'gepland' && mag(ctx, { ...a, ploegen: guids }) };
     }),
     clubbreed: clubbreed(ctx),
+    maken: team ? rechten.mag(RECHT, team) : true,
     ploegen: clubbreed(ctx) ? ploegen : [],
   });
 }
@@ -72,12 +75,12 @@ export async function activiteitenTonen(ctx) {
 export async function activiteitWie(ctx) {
   const a = await lees(ctx.db, new URL(ctx.request.url).searchParams.get('id'));
   if (!a) return fout(404, 'die activiteit bestaat niet');
-  if (!mag(ctx, a) && !a.ploegen.some((g) => a.seizoen === ctx.seizoen.code && ctx.rechten.mag(RECHT, g))) return fout(403, 'geen recht op deze activiteit');
+  if (!mag(ctx, a) && !a.ploegen.some((g) => a.seizoen === ctx.seizoen.code && magZien(ctx, g))) return fout(403, 'geen recht op deze activiteit');
   const wie = await wieHoortBij(ctx.db, a.id);
   // Een coach van één van de ploegen ziet enkel wie bij zijn ploegen hoort.
   const eigen = mag(ctx, a) ? null : new Set(((await ctx.db
     .prepare(`SELECT persoon_id FROM team_spelers WHERE seizoen = ?1 AND team_guid IN (SELECT value FROM json_each(?2)) UNION SELECT persoon_id FROM rollen WHERE seizoen = ?1 AND team_guid IN (SELECT value FROM json_each(?2))`)
-    .bind(a.seizoen, JSON.stringify(a.ploegen.filter((g) => ctx.rechten.mag(RECHT, g)))).all()).results ?? []).map((r) => r.persoon_id));
+    .bind(a.seizoen, JSON.stringify(a.ploegen.filter((g) => magZien(ctx, g)))).all()).results ?? []).map((r) => r.persoon_id));
   const van = (test) => wie.filter((p) => (!eigen || eigen.has(p.id)) && test(p.komt)).map(naam);
   return json({ komt: van((k) => k === 1), niet: van((k) => k === 0), open: van((k) => k === null) });
 }

@@ -320,7 +320,7 @@ Beschikbaar|Disponible|Available
 bestaat niet|n'existe pas|does not exist
 Bestand met spelers en rollen|Fichier avec joueurs et rôles|File with players and roles
 Bevestigen|Confirmer|Confirm
-Bewaard: {} spelers.{}|Enregistré : {} joueurs.{}|Saved: {} players.{}
+Bewaard: {}.{}|Enregistré : {}.{}|Saved: {}.{}
 Bewaard: afwezig tot en met {}.|Enregistré : absent jusqu'au {} inclus.|Saved: absent up to and including {}.
 Bewaard. {} op {}.|Enregistré. {} {}.|Saved. {} {}.
 Bewaard. {}|Enregistré. {}|Saved. {}
@@ -624,7 +624,7 @@ Enkel voor je kind zelf: er is afgesproken dat je zijn berichten niet meeleest.|
 er ging iets mis|quelque chose s'est mal passé|something went wrong
 er is al een afwezigheid opgegeven van {} tot {}. Wijzig of schrap die eerst|une absence est déjà indiquée du {} au {}. Modifie-la ou supprime-la d'abord|there is already an absence from {} to {}. Change or delete that one first
 Er is een mail met een code onderweg naar {}. Typ de code hierboven; de link in die mail gebruik je nu niet.|Un e-mail avec un code est en route vers {}. Tape le code ci-dessus ; n'utilise pas le lien de cet e-mail maintenant.|An email with a code is on its way to {}. Type the code above; do not use the link in that email now.
-Er is een probleem gemeld bij {} voor de wedstrijd van {} om {}: {}|Un problème est signalé pour {} au match de {} à {} : {}|A problem was reported with {} for the game of {} at {}: {}
+Er is een probleem gemeld bij {} voor de wedstrijd van {} om {}: {}|Un problème est signalé pour {} au match de {} à {} : {}|A problem was reported with {} for the game on {} at {}: {}
 er is geen account bewaard|aucun compte n'est enregistré|no account is stored
 er is geen actief seizoen ingesteld|aucune saison active n'est définie|no active season is set
 Er is geen lidkaart: dit seizoen speel je bij geen ploeg.|Pas de carte de membre : tu ne joues dans aucune équipe cette saison.|There is no membership card: you do not play for a team this season.

@@ -321,7 +321,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **De mailteller loopt via `teller(db, env)`** (`maildienst.js`): met een platform tellen alle clubs samen. Geef `env` dus altijd mee aan `mailstand`.
 - **Meekijken is GET, min `NIET` in `src/lib/meekijken.js`.** Een nieuwe route die een export of iets persoonlijks geeft, hoort in die lijst. Een GET
   die iets wijzigt, zou erdoor glippen.
-- **openrouteservice.org**: `/geocode/search` wil de sleutel als `api_key` in het verzoek, `/v2/matrix` in de kop `authorization`.
+- **openrouteservice zit op `api.heigit.org`** (0.88.1): `api.openrouteservice.org` is dicht sinds eind november 2026. Adressen: `/pelias/v1/search`, rijtijden:
+  `/openrouteservice/v2/matrix/driving-car`. De sleutel gaat mee in de kop `authorization`, zoals in hun Python-bibliotheek.
 - **De begindag van een ploeg (0.87.0) verschuift reeksen**, en wist enkel komende trainingen waar niemand zelf op antwoordde. De rest wordt afgelast. Een
   automatisch ingevulde afwezigheid (`afwezigheid_id`) telt niet als antwoord.
 - **De eerste minuut na een push naar `main` geeft Cloudflare nog 404 op een nieuw bestand of een nieuwe route**, ook als `/api/config` de

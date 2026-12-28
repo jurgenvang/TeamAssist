@@ -122,12 +122,12 @@ export async function laadProgramma() {
   }
   staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [], activiteiten: x.body?.activiteiten ?? [] };
   // Een ploegverantwoordelijke mag dit niet, en krijgt dan ook de knop niet.
-  el('actnieuw').hidden = x.status !== 200;
+  el('actnieuw').hidden = x.body?.maken !== true;
   onthoud('training', staat.programma.trainingen ?? []);
   onthoud('wedstrijd', staat.programma.wedstrijden);
   el('deelknopbericht').hidden = staat.programma.mag?.bericht !== true;
   // Een open vak hoort bij de vorige ploeg.
-  el('losblok').hidden = staat.programma.mag?.wijzigen !== true && x.status !== 200;
+  el('losblok').hidden = staat.programma.mag?.wijzigen !== true && x.body?.maken !== true;
   el('lostraining').hidden = staat.programma.mag?.wijzigen !== true;
   el('losvak').hidden = true;
   tekenProgramma();

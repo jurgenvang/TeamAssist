@@ -189,6 +189,18 @@ test('enkel een beheerder maakt er een voor de hele club of voor een andere ploe
   assert.equal((await z.doe(activiteitWie, 'coach', null, `?id=${club}`)).status, 403);
 });
 
+test('een ploegverantwoordelijke ziet de activiteiten van zijn ploeg en wie komt, maar maakt of wijzigt er geen', async () => {
+  const z = zetKlaar();
+  const id = (await z.doe(activiteitBewaren, 'coach', { ...FEEST, uitvoeren: true })).body.id;
+  const lijst = await z.doe(activiteitenTonen, 'pv', null, '?team=T1');
+  assert.deepEqual([lijst.status, lijst.body.maken, lijst.body.activiteiten.map((a) => a.wijzigen)], [200, false, [false]]);
+  assert.equal((await z.doe(activiteitenTonen, 'coach', null, '?team=T1')).body.maken, true);
+  assert.equal((await z.doe(activiteitWie, 'pv', null, `?id=${id}`)).body.open.length, 5);
+  for (const [fn, body, vraag] of [[activiteitBewaren, FEEST], [activiteitBewaren, { ...FEEST, id }], [activiteitAfgelasten, { id }], [activiteitenTonen, null, '?team=T2'], [activiteitenTonen, null]]) {
+    assert.equal((await z.doe(fn, 'pv', body, vraag)).status, 403);
+  }
+});
+
 test('wat niet klopt, komt er niet in', async () => {
   const z = zetKlaar();
   for (const over of [{ naam: ' ' }, { datum: '2026-02-30' }, { datum: dag(-1) }, { tot: dag(9) }, { begin: '' }, { einde: '17:00' }, { ploegen: [] }, { ploegen: ['X'] }, { doelgroep: 'spelers' }]) {

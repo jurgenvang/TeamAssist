@@ -294,7 +294,7 @@ export async function bewaarSelectie() {
     return;
   }
   await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
-  toon('selectiemelding', `Bewaard: ${ids.length} spelers.${uit.body.gepubliceerd ? ' De selectie was al gepubliceerd: publiceer opnieuw om iedereen te verwittigen.' : ''}`);
+  toon('selectiemelding', `Bewaard: ${ids.length === 1 ? '1 speler' : `${ids.length} spelers`}.${uit.body.gepubliceerd ? ' De selectie was al gepubliceerd: publiceer opnieuw om iedereen te verwittigen.' : ''}`);
 }
 
 export async function publiceerSelectie() {

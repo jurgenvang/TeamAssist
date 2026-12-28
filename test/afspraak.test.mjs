@@ -87,12 +87,13 @@ function zetKlaar({ vertrek = VERTREK, sleutel = 'geheim' } = {}) {
       if (!zalen) throw new TypeError('geen net');
       return Response.json([{ accomms: zalen.map(([guid, straat]) => ({ guid, adres: { straat, huisNr: '1', postcode: '3300', plaats: 'Tienen' } })) }]);
     }
-    if (url.host === 'api.openrouteservice.org') {
+    if (url.host === 'api.heigit.org') {
       if (net.status !== 200) return new Response('nee', { status: net.status });
-      if (url.pathname === '/geocode/search') {
+      if (url.pathname === '/pelias/v1/search') {
         const plek = net.plekken[url.searchParams.get('text')];
         return Response.json({ features: plek ? [{ geometry: { coordinates: plek } }] : [] });
       }
+      if (url.pathname !== '/openrouteservice/v2/matrix/driving-car') return new Response('nee', { status: 404 });
       const { locations, destinations } = JSON.parse(o.body);
       return Response.json({ durations: [destinations.map((i) => net.duren[locations[Number(i)][0]] ?? null)] });
     }
@@ -138,12 +139,12 @@ test('opzoeken: het adres bij de bond, dan de rijtijd; daarna geen enkele oproep
   assert.equal((await k.zoek()).wacht, 'adressen gevraagd bij 1 club; rijtijd gevonden voor 1 van 1 zaal');
   assert.deepEqual(k.alle('SELECT adres, lon, lat, minuten, vanaf, melding FROM reistijden'),
     [{ adres: 'Kerkstraat 1, 3300 Tienen', lon: 4.9, lat: 50.9, minuten: 38, vanaf: VERTREK, melding: null }]);
-  const dienst = k.net.vragen.filter((v) => v.url.host === 'api.openrouteservice.org');
+  const dienst = k.net.vragen.filter((v) => v.url.host === 'api.heigit.org');
   assert.equal(dienst.length, 3);
   for (const v of dienst) {
     assert.equal(v.o.headers.authorization, 'geheim');
-    // Adressen opzoeken vraagt de sleutel in het verzoek zelf, de rijtijden niet (0.86.0).
-    assert.equal(v.url.searchParams.get('api_key'), v.url.pathname === '/geocode/search' ? 'geheim' : null);
+    // De sleutel staat nooit in het adres (0.88.1).
+    assert.ok(!v.url.href.includes('geheim'));
   }
   // Naar buiten gaan enkel de twee adressen en hun plek.
   assert.deepEqual(dienst.slice(0, 2).map((v) => v.url.searchParams.get('text')), [VERTREK, 'Kerkstraat 1, 3300 Tienen']);
@@ -167,7 +168,7 @@ test('zonder sleutel of vertrekplaats: wel de adressen, geen fout', async () => 
   for (const [o, reden] of [[{ sleutel: null }, /REISTIJD_SLEUTEL is niet ingesteld/], [{ vertrek: '' }, /geen vertrekplaats/]]) {
     const k = await metRijtijd(o);
     assert.match((await k.zoek()).wacht, reden);
-    assert.ok(k.net.vragen.every((v) => v.url.host !== 'api.openrouteservice.org'));
+    assert.ok(k.net.vragen.every((v) => v.url.host !== 'api.heigit.org'));
     assert.deepEqual(k.alle('SELECT adres, minuten FROM reistijden'), [{ adres: 'Kerkstraat 1, 3300 Tienen', minuten: null }]);
   }
 });

@@ -52,6 +52,8 @@ test('datums, ingevulde stukken en witruimte', () => {
   assert.equal(vertaal(' Kom je, Max? ', 'en'), ' Are you coming, Max? ');
   assert.equal(vertaal('Vervoer: 3 plaatsen vrij', 'en'), 'Rides: 3 seats free');
   assert.equal(vertaal('- Training U14 A: woensdag 30 december om 18:30 — antwoord morgen voor 17:30', 'fr'), '- Entraînement U14 A : mercredi 30 décembre à 18:30 — répondre demain avant 17:30');
+  assert.equal(vertaal('Je doet Tijdopnemer niet meer bij de wedstrijd van zaterdag 12 september om 10:30 tegen Gastploeg.', 'fr'),
+    'Tu ne fais plus Chronométreur au match du samedi 12 septembre à 10:30 contre Gastploeg.');
   assert.equal(vertaal('Je doet Tijdopnemer niet meer bij de wedstrijd van 2026-09-12 om 10:30 tegen Gastploeg.', 'fr'),
     'Tu ne fais plus Chronométreur au match de 2026-09-12 à 10:30 contre Gastploeg.');
 });
@@ -126,4 +128,12 @@ test('de woordenlijst laadt niet voor wie Nederlands leest, en het beheer blijft
   assert.doesNotMatch(html, /modulepreload" href="\/js\/(talen|vertaal)\.js/);
   for (const id of ['tab-personen', 'tab-configuratie', 'tab-logboek', 'persoon']) assert.match(html, new RegExp(`<section id="${id}" translate="no"`));
   for (const id of ['mededelingtekst', 'topbalknaam', 'clubnaam']) assert.match(html, new RegExp(`id="${id}"[^>]*translate="no"`));
+});
+
+test('een datum in een bericht staat voluit, nooit als 2026-09-12', () => {
+  const bronnen = ['src/officials/teksten.js', 'src/officials/routes.js', 'src/officials/forfait.js', 'src/officials/aanvullen.js', 'src/routes/admin/wedstrijdtaken.js'];
+  for (const b of bronnen) {
+    const kaal = lees(b).split('\n').filter((r) => /`[^`]*\$\{\w+\.datum\}/.test(r) && !/T00:00|localeCompare|log/.test(r));
+    assert.deepEqual(kaal, [], b);
+  }
 });

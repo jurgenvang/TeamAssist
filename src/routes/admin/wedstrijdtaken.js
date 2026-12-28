@@ -9,7 +9,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
-import { brusselDatum, plusDagen } from '../../lib/klok.js';
+import { brusselDatum, dagTekst, plusDagen } from '../../lib/klok.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 
 export const TAAKNAMEN = {
@@ -23,7 +23,7 @@ export const TAAKNAMEN = {
 /** Tot zoveel dagen vooraf geeft een ouder een taak zelf terug; daarna meldt hij een probleem, want dan moet iemand het weten. */
 export const TERUG_TOT_DAGEN = 2;
 
-const wanneer = (t) => `de wedstrijd van ${t.datum} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
+const wanneer = (t) => `de wedstrijd van ${dagTekst(t.datum)} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
 
 /** Alle taakslots van een wedstrijd, met naam van wie is toegewezen. */
 export async function wedstrijdtakenTonen(ctx) {
@@ -210,7 +210,7 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
     .all();
 
   const onderwerp = `Probleem gemeld — ${TAAKNAMEN[taak.taak] ?? taak.taak}`;
-  const inhoud = `Er is een probleem gemeld bij ${TAAKNAMEN[taak.taak] ?? taak.taak} voor de wedstrijd van ${taak.datum} om ${taak.begin}: ${reden}`;
+  const inhoud = `Er is een probleem gemeld bij ${TAAKNAMEN[taak.taak] ?? taak.taak} voor de wedstrijd van ${dagTekst(taak.datum)} om ${taak.begin}: ${reden}`;
   for (const rij of begeleiding.results ?? []) {
     await verwittig(ctx, { persoon_id: rij.persoon_id, onderwerp, inhoud, soort: 'taak' });
   }

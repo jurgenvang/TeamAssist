@@ -4,7 +4,7 @@
 //  1. de ophaling van de wedstrijden onthoudt in welke zalen er op verplaatsing
 //     gespeeld wordt, en bij welke club;
 //  2. het adres van die zaal komt van de bond (OrgDetailByGuid van de thuisclub);
-//  3. openrouteservice.org zegt waar dat adres ligt en hoelang het rijden is.
+//  3. openrouteservice (HeiGIT) zegt waar dat adres ligt en hoelang het rijden is.
 //
 // Naar die dienst gaan enkel adressen van sporthallen en het vertrekadres van de
 // club, nooit iets over een persoon. De sleutel (REISTIJD_SLEUTEL) staat als Secret
@@ -15,7 +15,8 @@ import { afspraakVan } from '../../public/js/afspraak.js';
 import { haalVbl, orgDetailUrl } from './vbl.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 
-const DIENST = 'https://api.openrouteservice.org';
+// Sinds november 2026 is api.openrouteservice.org dicht; zelfde diensten, zelfde sleutel.
+const DIENST = 'https://api.heigit.org';
 // Samen hoogstens twintig oproepen per keer: een Worker mag er vijftig doen, en
 // andere taken van hetzelfde uur versturen soms nog mails.
 const CLUBS_PER_KEER = 8;
@@ -81,9 +82,9 @@ async function vraag(sleutel, pad, opties = {}) {
 
 /** [lengte, breedte] van een adres, of null. */
 async function zoekPlek(sleutel, adres) {
-  // Adressen opzoeken verwacht de sleutel in het verzoek zelf (0.86.0): zo staat het in hun
-  // documentatie en zo werkt het al in een andere app van Jurgen. De foutmeldingen noemen het pad niet.
-  const uit = await vraag(sleutel, `/geocode/search?${new URLSearchParams({ api_key: sleutel, text: adres, 'boundary.country': 'BE', size: '1' })}`);
+  // De sleutel gaat enkel mee in de kop, zoals in hun eigen bibliotheek: in een
+  // adres zou ze in logboeken onderweg kunnen belanden.
+  const uit = await vraag(sleutel, `/pelias/v1/search?${new URLSearchParams({ text: adres, 'boundary.country': 'BE', size: '1' })}`);
   const punt = uit?.features?.[0]?.geometry?.coordinates;
   return Array.isArray(punt) && punt.length >= 2 && punt.every(Number.isFinite) ? punt.slice(0, 2) : null;
 }
@@ -148,7 +149,7 @@ export async function zoekReistijden({ db, env }) {
   }
   const metPlek = zalen.filter((z) => z.plek);
   if (metPlek.length) {
-    const uit = await vraag(sleutel, '/v2/matrix/driving-car', {
+    const uit = await vraag(sleutel, '/openrouteservice/v2/matrix/driving-car', {
       method: 'POST',
       body: JSON.stringify({ locations: [vertrek, ...metPlek.map((z) => z.plek)], sources: ['0'], destinations: metPlek.map((_, i) => String(i + 1)), metrics: ['duration'] }),
     });

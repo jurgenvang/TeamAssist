@@ -404,7 +404,8 @@ Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
 
 1. Maak een gratis account op https://openrouteservice.org en daar een sleutel
    (*API key*) voor het gratis plan. Heb je er al een voor een andere app, dan mag je die ook
-   hier gebruiken; ze delen dan de 2.500 aanvragen per dag.
+   hier gebruiken; ze delen dan het aantal aanvragen per dag. De app gebruikt het
+   nieuwe adres `api.heigit.org`; een bestaande sleutel werkt daar gewoon.
 2. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
    Secrets* → *Add*: type *Secret*, naam `REISTIJD_SLEUTEL`, waarde de sleutel.
 3. In de app: *Configuratie → Instellingen → Vertrekplaats voor een

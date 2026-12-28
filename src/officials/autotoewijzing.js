@@ -14,6 +14,7 @@
 // Wat ze niet doet: bestaande aanduidingen aanraken. Wat een beheerder zette,
 // blijft staan.
 
+import { dagTekst } from '../lib/klok.js';
 import { botst } from './regels.js';
 
 /**
@@ -61,7 +62,7 @@ export function plan({ wedstrijden, kandidaten, telling = new Map(), agenda = ne
           }
           const botsing = reeds.find((b) => botst(w, b));
           if (botsing) {
-            geweigerd.set(p, `botst met ${botsing.datum} ${botsing.uur}`);
+            geweigerd.set(p, `botst met ${dagTekst(botsing.datum)} ${botsing.uur}`);
             return false;
           }
           return true;
