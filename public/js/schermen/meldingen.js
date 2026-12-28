@@ -38,6 +38,12 @@ export function sleutelNaarBytes(b64url) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
+/** Is dit toestel ingeschreven met de sleutel die de club nu gebruikt? Zegt de browser het niet: ja. */
+export function juisteSleutel(abonnement, sleutel = config?.vapid_publiek) {
+  const zijn = abonnement.options?.applicationServerKey;
+  return !zijn || alsB64url(zijn) === String(sleutel).replace(/=+$/, '');
+}
+
 function alsB64url(buffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -75,10 +81,13 @@ export async function toonMeldingenstatus() {
     return;
   }
   const abonnement = await abonnementVanDitToestel();
-  status.textContent = abonnement
-    ? 'Meldingen staan aan op dit toestel.'
-    : 'Meldingen staan uit op dit toestel.';
-  knoppen(abonnement ? { uit: true } : { aan: true });
+  // Ook de server moet het toestel kennen: brak het bewaren af, dan stond hier 'aan'
+  // terwijl er nooit iets kwam (0.76.2). Antwoordt hij niet, dan geldt de browser.
+  const lijst = abonnement ? await api('/api/push/toestellen').catch(() => null) : null;
+  const gekend = !lijst?.body?.toestellen || lijst.body.toestellen.some((t) => t.endpoint === abonnement.endpoint);
+  const aan = Boolean(abonnement) && gekend && juisteSleutel(abonnement);
+  status.textContent = aan ? 'Meldingen staan aan op dit toestel.' : 'Meldingen staan uit op dit toestel.';
+  knoppen(aan ? { uit: true } : { aan: true });
 }
 
 /** De keuzelijst in Mijn voorkeuren volgen wat de server ervan maakte. */
@@ -86,26 +95,56 @@ function volgVoorkeur(kanaal) {
   if (kanaal) el('voorkeurkanaal').value = kanaal;
 }
 
+const STAP_TEKST = {
+  toestemming: 'de toestemming',
+  installeren: 'het klaarzetten van de app',
+  inschrijven: 'het inschrijven bij Apple of Google',
+  bewaren: 'het bewaren',
+};
+
+/** Een stap die nooit antwoordt, liet het scherm zonder uitleg achter. */
+export function metGrens(belofte, seconden = 20) {
+  let klok;
+  const te_laat = new Promise((_, weiger) => {
+    klok = setTimeout(() => weiger(new Error('geen antwoord. Kijk je verbinding na')), seconden * 1000);
+  });
+  return Promise.race([belofte, te_laat]).finally(() => clearTimeout(klok));
+}
+
+async function schrijfIn(registratie) {
+  const oud = await registratie.pushManager.getSubscription();
+  // Met een andere sleutel van de club weigert de pushdienst alles: dan opnieuw.
+  if (oud && juisteSleutel(oud)) return oud;
+  if (oud) await oud.unsubscribe();
+  const keuzes = { userVisibleOnly: true, applicationServerKey: sleutelNaarBytes(config.vapid_publiek) };
+  try {
+    return await registratie.pushManager.subscribe(keuzes);
+  } catch {
+    // Vlak na de toestemming mislukt het op een iPhone soms een eerste keer.
+    await new Promise((klaar) => setTimeout(klaar, 1500));
+    return registratie.pushManager.subscribe(keuzes);
+  }
+}
+
 export async function zetMeldingenAan() {
+  const knop = el('meldingenaan');
+  let stap = 'toestemming';
+  knop.disabled = true;
   try {
     // Toestemming vragen moet rechtstreeks uit een klik komen: iOS weigert
     // het anders zonder te vragen.
     const toestemming = await Notification.requestPermission();
     if (toestemming !== 'granted') {
-      toon('meldingenmelding', 'Zonder toestemming kunnen er geen meldingen komen.', true);
-      return toonMeldingenstatus();
+      await toonMeldingenstatus();
+      return toon('meldingenmelding', 'Zonder toestemming kunnen er geen meldingen komen.', true);
     }
-    const registratie = await navigator.serviceWorker.register('/sw.js');
-    await navigator.serviceWorker.ready;
-    // Een bestaand abonnement hergebruiken: opnieuw inschrijven met een andere
-    // sleutel mislukt stil.
-    const abonnement =
-      (await registratie.pushManager.getSubscription()) ??
-      (await registratie.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: sleutelNaarBytes(config.vapid_publiek),
-      }));
-
+    toon('meldingenmelding', 'Bezig met aanzetten …');
+    stap = 'installeren';
+    await metGrens(navigator.serviceWorker.register('/sw.js'));
+    const registratie = await metGrens(navigator.serviceWorker.ready);
+    stap = 'inschrijven';
+    const abonnement = await metGrens(schrijfIn(registratie), 40);
+    stap = 'bewaren';
     const uit = await api('/api/push/abonneer', 'POST', {
       endpoint: abonnement.endpoint,
       p256dh: alsB64url(abonnement.getKey('p256dh')),
@@ -117,7 +156,11 @@ export async function zetMeldingenAan() {
     await toonMeldingenstatus();
     toon('meldingenmelding', 'Meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.');
   } catch (fout) {
-    toon('meldingenmelding', `Meldingen aanzetten lukte niet: ${fout.message}`, true);
+    const uitleg = [fout.name !== 'Error' && fout.name, fout.message].filter(Boolean).join(': ');
+    toon('meldingenmelding', `Meldingen aanzetten lukte niet bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
+    api('/api/push/mislukt', 'POST', { stap, fout: uitleg }).catch(() => {});
+  } finally {
+    knop.disabled = false;
   }
 }
 
@@ -156,8 +199,9 @@ export function testberichtTekst({ modus, mail, push }) {
     uitgesteld: 'Mail: vertrekt later. Er zijn vandaag al bijna zoveel mails verstuurd als er kunnen.',
     'te veel': 'Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.',
   }[mail];
-  let pushTekst = 'Melding: geen enkel toestel ingeschreven.';
+  let pushTekst = 'Melding: geen enkel toestel ingeschreven. Tik eerst op Meldingen aanzetten.';
   if (push.verstuurd) pushTekst = `Melding: verstuurd naar ${push.verstuurd} toestel${push.verstuurd === 1 ? '' : 'len'}.`;
+  else if (push.geweigerd) pushTekst = 'Melding: geweigerd door Apple of Google. De reden staat in het logboek van de beheerder.';
   else if (push.toestellen) pushTekst = 'Melding: geen enkel toestel bereikbaar. Zet meldingen uit en opnieuw aan.';
   return {
     tekst: `${mailTekst} ${pushTekst}`,

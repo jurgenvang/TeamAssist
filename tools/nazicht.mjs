@@ -371,6 +371,11 @@ if (await p.$('[data-samen]')) {
   await foto('gezin-na');
 }
 // Een langere afwezigheid (0.72.0): bekijken, bevestigen, wijzigen en weer schrappen.
+if (await p.$('[data-keuze="nee"][data-opgave]')) {
+  await p.click('[data-keuze="nee"][data-opgave]'); await p.click('[data-langer]'); await p.waitForTimeout(300);
+  if (!(await p.isVisible('#afwezigvorm'))) fouten.push('Langer weg? opent het formulier niet');
+  await foto('afwezig-langer'); await p.click('[data-af-vorm]');
+}
 if (await p.$('[data-af-vorm]')) {
   const straks = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
   await p.click('[data-af-vorm]');

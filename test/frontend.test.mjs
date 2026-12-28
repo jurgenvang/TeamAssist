@@ -664,12 +664,12 @@ test('uitzetten meldt eerst af bij de server, dan pas in de browser', () => {
 test('toestemming vragen gebeurt rechtstreeks vanuit de knop, zoals iOS eist', () => {
   assert.match(app, /el\('meldingenaan'\)\.addEventListener\('click', zetMeldingenAan\)/);
   const aan = meldingenJs.slice(meldingenJs.indexOf('export async function zetMeldingenAan'));
-  assert.ok(aan.indexOf('Notification.requestPermission()') < aan.indexOf('await navigator.serviceWorker.register'),
+  assert.ok(aan.indexOf('Notification.requestPermission()') < aan.indexOf('navigator.serviceWorker.register'),
     'eerst de toestemming, vóór er iets anders gewacht wordt');
 });
 
 test('de VAPID-sleutel wordt correct omgezet naar bytes', async () => {
-  const bron = meldingenJs.slice(meldingenJs.indexOf('export function sleutelNaarBytes'), meldingenJs.indexOf('function alsB64url'));
+  const bron = meldingenJs.slice(meldingenJs.indexOf('export function sleutelNaarBytes'), meldingenJs.indexOf('/** Is dit toestel ingeschreven'));
   const sleutelNaarBytes = new Function(`${bron.replace('export ', '')}; return sleutelNaarBytes;`)();
   const { maakVapidSleutels, b64urlNaarBytes } = await import('../src/lib/push.js');
   const { publiek } = await maakVapidSleutels();

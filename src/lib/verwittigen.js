@@ -33,7 +33,7 @@
 import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
 import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
-import { logSchrijf, logSchrijfAlle } from './logboek.js';
+import { logBegrensd, logSchrijf, logSchrijfAlle } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
 
 // Aangemeld als iemand anders (T12): een derde begrenzing, naast bericht_modus.
@@ -67,13 +67,14 @@ export async function pushNaarToestellen(ctx, persoon_id, { titel, tekst }) {
     .bind(persoon_id)
     .all();
   const toestellen = rijen.results ?? [];
-  const uit = { verstuurd: 0, verlopen: 0, toestellen: toestellen.length };
+  const uit = { verstuurd: 0, verlopen: 0, geweigerd: 0, toestellen: toestellen.length };
   if (!toestellen.length) return uit;
 
   const sleutels = {
     publiek: env.VAPID_PUBLIEK,
     prive: env.VAPID_PRIVE,
-    onderwerp: `mailto:${env.VAPID_CONTACT || 'noreply@clubassist.org'}`,
+    // Wie `mailto:` al mee invulde, kreeg `mailto:mailto:`, en dat weigert Apple.
+    onderwerp: `mailto:${String(env.VAPID_CONTACT || 'noreply@clubassist.org').trim().replace(/^mailto:\s*/i, '')}`,
   };
   // Tikken op een melding opent altijd Mijn berichten (sw.js), dus geen url
   // per bericht: je landt altijd op hetzelfde vertrouwde scherm.
@@ -89,6 +90,9 @@ export async function pushNaarToestellen(ctx, persoon_id, { titel, tekst }) {
         uit.verlopen += 1;
         await db.prepare(`DELETE FROM push_abonnementen WHERE id = ?`).bind(t.id).run();
       } else {
+        uit.geweigerd += 1;
+        // Meestal de sleutels van de club, en dan mislukt elk toestel: niet elke keer noteren.
+        await logBegrensd(db, { soort: 'fout', wat: 'melding geweigerd door de pushdienst', details: `${new URL(t.endpoint).host}: ${res.reden}` });
         await db.prepare(`UPDATE push_abonnementen SET mislukt = mislukt + 1 WHERE id = ?`).bind(t.id).run();
       }
     } catch {

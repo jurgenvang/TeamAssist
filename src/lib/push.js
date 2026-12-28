@@ -244,7 +244,9 @@ export async function stuurPush(abonnement, bericht, { publiek, prive, onderwerp
       return { verstuurd: false, verlopen: true, reden: `status ${res.status}` };
     }
 
-    return { verstuurd: false, reden: `status ${res.status}` };
+    // Apple zegt erbij waarom (BadJwtToken, VapidPkHashMismatch, …), en zonder dat blijft het gissen.
+    const waarom = String((await res.text?.().catch(() => '')) ?? '').slice(0, 150);
+    return { verstuurd: false, reden: `status ${res.status}${waarom && ` ${waarom}`}` };
   } catch (err) {
     return { verstuurd: false, reden: err.message };
   }

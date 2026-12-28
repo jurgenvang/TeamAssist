@@ -1,11 +1,11 @@
 // Een langere afwezigheid in Mijn agenda (0.72.0): vakantie of blessure van
-// datum tot datum. Bovenaan staat wat er loopt of nog komt; het formulier toont
+// datum tot datum. Onder de agenda staat wat er loopt of nog komt; het formulier toont
 // eerst wat het zou doen, en schrijft pas na Bevestigen.
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
-import { REDENEN, redenKeuzes, wieTekst } from './gezin.js';
+import { REDENEN, redenKeuzes, wieTekst, zonderPloegTekst } from './gezin.js';
 
 const keer = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const opsomming = (delen) => delen.filter(Boolean).join(' en ');
@@ -25,13 +25,13 @@ export function periodeHtml(p, { metNaam, open }) {
 }
 
 /** Het formulier. Met één speler in het gezin valt er niets te kiezen. */
-export function vormHtml(spelers, vandaag) {
+export function vormHtml(spelers, vandaag, { gekozen = null, zonderPloeg = [] } = {}) {
   const wie = spelers.length > 1
-    ? `<label class="veld"><span>Wie</span><select data-af-wie>${spelers.map((p) => `<option value="${veilig(p.id)}">${p.ik ? 'Jij' : veilig(wieTekst(p))}</option>`).join('')}</select></label>`
+    ? `<label class="veld"><span>Wie</span><select data-af-wie>${spelers.map((p) => `<option value="${veilig(p.id)}"${p.id === gekozen ? ' selected' : ''}>${p.ik ? 'Jij' : veilig(wieTekst(p))}</option>`).join('')}</select></label>`
     : '';
   return `<div class="samen" id="afwezigvorm">
       <p class="klein">Voor een vakantie of blessure. Alle trainingen en wedstrijden in die periode komen op afwezig, ook wat er later nog bijkomt.</p>
-      ${wie}
+      ${wie}${zonderPloeg.map((p) => `<p class="klein">${veilig(zonderPloegTekst(p))}</p>`).join('')}
       <div class="tweekolom">
         <label class="veld"><span>Van</span><input type="date" data-af-van min="${veilig(vandaag)}" value="${veilig(vandaag)}"></label>
         <label class="veld"><span>Tot en met</span><input type="date" data-af-tot min="${veilig(vandaag)}"></label>
@@ -60,20 +60,27 @@ export function proefHtml(o, voor) {
 }
 
 /** Het hele blok. `staat`: { vorm: boolean, periode: id|null }. */
-export function blokHtml({ spelers = [], afwezigheden = [], gezin }, staat, vandaag) {
+export function blokHtml({ spelers = [], afwezigheden = [], gezin, zonder_ploeg: zonderPloeg }, staat, vandaag) {
   if (!spelers.length && !afwezigheden.length) return '';
   return `${afwezigheden.map((p) => periodeHtml(p, { metNaam: gezin, open: staat.periode === p.id })).join('')}
     ${spelers.length ? `<button type="button" class="alslink" data-af-vorm aria-expanded="${staat.vorm}">${staat.vorm ? 'Langere afwezigheid sluiten' : 'Langere afwezigheid opgeven'}</button>` : ''}
-    ${staat.vorm && spelers.length ? vormHtml(spelers, vandaag) : ''}`;
+    ${staat.vorm && spelers.length ? vormHtml(spelers, vandaag, { gekozen: staat.wie, zonderPloeg }) : ''}`;
 }
 
-const staat = { vorm: false, periode: null };
+const staat = { vorm: false, periode: null, wie: null };
 let gegevens = {};
 const vandaag = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
 
 export function toonAfwezig(nieuw = gegevens) {
   gegevens = nieuw;
   el('afwezigblok').innerHTML = blokHtml(gegevens, staat, vandaag());
+}
+
+/** Vanaf een training waarbij iemand op Afwezig tikte. */
+export function openAfwezig(wie) {
+  Object.assign(staat, { vorm: true, wie });
+  toonAfwezig();
+  el('afwezigvorm').scrollIntoView({ block: 'center' });
 }
 
 const lees = (naam) => el('afwezigblok').querySelector(`[data-af-${naam}]`)?.value.trim() ?? '';
@@ -109,7 +116,7 @@ export function koppelAfwezig(herlaad) {
     if (!knop) return;
     const d = knop.dataset;
     if ('afVorm' in d) {
-      staat.vorm = !staat.vorm;
+      Object.assign(staat, { vorm: !staat.vorm, wie: null });
       el('agendamelding').hidden = true;
       toonAfwezig();
     } else if (d.periodeOpen) {

@@ -896,7 +896,7 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 /* Een langere afwezigheid (0.72.0) */
 #afwezigblok > .alslink { min-height: 44px; }
 #afwezigblok > .samen { margin-top: 0; }
-#agendamelding:not([hidden]) + #afwezigblok { margin-top: .8rem; }
+#afwezigblok:not(:empty) { margin-top: 1.2rem; }
 .afwezig-periode { margin: 0 0 .6rem; padding: .6rem .9rem; border: 1px solid var(--lijn); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--kaart); }
 .afwezig-periode p { margin: 0; }
 .afwezig-periode > .alslink { min-height: 44px; }

@@ -5,6 +5,7 @@
 // door een endpoint te raden.
 
 import { json, fout, leesJson } from '../lib/http.js';
+import { logSchrijf } from '../lib/logboek.js';
 import { verwittigTest } from '../lib/verwittigen.js';
 
 /**
@@ -75,11 +76,32 @@ export async function pushAfmelden(ctx) {
   return json({ verwijderd: res.meta?.changes ?? 0, toestellen: over ?? 0, kanaal_voorkeur: rij?.kanaal_voorkeur });
 }
 
+// Waar het op het toestel kan stoppen; de namen van de browser horen er zo bij.
+const STAPPEN = ['toestemming', 'installeren', 'inschrijven', 'bewaren'];
+
+/**
+ * POST /api/push/mislukt  { stap, fout }
+ *
+ * Aanzetten gebeurt op het toestel van iemand anders, en wat Apple of Google daar
+ * antwoordt, zag tot 0.76.2 niemand. Zonder naam, zodat ook een IT-beheerder het leest.
+ */
+export async function pushMislukt({ db, persoon, request }) {
+  const body = (await leesJson(request)) ?? {};
+  if (!STAPPEN.includes(body.stap)) return fout(400, 'onbekende stap');
+  const n = await db
+    .prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 hour')`)
+    .bind(persoon.id, MISLUKT)
+    .first('n');
+  if (n < 5) await logSchrijf(db, { soort: 'fout', wie: persoon.id, wat: MISLUKT, details: `bij ${body.stap}: ${String(body.fout ?? '').slice(0, 200)}` });
+  return json({ genoteerd: true });
+}
+const MISLUKT = 'meldingen aanzetten mislukt';
+
 /** GET /api/push/toestellen — mijn ingeschreven toestellen. */
 export async function pushToestellen(ctx) {
   const { db, persoon } = ctx;
   const rijen = await db
-    .prepare(`SELECT id, toestel, aangemaakt, laatst_ok, mislukt FROM push_abonnementen WHERE persoon_id = ? ORDER BY id`)
+    .prepare(`SELECT id, endpoint, toestel, aangemaakt, laatst_ok, mislukt FROM push_abonnementen WHERE persoon_id = ? ORDER BY id`)
     .bind(persoon.id)
     .all();
   return json({ toestellen: rijen.results ?? [] });

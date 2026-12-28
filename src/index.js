@@ -57,7 +57,7 @@ import {
 } from './routes/berichten.js';
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
-import { pushAbonneer, pushAfmelden, pushToestellen, testBericht } from './routes/push.js';
+import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht } from './routes/push.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
@@ -247,6 +247,7 @@ export const ROUTES = [
   // Meldingen op dit toestel: ook over jezelf.
   { methode: 'POST', pad: '/api/push/abonneer', enkelZelf: true, doe: pushAbonneer },
   { methode: 'POST', pad: '/api/push/afmelden', enkelZelf: true, doe: pushAfmelden },
+  { methode: 'POST', pad: '/api/push/mislukt', doe: pushMislukt },
   { methode: 'GET', pad: '/api/push/toestellen', doe: pushToestellen },
   { methode: 'POST', pad: '/api/mij/testbericht', enkelZelf: true, doe: testBericht },
   // Een mededeling plaatsen: enkel wie het systeem beheert.

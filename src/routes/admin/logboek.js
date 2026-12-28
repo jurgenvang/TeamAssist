@@ -33,7 +33,7 @@ const TECHNISCH = ['sync', 'taak', 'fout'];
 // Een foutregel kan een naam of een persoonlijk onderwerp noemen. Enkel van deze
 // weten we dat ze dat niet doen; een nieuwe soort fout blijft dus dicht tot
 // iemand ze hier bijzet.
-const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$|supabase)/;
+const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$|supabase)/;
 
 const zietNamen = (rechten) => rechten.mag('personen.beheren');
 

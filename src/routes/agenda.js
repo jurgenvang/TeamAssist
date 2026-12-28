@@ -338,6 +338,9 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     agenda: items,
     te_beantwoorden: teBeantwoorden,
     spelers: personen.filter((p) => spelers.some((s) => s.persoon_id === p.id)),
+    // Een kind in geen enkele ploeg viel stil weg, en dan lijkt de koppeling stuk (0.76.2).
+    zonder_ploeg: personen.filter((p) => !p.ik && !spelers.some((s) => s.persoon_id === p.id)),
+    kinderen: personen.filter((p) => !p.ik),
     afwezigheden: afwezigheden.map(({ persoon_id, ...a }) => ({ ...a, voor: voor(persoon_id) })),
     begeleiding,
   };

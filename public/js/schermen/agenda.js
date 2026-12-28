@@ -22,8 +22,8 @@ import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
-import { koppelAfwezig, toonAfwezig } from './afwezig.js';
-import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, wachtendHtml, samenTekst } from './gezin.js';
+import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
+import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
 // wie zijn eigen agenda verder openklapt, vraagt niet om die van zijn ploegen.
@@ -86,8 +86,8 @@ export function openstaand(agenda, wie, grens = grensMaand()) {
 }
 
 function teken() {
-  const { agenda, te_beantwoorden: teBeantwoorden, gezin, eigen, begeleiding = [] } = staat.gegevens;
-  const personen = personenIn(agenda, teBeantwoorden);
+  const { agenda, te_beantwoorden: teBeantwoorden, gezin, eigen, begeleiding = [], kinderen = [], zonder_ploeg: zonderPloeg = [] } = staat.gegevens;
+  const personen = personenIn(agenda, teBeantwoorden, kinderen);
   if (!personen.some((p) => p.id === staat.wie)) staat.wie = null;
   const { wie } = staat;
   const van = (id) => !wie || id === wie;
@@ -96,6 +96,7 @@ function teken() {
   if (!open.length) staat.samen = null;
 
   const delen = [kiezerHtml(personen, wie)];
+  delen.push(...zonderPloeg.filter((p) => p.id === wie).map((p) => `<p class="klein">${veilig(zonderPloegTekst(p))}</p>`));
   delen.push(wachtendHtml(open, { vraagt: mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
   delen.push(...teBeantwoorden.filter((o) => van(o.id)).map((o) => `<p class="teller open"><b>${o.aantal}</b>
     <span>${o.aantal === 1 ? 'wedstrijd' : 'wedstrijden'} te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
@@ -198,6 +199,7 @@ export function acties(it) {
         <select data-reden aria-label="Reden">${redenKeuzes()}</select>
         <input type="text" data-toelichting placeholder="toelichting (bij een andere reden)">
         <button type="button" data-bevestig="${veilig(it.sleutel)}">Bevestigen</button>
+        <button type="button" class="alslink" data-langer="${veilig(it.voor.id)}">Langer weg? Geef een periode op</button>
       </div>`
     : '';
   return `${selectie}<div class="wed-acties">
@@ -304,6 +306,10 @@ export function koppelAgenda(opties = {}) {
       const it = zoek(knop.dataset.bevestig);
       const vorm = knop.closest('.afwezig-vorm');
       if (it && vorm) geefOp(it, 'afwezig', vorm.querySelector('[data-reden]').value, vorm.querySelector('[data-toelichting]').value.trim() || null);
+    } else if (knop.dataset.langer) {
+      staat.afwezig = null;
+      teken();
+      openAfwezig(knop.dataset.langer);
     } else if (knop.dataset.probleem) {
       const it = zoek(knop.dataset.probleem);
       if (it) meldProbleem(it);

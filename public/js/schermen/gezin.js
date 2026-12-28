@@ -17,10 +17,10 @@ export const redenKeuzes = () => Object.entries(REDENEN).map(([k, v]) => `<optio
 /** Bij wie hoort dit, kort: 'jij' of de voornaam. */
 export const wieTekst = (voor) => (voor.ik ? 'jij' : voor.kort ?? voor.naam);
 
-/** Wie van het gezin heeft er iets staan? Eerst jezelf, dan de kinderen op naam. */
-export function personenIn(agenda, teBeantwoorden = []) {
+/** Jezelf als je iets hebt staan, en altijd al je kinderen (0.76.2), op naam. */
+export function personenIn(agenda, teBeantwoorden = [], kinderen = []) {
   const per = new Map();
-  for (const v of [...agenda.map((it) => it.voor), ...teBeantwoorden]) if (!per.has(v.id)) per.set(v.id, v);
+  for (const v of [...agenda.map((it) => it.voor), ...teBeantwoorden, ...kinderen]) if (!per.has(v.id)) per.set(v.id, v);
   return [...per.values()].sort((a, b) => Number(b.ik) - Number(a.ik) || wieTekst(a).localeCompare(wieTekst(b)));
 }
 
@@ -30,6 +30,9 @@ export function kiezerHtml(personen, gekozen) {
   const knop = (id, tekst) => `<button type="button" class="wie-knop" data-wie="${veilig(id)}" aria-pressed="${(gekozen ?? '') === id}">${veilig(tekst)}</button>`;
   return `<div class="wie-kiezer" role="group" aria-label="Van wie">${knop('', 'Iedereen')}${personen.map((p) => knop(p.id, p.ik ? 'Jij' : wieTekst(p))).join('')}</div>`;
 }
+
+/** Waarom er bij een kind niets staat. */
+export const zonderPloegTekst = (p) => `${wieTekst(p)} zit dit seizoen nog in geen ploeg. Klopt dat niet, laat het de club weten.`;
 
 const wat = (it) => (it.soort === 'training' ? `Training ${it.ploeg}` : `${it.ploeg} – ${it.tegenstander ?? '?'}`);
 

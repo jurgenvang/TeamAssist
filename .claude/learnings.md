@@ -274,3 +274,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een nieuw bestand in `public/js` dat `app.js` meteen nodig heeft: `node tools/genereer-preload.mjs`.** Zonder die lijst ontdekt de
   browser de modules laag per laag, en op een traag netwerk is dat seconden wachten op een leeg scherm (0.76.1).
 - **Laadtijd meet je met HTTP/2**, zoals Cloudflare: over HTTP/1.1 verbergen de zes verbindingen elk verschil (0.76.1).
+- **Wat op het toestel van een lid misgaat, ziet niemand tenzij de app het zegt.** Vang elke stap apart op, met een grens in tijd, en
+  noteer ze zonder naam in het logboek (`pushMislukt`, 0.76.2).
+- **Een lijst die enkel toont wie iets heeft staan, laat een kind zonder ploeg stil verdwijnen**, en dan lijkt de koppeling stuk. Toon
+  het, en zeg waarom er niets staat (0.76.2).

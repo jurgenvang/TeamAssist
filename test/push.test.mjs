@@ -244,7 +244,7 @@ test('testbericht: een mislukte mail staat met de reden in het logboek, niet in 
   try { uit = await verwittigTest({ db, env }, 'p1'); } finally { delete globalThis.fetch; }
   assert.equal(uit.mail, 'mislukt');
   assert.doesNotMatch(JSON.stringify(uit), /geverifieerd/);
-  const regel = db._sqlite.prepare(`SELECT details, afgehandeld FROM logboek WHERE soort = 'fout'`).get();
+  const regel = db._sqlite.prepare(`SELECT details, afgehandeld FROM logboek WHERE wat = 'bericht versturen mislukt'`).get();
   assert.match(regel.details, /domein niet geverifieerd/);
   assert.equal(regel.afgehandeld, 0);
 });
