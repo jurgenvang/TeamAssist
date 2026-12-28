@@ -457,3 +457,9 @@ ontbrekende of onjuiste sleutel
 geef minstens één tarief
 tarief {} gewijzigd
 {} tarieven gewijzigd
+wedstrijd:{}
+training:{}
+activiteit:{}
+WHEN 'training' THEN {} WHEN 'wedstrijd' THEN {}
+THEN b.activiteit END
+de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen in de README

@@ -347,6 +347,8 @@ CREATE TABLE berichten (
   soort      TEXT,
   kort       TEXT,
   gelezen_op TEXT,
+  -- Waarover het gaat (0.93.0): 'training:12', 'wedstrijd:34', 'activiteit:5'.
+  activiteit TEXT,
   -- Verstuurd terwijl een beheerder als deze persoon aangemeld was (0.51.0).
   is_test    INTEGER NOT NULL DEFAULT 0 CHECK (is_test IN (0, 1)),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
@@ -375,6 +377,8 @@ CREATE TABLE mail_wachtrij (
   dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
   geldig_tot TEXT NOT NULL,
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Naar wie een antwoord op deze mail gaat (S51, 0.93.0).
+  antwoord_aan TEXT,
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (persoon_id IS NOT NULL OR email IS NOT NULL)
 );
@@ -430,6 +434,8 @@ CREATE TABLE mededelingen (
   doelgroep   TEXT NOT NULL DEFAULT 'iedereen'
               CHECK (doelgroep IN ('iedereen', 'begeleiding', 'ploeg')),
   team_guid   TEXT,
+  -- Meer dan één ploeg (C52, 0.93.0): een JSON-lijst. `team_guid` is dan de eerste.
+  ploegen     TEXT,
   seizoen     TEXT,
   geldig_tot  TEXT NOT NULL,                     -- UTC, ISO 8601 met Z: vergelijkbaar als tekst
   gezet_door  TEXT NOT NULL,                     -- persoon_id
@@ -1233,6 +1239,12 @@ CREATE TABLE activiteiten (
   antwoord     INTEGER NOT NULL DEFAULT 1 CHECK (antwoord IN (0, 1)),
   status       TEXT NOT NULL DEFAULT 'gepland' CHECK (status IN ('gepland', 'afgelast')),
   gemaakt_door TEXT,
+  -- Inschrijven (C44, 0.93.0). Wie na de laatste plaats komt, staat op de wachtlijst.
+  plaatsen     INTEGER CHECK (plaatsen BETWEEN 1 AND 1000),
+  -- De laatste dag om in te schrijven.
+  inschrijven_tot TEXT,
+  -- Enkel om te tonen: betalen gebeurt buiten de app.
+  prijs        TEXT,
   aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code),
   CHECK (tot IS NULL OR tot >= datum)
@@ -1422,3 +1434,66 @@ CREATE TABLE app_meldingen (
 
 CREATE INDEX idx_app_meldingen_status ON app_meldingen (status, id);
 CREATE INDEX idx_app_meldingen_persoon ON app_meldingen (persoon_id);
+
+-- ---------------------------------------------------------------------------
+-- Een nota van de coach bij een training of wedstrijd (S52, 0.93.0)
+-- ---------------------------------------------------------------------------
+-- Staat in de agenda van de ploeg, zonder dat er een bericht vertrekt. Niet in
+-- `trainingen.opmerking`: daar staat waarom een training niet doorgaat.
+CREATE TABLE activiteit_notas (
+  soort         TEXT NOT NULL CHECK (soort IN ('training', 'wedstrijd')),
+  activiteit_id INTEGER NOT NULL,
+  tekst         TEXT NOT NULL,
+  door          TEXT,
+  gewijzigd     TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (soort, activiteit_id),
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+-- ---------------------------------------------------------------------------
+-- Wat de begeleiding aan een ploeg stuurde (S57, 0.93.0)
+-- ---------------------------------------------------------------------------
+-- Om na te lezen en opnieuw te gebruiken, door de hele begeleiding. De opkuis wist
+-- het samen met het vorige seizoen.
+CREATE TABLE ploegberichten (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  team_guid  TEXT NOT NULL,
+  seizoen    TEXT NOT NULL,
+  persoon_id TEXT,
+  groep      TEXT NOT NULL,
+  onderwerp  TEXT NOT NULL,
+  tekst      TEXT NOT NULL,
+  dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
+  ontvangers INTEGER NOT NULL DEFAULT 0,
+  verstuurd  TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_ploegberichten_team ON ploegberichten (team_guid, seizoen, id);
+
+-- ---------------------------------------------------------------------------
+-- De ploegindeling van volgend seizoen (C45, 0.93.0)
+-- ---------------------------------------------------------------------------
+-- Een voorbereiding: de ploegen van volgend seizoen bestaan bij de bond nog niet.
+-- Zolang `bekend_op` leeg is, ziet enkel wie eraan werkt wie er in de ploeg staat.
+CREATE TABLE indeling_ploegen (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  seizoen   TEXT NOT NULL,
+  naam      TEXT NOT NULL,
+  bekend_op TEXT,
+  UNIQUE (seizoen, naam)
+);
+
+CREATE TABLE indeling_spelers (
+  seizoen    TEXT NOT NULL,
+  persoon_id TEXT NOT NULL,
+  ploeg_id   INTEGER NOT NULL,
+  door       TEXT,
+  gewijzigd  TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (seizoen, persoon_id),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (ploeg_id) REFERENCES indeling_ploegen (id) ON DELETE CASCADE,
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_indeling_spelers_ploeg ON indeling_spelers (ploeg_id);

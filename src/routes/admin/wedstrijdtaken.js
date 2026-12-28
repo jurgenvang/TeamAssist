@@ -115,14 +115,14 @@ export async function wedstrijdtaakToewijzen(ctx) {
   // ze zelf opnam. Tot 0.81.0 hoorde hij niets.
   if (taak.was && taak.was !== persoon_id && taak.was !== beheerder.id) {
     await verwittig(ctx, {
-      persoon_id: taak.was, onderwerp: `Taak vervallen — ${taaknaam}`, soort: 'taak',
+      persoon_id: taak.was, onderwerp: `Taak vervallen — ${taaknaam}`, soort: 'taak', activiteit: `wedstrijd:${taak.wedstrijd_id}`,
       inhoud: `Je doet ${taaknaam} niet meer bij ${wanneer(taak)}. ${persoon_id === null ? 'De begeleiding maakte de taak weer vrij.' : 'De begeleiding duidde iemand anders aan.'}`,
     });
   }
   // Dezelfde persoon opnieuw aanduiden wist enkel een gemeld probleem: geen tweede bericht.
   if (persoon_id !== null && persoon_id !== taak.was) {
     await verwittig(ctx, {
-      persoon_id, onderwerp: `Taak toegewezen — ${taaknaam}`, soort: 'taak',
+      persoon_id, onderwerp: `Taak toegewezen — ${taaknaam}`, soort: 'taak', activiteit: `wedstrijd:${taak.wedstrijd_id}`,
       inhoud: `Je bent aangeduid voor ${taaknaam} bij ${wanneer(taak)}.`,
     });
   }
@@ -213,7 +213,7 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
   const onderwerp = `Probleem gemeld — ${TAAKNAMEN[taak.taak] ?? taak.taak}`;
   const inhoud = `Er is een probleem gemeld bij ${TAAKNAMEN[taak.taak] ?? taak.taak} voor de wedstrijd van ${dagTekst(taak.datum)} om ${taak.begin}: ${reden}`;
   for (const rij of begeleiding.results ?? []) {
-    await verwittig(ctx, { persoon_id: rij.persoon_id, onderwerp, inhoud, soort: 'taak' });
+    await verwittig(ctx, { persoon_id: rij.persoon_id, onderwerp, inhoud, soort: 'taak', activiteit: `wedstrijd:${taak.wedstrijd_id}` });
   }
 
   return json({ id: taak.id, probleem_gemeld: true });

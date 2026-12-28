@@ -46,7 +46,16 @@ class Statement {
 }
 
 /** schema.sql zoals het vóór 0.88.0 was. Voor de tests van oudere SQL-bestanden. */
+/** Het schema zoals het was vóór migratie-0.93.0.sql. */
+export function schemaVoor093(sql) {
+  for (const t of ['activiteit_notas', 'ploegberichten', 'indeling_ploegen', 'indeling_spelers']) {
+    sql = sql.replace(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`), '').replace(new RegExp(`CREATE INDEX \\w+ ON ${t} [^\\n]*\\n`, 'g'), '');
+  }
+  return sql.replace(/^( {2}--[^\n]*\n)? {2}(activiteit TEXT|antwoord_aan TEXT|ploegen {5}TEXT|plaatsen {5}INTEGER CHECK \(plaatsen BETWEEN 1 AND 1000\)|inschrijven_tot TEXT|prijs {8}TEXT),\n/gm, '');
+}
+
 export function schemaVoor088(sql) {
+  sql = schemaVoor093(sql);
   const nieuw = ['vervoer_autos', 'vervoer_passagiers', 'activiteiten', 'activiteit_ploegen', 'activiteit_antwoorden', 'standen', 'zaal_botsingen', 'mail_problemen',
     'te_wissen_accounts', 'coach_tarieven', 'coach_vast', 'coach_maanden', 'coach_vergoeding_regels', 'ouder_vragen', 'ledenbestand_invoer'];
   for (const t of nieuw) sql = sql.replace(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`), '').replace(new RegExp(`CREATE INDEX \\w+ ON ${t} [^\\n]*\\n`, 'g'), '');

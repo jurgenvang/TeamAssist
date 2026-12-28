@@ -147,13 +147,13 @@ export async function activiteitBewaren(ctx) {
     // Wie zaterdag kon, zei niets over zondag. Zoals bij een training.
     ...(andereDag ? [db.prepare(`DELETE FROM activiteit_antwoorden WHERE activiteit_id = ?`).bind(id)] : []),
   ]);
-  const berichten = bericht && wie.length ? await stuur(ctx, wie, bericht) : null;
+  const berichten = bericht && wie.length ? await stuur(ctx, wie, bericht, id) : null;
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: oud ? 'activiteit gewijzigd' : 'activiteit gemaakt', details: `${a.naam}, ${a.datum} ${a.begin} (${a.doelgroep}${a.ploegen.length ? `, ${a.ploegen.length} ploeg(en)` : ''})` });
   return json({ droogloop: false, id, ...plan, berichten });
 }
 
-const stuur = (ctx, wie, bericht) =>
-  verwittigBundel(ctx, wie.map((p) => ({ persoon_id: p.id, ...bericht })), { soort: 'activiteit' }).catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: wie.length, reden: String(e?.message ?? e) }));
+const stuur = (ctx, wie, bericht, id) =>
+  verwittigBundel(ctx, wie.map((p) => ({ persoon_id: p.id, activiteit: `activiteit:${id}`, ...bericht })), { soort: 'activiteit' }).catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: wie.length, reden: String(e?.message ?? e) }));
 
 /** POST /api/admin/activiteiten/afgelasten { id, uitvoeren? } */
 export async function activiteitAfgelasten(ctx) {
@@ -167,7 +167,7 @@ export async function activiteitAfgelasten(ctx) {
   const bericht = tekstActiviteit(a, 'afgelast');
   if (body.uitvoeren !== true) return json({ droogloop: true, mensen: wie.length, bericht });
   await db.prepare(`UPDATE activiteiten SET status = 'afgelast' WHERE id = ?`).bind(a.id).run();
-  const berichten = wie.length ? await stuur(ctx, wie, bericht) : null;
+  const berichten = wie.length ? await stuur(ctx, wie, bericht, a.id) : null;
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'activiteit afgelast', details: `${a.naam}, ${a.datum}` });
   return json({ droogloop: false, mensen: wie.length, bericht, berichten });
 }

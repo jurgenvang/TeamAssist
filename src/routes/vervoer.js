@@ -152,6 +152,7 @@ export async function vervoerAuto(ctx) {
         inhoud: `${naam(persoon)} rijdt niet meer naar de wedstrijd van ${waar}. Je hebt dus geen plaats meer. Zoek in de app een andere auto, bij die wedstrijd in Mijn agenda.`,
         kort: `${naam(persoon)} rijdt niet meer naar ${w.tegenstander ?? 'de wedstrijd'}`,
         geldigTot: totActiviteit(w.datum, w.begin),
+        activiteit: `wedstrijd:${w.id}`,
       })), { soort: 'wedstrijd' }).catch(() => null);
     }
     return antwoord(ctx, w);

@@ -145,6 +145,7 @@ export async function meldWedstrijden(ctx, lijst, { officials = true, ploegwerki
   const berichten = [...vanPersoon].map(([persoon_id, van]) => ({
     persoon_id,
     ...tekstWedstrijden(van, app),
+    activiteit: `wedstrijd:${van[0].w.id}`,
     // Moet de mail wachten, dan heeft hij enkel zin tot het eerste moment dat telt.
     geldigTot: van.flatMap(({ w }) => [w, w.was]).filter((m) => moetNogKomen(m)).map((m) => totActiviteit(m.datum, m.begin)).sort()[0],
   }));

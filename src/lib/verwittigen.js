@@ -152,6 +152,10 @@ function pushTekst(kort, inhoud) {
  *
  * @param {string} [bericht.vrij]  wat iemand zelf schreef: dat wordt niet vertaald.
  *
+ * @param {string} [bericht.activiteit]  waarover het gaat: 'training:12', 'wedstrijd:34' of
+ *   'activiteit:5' (S48, 0.93.0). Mijn berichten zet er dan een knop naar de agenda bij.
+ * @param {string} [bericht.antwoordAan]  wie op de mail antwoordt, schrijft naar dit adres (S51).
+ *
  * `uitgesteld`: minstens één mail vertrekt later. Het bericht staat dan wel al in
  * Mijn berichten, en `verstuurd` is waar.
  *
@@ -159,7 +163,7 @@ function pushTekst(kort, inhoud) {
  */
 export async function verwittig(ctx, {
   persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false, mailInhoud = null,
-  dringend = DRINGEND.includes(soort), geldigTot = null, vrij = '',
+  dringend = DRINGEND.includes(soort), geldigTot = null, vrij = '', activiteit = null, antwoordAan = null,
 }) {
   const { db } = ctx;
   const als = ctx.env?.ALS_PERSOON ?? null;
@@ -199,7 +203,7 @@ export async function verwittig(ctx, {
   }
 
   const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, {
-    onderwerp, inhoud, kort, vrij, mailInhoud: als ? null : mailInhoud, wachten: { dringend, geldigTot, altijd },
+    onderwerp, inhoud, kort, vrij, antwoordAan, mailInhoud: als ? null : mailInhoud, wachten: { dringend, geldigTot, altijd },
   });
 
   // De kopie: het onderwerp zegt voor wie, en de mail zegt het nog eens bovenaan.
@@ -215,6 +219,7 @@ export async function verwittig(ctx, {
       mailInhoud: mailInhoud && (async (...x) => `Dit bericht is voor ${naam}.\n\n${await mailInhoud(...x)}`),
       kort: kort ? `Voor ${persoon.voornaam || naam}: ${kort}` : null,
       vrij,
+      antwoordAan,
       wachten: { dringend, geldigTot, altijd },
     });
     if (kopie.verstuurd) ouderBereikt += 1;
@@ -240,8 +245,8 @@ export async function verwittig(ctx, {
   // keer te tonen. `kanaal` zegt wat er bij de persoon zeker aankwam: mail als
   // die vertrok, anders push; kwam het enkel bij de ouders, dan 'mail'.
   await db
-    .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, is_test) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-    .bind(persoon_id, zelf.mail || zelf.uitgesteld || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort, als ? 1 : 0)
+    .prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, activiteit, is_test) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(persoon_id, zelf.mail || zelf.uitgesteld || !zelf.push ? 'mail' : 'push', onderwerp, inhoud, soort, kort, activiteit, als ? 1 : 0)
     .run();
 
   return { verstuurd: true, omgeleid: false, mail: zelf.mail, push: zelf.push, ouders: ouderBereikt, uitgesteld };
@@ -254,7 +259,7 @@ export async function verwittig(ctx, {
  *
  * @returns {{verstuurd, mail, push, uitgesteld?, reden?}}
  */
-async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, vrij = '', mailInhoud = null, wachten = {} }) {
+async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, vrij = '', antwoordAan = null, mailInhoud = null, wachten = {} }) {
   const { db, env } = ctx;
   const { taal } = ontvanger;
   const kop = vertaalBericht(onderwerp, taal, vrij);
@@ -295,7 +300,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, vrij = '
       try {
         // Omgeleid naar het testadres: een link die daar getikt wordt, mag niets bewaren.
         const tekst = mailInhoud ? await mailInhoud(ontvanger, { test: modus === 'omleiden' }) : inhoud;
-        const hoe = await mailOfWacht({ db, env }, { van, naar: bestemming, onderwerp: kop, tekst: vertaalBericht(tekst, taal, vrij), html: mailInhoud ? mailHtml(tekst, taal) : null }, {
+        const hoe = await mailOfWacht({ db, env }, { van, naar: bestemming, onderwerp: kop, tekst: vertaalBericht(tekst, taal, vrij), html: mailInhoud ? mailHtml(tekst, taal) : null, antwoordAan }, {
           ...wachten, persoon_id: modus === 'normaal' ? ontvanger.id : null,
         });
         if (hoe === 'te laat') throw new Error('de daggrens van de mails is bereikt, en later heeft geen zin');
@@ -503,6 +508,11 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
       });
       groep.splice(0, aantal);
     }
+    if (uit.geweigerd?.length) {
+      uitkomst.mislukt += uit.geweigerd.length;
+      await logSchrijfAlle(db, uit.geweigerd.map(({ o, fout: e }) => ({ soort: 'fout', wat: 'bericht versturen mislukt', details: `${o.email}: ${onderwerp} — ${e.message}`, afgehandeld: 0 })));
+      for (const { o } of uit.geweigerd) groep.splice(groep.indexOf(o), 1);
+    }
     uitkomst.verstuurd += uit.verstuurd;
     uitkomst.uitgesteld += uit.uitgesteld;
     if (!groep.length) continue;
@@ -536,7 +546,7 @@ const MAX_ZOEKEN = 16;
  * doen. Krijgt iemand twee keer precies hetzelfde (een ouder met twee kinderen in de
  * ploeg), dan is dat één mail.
  *
- * @param {Array<{persoon_id, onderwerp, inhoud, kort?, mailInhoud?, geldigTot?}>} berichten
+ * @param {Array<{persoon_id, onderwerp, inhoud, kort?, mailInhoud?, geldigTot?, activiteit?, antwoordAan?}>} berichten
  *   hoogstens één per persoon. De velden: zie verwittig().
  * @param {string} [opties.afzender]  krijgt zelf geen mail, maar wel het bericht in
  *   Mijn berichten: zo kan hij nalezen wat hij stuurde. Hij ziet op zijn scherm wie
@@ -622,7 +632,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
       logs.push({ soort: 'beheer', wat: 'bericht via mail, terwijl de voorkeur push is', details: `${o.id}: ${b.onderwerp}` });
     }
     const tekst = kop + (b.mailInhoud ? await b.mailInhoud(o, { test: false }) : b.inhoud);
-    mails.push({ id: o.id, email: o.email, onderwerp, tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, voor: m.voor });
+    mails.push({ id: o.id, email: o.email, onderwerp, tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null, voor: m.voor });
   }
 
   const afzenderAdres = await mailAfzender(db);
@@ -634,6 +644,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
       for (const p of m.voor) later.add(p.id);
     }
     for (const m of uit.teLaat) mislukt(m.email, m.onderwerp, new Error('de daggrens van de mails is bereikt, en later heeft geen zin'));
+    for (const { o: m, fout: e } of uit.geweigerd ?? []) mislukt(m.email, m.onderwerp, e);
     if (!uit.mislukt) return uit.geprobeerd.forEach((m) => kwamAan(m, 'mail'));
     const n = uit.geprobeerd.length;
     // Eén onmogelijk adres, en Resend weigert ze allemaal. Dan telkens in twee: zo
@@ -649,18 +660,18 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
 
   // Eén rij per persoon; een ouder ziet die van zijn kind.
   const rijen = personen.filter((p) => bereikt.has(p.id)).map((p) => {
-    const { onderwerp, inhoud, kort = null } = van.get(p.id);
-    return { id: p.id, kanaal: bereikt.get(p.id), onderwerp, inhoud, kort };
+    const { onderwerp, inhoud, kort = null, activiteit = null } = van.get(p.id);
+    return { id: p.id, kanaal: bereikt.get(p.id), onderwerp, inhoud, kort, activiteit };
   });
   if (afzender) {
-    const { onderwerp, inhoud, kort = null } = berichten[0];
-    rijen.push({ id: afzender, kanaal: 'mail', onderwerp: `Verstuurd: ${onderwerp}`, inhoud, kort, gelezen: 1 });
+    const { onderwerp, inhoud, kort = null, activiteit = null } = berichten[0];
+    rijen.push({ id: afzender, kanaal: 'mail', onderwerp: `Verstuurd: ${onderwerp}`, inhoud, kort, activiteit, gelezen: 1 });
   }
   await db
     .prepare(
-      `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, gelezen_op)
+      `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort, activiteit, gelezen_op)
        SELECT json_extract(value, '$.id'), json_extract(value, '$.kanaal'), json_extract(value, '$.onderwerp'), json_extract(value, '$.inhoud'), ?2,
-              json_extract(value, '$.kort'), CASE WHEN json_extract(value, '$.gelezen') = 1 THEN datetime('now') END FROM json_each(?1)`
+              json_extract(value, '$.kort'), json_extract(value, '$.activiteit'), CASE WHEN json_extract(value, '$.gelezen') = 1 THEN datetime('now') END FROM json_each(?1)`
     )
     .bind(JSON.stringify(rijen), soort)
     .run();
@@ -711,7 +722,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
   for (const { o, b, n } of teksten) {
     // Een link die op het testadres getikt wordt, mag niets bewaren.
     const tekst = `[Omgeleid: bedoeld voor ${n} ontvanger(s)]\n\n${b.mailInhoud ? await b.mailInhoud(o, { test: true }) : b.inhoud}`;
-    mails.push({ id: null, email: omleidadres, onderwerp: vertaalBericht(b.onderwerp, o.taal, b.vrij), tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null });
+    mails.push({ id: null, email: omleidadres, onderwerp: vertaalBericht(b.onderwerp, o.taal, b.vrij), tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null });
   }
   const van = await mailAfzender(db);
   for (let i = 0; i < mails.length; i += 100) {
@@ -729,8 +740,8 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
 }
 
 /** Hetzelfde bericht aan de mensen van één ploeg (0.70.0). Zie verwittigBundel(). */
-export const verwittigPloeg = (ctx, ids, { onderwerp, inhoud, kort = null, geldigTot = null, vrij = '', ...opties }) =>
-  verwittigBundel(ctx, ids.map((persoon_id) => ({ persoon_id, onderwerp, inhoud, kort, geldigTot, vrij })), opties);
+export const verwittigPloeg = (ctx, ids, { onderwerp, inhoud, kort = null, geldigTot = null, vrij = '', activiteit = null, antwoordAan = null, ...opties }) =>
+  verwittigBundel(ctx, ids.map((persoon_id) => ({ persoon_id, onderwerp, inhoud, kort, geldigTot, vrij, activiteit, antwoordAan })), opties);
 
 /**
  * Een bericht naar adressen die geen persoon in de app zijn (0.36.0): de

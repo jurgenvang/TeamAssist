@@ -131,7 +131,7 @@ export async function stuurOpgave(ctx, lijst) {
   const sleutel = await antwoordSleutel(ctx.db, { maken: true });
   const app = await appAdres(ctx.db);
   return verwittigBundel(ctx, lijst.map(([persoon_id, p]) => ({
-    persoon_id, ...tekstOpgave(p, app),
+    persoon_id, ...tekstOpgave(p, app), activiteit: `${p.activiteiten[0].soort}:${p.activiteiten[0].id}`,
     // Na de eerste termijn klopt de mail niet meer.
     geldigTot: alsTijd(new Date(Math.min(...p.activiteiten.map((a) => a.moment)))),
     mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, { ...hoe, app }),

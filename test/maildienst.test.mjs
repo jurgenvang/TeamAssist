@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bouwRechten } from '../src/lib/rechten.js';
-import { maakDb } from './d1.mjs';
+import { maakDb, schemaVoor093 } from './d1.mjs';
 import { verwittig, verwittigVelen, verwittigExtern, verwittigTest } from '../src/lib/verwittigen.js';
 import { mailstand, verstuurWachtrij, totActiviteit, alsTijd, GRENS_LOGREGEL } from '../src/lib/maildienst.js';
 import { mailsTonen } from '../src/routes/admin/mails.js';
@@ -252,7 +252,7 @@ test('de grens is een getal tussen 20 en 50000', async () => {
 });
 
 test('migratie-0.69.0.sql geeft de tabellen van nu, en een tweede keer faalt', () => {
-  const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const lees = (f) => { const t = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'); return f === 'schema.sql' ? schemaVoor093(t) : t; };
   const oud = lees('schema.sql').replace(/CREATE TABLE mail_teller \([\s\S]*?\n\);/, '').replace(/CREATE TABLE mail_wachtrij \([\s\S]*?\n\);/, '');
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db._sqlite; };
   const vorm = (s) => s.prepare(`SELECT name, sql FROM sqlite_master WHERE name IN ('mail_teller', 'mail_wachtrij') ORDER BY name`).all().map((r) => ({ ...r }));

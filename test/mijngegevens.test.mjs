@@ -220,6 +220,9 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
       INSERT INTO app_meldingen (soort, titel, uitleg, belang, persoon_id) VALUES ('idee', 'melding ${p}', 'uitleg', 1, '${p}');
+      INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst) VALUES ('T1', 'S', '${p}', 'iedereen', 'x', 'schreef ${p}');
+      INSERT INTO indeling_ploegen (seizoen, naam, bekend_op) VALUES ('2027-28', 'volgend ${p}', '2027-05-01');
+      INSERT INTO indeling_spelers (seizoen, persoon_id, ploeg_id) SELECT '2027-28', '${p}', id FROM indeling_ploegen WHERE naam = 'volgend ${p}';
       INSERT INTO mail_problemen (gebeurtenis, email, soort, onderwerp) SELECT 'g-${p}', lower(email), 'geweigerd', 'mail ${p}' FROM personen WHERE id = '${p}' AND email IS NOT NULL;
       INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('${p}', 'T1', 'S');
       INSERT INTO logboek (soort, wie, wat) VALUES ('beheer', '${p}', 'actie ${p}');`);
@@ -228,7 +231,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   const { groepen } = (await vraag('/api/mij/inzage')).body;
   assert.deepEqual(groepen.filter((g) => !g.rijen.length).map((g) => g.naam), [], 'elke groep heeft iets');
   const tekst = JSON.stringify(groepen);
-  for (const w of ['auto', 'ploeg', 'mail', 'gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie']) {
+  for (const w of ['auto', 'ploeg', 'mail', 'gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie', 'schreef', 'volgend']) {
     assert.ok(tekst.includes(`${w} mama`), w);
     assert.ok(!tekst.includes(`${w} ander`), w);
   }
@@ -247,7 +250,8 @@ test('elke tabel en kolom met iets over een persoon zit in de inzage', () => {
   const { s } = zetKlaar();
   const tabellen = s.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((t) => t.name);
   const metPersoon = tabellen.filter((t) => s.prepare(`PRAGMA table_info(${t})`).all().some((k) => ['persoon_id', 'ouder_id', 'kind_id', 'wie'].includes(k.name)));
-  assert.deepEqual([...metPersoon, 'personen'].sort(), GROEPEN.flatMap((g) => g.tabellen).sort());
+  // `activiteit_notas` heeft enkel wie ze schreef (`door`).
+  assert.deepEqual([...metPersoon, 'personen', 'activiteit_notas'].sort(), GROEPEN.flatMap((g) => g.tabellen).sort());
   const sql = GROEPEN[0].sql;
   for (const { name } of s.prepare('PRAGMA table_info(personen)').all()) {
     assert.notEqual(new RegExp(`\\b${name}\\b`).test(sql.replace('WHERE id', '')), name in NIET_GETOOND, `${name}: toon het, of zeg waarom niet`);

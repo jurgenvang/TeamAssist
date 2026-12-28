@@ -88,14 +88,17 @@ async function stelBij(db, antwoord) {
     .run();
 }
 
+/** Langs waar de mails vertrekken (S63, 0.93.0): Resend, of Cloudflare als de club dat koos. */
+const dienstVan = async (db, env) => (env?.MAIL && (await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'mail_dienst'`).first('waarde'))) || 'resend';
+
 /** 429: te veel, per dag, per maand of per seconde. Dan is de mail niet slecht, enkel te vroeg. */
 const teVeel = (e) => e?.status === 429;
 
 async function inWachtrij(db, mails, { onderwerp, dringend, geldigTot }) {
   await db
     .prepare(
-      `INSERT INTO mail_wachtrij (persoon_id, email, onderwerp, tekst, html, dringend, geldig_tot)
-       SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), coalesce(json_extract(value, '$.onderwerp'), ?2), json_extract(value, '$.tekst'), json_extract(value, '$.html'),
+      `INSERT INTO mail_wachtrij (persoon_id, email, onderwerp, tekst, html, antwoord_aan, dringend, geldig_tot)
+       SELECT json_extract(value, '$.persoon_id'), json_extract(value, '$.email'), coalesce(json_extract(value, '$.onderwerp'), ?2), json_extract(value, '$.tekst'), json_extract(value, '$.html'), json_extract(value, '$.antwoordAan'),
               ?3, coalesce(json_extract(value, '$.geldigTot'), ?4, datetime('now', '+${GELDIG_DAGEN} days')) FROM json_each(?1)`
     )
     .bind(JSON.stringify(mails), onderwerp, dringend ? 1 : 0, geldigTot)
@@ -127,7 +130,7 @@ async function meldGrens(db) {
 /**
  * Eén mail versturen, of laten wachten.
  *
- * @param {object} mail  { van, naar, onderwerp, tekst, html }
+ * @param {object} mail  { van, naar, onderwerp, tekst, html, antwoordAan? }
  * @param {object} opties
  * @param {string} [opties.persoon_id]  van wie `naar` het adres is. Een wachtende mail volgt dan een nieuw
  *   adres, en vertrekt niet als de berichten intussen niet meer naar de leden gaan.
@@ -139,7 +142,7 @@ export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringe
   if (altijd) await tel(teller(db, env), 1);
   if (altijd || (await neemPlaats(teller(db, env), 1, dringend ? DEEL_DRINGEND : DEEL_GEWOON))) {
     try {
-      await stelBij(teller(db, env), await verstuurMail(mail, env));
+      await stelBij(teller(db, env), await verstuurMail(mail, env, fetch, await dienstVan(db, env)));
       return 'verstuurd';
     } catch (e) {
       await tel(teller(db, env), -1);
@@ -147,7 +150,7 @@ export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringe
     }
   }
   if (geldigTot && geldigTot <= alsTijd(new Date())) return 'te laat';
-  await inWachtrij(db, [{ persoon_id, email: persoon_id ? null : mail.naar, tekst: mail.tekst, html: mail.html ?? null }], { onderwerp: mail.onderwerp, dringend, geldigTot });
+  await inWachtrij(db, [{ persoon_id, email: persoon_id ? null : mail.naar, tekst: mail.tekst, html: mail.html ?? null, antwoordAan: mail.antwoordAan ?? null }], { onderwerp: mail.onderwerp, dringend, geldigTot });
   return 'uitgesteld';
 }
 
@@ -156,31 +159,43 @@ export async function mailOfWacht({ db, env }, mail, { persoon_id = null, dringe
  * @param {Array<{id, email, tekst, onderwerp?, html?, geldigTot?}>} groep  een eigen onderwerp of termijn gaat voor.
  *   Zonder `id` is `email` geen adres van een lid (het testadres).
  * @returns {Promise<{verstuurd: number, uitgesteld: number, geprobeerd: Array, wacht: Array, teLaat: Array, mislukt: Error|null}>}
+ *   `geweigerd`: enkele mails lukten niet, met hun fout, en staan niet in `geprobeerd` (via Cloudflare).
  *   `mislukt`: Resend weigerde `geprobeerd`; de rest wacht wel. `teLaat`: geen plaats, en wachten heeft geen zin
  */
-export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend = false, geldigTot = null }) {
+export async function mailsOfWacht({ db, env }, groep, { van, onderwerp, dringend = false, geldigTot = null, antwoordAan = null }) {
   const deel = dringend ? DEEL_DRINGEND : DEEL_GEWOON;
   const stand = await mailstand(db, env);
   let n = Math.max(0, Math.min(groep.length, (dringend ? stand.dringend : stand.gewoon) - stand.gebruikt));
   if (n && !(await neemPlaats(teller(db, env), n, deel))) n = 0;
   let mislukt = null;
+  let geweigerd = [];
   if (n) {
     try {
-      await stelBij(teller(db, env), await verstuurMailBatch(groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp: o.onderwerp ?? onderwerp, tekst: o.tekst, html: o.html })), env));
+      const uit = await verstuurMailBatch(
+        groep.slice(0, n).map((o) => ({ van, naar: o.email, onderwerp: o.onderwerp ?? onderwerp, tekst: o.tekst, html: o.html, antwoordAan: o.antwoordAan ?? antwoordAan })), env, fetch, await dienstVan(db, env)
+      );
+      geweigerd = (uit?.geweigerd ?? []).map((x) => ({ o: groep[x.plaats], fout: x.fout }));
+      if (geweigerd.length) await tel(teller(db, env), -geweigerd.length);
+      await stelBij(teller(db, env), uit);
     } catch (e) {
       await tel(teller(db, env), -n);
       if (!teVeel(e)) mislukt = e;
       else n = 0;
     }
   }
-  const rest = groep.slice(n);
+  // Te veel voor vandaag is geen slecht adres: dat wacht, zoals bij Resend.
+  const vol = new Set(geweigerd.filter((x) => teVeel(x.fout)).map((x) => x.o));
+  const weg = new Set(geweigerd.map((x) => x.o));
+  geweigerd = geweigerd.filter((x) => !vol.has(x.o));
+  const rest = [...groep.slice(0, n).filter((o) => vol.has(o)), ...groep.slice(n)];
   const nu = alsTijd(new Date());
   const heeftZin = (o) => !((o.geldigTot ?? geldigTot) <= nu && (o.geldigTot ?? geldigTot));
   const wacht = rest.filter(heeftZin);
   if (wacht.length) {
-    await inWachtrij(db, wacht.map((o) => ({ persoon_id: o.id, email: o.id ? null : o.email, onderwerp: o.onderwerp, tekst: o.tekst, html: o.html, geldigTot: o.geldigTot })), { onderwerp: onderwerp ?? '', dringend, geldigTot });
+    await inWachtrij(db, wacht.map((o) => ({ persoon_id: o.id, email: o.id ? null : o.email, onderwerp: o.onderwerp, tekst: o.tekst, html: o.html, geldigTot: o.geldigTot, antwoordAan: o.antwoordAan ?? antwoordAan })), { onderwerp: onderwerp ?? '', dringend, geldigTot });
   }
-  return { verstuurd: mislukt ? 0 : n, uitgesteld: wacht.length, mislukt, geprobeerd: groep.slice(0, n), wacht, teLaat: rest.filter((o) => !heeftZin(o)) };
+  const geprobeerd = groep.slice(0, n).filter((o) => !weg.has(o));
+  return { verstuurd: mislukt ? 0 : geprobeerd.length, uitgesteld: wacht.length, mislukt, geweigerd, geprobeerd, wacht, teLaat: rest.filter((o) => !heeftZin(o)) };
 }
 
 const wis = (db, ids) => db.prepare(`DELETE FROM mail_wachtrij WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).run();
@@ -207,7 +222,7 @@ export async function verstuurWachtrij({ db, env }) {
   const rijen = (
     await db
       .prepare(
-        `SELECT m.id, m.onderwerp, m.tekst, m.html, m.dringend, coalesce(p.email, m.email) AS naar
+        `SELECT m.id, m.onderwerp, m.tekst, m.html, m.antwoord_aan, m.dringend, coalesce(p.email, m.email) AS naar
            FROM mail_wachtrij m LEFT JOIN personen p ON p.id = m.persoon_id
           WHERE (m.persoon_id IS NULL AND m.email IS NOT NULL) OR (?1 = 'normaal' AND p.actief = 1 AND p.email IS NOT NULL)
           ORDER BY m.dringend DESC, m.geldig_tot, m.id LIMIT 100`
@@ -220,11 +235,19 @@ export async function verstuurWachtrij({ db, env }) {
   if (!kies.length || !(await neemPlaats(teller(db, env), kies.length, DEEL_DRINGEND))) return klaar;
 
   const van = await mailAfzender(db);
-  const mails = kies.map((r) => ({ van, naar: r.naar, onderwerp: r.onderwerp, tekst: r.tekst, html: r.html }));
+  const mails = kies.map((r) => ({ van, naar: r.naar, onderwerp: r.onderwerp, tekst: r.tekst, html: r.html, antwoordAan: r.antwoord_aan }));
+  const dienst = await dienstVan(db, env);
   try {
-    await stelBij(teller(db, env), await verstuurMailBatch(mails, env));
-    await wis(db, kies.map((r) => r.id));
-    return { ...klaar, verstuurd: kies.length };
+    const uit = await verstuurMailBatch(mails, env, fetch, dienst);
+    const mis = uit?.geweigerd ?? [];
+    // Een storing of een volle dag: straks opnieuw. Een slecht adres: weg, met een regel in het logboek.
+    const slecht = mis.filter((x) => x.fout.status === 400);
+    const blijft = new Set(mis.filter((x) => x.fout.status !== 400).map((x) => x.plaats));
+    if (mis.length) await tel(teller(db, env), -mis.length);
+    await stelBij(teller(db, env), uit);
+    for (const x of slecht) await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${mails[x.plaats].naar}: ${mails[x.plaats].onderwerp} — ${x.fout.message}`, afgehandeld: 0 });
+    await wis(db, kies.filter((_, i) => !blijft.has(i)).map((r) => r.id));
+    return { ...klaar, verstuurd: kies.length - mis.length };
   } catch (e) {
     await tel(teller(db, env), -kies.length);
     if (teVeel(e)) return klaar;
@@ -235,7 +258,7 @@ export async function verstuurWachtrij({ db, env }) {
   for (const [i, mail] of mails.slice(0, LOS_PER_RONDE).entries()) {
     if (!(await neemPlaats(teller(db, env), 1, DEEL_DRINGEND))) break;
     try {
-      await stelBij(teller(db, env), await verstuurMail(mail, env));
+      await stelBij(teller(db, env), await verstuurMail(mail, env, fetch, dienst));
       klaar.verstuurd += 1;
     } catch (e) {
       await tel(teller(db, env), -1);

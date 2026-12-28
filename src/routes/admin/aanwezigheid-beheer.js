@@ -44,6 +44,7 @@ async function meldSelectiePublicatie(ctx, wed) {
   const berichten = (roster.results ?? []).map(({ persoon_id }) => ({
     persoon_id,
     onderwerp,
+    activiteit: `wedstrijd:${wed.id}`,
     inhoud: geselecteerdeIds.has(persoon_id)
       ? `Je staat op de selectie voor de wedstrijd van ${beschrijving}.${afspraak ? `\n\n${afspraak}` : ''}`
       : `De selectie voor de wedstrijd van ${beschrijving} is bekend. Je staat er deze keer niet bij.`,

@@ -1712,4 +1712,13 @@ zonder antwoord —|sans réponse —|without an answer —
 zonder antwoord|sans réponse|without an answer
 te fluiten: kan je? —|à siffler : tu peux ? —|to officiate: can you? —
 te fluiten: kan {}? —|à siffler : {} peut ? —|to officiate: can {}? —
+Wat je aan je ploeg schreef|Ce que tu as écrit à ton équipe|What you wrote to your team
+Ploeg van volgend seizoen|Équipe de la saison prochaine|Next season's team
+De beheerders en de coördinatoren. Eens bekendgemaakt ook jij en je ouders.|Les administrateurs et les coordinateurs. Une fois annoncée, toi et tes parents aussi.|The administrators and coordinators. Once announced, you and your parents too.
+De begeleiding van de ploeg. Een nota ook de spelers en hun ouders.|L'encadrement de l'équipe. Une note, aussi les joueurs et leurs parents.|The team staff. A note, also the players and their parents.
+Tot {} na dat seizoen.|Jusqu'au {} après cette saison.|Until {} after that season.
+Berichten en nota's die je als begeleider schreef.|Les messages et notes que tu as écrits comme encadrant.|Messages and notes you wrote as team staff.
+Ze nalezen en opnieuw gebruiken.|Les relire et les réutiliser.|Rereading and reusing them.
+In welke ploeg je volgend seizoen zou spelen.|Dans quelle équipe tu jouerais la saison prochaine.|Which team you would play in next season.
+Het nieuwe seizoen voorbereiden.|Préparer la nouvelle saison.|Preparing the new season.
 `;

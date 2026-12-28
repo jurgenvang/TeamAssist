@@ -274,5 +274,5 @@ export function tekstSluiting({ zaal, van, tot, reden, actie }, trainingen) {
 }
 
 export const stuurSluiting = (ctx, plan, wat) =>
-  verwittigBundel(ctx, [...plan.perPersoon].map(([persoon_id, trainingen]) => ({ persoon_id, ...tekstSluiting(wat, trainingen) })), { soort: 'training', dringend: true })
+  verwittigBundel(ctx, [...plan.perPersoon].map(([persoon_id, trainingen]) => ({ persoon_id, ...tekstSluiting(wat, trainingen), activiteit: `training:${trainingen[0].id}` })), { soort: 'training', dringend: true })
     .catch(() => ({ verstuurd: 0, uitgesteld: 0, niet: plan.perPersoon.size }));

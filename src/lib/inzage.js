@@ -131,6 +131,18 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
+    naam: 'Wat je aan je ploeg schreef', tabellen: ['ploegberichten', 'activiteit_notas'], wie: 'De begeleiding van de ploeg. Een nota ook de spelers en hun ouders.',
+    hoelang: 'Tot {opkuis} na het seizoen.',
+    sql: `SELECT verstuurd AS wanneer, 'bericht' AS soort, onderwerp, tekst FROM ploegberichten WHERE persoon_id = ?1
+          UNION ALL SELECT gewijzigd, 'nota bij een ' || soort, NULL, tekst FROM activiteit_notas WHERE door = ?1 ORDER BY 1 DESC`,
+  },
+  {
+    naam: 'Ploeg van volgend seizoen', tabellen: ['indeling_spelers'], wie: 'De beheerders en de coördinatoren. Eens bekendgemaakt ook jij en je ouders.',
+    hoelang: 'Tot {opkuis} na dat seizoen.',
+    // Zolang ze niet bekend is, is er niets beslist. Zoals bij een selectie.
+    sql: `SELECT i.seizoen, p.naam AS ploeg FROM indeling_spelers i JOIN indeling_ploegen p ON p.id = i.ploeg_id WHERE i.persoon_id = ?1 AND p.bekend_op IS NOT NULL`,
+  },
+  {
     naam: 'Meldingen over de app', tabellen: ['app_meldingen'], priveVoorOuder: true, wie: 'Wie de techniek van de app opvolgt, zonder je naam.',
     hoelang: 'Tot een jaar nadat ze afgesloten is, of tot je vertrek. Daarna blijft ze zonder je naam bewaard.',
     sql: `SELECT aangemaakt, CASE soort WHEN 'idee' THEN 'idee' ELSE 'probleem' END AS soort, titel, uitleg, gebeurd, belang, scherm, versie, toestel, rol, status, prioriteit, antwoord, gewijzigd

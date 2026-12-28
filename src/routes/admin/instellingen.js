@@ -48,6 +48,12 @@ export const INSTELBAAR = {
     techniek: true, soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
     uitleg: 'Het gratis plan van Resend laat er 100 toe, aanmeldcodes inbegrepen. Wat er niet bij kan, vertrekt later. Neem je een betalend plan, zet hier dan een hoger getal.',
   },
+  // Langs waar (S63, 0.93.0, src/lib/mailer.js). De stappen staan in de README.
+  mail_dienst: {
+    techniek: true, soort: 'keuze', groep: 'Berichten', naam: 'Mails vertrekken via', standaard: 'resend',
+    keuzes: ['resend', 'cloudflare'], namen: ['Resend', 'Cloudflare, met Resend als reserve'],
+    uitleg: 'Cloudflare vraagt het betalende plan van Workers. De stappen staan in de README bij "Mails via Cloudflare". Zolang die niet gezet zijn, vertrekt alles via Resend.',
+  },
   // Het eigen account bij de bond (0.73.0, src/routes/bondaccount.js).
   bond_account: {
     soort: 'keuze', groep: 'Basketbal Vlaanderen', naam: 'Eigen account van de bond invullen kan door', standaard: 'begeleiding',
@@ -141,6 +147,10 @@ export async function instellingBewaren(ctx) {
 
   if (def.soort === 'keuze' && !def.keuzes.includes(waarde)) {
     return fout(400, `waarde moet een van deze zijn: ${def.keuzes.join(', ')}`);
+  }
+
+  if (sleutel === 'mail_dienst' && waarde === 'cloudflare' && !ctx.env?.MAIL) {
+    return fout(400, 'de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen in de README');
   }
 
   if (def.soort === 'getal' && !(/^\d{1,6}$/.test(waarde) && Number(waarde) >= def.van && Number(waarde) <= def.tot)) {

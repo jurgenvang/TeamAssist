@@ -81,7 +81,7 @@ test('een IT-beheerder komt aan geen enkele route met personen, ploegen of rolle
 
 test('technische instellingen zijn van de IT-beheerder, de rest van de club', async () => {
   const db = zetKlaar();
-  const TECHNISCH = ['app_adres', 'club_guid', 'mail_afzender', 'mail_daggrens'];
+  const TECHNISCH = ['app_adres', 'club_guid', 'mail_afzender', 'mail_daggrens', 'mail_dienst'];
   const sleutels = async (id) => Object.keys((await van(instellingenTonen({ db, rechten: await rechten(db, id) }))).instellingen).sort();
   assert.deepEqual(await sleutels('ivo'), TECHNISCH);
   assert.deepEqual(await sleutels('baas'), Object.keys(INSTELBAAR).filter((k) => !TECHNISCH.includes(k)).sort());

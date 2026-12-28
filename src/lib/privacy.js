@@ -28,6 +28,8 @@ export const WAT_EN_WAAROM = {
   Vervoer: ['Of je naar een uitwedstrijd rijdt, met hoeveel plaatsen, en wie er meerijdt.', 'Ouders samen laten rijden.'],
   Activiteiten: ['Of je naar een activiteit van de club of je ploeg komt.', 'Weten voor hoeveel mensen we iets organiseren.'],
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],
+  'Wat je aan je ploeg schreef': ['Berichten en nota\'s die je als begeleider schreef.', 'Ze nalezen en opnieuw gebruiken.'],
+  'Ploeg van volgend seizoen': ['In welke ploeg je volgend seizoen zou spelen.', 'Het nieuwe seizoen voorbereiden.'],
   'Meldingen over de app': ['Wat niet werkt of beter kan volgens jou, met het scherm, je toestel en je rol.', 'De app verbeteren en je laten weten wat ermee gebeurt.'],
   'Mijn club': ['Welke andere ploegen je volgt.', 'Je hun kalender tonen.'],
   'Fluiten: beschikbaar': ['Wanneer je kan fluiten.', 'Scheidsrechters vinden.'],

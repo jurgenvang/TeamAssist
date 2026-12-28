@@ -86,6 +86,12 @@ export async function kuisRedenenOp(db, vandaag = new Date().toISOString().slice
     `DELETE FROM vervoer_passagiers WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
     `DELETE FROM vervoer_autos WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
     `DELETE FROM activiteit_antwoorden WHERE activiteit_id IN (SELECT id FROM activiteiten WHERE coalesce(tot, datum) < ?)`,
+    // Wat de begeleiding schreef (0.93.0).
+    `DELETE FROM ploegberichten WHERE verstuurd < ?`,
+    `DELETE FROM activiteit_notas WHERE soort = 'training' AND NOT EXISTS (SELECT 1 FROM trainingen t WHERE t.id = activiteit_id AND t.datum >= ?)`,
+    `DELETE FROM activiteit_notas WHERE soort = 'wedstrijd' AND NOT EXISTS (SELECT 1 FROM wedstrijden w WHERE w.id = activiteit_id AND w.datum >= ?)`,
+    // Een indeling voor een seizoen dat al gedaan is.
+    `DELETE FROM indeling_ploegen WHERE seizoen < substr(?, 1, 4)`,
   ];
   let extra = 0;
   for (const sql of rest) extra += (await db.prepare(sql).bind(grens).run()).meta?.changes ?? 0;
@@ -191,6 +197,11 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM ouder_vragen WHERE kind_id = ? OR aanvrager_id = ?`).bind(id, id).run();
     // Sinds 0.89.0: het probleem blijft nuttig, van wie het kwam niet.
     await db.prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
+    // Sinds 0.93.0: wat hij aan zijn ploeg schreef, blijft voor de ploeg staan tot de opkuis van het seizoen.
+    await db.prepare(`UPDATE activiteit_notas SET door = NULL WHERE door = ?`).bind(id).run();
+    await db.prepare(`UPDATE ploegberichten SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM indeling_spelers WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE indeling_spelers SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE personen SET foto_door = NULL WHERE foto_door = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 

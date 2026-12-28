@@ -73,7 +73,7 @@ export async function trainingToevoegen(ctx) {
 
   const geldigTot = totActiviteit(na.datum, na.begin);
   const berichtBegeleiding = tekstWijziging(gegevens);
-  const b = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, vrij: reden, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
+  const b = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, vrij: reden, activiteit: `training:${uit.meta.last_row_id}`, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
     .catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: rijen.length, reden: String(e?.message ?? e) }));
   await meldZaalbeheer(ctx, zaal, { ...tekstZaalbeheer({ ...gegevens, wie: naam(persoon), waarschuwingen: plan.waarschuwingen }), geldigTot });
   const berichten = { verstuurd: b.verstuurd, uitgesteld: b.uitgesteld, omgeleid: b.omgeleid ?? 0, niet: b.niet, reden: b.reden };

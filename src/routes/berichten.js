@@ -6,6 +6,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { inDoelgroep } from '../lib/doelgroep.js';
+import { brusselDatum } from '../lib/klok.js';
 import { meelezenSql } from '../lib/namens.js';
 
 const KORT_MAX = 160;
@@ -32,18 +33,28 @@ function zichtbaarVoor(param = '?1') {
                          WHERE ok.ouder_id = ${param} AND ${meelezenSql('p')}))`;
 }
 
+/**
+ * Waarover het gaat (S48, 0.93.0), enkel als dat nog moet komen: wat voorbij is, staat
+ * niet meer in Mijn agenda, en dan zou de knop nergens naartoe gaan.
+ */
+const DAG = (tabel) => `(SELECT x.datum FROM ${tabel} x WHERE x.id = CAST(substr(b.activiteit, instr(b.activiteit, ':') + 1) AS INTEGER))`;
+const NOG_TE_DOEN = `CASE WHEN b.activiteit IS NOT NULL AND CASE substr(b.activiteit, 1, instr(b.activiteit, ':') - 1)
+    WHEN 'training' THEN ${DAG('trainingen')} WHEN 'wedstrijd' THEN ${DAG('wedstrijden')}
+    WHEN 'activiteit' THEN (SELECT coalesce(x.tot, x.datum) FROM activiteiten x WHERE x.id = CAST(substr(b.activiteit, 12) AS INTEGER)) END >= ?2
+  THEN b.activiteit END`;
+
 /** GET /api/berichten — wat ik ontving, nieuwste eerst. */
 export async function berichtenTonen(ctx) {
   const { db, persoon } = ctx;
   const rijen = await db
     .prepare(
-      `SELECT b.id, b.persoon_id, b.soort, b.onderwerp, b.kort, b.inhoud, b.verzonden, b.gelezen_op,
+      `SELECT b.id, b.persoon_id, b.soort, b.onderwerp, b.kort, b.inhoud, b.verzonden, b.gelezen_op, ${NOG_TE_DOEN} AS activiteit,
               k.voornaam AS kind_voornaam, k.achternaam AS kind_achternaam
          FROM berichten b JOIN personen k ON k.id = b.persoon_id
         WHERE ${zichtbaarVoor('?1')}
         ORDER BY b.id DESC LIMIT 100`
     )
-    .bind(persoon.id)
+    .bind(persoon.id, brusselDatum())
     .all();
   const berichten = (rijen.results ?? []).map((r) => {
     const kort = korteRegel(r.kort, r.inhoud);
@@ -57,6 +68,7 @@ export async function berichtenTonen(ctx) {
       inhoud: String(r.inhoud ?? '').trim() && String(r.inhoud).trim() !== kort ? r.inhoud : null,
       verzonden: r.verzonden,
       gelezen: Boolean(r.gelezen_op),
+      activiteit: r.activiteit ?? null,
       // Een bericht van een kind: voor wie het eigenlijk was. Verwijderen kan
       // enkel het kind zelf.
       voor: r.persoon_id === persoon.id ? null : `${r.kind_voornaam} ${r.kind_achternaam}`.trim(),

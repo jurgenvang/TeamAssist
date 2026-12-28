@@ -476,6 +476,7 @@ export async function verwittigAanduiding(ctx, official, w) {
   const uit = await verwittig(ctx, {
     persoon_id: official.id,
     soort: 'aanduiding',
+    activiteit: `wedstrijd:${w.id}`,
     onderwerp: `Aangeduid: ${w.ploeg} — ${w.tegenstander ?? ''}`.trim(),
     kort: `${dagTekst(w.datum)} om ${w.begin}${w.locatie_tekst ? ` — ${w.locatie_tekst}` : ''}`,
     inhoud:

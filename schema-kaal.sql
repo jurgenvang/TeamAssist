@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS indeling_spelers;
+DROP TABLE IF EXISTS indeling_ploegen;
+DROP TABLE IF EXISTS ploegberichten;
+DROP TABLE IF EXISTS activiteit_notas;
 DROP TABLE IF EXISTS app_meldingen;
 DROP TABLE IF EXISTS ledenbestand_invoer;
 DROP TABLE IF EXISTS ouder_vragen;
@@ -247,6 +251,7 @@ CREATE TABLE berichten (
   soort      TEXT,
   kort       TEXT,
   gelezen_op TEXT,
+  activiteit TEXT,
   is_test    INTEGER NOT NULL DEFAULT 0 CHECK (is_test IN (0, 1)),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
@@ -268,6 +273,7 @@ CREATE TABLE mail_wachtrij (
   dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
   geldig_tot TEXT NOT NULL,
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  antwoord_aan TEXT,
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (persoon_id IS NOT NULL OR email IS NOT NULL)
 );
@@ -295,6 +301,7 @@ CREATE TABLE mededelingen (
   doelgroep   TEXT NOT NULL DEFAULT 'iedereen'
               CHECK (doelgroep IN ('iedereen', 'begeleiding', 'ploeg')),
   team_guid   TEXT,
+  ploegen     TEXT,
   seizoen     TEXT,
   geldig_tot  TEXT NOT NULL,
   gezet_door  TEXT NOT NULL,
@@ -838,6 +845,9 @@ CREATE TABLE activiteiten (
   antwoord     INTEGER NOT NULL DEFAULT 1 CHECK (antwoord IN (0, 1)),
   status       TEXT NOT NULL DEFAULT 'gepland' CHECK (status IN ('gepland', 'afgelast')),
   gemaakt_door TEXT,
+  plaatsen     INTEGER CHECK (plaatsen BETWEEN 1 AND 1000),
+  inschrijven_tot TEXT,
+  prijs        TEXT,
   aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code),
   CHECK (tot IS NULL OR tot >= datum)
@@ -983,3 +993,51 @@ CREATE TABLE app_meldingen (
 
 CREATE INDEX idx_app_meldingen_status ON app_meldingen (status, id);
 CREATE INDEX idx_app_meldingen_persoon ON app_meldingen (persoon_id);
+
+CREATE TABLE activiteit_notas (
+  soort         TEXT NOT NULL CHECK (soort IN ('training', 'wedstrijd')),
+  activiteit_id INTEGER NOT NULL,
+  tekst         TEXT NOT NULL,
+  door          TEXT,
+  gewijzigd     TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (soort, activiteit_id),
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+CREATE TABLE ploegberichten (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  team_guid  TEXT NOT NULL,
+  seizoen    TEXT NOT NULL,
+  persoon_id TEXT,
+  groep      TEXT NOT NULL,
+  onderwerp  TEXT NOT NULL,
+  tekst      TEXT NOT NULL,
+  dringend   INTEGER NOT NULL DEFAULT 0 CHECK (dringend IN (0, 1)),
+  ontvangers INTEGER NOT NULL DEFAULT 0,
+  verstuurd  TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_ploegberichten_team ON ploegberichten (team_guid, seizoen, id);
+
+CREATE TABLE indeling_ploegen (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  seizoen   TEXT NOT NULL,
+  naam      TEXT NOT NULL,
+  bekend_op TEXT,
+  UNIQUE (seizoen, naam)
+);
+
+CREATE TABLE indeling_spelers (
+  seizoen    TEXT NOT NULL,
+  persoon_id TEXT NOT NULL,
+  ploeg_id   INTEGER NOT NULL,
+  door       TEXT,
+  gewijzigd  TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (seizoen, persoon_id),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (ploeg_id) REFERENCES indeling_ploegen (id) ON DELETE CASCADE,
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_indeling_spelers_ploeg ON indeling_spelers (ploeg_id);

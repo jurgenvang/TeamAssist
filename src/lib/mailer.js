@@ -6,6 +6,10 @@
 // doet enkel het versturen zelf, zonder databanktoegang, zodat ze apart en
 // zonder netwerk te testen is (met een eigen fetcher meegegeven, zoals overal
 // elders in dit project waar een externe dienst wordt aangeroepen).
+//
+// Sinds 0.93.0 (S63) ook via Cloudflare, als `dienst` 'cloudflare' is en de binding
+// MAIL bestaat (wrangler.toml). Dat vraagt het betalende plan van Workers. Lukt het
+// daar niet, dan vertrekt dezelfde mail via Resend, zolang die sleutel er is.
 
 /**
  * Het antwoord van Resend. `gebruikt`: hoeveel mails er vandaag al weg zijn, ook die
@@ -19,17 +23,53 @@ async function lees(antwoord) {
   return { ...(await antwoord.json()), gebruikt: Number(antwoord.headers?.get('x-resend-daily-quota')) || null };
 }
 
-export async function verstuurMail({ van, naar, onderwerp, tekst, html = null }, env, fetcher = fetch) {
-  const antwoord = await fetcher('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({ from: van, to: naar, subject: onderwerp, text: tekst, ...(html ? { html } : {}) }),
-  });
+const body = (m) => ({
+  from: m.van, to: m.naar, subject: m.onderwerp, text: m.tekst, ...(m.html ? { html: m.html } : {}), ...(m.antwoordAan ? { reply_to: m.antwoordAan } : {}),
+});
 
-  return lees(antwoord);
+const resend = async (pad, inhoud, env, fetcher) =>
+  lees(await fetcher(`https://api.resend.com/${pad}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify(inhoud),
+  }));
+
+/** Welke codes van Cloudflare gelijk zijn aan een 429 of een 400 van Resend. De rest is een storing. */
+const STATUS = {
+  E_RATE_LIMIT_EXCEEDED: 429, E_DAILY_LIMIT_EXCEEDED: 429,
+  E_VALIDATION_ERROR: 400, E_RECIPIENT_SUPPRESSED: 400, E_CONTENT_TOO_LARGE: 400,
+};
+/** Zoveel mails tegelijk naar Cloudflare: er is geen batch, elke mail is een oproep. */
+const TEGELIJK = 6;
+
+/** 'Naam <adres>' zoals Cloudflare het wil. */
+export function alsAdres(tekst) {
+  const m = /^\s*"?([^"<]*?)"?\s*<([^<>\s]+)>\s*$/.exec(String(tekst ?? ''));
+  if (!m) return String(tekst ?? '').trim();
+  return m[1] ? { name: m[1], email: m[2] } : m[2];
+}
+
+async function cloudflare(m, env) {
+  try {
+    await env.MAIL.send({
+      from: alsAdres(m.van), to: m.naar, subject: m.onderwerp, text: m.tekst, ...(m.html ? { html: m.html } : {}), ...(m.antwoordAan ? { replyTo: m.antwoordAan } : {}),
+    });
+    return null;
+  } catch (e) {
+    return Object.assign(new Error(`Cloudflare gaf ${e?.code ?? 'een fout'}: ${e?.message ?? ''}`.slice(0, 300)), { status: e instanceof TypeError ? 400 : STATUS[e?.code] ?? 500 });
+  }
+}
+
+export const viaCloudflare = (dienst, env) => dienst === 'cloudflare' && Boolean(env?.MAIL);
+
+export async function verstuurMail(mail, env, fetcher = fetch, dienst = 'resend') {
+  if (viaCloudflare(dienst, env)) {
+    const e = await cloudflare(mail, env);
+    if (!e) return { dienst: 'cloudflare' };
+    // Een adres dat niet deugt, deugt bij Resend ook niet.
+    if (!env.RESEND_API_KEY || e.status === 400) throw e;
+  }
+  return resend('emails', body(mail), env, fetcher);
 }
 
 /**
@@ -38,18 +78,28 @@ export async function verstuurMail({ van, naar, onderwerp, tekst, html = null },
  * zou per ontvanger een uitgaande oproep kosten, en een Worker mag er per
  * aanroep maar een beperkt aantal doen.
  *
- * @param {Array<{van, naar, onderwerp, tekst, html?}>} mails  hoogstens honderd
+ * Via Cloudflare is het een oproep per mail. Dan kan een deel lukken en een deel niet:
+ * wat niet lukte, gaat in één keer naar Resend. Lukt ook dat niet, dan staat het in
+ * `geweigerd`, met de plaats in de lijst. Nooit een fout voor het geheel: anders zou
+ * wie zijn mail al heeft, hem nog eens krijgen.
+ *
+ * @param {Array<{van, naar, onderwerp, tekst, html?, antwoordAan?}>} mails  hoogstens honderd
+ * @returns {Promise<{gebruikt?: number, geweigerd?: Array<{plaats: number, fout: Error}>}>}
  */
-export async function verstuurMailBatch(mails, env, fetcher = fetch) {
+export async function verstuurMailBatch(mails, env, fetcher = fetch, dienst = 'resend') {
   if (mails.length > 100) throw new Error('hoogstens honderd mails per batch');
-  const antwoord = await fetcher('https://api.resend.com/emails/batch', {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(mails.map((m) => ({ from: m.van, to: m.naar, subject: m.onderwerp, text: m.tekst, ...(m.html ? { html: m.html } : {}) }))),
-  });
-
-  return lees(antwoord);
+  if (!viaCloudflare(dienst, env)) return resend('emails/batch', mails.map(body), env, fetcher);
+  const mis = [];
+  for (let i = 0; i < mails.length; i += TEGELIJK) {
+    const fouten = await Promise.all(mails.slice(i, i + TEGELIJK).map((m) => cloudflare(m, env)));
+    fouten.forEach((e, k) => { if (e) mis.push({ plaats: i + k, fout: e }); });
+  }
+  const opnieuw = mis.filter((x) => x.fout.status !== 400);
+  if (!opnieuw.length || !env.RESEND_API_KEY) return { geweigerd: mis };
+  try {
+    await resend('emails/batch', opnieuw.map((x) => body(mails[x.plaats])), env, fetcher);
+    return { geweigerd: mis.filter((x) => x.fout.status === 400) };
+  } catch (e) {
+    return { geweigerd: mis.map((x) => (x.fout.status === 400 ? x : { ...x, fout: e })) };
+  }
 }
