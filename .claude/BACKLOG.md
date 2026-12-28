@@ -211,6 +211,12 @@ is afgesloten, en niet in een druk weekend.
   - **C1, C2, C3, C5, C24** voorlopig niet gekozen.
   - **S41** (nieuw, gevraagd door Jurgen op 28 december 2026) *Mijn agenda* filteren op soort, naast de keuze per gezinslid die er al is
     (0.59.0). Voorstel: een tweede rij knoppen met enkel de soorten die er staan, in lijst, week en maand. Nog niet vrijgegeven.
+  - **C41** (nieuw, vraag van Jurgen op 28 december 2026; de club heeft vermoedelijk Microsoft 365) mails versturen via Microsoft 365 in
+    plaats van Resend. Kan via Microsoft Graph (`sendMail`) vanuit één clubmailbox: 10.000 ontvangers per dag, 30 mails per minuut. Nodig:
+    een beheerder die in Entra een app registreert, beperkt tot die ene mailbox (RBAC for Applications), en een sleutel die vervalt en
+    vernieuwd moet worden. Niet via SMTP: Microsoft zet het gewone wachtwoord daarvoor vanaf eind januari 2027 uit. De aanmeldcodes van
+    Supabase lopen nu wel via SMTP; die gaan dan via de *Send Email Hook* (ook in het gratis plan) naar de eigen Worker. Per club een eigen
+    mailbox. Los van aanmelden met Microsoft (VU). Mailchimp is bekeken en duurder dan Resend. Wacht op: welk abonnement, wie is beheerder.
   - **C39** (nieuw) een aparte module Communicatie, later; inhoud te bepalen. C6, C7, C9, C10 en C28 wachten daarop.
   - **C8** contactlijst: standaard uit; de ploeg ziet enkel wie zelf aanzette, bij een minderjarige enkel de nummers van de ouders.
   - **C31, C17, C36, C32, C11** goedgekeurd: cijfers voor het bestuur, kalender op de website, lijsten afdrukken, digitale lidkaart, Engels en Frans.
