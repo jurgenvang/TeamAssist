@@ -35,6 +35,9 @@
 
 Zonder die sleutels werkt de rest gewoon. De stappen staan in `README.md`.
 
+## Licentie
+TeamAssist staat onder de EUPL-1.2, zoals YOAssist. Zie `LICENSE`, en *Over TeamAssist* in de app.
+
 ## Blijft Nederlands
 De schermen voor beheerders, de handleiding en de technische mails. De aanmeldmail van Supabase bestaat in één taal.
 

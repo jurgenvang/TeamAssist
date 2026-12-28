@@ -6,6 +6,8 @@ bewust niet in deze titel: daar liep het stil achter.
 Dit document beschrijft hoe je TeamAssist opzet en draaiende houdt. Wat elke
 versie toevoegt, staat in de bijhorende `WIJZIGINGEN-x.y.z.md`.
 
+Broncode: https://github.com/jurgenvang/TeamAssist — uitgebracht onder de EUPL-1.2, zie `LICENSE`.
+
 ## Wat er staat
 
 - Het schema voor personen, accounts, rollen, ploegen, spelers,

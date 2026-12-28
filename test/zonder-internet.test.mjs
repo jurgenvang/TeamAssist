@@ -226,3 +226,10 @@ test('de lidkaart: van jezelf en je kinderen, enkel van dit seizoen', async () =
   }
   assert.match(kaartenHtml({ club: '<C>', seizoen: 's', kaarten: [{ naam: 'N', lid_nr: null, ploegen: ['a', 'b'] }] }), /&lt;C&gt;.*nog niet gekend.*Ploegen/s);
 });
+
+test('de licentie: dezelfde in het bestand, in Over TeamAssist en in de README', () => {
+  const lees = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  for (const p of ['LICENSE', 'README.md', 'public/index.html']) assert.match(lees(p), /EUPL-1\.2/, p);
+  for (const p of ['LICENSE', 'public/index.html']) assert.ok(lees(p).includes('https://github.com/jurgenvang/TeamAssist'), p);
+  assert.match(lees('LICENSE-EN.txt'), /^EUROPEAN UNION PUBLIC LICENCE v\. 1\.2/);
+});

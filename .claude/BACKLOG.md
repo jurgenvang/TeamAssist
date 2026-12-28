@@ -21,8 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.88.0 (alles in één versie)** — SQL uitvoeren (`migratie-0.88.0.sql`), controle doorsturen, dan pas `main`. Te kiezen: de licentie (*Over TeamAssist* toont nu enkel
-  © 2026 met de naam van Jurgen; YOAssist gebruikt EUPL-1.2). Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
+- **0.88.0 (alles in één versie)** — SQL uitvoeren (`migratie-0.88.0.sql`), controle doorsturen, dan pas `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
+  Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
   Resend met `RESEND_WEBHOOK_SECRET`, een dienst die `/api/gezond` opvraagt, de kalender op de clubwebsite.
 - **0.87.0** — SQL uitgevoerd, staat op `main`. Nog: de eerste dag per ploeg nakijken bij *Zaalbeheer → Begin van de trainingen*.
 - **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de

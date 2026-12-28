@@ -339,6 +339,7 @@ Bij elke wedstrijd duid je dan aan wie meegaat. Spelers weten het pas als je pub
 bij Programma.|dans Programme.|under Schedule instead.
 Bij|Sous|Under
 Blijft met je naam bewaard, voor de boekhouding van de club.|Reste conservé avec ton nom, pour la comptabilité du club.|Is kept with your name, for the club's accounts.
+Broncode|Code source|Source code
 Bus|Boîte|Box
 bv. Ploegfeest|p. ex. fête d'équipe|e.g. team party
 bv. vertrek aan de sporthal|p. ex. départ à la salle|e.g. leaving from the sports hall
@@ -896,6 +897,7 @@ Je kan voortaan terecht in TeamAssist, de app van {} voor trainingen, wedstrijde
 je kijkt mee: dat kan je niet openen of wijzigen|tu regardes seulement : tu ne peux pas ouvrir ou modifier ceci|you are viewing only: you cannot open or change this
 Je koos nog niet. Zolang je niets zegt, geldt dat niet als ja.|Tu n'as pas encore choisi. Tant que tu ne dis rien, ça ne vaut pas un oui.|You have not chosen yet. As long as you say nothing, it does not count as a yes.
 Je krijgt een mail met een link en een code. Tik op de link of typ de code in de app. Een wachtwoord is er niet.|Tu reçois un e-mail avec un lien et un code. Touche le lien ou tape le code dans l'app. Il n'y a pas de mot de passe.|You get an email with a link and a code. Tap the link or type the code in the app. There is no password.
+Je mag de code gebruiken, aanpassen en doorgeven, onder de voorwaarden van de Europese licentie EUPL-1.2.|Tu peux utiliser, adapter et transmettre le code, aux conditions de la licence européenne EUPL-1.2.|You may use, adapt and share the code, under the terms of the European licence EUPL-1.2.
 Je mag je gegevens inkijken, verbeteren, laten wissen en meenemen. Je mag ook vragen om ze minder te gebruiken, je verzetten tegen het gebruik, en een toestemming weer intrekken.|Tu peux consulter, corriger, faire effacer et emporter tes données. Tu peux aussi demander de les utiliser moins, t'opposer à leur utilisation et retirer une autorisation.|You may view, correct, have erased and take along your data. You may also ask us to use it less, object to its use, and withdraw a permission.
 je mag niet namens deze persoon handelen|tu ne peux pas agir au nom de cette personne|you may not act on behalf of this person
 je mag niet namens deze persoon invullen|tu ne peux pas répondre au nom de cette personne|you may not answer on behalf of this person
@@ -1357,6 +1359,7 @@ TeamAssist houdt voor je club de trainingen, wedstrijden, aanwezigheden en offic
 TeamAssist werkt ook zonder.|TeamAssist fonctionne aussi sans.|TeamAssist works without it too.
 tegen {}|contre {}|vs {}
 Tegenstander|Adversaire|Opponent
+Tekst van de licentie|Texte de la licence|Licence text
 Telefoon|Téléphone|Phone
 Ter plaatse om {}.{}|Sur place à {}.{}|Be there at {}.{}
 Terug naar mijn eigen rollen|Retour à mes propres rôles|Back to my own roles
