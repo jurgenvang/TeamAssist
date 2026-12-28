@@ -143,6 +143,12 @@ is afgesloten, en niet in een druk weekend.
   - **M8** Supabase: nu gratis; het betalende plan komt in de presentatie voor het bestuur (S30).
   - **M14** uitnodigen: alle leden op één dag. Vraagt een betalend plan van Resend en een hogere grens voor de aanmeldmails bij Supabase; ook dat
     komt in de presentatie.
+  - **S17** gsm-nummer: de hele begeleiding (COACH, COORD, PLOEGV), enkel voor de eigen ploeg, en het moet in de privacyverklaring staan.
+  - **S22** bericht aan de ploeg: ook PLOEGV, bij elke ploeg.
+  - **S18** afspraak bij een wedstrijd: standaard 45 minuten vooraf ter plaatse, aan te passen per ploeg. Bij een uitwedstrijd komt de reistijd
+    erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*).
+  - **S19** losse training: de coach voegt ze zelf toe; zaalbeheer en coördinatoren krijgen bericht.
+  - **S20** coach meldt zich af: voorlopig niet gekozen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
