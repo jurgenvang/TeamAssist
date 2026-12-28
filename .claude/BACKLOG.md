@@ -137,9 +137,9 @@ is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
-  bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, en
-  alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, het verschil tussen coach en
-  assistent (`rollen` kent enkel COACH), en of een coach er was (online S20). Voorstel: tarieven met een ingangsdatum, een
+  bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
+  maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
+  assistent (`rollen` kent enkel COACH). Voorstel: tarieven met een ingangsdatum, een
   momentopname bij het afsluiten van de maand zoals bij de officials, en een nieuw recht naast `officials.vergoedingen`. Open vragen, met
   een voorstel, in de online backlog onder *Vergoeding van coaches*.
 - **T36** — meerdere clubs, gevraagd door Jurgen (28 december 2026), plan aanvaard voor de backlog, nog niet vrijgegeven om te bouwen (online:
