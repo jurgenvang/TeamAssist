@@ -69,6 +69,7 @@ import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht } from './routes/admin/ploegbericht.js';
 import { mailsTonen } from './routes/admin/mails.js';
+import { lidkaart } from './routes/lidkaart.js';
 import { gezond } from './routes/gezond.js';
 import { websiteWedstrijden } from './routes/website.js';
 import { nachtNu, nachtSleutel, nachtStuk, nachtTonen } from './routes/admin/nachtbackup.js';
@@ -182,6 +183,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: (c) => sessieStoppen(c) },
 
   { methode: 'GET', pad: '/api/mij', doe: mij },
+  { methode: 'GET', pad: '/api/mij/lidkaart', doe: lidkaart },
   // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt dat na.
   { methode: 'GET', pad: '/api/mij/gegevens', doe: gegevensTonen },
   { methode: 'POST', pad: '/api/mij/gegevens', doe: gegevensBewaren },

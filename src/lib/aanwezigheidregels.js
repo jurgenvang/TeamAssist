@@ -23,6 +23,17 @@ export function opgaveSluit(activiteit, termijnUren) {
 }
 
 /**
+ * Een aanduiding die zonder internet gebeurde, komt later binnen (C34, 0.88.0). Heeft
+ * iemand intussen iets nieuwers gezegd, dan telt dat.
+ * @param {string|null} tijdstip  van wat er al staat, UTC zoals SQLite het schrijft
+ * @param {number|undefined} leeftijd  hoeveel seconden geleden de aanduiding gebeurde
+ */
+export function intussenNieuwer(tijdstip, leeftijd, nu = Date.now()) {
+  if (!(Number(leeftijd) > 0) || !tijdstip) return false;
+  return Date.parse(`${tijdstip.replace(' ', 'T')}Z`) > nu - Number(leeftijd) * 1000;
+}
+
+/**
  * Mag er nog opgegeven worden op dit moment?
  *
  * @param {object} activiteit    { datum, begin }

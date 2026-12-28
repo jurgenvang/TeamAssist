@@ -9,7 +9,7 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
 import { teHerinneren } from './herinneren.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
-import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
+import { GAAT_NIET_DOOR, intussenNieuwer } from '../../lib/aanwezigheidregels.js';
 import { brusselDatum } from '../../lib/klok.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
@@ -222,9 +222,10 @@ export async function vaststellen(ctx) {
   if (!(await speeltMee(db, activiteit, persoon_id))) return fout(400, 'deze persoon speelt niet in deze ploeg');
 
   const bestaand = await db
-    .prepare(`SELECT id FROM aanwezigheden WHERE soort = ? AND activiteit_id = ? AND persoon_id = ?`)
+    .prepare(`SELECT id, vaststelling_tijdstip FROM aanwezigheden WHERE soort = ? AND activiteit_id = ? AND persoon_id = ?`)
     .bind(soort, activiteit_id, persoon_id)
     .first();
+  if (intussenNieuwer(bestaand?.vaststelling_tijdstip, body.leeftijd)) return fout(409, `op ${activiteit.datum} duidde iemand anders intussen al iets aan`);
 
   if (bestaand) {
     await db

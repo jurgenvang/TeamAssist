@@ -14,16 +14,92 @@ const OUDE_OPSLAG = 'teamassist.sessie';
 const TESTROL = 'teamassist.testrol';
 const ALS = 'teamassist.als';
 
+import {
+  configBewaard, configBewaren, magWachten, metWachtrij, mislukt, onthoud, uitGeheugen, uitWacht, wachtrij, wisOffline, zetInWacht,
+} from './offline.js';
+
 export let config = null;
 
 export async function haalConfig() {
-  const antwoord = await fetch('/api/config');
-  config = await antwoord.json();
+  try {
+    config = await (await fetch('/api/config')).json();
+    configBewaren(config);
+  } catch (e) {
+    // Zonder internet volstaat die van de vorige keer (C23).
+    config = configBewaard();
+    if (!config) throw e;
+    verbinding(false);
+  }
   return config;
 }
 
 let toegang = null;
 let lopend = null;
+
+// --- zonder internet (C23 en C34, 0.88.0; zie offline.js) --------------------
+
+let net = true;
+let getoondVan = null; // van wanneer is wat er nu uit het geheugen getoond wordt
+let sturen = null;
+
+const meldNet = () => globalThis.dispatchEvent?.(new Event('teamassist-net'));
+
+function verbinding(is) {
+  const was = net;
+  net = is;
+  if (is) getoondVan = null;
+  if (was !== is) meldNet();
+  if (is) stuurDoor();
+}
+
+/** Wat de balk toont (schermen/offline.js). */
+export const netstand = () => ({ net, getoondVan, wacht: wachtrij().length, mislukt: mislukt() });
+
+/** Als wie kijkt iemand? Van een ander onthoudt dit toestel niets, en wacht er ook niets. */
+const alsZichzelf = () => !alsKeuze()?.id && !testrol();
+
+/** Geen verbinding: uit het geheugen, in de wachtrij, of eerlijk zeggen dat het niet gaat. */
+function zonderNet(pad, methode, body) {
+  verbinding(false);
+  if (alsZichzelf()) {
+    if (methode === 'POST' && magWachten(pad) && zetInWacht(pad, body)) {
+      meldNet();
+      return { status: 200, body: { wacht: true } };
+    }
+    const oud = methode === 'GET' ? uitGeheugen(pad) : null;
+    if (oud) {
+      getoondVan = oud.op;
+      meldNet();
+      return { status: 200, body: oud.body };
+    }
+  }
+  return { status: 503, body: { fout: 'geen internet' } };
+}
+
+/** Stuurt door wat wachtte, in volgorde. Nooit twee keer tegelijk. */
+export function stuurDoor() {
+  if (!sturen && wachtrij().length && alsZichzelf()) {
+    sturen = (async () => {
+      for (const w of wachtrij()) {
+        // Hoe lang geleden, en niet hoe laat: de klok van een toestel kan verkeerd staan.
+        const leeftijd = Math.max(1, Math.round((Date.now() - w.sinds) / 1000));
+        let antwoord;
+        try {
+          antwoord = await voerUit(w.pad, (token) => ({ method: 'POST', headers: kopHeaders(token, { 'content-type': 'application/json' }), body: JSON.stringify({ ...w.body, leeftijd }) }));
+        } catch {
+          return;
+        }
+        // Aangemeld blijven lukt niet, of de server heeft het moeilijk: later opnieuw.
+        if (typeof antwoord === 'string' || antwoord.status === 401 || antwoord.status >= 500) return;
+        uitWacht(w, antwoord.ok ? null : (await antwoord.json().catch(() => null))?.fout ?? `fout ${antwoord.status}`);
+      }
+    })().finally(() => {
+      sturen = null;
+      meldNet();
+    });
+  }
+  return sturen ?? Promise.resolve();
+}
 
 async function sessieOproep(stap, body) {
   return fetch(`/api/sessie/${stap}`, {
@@ -60,6 +136,7 @@ export function vernieuw() {
       try {
         return await alsUitkomst(await sessieOproep('vernieuw'));
       } catch {
+        verbinding(false);
         return 'storing';
       } finally {
         lopend = null;
@@ -114,6 +191,7 @@ export async function afmelden() {
   }
   toegang = null;
   wisOudeSessie();
+  wisOffline();
   bewaarAls(null);
 }
 
@@ -194,10 +272,21 @@ export async function api(pad, methode = 'GET', body = null) {
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
 
-  const antwoord = await voerUit(pad, opties);
+  let antwoord;
+  try {
+    antwoord = await voerUit(pad, opties);
+  } catch {
+    return zonderNet(pad, methode, body);
+  }
   if (antwoord === 'weg') return { status: 401 };
-  if (antwoord === 'storing') return { status: STORING.status, body: { fout: STORING.fout } };
-  return { status: antwoord.status, body: await antwoord.json().catch(() => null) };
+  if (antwoord === 'storing') return net ? { status: STORING.status, body: { fout: STORING.fout } } : zonderNet(pad, methode, body);
+  verbinding(true);
+  const uit = { status: antwoord.status, body: await antwoord.json().catch(() => null) };
+  if (methode === 'GET' && uit.status === 200 && alsZichzelf()) {
+    onthoud(pad, uit.body);
+    uit.body = metWachtrij(pad, uit.body);
+  }
+  return uit;
 }
 
 /**

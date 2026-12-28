@@ -1,12 +1,16 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, vraagAanmeldhulp, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls,
+  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, vraagAanmeldhulp, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls, netstand, config,
 } from './api.js';
 import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { koppelAfdruk } from './afdruk.js';
+import { uitGeheugen } from './offline.js';
+import { koppelOffline } from './schermen/offline.js';
+import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
+import { toonLidkaart } from './schermen/lidkaart.js';
 import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
@@ -51,7 +55,7 @@ import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling,
 import { laadWelkom } from './schermen/welkom.js';
 import { laadClubActiviteiten, koppelClubActiviteiten } from './schermen/activiteiten.js';
 import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
-import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
+import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker, koppelSchil } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
@@ -170,6 +174,7 @@ function toonApp(gegevens) {
 
   startTeller();
   toonMededeling();
+  el('naammenu-lidkaart').hidden = gegevens.lidkaart !== true;
 
   // Vanuit het keuzescherm: de testpersoon instellen. Eén keer openen.
   const fiche = alsKeuze()?.fiche;
@@ -185,6 +190,11 @@ function toonApp(gegevens) {
     history.replaceState(null, '', location.pathname);
     toonBerichten();
   }
+
+  // Als laatste: de rondleiding wijkt voor alles wat al openstaat.
+  startRondleiding(gegevens, {
+    rollen, ploegen, officials: metOfficials, beheer: zichtbareTabbladen(rechten).some((t) => t.groep === 'beheer'), club: el('clubnaam').textContent,
+  });
 }
 
 /**
@@ -339,6 +349,12 @@ const STORING_TEKST =
 async function voltooiAanmelding(start) {
   if (start === 'weg') return toonAanmelden();
   if (start === 'storing') {
+    // Geen internet: wat er de vorige keer stond, is beter dan een aanmeldscherm (C23).
+    const vorige = netstand().net || alsKeuze()?.id ? null : uitGeheugen('/api/mij');
+    if (vorige) {
+      klaarMetLaden();
+      return toonApp(vorige.body);
+    }
     toonAanmelden();
     toon('aanmeldmelding', STORING_TEKST, true);
     return;
@@ -514,6 +530,17 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
   }
 });
 
+el('naammenu-lidkaart').addEventListener('click', () => {
+  sluitNaammenu();
+  toonLidkaart();
+});
+el('naammenu-over').addEventListener('click', () => {
+  sluitNaammenu();
+  toonOver(config);
+});
+koppelRondleiding();
+koppelOffline(() => { if (!el('app').hidden) laadAgenda(); });
+koppelSchil();
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnVergoeding();

@@ -236,7 +236,7 @@ export async function stuurTestbericht() {
   toon('testberichtmelding', 'Bezig met versturen … Dit kan even duren.');
   try {
     const uit = await metGrens(api('/api/mij/testbericht', 'POST', {}));
-    if (uit.status !== 200) return toon('testberichtmelding', uit.body?.fout ?? 'Het testbericht lukte niet.', true);
+    if (uit.status !== 200) return toon('testberichtmelding', uit.status === 503 ? 'Geen antwoord gekregen. Kijk je verbinding na en probeer het nog eens.' : uit.body?.fout ?? 'Het testbericht lukte niet.', true);
     const { tekst, fout } = testberichtTekst(uit.body);
     toon('testberichtmelding', tekst, fout);
   } catch {
@@ -244,6 +244,15 @@ export async function stuurTestbericht() {
   } finally {
     knop.disabled = false;
   }
+}
+
+/**
+ * De service worker, ook zonder meldingen (0.88.0): hij houdt de app zelf bij, zodat ze
+ * opengaat zonder internet. Na het laden, want de app openen gaat voor.
+ */
+export function koppelSchil() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
 
 /** Vanuit een melding: de service worker vraagt de pagina Mijn berichten te openen. */

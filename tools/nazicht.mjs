@@ -189,6 +189,8 @@ db._sqlite.exec(`
 // als die persoon.
 if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
 if (wie === 'zara') db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('zara', 'Zara', 'Zalen', 'zara@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('zara', 'ZAALADM')`);
+// RONDLEIDING=1: iedereen is nieuw (0.88.0). Anders staat de rondleiding over elk scherm.
+if (!process.env.RONDLEIDING) db._sqlite.exec(`UPDATE personen SET rondleiding_op = datetime('now')`);
 const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 

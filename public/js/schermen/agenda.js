@@ -17,7 +17,7 @@
 // Een botsing tussen spelen en fluiten berekent de backend (routes/agenda.js);
 // hier staat ze enkel bij beide kaarten.
 
-import { api } from '../api.js';
+import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, gaatNietDoor, dagTitel } from '../kaart.js';
@@ -63,7 +63,31 @@ export async function laadAgenda() {
   staat.weergave ??= uit.body.weergave ?? 'lijst';
   toonAfwezig(uit.body);
   teken();
+  haalVoorStraks(uit.body);
   return true;
+}
+
+/**
+ * De aanwezigheid van vandaag alvast ophalen voor wie een ploeg begeleidt (C34): in de
+ * zaal zelf is er soms geen internet, en dan is het te laat.
+ */
+export function voorStraks({ begeleiding = [], ploegwerking }, vandaag, max = 3) {
+  if (!ploegwerking) return [];
+  const items = begeleiding.filter((b) => b.functie === 'COACH').flatMap((b) => b.agenda)
+    .filter((it) => it.datum === vandaag && !gaatNietDoor(it) && ['training', 'wedstrijd'].includes(it.soort)).slice(0, max);
+  if (!items.length) return [];
+  // Ook de ploeg en haar programma: zonder die is er geen weg naar de lijst.
+  return [...new Set(['/api/ploegen', ...items.flatMap((it) => [
+    `/api/admin/trainingen?team=${encodeURIComponent(it.team)}`, `/api/admin/wedstrijden?team=${encodeURIComponent(it.team)}`,
+    `/api/admin/aanwezigheid?soort=${it.soort}&activiteit=${Number(it.id)}`,
+  ])])];
+}
+
+let alGehaald = false;
+function haalVoorStraks(gegevens) {
+  if (alGehaald || !netstand().net) return;
+  alGehaald = true;
+  for (const pad of voorStraks(gegevens, new Date().toLocaleDateString('sv-SE'))) api(pad);
 }
 
 /** Eén lijst per dag: deze en volgende maand, met een knop voor wat later komt. */

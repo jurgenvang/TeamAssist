@@ -8,6 +8,7 @@ import { leesVerborgen } from '../lib/tabbladen.js';
 import { isPlatformbeheerder } from '../platform/platform.js';
 import { VERSIE } from '../versie.js';
 import { magTestrolGebruiken, zietRechtentabel } from '../lib/rechten.js';
+import { heeftLidkaart } from './lidkaart.js';
 import { instellingLezen } from './admin/instellingen.js';
 
 /**
@@ -120,5 +121,8 @@ export async function mij(ctx) {
     officials_kinderen: rechten.heeftModule('officials') ? await officialsKinderen(db, persoon.id) : [],
     // Voor de tabbladen die geen recht vragen, zoals Mijn club (0.84.0).
     modules_uit: rechten.modulesUit,
+    // De rondleiding (C20) tot je ze zag of wegklikte, en de lidkaart (C32) voor wie speelt of een kind heeft dat speelt.
+    rondleiding: !als && !persoon.rondleiding_op,
+    lidkaart: await heeftLidkaart(db, persoon.id, seizoen.code),
   });
 }

@@ -111,7 +111,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
       },
       {
         titel: 'Cookies',
-        tekst: ['De app zet één cookie, om je aangemeld te houden. Je keuzes, zoals de donkere modus, blijven op je toestel. Er zijn geen cookies voor reclame of statistieken, en dus ook geen melding daarover. Het logo van de club haalt je toestel op bij Basketbal Vlaanderen.'],
+        tekst: ['De app zet één cookie, om je aangemeld te houden. Je keuzes, zoals de donkere modus, blijven op je toestel. Ook je agenda en, als coach, de aanwezigheden van je ploeg blijven daar hoogstens zeven dagen staan, zodat de app zonder internet werkt. Afmelden wist dat. Er zijn geen cookies voor reclame of statistieken, en dus ook geen melding daarover. Het logo van de club haalt je toestel op bij Basketbal Vlaanderen.'],
       },
       {
         titel: 'Je rechten',

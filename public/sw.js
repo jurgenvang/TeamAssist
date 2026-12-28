@@ -1,10 +1,52 @@
 // Service worker voor TeamAssist (0.29.0, uit YOAssist).
 //
-// Doet één ding: pushmeldingen tonen en de app openen als erop getikt wordt.
-// Bewust geen caching — een lijst die uit een cache komt, is erger dan een
-// lijst die even niet laadt.
+// Doet twee dingen: pushmeldingen tonen, en de app zelf bijhouden (de pagina, de code en
+// de stijl) voor als er geen internet is (C23, 0.88.0). Altijd eerst het net: enkel als
+// dat niet antwoordt, komt er iets uit de cache. Zo loopt er nooit een oude versie.
+// Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js, die er ook
+// bij zegt van wanneer ze zijn.
 
-self.addEventListener('install', () => self.skipWaiting());
+const SCHIL = 'teamassist-schil';
+const HOORT_ERBIJ = /^\/(js|icoon)\/|^\/(stijl\.css|manifest\.json)$/;
+
+async function vul() {
+  const cache = await caches.open(SCHIL);
+  const pagina = await fetch('/');
+  if (!pagina.ok) return;
+  const html = await pagina.clone().text();
+  await cache.put('/', pagina);
+  const bestanden = [...new Set([...html.matchAll(/(?:href|src)="(\/[^"#?]+)"/g)].map((m) => m[1]).filter((p) => HOORT_ERBIJ.test(p)))];
+  await Promise.all(bestanden.map(async (p) => { const r = await fetch(p); if (r.ok) await cache.put(p, r); }));
+}
+
+async function netEerst(verzoek, sleutel) {
+  try {
+    const antwoord = await fetch(verzoek);
+    if (antwoord.ok && antwoord.type === 'basic' && !antwoord.redirected) {
+      const kopie = antwoord.clone();
+      caches.open(SCHIL).then((c) => c.put(sleutel, kopie)).catch(() => {});
+    }
+    return antwoord;
+  } catch (fout) {
+    const oud = await caches.match(sleutel);
+    if (oud) return oud;
+    throw fout;
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate' && url.pathname === '/') event.respondWith(netEerst(request, '/'));
+  else if (HOORT_ERBIJ.test(url.pathname)) event.respondWith(netEerst(request, url.pathname));
+});
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  // Lukt het vullen niet, dan werken de meldingen toch.
+  e.waitUntil(vul().catch(() => {}));
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {

@@ -60,6 +60,7 @@ const MAG_ZONDER = {
   'routes/agenda.js': [1, ZELF],
   'routes/agendalink.js': [2, EEN],
   'routes/berichten.js': [2, ZELF],
+  'routes/lidkaart.js': [1, ZELF],
   'routes/meelezen.js': [2, EEN],
   'routes/mij.js': [1, ZELF],
   'routes/mijngegevens.js': [4, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],

@@ -2,7 +2,7 @@
 // iemand uitsluiten, de selectie en de taken. De lijst van activiteiten zelf
 // staat sinds 0.58.0 in ploeg.js.
 
-import { api } from '../api.js';
+import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonHerinner } from './herinner.js';
 import { kaart, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
@@ -192,6 +192,13 @@ async function iedereen() {
   el('iedereenaanwezig').disabled = true;
   const uit = await api('/api/admin/aanwezigheid/iedereen', 'POST', { soort, activiteit_id: id }).catch(() => ({ status: 0 }));
   el('iedereenaanwezig').disabled = false;
+  if (!netstand().net && soort === 'training') {
+    // Zonder internet: per speler in de wachtrij, met dezelfde regel als de server.
+    for (const s of spelers.filter((x) => !x.vaststelling_status)) {
+      await api('/api/admin/aanwezigheid/vaststellen', 'POST', { soort, activiteit_id: id, persoon_id: s.id, status: s.opgave_status === 'afwezig' ? 'afwezig' : 'aanwezig' });
+    }
+    return toonAanwezigheid(soort, id);
+  }
   if (uit.status !== 200) {
     melding(uit);
     return;

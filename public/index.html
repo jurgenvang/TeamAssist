@@ -12,6 +12,10 @@
 <link rel="modulepreload" href="/js/navigatie.js">
 <link rel="modulepreload" href="/js/paneel.js">
 <link rel="modulepreload" href="/js/afdruk.js">
+<link rel="modulepreload" href="/js/offline.js">
+<link rel="modulepreload" href="/js/schermen/offline.js">
+<link rel="modulepreload" href="/js/schermen/rondleiding.js">
+<link rel="modulepreload" href="/js/schermen/lidkaart.js">
 <link rel="modulepreload" href="/js/schermen/opkomst.js">
 <link rel="modulepreload" href="/js/schermen/oudervragen.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
@@ -129,12 +133,14 @@
         <div class="naammenu-scheiding" id="naammenu-scheiding" hidden></div>
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
+        <button type="button" role="menuitem" id="naammenu-lidkaart" hidden>Mijn lidkaart</button>
         <button type="button" role="menuitem" id="naammenu-gegevens">Mijn gegevens</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
         <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
         <a role="menuitem" id="naammenu-platform" href="/platform.html" hidden>Platformbeheer</a>
         <a role="menuitem" id="naammenu-privacy" href="/privacy.html" data-privacylink hidden>Privacyverklaring</a>
+        <button type="button" role="menuitem" id="naammenu-over">Over TeamAssist</button>
         <button type="button" role="menuitem" id="naammenu-afmelden">Afmelden</button>
       </div>
     </div>
@@ -142,6 +148,9 @@
 </header>
 
 <main>
+  <!-- Geen internet, of iets dat nog wacht (C23 en C34); gevuld door schermen/offline.js -->
+  <p id="offlinebalk" class="testbalk" role="status" hidden></p>
+
   <p id="verhuisd" class="testbalk" hidden><span>TeamAssist heeft een nieuw adres: <a id="verhuisdlink" href="/"></a>. Meld je daar aan en zet de app opnieuw op je beginscherm.</span></p>
 
   <!-- Staat er tot de app klaar is (0.76.1). De tweede regel komt na acht seconden
@@ -1263,6 +1272,39 @@
       </form>
       <div id="berichtenmelding" class="melding" hidden></div>
       <div id="berichtenlijst"></div>
+    </section>
+
+    <!-- De rondleiding, en de uitleg over het beginscherm (C20 en C37, 0.88.0) -->
+    <section id="rondleiding" class="paneel" role="dialog" aria-modal="true" aria-labelledby="rondleidingkop" hidden>
+      <div class="paneel-kop"><h2 id="rondleidingkop" tabindex="-1"></h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <div id="rondleidinginhoud"></div>
+      <div class="knoppenrij">
+        <button type="button" id="rondleidingvolgende">Volgende</button>
+        <button type="button" class="stil" id="rondleidingvorige" hidden>Vorige</button>
+        <button type="button" class="alslink" id="rondleidingoverslaan">Overslaan</button>
+      </div>
+      <p class="klein" id="rondleidingteller"></p>
+    </section>
+
+    <!-- De digitale lidkaart (C32, 0.88.0) -->
+    <section id="lidkaartscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn lidkaart" hidden>
+      <div class="paneel-kop"><h2>Mijn lidkaart</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <div id="lidkaarten"></div>
+    </section>
+
+    <!-- Over TeamAssist (C21, 0.88.0) -->
+    <section id="overscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Over TeamAssist" hidden>
+      <div class="paneel-kop"><h2>Over TeamAssist</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <p>Versie <strong id="overversie"></strong></p>
+      <p>TeamAssist houdt voor je club de trainingen, wedstrijden, aanwezigheden en officials bij.</p>
+      <div class="knoppenrij">
+        <button type="button" class="stil" id="overrondleiding">Rondleiding opnieuw bekijken</button>
+        <button type="button" class="stil" id="overbeginscherm">Op je beginscherm zetten</button>
+      </div>
+      <h3>Van wie is wat</h3>
+      <p>De app is gemaakt door Jurgen van Geijstelen. © 2026.</p>
+      <p>De wedstrijden, uitslagen en rangschikkingen komen van Basketbal Vlaanderen en blijven van hen. De gegevens van de leden zijn van de club, en geen deel van de app.</p>
+      <p>Uitleg staat in de <a href="/handleiding.html">Handleiding</a>.</p>
     </section>
 
     <!-- Mijn vergoeding, bereikbaar via het naammenu (0.38.0) -->

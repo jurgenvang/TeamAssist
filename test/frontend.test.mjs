@@ -443,7 +443,7 @@ test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wa
   const menu = html.slice(html.indexOf('id="naammenu"'), html.indexOf('</header>'));
   const ids = [...menu.matchAll(/id="(naammenu-\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
-    'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-handleiding', 'naammenu-platform', 'naammenu-privacy', 'naammenu-afmelden']);
+    'naammenu-lidkaart', 'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-handleiding', 'naammenu-platform', 'naammenu-privacy', 'naammenu-over', 'naammenu-afmelden']);
   for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als', 'naammenu-platform']) {
     const start = html.indexOf(`id="${id}"`);
     assert.match(html.slice(start, html.indexOf('>', start)), /hidden/, id);
@@ -646,8 +646,9 @@ test('tikken op een melding opent Mijn berichten: een open venster krijgt een bo
   assert.match(app, /luisterNaarServiceWorker\(\{ openBerichten: toonBerichten, nieuwBericht: ververTeller \}\)/);
 });
 
-test('de service worker cachet niets', () => {
-  assert.ok(!/caches\.|addEventListener\('fetch'/.test(sw));
+test('de service worker bewaart nooit gegevens: enkel de app zelf (0.88.0)', () => {
+  assert.ok(!sw.slice(sw.indexOf('const SCHIL')).includes('/api/'));
+  assert.match(sw, /HOORT_ERBIJ = \/\^\\\/\(js\|icoon\)\\\//);
 });
 
 test('de status komt van het abonnement van dit toestel, niet van de voorkeur in de databank', () => {

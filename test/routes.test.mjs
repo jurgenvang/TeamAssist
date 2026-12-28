@@ -69,6 +69,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/agenda',
       // De agendalink (0.57.0): enkel van wie aangemeld is.
       '/api/mij/agendalink',
+      '/api/mij/lidkaart',
       // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt ouder_kind na.
       '/api/mij/gegevens',
       '/api/mij/gegevens',

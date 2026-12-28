@@ -7,7 +7,7 @@
 
 import { magNamens } from '../lib/namens.js';
 import { json, fout, leesJson } from '../lib/http.js';
-import { magOpgaveZetten, bouwOpgave } from '../lib/aanwezigheidregels.js';
+import { magOpgaveZetten, bouwOpgave, intussenNieuwer } from '../lib/aanwezigheidregels.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { antwoordOpActiviteit } from './activiteiten.js';
 
@@ -54,14 +54,14 @@ export async function opgaveZetten(ctx) {
   const { db, persoon: aanroeper, request } = ctx;
   const body = await leesJson(request);
   const { soort, activiteit_id, status, reden, toelichting } = body ?? {};
-  return bewaarOpgave(db, { soort, activiteit_id, voor: body?.persoon_id ?? aanroeper.id, door: aanroeper.id, status, reden, toelichting });
+  return bewaarOpgave(db, { soort, activiteit_id, voor: body?.persoon_id ?? aanroeper.id, door: aanroeper.id, status, reden, toelichting, leeftijd: body?.leeftijd });
 }
 
 /**
  * Eén antwoord bewaren, met alle regels. `door` is nagekeken door de aanroeper:
  * uit het token, of uit een ondertekende link in een mail (antwoord.js).
  */
-export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, viaMail = false }) {
+export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, leeftijd, viaMail = false }) {
   if (!['training', 'wedstrijd', 'activiteit'].includes(soort)) return fout(400, 'soort moet training, wedstrijd of activiteit zijn');
   if (!activiteit_id) return fout(400, 'activiteit_id ontbreekt');
 
@@ -93,6 +93,8 @@ export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoon
     .prepare(`SELECT * FROM aanwezigheden WHERE soort = ? AND activiteit_id = ? AND persoon_id = ?`)
     .bind(soort, activiteit_id, voorPersoonId)
     .first();
+
+  if (intussenNieuwer(huidigeRij?.opgave_tijdstip, leeftijd)) return fout(409, `voor ${activiteit.datum} is er intussen een nieuwer antwoord`);
 
   const toelating = magOpgaveZetten({ huidigeRij, activiteit, teamInstelling });
   if (!toelating.mag) return fout(403, toelating.reden);
