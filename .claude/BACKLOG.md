@@ -154,6 +154,11 @@ is afgesloten, en niet in een druk weekend.
   - **S3** vervoer: ouders regelen het zelf (wie rijdt geeft plaatsen op, anderen nemen er een); de coach ziet wie nog niets heeft.
   - **S4** andere activiteiten: per ploeg door de coach, clubbreed of voor een groep door een beheerder.
   - **S6** gastspeler: niet doen.
+  - **S7** taken: ouders nemen zelf een taak op, de begeleiding kan ook toewijzen; geen automatische verdeling. De taken zelf volgens Jurgen: op
+    verplaatsing enkel DWF/aantekenaar; thuis tijdopnemer, en vanaf U14 ook 24 seconden.
+  - **S8** rangschikking: de stand per ploeg. Eerst nakijken of de bond ze nog geeft (`TeamDetailByGuid` antwoordt sinds november 2026 `null`).
+  - **S21** agenda: lijst (standaard), week en maand; de keuze wordt onthouden.
+  - **S9, S10** zalen: beide, eerst de waarschuwing bij een botsing (coach en zaalbeheerder), daarna het weekoverzicht.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
