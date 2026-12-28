@@ -15,7 +15,9 @@ Antwoord in het Nederlands.
   datamodel of de gebruikerservaring raken vóór je code schrijft, met een
   voorstel en een standaardkeuze in plaats van open vragen. Wat beslist is,
   gaat eerst in `BACKLOG.md`.
-- **Eén pakket per versie, met twee zips**: een volledige en een delta-zip
+- **Geen tussenversies meer** (Jurgen, 28 december 2026): bundel veel punten in één grote versie, met
+  één SQL-bestand en één akkoord. Tussendoor wel committen op de werktak.
+- **Per versie twee zips**: een volledige en een delta-zip
   met `WIJZIGINGEN.md`. Vraag daarna of je doorgaat; bouw niet twee pakketten
   in één beurt. Uitzondering: op 28 december 2026 vroeg Jurgen om de hele goedgekeurde
   backlog te bouwen. Dan volgen de pakketten elkaar op, elk apart getest en
