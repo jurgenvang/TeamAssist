@@ -71,7 +71,6 @@ export async function afspraken(db, ids) {
 async function vraag(sleutel, pad, opties = {}) {
   const antwoord = await fetch(`${DIENST}${pad}`, {
     ...opties,
-    // De sleutel in de header, niet in het adres: een adres komt in logboeken terecht.
     headers: { accept: 'application/json', 'content-type': 'application/json', authorization: sleutel },
     signal: AbortSignal.timeout(15000),
   });
@@ -82,7 +81,9 @@ async function vraag(sleutel, pad, opties = {}) {
 
 /** [lengte, breedte] van een adres, of null. */
 async function zoekPlek(sleutel, adres) {
-  const uit = await vraag(sleutel, `/geocode/search?${new URLSearchParams({ text: adres, 'boundary.country': 'BE', size: '1' })}`);
+  // Adressen opzoeken verwacht de sleutel in het verzoek zelf (0.86.0): zo staat het in hun
+  // documentatie en zo werkt het al in een andere app van Jurgen. De foutmeldingen noemen het pad niet.
+  const uit = await vraag(sleutel, `/geocode/search?${new URLSearchParams({ api_key: sleutel, text: adres, 'boundary.country': 'BE', size: '1' })}`);
   const punt = uit?.features?.[0]?.geometry?.coordinates;
   return Array.isArray(punt) && punt.length >= 2 && punt.every(Number.isFinite) ? punt.slice(0, 2) : null;
 }

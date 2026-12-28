@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
+  rijtijd (0.82.0) kan de sleutel van openrouteservice.org uit de app whats4dinner ook hier dienen.
 - **0.85.0 (databank per club)** — niets te doen tot er een tweede club komt (README, *Een club erbij*). Geen SQL.
 - **0.84.0 (modules)** — kijken bij *Configuratie → Modules*. Alles staat aan; niets te doen als dat zo mag blijven. Geen SQL.
 - **0.83.0 (losse training en zaalbeheerder)** — SQL uitgevoerd, staat op `main`. Nog: bij *Personen* iemand de rol *Zaalbeheerder* geven; tot dan krijgen de clubbeheerders die berichten.
@@ -183,7 +185,7 @@ is afgesloten, en niet in een druk weekend.
   - **S15, S16** ruil tussen officials en beschikbaarheid vanuit de mail: niet doen.
   - **S34** (T37) vergoeding van coaches: assistenten hebben eigen tarieven, ook volgens diploma. Per ploeg een vergoeding, als hoofdcoach of als
     assistent; een vast bedrag geldt voor de persoon in totaal. Te zien voor de coach zelf, FINADM en ADMIN.
-  - **S31, S32** (T36) modules, een databank per club en de platformbeheerder: **alles vóór 1.0.0**. S31 gebouwd in 0.84.0; de databank per club van S32 in 0.85.0, de platformbeheerder volgt in 0.86.0.
+  - **S31, S32** (T36) modules, een databank per club en de platformbeheerder: **alles vóór 1.0.0**. S31 gebouwd in 0.84.0; de databank per club van S32 in 0.85.0, de platformbeheerder in 0.86.0.
   - **C4, C25, C26, C27, C29, C8** goedgekeurd: opkomst als grafiek, rugnummer, overzicht voor de coördinator, toestemming voor foto's, een tweede
     ouder vragen, contactlijst van de ploeg.
   - **C1, C2, C3, C5, C24** voorlopig niet gekozen.
@@ -587,6 +589,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.86.0 | S32, tweede deel — de platformbeheerder (`src/platform/`, `platform.html`, eigen databank `PLATFORM`): clubs, modules per club, ontbrekende SQL, één mailgrens voor alle clubs, en meekijken met toestemming van de club. Geen SQL in de databank van een club |
 | 0.85.0 | S32, eerste deel — een databank per club, gekozen op het adres (`src/clubs.js`, `omgevingVan`), een uurwerk per club, `tools/nieuwe-club.mjs`; geen club meer vast in de code (`src/lib/club.js`). M17 uitgeklaard: gratis 1000 databankopdrachten per aanroep. Geen SQL |
 | 0.84.1 | Het tabblad *Fluiten* heet *YO*, gevraagd door Jurgen (28 december 2026). Het label *Fluiten* op een kaart in Mijn agenda blijft: dat zegt wat iemand die dag doet. Geen SQL |
 | 0.84.0 | S31 — modules die een club kan uitzetten (`src/lib/modules.js`, instelling `modules_uit`): Ledenbeheer, Ploegwerking, Zaalbeheer, Clubkalender, Youth officials, Vergoedingen. Uit neemt de rechten, routes, geplande taken en berichten weg; de gegevens blijven. Besluiten bij het bouwen: seizoen, ploegen, wedstrijden en eigen wedstrijden horen bij de basis; wie de techniek doet, schakelt (ITADM, anders ADMIN), later de platformbeheerder; wat niet zonder een andere module kan, gaat mee uit en komt vanzelf terug; een herstel van een backup zet geen module aan of uit. Drie rechten afgesplitst: `leden.beheren`, `trainingen.plannen`, `wedstrijden.beheren`. Geen SQL |

@@ -4,7 +4,7 @@ import { veilig } from './hulp.js';
 import { dagTijd } from './schermen/meekijken.js';
 
 const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
-const BERICHTEN = { normaal: 'naar de leden', omleiden: 'enkel naar het testadres', uit: 'uit' };
+const BERICHTEN = { normaal: 'gaan naar de leden', omleiden: 'gaan enkel naar het testadres' };
 
 /** Wat aandacht vraagt bij een club, het ergste eerst. */
 export function aandacht(c) {
@@ -27,7 +27,7 @@ export function clubHtml(c) {
     .map((m) => `<li><label class="vinkje"><input type="checkbox" data-club="${veilig(c.code)}" data-module="${veilig(m.code)}"${m.beschikbaar ? ' checked' : ''}> ${veilig(m.naam)}</label>${m.beschikbaar && m.uitgezet ? '<span class="klein">Zette de club zelf uit.</span>' : ''}</li>`)
     .join('');
   return `<section class="platformclub">${kop}${punten}
-    <p>${aantal(c.personen, 'persoon', 'personen')}, ${c.accounts} al aangemeld. Berichten gaan ${BERICHTEN[c.berichten] ?? 'nergens heen'}.</p>
+    <p>${aantal(c.personen, 'persoon', 'personen')}, ${c.accounts} al aangemeld. Berichten ${BERICHTEN[c.berichten] ?? 'staan uit'}.</p>
     <p class="klein">${aantal(c.open, 'open melding', 'open meldingen')} in het logboek, ${aantal(c.wachtend, 'mail wacht', 'mails wachten')}. Laatste taak: ${c.laatste ? dagTijd(c.laatste) : 'nog geen'}.${c.meekijken_tot ? ` Je mag meekijken tot ${dagTijd(c.meekijken_tot)}.` : ''}</p>
     <details><summary>Modules</summary><p class="klein">Wat je uitvinkt, kan de club niet gebruiken. De gegevens blijven bewaard.</p><ul class="lijst-rijen">${modules}</ul></details>
   </section>`;

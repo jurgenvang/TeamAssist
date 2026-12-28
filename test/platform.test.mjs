@@ -187,6 +187,7 @@ test('meekijken vervalt vanzelf: na de termijn, en met wie het toestond', async 
   for (const sql of [
     `UPDATE instellingen SET waarde = datetime('now', '-1 minutes') WHERE sleutel = 'meekijken_tot'`,
     `DELETE FROM rollen WHERE persoon_id = 'baas'`,
+    `UPDATE rollen SET rol = 'YOADM' WHERE persoon_id = 'baas'`,
     `UPDATE personen SET actief = 0 WHERE id = 'baas'`,
   ]) {
     const { vraag, gent } = zetKlaar();
@@ -208,6 +209,11 @@ test('zonder platform is er niets van te zien, en de grens van de mails blijft b
   assert.equal((await vraag('/api/mij', 'bob')).body.platform, false);
   assert.ok((await vraag('/api/admin/instellingen', 'ivo')).body.instellingen.mail_daggrens);
   const met = zetKlaar();
+  // De privacyverklaring noemt het platform enkel als het er is.
+  for (const [z, moet] of [[met, true], [zetKlaar({ platform: false }), false]]) {
+    z.gent._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('privacy_contact', 'p@x.be'), ('privacy_gepubliceerd', '1')`);
+    assert.equal(/platform/.test((await z.vraag('/api/privacy', null)).tekst), moet);
+  }
   assert.equal((await met.vraag('/api/admin/instellingen', 'ivo')).body.instellingen.mail_daggrens, undefined);
   assert.equal((await met.vraag('/api/admin/instellingen', 'ivo', { body: { sleutel: 'mail_daggrens', waarde: '5000' } })).status, 400);
 });

@@ -334,7 +334,8 @@ Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
 *Zaalbeheer → Rijtijd naar uitwedstrijden*. Met een sleutel zoekt de app ze op:
 
 1. Maak een gratis account op https://openrouteservice.org en daar een sleutel
-   (*API key*) voor het gratis plan.
+   (*API key*) voor het gratis plan. Heb je er al een voor een andere app, dan mag je die ook
+   hier gebruiken; ze delen dan de 2.500 aanvragen per dag.
 2. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
    Secrets* → *Add*: type *Secret*, naam `REISTIJD_SLEUTEL`, waarde de sleutel.
 3. In de app: *Configuratie → Instellingen → Vertrekplaats voor een
@@ -685,7 +686,25 @@ Voorbeeld: `gent`, op `gent.clubassist.org`. De code is één woord, kleine lett
 Cloudflare, en de secrets voor meldingen, bondaccounts en rijtijden. Het gratis plan van Cloudflare kent vijf
 uurwerken per account en tien databanken.
 
-**Bij elke versie met SQL**: uitvoeren in **elke** databank, en telkens `schema-controle.sql`.
+**Bij elke versie met SQL**: uitvoeren in **elke** databank, en telkens `schema-controle.sql`. Is er een platform, dan
+zegt het platformbeheer bij welke club er nog iets ontbreekt.
+
+## Het platform (sinds 0.86.0)
+
+Pas nodig vanaf een tweede club. Zonder werkt alles zoals met één club. Een platformbeheerder beheert de clubs: welke modules ze
+kunnen gebruiken, of hun databank en hun geplande taken in orde zijn, en hoeveel mails alle clubs samen versturen. Leden
+ziet hij niet.
+
+1. **Cloudflare**: D1 → *Create* → `teamassist-platform`. Neem de *Database ID* over.
+2. Vul in `platform-schema.sql` onderaan je eigen adres in, in kleine letters, en plak het bestand in de *Console* van die databank.
+   Vergeet je het adres, dan stopt het met een fout. Begin dan opnieuw met een lege databank.
+3. `wrangler.toml`: nog een `[[d1_databases]]`, met `binding = "PLATFORM"` en de *Database ID*. **Pas na stap 2**: vanaf dan tellen
+   alle mails in die databank, en zonder de tabellen vertrekt er geen enkele.
+4. De app openen: onder je naam staat *Platformbeheer* (`/platform.html`, op het adres van elke club).
+
+Meekijken bij een club kan enkel als een clubbeheerder dat toelaat, bij *Configuratie → Platformbeheerder laten meekijken*: één, drie
+of zeven dagen, zonder iets te wijzigen, en het staat in beide logboeken. Ben je zelf lid van die club, dan geldt dat niet: je bent er
+dan wie je bent, met de rollen die je er hebt.
 
 ## Wat er nog niet is
 

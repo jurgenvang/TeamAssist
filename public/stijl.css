@@ -855,7 +855,12 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .handleiding td, .handleiding th { vertical-align: top; }
 /* Het platformbeheer (0.86.0). */
 .platformclub { padding: .9rem 1rem; margin: .6rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); }
-.platformclub h3 { margin: 0; }
+.platformclub h3 { margin: 0; color: var(--inkt); }
+.platformclub details { margin: .6rem 0 0; }
+.platformclub summary { list-style-position: inside; margin-left: 0; }
+.platform main a { color: var(--inkt); }
+.platform li, .platformclub p { overflow-wrap: anywhere; }
+.platform input[type=number] { font: inherit; padding: .6rem .7rem; width: 7rem; color: var(--inkt); background: var(--achtergrond); border: 1px solid var(--lijn); border-radius: var(--radius); }
 .platform h2 { margin-top: 2rem; }
 .handleiding-terug { margin-left: auto; color: inherit; font-size: .85rem; white-space: nowrap; }
 @media print {

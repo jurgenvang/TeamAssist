@@ -316,6 +316,12 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Nagelezen in de documentatie van Cloudflare op 28 december 2026 (M17)**: gratis 1000 databankopdrachten per aanroep (een `batch` is er
   één), 50 oproepen naar buiten per aanroep, vijf uurwerken per account, tien databanken van 500 MB. De 50 die eerder voor de databank
   opdook, geldt voor `fetch`. Daarom krijgt elke club haar eigen minuut: elk uurwerk is een eigen aanroep.
+- **Het platform (0.86.0) staat buiten elke club**: `src/platform/`, met de hele omgeving van Cloudflare. Een gewone route krijgt die nooit. Wat
+  daar over een club naar buiten gaat, zijn aantallen en namen van taken; nooit `taak_runs.melding` of `logboek.details`, want die noemen soms een lid.
+- **De mailteller loopt via `teller(db, env)`** (`maildienst.js`): met een platform tellen alle clubs samen. Geef `env` dus altijd mee aan `mailstand`.
+- **Meekijken is GET, min `NIET` in `src/lib/meekijken.js`.** Een nieuwe route die een export of iets persoonlijks geeft, hoort in die lijst. Een GET
+  die iets wijzigt, zou erdoor glippen.
+- **openrouteservice.org**: `/geocode/search` wil de sleutel als `api_key` in het verzoek, `/v2/matrix` in de kop `authorization`.
 - **De eerste minuut na een push naar `main` geeft Cloudflare nog 404 op een nieuw bestand of een nieuwe route**, ook als `/api/config` de
   nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).

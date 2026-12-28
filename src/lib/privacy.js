@@ -35,7 +35,7 @@ export const WAT_EN_WAAROM = {
 };
 
 /** De hele verklaring, als titels en tekst. `gegevens` is de tabel. */
-export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false }) {
+export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false }) {
   const naam = club || 'De club';
   const adres = contact || '(nog in te vullen)';
   return {
@@ -101,6 +101,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
           'Cloudflare: de app en de databank.',
           'Supabase: het aanmelden. Het kent je e-mailadres en wanneer je je aanmeldde, niet je naam. Je account daar wissen we apart, met de hand.',
           'Resend: het versturen van mails.',
+          ...(platform ? ['De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.'] : []),
         ],
         slot: ['Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.', 'Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.'],
       },
@@ -126,7 +127,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
 }
 
 /** De verklaring met de instellingen van de club, en of ze te lezen mag zijn. */
-export async function privacyVan(db) {
+export async function privacyVan(db, env = null) {
   const lees = (sleutel) => instellingLezen(db, sleutel, '');
   const [club, zetel, contact, aan, dag, extern] = await Promise.all([
     lees('clubnaam'), lees('privacy_zetel'), lees('privacy_contact'), lees('privacy_gepubliceerd'),
@@ -135,5 +136,5 @@ export async function privacyVan(db) {
   const sinds = aan === '1'
     ? await db.prepare(`SELECT date(gewijzigd) AS dag FROM instellingen WHERE sleutel = 'privacy_gepubliceerd'`).first('dag')
     : null;
-  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig' }) };
+  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM) }) };
 }

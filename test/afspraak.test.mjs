@@ -142,7 +142,8 @@ test('opzoeken: het adres bij de bond, dan de rijtijd; daarna geen enkele oproep
   assert.equal(dienst.length, 3);
   for (const v of dienst) {
     assert.equal(v.o.headers.authorization, 'geheim');
-    assert.ok(!v.url.href.includes('geheim'), 'de sleutel staat nooit in het adres');
+    // Adressen opzoeken vraagt de sleutel in het verzoek zelf, de rijtijden niet (0.86.0).
+    assert.equal(v.url.searchParams.get('api_key'), v.url.pathname === '/geocode/search' ? 'geheim' : null);
   }
   // Naar buiten gaan enkel de twee adressen en hun plek.
   assert.deepEqual(dienst.slice(0, 2).map((v) => v.url.searchParams.get('text')), [VERTREK, 'Kerkstraat 1, 3300 Tienen']);
