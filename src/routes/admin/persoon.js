@@ -11,7 +11,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { normaliseerNaam } from '../../lib/naam.js';
 import { AANPASBAAR, schoon, controleer, klaarmaken, pasPersoonAan } from '../../lib/persoonwijzigen.js';
-import { isMinderjarig, meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
+import { isMinderjarig, koppelOuder, meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
 import { rondAfAlsIedereenJa } from '../meelezen.js';
 
 export { AANPASBAAR, controleer };
@@ -417,15 +417,7 @@ export async function rolOntkoppelen(ctx) {
   return json({ persoon_id, rol });
 }
 
-/**
- * POST /api/admin/persoon/ouder-koppelen  { kind_id, ouder_id }
- *
- * Tot 0.32.0 kon een koppeling enkel via het personensjabloon ontstaan; een
- * official die geen speler is, staat in geen enkel ploegsjabloon. Geen
- * ketens: wie ouder is, is zelf geen kind, en omgekeerd — zoals de tabel
- * het altijd al beschreef. Anders zou een grootouder via zijn kind bij de
- * berichten van een kleinkind kunnen komen.
- */
+/** POST /api/admin/persoon/ouder-koppelen  { kind_id, ouder_id } — de regels staan bij koppelOuder. */
 export async function ouderKoppelen(ctx) {
   const { db, persoon: beheerder, request } = ctx;
   const { kind_id, ouder_id } = (await leesJson(request)) ?? {};
@@ -438,21 +430,8 @@ export async function ouderKoppelen(ctx) {
     .first('n');
   if (bestaan !== 2) return fout(404, 'die persoon bestaat niet');
 
-  const keten = await db
-    .prepare(
-      `SELECT
-         EXISTS (SELECT 1 FROM ouder_kind WHERE kind_id = ?1) AS ouder_is_kind,
-         EXISTS (SELECT 1 FROM ouder_kind WHERE ouder_id = ?2) AS kind_is_ouder`
-    )
-    .bind(ouder_id, kind_id)
-    .first();
-  if (keten.ouder_is_kind) return fout(400, 'die ouder is zelf als kind gekoppeld; ketens kunnen niet');
-  if (keten.kind_is_ouder) return fout(400, 'dat kind is zelf als ouder gekoppeld; ketens kunnen niet');
-
-  await db
-    .prepare(`INSERT INTO ouder_kind (ouder_id, kind_id) VALUES (?, ?) ON CONFLICT DO NOTHING`)
-    .bind(ouder_id, kind_id)
-    .run();
+  const mis = await koppelOuder(db, ouder_id, kind_id);
+  if (mis) return fout(400, mis);
   await logSchrijf(db, {
     soort: 'beheer',
     wie: beheerder.id,

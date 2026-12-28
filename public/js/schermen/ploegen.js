@@ -2,6 +2,8 @@
 
 import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bewaarAlsBestand } from '../bestand.js';
+import { toonOpkomst } from './opkomst.js';
 import { leesBestand } from './trainingen.js';
 import { openPloeg, openAanwezigheid, toonPloegenlijst, huidigePloeg } from './ploeg.js';
 import { laadSpelers } from './ploeg-spelers.js';
@@ -32,6 +34,7 @@ export async function laadPloegen() {
   // enkel-beheer volgt `beheer`; met `personen` is een naam ook een knop.
   el('tab-ploegen').dataset.beheer = magBeheren ? '1' : '0';
   el('tab-ploegen').dataset.personen = mag.personen === true ? '1' : '0';
+  toonOpkomst(ploegen.length > 1 && mag.ploegwerking !== false);
   el('ploegenleeg').hidden = uitkomst.status !== 200 || ploegen.length > 0;
 
   el('ploegenlijf').innerHTML = ploegen
@@ -175,18 +178,7 @@ export async function downloadSjabloon() {
     return;
   }
 
-  // Een echt bestand aanbieden kan hier niet via een gewone link, want de
-  // route vraagt een token in de header. In plaats daarvan wordt de tekst
-  // opgehaald en lokaal als download aangeboden.
-  const blob = new Blob([uit.tekst], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `sjabloon-${huidigePloeg().trim()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  bewaarAlsBestand(uit.tekst, `sjabloon-${huidigePloeg().trim()}.csv`);
 }
 
 export async function uploadSjabloon() {

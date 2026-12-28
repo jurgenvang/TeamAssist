@@ -81,7 +81,7 @@ export const MODULES = [
 export const PADEN_BASIS = [
   '/api/versie', '/api/config', '/api/privacy', '/api/branding', '/api/aanmeldlink', '/api/aanmeldhulp', '/api/sessie', '/api/mij', '/api/meelezen',
   '/api/kalender/alles', '/api/berichten', '/api/mededeling', '/api/push', '/api/ploegen', '/api/ploeg',
-  '/api/admin/privacy', '/api/admin/mededeling', '/api/admin/welkom', '/api/admin/vbl-diagnose', '/api/admin/teams', '/api/admin/team-leden',
+  '/api/admin/privacy', '/api/admin/mededeling', '/api/admin/welkom', '/api/admin/vbl-diagnose', '/api/admin/teams', '/api/admin/team-leden', '/api/admin/oudervragen',
   '/api/admin/personen', '/api/admin/persoon', '/api/admin/rollen', '/api/admin/mails', '/api/admin/aanmeldingen', '/api/admin/seizoen',
   '/api/admin/instellingen', '/api/admin/modules', '/api/admin/meekijken', '/api/admin/backup', '/api/admin/logboek', '/api/admin/taken', '/api/admin/wedstrijden',
   '/api/admin/eigen-wedstrijden', '/api/admin/branding-voorstel',

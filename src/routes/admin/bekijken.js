@@ -25,7 +25,10 @@ function ledenVeilig(rij, magPersoonsgegevens) {
     lid_nr: rij.lid_nr,
     bij_bond: rij.bij_bond,
     bron: rij.bron,
+    // Een begeleider moet weten van wie hij geen foto's mag nemen (C27, 0.88.0).
+    foto: rij.foto_toestemming ?? null,
   };
+  if (Object.hasOwn(rij, 'rugnummer')) uit.rugnummer = rij.rugnummer;
   if (magPersoonsgegevens) {
     uit.geboortedatum = rij.geboortedatum;
     uit.email = rij.email;
@@ -82,7 +85,7 @@ export async function teamLeden(ctx) {
   const spelers = await db
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, p.naam_vbl, p.naam_bron, p.lid_nr,
-              p.geboortedatum, p.email, p.tel_gsm, ts.bij_bond, ts.bron
+              p.geboortedatum, p.email, p.tel_gsm, p.foto_toestemming, ts.bij_bond, ts.bron, ts.rugnummer
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
         WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
@@ -94,7 +97,7 @@ export async function teamLeden(ctx) {
   const staf = await db
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, p.naam_vbl, p.naam_bron, p.lid_nr,
-              p.geboortedatum, p.email, p.tel_gsm, r.rol, r.bron
+              p.geboortedatum, p.email, p.tel_gsm, p.foto_toestemming, r.rol, r.bron
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
         WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0

@@ -1,17 +1,23 @@
 // De ploeggenoten (T23): wie zit er in de ploeg, en wie begeleidt ze?
 //
-// Voor spelers en ouders, op het Overzicht. Enkel namen (punt F in de
-// backlog): geen geboortedatum, geen contactgegevens, geen aanwezigheden — en
+// Voor spelers en ouders, op het Overzicht. Namen en rugnummers (punt F in de
+// backlog): geen geboortedatum, geen adres, geen aanwezigheden — en
 // ook geen id's, want met een naam alleen valt er elders niets op te vragen.
 // Het verschil met /api/admin/team-leden is dus bewust: die is er voor de
 // begeleiding. Eén query die meer ophaalt en daarna weglaat, zou bij de
 // eerste vergetelheid gegevens van minderjarigen tonen.
 //
+// Een gsm-nummer staat er enkel bij als die persoon het zelf aanzette (C8, 0.88.0).
+// Het nummer van een minderjarige komt er nooit op, enkel dat van zijn ouders.
+//
 // Het recht (team.spelers.namen, voor deze ploeg) staat in de routetabel.
 
 import { json, fout } from '../lib/http.js';
+import { isMinderjarig } from '../lib/namens.js';
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+
+const GEDEELD = `CASE WHEN p.gsm_delen = 'team' THEN p.tel_gsm END`;
 
 /** GET /api/ploeg/namen?team=… */
 export async function ploeggenoten(ctx) {
@@ -30,7 +36,7 @@ export async function ploeggenoten(ctx) {
   // toevoegde, hoort er wel bij (0.77.1).
   const spelers = await db
     .prepare(
-      `SELECT p.voornaam, p.achternaam
+      `SELECT p.id, p.voornaam, p.achternaam, p.geboortedatum, ts.rugnummer, ${GEDEELD} AS gsm
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
         WHERE ts.team_guid = ? AND ts.seizoen = ? AND (ts.bij_bond = 1 OR ts.bron = 'club') AND p.actief = 1 AND p.is_testpersoon = 0
@@ -41,7 +47,7 @@ export async function ploeggenoten(ctx) {
 
   const staf = await db
     .prepare(
-      `SELECT p.id, p.voornaam, p.achternaam, r.rol
+      `SELECT p.id, p.voornaam, p.achternaam, p.geboortedatum, r.rol, ${GEDEELD} AS gsm
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id
         WHERE r.team_guid = ? AND r.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0
@@ -53,13 +59,32 @@ export async function ploeggenoten(ctx) {
   // Eén regel per persoon, met al zijn functies.
   const begeleiding = new Map();
   for (const r of staf.results ?? []) {
-    if (!begeleiding.has(r.id)) begeleiding.set(r.id, { naam: naam(r), functies: [] });
+    // Een coach zonder geboortedatum is volwassen: enkel een gekende minderjarige valt weg.
+    const nummers = r.gsm && !(r.geboortedatum && isMinderjarig(r.geboortedatum)) ? [{ gsm: r.gsm }] : [];
+    if (!begeleiding.has(r.id)) begeleiding.set(r.id, { naam: naam(r), functies: [], nummers });
     begeleiding.get(r.id).functies.push(r.rol);
   }
 
+  const ouders = await db
+    .prepare(
+      `SELECT ok.kind_id, p.voornaam, p.achternaam, p.tel_gsm AS gsm
+         FROM team_spelers ts
+         JOIN ouder_kind ok ON ok.kind_id = ts.persoon_id
+         JOIN personen p ON p.id = ok.ouder_id AND p.actief = 1 AND p.is_testpersoon = 0
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.gsm_delen = 'team' AND p.tel_gsm IS NOT NULL
+        ORDER BY lower(p.voornaam), p.id`
+    )
+    .bind(guid, seizoen.code)
+    .all();
+  const vanOuders = (id) => (ouders.results ?? []).filter((o) => o.kind_id === id).map((o) => ({ ouder: naam(o), gsm: o.gsm }));
+
   return json({
     ploeg: ploeg.naam,
-    spelers: (spelers.results ?? []).map(naam),
+    spelers: (spelers.results ?? []).map((p) => ({
+      naam: naam(p),
+      rugnummer: p.rugnummer ?? null,
+      nummers: isMinderjarig(p.geboortedatum) ? vanOuders(p.id) : p.gsm ? [{ gsm: p.gsm }] : [],
+    })),
     begeleiding: [...begeleiding.values()],
   });
 }

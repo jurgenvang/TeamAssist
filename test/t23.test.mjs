@@ -77,13 +77,13 @@ test('ploeggenoten: een speler en een ouder mogen hun ploeg zien, geen andere; e
   assert.equal(bouwRechten().mag(route.recht, U12), false);
 });
 
-test('ploeggenoten: enkel namen — geen id, geboortedatum, adres of nummer', async () => {
+test('ploeggenoten: enkel namen en rugnummers — geen id, geboortedatum, adres of nummer', async () => {
   const r = await namenVan(zetKlaar(), 'max', U12);
   assert.deepEqual(r, {
     ploeg: 'Bears G12 A',
     // Zonder Oscar (niet meer bij de bond) en Wim (inactief).
-    spelers: ['bo Dekker', 'Max Kind'],
-    begeleiding: [{ naam: 'Carl Coach', functies: ['COACH'] }, { naam: 'Cora Coord', functies: ['COACH', 'COORD'] }],
+    spelers: ['bo Dekker', 'Max Kind'].map((naam) => ({ naam, rugnummer: null, nummers: [] })),
+    begeleiding: [{ naam: 'Carl Coach', functies: ['COACH'], nummers: [] }, { naam: 'Cora Coord', functies: ['COACH', 'COORD'], nummers: [] }],
   });
 });
 
@@ -94,7 +94,7 @@ test('ploeggenoten: een onbekende of ontbrekende ploeg is een nette fout', async
 });
 
 test('het scherm ontsmet de namen, en schrijft de functies voluit', () => {
-  const h = namenHtml({ spelers: ['<img src=x>'], begeleiding: [{ naam: '<b>C</b>', functies: ['COACH', 'PLOEGV'] }] });
+  const h = namenHtml({ spelers: [{ naam: '<img src=x>' }], begeleiding: [{ naam: '<b>C</b>', functies: ['COACH', 'PLOEGV'] }] });
   assert.ok(!h.includes('<img') && !h.includes('<b>C'));
   assert.match(h, /coach, ploegverantwoordelijke/);
   assert.match(namenHtml({ spelers: [], begeleiding: [] }), /Nog niemand/);

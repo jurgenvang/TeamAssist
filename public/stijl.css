@@ -1076,3 +1076,52 @@ button.maanddag[aria-pressed="true"] { background: var(--vlak); box-shadow: inse
 .maandrooster td[aria-current] .maanddag { box-shadow: inset 0 0 0 2px var(--accent); }
 .stippen { display: flex; gap: .15rem; }
 .legende { display: flex; flex-wrap: wrap; gap: .3rem .9rem; }
+/* Op een donkere achtergrond valt het donkerblauw van de club weg. */
+[data-modus="donker"] .stip[data-soort="training"] { background: #8ea3e0; }
+@media (prefers-color-scheme: dark) { [data-modus="systeem"] .stip[data-soort="training"] { background: #8ea3e0; } }
+
+/* Spelers, opkomst en afdrukken (0.88.0) */
+.alleen-voorlezen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.knoppenrij { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.knoppenrij button { width: auto; margin: 0; min-height: 44px; }
+.rugnummer { display: inline-block; min-width: 1.7em; padding: .05em .3em; border: 1px solid var(--lijn); border-radius: 5px; text-align: center; font-size: .85em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rugnummers { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .4rem 1.2rem; }
+.rugnummers label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.rugnummers input { width: 4rem; margin: 0; text-align: center; }
+:root { --tint: var(--blauw); }
+[data-modus="donker"] { --tint: #8ea3e0; }
+@media (prefers-color-scheme: dark) { [data-modus="systeem"] { --tint: #8ea3e0; } }
+table.maandraster { border-collapse: separate; border-spacing: 2px; width: auto; font-size: .85rem; }
+.maandraster th, .maandraster td { padding: .35rem .3rem; border: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.maandraster td { min-width: 2.5rem; border-radius: 4px; }
+.maandraster tbody th, .maandraster tfoot th { position: sticky; left: 0; max-width: 9rem; padding-right: .6rem; background: var(--achtergrond); text-align: left; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maandraster tfoot th, .maandraster tfoot td { font-weight: 700; }
+.maandraster abbr { text-decoration: none; }
+.maandraster [data-tint="0"] { background: color-mix(in srgb, var(--tint) 5%, var(--achtergrond)); }
+.maandraster [data-tint="1"] { background: color-mix(in srgb, var(--tint) 14%, var(--achtergrond)); }
+.maandraster [data-tint="2"] { background: color-mix(in srgb, var(--tint) 24%, var(--achtergrond)); }
+.maandraster [data-tint="3"] { background: color-mix(in srgb, var(--tint) 34%, var(--achtergrond)); }
+.maandraster [data-tint="4"] { background: color-mix(in srgb, var(--tint) 46%, var(--achtergrond)); }
+.opkomstlijst { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+.opkomstlijst li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(3rem, 14rem) auto; align-items: center; gap: .2rem .8rem; padding: .45rem 0; border-bottom: 1px solid var(--lijn); }
+.opkomstlijst progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--vlak); }
+.opkomstlijst progress::-webkit-progress-bar { background: var(--vlak); }
+.opkomstlijst progress::-webkit-progress-value { background: var(--tint); border-radius: 4px; }
+.opkomstlijst progress::-moz-progress-bar { background: var(--tint); border-radius: 4px; }
+@media (max-width: 40rem) { .opkomstlijst li { grid-template-columns: 1fr auto; } .opkomstlijst progress { grid-row: 2; grid-column: 1 / -1; } }
+
+/* Op papier: enkel de lijst, zwart op wit, ook als het scherm donker staat. */
+#afdruk { display: none; }
+@media print {
+  body.drukt > :not(#afdruk) { display: none !important; }
+  body.drukt { background: #fff; }
+  body.drukt #afdruk { display: block; color: #000; font-size: 11pt; }
+  #afdruk h1 { margin: 0 0 .2rem; font-size: 16pt; color: #000; }
+  #afdruk h2 { margin: 1rem 0 .3rem; font-size: 12pt; color: #000; }
+  #afdruk p { margin: 0 0 .6rem; }
+  #afdruk table { width: 100%; border-collapse: collapse; }
+  #afdruk th, #afdruk td { padding: .25rem .4rem; border: 1px solid #000; color: #000; text-align: left; font-size: 10pt; }
+  #afdruk thead { display: table-header-group; }
+  #afdruk tr { break-inside: avoid; }
+  #afdruk .vakjes th:nth-child(n + 3), #afdruk .vakjes td:nth-child(n + 3) { width: 2rem; text-align: center; padding: .25rem 0; }
+}

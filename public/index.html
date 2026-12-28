@@ -11,6 +11,9 @@
 <link rel="modulepreload" href="/js/hulp.js">
 <link rel="modulepreload" href="/js/navigatie.js">
 <link rel="modulepreload" href="/js/paneel.js">
+<link rel="modulepreload" href="/js/afdruk.js">
+<link rel="modulepreload" href="/js/schermen/opkomst.js">
+<link rel="modulepreload" href="/js/schermen/oudervragen.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
 <link rel="modulepreload" href="/js/schermen/documenten.js">
 <link rel="modulepreload" href="/js/schermen/ploegen.js">
@@ -57,6 +60,8 @@
 <link rel="modulepreload" href="/js/schermen/logboek.js">
 <link rel="modulepreload" href="/js/schermen/officials-beheer.js">
 <link rel="modulepreload" href="/js/schermen/eigen-wedstrijden.js">
+<link rel="modulepreload" href="/js/bestand.js">
+<link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
 <link rel="modulepreload" href="/js/schermen/ploeg-spelers.js">
@@ -329,6 +334,12 @@
           <thead><tr><th class="enkel-beheer">Volgen</th><th>Categorie</th><th>Ploeg</th><th></th></tr></thead>
           <tbody id="ploegenlijf"></tbody>
         </table>
+
+        <!-- De opkomst van al je ploegen (0.88.0) -->
+        <details class="deel" id="opkomst" hidden>
+          <summary>Opkomst van al je ploegen</summary>
+          <div id="opkomstlijst"></div>
+        </details>
       </div>
 
       <div id="ploegscherm" hidden>
@@ -344,8 +355,10 @@
         <div id="deel-programma">
           <div id="programmamelding" class="melding" hidden></div>
           <div id="losblok" hidden>
-            <button type="button" class="stil" id="lostraining">Training toevoegen</button>
-            <button type="button" class="stil" id="actnieuw">Activiteit toevoegen</button>
+            <div class="knoppenrij">
+              <button type="button" class="stil" id="lostraining">Training toevoegen</button>
+              <button type="button" class="stil" id="actnieuw">Activiteit toevoegen</button>
+            </div>
             <div id="losvak" hidden></div>
           </div>
           <div id="programmalijst"></div>
@@ -357,6 +370,19 @@
           <div id="spelerslijst"></div>
           <h3>Begeleiding</h3>
           <div id="begeleidinglijst"></div>
+          <div id="fotostand"></div>
+          <div class="knoppenrij">
+            <button type="button" class="stil" id="rugnummersknop">Rugnummers</button>
+            <button type="button" class="stil" id="drukspelers">Spelerslijst afdrukken</button>
+            <button type="button" class="stil" id="drukaanwezig">Aanwezigheidslijst afdrukken</button>
+            <button type="button" class="stil" id="aanwezigbestand">Aanwezigheden als bestand</button>
+          </div>
+          <form id="rugnummersform" class="wijzigvak" hidden></form>
+          <div id="spelersmelding" class="melding" role="status" hidden></div>
+          <details class="deel" id="maandopkomst">
+            <summary>Opkomst per maand</summary>
+            <div id="maandopkomstlijst"></div>
+          </details>
           <div data-recht="leden.beheren">
           <h3>Sjabloon: e-mail, telefoon en adres</h3>
           <p class="klein">
@@ -490,6 +516,14 @@
       <button type="button" class="stil" id="persoonnieuwknop">Persoon toevoegen</button>
       <p id="zoekmelding" class="klein" role="status"></p>
       <ul id="zoeklijf" class="personenlijst"></ul>
+
+      <!-- Een ouder vroeg om de andere ouder toe te voegen (0.88.0) -->
+      <div id="oudervragen" hidden>
+        <h3>Ouders om goed te keuren</h3>
+        <p class="klein">Een ouder vroeg dit. Wie je goedkeurt, ziet het kind en kan in zijn naam antwoorden. Twijfel je, bel dan eerst.</p>
+        <ul class="aanmeldingen" id="oudervragenlijst"></ul>
+      </div>
+      <div id="oudervragenmelding" class="melding" role="status" hidden></div>
 
       <!-- Mislukte aanmeldingen (0.68.0) -->
       <details class="deel" id="aanmeldingen">
@@ -1023,6 +1057,32 @@
         <button type="submit">Bewaren</button>
       </form>
 
+      <h3>Toestemmingen</h3>
+      <label class="veld"><span>Foto's op de site, op sociale media en in het clubblad</span>
+        <select id="fotokeuze"><option value="" disabled>nog niet gekozen</option><option value="ja">Ja, foto's mogen</option><option value="nee">Nee, geen foto's</option></select></label>
+      <p class="klein" id="fotouitleg"></p>
+      <div id="contactlijstblok" hidden>
+        <label class="vinkje"><input type="checkbox" id="contactlijstkeuze"> Mijn gsm-nummer op de contactlijst van de ploeg</label>
+        <p class="klein">Enkel als je dit aanzet, zien de spelers, ouders en begeleiding van je ploeg (of die van je kind) je nummer. Handig om samen te rijden. De begeleiding zag het al.</p>
+      </div>
+      <div id="toestemmingmelding" class="melding" role="status" hidden></div>
+
+      <!-- De andere ouder (0.88.0): een beheerder keurt goed. -->
+      <div id="ouderdeel" hidden>
+        <h3>Ouders in de app</h3>
+        <ul class="lijst-rijen" id="ouderlijst"></ul>
+        <button type="button" class="stil" id="oudervraagknop">Een andere ouder toevoegen</button>
+        <form id="oudervraagform" class="gegevensform" hidden>
+          <p class="klein">Wie je toevoegt, ziet de agenda van je kind en kan in zijn naam antwoorden. De club kijkt het eerst na.</p>
+          <label class="veld"><span>Voornaam</span><input name="voornaam" maxlength="100" autocomplete="off" required></label>
+          <label class="veld"><span>Achternaam</span><input name="achternaam" maxlength="100" autocomplete="off" required></label>
+          <label class="veld"><span>E-mailadres</span><input type="email" name="email" maxlength="100" autocomplete="off" required></label>
+          <label class="veld"><span>Gsm (niet verplicht)</span><input type="tel" name="tel_gsm" maxlength="100" autocomplete="off" placeholder="+32 470 12 34 56"></label>
+          <button type="submit">Vragen aan de club</button>
+        </form>
+        <div id="oudervraagmelding" class="melding" role="status" hidden></div>
+      </div>
+
       <details class="deel" id="emaildeel">
         <summary>E-mailadres wijzigen</summary>
         <p class="klein">Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets.</p>
@@ -1349,6 +1409,9 @@
   <!-- Achter een open paneel (paneel.js): een tik ernaast sluit het. -->
   <div id="paneelachtergrond" class="paneel-achtergrond" hidden></div>
 </main>
+
+<!-- Wat er op papier komt (0.88.0); gevuld door afdruk.js -->
+<div id="afdruk" aria-hidden="true"></div>
 
 <script type="module" src="/js/app.js"></script>
 </body>

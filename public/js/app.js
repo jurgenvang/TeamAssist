@@ -6,6 +6,9 @@ import {
 import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { koppelAfdruk } from './afdruk.js';
+import { koppelOpkomst } from './schermen/opkomst.js';
+import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
@@ -207,6 +210,7 @@ function laadScherm(tab, rechten) {
   if (tab === 'personen') {
     laadPersonen();
     laadAanmeldingen();
+    laadOudervragen();
   }
   if (tab === 'ploegen') {
     laadPloegen();
@@ -513,6 +517,9 @@ el('naammenu-gegevens').addEventListener('click', () => {
   toonMijnGegevens();
 });
 koppelMijnGegevens();
+koppelAfdruk();
+koppelOpkomst();
+koppelOudervragen();
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();
 });

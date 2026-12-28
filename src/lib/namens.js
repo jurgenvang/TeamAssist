@@ -65,6 +65,32 @@ export function meelezenSql(p = 'p') {
               THEN 1 ELSE 0 END) = 1)`;
 }
 
+/**
+ * Mag dit gsm-nummer op de contactlijst van de ploeg? Niet dat van een minderjarige.
+ * Een ouder heeft zelden een geboortedatum in de app; wie zelf een ouder heeft, is een kind.
+ */
+export const magOpContactlijst = (persoon, ouders) => (persoon.geboortedatum ? !isMinderjarig(persoon.geboortedatum) : !ouders.length);
+
+/**
+ * Koppelt een ouder aan een kind, zonder ketens: wie ouder is, is zelf geen kind.
+ * Anders zou een grootouder via zijn kind bij de berichten van een kleinkind komen.
+ * @returns {Promise<string|null>} waarom het niet kan, of null als het gebeurd is
+ */
+export async function koppelOuder(db, ouderId, kindId) {
+  const keten = await db
+    .prepare(
+      `SELECT
+         EXISTS (SELECT 1 FROM ouder_kind WHERE kind_id = ?1) AS ouder_is_kind,
+         EXISTS (SELECT 1 FROM ouder_kind WHERE ouder_id = ?2) AS kind_is_ouder`
+    )
+    .bind(ouderId, kindId)
+    .first();
+  if (keten.ouder_is_kind) return 'die ouder is zelf als kind gekoppeld; ketens kunnen niet';
+  if (keten.kind_is_ouder) return 'dat kind is zelf als ouder gekoppeld; ketens kunnen niet';
+  await db.prepare(`INSERT INTO ouder_kind (ouder_id, kind_id) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(ouderId, kindId).run();
+  return null;
+}
+
 /** De actieve ouders van een kind. */
 export async function oudersVan(db, kindId) {
   const r = await db

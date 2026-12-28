@@ -7,7 +7,7 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { schoon, pasPersoonAan } from '../lib/persoonwijzigen.js';
-import { isMinderjarig, kinderenVan, oudersVan } from '../lib/namens.js';
+import { isMinderjarig, kinderenVan, magOpContactlijst, oudersVan } from '../lib/namens.js';
 import { inzageVan } from '../lib/inzage.js';
 import { verifieerToken } from '../lib/supabase.js';
 import { verwittig } from '../lib/verwittigen.js';
@@ -52,6 +52,7 @@ export async function gegevensTonen({ db, persoon, request }) {
   if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
   const { doel } = wie;
   const kinderen = (await kinderenVan(db, persoon.id)).filter((k) => isMinderjarig(k.geboortedatum));
+  const ouders = await oudersVan(db, doel.id);
   return json({
     id: doel.id,
     velden: Object.fromEntries(ZELF_AANPASBAAR.map((v) => [v, doel[v] ?? null])),
@@ -59,8 +60,47 @@ export async function gegevensTonen({ db, persoon, request }) {
     email: doel.email ?? null,
     email_aanpasbaar: !wie.namens,
     lid_nr: doel.lid_nr ?? null,
+    foto: { ja: doel.foto_toestemming === null || doel.foto_toestemming === undefined ? null : doel.foto_toestemming === 1, op: doel.foto_op ?? null, zelf: magFotoZetten(wie, ouders) },
+    // null: niet te kiezen, want het nummer van een minderjarige delen we nooit.
+    contactlijst: !wie.namens && magOpContactlijst(doel, ouders) ? doel.gsm_delen === 'team' : null,
+    ouders: wie.namens ? ouders.map((o) => `${o.voornaam} ${o.achternaam}`.trim()) : null,
+    ouder_gevraagd: wie.namens
+      ? ((await db.prepare(`SELECT voornaam, achternaam FROM ouder_vragen WHERE kind_id = ? ORDER BY id`).bind(doel.id).all()).results ?? []).map((v) => `${v.voornaam} ${v.achternaam}`)
+      : null,
     kinderen: kinderen.map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim() })),
   });
+}
+
+/** Voor een minderjarige beslist zijn ouder over foto's, als die in de app staat. */
+const magFotoZetten = (wie, ouders) => wie.namens || !isMinderjarig(wie.doel.geboortedatum) || !ouders.length;
+
+/**
+ * POST /api/mij/toestemming  { voor?, foto?: ja/nee, contactlijst?: ja/nee } (0.88.0)
+ *
+ * Twee keuzes die altijd te herroepen zijn. Geen antwoord is geen toestemming: de
+ * begeleiding ziet dan dat er nog niets gezegd is.
+ */
+export async function toestemmingZetten({ db, persoon, request }) {
+  const body = (await leesJson(request)) ?? {};
+  const wie = await doelwit(db, persoon, body.voor);
+  if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
+  const ouders = await oudersVan(db, wie.doel.id);
+  if (typeof body.foto === 'boolean') {
+    if (!magFotoZetten(wie, ouders)) return fout(403, 'over foto\'s beslist je ouder');
+    await db
+      .prepare(`UPDATE personen SET foto_toestemming = ?, foto_op = datetime('now'), foto_door = ? WHERE id = ?`)
+      .bind(body.foto ? 1 : 0, persoon.id, wie.doel.id)
+      .run();
+    // Te bewijzen: een toestemming die later betwist wordt, moet ergens staan.
+    await logSchrijf(db, {
+      soort: 'beheer', wie: persoon.id, wat: body.foto ? "toestemming voor foto's gegeven" : "geen toestemming voor foto's",
+      details: `${wie.doel.voornaam} ${wie.doel.achternaam}`.trim(),
+    });
+  } else if (typeof body.contactlijst === 'boolean') {
+    if (wie.namens || !magOpContactlijst(wie.doel, ouders)) return fout(403, 'het nummer van een minderjarige komt niet op de contactlijst');
+    await db.prepare(`UPDATE personen SET gsm_delen = ? WHERE id = ?`).bind(body.contactlijst ? 'team' : 'begeleiding', persoon.id).run();
+  } else return fout(400, 'er valt niets te kiezen');
+  return json({ ok: true });
 }
 
 /** POST /api/mij/gegevens  { voor?, voornaam?, … } */

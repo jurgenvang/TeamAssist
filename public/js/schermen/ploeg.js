@@ -60,7 +60,14 @@ async function toonDeel(deel) {
   const team = staat.ploeg.guid;
   // Elk deel laadt pas als het opengaat, en dan vers.
   if (deel === 'programma') await laadProgramma();
-  if (deel === 'spelers') await laadSpelers(team, { tellen: staat.ploegwerking });
+  if (deel === 'spelers') {
+    const vandaag = new Date().toLocaleDateString('sv-SE');
+    await laadSpelers(team, {
+      tellen: staat.ploegwerking,
+      ploeg: staat.ploeg.naam,
+      dagen: () => (staat.programma?.trainingen ?? []).filter((t) => t.datum >= vandaag && ['gepland', 'verplaatst'].includes(t.status)).map((t) => t.datum).sort(),
+    });
+  }
   if (deel === 'bericht') toonBericht(team);
   if (deel === 'instellingen') await Promise.all([laadInstellingen(), toonReeksen(team)]);
 }

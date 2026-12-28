@@ -2,10 +2,13 @@
 // kwamen (0.57.0), en wie ze begeleidt. Tot 0.58.0 waren dat twee lijsten met
 // dezelfde namen, ver uit elkaar op dezelfde pagina.
 
-import { api } from '../api.js';
+import { api, apiRuw } from '../api.js';
+import { aanwezigheidAfdruk, drukAf, spelersAfdruk } from '../afdruk.js';
+import { bewaarAlsBestand } from '../bestand.js';
 import { belLink } from '../contact.js';
-import { el, veilig } from '../hulp.js';
+import { el, toon, veilig } from '../hulp.js';
 import { internationaal } from '../officials-hulp.js';
+import { maandHtml } from './opkomst.js';
 import { toonPersoon } from './persoon.js';
 
 const ROLLEN = { COACH: 'coach', COORD: 'coördinator', PLOEGV: 'ploegverantwoordelijke' };
@@ -51,7 +54,7 @@ function wie(r, magPersonen, extra = '') {
     // Wie de club zelf toevoegde, stond er bij de bond nooit bij (0.77.1).
     r.bij_bond !== 0 ? '' : r.bron === 'club' ? 'zelf toegevoegd' : 'niet meer bij de bond',
   ].filter(Boolean).join(' · ');
-  return `${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}${belRegels(r.nummers)}`;
+  return `${r.rugnummer ? `<span class="rugnummer"><span class="alleen-voorlezen">nummer </span>${veilig(r.rugnummer)}</span> ` : ''}${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}${belRegels(r.nummers)}`;
 }
 
 /** @param {Array|null} tellingen  null: de club houdt geen aanwezigheden bij, dus enkel de namen */
@@ -64,9 +67,28 @@ export function spelersTabel(spelers, tellingen, magPersonen) {
     .join('')}</tbody></table>`;
 }
 
-let bezig = 0;
+/** Van wie mag er geen foto? Dat moet de begeleiding weten voor ze er een neemt (C27, 0.88.0). */
+export function fotoHtml(spelers) {
+  const namen = (welke) => spelers.filter(welke).map((s) => veilig(naam(s))).join(', ');
+  const nee = namen((s) => s.foto === 0);
+  const open = spelers.filter((s) => s.foto === null || s.foto === undefined);
+  if (!spelers.length) return '';
+  return `<h3>Foto's</h3>${nee ? `<p><b>Geen foto's van:</b> ${nee}.</p>` : ''}${
+    open.length === spelers.length ? '<p class="klein">Nog niemand koos of foto\'s mogen. Dat kan bij Mijn gegevens.</p>'
+      : open.length ? `<p class="klein">Nog niets gekozen: ${open.map((s) => veilig(naam(s))).join(', ')}. Vraag het eerst.</p>`
+        : nee ? '' : '<p class="klein">Iedereen zegt ja.</p>'}`;
+}
 
-export async function laadSpelers(team, { tellen = true } = {}) {
+export const rugnummersHtml = (spelers) => `<p class="klein">Een nummer is 0, 00 of 1 tot 99. Laat leeg wie er geen heeft.</p>
+  <div class="rugnummers">${spelers.map((s) => `<label><span>${veilig(naam(s))}</span><input inputmode="numeric" maxlength="2" autocomplete="off" data-speler="${veilig(s.id)}" value="${veilig(s.rugnummer ?? '')}"></label>`).join('')}</div>
+  <div class="knoppen"><button type="submit">Bewaren</button><button type="button" class="stil" data-dicht>Annuleren</button></div>`;
+
+let bezig = 0;
+// Wat er op het scherm staat: voor het afdrukken en de rugnummers.
+let nu = null;
+
+/** @param {() => string[]} dagen  de datums van de komende trainingen, voor de aanwezigheidslijst */
+export async function laadSpelers(team, { tellen = true, ploeg = '', dagen = () => nu?.dagen() ?? [] } = {}) {
   const beurt = (bezig += 1);
   const vraag = `team=${encodeURIComponent(team)}`;
   const [leden, overzicht] = await Promise.all([api(`/api/admin/team-leden?${vraag}`), tellen ? api(`/api/admin/aanwezigheid/overzicht?${vraag}`) : null]);
@@ -77,6 +99,12 @@ export async function laadSpelers(team, { tellen = true } = {}) {
     return;
   }
   const { spelers, staf } = leden.body;
+  nu = { team, spelers, staf, tellen, dagen, ploeg: ploeg || leden.body.ploeg.naam };
+  el('fotostand').innerHTML = fotoHtml(spelers);
+  el('rugnummersform').hidden = true;
+  el('spelersmelding').hidden = true;
+  for (const id of ['drukaanwezig', 'aanwezigbestand', 'maandopkomst', 'rugnummersknop']) el(id).hidden = !tellen;
+  el('maandopkomstlijst').innerHTML = tellen ? maandHtml(overzicht.body?.spelers ?? []) : '';
   const magPersonen = el('tab-ploegen').dataset.personen === '1';
   el('spelersuitleg').hidden = !tellen;
   el('spelerskop').textContent = spelers.length === 1 ? '1 speler' : `${spelers.length} spelers`;
@@ -86,7 +114,34 @@ export async function laadSpelers(team, { tellen = true } = {}) {
     : '<p class="klein">Nog niemand.</p>';
 }
 
+async function bewaarRugnummers(e) {
+  e.preventDefault();
+  const nummers = Object.fromEntries([...el('rugnummersform').querySelectorAll('[data-speler]')].map((v) => [v.dataset.speler, v.value.trim()]));
+  const uit = await api('/api/admin/ploeg/rugnummers', 'POST', { team: nu.team, nummers });
+  if (uit.status !== 200) return toon('spelersmelding', `Niet bewaard: ${uit.body?.fout ?? uit.status}`, true);
+  await laadSpelers(nu.team, nu);
+  toon('spelersmelding', 'Rugnummers bewaard.');
+}
+
+async function neemBestand() {
+  const uit = await apiRuw(`/api/admin/aanwezigheid/bestand?team=${encodeURIComponent(nu.team)}`, 'GET');
+  if (uit.status !== 200) return toon('spelersmelding', `Dat lukte niet (${uit.status}).`, true);
+  bewaarAlsBestand(uit.tekst.startsWith('\uFEFF') ? uit.tekst : `\uFEFF${uit.tekst}`, `aanwezigheden ${nu.ploeg}.csv`);
+}
+
 export function koppelSpelers() {
+  const vandaag = () => new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+  el('drukspelers').addEventListener('click', () => drukAf(spelersAfdruk({ ...nu, vandaag: vandaag() })));
+  el('drukaanwezig').addEventListener('click', () => drukAf(aanwezigheidAfdruk({ ...nu, dagen: nu.dagen(), vandaag: vandaag() })));
+  el('aanwezigbestand').addEventListener('click', neemBestand);
+  el('rugnummersknop').addEventListener('click', () => {
+    el('rugnummersform').innerHTML = rugnummersHtml(nu.spelers);
+    el('rugnummersform').hidden = false;
+    el('spelersmelding').hidden = true;
+    el('rugnummersform').querySelector('input')?.focus();
+  });
+  el('rugnummersform').addEventListener('submit', bewaarRugnummers);
+  el('rugnummersform').addEventListener('click', (e) => { if (e.target.closest('[data-dicht]')) el('rugnummersform').hidden = true; });
   el('deel-spelers').addEventListener('click', (e) => {
     const knop = e.target.closest('button[data-persoon]');
     if (knop) toonPersoon(knop.dataset.persoon);

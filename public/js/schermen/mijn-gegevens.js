@@ -3,6 +3,8 @@
 
 import { api, verifieerCode, startSessie } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bewaarAlsBestand } from '../bestand.js';
+import { koppelToestemming, toonToestemming } from './toestemming.js';
 import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
@@ -69,6 +71,7 @@ async function laad(voor) {
   opgevraagd = null;
   el('gegevenslidnr').textContent = lidnrTekst(gegevens.lid_nr);
   el('gegevensvelden').innerHTML = veldenHtml(gegevens.velden, gegevens.vast);
+  toonToestemming(gegevens, voor, () => laad(voor));
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
   // Enkel voor jezelf, nooit voor je kind.
   if (voor) el('mijnbonddeel').hidden = true;
@@ -145,14 +148,7 @@ async function haalInzage() {
 }
 
 function download() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(opgevraagd, null, 2)], { type: 'application/json;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `teamassist-gegevens-${opgevraagd.opgemaakt.slice(0, 10)}.json`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  bewaarAlsBestand(JSON.stringify(opgevraagd, null, 2), `teamassist-gegevens-${opgevraagd.opgemaakt.slice(0, 10)}.json`, 'application/json;charset=utf-8');
 }
 
 async function verstuurVraag(e) {
@@ -164,6 +160,7 @@ async function verstuurVraag(e) {
 }
 
 export function koppelMijnGegevens() {
+  koppelToestemming();
   koppelBondaccount();
   el('gegevenswie').addEventListener('change', () => {
     el('gegevensmelding').hidden = true;

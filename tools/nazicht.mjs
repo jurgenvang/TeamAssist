@@ -142,6 +142,17 @@ db._sqlite.exec(`
     ('${C}G14  1', '2026-27', '${dag(10)}', '18:00', '19:30', 'kl', 'verplaatst', '${dag(9)}', NULL, 1);
   INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_reden)
     SELECT 'training', id, team_guid, seizoen, 'lena', 'SPELER', 'afwezig', 'ziek' FROM trainingen WHERE team_guid LIKE '%G14%' AND datum = '${dag(5)}';
+  -- Vervoer en andere activiteiten (0.88.0).
+  INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen, vertrek, nota) SELECT 1, id, 'petra', 3, '11:45', 'vertrek aan de sporthal, graag op tijd' FROM wedstrijden WHERE wedstrijd_guid = 'U1';
+  INSERT INTO activiteiten (id, seizoen, naam, datum, tot, begin, einde, plaats, uitleg, doelgroep, gemaakt_door) VALUES
+    (1, '2026-27', 'Ploegfeest met alle ouders en supporters', '${dag(3)}', NULL, '18:00', '22:00', 'Clubhuis Philipssite', 'Iedereen brengt een dessert mee.', 'ploegen', 'carl'),
+    (2, '2026-27', 'Paasstage', '${dag(8)}', '${dag(10)}', '09:00', '16:00', 'Sportoase Kessel-Lo', NULL, 'iedereen', 'jurgen');
+  UPDATE team_spelers SET rugnummer = '7' WHERE persoon_id = 'max';
+  UPDATE personen SET gsm_delen = 'team' WHERE id IN ('petra', 'carl');
+  UPDATE personen SET foto_toestemming = 0, foto_op = '2026-09-01 10:00:00', foto_door = 'petra' WHERE id = 'max';
+  INSERT INTO ouder_vragen (kind_id, aanvrager_id, voornaam, achternaam, email, gsm) VALUES ('max', 'petra', 'Bert', 'Tweede', 'bert@x.be', '+32 470 11 22 33'), ('lena', 'petra', 'Carl', 'Coach', 'carl@x.be', NULL);
+  INSERT INTO activiteit_ploegen (activiteit_id, team_guid) VALUES (1, '${C}G12  1'), (1, '${C}G14  1');
+  INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt, door) VALUES (1, 'lena', 1, 'petra');
   INSERT INTO officials_volg_clubs (guid, naam, toegevoegd_door) VALUES ('BVBL1053', 'Lions Leuven', 'jurgen');
   INSERT INTO officials_volg_wedstrijden (guid, club_guid, club_naam, thuis_naam, uit_naam, datum, uur, cat_code, vbl_aantal, vbl_naam, bond_officials) VALUES
     ('R1', 'BVBL1053', 'Lions Leuven', 'Lions J16 A', 'Gent J16', '${dag(1)}', '10:00', 'J16', 0, NULL, 0),
@@ -278,6 +289,13 @@ if (ALS) {
   await p.click(`#alskeuze [data-als="${ALS}"]`);
   await p.waitForTimeout(1200);
   console.log(`  aangemeld als: ${await p.$eval('#topbalknaam', (x) => x.textContent)} — ${await p.$eval('#alsbalk', (x) => (x.hidden ? 'GEEN BALK' : x.innerText.replace(/\n/g, ' ')))}`);
+}
+// STAP=<bestand>: enkel die stappen, om één scherm te bekijken zonder het hele nazicht (0.88.0).
+if (process.env.STAP) {
+  await (await import(process.env.STAP)).default({ p, foto, db, dag, C });
+  console.log(`fouten: ${JSON.stringify(fouten)} — geweigerd: ${JSON.stringify(slecht)}`);
+  await b.close();
+  process.exit(0);
 }
 if (process.env.PLATFORM) {
   await p.click('#naammenuknop');

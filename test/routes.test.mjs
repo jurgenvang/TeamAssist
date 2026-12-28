@@ -71,6 +71,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt ouder_kind na.
       '/api/mij/gegevens',
       '/api/mij/gegevens',
+      '/api/mij/toestemming',
+      '/api/mij/oudervraag',
       '/api/mij/gegevens/vraag',
       '/api/mij/inzage',
       '/api/mij/email/code',
@@ -131,6 +133,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/admin/trainingen/wijzigen',
       '/api/admin/trainingen/toevoegen',
       '/api/admin/ploeg/instellingen',
+      '/api/admin/ploeg/rugnummers',
+      '/api/admin/aanwezigheid/ploegen',
       '/api/admin/aanwezigheid',
       '/api/admin/aanwezigheid/vaststellen',
       '/api/admin/aanwezigheid/iedereen',

@@ -149,7 +149,7 @@ export async function seizoenStarten(ctx) {
     }
     for (const [keuze, welke] of [['coordinatoren', COORD], ['begeleiding', BEGELEIDING]]) {
       if (body[keuze] !== true) continue;
-      doe(`INSERT INTO rollen (persoon_id, rol, team_guid, seizoen, bron) SELECT r.persoon_id, r.rol, r.team_guid, ?2, 'club' ${ROLLEN_VAN_CLUB} ${welke}`);
+      doe(`INSERT INTO rollen (persoon_id, rol, team_guid, seizoen, bron, functie) SELECT r.persoon_id, r.rol, r.team_guid, ?2, 'club', r.functie ${ROLLEN_VAN_CLUB} ${welke}`);
       mee.push(keuze);
     }
   }

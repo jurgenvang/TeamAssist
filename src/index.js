@@ -27,7 +27,7 @@ import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelast
 import { ploeggenoten } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
-import { gegevensTonen, gegevensBewaren, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
+import { gegevensTonen, gegevensBewaren, toestemmingZetten, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
 import { meelezenTonen, meelezenZetten, meelezenAntwoord } from './routes/meelezen.js';
 import {
   officialsWedstrijden, beschikbaarheidZetten, probleemMelden, kandidatenTonen, aanduiden, vrijgeven,
@@ -49,7 +49,7 @@ import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
 import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
 import { ploegInstellingenTonen, ploegInstellingenBewaren } from './routes/admin/ploeginstellingen.js';
 import { herinneren } from './routes/admin/herinneren.js';
-import { aanwezigheidOverzicht } from './routes/admin/aanwezigheid-overzicht.js';
+import { aanwezigheidBestand, aanwezigheidOverzicht, ploegenOpkomst } from './routes/admin/aanwezigheid-overzicht.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
 import { clubOverzicht } from './officials/overzicht.js';
@@ -67,6 +67,8 @@ import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht } from './routes/admin/ploegbericht.js';
 import { mailsTonen } from './routes/admin/mails.js';
 import { aanmeldhulp } from './routes/aanmeldhulp.js';
+import { ouderVraagBeslissen, ouderVragen, ouderVragenTonen } from './routes/oudervraag.js';
+import { rugnummersZetten } from './routes/admin/rugnummers.js';
 import { aanmeldingenTonen, aanmeldingKoppelen, aanmeldingWeg } from './routes/admin/aanmeldingen.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
@@ -167,6 +169,8 @@ export const ROUTES = [
   // Mijn gegevens (0.62.0): over jezelf of je minderjarig kind; de route kijkt dat na.
   { methode: 'GET', pad: '/api/mij/gegevens', doe: gegevensTonen },
   { methode: 'POST', pad: '/api/mij/gegevens', doe: gegevensBewaren },
+  { methode: 'POST', pad: '/api/mij/toestemming', doe: toestemmingZetten },
+  { methode: 'POST', pad: '/api/mij/oudervraag', enkelZelf: true, doe: ouderVragen },
   { methode: 'POST', pad: '/api/mij/gegevens/vraag', enkelZelf: true, doe: vraagAanClub },
   { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
@@ -336,6 +340,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/rollen', recht: 'personen.beheren', doe: rollenTonen },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'leden.beheren', doe: zonderPloeg },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
+  { methode: 'GET', pad: '/api/admin/oudervragen', recht: 'personen.beheren', doe: ouderVragenTonen },
+  { methode: 'POST', pad: '/api/admin/oudervragen', recht: 'personen.beheren', enkelZelf: true, doe: ouderVraagBeslissen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/koppelen', recht: 'personen.beheren', doe: aanmeldingKoppelen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/weg', recht: 'personen.beheren', doe: aanmeldingWeg },
@@ -429,6 +435,7 @@ export const ROUTES = [
   },
   { methode: 'POST', pad: '/api/admin/ploeg/bericht', enkelZelf: true, doe: ploegBericht },
   { methode: 'POST', pad: '/api/admin/ploeg/instellingen', doe: ploegInstellingenBewaren },
+  { methode: 'POST', pad: '/api/admin/ploeg/rugnummers', doe: rugnummersZetten },
 
   { methode: 'GET', pad: '/api/admin/trainingen/start', recht: 'trainingen.plannen', doe: trainingsstartTonen },
   { methode: 'POST', pad: '/api/admin/trainingen/start', recht: 'trainingen.plannen', doe: trainingsstartBewaren },
@@ -486,6 +493,15 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: aanwezigheidOverzicht,
   },
+  {
+    methode: 'GET',
+    pad: '/api/admin/aanwezigheid/bestand',
+    recht: 'team.aanwezigheid.bekijken',
+    team: (request) => new URL(request.url).searchParams.get('team'),
+    doe: aanwezigheidBestand,
+  },
+  // Geen route.recht: de route geeft enkel de ploegen die iemand begeleidt.
+  { methode: 'GET', pad: '/api/admin/aanwezigheid/ploegen', doe: ploegenOpkomst },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/iedereen', doe: iedereenVaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/herinneren', enkelZelf: true, doe: herinneren },

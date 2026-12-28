@@ -242,7 +242,7 @@ test('het voorstelscherm biedt zowel accent- als topbalkkleur aan wanneer beide 
 test('het sjabloon downloaden gebruikt apiRuw, geen kale link naar een beveiligde route', () => {
   const bron = lees('../public/js/schermen/ploegen.js');
   assert.ok(bron.includes('apiRuw('), 'de route vraagt een token, dus een gewone <a href> volstaat niet');
-  assert.ok(bron.includes('createObjectURL'), 'het bestand wordt lokaal aangeboden na het ophalen');
+  assert.ok(bron.includes('bewaarAlsBestand('), 'het bestand wordt lokaal aangeboden na het ophalen');
 });
 
 test('het sjabloon uploaden toont eerst een droogloop', () => {

@@ -15,7 +15,7 @@ const DOOR = 'meekijken_door';
 
 // Meekijken is geen kopie nemen: de ledenlijst als bestand blijft bij de club. En wat
 // van de beheerder persoonlijk is, heeft met de club niets te maken.
-const NIET = ['/api/admin/ledenbestand', '/api/admin/sjabloon', '/api/admin/backup', '/api/berichten', '/api/mij/gegevens', '/api/mij/bond', '/api/officials/vergoeding', '/api/officials/agenda'];
+const NIET = ['/api/admin/ledenbestand', '/api/admin/sjabloon', '/api/admin/backup', '/api/admin/aanwezigheid/bestand', '/api/berichten', '/api/mij/gegevens', '/api/mij/bond', '/api/officials/vergoeding', '/api/officials/agenda'];
 export const magMeekijken = (methode, pad) =>
   methode === 'GET' && (pad === '/api/berichten/ongelezen' || !NIET.some((n) => pad === n || pad.startsWith(`${n}/`)));
 
