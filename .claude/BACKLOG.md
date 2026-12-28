@@ -216,6 +216,10 @@ is afgesloten, en niet in een druk weekend.
   - **C19, C20, C21, C22, C23, C34, C35, C37, C38** goedgekeurd: maand vrijgeven, rondleiding, Over TeamAssist, toegankelijkheid, agenda en aanduiden
     zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
   - **C18** evaluatie van officials: voorlopig niet gekozen.
+  - **S37** (28 december 2026, gevraagd door Jurgen) problemen met de app en voorstellen voor nieuwe functies doorgeven vanuit de app, gestructureerd in
+    de databank, zodat hij ze met Claude kan uitlezen en prioriteren. Duidelijk gescheiden van vragen en opmerkingen over het clubbeheer zelf.
+    Voorstel (nog te bevestigen): eerst kiezen tussen *Over de app* en *Over de club*; een clubvraag gaat naar de clubbeheerders en nooit in
+    deze lijst; uitlezen met een aparte leessleutel, zonder naam van de melder.
   - **M18** (klaar in 0.88.1; 28 december 2026, gevraagd door Jurgen) de handleiding grondig nakijken op het einde: elke stap uitvoeren in de afgewerkte app,
     per rol. Ná het bouwen, vóór de uitnodigingen.
   - **M10** 1.0.0 (de overstap van YOAssist): pas als alles klaar is wat in deze doorloop goedgekeurd is, ook de Could-punten.
