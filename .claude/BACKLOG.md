@@ -165,6 +165,11 @@ is afgesloten, en niet in een druk weekend.
     het bouwen: waar het wachtwoord zit, want de Worker mag het niet samen met de backup bewaren (voorstel: versleutelen met een publieke
     sleutel, de geheime blijft bij de club).
   - **S26, S28** beide: zien welke mails niet aankomen, en belangrijk nieuws ook als pushmelding.
+  - **S27, S11, S13, S29** alle vier: bericht aan de ploegen bij een zaalsluiting, wie krijgt meldingen, aanwezigheden als CSV, tests op GitHub.
+  - **S24** dubbele fiches: met de hand samenvoegen, na nakijken per veld; de app zoekt zelf geen dubbels.
+  - **S14** het account bij Supabase: vanzelf wissen. Vraagt `SUPABASE_SECRET_KEY` bij de Worker, tegen de vroegere keuze in de README in; die tekst
+    bij het bouwen aanpassen, en de sleutel enkel voor het wissen gebruiken.
+  - **S15, S16** ruil tussen officials en beschikbaarheid vanuit de mail: niet doen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
