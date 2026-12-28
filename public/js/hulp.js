@@ -34,7 +34,7 @@ const ROLNAMEN = {
 /** Wat elke rol mag, in één zin: bij het geven van een rol (0.74.0). */
 export const ROLUITLEG = {
   COACH: 'Begeleidt één ploeg: aanwezigheden, selectie, trainingen wijzigen en berichten aan de ploeg.',
-  COORD: 'Mag voor één ploeg hetzelfde als een coach.',
+  COORD: 'Mag voor één ploeg hetzelfde als een coach, en verdeelt haar spelers over de ploegen van volgend seizoen.',
   PLOEGV: 'Kijkt mee bij één ploeg, regelt haar instellingen en stuurt berichten. Geen selectie en geen aanwezigheden vaststellen.',
   YO: 'Fluit wedstrijden van de club tot en met U12.',
   YOPLUS: 'Fluit ook wedstrijden vanaf U14.',

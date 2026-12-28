@@ -489,3 +489,14 @@ geef een aantal plaatsen op tussen 1 en 1000
 kies een laatste dag om in te schrijven
 inschrijven kan niet langer dan tot de dag zelf
 de laatste dag om in te schrijven is al voorbij
+zoek op naam
+Ploegen voor volgend seizoen
+Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.
+Alles bekendmaken
+Ploegen van dit seizoen overnemen
+Ploeg toevoegen
+Wie speelt waar?
+Speelt nu bij
+Volgend seizoen
+Zetten
+Mag voor één ploeg hetzelfde als een coach, en verdeelt haar spelers over de ploegen van volgend seizoen.

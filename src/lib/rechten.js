@@ -38,6 +38,7 @@ export const RECHTEN = [
   'team.configureren',
   'team.trainingen.wijzigen', // één training afgelasten of verplaatsen (0.56.0)
   'team.bericht.sturen', // een bericht aan de hele ploeg (0.70.0)
+  'team.indeling.beheren', // de ploegen van volgend seizoen (C45, 0.93.0)
   'team.activiteit.beheren', // ploegfeest, stage, vergadering (S4, 0.88.0)
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
@@ -78,6 +79,7 @@ const ADMIN_RECHTEN = [
   'team.trainingen.wijzigen',
   'team.bericht.sturen',
   'team.activiteit.beheren',
+  'team.indeling.beheren',
   'team.aanwezigheid.bekijken',
   'team.aanwezigheid.vaststellen',
   'team.selectie.beheren',
@@ -90,7 +92,7 @@ const ADMIN_RECHTEN = [
 ];
 
 // Wat een coach mag, mag een coördinator ook: beiden staan aan het hoofd van de
-// ploegwerking. Het onderscheid zit in het bereik, niet in de rechten.
+// ploegwerking. De indeling van volgend seizoen (0.93.0) is enkel voor de coördinator.
 const BEGELEIDING_RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
@@ -125,7 +127,8 @@ export const ROLRECHTEN = {
   BACKUP: { bereik: 'globaal', rechten: ['persoonsgegevens.backup'] },
 
   // Per ploeg
-  COORD: { bereik: 'team', rechten: BEGELEIDING_RECHTEN },
+  // Een coördinator verdeelt ook mee de ploegen van volgend seizoen, voor wie nu bij hem speelt (C45).
+  COORD: { bereik: 'team', rechten: [...BEGELEIDING_RECHTEN, 'team.indeling.beheren'] },
   COACH: { bereik: 'team', rechten: BEGELEIDING_RECHTEN },
   // Een ploegverantwoordelijke configureert mee, maar stelt geen aanwezigheden
   // vast en sluit niemand uit: dat zijn beslissingen over de ploegwerking.

@@ -340,10 +340,36 @@
       <!-- Wie enkel iets beheert (0.60.0): anders bleef dit tabblad helemaal leeg. -->
       <p id="geeneigenagenda" class="klein" hidden>Je hebt zelf geen trainingen, wedstrijden of taken. Wat je beheert, vind je in de andere tabbladen.</p>
 
+      <!-- De ploeg van volgend seizoen (C45), eens ze bekendgemaakt is. -->
+      <div id="volgendseizoen" hidden></div>
+
       <div id="mijnploegenblok" hidden>
         <h2>Mijn ploegen</h2>
         <!-- Elke ploeg klapt open met de namen (T23), pas dan opgehaald. -->
         <div id="mijnploegenlijst" class="ploeglijst"></div>
+      </div>
+    </section>
+
+    <!-- De ploegen van volgend seizoen (C45, 0.93.0): voor de clubbeheerder en de coördinatoren. -->
+    <section id="tab-indeling" translate="no" hidden>
+      <h2 id="indelingkop">Ploegen voor volgend seizoen</h2>
+      <p class="klein">Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.</p>
+      <div id="indelingmelding" class="melding" hidden></div>
+      <div id="indelingploegen"></div>
+      <div id="indelingbeheer" class="knoppenrij" hidden>
+        <button type="button" id="indelingalles" data-ind-doe="bekend" hidden>Alles bekendmaken</button>
+        <button type="button" class="stil" data-ind-doe="overnemen">Ploegen van dit seizoen overnemen</button>
+        <button type="button" class="stil" data-ind-doe="nieuw">Ploeg toevoegen</button>
+      </div>
+      <div id="indelingspelers" hidden>
+        <h3>Wie speelt waar?</h3>
+        <div class="velden">
+          <label>Speelt nu bij <select id="indnu"></select></label>
+          <label>Volgend seizoen <select id="indstraks"></select></label>
+          <label>Naam <input type="search" id="indzoek" autocomplete="off" placeholder="zoek op naam"></label>
+        </div>
+        <div id="indsamen" class="indsamen" hidden><label><span id="indsamentekst"></span> <select id="indsamenploeg"></select></label> <button type="button" class="stil" id="indsamenknop">Zetten</button></div>
+        <div id="indelinglijst"></div>
       </div>
     </section>
 

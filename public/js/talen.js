@@ -1773,4 +1773,13 @@ Plaatsen: {}|Places : {}|Places: {}
 Inschrijven: tot en met {}|Inscription : jusqu'au {} inclus|Sign-up: until {}
 Prijs: {} (betalen gebeurt niet in de app)|Prix : {} (le paiement ne se fait pas dans l'app)|Price: {} (payment does not happen in the app)
 Inschrijven doe je in de app, bij Mijn agenda.|L'inscription se fait dans l'app, sous Mon agenda.|Sign up in the app, under My calendar.
+Volgend seizoen ({})|La saison prochaine ({})|Next season ({})
+Je speelt bij|Tu joues en|You play for
+speelt bij|joue en|plays for
+Ploeg voor volgend seizoen: {}|Équipe pour la saison prochaine : {}|Team for next season: {}
+Andere ploeg voor volgend seizoen: {}|Autre équipe pour la saison prochaine : {}|Different team for next season: {}
+De ploegen voor {} zijn bekend. {} speelt dan bij {}.|Les équipes pour {} sont connues. {} jouera en {}.|The teams for {} are known. {} will play for {}.
+De indeling voor {} is gewijzigd. {} speelt dan bij {}.|La répartition pour {} a changé. {} jouera en {}.|The teams for {} have changed. {} will play for {}.
+Vragen? Neem contact op met de club.|Des questions ? Contacte le club.|Questions? Contact the club.
+{} speelt volgend seizoen bij {}|{} jouera en {} la saison prochaine|{} plays for {} next season
 `;

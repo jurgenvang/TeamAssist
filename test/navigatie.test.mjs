@@ -42,7 +42,7 @@ test('Overzicht staat altijd vooraan, ook voor een official (T22); een ouder van
   assert.deepEqual(tabbalkTabbladen(ouder, { ouderVanOfficial: true }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen']);
   // Iemand met alles: Overzicht eerst, de rest in de beslisde volgorde.
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'aandacht', 'personen', 'rollen', 'logboek', ...BEHEER]);
+  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'indeling', 'aandacht', 'personen', 'rollen', 'logboek', ...BEHEER]);
   assert.ok(!('beheer' in indeling(ouder, { ouderVanOfficial: true })), 'geen beheer voor een ouder');
 });
 
@@ -86,7 +86,7 @@ test('hoogstens vijf hoofdtabbladen, en elk scherm hoort bij een ervan', () => {
   for (const g of GROEPEN) assert.match(g.pad, /^M[\d .\-a-zA-Z]+$/, `${g.id} heeft een tekening`);
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
   assert.deepEqual(indeling(alles, { verborgen: [] }), {
-    overzicht: ['mij'], club: ['mijnclub'], fluiten: ['aanduidingen', 'cluboverzicht', 'regio'], ploegen: ['ploegen'],
+    overzicht: ['mij'], club: ['mijnclub'], fluiten: ['aanduidingen', 'cluboverzicht', 'regio'], ploegen: ['ploegen', 'indeling'],
     beheer: ['aandacht', 'personen', 'rollen', 'logboek', ...BEHEER],
   });
 });
@@ -191,7 +191,7 @@ test('na een wijziging bij Mijn voorkeuren blijf je waar je was; was het dat sch
 });
 
 test('naar een scherm dat je verborg, kan nog altijd vanuit een ander scherm', async () => {
-  const s = await maakScherm(['ploegen']);
+  const s = await maakScherm(['ploegen', 'indeling']);
   s.kies('ploegen');
   assert.deepEqual([s.open(), s.gekozen(), s.rij()], [['ploegen'], [], null]);
 });

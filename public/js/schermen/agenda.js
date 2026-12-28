@@ -54,10 +54,20 @@ export function toestandVan(it) {
   return it.antwoord_kan === false || it.inschrijving ? null : 'open';
 }
 
+/** Bij welke ploeg volgend seizoen (C45), eens de club het bekendmaakte. */
+export function volgendHtml(v) {
+  if (!v?.wie?.length) return '';
+  return `<h2>${`Volgend seizoen (${veilig(v.seizoen)})`}</h2>${v.wie.map((w) => `<p>${w.ik ? `Je speelt bij <b translate="no">${veilig(w.ploeg)}</b>.` : `<b translate="no">${veilig(w.naam)}</b> speelt bij <b translate="no">${veilig(w.ploeg)}</b>.`}</p>`).join('')}`;
+}
+
 /** Haalt de agenda op, en zegt of er iets te tonen is. */
 export async function laadAgenda() {
   const blok = el('agendablok');
   const uit = await api('/api/mij/agenda');
+  // Ook voor wie nu nog in geen enkele ploeg zit, en dus geen agenda heeft (C45).
+  const straks = volgendHtml(uit.body?.volgend_seizoen);
+  el('volgendseizoen').innerHTML = straks;
+  el('volgendseizoen').hidden = !straks;
   if (uit.status !== 200 || !uit.body.tonen) {
     blok.hidden = true;
     // Bij een fout is het niet geweten: dan liever niets beweren.

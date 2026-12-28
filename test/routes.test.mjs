@@ -68,6 +68,9 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/admin/ploeg/nota',
       // Wat vraagt aandacht (S58) en het blad van een thuisdag (C43): elk deel kijkt zijn recht na.
       '/api/admin/aandacht',
+      // De indeling van volgend seizoen (C45): een coördinator enkel voor zijn ploegen.
+      '/api/admin/indeling',
+      '/api/admin/indeling/plaats',
       '/api/admin/wedstrijden/thuisdag',
       '/api/admin/aanwezigheid/herinneren',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.

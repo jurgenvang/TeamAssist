@@ -46,6 +46,7 @@ import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js
 import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { koppelAandacht, laadAandacht, werkTeller } from './schermen/aandacht.js';
+import { koppelIndeling, laadIndeling } from './schermen/indeling.js';
 import { koppelThuisdag, laadThuisdagen } from './schermen/thuisdag.js';
 import { toonDiagnose } from './schermen/diagnose.js';
 
@@ -89,6 +90,9 @@ export function laadWerk(tab, rechten) {
     // De zaalkeuze van het reeksformulier: enkel voor wie reeksen aanmaakt.
     if (['trainingen.plannen', 'zalen.beheren'].every((r) => Object.hasOwn(rechten ?? {}, r))) laadZalen();
   }
+  if (tab === 'indeling') {
+    laadIndeling();
+  }
   // Dagelijks beheer en Configuratie zijn er voor twee soorten beheerders:
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
   if (tab === 'configuratie') {
@@ -121,6 +125,7 @@ export function laadWerk(tab, rechten) {
 export function koppelWerk(gaNaar) {
   koppelAandacht(gaNaar);
   koppelThuisdag();
+  koppelIndeling();
   koppelAppMeldingen();
   koppelOpkomst();
   koppelOudervragen();

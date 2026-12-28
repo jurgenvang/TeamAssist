@@ -1091,6 +1091,17 @@ section.paneel details.toevoegen { border-top: 0; }
 .vervoer .velden input { width: 100%; margin: .15rem 0 0; }
 .autos { list-style: none; margin: .5rem 0; padding: 0; }
 .autos li { border-left: 3px solid var(--lijn); padding: .2rem 0 .4rem .6rem; margin: .5rem 0; }
+/* De ploegen van volgend seizoen (0.93.0). */
+.indelingploegen, .indelinglijst { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+.indelingploegen li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding: .5rem 0; border-bottom: 1px solid var(--lijn); }
+.indelingploegen .alslink { font-weight: 600; margin: 0; }
+.indelingploegen .vast-knoppen { margin-left: auto; }
+.indelinglijst li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem 0; border-bottom: 1px solid var(--lijn); }
+.indelinglijst li > span:first-child .klein { display: block; }
+.indelinglijst select { width: 11rem; flex: none; margin: 0; }
+.indsamen { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: .8rem 0; padding: .7rem; background: var(--vlak); border-radius: 8px; }
+.indsamen label { flex: 1; min-width: 14rem; }
+.indsamen button { width: auto; margin: 0; }
 .inschrijflijst { margin: .2rem 0 .8rem; padding-left: 1.6rem; }
 .act-uitleg { margin: .4rem 0 0; font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
 .wijzigvak fieldset { border: 1px solid var(--lijn); border-radius: 8px; margin: .5rem 0; max-height: 16rem; overflow-y: auto; }

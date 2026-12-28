@@ -45,6 +45,8 @@ export const TABBLADEN = [
   // speler of ouder heeft team.bekijken, maar geen van de routes erachter
   // geeft hem iets: tot 0.46.0 kreeg hij een leeg tabblad.
   { id: 'ploegen', groep: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
+  // De ploegen van volgend seizoen (C45, 0.93.0): enkel een paar weken per jaar in gebruik, dus zelf te verbergen.
+  { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: 'team.indeling.beheren', verbergbaar: true },
   // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
   // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
   { id: 'aandacht', groep: 'beheer', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },

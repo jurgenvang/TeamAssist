@@ -26,6 +26,7 @@ import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
+import { ploegVolgendSeizoen } from './admin/indeling.js';
 import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
 import { vervoerKort } from './vervoer.js';
 import { notasBij } from './admin/nota.js';
@@ -211,7 +212,16 @@ function activiteitItem(r, voor, nu = new Date()) {
 /** GET /api/mij/agenda */
 export async function agenda(ctx) {
   // De weergave (S21) hoort bij de persoon en niet bij het toestel.
-  return json({ ...(await agendaVan(ctx)), weergave: ctx.persoon.agenda_weergave ?? 'lijst' });
+  const uit = await agendaVan(ctx);
+  // De ploeg van volgend seizoen (C45), zodra ze bekendgemaakt is. Niet in de agendalink.
+  const mensen = [{ id: ctx.persoon.id, ik: true }, ...uit.kinderen];
+  const volgend = ctx.rechten.heeftModule('ploegwerking') ? await ploegVolgendSeizoen(ctx.db, mensen.map((p) => p.id), ctx.seizoen.code) : null;
+  const wie = (id) => mensen.find((p) => p.id === id);
+  return json({
+    ...uit,
+    volgend_seizoen: volgend && { seizoen: volgend.seizoen, wie: volgend.wie.map((r) => ({ ik: wie(r.persoon_id).ik, naam: wie(r.persoon_id).naam ?? null, ploeg: r.ploeg })) },
+    weergave: ctx.persoon.agenda_weergave ?? 'lijst',
+  });
 }
 
 /**

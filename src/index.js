@@ -65,6 +65,7 @@ import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken, mededelingP
 import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht } from './routes/push.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
+import { indelingBekend, indelingPlaats, indelingPloegen, indelingTonen } from './routes/admin/indeling.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht, ploegBerichten } from './routes/admin/ploegbericht.js';
@@ -334,6 +335,12 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/vervoer/plaats', doe: vervoerPlaats },
   // Andere activiteiten (S4, 0.88.0): voor één ploeg of clubbreed, dat hangt van de
   // activiteit af en kijkt de route zelf na (team.activiteit.beheren).
+  // De ploegen van volgend seizoen (C45, 0.93.0). Tonen en plaatsen ook voor een coördinator:
+  // de route kijkt na van welke ploegen.
+  { methode: 'GET', pad: '/api/admin/indeling', doe: indelingTonen },
+  { methode: 'POST', pad: '/api/admin/indeling/plaats', enkelZelf: true, doe: indelingPlaats },
+  { methode: 'POST', pad: '/api/admin/indeling/ploegen', recht: 'systeem.beheren', enkelZelf: true, doe: indelingPloegen },
+  { methode: 'POST', pad: '/api/admin/indeling/bekend', recht: 'systeem.beheren', enkelZelf: true, doe: indelingBekend },
   { methode: 'GET', pad: '/api/admin/activiteiten', doe: activiteitenTonen },
   { methode: 'GET', pad: '/api/admin/activiteiten/wie', doe: activiteitWie },
   { methode: 'POST', pad: '/api/admin/activiteiten', enkelZelf: true, doe: activiteitBewaren },
