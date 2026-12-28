@@ -18,6 +18,7 @@
 import { pouleUrl } from './standen.js';
 import { clubGuid } from './club.js';
 import { bondPagina } from './bondlogin.js';
+import { isOpenbaar, sitePagina, verslagVoorControle } from './bondverloop.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
 import { logSchrijf } from './logboek.js';
 import { techniekbeheerders } from './techniek.js';
@@ -53,7 +54,13 @@ export const OPROEPEN = [
   // Geeft sinds 24 november 2026 `null`. De app heeft het niet meer nodig; dat het
   // terug opengaat, is wel nieuws.
   { naam: 'TeamDetailByGuid', waarvoor: 'enkel nog een voorstel voor de clubkleur', url: ({ ploeg }) => ploeg && teamDetailUrl(ploeg), velden: [], stil: true },
-  { naam: 'Aanmeldpagina', waarvoor: 'het eigen account van de bond testen', pagina: true, velden: ['signInName', 'password'] },
+  { naam: 'Aanmeldpagina', waarvoor: 'het eigen account van de bond testen', pagina: bondPagina, velden: ['signInName', 'password'] },
+  // Het wedstrijdverloop (0.94.0). Enkel wat de bond aan iedereen toont, zonder account.
+  { naam: 'Site van de bond', waarvoor: 'het wedstrijdverloop opvragen in naam van een gebruiker', pagina: sitePagina, velden: ['sboAccountToken'] },
+  {
+    naam: 'DwfVgngByWedGuid', waarvoor: 'het wedstrijdverloop', url: () => null, haal: verslagVoorControle,
+    velden: ['GebNis', 'GebNis.GebType', 'GebNis.GebStatus', 'GebNis.Index', 'GebNis.Periode', 'GebNis.Minuut', 'GebNis.TofU', 'GebNis.RelGUID', 'GebNis.RugNr', 'GebNis.Text'],
+  },
 ];
 
 const ouder = (pad) => pad.slice(0, Math.max(0, pad.lastIndexOf('.')));
@@ -96,9 +103,9 @@ async function kijkNa(oproep, waar, vroeger, fetcher) {
   let paden;
   let data = null;
   try {
-    if (oproep.pagina) paden = await bondPagina(fetcher);
+    if (oproep.pagina) paden = await oproep.pagina(fetcher);
     else {
-      data = await haalVbl(oproep.url(waar), (u, o) => fetcher(u, { ...o, signal: AbortSignal.timeout(20000) }));
+      data = oproep.haal ? await oproep.haal(waar.verslagen, fetcher) : await haalVbl(oproep.url(waar), (u, o) => fetcher(u, { ...o, signal: AbortSignal.timeout(20000) }));
       paden = sleutelpaden(data);
     }
   } catch (e) {
@@ -149,9 +156,20 @@ export async function controleerBond(ctx, fetcher = fetch) {
 
   // Een reeks waarvan we al een stand hadden: een oefenreeks heeft er geen.
   const poule = await db.prepare(`SELECT poule_guid FROM standen WHERE seizoen = ? AND rijen LIKE '%"rang":1,%' ORDER BY poule_guid LIMIT 1`).bind(seizoen.code).first('poule_guid');
-  const uitslagen = await Promise.all(OPROEPEN.filter((o) => o.pagina || o.url({ club, ploeg, poule })).map(async (o) => {
+  // De laatste gespeelde wedstrijden uit een echte reeks: van een oefenwedstrijd toont de bond niets.
+  const verslagen = ((await db
+    .prepare(
+      `SELECT w.wedstrijd_guid, w.team_guid FROM wedstrijden w
+        WHERE w.seizoen = ? AND w.bij_bond = 1 AND w.bron = 'vbl' AND trim(coalesce(w.uitslag, '')) <> '' AND substr(w.team_guid, 9, 3) IN ('HSE', 'DSE')
+          AND EXISTS (SELECT 1 FROM standen s WHERE s.poule_guid = substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2))
+        ORDER BY w.datum DESC, w.begin DESC LIMIT 6`
+    )
+    .bind(seizoen.code)
+    .all()).results ?? []).filter((w) => isOpenbaar(w.team_guid)).map((w) => w.wedstrijd_guid);
+  const waar = { club, ploeg, poule, verslagen };
+  const uitslagen = await Promise.all(OPROEPEN.filter((o) => o.pagina || (o.haal ? verslagen.length : o.url(waar))).map(async (o) => {
     const vorige = gekend.get(o.naam);
-    const nu = await kijkNa(o, { club, ploeg, poule }, JSON.parse(vorige?.vorm ?? '[]'), fetcher);
+    const nu = await kijkNa(o, waar, JSON.parse(vorige?.vorm ?? '[]'), fetcher);
     nu.dagen = nu.stand === 'onbereikbaar' ? (vorige?.stand === 'onbereikbaar' ? vorige.dagen : 0) + 1 : 0;
     return { o, vorige, nu, nieuws: isNieuws(vorige, nu, o.stil) };
   }));

@@ -10,6 +10,7 @@ import { belLink } from '../contact.js';
 import { el, veilig } from '../hulp.js';
 import { gaatNietDoor, gegroepeerd, kaart, netteUitslag, statusRegel } from '../kaart.js';
 import { internationaal } from '../officials-hulp.js';
+import { verloopKnop, verloopUitleg } from './verloop.js';
 
 const FUNCTIES = { COACH: 'coach', COORD: 'coördinator', PLOEGV: 'ploegverantwoordelijke' };
 
@@ -48,17 +49,17 @@ export function afloop(w) {
 }
 
 /** Alle wedstrijden per maand, met bovenaan hoe het seizoen loopt (S54, 0.93.0). */
-export function seizoenHtml(wedstrijden) {
+export function seizoenHtml(wedstrijden, { team = '', verloop = null } = {}) {
   if (!wedstrijden.length) return '<p class="klein">Er zijn nog geen wedstrijden bekend.</p>';
   const tel = (wat) => wedstrijden.filter((w) => afloop(w) === wat).length;
   const [winst, verlies, gelijk] = [tel('gewonnen'), tel('verloren'), tel('gelijk')];
   const RAND = { gewonnen: 'ja', verloren: 'nee' };
   const stand = [[winst, 'gewonnen'], [verlies, 'verloren'], [gelijk, 'gelijk']].filter(([n, w]) => n || w !== 'gelijk').map(([n, w]) => `<b>${n}</b> ${w}`).join(' · ');
-  return `${winst + verlies + gelijk ? `<p>${stand}</p>` : ''}${gegroepeerd(wedstrijden, (w) => {
+  return `${winst + verlies + gelijk ? `<p>${stand}</p>` : ''}${verloopUitleg(wedstrijden, verloop)}${gegroepeerd(wedstrijden, (w) => {
     const uit = afloop(w);
     return kaart({
       datum: w.datum, uur: w.begin, ploeg: w.ploeg, tegenstander: w.tegenstander, thuis: w.thuis, locatie: w.locatie, blad: w.blad, uitslag: w.uitslag, forfait: w.forfait,
-      toestand: gaatNietDoor(w) || w.forfait ? 'weg' : RAND[uit] ?? null, inhoud: statusRegel(w) + (uit ? `<p class="klein">${uit}</p>` : ''),
+      toestand: gaatNietDoor(w) || w.forfait ? 'weg' : RAND[uit] ?? null, inhoud: statusRegel(w) + (uit ? `<p class="klein">${uit}</p>` : ''), acties: verloopKnop(w, team, verloop),
     });
   }, { per: 'maand' })}`;
 }
@@ -68,7 +69,7 @@ async function laadSeizoen(blok) {
   vak.innerHTML = '<p class="klein">Ophalen…</p>';
   const uit = await api(`/api/ploeg/seizoen?team=${encodeURIComponent(blok.dataset.seizoen)}`);
   if (uit.status === 200) blok.dataset.geladen = '1';
-  vak.innerHTML = uit.status === 200 ? seizoenHtml(uit.body.wedstrijden) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`)}</p>`;
+  vak.innerHTML = uit.status === 200 ? seizoenHtml(uit.body.wedstrijden, { team: blok.dataset.seizoen, verloop: uit.body.verloop }) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`)}</p>`;
 }
 
 async function laadNamen(blok) {

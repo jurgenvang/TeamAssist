@@ -285,7 +285,6 @@ App installeren|Installer l'application|Install app
 Assistent {} ({}): {}|Assistant {} ({}) : {}|Assistant {} ({}): {}
 Assistent-coach|Coach adjoint|Assistant coach
 band|lien|relation
-Basketbal Vlaanderen aanvaardde dit account niet meer op {}. Vul je wachtwoord opnieuw in.|Basketbal Vlaanderen n'acceptait plus ce compte le {}. Indique à nouveau ton mot de passe.|Basketbal Vlaanderen no longer accepted this account on {}. Enter your password again.
 Basketbal Vlaanderen aanvaardt die gebruikersnaam of dat wachtwoord niet|Basketbal Vlaanderen n'accepte pas ce nom d'utilisateur ou ce mot de passe|Basketbal Vlaanderen does not accept that username or password
 Basketbal Vlaanderen antwoordt nu niet. Probeer het later opnieuw|Basketbal Vlaanderen ne répond pas pour l'instant. Réessaie plus tard|Basketbal Vlaanderen is not responding right now. Try again later
 Basketbal Vlaanderen laat dit account nu niet toe. Meld je eerst aan op hun website en probeer het daarna opnieuw|Basketbal Vlaanderen n'autorise pas ce compte pour l'instant. Connecte-toi d'abord sur leur site, puis réessaie|Basketbal Vlaanderen does not allow this account right now. Sign in on their website first and then try again
@@ -1411,7 +1410,6 @@ TeamAssist heeft een nieuw adres:|TeamAssist a une nouvelle adresse :|TeamAssist
 TeamAssist houdt voor je club de trainingen, wedstrijden, aanwezigheden en officials bij.|TeamAssist gère pour ton club les entraînements, les matchs, les présences et les officiels.|TeamAssist keeps track of practices, games, attendance and officials for your club.
 TeamAssist werkt ook zonder.|TeamAssist fonctionne aussi sans.|TeamAssist works without it too.
 tegen {}|contre {}|vs {}
-Tegenstander|Adversaire|Opponent
 Tekst van de licentie|Texte de la licence|Licence text
 Telefoon|Téléphone|Phone
 Ter plaatse om {}.{}|Sur place à {}.{}|Be there at {}.{}
@@ -1598,7 +1596,6 @@ Waar we je gegevens halen|D'où viennent tes données|Where we get your data
 Waar: {}|Où : {}|Where: {}
 Waar|Où|Where
 Waarom we dat mogen|Pourquoi nous pouvons le faire|Why we are allowed to
-Waarom zou je het wel doen? Basketbal Vlaanderen toont het verloop van veel wedstrijden enkel aan wie daar aangemeld is. Met jouw account kan TeamAssist dat later in jouw naam opvragen. Voorlopig wordt het enkel getest en bewaard.|Pourquoi le faire quand même ? Basketbal Vlaanderen ne montre le déroulement de nombreux matchs qu'aux personnes connectées. Avec ton compte, TeamAssist pourra plus tard le demander en ton nom. Pour l'instant, il est seulement testé et conservé.|Why would you? Basketbal Vlaanderen only shows the play-by-play of many games to people who are signed in there. With your account, TeamAssist can later request it on your behalf. For now it is only tested and stored.
 Waarom: {}|Pourquoi : {}|Why: {}
 wacht nog op {}|attend encore {}|still waiting for {}
 Wachtwoord bij Basketbal Vlaanderen|Mot de passe chez Basketbal Vlaanderen|Password at Basketbal Vlaanderen
@@ -1782,4 +1779,43 @@ De ploegen voor {} zijn bekend. {} speelt dan bij {}.|Les équipes pour {} sont 
 De indeling voor {} is gewijzigd. {} speelt dan bij {}.|La répartition pour {} a changé. {} jouera en {}.|The teams for {} have changed. {} will play for {}.
 Vragen? Neem contact op met de club.|Des questions ? Contacte le club.|Questions? Contact the club.
 {} speelt volgend seizoen bij {}|{} jouera en {} la saison prochaine|{} plays for {} next season
+Basketbal Vlaanderen aanvaardde dit account niet meer op {}. Lukt het aanmelden op hun website wel, klik dan op Opnieuw testen. Vul anders je wachtwoord opnieuw in.|Basketbal Vlaanderen n'acceptait plus ce compte le {}. Si la connexion fonctionne sur leur site, clique sur Tester à nouveau. Sinon, indique à nouveau ton mot de passe.|Basketbal Vlaanderen no longer accepted this account on {}. If signing in works on their website, click Test again. Otherwise, enter your password again.
+Waarom zou je het wel doen? Basketbal Vlaanderen toont het verloop van veel wedstrijden enkel aan wie daar aangemeld is. Met jouw account vraagt TeamAssist dat in jouw naam op. Je ziet dan bij een gespeelde wedstrijd van je ploeg de knop Verloop: de score per periode, wie scoorde en de fouten.|Pourquoi le faire quand même ? Basketbal Vlaanderen ne montre le déroulement de nombreux matchs qu'aux personnes connectées. Avec ton compte, TeamAssist le demande en ton nom. Pour un match joué de ton équipe, tu vois alors le bouton Déroulement : le score par période, qui a marqué et les fautes.|Why would you? Basketbal Vlaanderen only shows the play-by-play of many games to people who are signed in there. With your account, TeamAssist requests it on your behalf. For a played game of your team you then see the Play-by-play button: the score per period, who scored and the fouls.
+Verloop|Déroulement|Play-by-play
+Het verloop van een gespeelde wedstrijd zien? Vul bij Mijn gegevens je account van Basketbal Vlaanderen in. Het is niet verplicht.|Tu veux voir le déroulement d'un match joué ? Indique ton compte Basketbal Vlaanderen dans Mes données. Ce n'est pas obligatoire.|Want to see the play-by-play of a game? Enter your Basketbal Vlaanderen account in My details. It is optional.
+Basketbal Vlaanderen aanvaardde je account niet meer, dus het wedstrijdverloop is er even niet. Zet het recht bij Mijn gegevens.|Basketbal Vlaanderen n'acceptait plus ton compte, le déroulement des matchs n'est donc pas disponible pour l'instant. Corrige-le dans Mes données.|Basketbal Vlaanderen no longer accepted your account, so the play-by-play is not available for now. Fix it in My details.
+Verlenging {}|Prolongation {}|Overtime {}
+Periode {}|Période {}|Period {}
+persoonlijke fout|faute personnelle|personal foul
+technische fout|faute technique|technical foul
+onsportieve fout|faute antisportive|unsportsmanlike foul
+fout|faute|foul
+1 vrije worp|1 lancer franc|1 free throw
+{} vrije worpen|{} lancers francs|{} free throws
+onbekend|inconnu|unknown
+Punten|Points|Points
+Fouten|Fautes|Fouls
+Totaal|Total|Total
+Tegenstander|Adversaire|Opponent
+Fouten {}|Fautes {}|Fouls {}
+Van deze wedstrijd heeft Basketbal Vlaanderen geen verloop.|Basketbal Vlaanderen n'a pas de déroulement pour ce match.|Basketbal Vlaanderen has no play-by-play for this game.
+Dit verloop komt uit op {}. De officiële uitslag is {}.|Ce déroulement donne {}. Le résultat officiel est {}.|This play-by-play adds up to {}. The official result is {}.
+Ophalen bij Basketbal Vlaanderen. Dat kan enkele seconden duren.|Demande à Basketbal Vlaanderen. Cela peut prendre quelques secondes.|Requesting from Basketbal Vlaanderen. This can take a few seconds.
+Basketbal Vlaanderen aanvaardt de gebruikersnaam of het wachtwoord niet meer. Vul je account opnieuw in.|Basketbal Vlaanderen n'accepte plus le nom d'utilisateur ou le mot de passe. Indique à nouveau ton compte.|Basketbal Vlaanderen no longer accepts the username or the password. Enter your account again.
+Basketbal Vlaanderen laat je account nu niet toe. Meld je eerst aan op hun website, en klik daarna op Opnieuw testen.|Basketbal Vlaanderen n'autorise pas ton compte pour l'instant. Connecte-toi d'abord sur leur site, puis clique sur Tester à nouveau.|Basketbal Vlaanderen does not allow your account right now. First sign in on their website, then click Test again.
+Basketbal Vlaanderen vraagt nog iets, zoals nieuwe voorwaarden. Meld je eerst aan op hun website, en klik daarna op Opnieuw testen.|Basketbal Vlaanderen demande encore quelque chose, comme de nouvelles conditions. Connecte-toi d'abord sur leur site, puis clique sur Tester à nouveau.|Basketbal Vlaanderen asks for something else, such as new terms. First sign in on their website, then click Test again.
+je bewaarde account is niet meer te lezen. Vul het opnieuw in bij Mijn gegevens|ton compte conservé n'est plus lisible. Indique-le à nouveau dans Mes données|your stored account can no longer be read. Enter it again in My details
+dat is genoeg voor vandaag, zodat de bond je account niet afsluit. Probeer het morgen opnieuw|c'est assez pour aujourd'hui, pour que la fédération ne bloque pas ton compte. Réessaie demain|that is enough for today, so the federation does not lock your account. Try again tomorrow
+Je account van Basketbal Vlaanderen werkt niet meer|Ton compte Basketbal Vlaanderen ne fonctionne plus|Your Basketbal Vlaanderen account no longer works
+Je account van Basketbal Vlaanderen werkt niet meer. Kijk bij Mijn gegevens.|Ton compte Basketbal Vlaanderen ne fonctionne plus. Regarde dans Mes données.|Your Basketbal Vlaanderen account no longer works. Check My details.
+Dat doe je in TeamAssist bij Mijn gegevens, onder je naam. Tot dan probeert TeamAssist het niet meer, zodat de bond je account niet afsluit. De rest van de app werkt gewoon verder.|Tu le fais dans TeamAssist, dans Mes données, sous ton nom. D'ici là, TeamAssist n'essaie plus, pour que la fédération ne bloque pas ton compte. Le reste de l'app continue de fonctionner.|You do that in TeamAssist in My details, under your name. Until then TeamAssist will not try again, so the federation does not lock your account. The rest of the app keeps working.
+je account van Basketbal Vlaanderen is daar niet gekoppeld aan een lidnummer. Dat regel je op hun website|ton compte Basketbal Vlaanderen n'y est pas lié à un numéro de membre. Cela se règle sur leur site|your Basketbal Vlaanderen account is not linked to a member number there. You arrange that on their website
+het opvragen bij Basketbal Vlaanderen werkt nu niet zoals verwacht. De beheerder kan het zien in het logboek|la demande à Basketbal Vlaanderen ne fonctionne pas comme prévu pour l'instant. L'administrateur peut le voir dans le journal|requesting from Basketbal Vlaanderen does not work as expected right now. The administrator can see it in the log
+team of wedstrijd ontbreekt|équipe ou match manquant|team or game missing
+die wedstrijd is er niet bij deze ploeg|ce match n'existe pas pour cette équipe|that game does not exist for this team
+van deze wedstrijd is er geen verloop|il n'y a pas de déroulement pour ce match|there is no play-by-play for this game
+vul eerst je account van Basketbal Vlaanderen in bij Mijn gegevens|indique d'abord ton compte Basketbal Vlaanderen dans Mes données|first enter your Basketbal Vlaanderen account in My details
+Basketbal Vlaanderen aanvaardde je account niet meer. Zet het eerst recht bij Mijn gegevens|Basketbal Vlaanderen n'acceptait plus ton compte. Corrige-le d'abord dans Mes données|Basketbal Vlaanderen no longer accepted your account. Fix it first in My details
+Basketbal Vlaanderen toont dit verslag niet aan jouw account: het is bij de bond niet aangesloten bij deze club|Basketbal Vlaanderen ne montre pas ce rapport à ton compte : il n'est pas affilié à ce club auprès de la fédération|Basketbal Vlaanderen does not show this report to your account: it is not affiliated with this club at the federation
+Wie niet scoorde en geen fout maakte, staat er niet bij. Van de tegenstander tonen we enkel rugnummers. Een groene streep is iets van de eigen ploeg.|Qui n'a pas marqué ni commis de faute n'est pas repris. De l'adversaire, nous ne montrons que les numéros. Un trait vert concerne ta propre équipe.|Anyone who did not score or foul is not listed. For the opponent we only show shirt numbers. A green line marks your own team.
 `;

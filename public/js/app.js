@@ -19,6 +19,7 @@ import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
+import { koppelVerloop } from './schermen/verloop.js';
 import { laadAgenda, koppelAgenda, toonInAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
 import { pasHuisstijlToe } from './huisstijl.js';
@@ -537,6 +538,7 @@ koppelAgenda({
   naarAanduidingen: () => gaNaar('aanduidingen'),
 });
 koppelMijnPloegen();
+koppelVerloop();
 koppelMijnClub();
 koppelPanelen();
 koppelTerug();

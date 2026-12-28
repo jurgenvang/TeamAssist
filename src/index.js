@@ -63,6 +63,7 @@ import {
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken, mededelingPush } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht } from './routes/push.js';
+import { wedstrijdVerloop } from './routes/verloop.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
 import { indelingBekend, indelingPlaats, indelingPloegen, indelingTonen } from './routes/admin/indeling.js';
@@ -362,6 +363,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/ploegen', doe: ploegenLijst },
   // De namen van de ploeg voor wie erin zit (T23): speler, ouder, begeleiding.
   { methode: 'GET', pad: '/api/ploeg/seizoen', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), doe: ploegSeizoen },
+  // Met het eigen account van de bond (T25, 0.94.0): enkel voor zichzelf, dus niet via Aanmelden als.
+  { methode: 'GET', pad: '/api/ploeg/verloop', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), enkelZelf: true, doe: wedstrijdVerloop },
   {
     methode: 'GET',
     pad: '/api/ploeg/namen',

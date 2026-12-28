@@ -89,7 +89,7 @@ function zetKlaar({ wie = 'iedereen', sleutel = SLEUTEL } = {}) {
 test('aanmelden bij de bond volgt de stappen van de echte pagina', async () => {
   const gezien = [];
   const uit = await meldAanBijBond({ gebruiker: 'mia', wachtwoord: WACHTWOORD }, bond({}, gezien));
-  assert.deepEqual(uit, { toegang: 'toegang', lid_nr: '0012345' });
+  assert.deepEqual(uit, { toegang: 'toegang', lid_nr: '0012345', wie: { gebruiker: null, lid_nr: '0012345', sub: null } });
   assert.deepEqual(gezien.map((g) => g.stap), ['authorize', 'SelfAsserted', 'confirmed', 'token']);
   const [open, in_, , ruil] = gezien;
   assert.equal(new URL(open.url).searchParams.get('code_challenge_method'), 'S256');
@@ -127,7 +127,7 @@ test('elke mislukking heeft een eigen soort, en verklapt niets', async () => {
   assert.equal(await soort({ weg: true }), 'onbereikbaar');
   // Het wachtwoord is dan al aanvaard.
   assert.equal(await soort({ tokenstatus: 400 }), 'gelukt');
-  assert.deepEqual(await meldAanBijBond({ gebruiker: 'mia', wachtwoord: WACHTWOORD }, bond({ tokenstatus: 400 })), { toegang: null, lid_nr: null });
+  assert.deepEqual(await meldAanBijBond({ gebruiker: 'mia', wachtwoord: WACHTWOORD }, bond({ tokenstatus: 400 })), { toegang: null, lid_nr: null, wie: { gebruiker: null, lid_nr: null, sub: null } });
   assert.deepEqual(await bondPagina(bond()), ['password', 'signInName']);
 });
 

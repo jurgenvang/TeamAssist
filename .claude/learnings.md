@@ -358,3 +358,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Wie een plaats heeft bij het inschrijven, staat nergens opgeslagen**: het volgt uit de volgorde (`ingeschreven`, `verschoven`). Zet er geen kolom voor (0.93.0).
 - **In een SQL-bestand staat commentaar enkel bovenaan, nooit tussen de opdrachten** (0.93.0). Bij 0.88.0 en 0.93.0 voerde de D1-console de ALTER's uit en stopte ze bij het eerste commentaarblok
   daarna, zonder dat het opviel; 0.89.0 had er geen en lukte. De vermoede oorzaak van 0.88.0 (een los aanhalingsteken) was het dus niet: 0.93.0 had er geen. `test/sql-bestand.test.mjs` bewaakt het.
+- **De bond kijkt soms enkel in de browser na wie iets mag zien** (jeugdverslag, 0.94.0). Dat de dienst antwoordt, wil niet zeggen dat we het mogen tonen: doe dezelfde controle in de Worker.
+- **Een `null` van de bond kan een verkeerde versiecode zijn** (`WQVer`), niet 'er is niets'. Neem de code van de pagina die het op hun site toont (0.94.0).

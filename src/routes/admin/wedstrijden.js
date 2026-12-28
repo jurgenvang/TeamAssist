@@ -23,6 +23,7 @@ import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
 import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { vervoerKort } from '../vervoer.js';
+import { kanVerloop, verloopStand } from '../verloop.js';
 import { afspraakVan } from '../../../public/js/afspraak.js';
 import { onthoudZalen } from '../../lib/reistijd.js';
 import { instellingLezen } from './instellingen.js';
@@ -293,11 +294,12 @@ export async function wedstrijdenTonen(ctx) {
   const rijen = await db
     .prepare(
       // De naam van de ploeg erbij, voor de kaart (T21).
-      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort, t.afspraak_minuten, rt.minuten AS reistijd, n.tekst AS nota
+      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort, t.afspraak_minuten, rt.minuten AS reistijd, n.tekst AS nota, o.forfait
          FROM wedstrijden w
          LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN reistijden rt ON rt.acc_guid = w.vbl_acc_guid
          LEFT JOIN activiteit_notas n ON n.soort = 'wedstrijd' AND n.activiteit_id = w.id
+         LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
         WHERE w.team_guid = ? AND w.seizoen = ?
         ORDER BY w.datum, w.begin`
     )
@@ -310,8 +312,9 @@ export async function wedstrijdenTonen(ctx) {
   const vervoer = await vervoerKort(db, weg, []);
 
   return json({
+    verloop: await verloopStand(ctx),
     wedstrijden: (rijen.results ?? []).map(({ afspraak_minuten, reistijd, ...w }) => ({
-      ...w, vervoer: vervoer.has(w.id) ? { ...vervoer.get(w.id), geregeld: false } : null, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }),
+      ...w, verloop: kanVerloop(w), vervoer: vervoer.has(w.id) ? { ...vervoer.get(w.id), geregeld: false } : null, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }),
     })),
   });
 }

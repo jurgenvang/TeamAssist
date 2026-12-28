@@ -15,6 +15,7 @@
 import { json, fout } from '../lib/http.js';
 import { isMinderjarig } from '../lib/namens.js';
 import { wedstrijdbladUrl } from '../officials/routes.js';
+import { kanVerloop, verloopStand } from './verloop.js';
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 
@@ -100,7 +101,7 @@ export async function ploegSeizoen(ctx) {
   if (!guid) return fout(400, 'team ontbreekt');
   const { results = [] } = await db
     .prepare(
-      `SELECT w.wedstrijd_guid, w.datum, w.begin, w.thuis, w.tegenstander, w.locatie_tekst AS locatie, w.uitslag, w.status, o.forfait, coalesce(t.naam_kort, t.naam) AS ploeg
+      `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.bron, w.datum, w.begin, w.thuis, w.tegenstander, w.locatie_tekst AS locatie, w.uitslag, w.status, o.forfait, coalesce(t.naam_kort, t.naam) AS ploeg
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -109,5 +110,8 @@ export async function ploegSeizoen(ctx) {
     )
     .bind(guid, seizoen.code)
     .all();
-  return json({ wedstrijden: results.map(({ wedstrijd_guid, thuis, ...w }) => ({ ...w, thuis: thuis === 1, blad: wedstrijdbladUrl(wedstrijd_guid) })) });
+  return json({
+    verloop: await verloopStand(ctx),
+    wedstrijden: results.map(({ wedstrijd_guid, team_guid, bron, thuis, ...w }) => ({ ...w, thuis: thuis === 1, blad: wedstrijdbladUrl(wedstrijd_guid), verloop: kanVerloop({ ...w, team_guid, bron }) })),
+  });
 }

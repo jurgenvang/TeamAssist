@@ -153,6 +153,7 @@ db._sqlite.exec(`
     (1, '2026-27', 'Ploegfeest met alle ouders en supporters', '${dag(3)}', NULL, '18:00', '22:00', 'Clubhuis Philipssite', 'Iedereen brengt een dessert mee.', 'ploegen', 'carl'),
     (2, '2026-27', 'Paasstage', '${dag(8)}', '${dag(10)}', '09:00', '16:00', 'Sportoase Kessel-Lo', NULL, 'iedereen', 'jurgen');
   UPDATE team_spelers SET rugnummer = '7' WHERE persoon_id = 'max';
+  UPDATE personen SET rel_guid = 'NAZ-MAX' WHERE id = 'max';
   UPDATE personen SET gsm_delen = 'team' WHERE id IN ('petra', 'carl');
   UPDATE personen SET foto_toestemming = 0, foto_op = '2026-09-01 10:00:00', foto_door = 'petra' WHERE id = 'max';
   INSERT INTO ouder_vragen (kind_id, aanvrager_id, voornaam, achternaam, email, gsm) VALUES ('max', 'petra', 'Bert', 'Tweede', 'bert@x.be', '+32 470 11 22 33'), ('lena', 'petra', 'Carl', 'Coach', 'carl@x.be', NULL);
@@ -266,8 +267,30 @@ await new Promise((r) => server.listen(Number(poort), r));
 // Enkel de ledenlijst van de bond, met verzonnen leden (S40, 0.90.0); de rest is er niet.
 const BONDSLEDEN = [['Noor', 'Peeters', 'G10'], ['Zoë', 'Van Ackerbroeck-Vandenbroucke', 'G10'], ['Bas', 'Claes', 'G10'], ['Lotte', 'Wouters', 'J12'], ['Rik', 'Lidmans', 'HSE', 'BVBLAL']]
   .map(([vnaam, naam, cat, soort = 'BVBLSL'], i) => ({ relGuid: `NAZ${i}`, vnaam, naam, lidNr: `90${i}`, gebdat: '03-04-2017', mvo: 'M', cat, orgLMS: `${soort}, 01-07-2026`, teams: i === 2 ? [{ teamGuid: `${C}G12  1`, info: 'Speler' }] : [] }));
+// Een verzonnen wedstrijdverloop dat uitkomt op 45-40 (0.94.0), en het aanmelden ervoor.
+const VERSLAG = [];
+const gebeurt = (GebType, Periode, Minuut, TofU, nr, Text) => VERSLAG.push({ GebType, GebStatus: 10, Index: VERSLAG.length + 1, Periode, Minuut, TofU, RugNr: nr, RelGUID: TofU === 'T' && nr === '7' ? 'NAZ-MAX' : `N${TofU}${nr}`, Text });
+for (let i = 0; i < 20; i += 1) {
+  const [per, min] = [1 + Math.floor(i / 5), 1 + (i % 5) * 2];
+  gebeurt(10, per, min, 'T', ['7', '4', '11', '15'][i % 4], i % 4 ? '2' : '3');
+  gebeurt(10, per, min + 1, 'U', ['5', '8', '23'][i % 3], '2');
+  if (i % 3 === 0) gebeurt(30, per, min + 1, i % 2 ? 'T' : 'U', i % 2 ? '4' : '23', ['P', 'P2', 'U2', 'FL2'][i % 4]);
+}
+gebeurt(30, 4, 10, 'U', 'HC', '(C1)');
+const naBewijs = Buffer.from(JSON.stringify({ userName: 'nazicht', memberId: '1' })).toString('base64url');
+const BONDSTAPPEN = {
+  authorize: () => new Response(`var SETTINGS = ${JSON.stringify({ csrf: 'c', transId: 't', api: 'a', hosts: { tenant: '/h.be/B2C', policy: 'p' } })};`),
+  SelfAsserted: () => new Response('{"status":"200"}'),
+  confirmed: () => new Response(null, { status: 302, headers: { location: 'https://vblweb.wisseq.eu/Home/login?code=x' } }),
+  token: () => new Response(JSON.stringify({ access_token: 'a', id_token: `a.${naBewijs}.c` })),
+  Login: () => new Response('var sboAccountToken = "nazicht"'),
+  GetSboUser: () => new Response(JSON.stringify({ ExtraAccounts: [{ Description: JSON.stringify({ curOrgGuids: [C] }) }] })),
+  DwfVgngByWedGuid: () => new Response(JSON.stringify({ GebNis: VERSLAG })),
+};
 globalThis.fetch = async (url) => {
   if (String(url).includes('RelatiesByOrgGuid')) return new Response(JSON.stringify(BONDSLEDEN));
+  const stap = BONDSTAPPEN[new URL(url).pathname.split('/').pop()];
+  if (stap) return stap();
   throw new TypeError('geen netwerk in het nazicht');
 };
 
@@ -525,7 +548,7 @@ await p.fill('[data-gegeven=gemeente]', 'Leuven'); await p.click('#gegevensform 
 console.log(`  gegevens: ${await melding('gegevensmelding')}`);
 await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', 'max@x.be'); await p.click('#emailform button');
 console.log(`  e-mail: ${await melding('emailmelding')}`);
-// Het eigen account bij de bond (0.73.0). Er is geen netwerk: bewaren mislukt.
+// Het eigen account bij de bond (0.73.0), met een nagebootste bond.
 if (await p.isVisible('#mijnbonddeel')) {
   await p.click('#mijnbonddeel > summary'); await p.fill('#mijnbondgebruiker', 'max'); await p.fill('#mijnbondwachtwoord', 'x'); await p.click('#mijnbondbewaar');
   await p.waitForTimeout(400); console.log(`  bondsaccount: ${await melding('mijnbondmelding')}`);
@@ -758,6 +781,16 @@ for (const t of tabs) {
     const v = await p.$('#programmalijst details.voorbij summary');
     if (v) {
       await v.click();
+      // Het wedstrijdverloop (0.94.0), met het account dat hierboven bij Mijn gegevens bewaard werd.
+      const knop = await p.$('#programmalijst [data-verloop]');
+      if (knop) {
+        await knop.click(); await p.waitForTimeout(700);
+        await p.$$eval('#programmalijst .verloopperiode', (d) => d.slice(0, 1).forEach((x) => { x.open = true; }));
+        const tekst = await p.$eval('#programmalijst .verloop:not([hidden])', (x) => x.innerText.replace(/\s+/g, ' '));
+        console.log(`  verloop: ${tekst.slice(0, 160)}`);
+        if (!/Milan|U14 A/.test(tekst) || !/45/.test(tekst) || /officiële uitslag is 45-40/.test(tekst)) fouten.push('het wedstrijdverloop toont de score of de speler niet');
+        await foto('verloop'); await knop.click();
+      } else console.log('  verloop: geen knop');
       await p.click('#programmalijst details.voorbij [data-aanwezigheid]'); await p.waitForTimeout(500);
       if (await p.isVisible('#iedereenaanwezig')) {
         await p.click('#iedereenaanwezig'); await p.waitForTimeout(500);

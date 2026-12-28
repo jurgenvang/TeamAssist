@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.94.0 (het wedstrijdverloop)** — klaar voor `main`. Geen SQL. Daarna: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
 - **0.93.0 (doorloop van de backlog: S43 tot S64, C42 tot C45, C48 tot C52)** — SQL uitgevoerd, staat op `main`. Naar keuze: mails via Cloudflare (README).
 - **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
 - **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
@@ -152,7 +153,6 @@ Eén pakket per versie; na elk pakket vragen of het verder mag.
 | Te kiezen | Het account bij Supabase mee verwijderen (ook het oude na een nieuw e-mailadres). Kan enkel met `SUPABASE_SECRET_KEY`, en die staat bewust niet bij de Worker (README). Tot dan met de hand in Supabase | keuze van Jurgen |
 | Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
 | 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
-| 1.1.0 | T25: het wedstrijdverloop bij de eigen ploegen, met het account uit 0.73.0 | dat het aanmelden met een echt account lukt |
 | 1.2.0 | T24: wie krijgt pushmeldingen, op welk toestel | 1.0.0 |
 
 Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
@@ -378,8 +378,8 @@ Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
   van de officials.
 - **T3** en **V29** — evaluatie van spelers en van officials.
 - **T5** en **V30** — een tweede omgeving / demo-omgeving.
-- **T25** — wedstrijdverloop met een account van de bond: beslist; de
-  uitwerking nog te bevestigen.
+- **T25** — wedstrijdverloop met een account van de bond: gebouwd in 0.94.0;
+  nog te proberen met een echt account.
 
 ---
 
@@ -714,6 +714,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.94.0 | Het wedstrijdverloop bij de eigen ploegen (T25, stap 2; M11): score per periode, wie scoorde, fouten. Enkel met een eigen account van de bond. Bericht en stop na een weigering. Dagelijkse controle kijkt twee adressen van de bond meer na. Geen SQL. 1800 tests. |
 | 0.93.0 | S43 tot S63, C42 tot C45 en C48 tot C52 in één versie: vlottere agenda, nota's, inschrijven met wachtlijst, ploegindeling van volgend seizoen, *Aandacht*, blad voor een thuisdag, mails via Cloudflare (uit). Grondige controle van de beveiliging. Nieuw recht `team.indeling.beheren`. SQL: `migratie-0.93.0.sql`. 1782 tests. |
 | 0.92.0 | S42: keuzelijst met spelers zonder ploeg, standaard de leeftijd van de ploeg. `/api/admin/leden/kandidaten` geeft nu alle leden met `past`; filteren en zoeken gebeurt in het scherm. Geen SQL. |
 | 0.91.0 | S41: *Mijn agenda* filteren op soort (`soortHtml`, `vanSoort` in `gezin.js`), in lijst, week en maand, ook voor begeleide ploegen. Samen beantwoorden volgt de keuze. De keuze wordt niet onthouden. Geen SQL. |
@@ -2089,6 +2090,21 @@ de uitwerking, nog te bevestigen:
   een GUID van buitenaf doorsturen;
 - kort bewaren, zodat de bond één oproep krijgt en niet één per kijker;
 - namen van de tegenstander en mailadressen weglaten vóór het antwoord vertrekt.
+
+**Gebouwd in 0.94.0 (Jurgen: "Bouw 0.94.0", 28 december 2026).** Uitgezocht:
+- `DwfVgngByWedGuid` geeft `null` als `WQVer` niet de versiecode van de detailpagina is (`sso:ddc1.1`). Zo leek het
+  eerst alsof er nooit een verloop was.
+- Van de 60 laatste wedstrijden van de senioren van de club hadden er 47 een verloop, en bij alle 47 kwam de berekende
+  score uit op de officiële uitslag.
+- Enkel `GebStatus` 10 telt (20 en 30 zijn rechtzettingen), en periode 99 komt na de wedstrijd.
+- **Dat een jeugdverslag enkel voor leden van een van beide clubs is, wordt bij de bond enkel in de browser nagekeken.**
+  Onze Worker doet die controle daarom zelf (`bondSessie`, `clubs`). Er is geen jeugdverslag opgevraagd zonder account.
+- Senioren: openbaar, dus zonder aan te melden en met een gedeelde kopie. Jeugd: aanmelden als de kijker, eigen kopie.
+- Kopieën staan in het tijdelijke geheugen van Cloudflare (hoogstens een dag), niet in de databank.
+- Hoogstens 25 aanmeldingen per dag en per persoon; na een weigering geen enkele meer, met één bericht.
+
+Niet geweten: of het verloop tijdens de wedstrijd bijwerkt, en of `GetSboUser` met een echt account antwoordt zoals verwacht.
+Mogelijk later: het verloop van de senioren ook voor wie geen account invulde (de bond toont het aan iedereen).
 
 ---
 

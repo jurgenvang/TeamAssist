@@ -499,3 +499,8 @@ Speelt nu bij
 Volgend seizoen
 Zetten
 Mag voor één ploeg hetzelfde als een coach, en verdeelt haar spelers over de ploegen van volgend seizoen.
+Score {}-{}
+coach
+verloop-{}-{}
+verloop-{}-{}-{}-{}
+wedstrijdverloop gevraagd met het account van Basketbal Vlaanderen

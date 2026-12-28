@@ -32,7 +32,7 @@ const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-'
 const willekeurig = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
 
 export class BondFout extends Error {
-  /** @param {'verkeerd'|'geweigerd'|'extra'|'onverwacht'|'onbereikbaar'} soort */
+  /** @param {'verkeerd'|'geweigerd'|'extra'|'koppeling'|'onverwacht'|'onbereikbaar'} soort */
   constructor(soort, plaats) {
     super(`${soort}: ${plaats}`);
     this.soort = soort;
@@ -71,14 +71,18 @@ function leesInstellingen(html) {
   throw new BondFout('onverwacht', 'de aanmeldpagina ziet er anders uit');
 }
 
-/** Het lidnummer uit het bewijs. Enkel om te vergelijken, dus zonder handtekening na te kijken. */
-function lidnrUit(idToken) {
+/**
+ * Wie de bond zegt dat dit is. Zonder de handtekening na te kijken: het bewijs komt
+ * rechtstreeks van de bond, niet langs een browser.
+ */
+function wieIn(idToken) {
   try {
     const deel = String(idToken).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const nr = JSON.parse(atob(deel)).memberId;
-    return nr ? String(nr) : null;
+    const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(deel), (t) => t.charCodeAt(0))));
+    const tekst = (v) => (v ? String(v) : null);
+    return { gebruiker: tekst(c.userName), lid_nr: tekst(c.memberId), sub: tekst(c.sub) };
   } catch {
-    return null;
+    return { gebruiker: null, lid_nr: null, sub: null };
   }
 }
 
@@ -106,8 +110,8 @@ export async function bondPagina(fetcher = fetch) {
 /**
  * Meldt aan, of gooit een BondFout.
  *
- * @returns {{toegang: string|null, lid_nr: string|null}}  `toegang` is null als de
- *   aanmelding zelf lukte maar het inwisselen van de code niet.
+ * @returns {{toegang: string|null, lid_nr: string|null, wie: {gebruiker, lid_nr, sub}}}
+ *   `toegang` is null als de aanmelding zelf lukte maar het inwisselen van de code niet.
  */
 export async function meldAanBijBond({ gebruiker, wachtwoord }, fetcher = fetch) {
   const roep = sessie(fetcher);
@@ -148,5 +152,6 @@ export async function meldAanBijBond({ gebruiker, wachtwoord }, fetcher = fetch)
     });
     if (r.status === 200) bewijs = (await r.json()) ?? {};
   } catch { /* dan zonder */ }
-  return { toegang: bewijs.access_token ?? null, lid_nr: lidnrUit(bewijs.id_token) };
+  const wie = wieIn(bewijs.id_token);
+  return { toegang: bewijs.access_token ?? null, lid_nr: wie.lid_nr, wie };
 }

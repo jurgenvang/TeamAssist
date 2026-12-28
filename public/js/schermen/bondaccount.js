@@ -13,7 +13,7 @@ export function standHtml({ account, kan }) {
   if (!account) return kan ? '' : '<p>Dit is op deze installatie nog niet ingesteld.</p>';
   const wie = account.gebruiker ? ` voor <b>${veilig(account.gebruiker)}</b>` : '';
   const stand = account.geweigerd_op
-    ? `<p class="melding fout">Basketbal Vlaanderen aanvaardde dit account niet meer op ${veilig(momentTekst(account.geweigerd_op))}. Vul je wachtwoord opnieuw in.</p>`
+    ? `<p class="melding fout">Basketbal Vlaanderen aanvaardde dit account niet meer op ${veilig(momentTekst(account.geweigerd_op))}. Lukt het aanmelden op hun website wel, klik dan op Opnieuw testen. Vul anders je wachtwoord opnieuw in.</p>`
     : `<p>Account bewaard${wie}. Laatst getest op ${veilig(momentTekst(account.getest_op))}.</p>`;
   return `${stand}<p class="knoppenrij"><button type="button" class="stil" data-bond-test>Opnieuw testen</button>
     <button type="button" class="stil" data-bond-wis>Wissen</button></p>`;

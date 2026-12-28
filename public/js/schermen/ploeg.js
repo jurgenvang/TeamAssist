@@ -10,6 +10,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { stap, stapKlaar } from '../terug.js';
 import { gegroepeerd, afspraakRegel, dagTitel, gaatNietDoor } from '../kaart.js';
 import { lijst } from './agenda.js';
+import { verloopKnop, verloopUitleg } from './verloop.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
 import { openWijzigen } from './training-wijzigen.js';
 import { laadSpelers, koppelSpelers } from './ploeg-spelers.js';
@@ -95,7 +96,7 @@ export function antwoordRegel(a, spelers) {
  * Trainingen en wedstrijden door elkaar, op datum. Wat nog komt eerst, wat voorbij
  * is dichtgeklapt eronder, het laatste bovenaan.
  */
-export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten = [], mag = {}, vraagt = {}, spelers = 0, antwoorden = [] }, { vandaag, nu = new Date(), alles = false }) {
+export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten = [], mag = {}, vraagt = {}, spelers = 0, antwoorden = [], verloop = null }, { vandaag, nu = new Date(), alles = false }) {
   const per = new Map(antwoorden.map((a) => [`${a.soort}-${a.id}`, a]));
   const items = [...trainingen.map((a) => ({ ...a, soort: 'training' })), ...wedstrijden.map((a) => ({ ...a, soort: 'wedstrijd' })), ...activiteiten.map((a) => ({ ...a, soort: 'activiteit' }))]
     .sort((a, b) => `${a.datum} ${a.begin}`.localeCompare(`${b.datum} ${b.begin}`));
@@ -106,10 +107,11 @@ export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten 
     nota: mag.bericht === true && a.datum >= vandaag && !gaatNietDoor(a),
     // Een ploeg die niets vraagt, heeft ook geen 'geen antwoord'.
     extra: a.datum >= vandaag ? afspraakRegel(a) + (vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '') + (a.soort === 'wedstrijd' ? vervoerKnop(a) : '') : '',
+    onder: a.soort === 'wedstrijd' ? verloopKnop(a, a.team_guid, verloop) : '',
   }));
   const voorbij = items.filter((a) => a.datum < vandaag).reverse();
   return lijst('programma', items.filter((a) => a.datum >= vandaag), teken, alles) +
-    (voorbij.length ? `<details class="voorbij"><summary>Voorbij <span class="aantal">${voorbij.length}</span></summary>${gegroepeerd(voorbij, teken)}</details>` : '');
+    (voorbij.length ? `<details class="voorbij"><summary>Voorbij <span class="aantal">${voorbij.length}</span></summary>${verloopUitleg(wedstrijden, verloop)}${gegroepeerd(voorbij, teken)}</details>` : '');
 }
 
 /** Wie al enkele keren wegbleef zonder iets te zeggen (S56, 0.93.0): een vraag, geen verwijt. */
@@ -146,7 +148,7 @@ export async function laadProgramma() {
     el('programmalijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(mis.body?.fout ?? mis.status))}</p>`;
     return;
   }
-  staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [], activiteiten: x.body?.activiteiten ?? [] };
+  staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [], verloop: w.body.verloop ?? null, activiteiten: x.body?.activiteiten ?? [] };
   // Een ploegverantwoordelijke mag dit niet, en krijgt dan ook de knop niet.
   el('actnieuw').hidden = x.body?.maken !== true;
   onthoud('training', staat.programma.trainingen ?? []);
