@@ -467,7 +467,7 @@ console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.roun
 // Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.
 if (await p.$('.wie-knop')) {
   console.log(`  gezin: ${(await p.$$eval('.wie-knop', (x) => x.map((y) => y.innerText))).join(', ')}`);
-  await p.click('.wie-knop:last-child'); await foto('gezin-een');
+  await p.click('.wie-knop:not([data-soortkeuze]):last-child, .wie-knop:last-child'); await foto('gezin-een');
   await p.click('.wie-knop:first-child');
 }
 if (await p.$('[data-samen]')) {
@@ -481,9 +481,13 @@ if (await p.$('[data-samen]')) {
 }
 // Een langere afwezigheid (0.72.0): bekijken, bevestigen, wijzigen en weer schrappen.
 if (await p.$('[data-keuze="nee"][data-opgave]')) {
-  await p.click('[data-keuze="nee"][data-opgave]'); await p.click('[data-langer]'); await p.waitForTimeout(300);
-  if (!(await p.isVisible('#afwezigvorm'))) fouten.push('Langer weg? opent het formulier niet');
-  await foto('afwezig-langer'); await p.click('[data-af-vorm]');
+  await p.click('[data-keuze="nee"][data-opgave]'); await p.waitForTimeout(300);
+  // Bij een activiteit vraagt de app geen reden, dus ook geen langere periode.
+  if (await p.$('[data-langer]')) {
+    await p.click('[data-langer]'); await p.waitForTimeout(300);
+    if (!(await p.isVisible('#afwezigvorm'))) fouten.push('Langer weg? opent het formulier niet');
+    await foto('afwezig-langer'); await p.click('[data-af-vorm]');
+  }
 }
 if (await p.$('[data-af-vorm]')) {
   const straks = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -577,15 +581,16 @@ for (const t of tabs) {
     const meld = async (stap) => { await p.waitForTimeout(400); console.log(`  zaal ${stap}: ${await p.$eval('#zalenmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
     await p.click('#zalenlijf [data-zaal="tb"]');
-    await p.click('#zalenlijf .bezet [data-blok]');
+    await p.locator('#zalenlijf [data-blok]').first().click();
+    await p.$$eval('#zalenlijf .blokzelf', (d) => d.forEach((x) => { x.open = true; }));
     await foto('zaal-blok');
-    await p.fill('.blokformulier [data-veld=begin]', '20:30'); await p.fill('.blokformulier [data-veld=einde]', '20:00');
-    await p.click('.blokformulier [type=submit]'); await meld('fout uur');
-    await p.fill('.blokformulier [data-veld=einde]', '22:00'); await p.keyboard.press('Enter'); await meld('gewijzigd');
+    await p.fill('[data-blokformulier] [data-veld=begin]', '20:30'); await p.fill('[data-blokformulier] [data-veld=einde]', '20:00');
+    await p.click('[data-blokformulier] [type=submit]'); await meld('fout uur');
+    await p.fill('[data-blokformulier] [data-veld=einde]', '22:00'); await p.keyboard.press('Enter'); await meld('gewijzigd');
     await foto('zaal-na');
-    await p.click('#zalenlijf [data-nieuw="5"]'); await p.fill('.blokformulier [data-veld=begin]', '18:00'); await p.fill('.blokformulier [data-veld=einde]', '19:30');
-    await p.click('.blokformulier [type=submit]'); await meld('erbij');
-    await p.click('#zalenlijf .dagblokken:nth-of-type(5) [data-blok]'); await p.click('.blokformulier [data-verwijder]'); await meld('weg');
+    await p.click('#zalenlijf [data-nieuw="5"]'); await p.fill('[data-blokformulier] [data-veld=begin]', '18:00'); await p.fill('[data-blokformulier] [data-veld=einde]', '19:30');
+    await p.click('[data-blokformulier] [type=submit]'); await meld('erbij');
+    await p.click('#zalenlijf .dagblokken:nth-of-type(5) [data-blok]'); await p.$$eval('#zalenlijf .blokzelf', (d) => d.forEach((x) => { x.open = true; })); await p.click('[data-blokformulier] [data-verwijder]'); await meld('weg');
     await p.check('#zaalfeestdagen'); await meld('feestdagen');
     console.log(`  zaalkeuze volgt: sluiten staat op ${await p.$eval('#sluitingzaal', (x) => x.selectedOptions[0].text)}, vinkje ${await p.isChecked('#zaalfeestdagen')}`);
     await p.fill('#nieuwezaalnaam', 'Zaal <Nieuw>'); await p.click('#zaalmaken'); await meld('nieuw');

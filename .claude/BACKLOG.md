@@ -158,6 +158,50 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 (evaluatie). Overschakelen doen we best net nadat een maand van de vergoedingen
 is afgesloten, en niet in een druk weekend.
 
+### Nazicht van functies en gebruiksgemak — 28 december 2026
+Gevraagd door Jurgen. Bekeken: alle schermen als ouder, speler, coach, coördinator, official, officialsbeheerder, financieel beheerder en
+clubbeheerder op 390 px, de beheerschermen ook op 1280 px, en de code. Alles is een **voorstel** (*Idee*): Jurgen kiest wat gebouwd wordt.
+Nummers zijn die van de online backlog. Wat eerder afgewezen is, staat er niet opnieuw in.
+
+Gebruiksgemak:
+- **S43** terugknop van telefoon en browser: er is nergens `history.pushState`, dus terug verlaat de app, ook vanuit een open paneel (nagekeken).
+- **S44** startscherm: bij een ouder met twee kinderen begint de eerste activiteit op ongeveer 760 px, onder de tabbalk (mededeling, drie rijen
+  filters, twee tellers, Lijst/Week/Maand). Filters achter één knop, tellers samen.
+- **S45** nergens 'Vandaag' of 'Morgen' in de lijst; de eerstvolgende activiteit valt niet op.
+- **S46** topbalk toont rolcodes (`topbalkrollen` in `app.js`: OUVO, YOPLUS); `rolNaam()` in `hulp.js` bestaat al. Een lange naam neemt drie regels.
+- **S47** de mededeling staat op elk tabblad (ongeveer 145 px); enkel op Overzicht tonen.
+- **S48** van een bericht naar de activiteit zelf. `sw.js` opent bewust altijd Mijn berichten; dat blijft, met in het bericht een knop. Vraagt een verwijzing bij `berichten` (SQL).
+- **S49** tikzones: op Overzicht is bij een beheerder de helft van de links en knoppen lager dan 32 px (45 van 90), zoals *Aanwezigheid →* en *Probleem melden*.
+- **S50** de volle ploegnaam staat nog bij YO en Ploegen, `naam_kort` elders.
+- **S61** sneller openen: `talen.js` is 64 van de 286 kB (gzip) en wordt ook geladen door wie Nederlands leest. Enkel laden bij Frans of Engels.
+  Daarna bekijken of de code eerst van het toestel kan komen (`sw.js` vraagt nu elk bestand eerst aan het net); let op oude versies.
+
+Ouders en ploeg:
+- **S51** een antwoord op een mail van de coach komt niet aan (de mail zegt dat zelf). `reply_to` bij Resend. Te beslissen: het adres van de coach of een clubadres.
+- **S52** een nota bij een training of wedstrijd voor de ploeg. `trainingen.opmerking` is nu de reden van een wijziging, dus niet hergebruiken. SQL.
+- **S53** twee kinderen op hetzelfde moment: `markeerBotsingen()` kijkt enkel per persoon. Los van C24 (één speler, twee ploegen).
+- **S54** het hele seizoen van een ploeg: Mijn agenda loopt tot het einde van volgende maand, Mijn club toont enkel vorig en komend weekend.
+
+Coach:
+- **S55** aanwezigheden aantikken: nu ongeveer 130 px per speler, dus twaalf spelers is twee schermen.
+- **S56** een teken als een speler enkele keren na elkaar niet kwam. Te beslissen: na hoeveel keer, en wie het ziet.
+- **S57** verstuurde berichten terugzien en hergebruiken; nu enkel een regel in het logboek.
+
+Beheer:
+- **S58** één lijst 'Wat vraagt aandacht' met een teller bij Beheer. Nu verspreid: ouders om goed te keuren, wie raakt niet binnen, mislukte taken, clubvragen, problemen van officials.
+- **S59** per ploeg tonen wat ontbreekt: coach, trainingen, spelers, e-mailadressen. Nuttig vóór M14.
+- **S60** zoeken in Beheer: acht tabbladen en ongeveer veertig uitklapdelen.
+- **S62** het nazicht in de browser automatisch bij elke push. `tools/nazicht.mjs` bleek zelf stuk sinds 0.88.0 en 0.89.0 zonder dat iemand het zag; hersteld op 28 december 2026.
+
+Kan ook (Could): **C42** twee kolommen op een computer voor Beheer (nu hoogstens 44rem breed); **C43** een blad per dag met thuiswedstrijden, met zaal, officials en taken; **C44** een
+activiteit met een maximum aantal plaatsen, een uiterste datum en een prijs (betalen blijft buiten de app, W4); **C45** ploegindeling van volgend seizoen
+voorbereiden; **C46** verjaardagen van de ploeg; **C47** één keer vragen om je gegevens aan te vullen; **C48** eerste stappen voor een nieuwe club; **C49** eigen
+vensters in plaats van die van de browser (een zestigtal bevestigingen); **C50** tarieven met één knop Bewaren, en een uitgeschakelde knop die er
+ook zo uitziet (`button:disabled` heeft geen stijl: *Nog niet af te sluiten* lijkt een gewone knop); **C51** wie is wanneer weg, als overzicht
+per ploeg; **C52** belangrijk nieuws aan enkele ploegen of een leeftijd, en meer dan één tegelijk (nu één, aan iedereen, de begeleiding of één ploeg).
+
+Voorstel voor de volgorde: 0.93.0 = S43 tot en met S47, S49, S50, S61 en C50 (geen SQL, iedereen merkt het); daarna S51, S52, S53, S55 en S57; dan S58 en S59, vóór de uitnodigingen.
+
 ### Klaar om te bouwen
 - **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
   S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand.
