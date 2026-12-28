@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.77.0** (op `main` sinds 28 december 2026, samen met 0.76.0 tot en met 0.76.2; geen SQL). 0.77.1 staat klaar op een werktak
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.77.1** (op `main` sinds 28 december 2026, samen met 0.76.0 tot en met 0.77.0; geen SQL)
 
 ---
 
