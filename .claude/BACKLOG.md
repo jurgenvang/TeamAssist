@@ -136,6 +136,11 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **T34** — gevonden bij het nalopen van de code (28 december 2026), nog niet beslist; de volledige lijst staat in de online backlog
+  (nummers M13 tot M15, S17 tot S29, C24 tot C38). De belangrijkste: verplaatst de bond een wedstrijd, dan krijgt enkel de begeleiding
+  bericht en blijven de antwoorden van spelers staan (`wedstrijden.js`); de begeleiding ziet geen enkel gsm-nummer, hoewel punt F dat
+  besliste (`persoonsgegevens.bekijken` is enkel voor ADMIN, `personen.gsm_delen` wordt nergens gebruikt); een zaalsluiting melden
+  verwittigt niemand; een losse training toevoegen kan niet.
 - **T33** — voorstel, gevraagd door Jurgen (28 december 2026), nog niet beslist: het lidnummer van wie bij een andere club aangesloten is.
   Een beheerder vult op de fiche het lidnummer en de club in; de ophaling van de bond laat dat met rust. Wie zijn eigen account van de
   bond koppelt, krijgt het nummer vanzelf en bewezen (het zit in het antwoord bij het aanmelden). Niet de ledenlijst van een andere club
