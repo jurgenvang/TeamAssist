@@ -1,9 +1,9 @@
 -- TeamAssist 0.88.0 — alles wat goedgekeurd was, in één keer.
 --
 -- Eén keer uitvoeren in de D1-console van `teamassist`, VOOR de nieuwe versie
--- live gaat. Daarna schema-controle.sql: bovenaan hoort 'ALLES OK' te staan. De
+-- live gaat. Daarna schema-controle.sql: bovenaan hoort ALLES OK te staan. De
 -- vorige versie blijft gewoon werken met dit schema. Een tweede keer uitvoeren
--- faalt ('duplicate column name'): dan is het al gebeurd.
+-- faalt (duplicate column name): dan is het al gebeurd.
 
 ALTER TABLE personen ADD COLUMN taal TEXT NOT NULL DEFAULT 'nl' CHECK (taal IN ('nl', 'fr', 'en'));
 ALTER TABLE personen ADD COLUMN agenda_weergave TEXT NOT NULL DEFAULT 'lijst' CHECK (agenda_weergave IN ('lijst', 'week', 'maand'));
@@ -22,7 +22,7 @@ ALTER TABLE team_spelers ADD COLUMN rugnummer TEXT;
 -- ---------------------------------------------------------------------------
 -- De ouders regelen het zelf: wie rijdt, zet zijn auto erbij met het aantal vrije
 -- plaatsen, en wie meerijdt neemt er een. `wedstrijd_id` staat ook bij de
--- passagier: zo kan niemand in twee auto's zitten.
+-- passagier: zo kan niemand in twee wagens zitten.
 CREATE TABLE vervoer_autos (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   wedstrijd_id INTEGER NOT NULL,
@@ -53,7 +53,7 @@ CREATE INDEX idx_vervoer_passagiers_auto ON vervoer_passagiers (auto_id);
 -- ---------------------------------------------------------------------------
 -- Een ploegfeest, een stage, een vergadering. Los van trainingen en wedstrijden:
 -- ouders en begeleiding antwoorden hier ook voor zichzelf, en het telt niet mee
--- in de opkomst. Bij doelgroep 'ploegen' staan de ploegen in activiteit_ploegen.
+-- in de opkomst. Bij doelgroep ploegen staan de ploegen in activiteit_ploegen.
 CREATE TABLE activiteiten (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   seizoen      TEXT NOT NULL,
@@ -112,7 +112,7 @@ CREATE TABLE standen (
 -- Gemelde botsingen in een zaal (S10, 0.88.0)
 -- ---------------------------------------------------------------------------
 -- Een training en een thuiswedstrijd op hetzelfde moment in dezelfde zaal. De rij
--- zegt enkel dat er al bericht over vertrok; is de botsing weg, dan gaat ze weg.
+-- zegt enkel dat er al bericht over vertrok: is de botsing weg, dan gaat ze weg.
 CREATE TABLE zaal_botsingen (
   training_id    INTEGER NOT NULL,
   wedstrijd_guid TEXT NOT NULL,
@@ -151,9 +151,9 @@ CREATE TABLE te_wissen_accounts (
 -- ---------------------------------------------------------------------------
 -- Vergoeding van coaches (S34, 0.88.0)
 -- ---------------------------------------------------------------------------
--- Per maand. Een tarief geldt vanaf een maand; een ouder tarief blijft staan voor de
+-- Per maand. Een tarief geldt vanaf een maand: een ouder tarief blijft staan voor de
 -- maanden ervoor. Een vast bedrag geldt voor de persoon in totaal en gaat voor op
--- het diploma; `bedrag_cent` leeg: vanaf dan weer volgens diploma.
+-- het diploma: `bedrag_cent` leeg: vanaf dan weer volgens diploma.
 CREATE TABLE coach_tarieven (
   functie     TEXT NOT NULL CHECK (functie IN ('hoofd', 'assistent')),
   diploma     TEXT NOT NULL CHECK (diploma IN ('geen', 'initiator', 'instructeur_b', 'trainer_b', 'trainer_a')),

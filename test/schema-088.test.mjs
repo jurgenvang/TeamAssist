@@ -26,3 +26,9 @@ test('migratie-0.88.0.sql geeft het schema van nu, met alles wat er stond, en ee
   for (const fout of [`UPDATE personen SET taal = 'de'`, `UPDATE personen SET diploma = 'ooit'`, `UPDATE rollen SET functie = 'x'`]) assert.throws(() => db.exec(fout), /CHECK/, fout);
   assert.throws(() => db.exec(lees('migratie-0.88.0.sql')), /duplicate column/);
 });
+
+test('geen los aanhalingsteken en geen puntkomma in het commentaar: de D1-console knipt daar', () => {
+  const commentaar = lees('migratie-0.88.0.sql').split('\n').filter((l) => l.startsWith('--'));
+  assert.ok(commentaar.length > 10);
+  assert.deepEqual(commentaar.filter((l) => /[';]/.test(l)), []);
+});

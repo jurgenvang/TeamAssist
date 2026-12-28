@@ -335,3 +335,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`TeamDetailByGuid` geeft `null`, `PouleByGuid?pouleguid=` geeft de stand** (0.88.0).
 - **SQLite bij Cloudflare is strenger dan in de tests**: hoogstens 32 argumenten per functie en een uitdrukking hoogstens 100 diep. Splits een lange `OR` of `json_object` (0.88.0).
 - **Zet een bucket nooit in `wrangler.toml` vóór hij bestaat**: elke deploy mislukt dan (0.88.0).
+- **Geen aanhalingsteken of puntkomma in het commentaar van een SQL-bestand** (0.88.0). Een los aanhalingsteken in "auto's" stond net voor de eerste CREATE TABLE. De D1-console voerde enkel
+  uit wat ervoor stond, zonder dat Jurgen een fout meldde. Vermoedelijke oorzaak, niet in de console zelf nagespeeld. Geef bij zo'n halve uitvoering enkel de rest, met `IF NOT EXISTS` en zonder commentaar.
