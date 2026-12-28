@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
+import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import { ROUTES } from '../src/index.js';
 import { wedstrijdenSync, wedstrijdenTonen } from '../src/routes/admin/wedstrijden.js';
 
@@ -10,10 +11,12 @@ const T1 = 'BVBL1125J16  2';
 const seizoen = { code: '2026-27', naam: '2026-2027' };
 const persoon = { id: 'p-admin' };
 
+// Binnen twee weken: dan geldt ook een stille periode niet.
+const DAG = plusDagen(brusselDatum(), 10);
 const VBL_ANTWOORD = [
   {
     guid: 'W1', tTGUID: T1, tTNaam: 'J16 B', tUGUID: 'BVBL1053J16  1', tUNaam: 'Gastploeg',
-    datumString: '12-09-2026', beginTijd: '10.30', accGUID: 'ACC1', accNaam: 'Sporthal A',
+    datumString: DAG.split('-').reverse().join('-'), beginTijd: '10.30', accGUID: 'ACC1', accNaam: 'Sporthal A',
     gespeeld: 'N', wedOff: [],
   },
 ];
@@ -66,7 +69,7 @@ test('met uitvoeren komt de wedstrijd erin', async () => {
   await sync(db, '?uitvoeren=1');
   assert.equal(tel(db, 'wedstrijden'), 1);
   const rij = db._sqlite.prepare(`SELECT * FROM wedstrijden`).get();
-  assert.equal(rij.datum, '2026-09-12');
+  assert.equal(rij.datum, DAG);
   assert.equal(rij.begin, '10:30');
   assert.equal(rij.thuis, 1);
 });
@@ -160,7 +163,7 @@ test('zonder gevolgde ploeg volgt een duidelijke fout', async () => {
 
 // --- Fase 5: de begeleiding wordt echt verwittigd bij een wijziging --------
 
-test('enkel COORD/COACH/PLOEGV worden verwittigd, geen andere rollen of andere teams', async () => {
+test('enkel de eigen ploeg wordt verwittigd, geen andere rollen of andere teams', async () => {
   const db = zetKlaar();
   db._sqlite.exec(`
     INSERT INTO teams (guid, seizoen, naam, categorie, gevolgd) VALUES ('BVBL1125J18  1', '2026-27', 'J18 A', 'J18', 1);
@@ -178,7 +181,7 @@ test('enkel COORD/COACH/PLOEGV worden verwittigd, geen andere rollen of andere t
   const opgevangenMails = [];
   const vblOfResend = async (url, opties) => {
     if (String(url).includes('resend.com')) {
-      opgevangenMails.push(JSON.parse(opties.body));
+      opgevangenMails.push(...[JSON.parse(opties.body)].flat());
       return new Response(JSON.stringify({ id: 'x' }), { status: 200 });
     }
     return new Response(JSON.stringify(VBL_ANTWOORD), { status: 200 });
@@ -190,7 +193,7 @@ test('enkel COORD/COACH/PLOEGV worden verwittigd, geen andere rollen of andere t
     await wedstrijdenSync({ db, persoon, seizoen, env: { RESEND_API_KEY: 'x' }, request: verzoek(`/x?team=${encodeURIComponent(T1)}&uitvoeren=1`) });
     globalThis.fetch = async (url, opties) => {
       if (String(url).includes('resend.com')) {
-        opgevangenMails.push(JSON.parse(opties.body));
+        opgevangenMails.push(...[JSON.parse(opties.body)].flat());
         return new Response(JSON.stringify({ id: 'x' }), { status: 200 });
       }
       return new Response(JSON.stringify([{ ...VBL_ANTWOORD[0], beginTijd: '15.00' }]), { status: 200 });
@@ -201,7 +204,7 @@ test('enkel COORD/COACH/PLOEGV worden verwittigd, geen andere rollen of andere t
   }
 
   assert.equal(opgevangenMails.length, 1, 'enkel de coach van dít team, niet ADMIN en niet de coach van het andere team');
-  assert.equal(opgevangenMails[0].to, 'coach@example.org');
+  assert.deepEqual([opgevangenMails[0].to].flat(), ['coach@example.org']);
 });
 
 test('een wijziging verwittigt COORD/COACH/PLOEGV van de ploeg, en dat wordt afgehandeld', async () => {
@@ -218,7 +221,7 @@ test('een wijziging verwittigt COORD/COACH/PLOEGV van de ploeg, en dat wordt afg
       return new Response(JSON.stringify(VBL_ANTWOORD), { status: 200 });
     }
     if (String(url).includes('resend.com')) {
-      opgevangenMails.push(JSON.parse(opties.body));
+      opgevangenMails.push(...[JSON.parse(opties.body)].flat());
       return new Response(JSON.stringify({ id: 'msg-1' }), { status: 200 });
     }
     return new Response('onverwachte url', { status: 500 });
@@ -235,7 +238,7 @@ test('een wijziging verwittigt COORD/COACH/PLOEGV van de ploeg, en dat wordt afg
       new Response(JSON.stringify([{ ...VBL_ANTWOORD[0], beginTijd: '14.00' }]), { status: 200 });
     globalThis.fetch = async (url, opties) => {
       if (String(url).includes('resend.com')) {
-        opgevangenMails.push(JSON.parse(opties.body));
+        opgevangenMails.push(...[JSON.parse(opties.body)].flat());
         return new Response(JSON.stringify({ id: 'msg-2' }), { status: 200 });
       }
       return gewijzigd();
@@ -249,8 +252,8 @@ test('een wijziging verwittigt COORD/COACH/PLOEGV van de ploeg, en dat wordt afg
   }
 
   assert.equal(opgevangenMails.length, 1, 'precies één mail, naar de enige coach van de ploeg');
-  assert.equal(opgevangenMails[0].to, 'coach@example.org');
-  assert.match(opgevangenMails[0].subject, /Wedstrijdwijziging/);
+  assert.deepEqual([opgevangenMails[0].to].flat(), ['coach@example.org']);
+  assert.match(opgevangenMails[0].subject, /^Ander uur: J16 B, /);
 
   const regel = db._sqlite.prepare(`SELECT * FROM logboek WHERE wat LIKE 'wedstrijd gewijzigd%'`).get();
   assert.equal(regel.afgehandeld, 1, 'er was iemand om te verwittigen, dus behandeld');

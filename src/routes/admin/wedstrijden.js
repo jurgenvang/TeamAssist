@@ -9,11 +9,12 @@
 // en taken. Elke UPDATE hier filtert daarom ook op team_guid — enkel op
 // wedstrijd_guid zou de andere ploeg mee overschrijven.
 
-import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout } from '../../lib/http.js';
-import { logSchrijf } from '../../lib/logboek.js';
+import { logSchrijf, logSchrijfAlle } from '../../lib/logboek.js';
 import { voerBundelUit } from '../../lib/bundel.js';
-import { verwittig } from '../../lib/verwittigen.js';
+import { verwittigBundel } from '../../lib/verwittigen.js';
+import { bijAndereDag, meldWedstrijden, vraagtAandacht } from '../../lib/wedstrijdbericht.js';
+import { brusselDatum } from '../../lib/klok.js';
 import { haalVbl, teamMatchesUrl, leesWedstrijden } from '../../lib/vbl.js';
 import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
 import { volgerRegels, bundelPerPersoon } from '../../lib/mijnclub.js';
@@ -23,54 +24,21 @@ import { instellingLezen } from './instellingen.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
-/**
- * COORD, COACH en PLOEGV van een team — wie een wijziging hoort te weten.
- * De filter op rol is hier defensief/zelfdocumenterend: het schema garandeert
- * al dat een rollen-rij met een team_guid nooit iets anders dan COORD, COACH
- * of PLOEGV kan zijn (ADMIN/FINADM vragen een lege team_guid, zie de CHECK op
- * de tabel), dus dit filtert in de praktijk niets extra weg.
- */
-async function begeleidingVan(db, teamGuid, seizoen) {
-  const rijen = await db
-    .prepare(
-      `SELECT DISTINCT p.id, p.voornaam, p.achternaam
-         FROM rollen r
-         JOIN personen p ON p.id = r.persoon_id
-        WHERE r.team_guid = ? AND r.seizoen = ? AND r.rol IN ('COORD', 'COACH', 'PLOEGV') AND p.actief = 1 AND p.is_testpersoon = 0`
-    )
-    .bind(teamGuid, seizoen)
-    .all();
-  return rijen.results ?? [];
-}
-
 export function wedstrijdBeschrijving(w) {
   const dag = new Date(`${w.datum}T00:00:00Z`).getUTCDay();
   return `${DAGNAMEN[dag === 0 ? 7 : dag]} ${w.datum} om ${w.begin}${w.locatie_tekst ? ` in ${w.locatie_tekst}` : ''}${w.tegenstander ? ` tegen ${w.tegenstander}` : ''}`;
 }
 
-async function meldWijziging(ctx, ploeg, seizoen, w) {
-  const begeleiding = await begeleidingVan(ctx.db, ploeg.guid, seizoen);
-  const onderwerp = `Wedstrijdwijziging — ${ploeg.naam}`;
-  const inhoud =
-    `De wedstrijd van ${ploeg.naam} is gewijzigd.\n\n` +
-    `Was: ${wedstrijdBeschrijving(w.was)}\n` +
-    `Wordt: ${wedstrijdBeschrijving(w)}`;
-  for (const persoon of begeleiding) {
-    await verwittig(ctx, { persoon_id: persoon.id, onderwerp, inhoud, soort: 'wedstrijd', geldigTot: [totActiviteit(w.was.datum, w.was.begin), totActiviteit(w.datum, w.begin)].sort()[0] });
-  }
-  return begeleiding.length;
-}
-
 async function gevolgdePloegen(db, seizoen, alleen) {
   if (alleen) {
     const rij = await db
-      .prepare(`SELECT guid, naam, naam_kort, categorie FROM teams WHERE guid = ? AND seizoen = ? AND gevolgd = 1`)
+      .prepare(`SELECT guid, naam, naam_kort, categorie, opgave_toegelaten_wedstrijd, selectie_aan FROM teams WHERE guid = ? AND seizoen = ? AND gevolgd = 1`)
       .bind(alleen, seizoen)
       .first();
     return rij ? [rij] : [];
   }
   const rijen = await db
-    .prepare(`SELECT guid, naam, naam_kort, categorie FROM teams WHERE seizoen = ? AND gevolgd = 1 AND bij_bond = 1 ORDER BY categorie`)
+    .prepare(`SELECT guid, naam, naam_kort, categorie, opgave_toegelaten_wedstrijd, selectie_aan FROM teams WHERE seizoen = ? AND gevolgd = 1 AND bij_bond = 1 ORDER BY categorie`)
     .bind(seizoen)
     .all();
   return rijen.results ?? [];
@@ -101,7 +69,7 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
     .bind(ploeg.guid, seizoen)
     .all();
 
-  const plan = maakWedstrijdplan(gevonden, bestaand.results ?? [], periodes);
+  const plan = maakWedstrijdplan(gevonden, bestaand.results ?? [], periodes, brusselDatum());
   plan.ander_seizoen = alles.length - gevonden.length;
 
   if (!uitvoeren) return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
@@ -155,7 +123,9 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
     }
   }
 
-  for (const w of plan.gewijzigd) if (!w.meldbaar) opdrachten.push(wijzig(w));
+  // Geen bericht (stille periode), maar op een andere dag geldt een antwoord
+  // evenmin nog: dan staat de vraag gewoon weer open.
+  for (const w of plan.gewijzigd) if (!w.meldbaar) opdrachten.push(wijzig(w), ...bijAndereDag(db, { ...w, id: w.was.id }));
 
   for (const w of plan.uitslag_bijgewerkt) {
     opdrachten.push(
@@ -182,22 +152,41 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
   );
   await voerBundelUit(db, opdrachten);
 
-  // Bewust een voor een: pas wegschrijven als ook het bericht eraan komt.
-  // Breekt de Worker hier af, dan ziet de volgende ronde de rest nog altijd als
-  // gewijzigd, en mist niemand zijn bericht.
-  for (const w of plan.gewijzigd) {
-    if (!w.meldbaar) continue;
-    await wijzig(w).run();
-    const aantal = await meldWijziging(ctx, ploeg, seizoen, w);
-    await logSchrijf(db, {
+  // Wat gemeld moet worden, wacht op de andere ploegen: verwerkMeldbaar().
+  const meldbaar = plan.gewijzigd.filter((w) => w.meldbaar).map((w) => ({
+    rij: { ...w, id: w.was.id, ploeg, antwoorden: ploeg.opgave_toegelaten_wedstrijd === 1, selectie: ploeg.selectie_aan === 1 && w.was.selectie_gepubliceerd === 1 },
+    opdracht: wijzig(w),
+  }));
+  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan, meldbaar };
+}
+
+/**
+ * De wijzigingen van alle ploegen samen bewaren en melden, vlak na elkaar.
+ * Breekt de Worker vroeger af, dan ziet de volgende ronde ze nog altijd als
+ * gewijzigd, en mist niemand zijn bericht.
+ */
+async function verwerkMeldbaar(ctx, meldbaar) {
+  const { db } = ctx;
+  if (!meldbaar.length) return;
+  const rijen = meldbaar.map((m) => m.rij);
+  await voerBundelUit(db, meldbaar.flatMap((m) => [m.opdracht, ...bijAndereDag(db, m.rij)]));
+  let uit = { per: new Map() };
+  try {
+    // Zolang YOAssist de officials verwittigt, doet TeamAssist dat niet ook.
+    uit = await meldWedstrijden(ctx, rijen, { officials: (await instellingLezen(db, 'officials_automatisch', '0')) === '1' });
+  } catch (e) {
+    await logSchrijf(db, { soort: 'fout', wat: 'gewijzigde wedstrijden melden mislukt', details: String(e?.message ?? e), afgehandeld: 0 });
+  }
+  await logSchrijfAlle(db, rijen.map((w) => {
+    const aantal = uit.per.get(w.id) ?? 0;
+    const oud = !vraagtAandacht(w);
+    return {
       soort: 'sync',
       wat: `wedstrijd gewijzigd: ${w.wedstrijd_guid}`,
-      details: `${ploeg.naam}: was ${w.was.datum} ${w.was.begin}, wordt ${w.datum} ${w.begin} — ${aantal} verwittigd`,
-      afgehandeld: aantal > 0 ? 1 : 0,
-    });
-  }
-
-  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
+      details: `${w.ploeg.naam}: was ${w.was.datum} ${w.was.begin}, wordt ${w.datum} ${w.begin} — ${oud ? 'al gespeeld, geen bericht' : `${aantal} verwittigd`}`,
+      afgehandeld: oud || aantal > 0 ? 1 : 0,
+    };
+  }));
 }
 
 /**
@@ -222,16 +211,13 @@ export async function verwittigVolgers(ctx, ploegen, uitslagen) {
       )
       .all();
     const perPersoon = bundelPerPersoon(regels, volgers.results ?? []);
-    for (const [persoonId, lijst] of perPersoon) {
-      await verwittig(ctx, {
-        persoon_id: persoonId,
-        soort: 'wedstrijd',
-        dringend: false, // enkel ter info: wie erbij moet zijn, krijgt een eigen bericht
-        onderwerp: `Mijn club — ${lijst.length === 1 ? '1 wijziging' : `${lijst.length} wijzigingen`}`,
-        kort: lijst.length === 1 ? lijst[0] : `${lijst.length} wijzigingen bij de ploegen die je volgt`,
-        inhoud: `Bij de ploegen die je volgt in Mijn club:\n\n${lijst.map((r) => `• ${r}`).join('\n')}`,
-      });
-    }
+    // Niet dringend: wie erbij moet zijn, krijgt een eigen bericht.
+    if (perPersoon.size) await verwittigBundel(ctx, [...perPersoon].map(([persoon_id, lijst]) => ({
+      persoon_id,
+      onderwerp: `Mijn club — ${lijst.length === 1 ? '1 wijziging' : `${lijst.length} wijzigingen`}`,
+      kort: lijst.length === 1 ? lijst[0] : `${lijst.length} wijzigingen bij de ploegen die je volgt`,
+      inhoud: `Bij de ploegen die je volgt in Mijn club:\n\n${lijst.map((r) => `• ${r}`).join('\n')}`,
+    })), { soort: 'wedstrijd', dringend: false });
     return perPersoon.size;
   } catch (e) {
     await logSchrijf(db, { soort: 'fout', wat: 'Mijn club: volgers verwittigen mislukt', details: String(e.message), afgehandeld: 0 });
@@ -250,9 +236,12 @@ export async function wedstrijdenSync(ctx) {
 
   const periodes = await stillePeriodes(db);
   const uitslagen = [];
+  const teMelden = [];
   for (const ploeg of ploegen) {
     try {
-      uitslagen.push(await verwerkPloeg(ctx, ploeg, seizoen.code, uitvoeren, periodes));
+      const { meldbaar = [], ...uit } = await verwerkPloeg(ctx, ploeg, seizoen.code, uitvoeren, periodes);
+      teMelden.push(...meldbaar);
+      uitslagen.push(uit);
     } catch (e) {
       uitslagen.push({ ploeg: ploeg.guid, naam: ploeg.naam, status: 'fout', melding: e.message });
       await logSchrijf(db, {
@@ -271,6 +260,7 @@ export async function wedstrijdenSync(ctx) {
   };
 
   if (uitvoeren) {
+    await verwerkMeldbaar(ctx, teMelden);
     await verwittigVolgers(ctx, ploegen, uitslagen);
     await logSchrijf(db, {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',

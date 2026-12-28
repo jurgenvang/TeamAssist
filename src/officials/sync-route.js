@@ -9,6 +9,7 @@ import { haalVbl } from '../lib/vbl.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { isVoorbij, seizoenVanWedstrijd } from '../lib/seizoensgrens.js';
 import { maakOfficialsplan, orgMatchesUrl } from './sync.js';
+import { meldWedstrijden } from '../lib/wedstrijdbericht.js';
 import { verwerkForfaits } from './forfait.js';
 
 async function lees(db, seizoen) {
@@ -19,7 +20,7 @@ async function lees(db, seizoen) {
   const bestaand = await db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.locatie_tekst, w.tegenstander,
-              w.wijzigingshash, w.bij_bond, w.bron,
+              w.wijzigingshash, w.bij_bond, w.bron, t.naam AS ploeg_naam, t.naam_kort,
               o.wedstrijd_id IS NOT NULL AS heeft_officials, o.forfait
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
@@ -213,6 +214,13 @@ export async function officialsSync(ctx) {
   if (!uitvoeren) return json({ droogloop: true, status: plan.status, melding: plan.melding, totalen });
 
   const extra = await voerUit(db, seizoen.code, plan);
+  // De gewone ophaling meldt de gevolgde ploegen; dit zijn de andere. Zolang
+  // YOAssist de officials verwittigt, doet TeamAssist dat niet ook (0.79.0).
+  const verschoven = plan.basisGewijzigd.filter((w) => w.toekomst);
+  if (verschoven.length && (await instellingLezen(db, 'officials_automatisch', '0')) === '1') {
+    await meldWedstrijden(ctx, verschoven.map((w) => ({ ...w, ploeg: { guid: w.team_guid, naam: w.was.ploeg_naam, naam_kort: w.was.naam_kort } })))
+      .catch((e) => logSchrijf(db, { soort: 'fout', wat: 'gewijzigde wedstrijden melden mislukt', details: String(e?.message ?? e), afgehandeld: 0 }));
+  }
   await logSchrijf(db, {
     soort: 'sync',
     wie: persoon?.id ?? null,

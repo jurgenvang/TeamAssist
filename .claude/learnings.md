@@ -291,3 +291,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een bestand in `public/` passeert de Worker niet.** `/` geeft Cloudflare zelf, dus code in `fetch()` (een doorverwijzing, een controle)
   geldt daar niet. Wat voor een pagina moet gelden, staat in `_headers`, in een regel bij Cloudflare of in het script van de pagina (0.78.0).
 - **Een mail van de uurplanner hoort bij geen enkel verzoek**: haal het adres van de app uit `appAdres()` (`src/lib/adres.js`) (0.78.0).
+- **Bewaar wat gemeld moet worden vlak voor het melden**, in één bundel met alle ploegen: breekt de Worker eerder af, dan ziet de volgende ronde de
+  wijziging nog, en mist niemand zijn bericht. Eén bericht per ploeg of per persoon in een lus kan niet: de ophaling gebruikt al één oproep per
+  ploeg (0.79.0).
+- **Een test met een datum van vandaag kan in een stille periode vallen** (28 december tot 3 januari): dan is niets 'meldbaar' (0.79.0).

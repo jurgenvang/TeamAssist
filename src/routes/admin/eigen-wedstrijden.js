@@ -8,7 +8,8 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { verwittig } from '../../lib/verwittigen.js';
+import { verwittigPloeg } from '../../lib/verwittigen.js';
+import { bijAndereDag, meldWedstrijden, vraagtAandacht } from '../../lib/wedstrijdbericht.js';
 import { csvLezen, csvSchrijven } from '../../lib/csv.js';
 import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
 import {
@@ -161,7 +162,7 @@ export async function eigenToevoegen(ctx) {
 function eigenVan(db, id, seizoen) {
   return db
     .prepare(
-      `SELECT w.*, coalesce(t.naam_kort, t.naam) AS ploeg, t.naam, t.naam_kort FROM wedstrijden w
+      `SELECT w.*, coalesce(t.naam_kort, t.naam) AS ploeg, t.naam, t.naam_kort, t.opgave_toegelaten_wedstrijd, t.selectie_aan FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
         WHERE w.id = ? AND w.seizoen = ? AND w.bron = 'handmatig'`
     )
@@ -169,29 +170,19 @@ function eigenVan(db, id, seizoen) {
     .first();
 }
 
-/** De begeleiding, wie een taak heeft en wie moet fluiten: elk één keer. */
+/** Wie hoort dat een wedstrijd vervalt: de ploeg, de begeleiding en wie een taak heeft. Een official is dan al vrijgegeven. */
 async function betrokkenen(db, w) {
   const r = await db
     .prepare(
       `SELECT p.id FROM personen p
         WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id IN (
-          SELECT persoon_id FROM rollen WHERE team_guid = ? AND seizoen = ? AND rol IN ('COORD', 'COACH', 'PLOEGV')
-          UNION SELECT persoon_id FROM wedstrijdtaken WHERE wedstrijd_id = ? AND persoon_id IS NOT NULL
-          UNION SELECT persoon_id FROM officials_aanduidingen WHERE wedstrijd_id = ? AND status = 'toegewezen')`
+          SELECT persoon_id FROM rollen WHERE team_guid = ?1 AND seizoen = ?2 AND rol IN ('COORD', 'COACH', 'PLOEGV')
+          UNION SELECT persoon_id FROM team_spelers WHERE team_guid = ?1 AND seizoen = ?2
+          UNION SELECT persoon_id FROM wedstrijdtaken WHERE wedstrijd_id = ?3 AND persoon_id IS NOT NULL)`
     )
-    .bind(w.team_guid, w.seizoen, w.id, w.id)
+    .bind(w.team_guid, w.seizoen, w.id)
     .all();
   return (r.results ?? []).map((x) => x.id);
-}
-
-async function verwittigAlle(ctx, ids, bericht) {
-  let verstuurd = 0;
-  for (const persoon_id of ids) {
-    // Eén mislukt bericht houdt de andere niet tegen; verwittig() logt het zelf.
-    const uit = await verwittig(ctx, { persoon_id, soort: 'wedstrijd', ...bericht }).catch(() => null);
-    if (uit?.verstuurd) verstuurd += 1;
-  }
-  return verstuurd;
 }
 
 /** POST /api/admin/eigen-wedstrijden/wijzigen  { id, datum, uur, tegenstander, zaal } */
@@ -212,24 +203,25 @@ export async function eigenWijzigen(ctx) {
 
   // Dezelfde zaal houdt haar GUID, ook als de zaal intussen anders heet.
   const acc = w.locatie_tekst === was.locatie_tekst ? was.vbl_acc_guid : zaalGuid(await zalenVan(db, seizoen.code), w.locatie_tekst);
-  await db
-    .prepare(`UPDATE wedstrijden SET datum = ?, begin = ?, tegenstander = ?, locatie_tekst = ?, vbl_acc_guid = ? WHERE id = ? AND bron = 'handmatig'`)
-    .bind(w.datum, w.begin, w.tegenstander, w.locatie_tekst, acc, was.id)
-    .run();
+  const ploeg = { guid: w.team_guid, naam: w.naam, naam_kort: w.naam_kort };
+  const rij = { ...w, was, ploeg, antwoorden: was.opgave_toegelaten_wedstrijd === 1, selectie: was.selectie_aan === 1 && was.selectie_gepubliceerd === 1 };
+  await db.batch([
+    db
+      .prepare(`UPDATE wedstrijden SET datum = ?, begin = ?, tegenstander = ?, locatie_tekst = ?, vbl_acc_guid = ? WHERE id = ? AND bron = 'handmatig'`)
+      .bind(w.datum, w.begin, w.tegenstander, w.locatie_tekst, acc, was.id),
+    ...bijAndereDag(db, rij),
+  ]);
   await logSchrijf(db, {
     soort: 'beheer', wie: persoon.id, wat: 'eigen wedstrijd gewijzigd',
     details: `${w.ploeg}: was ${wedstrijdBeschrijving(was)}, wordt ${wedstrijdBeschrijving(w)}`,
   });
 
   // Een rechtzetting achteraf vraagt niemands aandacht.
-  if (was.datum < vandaag() && w.datum < vandaag()) return json({ gewijzigd: true, verwittigd: 0 });
-  const verwittigd = await verwittigAlle(ctx, await betrokkenen(db, w), {
-    onderwerp: `Wedstrijdwijziging — ${w.ploeg}`,
-    kort: `Nu ${wedstrijdBeschrijving(w)}`,
-    inhoud: `De wedstrijd van ${w.ploeg} is gewijzigd.\n\nWas: ${wedstrijdBeschrijving(was)}\nWordt: ${wedstrijdBeschrijving(w)}`,
-  });
+  if (!vraagtAandacht(rij)) return json({ gewijzigd: true, verwittigd: 0 });
+  // De wijziging staat er al: een bericht dat niet lukt, maakt ze niet ongedaan.
+  const { verstuurd: verwittigd } = await meldWedstrijden(ctx, [rij]).catch(() => ({ verstuurd: 0 }));
   // Wie de ploeg volgt in Mijn club, hoort het zoals bij een wedstrijd van de bond.
-  await verwittigVolgers(ctx, [{ guid: w.team_guid, naam: w.naam, naam_kort: w.naam_kort }], [
+  await verwittigVolgers(ctx, [ploeg], [
     { ploeg: w.team_guid, gewijzigd: [{ ...w, was, meldbaar: true }] },
   ]);
   return json({ gewijzigd: true, verwittigd });
@@ -269,12 +261,13 @@ export async function eigenVerwijderen(ctx) {
     db.prepare(`DELETE FROM wedstrijden WHERE id = ? AND bron = 'handmatig'`).bind(w.id),
   ]);
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'eigen wedstrijd verwijderd', details: `${w.ploeg}: ${wedstrijdBeschrijving(w)}` });
-  const verwittigd = await verwittigAlle(ctx, ids, {
+  const uit = await verwittigPloeg(ctx, ids, {
     onderwerp: `Gaat niet door — ${w.ploeg}`,
     kort: `De wedstrijd van ${wedstrijdBeschrijving(w)} gaat niet door`,
     inhoud: `De wedstrijd van ${w.ploeg} van ${wedstrijdBeschrijving(w)} gaat niet door.`,
-  });
-  return json({ verwijderd: true, verwittigd });
+    soort: 'wedstrijd',
+  }).catch(() => ({ verstuurd: 0 }));
+  return json({ verwijderd: true, verwittigd: uit.verstuurd + (uit.omgeleid ?? 0) });
 }
 
 /** GET /api/admin/eigen-wedstrijden/sjabloon — de kolommen, met één voorbeeldrij. */

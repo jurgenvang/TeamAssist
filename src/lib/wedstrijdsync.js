@@ -5,6 +5,7 @@
 // uur, locatie, tegenstander) en bewust niet de uitslag — die komt vanzelf
 // binnen en is geen wijziging die iemand moet worden gemeld.
 
+import { plusDagen } from './klok.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
 
 export const VERDWIJNGRENS = 1 / 3;
@@ -27,6 +28,11 @@ export function inStillePeriode(datumIso, periodes = STANDAARD_STILLE_PERIODES) 
       : dag >= p.van_dag || dag <= p.tot_dag // periode die de jaargrens overspant
   );
 }
+
+// Een stille periode is er voor het herschikken van de kalender, maanden vooruit.
+// Speel je binnen twee weken, dan wil je een verplaatsing altijd weten (0.79.0).
+export const DICHTBIJ_DAGEN = 14;
+const isDichtbij = (vandaag, ...datums) => datums.some((d) => d >= vandaag && d <= plusDagen(vandaag, DICHTBIJ_DAGEN));
 
 /**
  * Hash over wat een official of ouder moet weten. De uitslag zit er bewust
@@ -59,8 +65,9 @@ function verwerkVblRij(ruw) {
  * @param {Array} gevonden       ruwe rijen uit leesWedstrijden()
  * @param {Array} bestaand       rijen uit de tabel wedstrijden voor deze ploeg
  * @param {Array} periodes       stille periodes; standaard STANDAARD_STILLE_PERIODES
+ * @param {string} vandaag       'jjjj-mm-dd'; zonder dag geldt de stille periode altijd
  */
-export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILLE_PERIODES) {
+export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILLE_PERIODES, vandaag = null) {
   const bestaandOpGuid = new Map(bestaand.map((r) => [r.wedstrijd_guid, r]));
   const gevondenGuids = new Set(gevonden.map((w) => w.wedstrijd_guid));
 
@@ -115,7 +122,7 @@ export function maakWedstrijdplan(gevonden, bestaand, periodes = STANDAARD_STILL
       oud.datum === w.datum && oud.begin === w.begin &&
       (oud.locatie_tekst ?? null) === (w.locatie_tekst ?? null) &&
       Boolean(oud.thuis) === Boolean(w.thuis);
-    const meldbaar = enkelAangevuld ? false : w.datum ? !inStillePeriode(w.datum, periodes) : true;
+    const meldbaar = enkelAangevuld ? false : !inStillePeriode(w.datum, periodes) || (vandaag !== null && isDichtbij(vandaag, oud.datum, w.datum));
     gewijzigd.push({ ...w, was: oud, meldbaar });
   }
 

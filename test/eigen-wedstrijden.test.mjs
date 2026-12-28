@@ -64,7 +64,7 @@ async function doe(db, route, body, { pad = '/x', wie = 'baas' } = {}) {
   const mails = [];
   const oud = globalThis.fetch;
   globalThis.fetch = async (url, opties) => {
-    mails.push(JSON.parse(opties.body));
+    mails.push(...[JSON.parse(opties.body)].flat());
     return new Response(JSON.stringify({ id: 'm' }), { status: 200 });
   };
   try {
@@ -219,13 +219,26 @@ async function metBetrokkenen(datum = OEFEN.datum) {
 test('wijzigen: elke betrokkene één keer verwittigd, en wat eraan hangt blijft', async () => {
   const { db, id } = await metBetrokkenen();
   const r = await doe(db, eigenWijzigen, { id, datum: OEFEN.datum, uur: '15:30', tegenstander: 'Haacht', zaal: 'Sportoase' });
-  assert.deepEqual([r.status, r.body], [200, { gewijzigd: true, verwittigd: 3 }]);
+  assert.deepEqual([r.status, r.body], [200, { gewijzigd: true, verwittigd: 4 }]);
   // De coach heeft ook een taak: één mail. De volger krijgt zijn eigen bericht.
-  assert.deepEqual(r.aan, ['coach@x.be', 'klok@x.be', 'ref@x.be', 'volger@x.be']);
-  assert.match(r.mails.find((m) => [m.to].flat()[0] === 'ref@x.be').text, /Was: .*14:00 in ter bank tegen Haacht[\s\S]*Wordt: .*15:30 in Sportoase tegen Haacht/);
+  assert.deepEqual(r.aan, ['coach@x.be', 'klok@x.be', 'ref@x.be', 'speler@x.be', 'volger@x.be']);
+  assert.match(r.mails.find((m) => [m.to].flat()[0] === 'ref@x.be').text, /tegen Haacht\nNieuw: .*15:30, Sportoase\nWas: .*14:00, ter bank/i);
   assert.deepEqual(rij(db, 'SELECT begin, locatie_tekst, vbl_acc_guid FROM wedstrijden'), { begin: '15:30', locatie_tekst: 'Sportoase', vbl_acc_guid: null });
   assert.equal(rij(db, `SELECT count(*) AS n FROM officials_aanduidingen WHERE status = 'toegewezen'`).n, 1);
   assert.match(rij(db, `SELECT details FROM logboek WHERE wat = 'eigen wedstrijd gewijzigd'`).details, /was .*14:00.*wordt .*15:30/);
+});
+
+test('wijzigen naar een andere dag: het antwoord van een speler vervalt', { skip: later(9) === OEFEN.datum }, async () => {
+  const { db, id } = await metBetrokkenen();
+  db._sqlite.exec(`INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_door)
+    VALUES ('wedstrijd', ${id}, '${G12}', '${S}', 'speler', 'SPELER', 'aanwezig', 'speler')`);
+  const naar = { id, uur: '14:00', tegenstander: 'Haacht', zaal: 'ter bank' };
+  const antwoord = () => rij(db, 'SELECT opgave_status AS s FROM aanwezigheden').s;
+  await doe(db, eigenWijzigen, { ...naar, datum: OEFEN.datum, uur: '15:00' });
+  assert.equal(antwoord(), 'aanwezig', 'enkel een ander uur');
+  const r = await doe(db, eigenWijzigen, { ...naar, datum: later(9) });
+  assert.equal(antwoord(), null);
+  assert.match(r.mails.find((m) => [m.to].flat()[0] === 'speler@x.be').text, /Zeg opnieuw of je komt/);
 });
 
 test('wijzigen: niets veranderd is geen bericht, en dezelfde zaal houdt haar GUID', async () => {
@@ -286,7 +299,7 @@ test('verwijderen: alles wat eraan hangt is weg, en de betrokkenen weten het', a
       ('wedstrijd', ${id}, '${G12}', '${S}', 'speler', 'SPELER', 'aanwezig', 'speler'), ('training', ${id}, '${G12}', '${S}', 'speler', 'SPELER', 'aanwezig', 'speler');
     INSERT INTO wedstrijdselecties (wedstrijd_id, persoon_id) VALUES (${id}, 'speler')`);
   const r = await doe(db, eigenVerwijderen, { id });
-  assert.deepEqual([r.status, r.body, r.aan], [200, { verwijderd: true, verwittigd: 2 }, ['coach@x.be', 'klok@x.be']]);
+  assert.deepEqual([r.status, r.body, r.aan], [200, { verwijderd: true, verwittigd: 3 }, ['coach@x.be', 'klok@x.be', 'speler@x.be']]);
   assert.match(r.mails[0].subject, /Gaat niet door — U12 A/);
   for (const t of ['wedstrijden', 'wedstrijdtaken', 'wedstrijdselecties', 'officials_wedstrijd', 'officials_aanduidingen']) {
     assert.equal(rij(db, `SELECT count(*) AS n FROM ${t}`).n, 0, t);

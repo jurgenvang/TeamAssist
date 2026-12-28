@@ -108,6 +108,21 @@ async function sync(db, records, uitvoeren = true) {
 
 const json = async (res) => ({ status: res.status, ...(await res.json()) });
 
+test('een ploeg die de app niet volgt: de official hoort dat zijn wedstrijd verschoof, na de overstap', async () => {
+  const db = zetKlaar();
+  const { w2 } = await metWedstrijden(db);
+  db._sqlite.exec(`INSERT INTO officials_aanduidingen (wedstrijd_id, persoon_id) VALUES (${w2}, 'plus')`);
+  const naar = async (uur) => metFetch(
+    async () => officialsSync(await ctx(db, 'beheer', null, 'https://x/?uitvoeren=1')),
+    [record('BVBL2627W1', G12), record('BVBL2627W2', J16, { beginTijd: uur })],
+  );
+  assert.equal((await naar('11.00')).length, 0, 'YOAssist verwittigt nog');
+  db._sqlite.exec(`INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('officials_automatisch', '1')`);
+  const mails = (await naar('12.00')).flat();
+  assert.deepEqual(mails.map((m) => [m.to].flat()[0]), ['plus@x.be']);
+  assert.match(mails[0].text, /Nieuw: .*12:00[\s\S]*Was: .*11:00[\s\S]*aangeduid als official/);
+});
+
 // --- de regels --------------------------------------------------------------------
 
 test('regels: nog nodig, botsingen, forfait, scheidsrechters, seizoen', () => {

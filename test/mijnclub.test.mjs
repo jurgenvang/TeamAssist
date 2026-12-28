@@ -176,7 +176,7 @@ test('na een ophaling: één bericht voor wie de ploeg op de hoogte houdt, niets
   const mails = [];
   const oude = globalThis.fetch;
   const met = (antwoord) => async (url, opties) => {
-    if (String(url).includes('resend.com')) { mails.push(JSON.parse(opties.body)); return new Response('{"id":"x"}'); }
+    if (String(url).includes('resend.com')) { mails.push(...[JSON.parse(opties.body)].flat()); return new Response('{"id":"x"}'); }
     return new Response(JSON.stringify(antwoord));
   };
   const sync = () => wedstrijdenSync({ db, persoon: { id: 'admin' }, seizoen, env: { RESEND_API_KEY: 'x' }, request: new Request('https://x/?uitvoeren=1', { method: 'POST' }) });
