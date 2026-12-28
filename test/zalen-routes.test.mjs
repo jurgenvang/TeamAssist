@@ -116,7 +116,7 @@ test('een sluiting komt onafgehandeld in het logboek', async () => {
   const zaal = await (await zaalAanmaken({ db, persoon, request: verzoek('/x', { naam: 'A' }) })).json();
   await sluitingAanmaken({
     db, persoon,
-    request: verzoek('/x', { zaal_id: zaal.id, van: '2026-09-15', tot: '2026-09-15', reden: 'vloer geschuurd' }),
+    request: verzoek('/x', { zaal_id: zaal.id, van: '2026-09-15', tot: '2026-09-15', reden: 'vloer geschuurd', uitvoeren: true }),
   });
   const regel = db._sqlite.prepare(`SELECT * FROM logboek ORDER BY id DESC LIMIT 1`).get();
   assert.equal(regel.afgehandeld, 0, 'iemand hoort te kijken of getroffen trainingen een alternatief nodig hebben');

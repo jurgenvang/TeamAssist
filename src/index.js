@@ -81,7 +81,7 @@ import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
 import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
-  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
+  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalweek, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
 import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/admin/reistijden.js';
 import {
@@ -377,6 +377,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/zalen/blok/verwijderen', recht: 'zalen.beheren', doe: blokVerwijderen },
   { methode: 'GET', pad: '/api/admin/zalen/vrij', recht: 'zalen.beheren', doe: vrijeBlokken },
   { methode: 'POST', pad: '/api/admin/zalen/sluiting', recht: 'zalen.beheren', doe: sluitingAanmaken },
+  { methode: 'POST', pad: '/api/admin/zalen/sluiting/intrekken', recht: 'zalen.beheren', doe: sluitingIntrekken },
+  { methode: 'GET', pad: '/api/admin/zalen/week', recht: 'zalen.beheren', doe: zaalweek },
   { methode: 'POST', pad: '/api/admin/zalen/feestdagen', recht: 'zalen.beheren', doe: zetOpenOpFeestdagen },
 
   // Trainingsreeksen: bekijken op de eigen ploeg, aanmaken enkel op club- of

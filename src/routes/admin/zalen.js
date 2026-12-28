@@ -5,6 +5,9 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { brusselDatum, isDatum, plusDagen } from '../../lib/klok.js';
+import { isoWeekdag } from '../../lib/trainingsgenerator.js';
+import { gevolgenSluiting, stuurSluiting, tekstSluiting, weekVan } from '../../lib/zaalgebruik.js';
 
 const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -186,28 +189,80 @@ export async function vrijeBlokken(ctx) {
   return json({ vrij });
 }
 
+/** Wat de beheerder te zien krijgt voor hij bevestigt. */
+const sluitingPlan = (plan, wat) => ({
+  trainingen: plan.trainingen.map((t) => ({ ploeg: t.ploeg, datum: t.datum, begin: t.begin })),
+  wedstrijden: plan.wedstrijden.map((w) => ({ ploeg: w.ploeg, tegenstander: w.tegenstander, datum: w.datum, begin: w.begin })),
+  mensen: plan.perPersoon.size,
+  bericht: plan.trainingen.length ? tekstSluiting(wat, plan.trainingen) : null,
+});
+
+/**
+ * POST /api/admin/zalen/sluiting { zaal_id, van, tot, reden?, uitvoeren? }
+ *
+ * Sinds 0.88.0 (S27) meteen: de trainingen in die zaal gaan niet door, en de ploegen
+ * horen het. Een thuiswedstrijd kunnen we niet verplaatsen; die staat in de droogloop.
+ */
 export async function sluitingAanmaken(ctx) {
   const { db, persoon, request } = ctx;
-  const body = await leesJson(request);
-  const { zaal_id, van, tot, reden } = body ?? {};
+  const body = (await leesJson(request)) ?? {};
+  const { zaal_id, van, tot } = body;
   if (!zaal_id || !van || !tot) return fout(400, 'zaal_id, van en tot zijn verplicht');
+  if (!isDatum(van) || !isDatum(tot)) return fout(400, 'van en tot moeten een dag zijn');
   if (tot < van) return fout(400, 'tot moet na van liggen');
+  const reden = String(body.reden ?? '').trim();
+  if (reden.length > 200) return fout(400, 'houd de reden korter dan 200 tekens');
+  const zaal = await db.prepare(`SELECT id, naam, vbl_acc_guid FROM zalen WHERE id = ?`).bind(zaal_id).first();
+  if (!zaal) return fout(404, 'die zaal bestaat niet');
 
-  const uit = await db
-    .prepare(`INSERT INTO zaal_sluitingen (zaal_id, van, tot, reden) VALUES (?, ?, ?, ?)`)
-    .bind(zaal_id, van, tot, reden || null)
-    .run();
+  const wat = { zaal, van, tot, reden, actie: 'sluiten' };
+  const plan = await gevolgenSluiting(db, { ...wat, behalve: persoon.id });
+  if (body.uitvoeren !== true) return json({ droogloop: true, ...sluitingPlan(plan, wat) });
 
+  const [uit] = await db.batch([
+    db.prepare(`INSERT INTO zaal_sluitingen (zaal_id, van, tot, reden) VALUES (?, ?, ?, ?)`).bind(zaal_id, van, tot, reden || null),
+    db.prepare(`UPDATE trainingen SET status = 'zaal_niet_beschikbaar' WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(plan.trainingen.map((t) => t.id))),
+  ]);
+  const berichten = await stuurSluiting(ctx, plan, wat);
   await logSchrijf(db, {
     soort: 'beheer',
     wie: persoon.id,
     wat: 'zaalsluiting gemeld',
-    details: `${zaal_id} ${van} tot ${tot}${reden ? ` — ${reden}` : ''}`,
-    // Onafgehandeld: dit hoort iemand te laten kijken of getroffen trainingen
-    // een alternatief nodig hebben.
+    details: `${zaal.naam} ${van} tot ${tot}${reden ? ` — ${reden}` : ''}: ${plan.trainingen.length} training(en), ${plan.perPersoon.size} mensen verwittigd`,
+    // Onafgehandeld: iemand moet kijken of er een andere zaal nodig is.
     afgehandeld: 0,
   });
-  return json({ id: uit.meta.last_row_id });
+  return json({ droogloop: false, id: uit.meta.last_row_id, ...sluitingPlan(plan, wat), berichten });
+}
+
+/** POST /api/admin/zalen/sluiting/intrekken { id, uitvoeren? }: wat door deze sluiting niet doorging, gaat weer door. */
+export async function sluitingIntrekken(ctx) {
+  const { db, persoon, request } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  const s = await db
+    .prepare(`SELECT s.*, z.naam, z.vbl_acc_guid FROM zaal_sluitingen s JOIN zalen z ON z.id = s.zaal_id WHERE s.id = ?`)
+    .bind(Number(body.id) || 0)
+    .first();
+  if (!s) return fout(404, 'die sluiting bestaat niet meer');
+  const wat = { zaal: { id: s.zaal_id, naam: s.naam }, van: s.van, tot: s.tot, reden: s.reden, actie: 'openen' };
+  const plan = await gevolgenSluiting(db, { ...wat, behalve: persoon.id, sluitingId: s.id });
+  if (body.uitvoeren !== true) return json({ droogloop: true, ...sluitingPlan(plan, wat) });
+  await db.batch([
+    db.prepare(`DELETE FROM zaal_sluitingen WHERE id = ?`).bind(s.id),
+    db.prepare(
+      `UPDATE trainingen SET status = CASE WHEN oorspronkelijke_datum IS NULL THEN 'gepland' ELSE 'verplaatst' END WHERE id IN (SELECT value FROM json_each(?))`
+    ).bind(JSON.stringify(plan.trainingen.map((t) => t.id))),
+  ]);
+  const berichten = await stuurSluiting(ctx, plan, wat);
+  await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'zaalsluiting ingetrokken', details: `${s.naam} ${s.van} tot ${s.tot}: ${plan.trainingen.length} training(en) gaan toch door` });
+  return json({ droogloop: false, ...sluitingPlan(plan, wat), berichten });
+}
+
+/** GET /api/admin/zalen/week?van=jjjj-mm-dd: alle zalen naast elkaar (S9), altijd vanaf de maandag. */
+export async function zaalweek(ctx) {
+  const gevraagd = new URL(ctx.request.url).searchParams.get('van');
+  const dag = isDatum(gevraagd) ? gevraagd : brusselDatum();
+  return json(await weekVan(ctx.db, plusDagen(dag, 1 - isoWeekdag(dag)), ctx.seizoen.code));
 }
 
 /**

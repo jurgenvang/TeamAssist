@@ -31,6 +31,7 @@ import { instellingLezen } from '../routes/admin/instellingen.js';
 import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
 import { zoekReistijden } from './reistijd.js';
+import { meldBotsingen } from './zaalgebruik.js';
 import { werkAfwezighedenBij } from './afwezigheid.js';
 import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisBondaccountsOp, kuisInvoerOp, verwijderInactievePersonenOp } from './opkuis.js';
 
@@ -176,6 +177,7 @@ export async function voerGeplandeTakenUit(gepland, db, env) {
     if (taak === 'wedstrijden') await voerTaakUit(db, env, 'wedstrijden-sync', () => wedstrijdenSync(ctx));
     if (taak === 'officials') await voerTaakUit(db, env, 'officials-sync', () => officialsSync(ctx));
     if (taak === 'afwezigheden') await voerTaakUit(db, env, 'afwezigheden', async () => json(await werkAfwezighedenBij(db)));
+    if (taak === 'botsingen') await voerTaakUit(db, env, 'botsingen', async () => json(await meldBotsingen(ctx)));
     if (taak === 'reistijden') await voerTaakUit(db, env, 'reistijden', async () => json(await zoekReistijden(ctx)));
     if (taak === 'teams') await voerTaakUit(db, env, 'teams-sync', () => teamsSync(ctx));
     if (taak === 'leden') await voerTaakUit(db, env, 'leden-sync', () => ledenSync(ctx));

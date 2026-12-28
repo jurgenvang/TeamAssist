@@ -20,15 +20,13 @@ import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst, isDatum } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
+import { minuten, WEDSTRIJD_DUUR } from '../../lib/zaalgebruik.js';
 import { meldZaalbeheer, zaalbeheerders } from '../../lib/zaalbeheer.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
 const ACTIES = ['afgelasten', 'verplaatsen', 'herstellen'];
 export const REDEN_MAX = 200;
-// Van een wedstrijd kennen we enkel het beginuur. Twee uur, zoals overal.
-const WEDSTRIJD_DUUR = 120;
 
-const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(3, 5));
 const isUur = (x) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
 export const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 export const ploegNaam = (t) => t.naam_kort || t.ploeg_naam || 'je ploeg';

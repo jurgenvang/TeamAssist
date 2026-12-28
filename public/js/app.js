@@ -38,6 +38,7 @@ import {
 } from './schermen/trainingen.js';
 import { koppelTrainingsstart, laadTrainingsstart } from './schermen/trainingsstart.js';
 import { laadZalen, koppelZaalbeheer } from './schermen/zaalbeheer.js';
+import { koppelZaalweek } from './schermen/zaalweek.js';
 import { koppelReistijden } from './schermen/reistijden.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
@@ -545,6 +546,7 @@ koppelRollen();
 koppelAanmeldingen();
 koppelZaalbeheer();
 koppelReistijden();
+koppelZaalweek();
 el('periodemaken').addEventListener('click', maakPeriode);
 el('zaalsjabloondownload').addEventListener('click', downloadZaalsjabloon);
 el('zaalsjabloonupload').addEventListener('click', uploadZaalsjabloon);

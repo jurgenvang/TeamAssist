@@ -1010,3 +1010,18 @@ section.paneel details.toevoegen { border-top: 0; }
 @keyframes laden-draai { to { transform: rotate(360deg); } }
 @keyframes laden-toon { to { visibility: visible; } }
 @media (prefers-reduced-motion: reduce) { .laden-wiel { animation-duration: 4s; } }
+
+/* Het weekoverzicht van de zalen, en de balk om van week te wisselen (0.88.0) */
+.weekbalk { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
+.weekbalk button { margin: 0; min-width: 44px; }
+.weekbalk strong { flex: 1 1 9rem; text-align: center; }
+.breed { overflow-x: auto; }
+.zaalweek { min-width: max-content; }
+.zaalweek th[scope="row"] { position: sticky; left: 0; background: var(--achtergrond); text-align: left; vertical-align: top; max-width: 6.5rem; }
+.zaalweek td { vertical-align: top; min-width: 11rem; max-width: 16rem; }
+.zaaldag { margin: 0; padding: 0; list-style: none; display: grid; gap: .25rem; }
+.zaaldag li { padding: .2rem .45rem; border-left: 3px solid var(--lijn); font-size: .85rem; overflow-wrap: anywhere; }
+.zaaldag li[data-soort="wedstrijd"] { border-color: var(--blauw); }
+.zaaldag li[data-soort="vrij"] { background: var(--amber-zacht); border-color: var(--amber); }
+.zaaldag li.botst { border-color: var(--rood); }
+.zaaldag .uur { font-weight: 600; }

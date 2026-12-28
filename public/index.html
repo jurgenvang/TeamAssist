@@ -38,6 +38,7 @@
 <link rel="modulepreload" href="/js/schermen/trainingen.js">
 <link rel="modulepreload" href="/js/schermen/trainingsstart.js">
 <link rel="modulepreload" href="/js/schermen/zaalbeheer.js">
+<link rel="modulepreload" href="/js/schermen/zaalweek.js">
 <link rel="modulepreload" href="/js/schermen/reistijden.js">
 <link rel="modulepreload" href="/js/schermen/aanmelden-als.js">
 <link rel="modulepreload" href="/js/schermen/testrol.js">
@@ -678,22 +679,35 @@
         </details>
       </details>
 
+      <!-- Alle zalen naast elkaar (S9, 0.88.0) -->
+      <details id="zaalweekdeel" data-recht="zalen.beheren">
+        <summary>Weekoverzicht</summary>
+        <div class="weekbalk">
+          <button type="button" class="stil" id="zaalweekvorige" aria-label="Vorige week">‹</button>
+          <strong id="zaalweektitel"></strong>
+          <button type="button" class="stil" id="zaalweekvolgende" aria-label="Volgende week">›</button>
+          <button type="button" class="stil" id="zaalweeknu">Deze week</button>
+        </div>
+        <div id="zaalweekmelding" class="melding" role="status" hidden></div>
+        <div id="zaalweeklijf" class="breed"></div>
+      </details>
+
       <details data-recht="zalen.beheren">
         <summary>Een zaal tijdelijk sluiten</summary>
         <p class="klein">
-          Raakt elke training die in dat venster op die zaal gepland staat — die krijgt de
-          status 'zaal niet beschikbaar' in plaats van stil te verdwijnen.
+          De trainingen in die zaal gaan dan niet door, en de ploegen krijgen meteen bericht. Je ziet eerst over welke
+          trainingen het gaat en wie bericht krijgt.
         </p>
         <form>
           <select id="sluitingzaal"></select>
           <label class="veld">Van <input type="date" id="sluitingvan"></label>
           <label class="veld">Tot <input type="date" id="sluitingtot"></label>
           <input type="text" id="sluitingreden" placeholder="reden (optioneel)">
-          <button type="button" id="sluitingmaken">Melden</button>
+          <button type="button" id="sluitingmaken">Nakijken en melden</button>
         </form>
         <div id="sluitingmelding" class="melding" role="status" hidden></div>
         <table>
-          <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th></tr></thead>
+          <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th><th></th></tr></thead>
           <tbody id="sluitingenlijf"></tbody>
         </table>
       </details>

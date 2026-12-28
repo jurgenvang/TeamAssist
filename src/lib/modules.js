@@ -43,7 +43,7 @@ export const MODULES = [
     uitleg: 'Zalen met hun uren en sluitingen, en de rijtijd naar uitwedstrijden.',
     rechten: ['zalen.beheren'],
     paden: ['/api/admin/zalen', '/api/admin/reistijden'],
-    taken: ['reistijden'],
+    taken: ['reistijden', 'botsingen'],
   },
   {
     code: 'kalender',

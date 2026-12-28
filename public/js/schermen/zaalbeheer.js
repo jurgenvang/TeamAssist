@@ -6,6 +6,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { dagTitel } from '../kaart.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 const DAGEN = [1, 2, 3, 4, 5, 6, 7];
@@ -99,8 +100,8 @@ function teken() {
   const naam = (id) => zalen.find((z) => z.id === id)?.naam ?? id;
   const sluitingen = staat.sluitingen.filter((s) => !gekozen || s.zaal_id === gekozen);
   el('sluitingenlijf').innerHTML = sluitingen.length
-    ? sluitingen.map((s) => `<tr><td>${veilig(naam(s.zaal_id))}</td><td>${veilig(s.van)} — ${veilig(s.tot)}</td><td>${veilig(s.reden ?? '')}</td></tr>`).join('')
-    : `<tr><td colspan="3" class="klein">Geen sluiting gemeld${gekozen ? ' voor deze zaal' : ''}.</td></tr>`;
+    ? sluitingen.map((s) => `<tr><td>${veilig(naam(s.zaal_id))}</td><td>${veilig(s.van)} — ${veilig(s.tot)}</td><td>${veilig(s.reden ?? '')}</td><td><button type="button" class="stil" data-intrekken="${s.id}">Intrekken</button></td></tr>`).join('')
+    : `<tr><td colspan="4" class="klein">Geen sluiting gemeld${gekozen ? ' voor deze zaal' : ''}.</td></tr>`;
 }
 
 export async function laadZalen() {
@@ -182,12 +183,40 @@ export async function maakSluiting() {
     toon('sluitingmelding', 'Kies een zaal en vul van en tot in.', true);
     return;
   }
-  const uit = await api('/api/admin/zalen/sluiting', 'POST', body);
-  toon('sluitingmelding', uit.status === 200 ? 'Sluiting gemeld.' : `Dat lukte niet: ${uit.body?.fout}`, uit.status !== 200);
-  if (uit.status === 200) {
+  if (await bevestigSluiting('/api/admin/zalen/sluiting', body, true)) {
     for (const veld of ['van', 'tot', 'reden']) el(`sluiting${veld}`).value = '';
     await laadZalen();
   }
+}
+
+const mensen = (n) => `${n} ${n === 1 ? 'persoon' : 'mensen'}`;
+const lijst = (rijen, regel) => rijen.slice(0, 12).map(regel).join('\n') + (rijen.length > 12 ? `\n… en nog ${rijen.length - 12}` : '');
+
+/** Wat er gebeurt, als gewone tekst voor het bevestigen. */
+export function sluitingTekst(plan, dicht) {
+  const delen = [];
+  if (!plan.trainingen.length) delen.push(dicht ? 'Er staat geen training in die zaal. Er vertrekt geen bericht.' : 'Geen enkele training verandert. Er vertrekt geen bericht.');
+  else {
+    delen.push(`${dicht ? 'Gaat niet door' : 'Gaat weer door'}:\n${lijst(plan.trainingen, (t) => `${dagTitel(t.datum)} ${t.begin}, ${t.ploeg}`)}`);
+    delen.push(`${mensen(plan.mensen)} ${plan.mensen === 1 ? 'krijgt' : 'krijgen'} bericht (de ouders volgen vanzelf).`);
+  }
+  if (dicht && plan.wedstrijden.length) {
+    delen.push(`Let op, er staan ook thuiswedstrijden. Die verplaats je bij de bond:\n${lijst(plan.wedstrijden, (w) => `${dagTitel(w.datum)} ${w.begin}, ${w.ploeg} tegen ${w.tegenstander ?? '?'}`)}`);
+  }
+  return delen.join('\n\n');
+}
+
+async function bevestigSluiting(pad, body, dicht) {
+  const mis = (uit) => toon('sluitingmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
+  if (proef.status !== 200) { mis(proef); return false; }
+  if (!confirm(`${sluitingTekst(proef.body, dicht)}\n\n${dicht ? 'De zaal sluiten?' : 'De sluiting intrekken?'}`)) return false;
+  const uit = await api(pad, 'POST', { ...body, uitvoeren: true }).catch(() => ({ status: 0 }));
+  if (uit.status !== 200) { mis(uit); return false; }
+  const b = uit.body.berichten;
+  const bericht = uit.body.mensen ? ` ${b.omgeleid ? 'De berichten gingen naar het testadres.' : `${mensen(b.verstuurd ?? 0)} verwittigd${b.niet ? `, ${b.niet} niet` : ''}.`}` : '';
+  toon('sluitingmelding', `${dicht ? 'Sluiting gemeld.' : 'Sluiting ingetrokken.'}${bericht}`);
+  return true;
 }
 
 async function maakZaal() {
@@ -208,6 +237,10 @@ export function koppelZaalbeheer() {
     maakZaal();
   });
   el('sluitingmaken').addEventListener('click', maakSluiting);
+  el('sluitingenlijf').addEventListener('click', async (e) => {
+    const id = Number(e.target.closest('[data-intrekken]')?.dataset.intrekken);
+    if (id && (await bevestigSluiting('/api/admin/zalen/sluiting/intrekken', { id }, false))) await laadZalen();
+  });
 
   const lijf = el('zalenlijf');
   lijf.addEventListener('click', (e) => {
