@@ -271,3 +271,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   ruwe tekst, dan lijkt `0470…` naast `+32 470…` een wijziging (0.76.0).
 - **Een strengere regel geldt enkel voor een veld dat wijzigt**: anders houdt een oud, fout nummer elke andere wijziging tegen (0.76.0).
 - **`batch()` in `test/d1.mjs` geeft geen rijen terug.** Lees met `Promise.all` (0.76.0).
+- **Een nieuw bestand in `public/js` dat `app.js` meteen nodig heeft: `node tools/genereer-preload.mjs`.** Zonder die lijst ontdekt de
+  browser de modules laag per laag, en op een traag netwerk is dat seconden wachten op een leeg scherm (0.76.1).
+- **Laadtijd meet je met HTTP/2**, zoals Cloudflare: over HTTP/1.1 verbergen de zes verbindingen elk verschil (0.76.1).

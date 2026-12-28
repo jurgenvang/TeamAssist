@@ -50,7 +50,11 @@ import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
 import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
 import { openEigenWedstrijden, koppelEigenWedstrijden } from './schermen/eigen-wedstrijden.js';
 
+/** Weg met 'Bezig met laden': er staat iets op het scherm (0.76.1). */
+const klaarMetLaden = () => { el('laden').hidden = true; };
+
 function toonAanmelden() {
+  klaarMetLaden();
   el('aanmelden').hidden = false;
   el('app').hidden = true;
 }
@@ -266,6 +270,9 @@ async function start() {
   pasDonkereModusToe();
   pasHuisstijlToe();
 
+  // De sessie meteen mee vragen: na elkaar wachten kost op een gsm merkbaar tijd.
+  const uitUrl = leesTokensUitUrl();
+  const sessie = uitUrl ? null : herneemSessie();
   const config = await haalConfig();
   el('versieregel').textContent = `TeamAssist ${config.versie ?? ''}`;
   el('topbalkversie').textContent = config.versie ? `v${config.versie}` : '';
@@ -276,7 +283,6 @@ async function start() {
     return;
   }
 
-  const uitUrl = leesTokensUitUrl();
   if (uitUrl?.fout) {
     toonAanmelden();
     toon('aanmeldmelding', `Aanmelden lukte niet: ${uitUrl.fout}`, true);
@@ -291,7 +297,7 @@ async function start() {
     }
     return voltooiAanmelding(start);
   }
-  await voltooiAanmelding(await herneemSessie());
+  await voltooiAanmelding(await sessie);
 }
 
 const STORING_TEKST =
@@ -317,6 +323,7 @@ async function voltooiAanmelding(start) {
     bewaarAls(null);
     uitkomst = await api('/api/mij');
   }
+  if (uitkomst.status === 200) klaarMetLaden();
   if (uitkomst.status === 200) return moetKiezen(uitkomst.body) ? toonAlsKeuze() : toonApp(uitkomst.body);
 
   toonAanmelden();
@@ -562,4 +569,10 @@ koppelAanmeldenAls({
   },
 });
 
-start();
+// Zonder dit bleef het scherm leeg als er bij het openen iets misging (0.76.1).
+start().catch((fout) => {
+  console.error(fout);
+  if (el('laden').hidden) return;
+  el('laden').classList.add('mislukt');
+  el('ladentekst').textContent = 'De app kon niet laden. Kijk je verbinding na en probeer opnieuw.';
+});

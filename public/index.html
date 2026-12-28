@@ -5,6 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TeamAssist</title>
 <link rel="stylesheet" href="/stijl.css">
+<!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
+<link rel="modulepreload" href="/js/app.js">
+<link rel="modulepreload" href="/js/api.js">
+<link rel="modulepreload" href="/js/hulp.js">
+<link rel="modulepreload" href="/js/navigatie.js">
+<link rel="modulepreload" href="/js/paneel.js">
+<link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
+<link rel="modulepreload" href="/js/schermen/documenten.js">
+<link rel="modulepreload" href="/js/schermen/ploegen.js">
+<link rel="modulepreload" href="/js/schermen/aanwezigheid-beheer.js">
+<link rel="modulepreload" href="/js/schermen/ploeg.js">
+<link rel="modulepreload" href="/js/schermen/privacy.js">
+<link rel="modulepreload" href="/js/schermen/seizoen.js">
+<link rel="modulepreload" href="/js/schermen/backup.js">
+<link rel="modulepreload" href="/js/schermen/rollen.js">
+<link rel="modulepreload" href="/js/schermen/personen.js">
+<link rel="modulepreload" href="/js/schermen/mails.js">
+<link rel="modulepreload" href="/js/schermen/aanmeldingen.js">
+<link rel="modulepreload" href="/js/schermen/persoon.js">
+<link rel="modulepreload" href="/js/schermen/meelezen.js">
+<link rel="modulepreload" href="/js/schermen/instellingen.js">
+<link rel="modulepreload" href="/js/schermen/voorkeuren.js">
+<link rel="modulepreload" href="/js/schermen/mijn-ploegen.js">
+<link rel="modulepreload" href="/js/schermen/agenda.js">
+<link rel="modulepreload" href="/js/schermen/mijnclub.js">
+<link rel="modulepreload" href="/js/schermen/diagnose.js">
+<link rel="modulepreload" href="/js/huisstijl.js">
+<link rel="modulepreload" href="/js/schermen/trainingen.js">
+<link rel="modulepreload" href="/js/schermen/zaalbeheer.js">
+<link rel="modulepreload" href="/js/schermen/aanmelden-als.js">
+<link rel="modulepreload" href="/js/schermen/testrol.js">
+<link rel="modulepreload" href="/js/schermen/berichten.js">
+<link rel="modulepreload" href="/js/schermen/welkom.js">
+<link rel="modulepreload" href="/js/schermen/mededeling-beheer.js">
+<link rel="modulepreload" href="/js/schermen/meldingen.js">
+<link rel="modulepreload" href="/js/schermen/aanduidingen.js">
+<link rel="modulepreload" href="/js/schermen/mijn-vergoeding.js">
+<link rel="modulepreload" href="/js/schermen/agendalink.js">
+<link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
+<link rel="modulepreload" href="/js/schermen/cluboverzicht.js">
+<link rel="modulepreload" href="/js/schermen/vergoedingen-club.js">
+<link rel="modulepreload" href="/js/schermen/regio.js">
+<link rel="modulepreload" href="/js/schermen/logboek.js">
+<link rel="modulepreload" href="/js/schermen/officials-beheer.js">
+<link rel="modulepreload" href="/js/schermen/eigen-wedstrijden.js">
+<link rel="modulepreload" href="/js/schermen/bondaccount.js">
+<link rel="modulepreload" href="/js/contactvelden.js">
+<link rel="modulepreload" href="/js/schermen/ploeg-spelers.js">
+<link rel="modulepreload" href="/js/schermen/herinner.js">
+<link rel="modulepreload" href="/js/kaart.js">
+<link rel="modulepreload" href="/js/schermen/training-wijzigen.js">
+<link rel="modulepreload" href="/js/schermen/ploeg-bericht.js">
+<link rel="modulepreload" href="/js/privacy-tekst.js">
+<link rel="modulepreload" href="/js/backup.js">
+<link rel="modulepreload" href="/js/contact.js">
+<link rel="modulepreload" href="/js/officials-hulp.js">
+<link rel="modulepreload" href="/js/schermen/afwezig.js">
+<link rel="modulepreload" href="/js/schermen/gezin.js">
+<!-- modules:einde -->
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
      iPhone is dat de enige weg naar meldingen. -->
 <link rel="manifest" href="/manifest.json">
@@ -59,6 +118,13 @@
 </header>
 
 <main>
+  <!-- Staat er tot de app klaar is (0.76.1). De tweede regel komt na acht seconden
+       uit de stijl, dus ook als er geen enkel script binnenkomt. -->
+  <section id="laden" class="laden" role="status">
+    <div class="laden-wiel" aria-hidden="true"></div>
+    <p id="ladentekst">Bezig met laden …</p>
+    <p class="laden-traag klein"><span>Dit duurt langer dan gewoonlijk. Is je verbinding traag, wacht dan nog even.</span> <a href="/">Opnieuw proberen</a></p>
+  </section>
 
   <!-- Aanmelden -->
   <section id="aanmelden" hidden>

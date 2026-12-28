@@ -972,3 +972,14 @@ section.paneel details.toevoegen { border-top: 0; }
 .roldeel li, .roldeel button.persoonkaart { border: 0; }
 .roldeel p { margin: .15rem 0 0; }
 .roldeel .personenlijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; margin: .4rem 0 0; }
+
+/* Tot de app klaar is (0.76.1). */
+.laden { text-align: center; padding: 3rem 1rem; color: var(--inkt); }
+.laden-wiel { width: 2rem; height: 2rem; margin: 0 auto 1rem; border: 3px solid var(--lijn); border-top-color: var(--inkt); border-radius: 50%; animation: laden-draai 1s linear infinite; }
+.laden-traag { visibility: hidden; animation: laden-toon 0s 8s forwards; }
+.laden-traag a { color: inherit; }
+.laden.mislukt .laden-wiel, .laden.mislukt .laden-traag span { display: none; }
+.laden.mislukt .laden-traag { visibility: visible; animation: none; }
+@keyframes laden-draai { to { transform: rotate(360deg); } }
+@keyframes laden-toon { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .laden-wiel { animation-duration: 4s; } }

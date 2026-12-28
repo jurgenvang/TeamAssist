@@ -1,0 +1,30 @@
+// Het openen van de app op een traag netwerk (0.76.1).
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { metLijst, modules } from '../tools/genereer-preload.mjs';
+
+const lees = (pad) => readFileSync(new URL(`../public/${pad}`, import.meta.url), 'utf8');
+const html = lees('index.html');
+const app = lees('js/app.js');
+
+test('index.html noemt elke module vooraf (anders: node tools/genereer-preload.mjs)', () => {
+  assert.ok(modules().length > 40 && modules().includes('/js/schermen/rollen.js') && modules().includes('/js/contact.js'));
+  assert.equal(metLijst(html), html);
+  assert.match(html, /<link rel="modulepreload" href="\/js\/api\.js">/);
+});
+
+test("'Bezig met laden' staat er zonder script, en de uitleg komt uit de stijl", () => {
+  const blok = html.match(/<section id="laden"[^>]*>[\s\S]*?<\/section>/)[0];
+  assert.ok(!/<section id="laden"[^>]*hidden/.test(blok));
+  assert.match(blok, /Bezig met laden/);
+  assert.match(blok, /<a href="\/">Opnieuw proberen/);
+  assert.match(lees('stijl.css'), /\.laden-traag \{ visibility: hidden; animation: laden-toon 0s 8s forwards; \}/);
+});
+
+test('het verdwijnt bij elk eerste scherm, en een fout bij het openen staat er', () => {
+  assert.match(app, /function toonAanmelden\(\) \{\s*klaarMetLaden\(\);/);
+  assert.match(app, /if \(uitkomst\.status === 200\) klaarMetLaden\(\);/);
+  assert.match(app, /start\(\)\.catch\(/);
+});
