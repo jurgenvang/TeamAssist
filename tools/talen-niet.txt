@@ -1,0 +1,431 @@
+# Teksten die in het Nederlands blijven (C11): code, beheer en techniek. Eén per regel.
+# Zie test/talen.test.mjs. Ziet een lid, ouder, coach of official de tekst? Vertaal ze dan in public/js/talen.js.
+&times;
+'ADMIN'
+'COACH', 'COORD'
+'FINADM'
+'ITADM'
+'PLOEGV'
+'YO', 'YOPLUS'
+'YOADM'
+'ZAALADM'
+('COORD', 'COACH', 'PLOEGV')
+(b.persoon_id = {}
+(bevestigd ondanks een botsing)
+(coach)
+(display-mode: standalone)
+(door een ouder)
+(en {} ouder(s))
+(geen)
+(vanuit een mail)
+({}.doelgroep = 'iedereen'
+({}.email IS NULL OR {}.email = ''
+, fouten: {}
+, omgeleid
+, {} correctie(s)
+, {} nog zonder datum of uur
+, {} zonder PV of coach: {}
+- {} {} {}: lijst '{}', app '{}'
+-{} seconds
+; {} nog zonder datum of uur bij de bond
+; {} van een ander seizoen overgeslagen
+?namens={}
+?ploeg={}
+?voor={}
+Alle wedstrijden van {} tot {} zijn volledig aangeduid.
+Antwoord binnen een maand{}. De vraag staat open in het logboek tot je ze afhandelt.
+ArrowDown
+ArrowUp
+Assist
+Automatisch vrijgegeven (forfait vóór de wedstrijddag):
+BEGIN:DAYLIGHT
+BEGIN:STANDARD
+BEGIN:VCALENDAR
+BEGIN:VEVENT
+BEGIN:VTIMEZONE
+Basketbal Vlaanderen
+Basketbal Vlaanderen heeft intussen twee scheidsrechters aangeduid bij:
+Basketbal Vlaanderen, pdf
+Bearer
+Bearer {}
+Bevat {} correctie(s) op eerdere maanden.
+Bijgewerkt
+CALSCALE:GREGORIAN
+Club
+Coach
+Cookies
+DESCRIPTION:{}
+DTEND;TZID=Europe/Brussels:{}
+DTSTAMP:{}
+DTSTART:19700329T020000
+DTSTART:19701025T030000
+DTSTART;TZID=Europe/Brussels:{}
+De lijst van Basketbal Vlaanderen voor {} tot {} is om 20 uur nog niet binnen. De woensdagregel is daarom uitgevoerd met de API: {} wedstrijd(en) in de aanduidingslijst gezet.
+De lijst van Basketbal Vlaanderen voor {} tot {} is verwerkt ({} wedstrijden in heel Vlaanderen, {} thuiswedstrijden van de club).
+De lijst voor {} tot {} is nog niet binnen
+Die persoon heeft geen e-mailadres.
+Die persoon staat op te verwijderen en kan niet aanmelden.
+Dit zou er gebeuren:
+Dit zou er gebeuren: {}. Er is nog niets gewijzigd.
+END:DAYLIGHT
+END:STANDARD
+END:VCALENDAR
+END:VEVENT
+END:VTIMEZONE
+Eigen ploeg in de lijst, maar geen wedstrijd op die dag en dat uur gevonden:
+English
+Er kwam een mail binnen die op de woensdaglijst lijkt ("{}"), maar ze kon niet verwerkt worden:
+Error
+Escape
+Europe/Brussels
+Feestdagen ophalen bij OpenHolidays …
+Forfait: {} wedstrijd{} met een aanduiding
+Français
+Geen enkele ploeg wijzigt.
+Gekoppeld aan iemand die er al stond
+Gekoppeld, maar de reeks verschilt — even nakijken:
+HAND-
+Het is woensdag 14 uur en de lijst van Basketbal Vlaanderen met de wedstrijden zonder officials ({} tot {}) is nog niet binnen. De woensdagregel is dus nog niet uitgevoerd.
+Houd de extra zin onder {} tekens.
+Iedereen heeft al geantwoord.
+Iemand raakt niet binnen
+Iemand vraagt hulp bij het aanmelden
+Iemand vraagt hulp bij het aanmelden.
+In de aanduidingslijst gezet:
+In de lijst van de bond, maar de API toont al een of twee scheidsrechters:
+Initiator
+Instructeur B
+Is het forfait pas op de dag zelf of achteraf gekend, dan kan de official al ter plaatse geweest zijn. Bekijk dat bij het afsluiten van de vergoedingen.
+Je vindt de naam en het adres bij Beheer, Personen, onder "Wie raakt niet binnen?". Komen er vandaag nog vragen bij, dan krijg je daar geen nieuw bericht van.
+Keur het goed of weiger het bij Beheer, Personen.
+Komt de mail vóór 20 uur, dan wordt ze meteen verwerkt. Anders valt de app om 20 uur terug op de API van Basketbal Vlaanderen.
+LOCATION:{}
+Laten staan, want er is al iemand van de club op aangeduid — de bond voorziet twee officials:
+M12 3l8 3v6c0 4.5-3.3 7.7-8 9-4.7-1.3-8-4.5-8-9V6z
+M3 9h11l7-2v4l-3.5 1A6 6 0 1 1 7 10M9 15h.01M10 6V3
+M4 11l8-7 8 7v9h-5v-6H9v6H4z
+M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z
+M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.8 3.5 5.5
+MacIntel
+Misschien heeft de bond de vorm van de mail of van het Excel-bestand gewijzigd. Om 20 uur valt de app terug op de API als er dan nog geen bruikbare lijst is.
+Nederlands
+Niet meer als coach bij de bond
+Niet meer als speler bij de bond
+Notification
+OR ({}.doelgroep = 'ploeg' AND (
+OR ({}.doelgroep = 'ploegen' AND (
+OR coalesce({}.ouders_meelezen,
+OR {}.geboortedatum > date('now', '-{} years')
+OR {}.geboortedatum NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+Ontbreekt bij de bond, maar blijft staan
+Ophalen bij OpenHolidays …
+Ophalen bij de bond …
+Overgeslagen, twijfel
+Overige ({}):
+PRODID:-//TeamAssist//{}//NL
+Path={}; HttpOnly; Secure; SameSite=Strict
+Probleem gemeld: {} — {}
+PushManager
+REF{}
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+SHA-256
+SUMMARY:{}
+THEN 1 ELSE 0 END) = 1)
+TRANSP:TRANSPARENT
+TZID:Europe/Brussels
+TZNAME:CEST
+TZNAME:CET
+TZOFFSETFROM:+0100
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZOFFSETTO:+0200
+Tab
+Team
+TeamAssist
+TeamAssist {}
+Terugval op de API: {} wedstrijd(en) in de lijst gezet
+Trainer A
+Trainer B
+Tweede ouder voor {}
+U10/U12 ({}):
+UID:{}
+UNION ALL
+Uit de aanduidingslijst gehaald — de bond voorziet twee officials:
+Uitvoeren lukte niet.
+Uitvoeren lukte niet: {}
+Uitvoeren?
+VERSION:2.0
+Vergoeding coaches {}
+Vergoeding van {} coaches voor {}:
+Vergoedingen voor {}, {} officials:
+Verzamelstaat vergoedingen {}
+Volgens de bond voorzien, maar nog geen naam zichtbaar in de API:
+Vraag over bewaarde gegevens
+Vraag over bewaarde gegevens van {}
+Wacht misschien nog even.
+Wedstrijden van {} tot {} die nog niet volledig zijn aangeduid:
+Weekoverzicht {} tot {}: {} nog aan te vullen
+WhatsApp
+Woensdaglijst niet ontvangen: woensdagregel uitgevoerd met de API
+Woensdaglijst niet verwerkt: {}
+Woensdaglijst van Basketbal Vlaanderen kon niet verwerkt worden
+Woensdaglijst van Basketbal Vlaanderen nog niet binnen
+Woensdaglijst verwerkt: {} wedstrijd(en) in de lijst gezet
+X-WR-CALNAME:{}
+X-WR-TIMEZONE:Europe/Brussels
+XMLHttpRequest
+YO
+Youth Official
+Ze staan nog in de aanduidingslijst. Bekijk of ze eruit moeten.
+Zelf te bekijken — de aanduiding staat nog:
+aan moet true of false zijn
+aangemeld als iemand anders
+aanwezigheden {}.csv
+account van Basketbal Vlaanderen getest
+act AS (
+actie moet {} zijn
+activiteit gemaakt
+activiteit gewijzigd
+activiteit-{}-{}
+activiteit_id en persoon_id zijn verplicht
+activiteit_id is verplicht
+activiteit_id ontbreekt
+afBekijk
+afBevestig
+afVan
+afVorm
+agenda_weergave moet een van {} zijn
+agendalink gemaakt
+agendalink vernieuwd
+alle overige kandidaten botsen met een andere aanduiding
+antwoord|{}|{}
+aria-current="date"
+attachment; filename="aanwezigheden.csv"
+autoBewaar
+autoWeg
+bericht aan een ploeg
+bericht verstuurd (omgeleid)
+bericht wacht op de daggrens (omgeleid)
+bij afwezig is een reden verplicht: 'ziek', 'gekwetst' of 'ander'
+bij {} {} ontbreekt nog iets
+bond-{}
+bond-{}-{}
+bondTest
+bondWis
+botst met {} {}
+class="wij"
+coalesce(t.naam_kort, t.naam, '?')
+code voor een nieuw e-mailadres gevraagd
+controleer: {}
+dat adres hoort bij {}, en die staat op te verwijderen
+dat bedrag klopt niet
+dat diploma bestaat niet
+dat kind is zelf als ouder gekoppeld; ketens kunnen niet
+data-{}="{}"
+de aanmeldpagina gaf {}
+de bond toont hier al twee scheidsrechters
+de bond voorziet hier al twee scheidsrechters
+de daggrens van de mails is bereikt, en later heeft geen zin
+de testpersoon kan geen taak krijgen: die komt in de echte lijsten
+de testpersoon kan je niet aanduiden: dat komt in de echte lijsten
+de vakken op de aanmeldpagina zijn niet te vinden
+deel-{}
+deze official staat al op deze wedstrijd
+deze official staat niet op deze wedstrijd
+deze wedstrijd bestaat niet of staat niet meer bij de bond
+die club staat niet in de lijst
+die functie bestaat niet
+die maand is al afgesloten
+die maand is niet afgesloten
+die maand klopt niet
+die ouder is zelf als kind gekoppeld; ketens kunnen niet
+die persoon is dit seizoen geen coach
+die persoon is geen coach van die ploeg
+die persoon is niet actief
+die taal bestaat niet
+die vraag staat er niet meer
+die wedstrijdtaak bestaat niet
+dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten
+doelgroep moet een van {} zijn
+donkere_modus moet een van {} zijn
+een item klopt niet
+een push-endpoint moet https zijn
+een van de bedragen klopt niet
+eigen gegevens aangepast
+en nog {}
+en-GB
+endpoint ontbreekt
+endpoint, p256dh en auth zijn alle drie nodig
+er is geen enkele gevolgde ploeg om te synchroniseren
+er staan geen wedstrijden in de lijst voor dat weekend
+er valt die maand niets te betalen
+er valt niets vrij te geven
+er {} maar {} plaats{}, en die {} bezet
+fluiten-{}-{}
+geef eerst de aangeduide officials vrij
+geen code in de doorverwijzing
+geen doorverwijzing naar de bond
+geen omleidadres
+geen toestel bereikbaar
+geen toestel ingeschreven
+geen toestemming voor foto's
+geen uitslag na het wachtwoord
+gegevens van een kind aangepast
+gewijzigd = datetime('now')
+goedkeuren of weigeren?
+groep moet een van {} zijn
+groep moet {} zijn
+gsm_delen moet 'begeleiding' of 'team' zijn
+h.opgave_status, h.uitgesloten, h.uitgesloten_reden
+herinnering aan wie niet antwoordde
+het bewijs ontbreekt
+id ontbreekt
+inline; filename="{}"
+items ontbreekt
+kanaal_voorkeur moet een van {} zijn
+kies een zaterdag om het weekend te bepalen
+kies vanaf welke maand de tarieven gelden
+kies vanaf welke maand het bedrag geldt
+kind_id en ja zijn nodig
+mailto:{}
+modus uit
+naarAanduidingen
+niemand heeft zich beschikbaar gezet
+nl-BE
+nog een pagina na het wachtwoord
+noreply@clubassist.org
+onbekende categorie
+onbekende melding
+onbekende stap
+ongeldig endpoint
+ongeldige maand, gebruik jjjj-mm
+onverwachte vorm van OrgMatchesByGuid (geen lijst)
+openid profile offline_access https://{}/fc6791e9-b471-4165-a3c7-4602e83847ef/access
+opgave_termijn_{}_uren
+opgave_toegelaten_{}
+p.id, p.voornaam, p.achternaam, p.email,
+placeholder="+32 470 12 34 56"
+ploegen ontbreekt
+refresh_token ontbreekt
+samenAlles
+samenBevestig
+samenJa
+samenNee
+serviceWorker
+sjabloon-{}.csv
+soort en activiteit zijn verplicht
+soort moet training of wedstrijd zijn
+soort moet training, wedstrijd of activiteit zijn
+staat er al op
+status moet 'aanwezig' of 'afwezig' zijn
+status moet 'aanwezig', 'afwezig' of 'te_laat' zijn
+status moet 'ja', 'nee' of null zijn
+status {}
+supabase gaf status {}
+sv-SE
+taak-{}
+taal moet een van {} zijn
+tab-{}
+tarief_cent moet een geheel aantal cent zijn
+te weinig beschikbare officials
+team en nummers zijn nodig
+team ontbreekt
+team={}
+teamassist-gegevens-{}.json
+tel:{}
+testbericht aan zichzelf
+tm.opgave_toegelaten_training, tm.opgave_termijn_training_uren, tm.opgave_toegelaten_wedstrijd, tm.opgave_termijn_wedstrijd_uren
+toch open
+toestemming voor foto's gegeven
+tonen en op_de_hoogte moeten ja of nee zijn
+tot moet na van liggen
+training afgelast
+training gaat toch door
+training verplaatst
+training-{}-{}
+translate="no"
+tx={}&p={}
+uitsluiting teruggedraaid
+vanavond al verstuurd
+verborgen_tabs moet een lijst van tabbladen zijn
+vraag om hulp bij het aanmelden
+vraag over bewaarde gegevens
+vraag:
+vul de club-GUID in, bijvoorbeeld BVBL1053
+wedstrijd-{}-{}
+wedstrijd_id en persoon_id zijn nodig
+wedstrijd_id en persoon_ids zijn verplicht
+wedstrijd_id en scope (true/false) zijn nodig
+wedstrijd_id ontbreekt
+wedstrijdtaak toegewezen
+wedstrijdtaak vrijgemaakt
+wedstrijdtaak_id en persoon_id zijn verplicht
+wedstrijdtaak_id en reden zijn verplicht
+wedstrijdtaak_id ontbreekt
+zet deze wedstrijd eerst in de aanduidingslijst
+zonder code
+{opkuis}
+{} % van de spelers zit in dezelfde ploeg als vorig seizoen. Vermoedelijk geeft de bond nog de indeling van vorig jaar. Kijk hieronder na voor je uitvoert.
+{} (API: {}, bond: {})
+{} = 'club'
+{} = excluded.{}
+{} aanduiding(en) staan op een categorie zonder tarief ({}); vul eerst een tarief in of geef ze vrij
+{} bestaand(e) blok(ken) staan niet meer in het bestand — blijven staan.
+{} bestaande reeks(en) staan niet meer in het bestand — blijven actief.
+{} gevonden, {} nieuw, {} ongewijzigd.
+{} is YO en ziet enkel U10/U12-wedstrijden
+{} is al afgesloten
+{} is geen Youth Official (rol YO of YO+)
+{} is niet afgesloten
+{} is {}: {} gaat {} door
+{} meldt een probleem bij {}:
+{} moet waar of onwaar zijn
+{} nieuw, {} gewijzigd, {} ongewijzigd, {} niet meer bij de bond
+{} nieuwe blokken
+{} nieuwe reeksen
+{} nieuwe zalen: {}
+{} ongewijzigd
+{} ontvangers
+{} ploegen, {} nieuwe personen, {} gekoppeld aan iemand die er al stond, {} bijgewerkt, {} spelers en {} coaches niet meer bij de bond
+{} rij(en) met een fout:
+{} rij(en) met een onbekend team (overgeslagen, geen fout):
+{} rij(en) met een onbekende zaal:
+{} staat al in de lijst
+{} staat al op {}; bevestig om toch aan te duiden
+{} toegevoegd, {} afwijking(en)
+{} verstuurd, {} later, {} mislukt{}
+{} vraagt een tweede ouder voor {}
+{} vraagt om {} toe te voegen als ouder van {}.
+{} wedstrijd(en) hebben nu een VBL-scheidsrechter
+{} wedstrijd(en) nog aan te vullen
+{} wedstrijd{} met forfait waar iemand van de club op stond
+{} zette zich niet beschikbaar; bevestig om toch aan te duiden
+{} — WhatsApp
+{}, door een ouder
+{}, over {}
+{}, vraagt:
+{}-15T12:00:00Z
+{}-{}-{}T{}:{}:00Z
+{}.doelgroep = 'iedereen'
+{}.ics
+{}/Home/login
+{}/SelfAsserted?{}
+{}/api/{}/confirmed?rememberMe=false&csrf_token={}&{}
+{}/auth/v1/logout
+{}/auth/v1/otp?redirect_to={}
+{}/auth/v1/token?grant_type=refresh_token
+{}/auth/v1/verify
+{}/documentenbibliotheek?search=&category%5B%5D=397235
+{}/index.php?p=actions/asset-count/count&id=397231
+{}/index.php?p=actions/asset-count/count&id=397232
+{}/index.php?p=actions/asset-count/count&id=397233
+{}/{}/{}/oauth2/v2.0/authorize?{}
+{}/{}/{}/oauth2/v2.0/token
+{}=; {}; Max-Age=0
+{}={}; {}; Max-Age={}
+{}T00:00:00Z
+{}T12:00:00Z
+{}T{}:00Z
+{}namens={}
+— ook geen ouder met een adres

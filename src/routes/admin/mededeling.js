@@ -8,6 +8,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { DOELGROEPEN, inDoelgroep, ontvangers } from '../../lib/doelgroep.js';
+import { vertaal } from '../../../public/js/vertaal.js';
 import { pushNaarToestellen, verwittigVelen } from '../../lib/verwittigen.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { korteRegel } from '../berichten.js';
@@ -112,6 +113,7 @@ export async function mededelingPlaatsen(ctx) {
       soort: 'nieuws',
       geldigTot: m.geldig_tot.slice(0, 19).replace('T', ' '),
       kort: korteRegel(null, m.tekst),
+      vrij: m.tekst,
     });
   }
 
@@ -149,7 +151,7 @@ export async function mededelingPush(ctx) {
   const wie = (
     await db
       .prepare(
-        `SELECT p.id FROM personen p, (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
+        `SELECT p.id, p.taal FROM personen p, (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
           WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.kanaal_voorkeur IN ('push', 'beide') AND p.id > ?4
             AND EXISTS (SELECT 1 FROM push_abonnementen a WHERE a.persoon_id = p.id)
             AND ${inDoelgroep('p.id', 'm')}
@@ -160,7 +162,7 @@ export async function mededelingPush(ctx) {
   ).results ?? [];
   let bereikt = 0;
   for (const p of wie) {
-    const uit = await pushNaarToestellen(ctx, p.id, { titel: 'Bericht van de club', tekst: korteRegel(null, m.tekst) });
+    const uit = await pushNaarToestellen(ctx, p.id, { titel: vertaal('Bericht van de club', p.taal), tekst: korteRegel(null, m.tekst) });
     if (uit.verstuurd) bereikt += 1;
   }
   return json({ bereikt, na: wie.length === PUSH_PER_RONDE ? wie.at(-1).id : null });

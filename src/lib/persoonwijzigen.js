@@ -6,6 +6,7 @@
 // op één plaats — twee kopieën van deze logica zouden vroeg of laat
 // uiteenlopen.
 
+import { geldigeTaal } from '../../public/js/vertaal.js';
 import { maakGelijk } from '../../public/js/contact.js';
 
 // Wat aangepast mag worden, en welke bron-vlag daarbij hoort. Velden die de
@@ -19,6 +20,7 @@ export const AANPASBAAR = {
   tel_vast: {},
   tel_gsm: {},
   gsm_delen: {},
+  taal: {},
   straat: {},
   nummer: {},
   bus: {},
@@ -69,6 +71,8 @@ export function controleer(velden) {
   if (Object.hasOwn(velden, 'gsm_delen') && !['begeleiding', 'team'].includes(velden.gsm_delen)) {
     fouten.push("gsm_delen moet 'begeleiding' of 'team' zijn");
   }
+
+  if (Object.hasOwn(velden, 'taal') && !geldigeTaal(velden.taal)) fouten.push('die taal bestaat niet');
 
   if (Object.hasOwn(velden, 'achternaam') && velden.achternaam === null) {
     fouten.push('een achternaam is verplicht');

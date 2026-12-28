@@ -37,6 +37,7 @@ import { stuurPush } from './push.js';
 import { brusselTijd } from './klok.js';
 import { logBegrensd, logSchrijf, logSchrijfAlle } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
+import { vertaal, vertaalBericht } from '../../public/js/vertaal.js';
 
 // Aangemeld als iemand anders (T12): een derde begrenzing, naast bericht_modus.
 // Er vertrekt enkel iets naar de gekozen persoon zelf, en dat zegt dat het een
@@ -145,6 +146,12 @@ function pushTekst(kort, inhoud) {
  * @param {string} [bericht.geldigTot]  tot wanneer een mail die moet wachten nog
  *   zin heeft; standaard drie dagen.
  *
+ * Elk bericht vertrekt in de taal van de ontvanger (C11, 0.88.0). In `berichten` en in
+ * het logboek blijft het Nederlands: het scherm vertaalt het voor wie het leest, en dat
+ * is soms een ouder met een andere taal dan zijn kind.
+ *
+ * @param {string} [bericht.vrij]  wat iemand zelf schreef: dat wordt niet vertaald.
+ *
  * `uitgesteld`: minstens één mail vertrekt later. Het bericht staat dan wel al in
  * Mijn berichten, en `verstuurd` is waar.
  *
@@ -152,7 +159,7 @@ function pushTekst(kort, inhoud) {
  */
 export async function verwittig(ctx, {
   persoon_id, onderwerp, inhoud, soort = null, kort = null, altijd = false, mailInhoud = null,
-  dringend = DRINGEND.includes(soort), geldigTot = null,
+  dringend = DRINGEND.includes(soort), geldigTot = null, vrij = '',
 }) {
   const { db } = ctx;
   const als = ctx.env?.ALS_PERSOON ?? null;
@@ -168,7 +175,7 @@ export async function verwittig(ctx, {
 
   const persoon = await db
     .prepare(
-      `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, geboortedatum, ouders_meelezen
+      `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, taal, geboortedatum, ouders_meelezen
          FROM personen WHERE id = ?`
     )
     .bind(persoon_id)
@@ -192,7 +199,7 @@ export async function verwittig(ctx, {
   }
 
   const zelf = await bezorg(ctx, modus, persoon ?? { id: persoon_id }, {
-    onderwerp, inhoud, kort, mailInhoud: als ? null : mailInhoud, wachten: { dringend, geldigTot, altijd },
+    onderwerp, inhoud, kort, vrij, mailInhoud: als ? null : mailInhoud, wachten: { dringend, geldigTot, altijd },
   });
 
   // De kopie: het onderwerp zegt voor wie, en de mail zegt het nog eens bovenaan.
@@ -207,6 +214,7 @@ export async function verwittig(ctx, {
       inhoud: `Dit bericht is voor ${naam}.\n\n${inhoud}`,
       mailInhoud: mailInhoud && (async (...x) => `Dit bericht is voor ${naam}.\n\n${await mailInhoud(...x)}`),
       kort: kort ? `Voor ${persoon.voornaam || naam}: ${kort}` : null,
+      vrij,
       wachten: { dringend, geldigTot, altijd },
     });
     if (kopie.verstuurd) ouderBereikt += 1;
@@ -246,8 +254,10 @@ export async function verwittig(ctx, {
  *
  * @returns {{verstuurd, mail, push, uitgesteld?, reden?}}
  */
-async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInhoud = null, wachten = {} }) {
+async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, vrij = '', mailInhoud = null, wachten = {} }) {
   const { db, env } = ctx;
+  const { taal } = ontvanger;
+  const kop = vertaalBericht(onderwerp, taal, vrij);
   // De terugval op 'mail' is defensief: kanaal_voorkeur is NOT NULL DEFAULT
   // 'mail', dit pad bestaat enkel voor een rij die buiten de app om veranderde.
   const voorkeur = ontvanger.kanaal_voorkeur || 'mail';
@@ -255,7 +265,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
   // Eerst push, want of er nog mail moet volgen, hangt ervan af.
   let push = { verstuurd: 0, verlopen: 0, toestellen: 0 };
   if (modus === 'normaal' && (voorkeur === 'push' || voorkeur === 'beide')) {
-    push = await pushNaarToestellen(ctx, ontvanger.id, { titel: onderwerp, tekst: pushTekst(kort, inhoud) });
+    push = await pushNaarToestellen(ctx, ontvanger.id, { titel: kop, tekst: vertaalBericht(pushTekst(kort, inhoud), taal, vrij) });
   }
   const mailNodig = voorkeur !== 'push' || push.verstuurd === 0;
 
@@ -285,7 +295,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
       try {
         // Omgeleid naar het testadres: een link die daar getikt wordt, mag niets bewaren.
         const tekst = mailInhoud ? await mailInhoud(ontvanger, { test: modus === 'omleiden' }) : inhoud;
-        const hoe = await mailOfWacht({ db, env }, { van, naar: bestemming, onderwerp, tekst, html: mailInhoud ? mailHtml(tekst) : null }, {
+        const hoe = await mailOfWacht({ db, env }, { van, naar: bestemming, onderwerp: kop, tekst: vertaalBericht(tekst, taal, vrij), html: mailInhoud ? mailHtml(tekst, taal) : null }, {
           ...wachten, persoon_id: modus === 'normaal' ? ontvanger.id : null,
         });
         if (hoe === 'te laat') throw new Error('de daggrens van de mails is bereikt, en later heeft geen zin');
@@ -349,10 +359,11 @@ export async function verwittigTest(ctx, persoon_id) {
   const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
   if (modus === 'uit') return { modus };
 
+  const taal = await db.prepare(`SELECT taal FROM personen WHERE id = ?`).bind(persoon_id).first('taal');
   const push = await pushNaarToestellen(ctx, persoon_id, {
-    titel: 'TeamAssist — testbericht',
+    titel: vertaal('TeamAssist — testbericht', taal),
     // Met het uur: zo zie je welke van twee tests aankwam.
-    tekst: `Verstuurd om ${brusselTijd(new Date())}. Als je dit ziet, werken meldingen op dit toestel.`,
+    tekst: vertaal(`Verstuurd om ${brusselTijd(new Date())}. Als je dit ziet, werken meldingen op dit toestel.`, taal),
   });
   const mail = await testmail({ db, env }, persoon_id, modus);
   // Eén regel per poging, ook een mislukte: daarop telt de grens per uur.
@@ -368,7 +379,7 @@ export async function verwittigTest(ctx, persoon_id) {
 }
 
 async function testmail({ db, env }, persoon_id, modus) {
-  const persoon = await db.prepare(`SELECT email FROM personen WHERE id = ?`).bind(persoon_id).first();
+  const persoon = await db.prepare(`SELECT email, taal FROM personen WHERE id = ?`).bind(persoon_id).first();
   if (!persoon?.email) return 'geen adres';
   const naar = modus === 'omleiden' ? await instelling(db, 'bericht_omleidadres') : persoon.email;
   if (!naar) return 'geen omleidadres';
@@ -377,8 +388,8 @@ async function testmail({ db, env }, persoon_id, modus) {
     .bind(persoon_id, TESTREGEL)
     .first('n');
   if (pogingen >= TESTMAILS_PER_UUR) return 'te veel';
-  const onderwerp = 'TeamAssist — testbericht';
-  const tekst = 'Als je dit leest, werken mails van TeamAssist.';
+  const onderwerp = vertaal('TeamAssist — testbericht', persoon.taal);
+  const tekst = vertaal('Als je dit leest, werken mails van TeamAssist.', persoon.taal);
   try {
     const hoe = await mailOfWacht(
       { db, env },
@@ -419,7 +430,7 @@ async function testmail({ db, env }, persoon_id, modus) {
  * @param {string} [bericht.geldigTot]  zie verwittig()
  * @returns {{verstuurd, uitgesteld, mislukt, zonderMail, omgeleid?, reden?}}
  */
-export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null, geldigTot = null }) {
+export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null, geldigTot = null, vrij = '' }) {
   const { db, env } = ctx;
   const metMail = ontvangers.filter((o) => o.email);
   const zonderMail = ontvangers.length - metMail.length;
@@ -474,8 +485,12 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     return { ...uitkomst, omgeleid: true };
   }
 
+  const talen = new Map(((await db.prepare(`SELECT id, taal FROM personen WHERE taal <> 'nl' AND actief = 1`).all()).results ?? []).map((p) => [p.id, p.taal]));
   for (let i = 0; i < metMail.length; i += 100) {
-    const groep = metMail.slice(i, i + 100).map((o) => ({ id: o.id, email: o.email, tekst: tekstVoor(o) }));
+    const groep = metMail.slice(i, i + 100).map((o) => {
+      const bron = tekstVoor(o);
+      return { id: o.id, email: o.email, bron, onderwerp: vertaalBericht(onderwerp, talen.get(o.id), vrij), tekst: vertaalBericht(bron, talen.get(o.id), vrij) };
+    });
     const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot });
     if (uit.mislukt) {
       const aantal = uit.geprobeerd.length;
@@ -500,7 +515,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
         `INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, kort)
          SELECT json_extract(value, '$.id'), 'mail', ?2, json_extract(value, '$.tekst'), ?3, ?4 FROM json_each(?1)`
       )
-      .bind(JSON.stringify(groep.map(({ id, tekst }) => ({ id, tekst }))), onderwerp, soort, kort)
+      .bind(JSON.stringify(groep.map(({ id, bron }) => ({ id, tekst: bron }))), onderwerp, soort, kort)
       .run();
   }
   return uitkomst;
@@ -541,7 +556,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
   const personen = (
     await db
       .prepare(
-        `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, geboortedatum, ouders_meelezen FROM personen
+        `SELECT id, voornaam, achternaam, email, kanaal_voorkeur, taal, geboortedatum, ouders_meelezen FROM personen
           WHERE (actief = 1 OR ?2 = 1) AND is_testpersoon = 0 AND id IN (SELECT value FROM json_each(?1)) ORDER BY voornaam, achternaam`
       )
       .bind(JSON.stringify(berichten.map((b) => b.persoon_id)), ookVertrokken ? 1 : 0)
@@ -563,7 +578,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
   const ouders = (
     await db
       .prepare(
-        `SELECT ok.kind_id, p.id, p.email, p.kanaal_voorkeur FROM ouder_kind ok JOIN personen p ON p.id = ok.ouder_id
+        `SELECT ok.kind_id, p.id, p.email, p.kanaal_voorkeur, p.taal FROM ouder_kind ok JOIN personen p ON p.id = ok.ouder_id
           WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id IS NOT ?2 AND ok.kind_id IN (SELECT value FROM json_each(?1))
           ORDER BY ok.kind_id`
       )
@@ -592,10 +607,12 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
     const wie = (f) => m.voor.map(f).join(' en ');
     const roep = zelf ? '' : wie((p) => p.voornaam || naam(p));
     const kop = zelf ? '' : `Dit bericht is voor ${wie(naam)}.\n\n`;
-    const onderwerp = zelf ? b.onderwerp : `Voor ${roep}: ${b.onderwerp}`;
+    const onderwerp = vertaalBericht(zelf ? b.onderwerp : `Voor ${roep}: ${b.onderwerp}`, o.taal, b.vrij);
     let push = 0;
     if (['push', 'beide'].includes(o.kanaal_voorkeur) && meldingen < MAX_PUSH) {
-      const uit = await pushNaarToestellen(ctx, o.id, { titel: onderwerp, tekst: pushTekst(b.kort && !zelf ? `Voor ${roep}: ${b.kort}` : b.kort, kop + b.inhoud) });
+      const uit = await pushNaarToestellen(ctx, o.id, {
+        titel: onderwerp, tekst: vertaalBericht(pushTekst(b.kort && !zelf ? `Voor ${roep}: ${b.kort}` : b.kort, kop + b.inhoud), o.taal, b.vrij),
+      });
       meldingen += uit.toestellen;
       push = uit.verstuurd;
     }
@@ -605,7 +622,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
       logs.push({ soort: 'beheer', wat: 'bericht via mail, terwijl de voorkeur push is', details: `${o.id}: ${b.onderwerp}` });
     }
     const tekst = kop + (b.mailInhoud ? await b.mailInhoud(o, { test: false }) : b.inhoud);
-    mails.push({ id: o.id, email: o.email, onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null, voor: m.voor });
+    mails.push({ id: o.id, email: o.email, onderwerp, tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, voor: m.voor });
   }
 
   const afzenderAdres = await mailAfzender(db);
@@ -672,7 +689,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
   const bereikt = new Set();
   for (const m of stukken.filter((x) => x.o.email)) {
     for (const p of m.voor) bereikt.add(p.id);
-    const sleutel = JSON.stringify([m.b.onderwerp, m.b.inhoud, m.b.mailInhoud ? m.voor[0].id : 0]);
+    const sleutel = JSON.stringify([m.o.taal, m.b.onderwerp, m.b.inhoud, m.b.mailInhoud ? m.voor[0].id : 0]);
     if (per.has(sleutel)) per.get(sleutel).n += 1;
     else per.set(sleutel, { ...m, n: 1 });
   }
@@ -694,7 +711,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
   for (const { o, b, n } of teksten) {
     // Een link die op het testadres getikt wordt, mag niets bewaren.
     const tekst = `[Omgeleid: bedoeld voor ${n} ontvanger(s)]\n\n${b.mailInhoud ? await b.mailInhoud(o, { test: true }) : b.inhoud}`;
-    mails.push({ id: null, email: omleidadres, onderwerp: b.onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null });
+    mails.push({ id: null, email: omleidadres, onderwerp: vertaalBericht(b.onderwerp, o.taal, b.vrij), tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null });
   }
   const van = await mailAfzender(db);
   for (let i = 0; i < mails.length; i += 100) {
@@ -712,8 +729,8 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
 }
 
 /** Hetzelfde bericht aan de mensen van één ploeg (0.70.0). Zie verwittigBundel(). */
-export const verwittigPloeg = (ctx, ids, { onderwerp, inhoud, kort = null, geldigTot = null, ...opties }) =>
-  verwittigBundel(ctx, ids.map((persoon_id) => ({ persoon_id, onderwerp, inhoud, kort, geldigTot })), opties);
+export const verwittigPloeg = (ctx, ids, { onderwerp, inhoud, kort = null, geldigTot = null, vrij = '', ...opties }) =>
+  verwittigBundel(ctx, ids.map((persoon_id) => ({ persoon_id, onderwerp, inhoud, kort, geldigTot, vrij })), opties);
 
 /**
  * Een bericht naar adressen die geen persoon in de app zijn (0.36.0): de

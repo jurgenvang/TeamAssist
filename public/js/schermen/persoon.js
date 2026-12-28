@@ -28,6 +28,7 @@ const VELDEN = [
   ['postcode', 'Postcode', 'derde', 'text'],
   ['gemeente', 'Gemeente', 'rest', 'text'],
 ];
+const TALEN = { nl: 'Nederlands', fr: 'Frans', en: 'Engels' };
 const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 let huidige = null;
@@ -62,6 +63,7 @@ export function overzichtHtml(body) {
     ['Adres', adres && veilig(adres)],
     ['Lidnummer', p.lid_nr && `${veilig(p.lid_nr)}${p.lid_club ? ` bij ${veilig(p.lid_club)}` : ''}${p.lid_club_bewezen_op ? ' <span class="klein">(bevestigd door aan te melden bij de bond)</span>' : ''}`],
     ['Bij de bond', p.naam_vbl && p.naam_vbl !== naamVan(p) && veilig(p.naam_vbl)],
+    ['Taal', p.taal && p.taal !== 'nl' && TALEN[p.taal]],
     ['Aangemeld', account && `laatst op ${veilig(momentTekst(account.laatste_aanmelding))}`],
   ].filter(([, waarde]) => waarde);
   return signalen(body).map((s) => `<p class="persoonsignaal">${veilig(s)}</p>`).join('') +
@@ -113,7 +115,8 @@ export async function toonPersoon(id) {
   el('persoonvelden').innerHTML = VELDEN.map(
     ([veld, naam, breedte, soort]) => `<label class="veld ${breedte}"><span>${naam}</span>
       <input type="${soort}" data-veld="${veld}"${soort === 'tel' ? ' placeholder="+32 470 12 34 56"' : ''} maxlength="100" autocomplete="off" value="${veilig(huidige[veld] ?? '')}"></label>`
-  ).join('');
+  ).join('') + `<label class="veld breed"><span>Taal van de app en de berichten</span><select data-veld="taal">${
+    Object.entries(TALEN).map(([t, naam]) => `<option value="${t}"${huidige.taal === t ? ' selected' : ''}>${naam}</option>`).join('')}</select></label>`;
   zetForm(false);
 
   el('persoonploegenlijf').innerHTML = ploegenHtml(body);
@@ -168,7 +171,7 @@ async function doe(uitvoeren, gelukt) {
 function bewaar(e) {
   e.preventDefault();
   const velden = {};
-  for (const vak of el('persoonvelden').querySelectorAll('input[data-veld]')) velden[vak.dataset.veld] = vak.value;
+  for (const vak of el('persoonvelden').querySelectorAll('[data-veld]')) velden[vak.dataset.veld] = vak.value;
   const naam = Object.fromEntries(VELDEN.map(([veld, tekst]) => [veld, tekst.toLowerCase()]));
   return doe((id) => api('/api/admin/persoon', 'POST', { id, ...velden }),
     (b) => (b.gewijzigd.length ? `Bewaard: ${b.gewijzigd.map((v) => naam[v] ?? v).join(', ')}.` : 'Er was niets gewijzigd.'));

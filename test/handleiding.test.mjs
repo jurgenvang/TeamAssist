@@ -53,5 +53,5 @@ test('te openen vanuit het naammenu', () => {
 });
 
 test('de handleiding kent de donkere modus van wie op dit toestel aanmeldde', () => {
-  assert.match(lees('js/app.js'), /if \(!gegevens\.aanmelden_als\?\.bezig\) bewaarLokaleModus\(gegevens\.persoon\.donkere_modus\);/);
+  assert.match(lees('js/app.js'), /if \(!gegevens\.aanmelden_als\?\.bezig\) \{\s*bewaarLokaleModus\(gegevens\.persoon\.donkere_modus\);/);
 });

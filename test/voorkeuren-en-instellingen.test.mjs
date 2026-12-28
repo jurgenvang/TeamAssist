@@ -52,7 +52,7 @@ test('het scherm toont de namen, bewaart de sleutels en ontsmet wat iemand invul
 test('Mijn voorkeuren staat in delen, met Berichten open', () => {
   const s = html.slice(html.indexOf('<section id="voorkeuren"'), html.indexOf('</section>', html.indexOf('<section id="voorkeuren"')));
   assert.deepEqual([...s.matchAll(/<summary>([^<]*)</g)].map((m) => m[1]),
-    ['Berichten', 'Mijn agenda in je eigen agenda-app', 'Als official', 'Mijn club', 'Uiterlijk en tabbladen', 'Aanmelden als iemand anders']);
+    ['Berichten', 'Mijn agenda in je eigen agenda-app', 'Als official', 'Mijn club', 'Taal, uiterlijk en tabbladen', 'Aanmelden als iemand anders']);
   assert.equal((s.match(/<details[^>]* open/g) ?? []).length, 1);
   // Wat enkel voor sommigen is, blijft dicht tot de app weet dat het mag.
   for (const id of ['officialsvoorkeuren', 'alsblok']) assert.match(s, new RegExp(`<details id="${id}"[^>]* hidden>`));

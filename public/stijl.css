@@ -1173,3 +1173,8 @@ main a { color: var(--inkt); }
 .naar-inhoud { position: absolute; left: -999rem; }
 .naar-inhoud:focus { left: .5rem; top: .5rem; z-index: 99; background: #fff; color: #17181c; padding: .6rem .9rem; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* De taal kiezen op het aanmeldscherm (C11, 0.88.0) */
+.taalkeuze { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.taalkeuze button { min-height: 44px; }
+.taalkeuze [aria-pressed="true"] { font-weight: 600; text-decoration: none; }

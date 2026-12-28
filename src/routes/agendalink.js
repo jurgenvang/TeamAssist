@@ -16,6 +16,7 @@ import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { dagTekst } from '../lib/klok.js';
 import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, stempel, SLEUTEL } from '../lib/ics.js';
 import { agendaVan } from './agenda.js';
+import { vertaalBericht } from '../../public/js/vertaal.js';
 import { afspraakTekst } from '../../public/js/afspraak.js';
 
 const PAD = '/api/kalender/alles/';
@@ -75,6 +76,7 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
         titel: `${weg ? (it.forfait ? 'FORFAIT: ' : it.status === 'afgelast' ? 'AFGELAST: ' : 'GEEN ZAAL: ') : ''}${titel(it)}${namen.length ? ` (${namen.join(', ')})` : ''}`,
         locatie: it.locatie ?? null,
         uitleg,
+        vrij: [it.opmerking, it.uitleg, it.soort === 'activiteit' && it.ploeg].filter(Boolean).join('\n'),
         weg,
       };
     });
@@ -100,7 +102,7 @@ export async function kalenderAlles({ db, env, request }) {
   const sleutel = new URL(request.url).pathname.slice(PAD.length).replace(/\.ics$/, '');
   if (!SLEUTEL.test(sleutel)) return ongeldig();
   const persoon = await db
-    .prepare(`SELECT id, voornaam, achternaam FROM personen WHERE agenda_sleutel_alles = ? AND actief = 1`)
+    .prepare(`SELECT id, voornaam, achternaam, taal FROM personen WHERE agenda_sleutel_alles = ? AND actief = 1`)
     .bind(sleutel)
     .first();
   if (!persoon) return ongeldig();
@@ -112,7 +114,7 @@ export async function kalenderAlles({ db, env, request }) {
     ? afspraken(await agendaVan({ db, persoon, rechten: await rechtenVoor(db, persoon.id, seizoen.code), seizoen }, { bondVoorAgenda: true }), agendakenmerk(env?.CLUB))
     : [];
   const nu = stempel();
-  return agendaAntwoord({ naam: 'TeamAssist', bestand: 'teamassist.ics', prodid: 'agenda', events: events.map((a) => event(a, nu)) });
+  return agendaAntwoord({ naam: 'TeamAssist', bestand: 'teamassist.ics', prodid: 'agenda', events: events.map((a) => event({ ...a, titel: vertaalBericht(a.titel, persoon.taal, a.vrij), uitleg: vertaalBericht(a.uitleg, persoon.taal, a.vrij) }, nu)) });
 }
 
 /** POST /api/mij/agendalink { vernieuw? } — de link van wie aangemeld is, nooit die van een ander. */

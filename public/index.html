@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="/js/hulp.js">
 <link rel="modulepreload" href="/js/navigatie.js">
 <link rel="modulepreload" href="/js/paneel.js">
+<link rel="modulepreload" href="/js/taal.js">
 <link rel="modulepreload" href="/js/afdruk.js">
 <link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/schermen/offline.js">
@@ -111,12 +112,12 @@
     <img id="clublogo" class="topbalk-logo" alt="" hidden>
     <div class="topbalk-merk">
       <div class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></div>
-      <div class="merk-club" id="clubnaam"></div>
+      <div class="merk-club" id="clubnaam" translate="no"></div>
     </div>
     <div class="topbalk-ik" id="topbalkik" hidden>
       <button type="button" class="topbalk-ik-knop" id="naammenuknop" aria-haspopup="menu" aria-expanded="false">
         <span>
-          <strong id="topbalknaam"></strong>
+          <strong id="topbalknaam" translate="no"></strong>
           <span id="topbalkrollen" class="topbalk-rollen"></span>
           <span id="topbalklidnr" class="topbalk-lidnr" hidden></span>
         </span>
@@ -199,11 +200,16 @@
       <div id="hulpmelding" class="melding" role="status" hidden></div>
     </details>
     <p class="klein"><a href="/privacy.html" data-privacylink hidden>Privacyverklaring</a></p>
+    <div class="taalkeuze" id="taalknoppen" role="group" aria-label="Taal" translate="no">
+      <button type="button" class="alslink" data-taal="nl" lang="nl" aria-pressed="true">Nederlands</button>
+      <button type="button" class="alslink" data-taal="fr" lang="fr" aria-pressed="false">Français</button>
+      <button type="button" class="alslink" data-taal="en" lang="en" aria-pressed="false">English</button>
+    </div>
   </section>
 
   <!-- Aanmelden als (0.51.0): na het aanmelden, enkel voor een beheerder die het
        bij Mijn voorkeuren aanzette. Gevuld door aanmelden-als.js. -->
-  <section id="alskeuze" hidden>
+  <section id="alskeuze" translate="no" hidden>
     <h2>Als wie wil je werken?</h2>
     <form><button type="button" id="alszelf">Als mezelf</button></form>
     <div id="alsmelding" class="melding" hidden></div>
@@ -235,7 +241,7 @@
     <!-- Belangrijk nieuws: één mededeling tegelijk, tot ze verloopt of tot je
          ze wegklikt. -->
     <div class="mededeling" id="mededeling" hidden>
-      <span id="mededelingtekst"></span>
+      <span id="mededelingtekst" translate="no"></span>
       <a id="mededelinglink" target="_blank" rel="noopener noreferrer" hidden></a>
       <button type="button" class="sluit-klein" id="mededelingweg" aria-label="Wegklikken">×</button>
     </div>
@@ -252,7 +258,7 @@
     </section>
 
     <!-- Cluboverzicht: aanduiden (0.39.0) -->
-    <section id="tab-cluboverzicht" hidden>
+    <section id="tab-cluboverzicht" translate="no" hidden>
       <form>
         <button type="button" id="cluboverzichtauto">Automatisch aanvullen (voorstel)</button>
         <button type="button" class="stil" id="cluboverzichtvulnogin">Herinnering: wie nog niet invulde</button>
@@ -279,7 +285,7 @@
     </section>
 
     <!-- Vergoedingen club (0.40.0), bij Beheer -->
-    <section id="tab-vergoedingen" aria-label="Vergoedingen club" hidden>
+    <section id="tab-vergoedingen" translate="no" aria-label="Vergoedingen club" hidden>
       <div data-recht="officials.vergoedingen">
       <h2>Officials</h2>
       <p class="klein">
@@ -337,7 +343,7 @@
     </section>
 
     <!-- Cijfers voor het bestuur (C31, 0.88.0) -->
-    <section id="tab-cijfers" aria-label="Cijfers" hidden>
+    <section id="tab-cijfers" translate="no" aria-label="Cijfers" hidden>
       <h2>Cijfers</h2>
       <p class="klein">Enkel aantallen, zonder namen. Je kan ze afdrukken voor het bestuur.</p>
       <div id="cijferslijf"></div>
@@ -566,7 +572,7 @@
     </section>
 
     <!-- Personen -->
-    <section id="tab-personen" hidden>
+    <section id="tab-personen" translate="no" hidden>
       <h2>Personen</h2>
       <!-- Zoeken terwijl je typt, en filteren (0.74.0); gevuld door personen.js -->
       <input type="search" id="zoekterm" placeholder="naam, e-mailadres of lidnummer" aria-label="Zoeken op naam, e-mailadres of lidnummer" autocomplete="off">
@@ -648,14 +654,14 @@
     </section>
 
     <!-- Rollen (0.76.0); gevuld door rollen.js -->
-    <section id="tab-rollen" hidden>
+    <section id="tab-rollen" translate="no" hidden>
       <h2>Rollen</h2>
       <p class="klein">Wie welke rol heeft dit seizoen, en wat die rol mag. Tik op iemand om een rol te geven of weg te nemen.</p>
       <div id="rollenoverzicht"></div>
     </section>
 
     <!-- Logboek (0.48.0), zoals in YOAssist -->
-    <section id="tab-logboek" hidden>
+    <section id="tab-logboek" translate="no" hidden>
       <div id="logtaken"></div>
       <div id="logfilters" class="log-balk"></div>
       <form id="logzoekformulier">
@@ -668,7 +674,7 @@
     </section>
 
     <!-- Beheer -->
-    <section id="tab-configuratie" aria-label="Configuratie" hidden>
+    <section id="tab-configuratie" translate="no" aria-label="Configuratie" hidden>
       <details data-recht="systeem.beheren">
         <summary>Huisstijl</summary>
         <p class="klein">
@@ -822,7 +828,7 @@
       </details>
     </section>
 
-    <section id="tab-zaalbeheer" aria-label="Zaalbeheer" hidden>
+    <section id="tab-zaalbeheer" translate="no" aria-label="Zaalbeheer" hidden>
       <details open data-recht="zalen.beheren">
         <summary>Zalen</summary>
         <label class="veld zaalkiezer"><span>Toon</span> <select id="zaalfilter"></select></label>
@@ -974,7 +980,7 @@
       </details>
     </section>
 
-    <section id="tab-dagelijksbeheer" aria-label="Dagelijks beheer" hidden>
+    <section id="tab-dagelijksbeheer" translate="no" aria-label="Dagelijks beheer" hidden>
       <details open data-recht="systeem.beheren">
         <summary>Belangrijk nieuws</summary>
         <div id="mededelinghuidig"></div>
@@ -1142,7 +1148,7 @@
     <!-- Kijken als …, bereikbaar via het naammenu. Enkel daar
          zichtbaar als testrol_toegelaten aanstaat (/api/mij geeft
          testrol_mogelijk mee). -->
-    <section id="testrolscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Kijken als …" hidden>
+    <section id="testrolscherm" translate="no" class="paneel" role="dialog" aria-modal="true" aria-label="Kijken als …" hidden>
       <div class="paneel-kop"><h2>Kijken als …</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <p class="klein">
         Je rechten worden versmald tot die rol; meer dan wat je zelf mag, krijg je nooit.
@@ -1428,7 +1434,7 @@
       </details>
 
       <details class="deel">
-        <summary>Uiterlijk en tabbladen</summary>
+        <summary>Taal, uiterlijk en tabbladen</summary>
         <label class="veld">
           <span>Licht of donker</span>
           <select id="voorkeurmodus">
@@ -1438,6 +1444,17 @@
           </select>
         </label>
         <div id="voorkeurmodusmelding" class="melding" role="status" hidden></div>
+        <!-- De taal van de app en van elk bericht (C11, 0.88.0) -->
+        <label class="veld">
+          <span>Taal</span>
+          <select id="voorkeurtaal" translate="no">
+            <option value="nl">Nederlands</option>
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <p class="klein">Ook je berichten komen dan in die taal. Wat een coach of de club zelf schrijft, blijft zoals het is.</p>
+        <div id="voorkeurtaalmelding" class="melding" role="status" hidden></div>
 
         <!-- Tabbladen per stuk uitzetten (0.42.0); gevuld door voorkeuren.js -->
         <div id="tabbladenblok" hidden>
@@ -1459,7 +1476,7 @@
 
     <!-- Detail van één persoon, over de tabbladen heen -->
     <!-- Een paneel sinds 0.74.0: eerst wie iemand is, dan pas de velden. -->
-    <section id="persoon" class="paneel" role="dialog" aria-modal="true" aria-labelledby="persoonkop" hidden>
+    <section id="persoon" translate="no" class="paneel" role="dialog" aria-modal="true" aria-labelledby="persoonkop" hidden>
       <div class="paneel-kop"><h2 id="persoonkop"></h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <div id="persoonmelding" class="melding persoonmelding" role="status" hidden></div>
       <div id="persoonoverzicht"></div>
@@ -1558,7 +1575,7 @@
     </section>
 
     <!-- Iemand toevoegen die de bond niet kent (0.74.0) -->
-    <section id="persoonnieuw" class="paneel" role="dialog" aria-modal="true" aria-labelledby="persoonnieuwkop" hidden>
+    <section id="persoonnieuw" translate="no" class="paneel" role="dialog" aria-modal="true" aria-labelledby="persoonnieuwkop" hidden>
       <div class="paneel-kop"><h2 id="persoonnieuwkop">Persoon toevoegen</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <p class="klein" id="persoonnieuwuitleg"></p>
       <form id="persoonnieuwform" class="gegevensform">

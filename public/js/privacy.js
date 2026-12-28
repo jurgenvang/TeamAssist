@@ -2,10 +2,12 @@
 
 import { pasDonkereModusToe } from './schermen/voorkeuren.js';
 import { pasHuisstijlToe } from './huisstijl.js';
+import { startTaal } from './taal.js';
 import { haalPrivacy } from './api.js';
 import { verklaringHtml } from './privacy-tekst.js';
 
 pasDonkereModusToe();
+await startTaal();
 pasHuisstijlToe();
 
 const vak = document.getElementById('privacytekst');

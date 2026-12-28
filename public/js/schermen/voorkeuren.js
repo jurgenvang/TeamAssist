@@ -7,6 +7,7 @@
 // toestel. Bij een verschil wint de databank; localStorage is enkel een
 // snelle eerste gok.
 
+import { zetTaal } from '../taal.js';
 import { openPaneel } from '../paneel.js';
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
@@ -39,7 +40,7 @@ let ik = null;
 export function toonVoorkeuren(persoon) {
   ik = persoon;
   vulKeuzes();
-  for (const id of ['voorkeurkanaalmelding', 'voorkeurmodusmelding']) el(id).hidden = true;
+  for (const id of ['voorkeurkanaalmelding', 'voorkeurmodusmelding', 'voorkeurtaalmelding']) el(id).hidden = true;
   openPaneel('voorkeuren');
   toonMeldingenstatus();
   toonMeelezen();
@@ -48,6 +49,7 @@ export function toonVoorkeuren(persoon) {
 function vulKeuzes() {
   el('voorkeurmodus').value = ik.donkere_modus ?? 'systeem';
   el('voorkeurkanaal').value = ik.kanaal_voorkeur ?? 'mail';
+  el('voorkeurtaal').value = ik.taal ?? 'nl';
 }
 
 /**
@@ -75,6 +77,10 @@ export function koppelVoorkeuren() {
     if (!(await bewaar('donkere_modus', modus, 'voorkeurmodusmelding'))) return;
     pasDonkereModusToe(modus);
     bewaarLokaleModus(modus);
+  });
+  el('voorkeurtaal').addEventListener('change', async () => {
+    const taal = el('voorkeurtaal').value;
+    if (await bewaar('taal', taal, 'voorkeurtaalmelding')) await zetTaal(taal);
   });
 }
 

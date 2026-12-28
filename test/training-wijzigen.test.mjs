@@ -281,7 +281,7 @@ test('omgeleid: het scherm zegt dat de mensen zelf niets kregen', async () => {
 
 test('het scherm: de status, de knop, het formulier en het voorbeeld', () => {
   assert.equal(statusRegel({ status: 'gepland', opmerking: 'x' }), '');
-  assert.equal(statusRegel({ status: 'verplaatst', datum: '2026-11-17', oorspronkelijke_datum: '2026-11-14', opmerking: '<b>x' }), '<p class="verplaatst">verplaatst van za 14 november — &lt;b&gt;x</p>');
+  assert.equal(statusRegel({ status: 'verplaatst', datum: '2026-11-17', oorspronkelijke_datum: '2026-11-14', opmerking: '<b>x' }), '<p class="verplaatst">verplaatst van za 14 november<span translate="no"> — &lt;b&gt;x</span></p>');
   assert.equal(statusRegel({ status: 'verplaatst', datum: '2026-11-14', oorspronkelijke_datum: '2026-11-14' }), '<p class="verplaatst">verplaatst</p>');
   assert.match(statusRegel({ status: 'afgelast' }), /gaat-niet-door/);
   assert.deepEqual(['gepland', 'verplaatst', 'afgelast', 'zaal_niet_beschikbaar'].map((status) => gaatNietDoor({ status })), [false, false, true, true]);

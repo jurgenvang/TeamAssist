@@ -18,7 +18,7 @@ test('elk veld heeft een naam, ook als het voorbeeld verdwijnt', () => {
 });
 
 test('elk paneel heeft een naam, een kop en een knop om te sluiten', () => {
-  const panelen = [...html.matchAll(/<section id="([\w-]+)" class="paneel"([^>]*)>([\s\S]{0,400})/g)];
+  const panelen = [...html.matchAll(/<section id="([\w-]+)"(?: translate="no")? class="paneel"([^>]*)>([\s\S]{0,400})/g)];
   assert.ok(panelen.length > 8);
   for (const [, id, kenmerken, begin] of panelen) {
     assert.match(kenmerken, /role="dialog" aria-modal="true" aria-label/, id);

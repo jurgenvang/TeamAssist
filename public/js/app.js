@@ -6,6 +6,7 @@ import {
 import { el, toon, veilig, rolNaam } from './hulp.js';
 import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { gekozenBijAanmelden, koppelTaalknoppen, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
 import { uitGeheugen } from './offline.js';
 import { koppelOffline } from './schermen/offline.js';
@@ -91,6 +92,13 @@ let navigatie = null;
 // zijn tabbalk haalde, moet er vanuit Mijn agenda geraken (T23).
 let gaNaar = () => {};
 
+/** De taal bij je gegevens wint, tenzij je er net een koos op het aanmeldscherm. */
+async function kiesTaal(ik) {
+  const gekozen = gekozenBijAanmelden();
+  if (gekozen && gekozen !== ik.taal && (await api('/api/mij/voorkeuren', 'POST', { taal: gekozen })).status === 200) ik.taal = gekozen;
+  await zetTaal(ik.taal ?? 'nl');
+}
+
 function toonApp(gegevens) {
   el('aanmelden').hidden = true;
   el('app').hidden = false;
@@ -103,7 +111,10 @@ function toonApp(gegevens) {
   pasDonkereModusToe(gegevens.persoon.donkere_modus);
   // Ook hier onthouden, voor het eerste beeld een volgende keer en voor de
   // handleiding, die niet aanmeldt. Niet als iemand anders: het is zijn toestel niet.
-  if (!gegevens.aanmelden_als?.bezig) bewaarLokaleModus(gegevens.persoon.donkere_modus);
+  if (!gegevens.aanmelden_als?.bezig) {
+    bewaarLokaleModus(gegevens.persoon.donkere_modus);
+    kiesTaal(gegevens.persoon);
+  }
 
   const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim() || gegevens.persoon.email;
 
@@ -305,6 +316,8 @@ async function start() {
   // in het verkeerde schema bij het laden.
   pasDonkereModusToe();
   pasHuisstijlToe();
+  await startTaal();
+  koppelTaalknoppen(el('taalknoppen'));
 
   // De sessie meteen mee vragen: na elkaar wachten kost op een gsm merkbaar tijd.
   const uitUrl = leesTokensUitUrl();

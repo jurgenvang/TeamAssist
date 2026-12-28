@@ -81,7 +81,7 @@ export async function ploegBericht(ctx) {
   };
   if (body.uitvoeren !== true) return json({ droogloop: true, ...plan });
 
-  const uit = await verwittigPloeg(ctx, wie.rijen.map((r) => r.id), { ...bericht, soort: 'ploeg', kort: kop, dringend, afzender: persoon.id });
+  const uit = await verwittigPloeg(ctx, wie.rijen.map((r) => r.id), { ...bericht, soort: 'ploeg', kort: kop, dringend, vrij: `${kop}\n${tekst}`, afzender: persoon.id });
   await logSchrijf(db, {
     soort: 'beheer', wie: persoon.id, wat: LOGREGEL,
     details: `${ploegnaam}, ${groep}: ${uit.omgeleid ? 'naar het testadres' : `${uit.verstuurd} van ${wie.rijen.length} verwittigd`} ${sleutel}`,

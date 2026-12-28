@@ -2,6 +2,7 @@
 // mail; er is geen aanmelding. Er wordt pas iets bewaard na Bevestigen.
 
 import { antwoordLink } from './api.js';
+import { startTaal, zetTaal } from './taal.js';
 import { el, toon } from './hulp.js';
 import { pasDonkereModusToe } from './schermen/voorkeuren.js';
 import { pasHuisstijlToe } from './huisstijl.js';
@@ -9,6 +10,7 @@ import { redenKeuzes } from './schermen/gezin.js';
 import { leesAdres, titel, watHtml, klaarTekst } from './antwoord-tekst.js';
 
 pasDonkereModusToe();
+await startTaal();
 pasHuisstijlToe();
 
 const NIET = 'Dat lukt nu even niet. Probeer het straks opnieuw, of antwoord in de app.';
@@ -36,6 +38,7 @@ async function laad() {
     return;
   }
   wat = uit.body;
+  await zetTaal(wat.taal);
   el('antwoordtitel').textContent = titel(wat);
   el('antwoordwat').innerHTML = watHtml(wat);
   el('antwoordform').hidden = !wat.kan;

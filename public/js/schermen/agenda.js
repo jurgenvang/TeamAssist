@@ -218,7 +218,7 @@ function item(it, gezin) {
 }
 
 /** Tot wanneer ze duurt en wat de club erbij schreef (S4). */
-const activiteitTekst = (it) => `${it.tot || it.einde ? `<p class="klein">tot ${it.tot ? `en met ${veilig(dagTitel(it.tot))}${it.einde ? `, ${veilig(it.einde)}` : ''}` : veilig(it.einde)}</p>` : ''}${it.uitleg ? `<p class="act-uitleg">${veilig(it.uitleg)}</p>` : ''}`;
+const activiteitTekst = (it) => `${it.tot || it.einde ? `<p class="klein">tot ${it.tot ? `en met ${veilig(dagTitel(it.tot))}${it.einde ? `, ${veilig(it.einde)}` : ''}` : veilig(it.einde)}</p>` : ''}${it.uitleg ? `<p class="act-uitleg" translate="no">${veilig(it.uitleg)}</p>` : ''}`;
 
 /** Wat nog niemand doet bij deze wedstrijd. Als vraag aan de ouder, onder het antwoord voor het kind. */
 export function vrijeTakenHtml(it) {

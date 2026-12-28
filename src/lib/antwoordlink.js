@@ -62,7 +62,7 @@ export async function leesLink(db, link) {
   if (!sleutel) return null;
   const wie = await db
     .prepare(
-      `SELECT d.email, p.voornaam FROM personen d JOIN personen p ON p.id = ?2 AND p.actief = 1
+      `SELECT d.email, d.taal, p.voornaam FROM personen d JOIN personen p ON p.id = ?2 AND p.actief = 1
         WHERE d.id = ?1 AND d.actief = 1 AND d.email IS NOT NULL`
     )
     .bind(l.door, l.persoon)
@@ -70,7 +70,7 @@ export async function leesLink(db, link) {
   if (!wie) return null;
   if (!(await crypto.subtle.verify('HMAC', await hmac(sleutel, 'verify'), getekend, teTekenen(inhoud, wie.email)))) return null;
   if (!(await magNamens(db, l.door, l.persoon))) return null;
-  return { ...l, voornaam: wie.voornaam };
+  return { ...l, voornaam: wie.voornaam, taal: wie.taal };
 }
 
 /** De twee regels in de mail. mailHtml() maakt er knoppen van. */

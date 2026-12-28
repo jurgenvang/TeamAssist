@@ -57,6 +57,7 @@ export async function antwoordBekijken({ db, request }) {
     waarom: mag.reden ?? null,
     tot: `${dagTekst(brusselDatum(sluit))} om ${brusselTijd(sluit)}`,
     test: l.test,
+    taal: l.taal ?? 'nl',
   });
 }
 

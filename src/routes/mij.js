@@ -104,6 +104,7 @@ export async function mij(ctx) {
       lid_nr: persoon.lid_nr ?? null,
       donkere_modus: persoon.donkere_modus,
       kanaal_voorkeur: persoon.kanaal_voorkeur,
+      taal: persoon.taal ?? 'nl',
     },
     // Welke tabbladen iemand verborg (0.42.0); NULL wordt de standaard.
     verborgen_tabs: leesVerborgen(persoon.verborgen_tabs),

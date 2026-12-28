@@ -57,6 +57,9 @@ function datumTekst(sqlTijd) {
   return d.toLocaleString('nl-BE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+/** Wat een coach of de club schreef, wordt niet vertaald. */
+const eigen = (b) => (['ploeg', 'nieuws'].includes(b.soort) ? ' translate="no"' : '');
+
 export async function toonBerichten() {
   openPaneel('berichtenscherm');
   const lijst = el('berichtenlijst');
@@ -82,7 +85,7 @@ export async function toonBerichten() {
       <article class="bericht${b.gelezen ? '' : ' ongelezen'}" data-id="${b.id}">
         <div class="bericht-kop">
           ${b.gelezen ? '' : '<span class="bericht-stip" role="img" aria-label="ongelezen"></span>'}
-          <strong>${veilig(b.onderwerp)}</strong>
+          <strong${eigen(b)}>${veilig(b.onderwerp)}</strong>
           <span class="klein bericht-tijd">${veilig(datumTekst(b.verzonden))}</span>
           ${
             // Een bericht van een kind (0.32.0): verwijderen kan enkel het kind zelf.
@@ -90,8 +93,8 @@ export async function toonBerichten() {
           }
         </div>
         ${b.voor ? `<p class="klein bericht-voor">Voor ${veilig(b.voor)}</p>` : ''}
-        <p class="bericht-kort">${veilig(b.kort)}</p>
-        ${b.inhoud ? `<div class="bericht-volledig" hidden>${metLinks(b.inhoud)}</div><p class="klein bericht-meer">lees meer</p>` : ''}
+        <p class="bericht-kort"${eigen(b)}>${veilig(b.kort)}</p>
+        ${b.inhoud ? `<div class="bericht-volledig"${eigen(b)} hidden>${metLinks(b.inhoud)}</div><p class="klein bericht-meer">lees meer</p>` : ''}
       </article>`
     )
     .join('');

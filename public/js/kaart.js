@@ -106,8 +106,8 @@ export function statusRegel(a) {
   if (!a.status || a.status === 'gepland') return '';
   const van = a.status === 'verplaatst' && a.oorspronkelijke_datum && a.oorspronkelijke_datum !== a.datum
     ? ` van ${dagTitel(a.oorspronkelijke_datum)}` : '';
-  const tekst = `${STATUS[a.status] ?? a.status}${van}${a.opmerking ? ` — ${a.opmerking}` : ''}`;
-  return `<p class="${gaatNietDoor(a) ? 'gaat-niet-door' : 'verplaatst'}">${veilig(tekst)}</p>`;
+  const tekst = `${STATUS[a.status] ?? a.status}${van}`;
+  return `<p class="${gaatNietDoor(a) ? 'gaat-niet-door' : 'verplaatst'}">${veilig(tekst)}${a.opmerking ? `<span translate="no"> — ${veilig(a.opmerking)}</span>` : ''}</p>`;
 }
 
 /** Hoe laat de ploeg er is en vertrekt (0.82.0). Leeg bij een wedstrijd die niet doorgaat. */

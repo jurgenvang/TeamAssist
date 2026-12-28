@@ -8,6 +8,7 @@
 // request body.
 
 import { json, fout } from '../lib/http.js';
+import { TALEN, geldigeTaal } from '../../public/js/vertaal.js';
 import { keurVerborgenGoed, leesVerborgen } from '../lib/tabbladen.js';
 
 const GELDIGE_MODUS = ['systeem', 'licht', 'donker'];
@@ -17,7 +18,7 @@ const GELDIG_KANAAL = ['mail', 'push', 'beide'];
 export async function voorkeurenBewaren(ctx) {
   const { db, persoon, request } = ctx;
   const body = await request.json().catch(() => null);
-  const { donkere_modus, kanaal_voorkeur, verborgen_tabs, agenda_weergave, rondleiding } = body ?? {};
+  const { donkere_modus, kanaal_voorkeur, verborgen_tabs, agenda_weergave, rondleiding, taal } = body ?? {};
 
   if (donkere_modus !== undefined && !GELDIGE_MODUS.includes(donkere_modus)) {
     return fout(400, `donkere_modus moet een van ${GELDIGE_MODUS.join(', ')} zijn`);
@@ -30,7 +31,8 @@ export async function voorkeurenBewaren(ctx) {
   if (agenda_weergave !== undefined && !GELDIGE_WEERGAVE.includes(agenda_weergave)) {
     return fout(400, `agenda_weergave moet een van ${GELDIGE_WEERGAVE.join(', ')} zijn`);
   }
-  if (donkere_modus === undefined && kanaal_voorkeur === undefined && verborgen === undefined && agenda_weergave === undefined && rondleiding !== true) {
+  if (taal !== undefined && !geldigeTaal(taal)) return fout(400, `taal moet een van ${Object.keys(TALEN).join(', ')} zijn`);
+  if (taal === undefined && donkere_modus === undefined && kanaal_voorkeur === undefined && verborgen === undefined && agenda_weergave === undefined && rondleiding !== true) {
     return fout(400, 'niets om te bewaren');
   }
 
@@ -41,9 +43,9 @@ export async function voorkeurenBewaren(ctx) {
   const nieuwVerborgen = verborgen === undefined ? persoon.verborgen_tabs ?? null : JSON.stringify(verborgen);
 
   await db
-    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, agenda_weergave = coalesce(?, agenda_weergave),
+    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, agenda_weergave = coalesce(?, agenda_weergave), taal = coalesce(?, taal),
               rondleiding_op = CASE WHEN ? THEN coalesce(rondleiding_op, datetime('now')) ELSE rondleiding_op END, gewijzigd = datetime('now') WHERE id = ?`)
-    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, agenda_weergave ?? null, rondleiding === true ? 1 : 0, persoon.id)
+    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, agenda_weergave ?? null, taal ?? null, rondleiding === true ? 1 : 0, persoon.id)
     .run();
 
   return json({ donkere_modus: nieuweModus, kanaal_voorkeur: nieuwKanaal, verborgen_tabs: leesVerborgen(nieuwVerborgen) });

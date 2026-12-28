@@ -23,6 +23,7 @@ export function tekstActiviteit(a, actie) {
     inhoud: actie === 'afgelast' ? `${a.naam} op ${wanneer(a)} gaat niet door.` : `${a.naam}\n\n${feiten}${a.antwoord ? '\n\nZeg in de app, bij Mijn agenda, of je komt.' : ''}`,
     kort: `${kop}, ${dagTekst(a.datum)} om ${a.begin}`,
     geldigTot: totActiviteit(a.datum, a.begin),
+    vrij: [a.naam, a.uitleg, a.plaats].filter(Boolean).join('\n'),
   };
 }
 

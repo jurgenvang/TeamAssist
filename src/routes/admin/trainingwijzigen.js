@@ -324,7 +324,7 @@ export async function trainingWijzigen(ctx) {
   const berichtBegeleiding = tekstWijziging(gegevens);
   // Een mail die moet wachten, heeft enkel zin voor de vroegste van de twee momenten.
   const geldigTot = [totActiviteit(training.datum, training.begin), totActiviteit(na.datum, na.begin)].sort()[0];
-  const uit = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
+  const uit = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, vrij: reden, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
     .catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: rijen.length, reden: String(e?.message ?? e) }));
   const berichten = { verstuurd: uit.verstuurd, uitgesteld: uit.uitgesteld, omgeleid: uit.omgeleid ?? 0, niet: uit.niet, reden: uit.reden };
 

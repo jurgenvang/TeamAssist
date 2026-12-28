@@ -24,7 +24,7 @@ export function vervoerHtml({ autos, eigen, zonder, wijzigen }) {
     ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="">${p.ik ? 'Ik rijd niet mee' : `${veilig(p.naam)} rijdt niet mee`}</button>`
     : a.vrij > 0 && !(p.ik && a.ik) ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="${Number(a.id)}">${p.ik ? 'Plaats voor mij' : `Plaats voor ${veilig(p.naam)}`}</button>` : '')).join(''));
   const lijst = autos.map((a) => `<li><p><b>${a.ik ? 'Jij rijdt' : veilig(a.wie)}</b> · ${a.vrij ? `nog ${plaatsen(a.vrij)} vrij` : 'vol'}${a.vertrek ? ` · vertrekt om ${veilig(a.vertrek)}` : ''}</p>
-      ${a.nota ? `<p class="klein">${veilig(a.nota)}</p>` : ''}
+      ${a.nota ? `<p class="klein" translate="no">${veilig(a.nota)}</p>` : ''}
       ${a.mee.length ? `<p class="klein">Rijdt mee: ${a.mee.map((m) => veilig(m.naam)).join(', ')}</p>` : ''}
       <div class="knoppen">${knoppen(a)}</div></li>`).join('');
   const mijn = autos.find((a) => a.ik);
