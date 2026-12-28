@@ -136,6 +136,9 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **T35** — gevraagd door Jurgen (28 december 2026), S30 in de online backlog: een presentatie om de app voor te stellen aan het
+  clubbestuur. Zeker erin: de beperkingen van de diensten waarop de app draait (Supabase, Resend, ook Cloudflare), wat de club daarvan
+  merkt, en wat het kost om ze weg te nemen. De prijzen pas bij het maken opzoeken, met datum en bron.
 - **T34** — gevonden bij het nalopen van de code (28 december 2026), nog niet beslist; de volledige lijst staat in de online backlog
   (nummers M13 tot M15, S17 tot S29, C24 tot C38). De belangrijkste: verplaatst de bond een wedstrijd, dan krijgt enkel de begeleiding
   bericht en blijven de antwoorden van spelers staan (`wedstrijden.js`); de begeleiding ziet geen enkel gsm-nummer, hoewel punt F dat
