@@ -136,6 +136,25 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **T36** — meerdere clubs, gevraagd door Jurgen (28 december 2026), plan aanvaard voor de backlog, nog niet vrijgegeven om te bouwen (online:
+  M16, M17, S31 tot S33). Vervangt 'elke club een eigen installatie' en de aparte Worker van V30.
+  - **Eén Worker, een D1 per club**, gekozen op het subdomein. Niet alles in één databank met een `club_id`: 47 tabellen en elke query, en één
+    vergeten filter toont kinderen van een andere club. `env.DB` komt enkel voor in `src/index.js`, dus de keuze zit op één plaats.
+  - **Rollen** gelden vanzelf per club: ze staan in de databank van de club. Supabase blijft één project; wie in een club geen persoon is,
+    komt er niet in.
+  - **Platformbeheerder** ('super' IT) in een kleine centrale databank: clubs, modules, versies, storingen; geen leden. Meekijken enkel als
+    de club dat tijdelijk toestaat, in het logboek. ITADM per club kan blijven. Wie aan het Cloudflare-account kan, kan technisch alles.
+  - **Modules**: Basis (altijd), Ledenbeheer, Ploegwerking (vraagt Ledenbeheer), Zaalbeheer, Clubkalender, Youth officials, Vergoedingen
+    (vraagt Youth officials); later financiën, evaluatie, wedstrijdverloop. Een module uit neemt haar rechten weg in `rechten.js`, en daarmee
+    haar schermen, routes en geplande taken; de gegevens blijven.
+  - **Volgorde**: 1. `leuvenbears.clubassist.org` vóór er leden uitgenodigd worden (ander adres = opnieuw aanmelden, beginscherm en meldingen);
+    2. modules bij de eigen club; 3. databank per subdomein en platformbeheerder; 4. een democlub (V30); 5. een tweede club.
+  - **Vast aan één club in de code**: `APP` in `antwoordlink.js`, de doorverwijzing van yoassist.org en de standaardafzender, de terugval
+    `BVBL1125` in `officials/bond.js`, de clubnaam in `index.html`, de UID in `agendalink.js`, het adres van de woensdaglijst, de uurcron (loopt
+    dan per club, elk in een eigen aanroep).
+  - **Na te kijken**: volgens zoekresultaten uit de documentatie van Cloudflare zijn het gratis 50 D1-opdrachten per aanroep, niet de 1000 uit
+    `learnings.md`. De pagina zelf was niet te openen. Raakt ook de huidige app.
+  - **Buiten de app**: een verwerkersovereenkomst per club, en toestemming van Basketbal Vlaanderen.
 - **T35** — gevraagd door Jurgen (28 december 2026), S30 in de online backlog: een presentatie om de app voor te stellen aan het
   clubbestuur. Zeker erin: de beperkingen van de diensten waarop de app draait (Supabase, Resend, ook Cloudflare), wat de club daarvan
   merkt, en wat het kost om ze weg te nemen. De prijzen pas bij het maken opzoeken, met datum en bron.
