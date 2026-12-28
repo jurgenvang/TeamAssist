@@ -221,7 +221,7 @@ Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
 - **C45**: ploegindeling van volgend seizoen door de clubbeheerder en de coördinatoren (elk voor de eigen ploegen); leden zien ze pas na een knop
   *Bekendmaken*, met een bericht.
 - **C48**: eerste stappen voor een nieuwe club. **C52**: belangrijk nieuws aan enkele ploegen of een leeftijd, en meer dan één tegelijk.
-- **Beveiliging** (Jurgen: 'kan je ondertussen ook een grondige securitycheck doen'): bestaande app en nieuwe code nagekeken, geen lek in wat live staat. Strenger: token met einde en
+- **S64, beveiliging** (Jurgen: 'kan je ondertussen ook een grondige securitycheck doen'): bestaande app en nieuwe code nagekeken, geen lek in wat live staat. Strenger: token met einde en
   doelgroep, geen anonieme aanmelding, gelijke antwoordtijd bij de aanmeldlink, meldingsadressen, grootte van publieke verzoeken, formules in CSV, dagelijkse controle van Supabase. In
   de nieuwe code gevonden en gedicht: een coach of coördinator van vorig seizoen kon met `?seizoen=` bij *Wie is er wanneer weg* en de ploegindeling.
 - Blijven idee: **C46** (verjaardagen) en **C47** (één keer vragen om aan te vullen).
