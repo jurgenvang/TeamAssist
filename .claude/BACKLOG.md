@@ -170,8 +170,11 @@ is afgesloten, en niet in een druk weekend.
   - **S14** het account bij Supabase: vanzelf wissen. Vraagt `SUPABASE_SECRET_KEY` bij de Worker, tegen de vroegere keuze in de README in; die tekst
     bij het bouwen aanpassen, en de sleutel enkel voor het wissen gebruiken.
   - **S15, S16** ruil tussen officials en beschikbaarheid vanuit de mail: niet doen.
-- **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
-  bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
+  - **S34** (T37) vergoeding van coaches: assistenten hebben eigen tarieven, ook volgens diploma. Per ploeg een vergoeding, als hoofdcoach of als
+    assistent; een vast bedrag geldt voor de persoon in totaal. Te zien voor de coach zelf, FINADM en ADMIN.
+  - **S31, S32** (T36) modules, een databank per club en de platformbeheerder: **alles vóór 1.0.0**.
+- **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
+  bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
   assistent (`rollen` kent enkel COACH). Voorstel: tarieven met een ingangsdatum, een
   momentopname bij het afsluiten van de maand zoals bij de officials, en een nieuw recht naast `officials.vergoedingen`. Open vragen, met
