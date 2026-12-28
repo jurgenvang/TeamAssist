@@ -137,6 +137,7 @@ export const REGELS = `
 {} volgen|Suivre {}|Follow {}
 {} vraagt je toestemming|{} demande ton accord|{} asks for your permission
 {} vraagt om ze enkel nog naar {} te sturen. Geef je toestemming?|{} demande de ne plus les envoyer qu'à {}. Donnes-tu ton accord ?|{} asks to send them only to {}. Do you agree?
+{} vraagt:|{} demande :|{} asks:
 {} vrij|{} libre(s)|{} free
 {} wedstrijd(en) nog te beantwoorden|{} match(s) encore à répondre|{} game(s) still to answer
 {} wedstrijd(en) zonder scheidsrechter, {} tot {}|{} match(s) sans arbitre, du {} au {}|{} game(s) without a referee, {} to {}
@@ -220,6 +221,7 @@ activiteiten kunnen|activités ne peuvent|events can
 activiteiten staan|activités sont|events are
 activiteiten wachten|activités attendent|events are waiting
 Activiteiten|Activités|Events
+Af en toe handig|Pratique de temps en temps|Handy now and then
 AFGELAST: {}|ANNULÉ : {}|CANCELLED: {}
 Afgelast:|Annulé :|Cancelled:
 afgelast|annulé|cancelled
@@ -269,6 +271,7 @@ Andere zaal: {}, {}|Autre salle : {}, {}|New venue: {}, {}
 Andere zaal: {}|Autre salle : {}|Other venue: {}
 Android: open {} in Chrome, tik op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm".|Android : ouvre {} dans Chrome, touche les trois points et choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».|Android: open {} in Chrome, tap the three dots and choose "Install app" or "Add to Home screen".
 Annuleren|Annuler|Cancel
+Antwoord op {}.|Réponds à {}.|Reply to {}.
 antwoord vervalt|réponse expire|answer lapses
 Antwoord: {}.|Réponse : {}.|Answer: {}.
 Antwoorden kan niet meer: {}. Is er iets veranderd? Laat het de coach weten.|Répondre n'est plus possible : {}. Quelque chose a changé ? Préviens le coach.|Answering is no longer possible: {}. Has something changed? Let the coach know.
@@ -287,7 +290,9 @@ Basketbal Vlaanderen antwoordt nu niet. Probeer het later opnieuw|Basketbal Vlaa
 Basketbal Vlaanderen laat dit account nu niet toe. Meld je eerst aan op hun website en probeer het daarna opnieuw|Basketbal Vlaanderen n'autorise pas ce compte pour l'instant. Connecte-toi d'abord sur leur site, puis réessaie|Basketbal Vlaanderen does not allow this account right now. Sign in on their website first and then try again
 Basketbal Vlaanderen, pdf|Basketbal Vlaanderen, pdf|Basketbal Vlaanderen, pdf
 Basketbal Vlaanderen: {}|Basketbal Vlaanderen : {}|Basketbal Vlaanderen: {}
+Bedankt om het te laten weten.|Merci de nous l'avoir signalé.|Thank you for letting us know.
 Bedankt! {} staat nu in je agenda.|Merci ! {} est maintenant dans ton agenda.|Thanks! {} is now in your calendar.
+Bedankt. Hieronder zie je wat ermee gebeurt.|Merci. Ci-dessous, tu vois ce qu'il en advient.|Thank you. Below you can see what happens with it.
 bedrag|montant|amount
 Begeleiding|Staff|Staff
 Begeleidt één ploeg: aanwezigheden, selectie, trainingen wijzigen en berichten aan de ploeg.|Encadre une équipe : présences, sélection, modification des entraînements et messages à l'équipe.|Runs one team: attendance, selection, changing practices and messages to the team.
@@ -300,6 +305,7 @@ Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de tec
 Beheert de officials: aanduiden, wedstrijden en vergoedingen. Geen personen of zalen.|Gère les officiels : désignations, matchs et indemnités. Pas de personnes ni de salles.|Manages the officials: assignments, games and allowances. No people or venues.
 Beheert de zalen: zaaluren, sluitingen en rijtijden. Krijgt bericht als een coach een losse training toevoegt. Ziet geen personen.|Gère les salles : heures, fermetures et temps de trajet. Reçoit un message quand un coach ajoute un entraînement isolé. Ne voit pas les personnes.|Manages the venues: hours, closures and travel times. Gets a message when a coach adds a one-off practice. Does not see people.
 Beide|Les deux|Both
+bekeken|examiné|looked at
 Bekijken|Voir|Preview
 bel|tél|call
 bellen|appeler|call
@@ -373,6 +379,7 @@ dat is de eigen club|c'est ton propre club|that is your own club
 dat is geen e-mailadres|ce n'est pas une adresse e-mail|that is not an email address
 dat is je eigen adres|c'est ta propre adresse|that is your own address
 dat is langer dan een jaar|c'est plus d'un an|that is longer than a year
+dat is te lang|c'est trop long|that is too long
 dat kan enkel als je onder je eigen naam werkt|ce n'est possible que sous ton propre nom|this is only possible under your own name
 dat kan enkel voor je eigen ploeg|ce n'est possible que pour ta propre équipe|that is only possible for your own team
 Dat kan pas als elke ouder toestemming geeft. Antwoorden doe je in de app, bij Mijn voorkeuren.|Ce n'est possible que si chaque parent donne son accord. Tu réponds dans l'app, sous Mes préférences.|That is only possible if every parent agrees. You answer in the app, under My preferences.
@@ -403,6 +410,7 @@ De app is gemaakt door Jurgen van Geijstelen. © 2026.|L'app a été créée par
 de app klaarzetten|préparer l'app|preparing the app
 De app kon niet laden. Kijk je verbinding na en probeer opnieuw.|L'app n'a pas pu se charger. Vérifie ta connexion et réessaie.|The app could not load. Check your connection and try again.
 De app laten werken zoals jij kiest.|Faire fonctionner l'app comme tu le choisis.|Making the app work the way you choose.
+De app verbeteren en je laten weten wat ermee gebeurt.|Améliorer l'app et te dire ce qu'il en advient.|Improving the app and letting you know what happens with it.
 De app zet één cookie, om je aangemeld te houden. Je keuzes, zoals de donkere modus, blijven op je toestel. Ook je agenda en, als coach, de aanwezigheden van je ploeg blijven daar hoogstens zeven dagen staan, zodat de app zonder internet werkt. Afmelden wist dat. Er zijn geen cookies voor reclame of statistieken, en dus ook geen melding daarover. Het logo van de club haalt je toestel op bij Basketbal Vlaanderen.|L'app place un seul cookie, pour te garder connecté. Tes choix, comme le mode foncé, restent sur ton appareil. Ton agenda aussi et, si tu es coach, les présences de ton équipe y restent au maximum sept jours, pour que l'app fonctionne sans internet. La déconnexion les efface. Il n'y a pas de cookies publicitaires ou statistiques, donc pas d'avertissement non plus. Ton appareil récupère le logo du club chez Basketbal Vlaanderen.|The app sets one cookie, to keep you signed in. Your choices, such as dark mode, stay on your device. Your calendar too and, if you are a coach, your team's attendance stay there for at most seven days, so the app works without internet. Signing out erases that. There are no cookies for advertising or statistics, so there is no notice about them either. Your device fetches the club's logo from Basketbal Vlaanderen.
 De begeleiding duidde iemand anders aan.|Le staff a désigné quelqu'un d'autre.|The staff assigned someone else.
 De begeleiding maakte de taak weer vrij.|Le staff a libéré la tâche.|The staff freed up the duty.
@@ -416,6 +424,7 @@ de begeleiding|le staff|the staff
 De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.|Le gestionnaire de la plateforme TeamAssist, partagée par plusieurs clubs. Il ne voit pas les membres, sauf si le club le permet temporairement pour aider.|The admin of the TeamAssist platform, which several clubs share. They do not see members, unless the club temporarily allows it in order to help.
 De beheerders van de app kunnen ook rechtstreeks aan de databank, om problemen op te lossen.|Les gestionnaires de l'app peuvent aussi accéder directement à la base de données, pour résoudre des problèmes.|The app's admins can also access the database directly, to solve problems.
 De beheerders van de officials.|Les gestionnaires des officiels.|The officials admins.
+De beheerders zien je naam en antwoorden je zelf.|Les gestionnaires voient ton nom et te répondent eux-mêmes.|The admins see your name and reply to you themselves.
 De beheerders. Een IT-beheerder ziet enkel technische regels, zonder je naam.|Les gestionnaires. Un gestionnaire IT ne voit que des lignes techniques, sans ton nom.|The admins. An IT admin only sees technical lines, without your name.
 De beheerders. Van een coach ook zijn ploeg.|Les gestionnaires. Pour un coach, aussi son équipe.|The admins. For a coach also their team.
 De beheerders.|Les gestionnaires.|The admins.
@@ -483,6 +492,7 @@ De training van {} op {} gaat niet door.{}|L'entraînement de {} du {} n'a pas l
 De training van {} was afgelast, maar gaat toch door: {}.{}|L'entraînement de {} était annulé, mais a quand même lieu : {}.{}|The practice of {} was cancelled, but is going ahead after all: {}.{}
 de volledige naam|le nom complet|the full name
 De vraag ging naar {} ouder(s). Tot iedereen ja zegt, blijft het zoals het is.|La demande est allée à {} parent(s). Tant que tout le monde n'a pas dit oui, rien ne change.|The request went to {} parent(s). Until everyone says yes, it stays as it is.
+De vraag staat open in het logboek tot je ze afhandelt.|La question reste ouverte dans le journal jusqu'à ce que tu la traites.|The question stays open in the log until you handle it.
 De website van de bond|Le site de la fédération|The federation's website
 De website van de club kan bij de app opvragen wie welke wedstrijd fluit, met {}.|Le site du club peut demander à l'app qui siffle quel match, avec {}.|The club's website can ask the app who officiates which game, with {}.
 De wedstrijd van {} om {} in {} tegen {} gaat niet door|Le match du {} à {} à {} contre {} n'a pas lieu|The game on {} at {} in {} v {} is cancelled
@@ -492,6 +502,7 @@ De wedstrijd van {} van {} om {} in {} tegen {} gaat niet door.|Le match de {} d
 De wedstrijd van {} van {} om {} tegen {} gaat niet door.|Le match de {} du {} à {} contre {} n'a pas lieu.|The game of {} on {} at {} v {} is cancelled.
 de wedstrijd|le match|the game
 De wedstrijden, uitslagen en rangschikkingen komen van Basketbal Vlaanderen en blijven van hen. De gegevens van de leden zijn van de club, en geen deel van de app.|Les matchs, résultats et classements viennent de Basketbal Vlaanderen et leur appartiennent. Les données des membres appartiennent au club et ne font pas partie de l'app.|The games, results and standings come from Basketbal Vlaanderen and remain theirs. The members' details belong to the club and are not part of the app.
+Alle {} terreinen zijn bezet: {}.|Les {} terrains sont tous occupés : {}.|All {} courts are taken: {}.
 De zaal is bezet: {} traint er van {} tot {}.|La salle est occupée : {} s'y entraîne de {} à {}.|The venue is taken: {} practises there from {} to {}.
 De zaal is bezet: wedstrijd van {} om {}.|La salle est occupée : match de {} à {}.|The venue is taken: game of {} at {}.
 De zaal is dan gesloten: {}.|La salle est alors fermée : {}.|The venue is closed then: {}.
@@ -553,6 +564,7 @@ die wedstrijd bestaat niet|ce match n'existe pas|that game does not exist
 die zaal bestaat niet|cette salle n'existe pas|that venue does not exist
 dinsdag|mardi|Tuesday
 Dit bericht is voor {}.|Ce message est pour {}.|This message is for {}.
+Dit doen we niet.|Nous ne le ferons pas.|We will not do this.
 Dit duurt langer dan gewoonlijk. Is je verbinding traag, wacht dan nog even.|C'est plus long que d'habitude. Si ta connexion est lente, patiente encore un peu.|This is taking longer than usual. If your connection is slow, wait a little longer.
 dit gaat niet door|ceci n'a pas lieu|this has been cancelled
 dit is al begonnen|ceci a déjà commencé|this has already started
@@ -562,6 +574,7 @@ Dit is een testmail. Je antwoord wordt niet bewaard.|Ceci est un e-mail de test.
 dit is niet jouw taak|ce n'est pas ta tâche|this is not your duty
 Dit is op deze installatie nog niet ingesteld.|Ce n'est pas encore configuré sur cette installation.|This is not set up on this installation yet.
 dit is op deze installatie nog niet ingesteld|ce n'est pas encore configuré sur cette installation|this is not set up on this installation yet
+Dit is opgelost.|C'est résolu.|This is solved.
 Dit is ter info.|À titre d'information.|This is for your information.
 Dit is wat er {} stond.|Voici ce qu'il y avait {}.|This is what was there {}.
 dit kan enkel een ouder van een speler van deze ploeg|seul un parent d'un joueur de cette équipe peut le faire|only a parent of a player in this team can do this
@@ -569,9 +582,11 @@ dit moet nog komen|ceci doit encore avoir lieu|this is still to come
 dit onderdeel staat uit|cette partie est désactivée|this part is turned off
 Dit seizoen afgesloten:|Clôturé cette saison :|Closed this season:
 dit seizoen nog niet|pas encore cette saison|not yet this season
+Dit staat op de planning.|C'est planifié.|This is planned.
 Documenten|Documents|Documents
 Documentenbibliotheek|Bibliothèque de documents|Document library
 Doe dit op je telefoon.|Fais-le sur ton téléphone.|Do this on your phone.
+doen we niet|nous ne le ferons pas|we will not do this
 donderdag|jeudi|Thursday
 donker|foncé|dark
 Donker|Foncé|Dark
@@ -593,6 +608,7 @@ Eén bericht, om 19 uur op de avond voor de dag waarop het antwoorden sluit.|Un 
 Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.|Une partie de ces entreprises est américaine. Si des données quittent l'Union européenne, c'est uniquement avec les garanties exigées par la loi.|Some of these companies are American. If data leaves the European Union, then only with the safeguards the law requires.
 Een eerder antwoord telt niet meer. Zeg in de app opnieuw of je komt.|Une réponse précédente ne compte plus. Dis à nouveau dans l'app si tu viens.|An earlier answer no longer counts. Say again in the app whether you are coming.
 Een eerder antwoord telt niet meer. Zeg opnieuw of je komt: {}|Une réponse précédente ne compte plus. Dis à nouveau si tu viens : {}|An earlier answer no longer counts. Say again whether you are coming: {}
+Een fout, of iets wat je niet vindt.|Une erreur, ou quelque chose que tu ne trouves pas.|An error, or something you cannot find.
 Een herinnering aan:|Un rappel à :|A reminder to:
 Een jaar. Wat nog opvolging vraagt, tot het afgehandeld is.|Un an. Ce qui demande encore un suivi, jusqu'à ce que ce soit réglé.|One year. Anything that still needs follow-up, until it is dealt with.
 Een link waarmee Google Agenda, Apple Kalender of Outlook alles uit Mijn agenda toont: van jezelf, je kinderen en de ploegen die je begeleidt. Je agenda-app ververst zo'n abonnement pas na enkele uren, nooit meteen. Een afgelasting lees je dus eerst in je berichten.|Un lien avec lequel Google Agenda, Calendrier Apple ou Outlook affiche tout Mon agenda : de toi, de tes enfants et des équipes que tu encadres. Ton app d'agenda n'actualise un tel abonnement qu'après quelques heures, jamais tout de suite. Une annulation, tu la lis donc d'abord dans tes messages.|A link that lets Google Calendar, Apple Calendar or Outlook show everything in My calendar: yours, your children's and that of the teams you coach. Your calendar app only refreshes such a subscription after a few hours, never right away. So you will read about a cancellation in your messages first.
@@ -653,10 +669,12 @@ er vertrok net al een mail; wacht een minuut|un e-mail vient de partir ; attends
 Er vertrok niets: de club heeft berichten nog uitgezet.|Rien n'est parti : le club n'a pas encore activé les messages.|Nothing was sent: the club still has messages turned off.
 er vertrok vandaag al een herinnering. Probeer het morgen opnieuw|un rappel est déjà parti aujourd'hui. Réessaie demain|a reminder already went out today. Try again tomorrow
 Er was niets gewijzigd.|Rien n'a été modifié.|Nothing was changed.
+Er werkt iets niet|Quelque chose ne marche pas|Something is not working
 Er zijn nog geen berichten. Wat de app je stuurt, komt hier.|Il n'y a pas encore de messages. Ce que l'app t'envoie arrive ici.|There are no messages yet. What the app sends you appears here.
 Er zijn nog geen vaste trainingsuren.|Il n'y a pas encore d'heures d'entraînement fixes.|There are no regular practice times yet.
 er zijn vandaag al te veel vragen; spreek de club rechtstreeks aan|il y a déjà trop de demandes aujourd'hui ; adresse-toi directement au club|there are already too many requests today; contact the club directly
 er zitten al {} mensen in je auto|il y a déjà {} personnes dans ta voiture|there are already {} people in your car
+Erg: ik kan niet verder|Grave : je suis bloqué|Serious: I am stuck
 Extra training op {}|Entraînement supplémentaire le {}|Extra practice on {}
 Extra training: {}, {}|Entraînement supplémentaire : {}, {}|Extra practice: {}, {}
 Familie|Famille|Family
@@ -741,6 +759,7 @@ gemeente|commune|town
 Gemeld bij de beheerders.|Signalé aux gestionnaires.|Reported to the admins.
 gemeld probleem|problème signalé|reported problem
 Gemeld.|Signalé.|Reported.
+gepland|planifié|planned
 Gepubliceerd: elke speler kreeg bericht en ziet het in Mijn agenda. Wijzig je nog iets, publiceer dan opnieuw.|Publié : chaque joueur a reçu un message et le voit dans Mon agenda. Si tu modifies encore quelque chose, publie à nouveau.|Published: every player got a message and sees it in My calendar. If you change anything, publish again.
 Gepubliceerd. Elke speler krijgt bericht.|Publié. Chaque joueur reçoit un message.|Published. Every player gets a message.
 Geschrapt. {}|Supprimé. {}|Deleted. {}
@@ -758,6 +777,7 @@ Gsm|GSM|Mobile
 Hallo {},|Bonjour {},|Hello {},
 Hallo,|Bonjour,|Hello,
 Handleiding|Mode d'emploi|User guide
+Heel nuttig|Très utile|Very useful
 Heren senioren|Messieurs seniors|Men's seniors
 Herinner wie nog niet antwoordde|Rappeler à ceux qui n'ont pas encore répondu|Remind those who have not answered yet
 Herinnering de avond voor ik fluit|Rappel la veille au soir quand je siffle|Reminder the evening before I officiate
@@ -788,9 +808,12 @@ het toestel houdt de inschrijving vast|l'appareil garde l'inscription|the device
 het vertrekuur klopt niet|l'heure de départ n'est pas correcte|the departure time is not valid
 Hier staan geen telefoonnummers.|Il n'y a pas de numéros de téléphone ici.|There are no phone numbers here.
 Hier vind je de trainingen, wedstrijden en berichten{}. We tonen je kort waar alles staat.|Ici tu trouves les entraînements, matchs et messages{}. Nous te montrons brièvement où tout se trouve.|Here you find the practices, games and messages{}. We briefly show you where everything is.
+Hoe doe je het nu?|Comment fais-tu maintenant ?|How do you do it now?
+Hoe erg is het?|Est-ce grave ?|How serious is it?
 Hoe je aanmeldt, en wat je in de app doet.|Comment te connecter, et ce que tu fais dans l'app.|How to sign in, and what you do in the app.
 Hoe je de app en je berichten wil.|Comment tu veux l'app et tes messages.|How you want the app and your messages.
 Hoe je verwittigd wil worden|Comment tu veux être averti|How you want to be notified
+Hoe nuttig zou het zijn?|À quel point serait-ce utile ?|How useful would it be?
 Hoe vaak iemand dit seizoen al kwam. Wat de begeleiding aantikte, telt; staat er niets, dan het antwoord van de speler of ouder.|Combien de fois quelqu'un est déjà venu cette saison. Ce que le staff a coché compte ; sinon, la réponse du joueur ou du parent.|How often someone has come this season. What the staff ticked counts; if there is nothing, the answer from the player or parent.
 Hoelang vooraf is de ploeg ter plaatse?|Combien de temps à l'avance l'équipe est-elle sur place ?|How long beforehand is the team there?
 Hoelang: {}|Combien de temps : {}|How long: {}
@@ -803,6 +826,7 @@ hoogstens {} tekens per veld|au maximum {} caractères par champ|at most {} char
 hoogstens {} tekens|au maximum {} caractères|at most {} characters
 hoogstens 100 tekens per veld|au maximum 100 caractères par champ|at most 100 characters per field
 hoogstens 1000 tekens|au maximum 1000 caractères|at most 1000 characters
+hoogstens 1500 tekens|1500 caractères au maximum|at most 1500 characters
 hou het bij duizend tekens|limite-toi à mille caractères|keep it under a thousand characters
 houd de reden korter dan {} tekens|la raison doit faire moins de {} caractères|keep the reason shorter than {} characters
 houd de uitleg korter dan {} tekens|l'explication doit faire moins de {} caractères|keep the details shorter than {} characters
@@ -817,7 +841,11 @@ Iedereen zegt ja.|Tout le monde dit oui.|Everyone says yes.
 Iedereen|Tout le monde|Everyone
 iemand anders was net voor|quelqu'un d'autre t'a devancé|someone else got there first
 iemand anders|quelqu'un d'autre|someone else
+Iemand kan niet verder in de app:|Quelqu'un est bloqué dans l'app :|Someone is stuck in the app:
 Iets laten verbeteren of wissen|Faire corriger ou effacer quelque chose|Have something corrected or erased
+Iets wat beter of anders kan.|Quelque chose qui peut être mieux ou différent.|Something that could be better or different.
+Ik heb een idee|J'ai une idée|I have an idea
+Ik heb een vraag|J'ai une question|I have a question
 Ik kan rijden|Je peux conduire|I can drive
 Ik rijd niet mee|Je ne pars pas avec cette voiture|I'm not riding along
 Ik rijd niet meer|Je ne conduis plus|I'm no longer driving
@@ -880,6 +908,8 @@ Je e-mailadres|Ton adresse e-mail|Your email address
 Je eigen keuze.|Ton propre choix.|Your own choice.
 Je eigen kind telt mee in de plaatsen.|Ton propre enfant compte dans les places.|Your own child counts towards the seats.
 Je fluit {} om {} {}|Tu arbitres {} à {} {}|You are refereeing {} at {} {}
+Je gaf door: {}|Tu as signalé : {}|You reported: {}
+je gaf vandaag al tien dingen door; morgen kan het weer|tu as déjà signalé dix choses aujourd'hui ; réessaie demain|you already reported ten things today; try again tomorrow
 je geboortedatum laat je door je ouder of de club aanpassen|demande à ton parent ou au club de modifier ta date de naissance|ask your parent or the club to change your date of birth
 Je gebruikersnaam en wachtwoord bij de bond, versleuteld. Enkel als je ze zelf invult.|Ton nom d'utilisateur et ton mot de passe à la fédération, chiffrés. Seulement si tu les remplis toi-même.|Your username and password at the federation, encrypted. Only if you enter them yourself.
 je hebt al een taak bij deze wedstrijd|tu as déjà une tâche à ce match|you already have a duty at this game
@@ -890,6 +920,7 @@ Je hebt meldingen voor deze site geblokkeerd. Zet ze terug aan in de instellinge
 Je hebt zelf geen trainingen, wedstrijden of taken. Wat je beheert, vind je in de andere tabbladen.|Tu n'as toi-même ni entraînements, ni matchs, ni tâches. Ce que tu gères se trouve dans les autres onglets.|You have no practices, games or duties yourself. What you manage is in the other tabs.
 Je hoeft dit niet in te vullen.|Tu n'es pas obligé de remplir ceci.|You do not have to fill this in.
 Je hun kalender tonen.|Te montrer leur calendrier.|Showing you their schedule.
+Je idee, in één zin|Ton idée, en une phrase|Your idea, in one sentence
 Je kan dit nog wijzigen zolang je niet aangeduid bent.|Tu peux encore modifier tant que tu n'es pas désigné.|You can still change this as long as you are not assigned.
 je kan enkel een plaats nemen voor jezelf of je kind|tu ne peux prendre une place que pour toi ou ton enfant|you can only take a seat for yourself or your child
 Je kan je nu aanmelden|Tu peux maintenant te connecter|You can now sign in
@@ -915,6 +946,7 @@ Je staat weer als beschikbaar voor deze wedstrijd.|Tu es à nouveau noté comme 
 Je staat weer als beschikbaar|Tu es à nouveau disponible|You are listed as available again
 Je staat|Tu es|You are
 je stelde vandaag al drie vragen; de club antwoordt je|tu as déjà posé trois questions aujourd'hui ; le club te répondra|you already asked three questions today; the club will answer you
+je stelde vandaag al vijf vragen; de club antwoordt je|tu as déjà posé cinq questions aujourd'hui ; le club te répondra|you already asked five questions today; the club will reply
 Je toont geen enkele ploeg. Kies ploegen met de knop hierboven.|Tu n'affiches aucune équipe. Choisis des équipes avec le bouton ci-dessus.|You are not showing any team. Choose teams with the button above.
 Je trainingen en wedstrijden in één keer afzeggen.|Annuler tes entraînements et matchs en une fois.|Cancelling your practices and games in one go.
 Je uitbetalen en de boekhouding.|Te payer, et la comptabilité.|Paying you, and the accounts.
@@ -922,6 +954,7 @@ Je veilig laten aanmelden zonder wachtwoord.|Te laisser te connecter en sécurit
 Je vergoeding als coach voor {}:|Ton indemnité de coach pour {} :|Your coaching allowance for {}:
 Je vergoeding als coach voor {}|Ton indemnité de coach pour {}|Your coaching allowance for {}
 Je vergoeding voor {}|Ton indemnité pour {}|Your allowance for {}
+Je vindt de melding in de app, bij Dagelijks beheer, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Dagelijks beheer, dans 'Meldingen over de app'.|You find the report in the app, at Dagelijks beheer, under 'Meldingen over de app'.
 Je vindt dit ook terug in de app bij Mijn vergoeding.|Tu retrouves ceci aussi dans l'app sous Mon indemnité.|You can also find this in the app under My allowance.
 Je voornaam en naam|Ton prénom et ton nom|Your first and last name
 Je vraag|Ta question|Your question
@@ -956,6 +989,9 @@ kies een dag|choisis un jour|choose a day
 kies een zaal of vul een plaats in|choisis une salle ou indique un lieu|choose a venue or enter a place
 Kies eerst een bestand.|Choisis d'abord un fichier.|Choose a file first.
 Kies eerst een dag.|Choisis d'abord un jour.|Choose a day first.
+kies eerst waarover het gaat|choisis d'abord de quoi il s'agit|first choose what it is about
+kies hoe erg het is|choisis si c'est grave|choose how serious it is
+kies hoe nuttig het is|choisis à quel point c'est utile|choose how useful it is
 Kies je enkel meldingen, zet ze dan hieronder ook aan op je toestel. Komt er op geen enkel toestel een melding aan, dan krijg je het bericht toch per mail.|Si tu choisis seulement les notifications, active-les aussi ci-dessous sur ton appareil. Si aucune notification n'arrive sur aucun appareil, tu reçois quand même le message par e-mail.|If you choose notifications only, also turn them on below on your device. If a notification does not reach any device, you still get the message by email.
 kies je of je berichten per mail of als melding krijgt.|tu choisis de recevoir tes messages par e-mail ou en notification.|you choose whether to get your messages by email or as a notification.
 kies minstens een ploeg|choisis au moins une équipe|choose at least one team
@@ -969,6 +1005,7 @@ Kinderen|Enfants|Children
 Klaar.|C'est fait.|Done.
 Klaar|Terminé|Done
 Klad: enkel de begeleiding ziet dit tot je publiceert.|Brouillon : seul le staff voit ceci jusqu'à la publication.|Draft: only the staff sees this until you publish.
+Klein: het stoort|Léger : c'est gênant|Minor: it is annoying
 Kom je, {}?|Tu viens, {} ?|Are you coming, {}?
 Kom je? {} keer nog geen antwoord|Tu viens ? {} fois pas encore de réponse|Are you coming? {} still unanswered
 Kom je? {}, {} om {}|Tu viens ? {}, {} à {}|Are you coming? {}, {} at {}
@@ -1001,6 +1038,7 @@ Langere afwezigheden|Absences prolongées|Longer absences
 Langere afwezigheid opgeven|Signaler une absence prolongée|Enter a longer absence
 Langere afwezigheid sluiten|Fermer l'absence prolongée|Close longer absence
 Langere afwezigheid|Absence prolongée|Longer absence
+Lastig: het lukt met een omweg|Embêtant : ça marche avec un détour|Awkward: it works with a detour
 lees meer|lire plus|read more
 Let op: {}|Attention : {}|Note: {}
 Let op: dit account heeft bij de bond een ander lidnummer dan jij in TeamAssist. Is het wel van jou?|Attention : ce compte a à la fédération un autre numéro de membre que toi dans TeamAssist. Est-ce bien le tien ?|Note: at the federation this account has a different member number than you have in TeamAssist. Is it really yours?
@@ -1050,6 +1088,7 @@ meldingen aanzetten mislukt|l'activation des notifications a échoué|turning on
 Meldingen aanzetten|Activer les notifications|Turn on notifications
 Meldingen op dit toestel|Notifications sur cet appareil|Notifications on this device
 Meldingen op je telefoon zet je aan bij "Mijn voorkeuren", onder je naam rechtsboven.|Tu actives les notifications sur ton téléphone dans « Mes préférences », sous ton nom en haut à droite.|You turn on notifications on your phone in "My preferences", under your name at the top right.
+Meldingen over de app|Signalements sur l'app|Reports about the app
 Meldingen staan aan op dit toestel.|Les notifications sont activées sur cet appareil.|Notifications are on for this device.
 Meldingen staan uit op dit toestel.|Les notifications sont désactivées sur cet appareil.|Notifications are off for this device.
 Meldingen sturen, als je dat aanzet.|Envoyer des notifications, si tu les actives.|Sending notifications, if you turn them on.
@@ -1118,6 +1157,7 @@ Niets bewaard.|Rien n'est conservé.|Nothing stored.
 Niets gewijzigd.|Rien n'a été modifié.|Nothing changed.
 niets ingevuld|rien rempli|nothing filled in
 niets om te bewaren|rien à enregistrer|nothing to save
+nieuw|nouveau|new
 nieuw e-mailadres|nouvelle adresse e-mail|new email address
 Nieuw e-mailadres|Nouvelle adresse e-mail|New email address
 Nieuw: {}|Nouveau : {}|New: {}
@@ -1210,6 +1250,7 @@ Open je de app daarna via het icoon, meld je dan aan met de code uit de mail. Op
 Open TeamAssist in Safari, tik op het deelicoon (het vierkantje met de pijl omhoog), kies|Ouvre TeamAssist dans Safari, touche l'icône de partage (le carré avec la flèche vers le haut), choisis|Open TeamAssist in Safari, tap the share icon (the square with the arrow pointing up), choose
 Open TeamAssist in Safari.|Ouvre TeamAssist dans Safari.|Open TeamAssist in Safari.
 Opgehaald bij Basketbal Vlaanderen: {}.|Récupéré chez Basketbal Vlaanderen : {}.|Fetched from Basketbal Vlaanderen: {}.
+opgelost|résolu|solved
 Ophalen bij de bond|Récupérer à la fédération|Fetch from the federation
 Ophalen lukte niet: {}|Le chargement a échoué : {}|Fetching failed: {}
 Ophalen…|Chargement…|Fetching…
@@ -1227,7 +1268,11 @@ Ouders kunnen in hun agenda zelf een vrije taak opnemen. Jij kan ook iemand aand
 Ouders laten antwoorden voor hun kind en berichten laten meelezen.|Laisser les parents répondre pour leur enfant et lire ses messages.|Letting parents answer for their child and read along with messages.
 Ouders of voogden kunnen de gegevens van hun minderjarig kind bekijken en aanpassen, en antwoorden in zijn plaats.|Les parents ou tuteurs peuvent consulter et modifier les données de leur enfant mineur, et répondre à sa place.|Parents or guardians can view and change the details of their minor child, and answer on their behalf.
 Ouders samen laten rijden.|Permettre aux parents de faire du covoiturage.|Letting parents share rides.
+Over de app|À propos de l'app|About the app
+Over de club|À propos du club|About the club
+Over een training, je ploeg of het lidgeld. Gaat naar de beheerders van je club.|Sur un entraînement, ton équipe ou la cotisation. Va aux gestionnaires de ton club.|About a practice, your team or the membership fee. Goes to your club admins.
 over foto's beslist je ouder|ton parent décide pour les photos|your parent decides about photos
+Over je melding|À propos de ton signalement|About your report
 Over TeamAssist|À propos de TeamAssist|About TeamAssist
 Overslaan|Passer|Skip
 Overzicht van je vergoeding voor {}:|Aperçu de ton indemnité pour {} :|Overview of your allowance for {}:
@@ -1263,6 +1308,8 @@ Probleem gemeld — {}|Problème signalé — {}|Problem reported — {}
 Probleem gemeld bij de begeleiding.|Problème signalé au staff.|Problem reported to the staff.
 probleem gemeld|problème signalé|problem reported
 Probleem melden|Signaler un problème|Report a problem
+Probleem met de app gemeld|Problème signalé avec l'app|Problem with the app reported
+Probleem met de app: {}|Problème avec l'app : {}|Problem with the app: {}
 Programma|Programme|Schedule
 Ptn|Pts|Pts
 Publiceren|Publier|Publish
@@ -1296,10 +1343,13 @@ Scheidsrechters gezocht voor {} wedstrijd(en)|Arbitres recherchés pour {} match
 Scheidsrechters gezocht voor {} wedstrijden|Arbitres recherchés pour {} matchs|Referees needed for {} games
 Scheidsrechters gezocht: {} {}|Arbitres recherchés : {} {}|Referees needed: {} {}
 Scheidsrechters vinden.|Trouver des arbitres.|Finding referees.
+Scherm:|Écran :|Screen:
 Schermen|Écrans|Screens
 Schrappen|Supprimer|Delete
 schrijf een bericht|écris un message|write a message
+schrijf eerst je vraag|écris d'abord ta question|write your question first
 schrijf eerst wat je wil laten verbeteren of wissen|écris d'abord ce que tu veux faire corriger ou effacer|first write what you want corrected or erased
+Schrijf geen namen of gegevens van anderen. Je scherm, je toestel, je rol en de versie van de app gaan vanzelf mee. Wie de melding leest, ziet je naam niet.|N'écris pas de noms ni de données d'autres personnes. Ton écran, ton appareil, ton rôle et la version de l'app sont joints automatiquement. Celui qui lit le signalement ne voit pas ton nom.|Do not write names or details of other people. Your screen, your device, your role and the app version are added automatically. Whoever reads the report does not see your name.
 schrijf kort waarom het niet lukt|écris brièvement pourquoi ça ne va pas|write briefly why it does not work out
 Seizoen {}|Saison {}|Season {}
 seizoen|saison|season
@@ -1406,6 +1456,7 @@ tot 2 uur ervoor|jusqu'à 2 heures avant|until 2 hours before
 tot 3 dagen ervoor|jusqu'à 3 jours avant|until 3 days before
 tot 6 uur ervoor|jusqu'à 6 heures avant|until 6 hours before
 Tot dan.|À bientôt.|See you then.
+Tot een jaar nadat ze afgesloten is, of tot je vertrek. Daarna blijft ze zonder je naam bewaard.|Jusqu'à un an après la clôture, ou jusqu'à ton départ. Ensuite, conservé sans ton nom.|Until a year after it is closed, or until you leave. After that it is kept without your name.
 tot en met {}|jusqu'au {} inclus|up to and including {}
 Tot en met|Jusqu'au … inclus|Up to and including
 tot het begint|jusqu'au début|until it starts
@@ -1444,6 +1495,7 @@ Uitzetten|Désactiver|Turn off
 uitzicht|apparence|appearance
 uur|heure|time
 Uur|Heure|Time
+Vaak nuttig|Souvent utile|Often useful
 Valt kort op: {}. Laat de club weten als het niet lukt.|C'est serré : {}. Préviens le club si ça ne va pas.|Tight schedule: {}. Let the club know if it does not work out.
 van {} tot en met {}|du {} au {} inclus|from {} up to and including {}
 van {}|de {}|from {}
@@ -1521,6 +1573,8 @@ voornaam|prénom|first name
 Voornaam|Prénom|First name
 Vorige|Précédent|Previous
 Vraag intrekken|Retirer la demande|Withdraw request
+Vraag van {}|Question de {}|Question from {}
+Vraag, probleem of idee|Question, problème ou idée|Question, problem or idea
 Vragen aan de club|Demander au club|Ask the club
 Vragen om uit te zetten|Demander la désactivation|Ask to turn off
 Vragen wie er komt|Demander qui vient|Ask who is coming
@@ -1530,6 +1584,7 @@ vrij|libre|free
 vrijdag|vendredi|Friday
 Vrije locatie|Lieu libre|Other location
 Vroeg jij dit niet? Laat het meteen weten aan de club.|Tu n'as pas demandé cela ? Préviens tout de suite le club.|Did you not ask for this? Tell the club straight away.
+vul de eerste twee velden in|remplis les deux premiers champs|fill in the first two fields
 vul de voornaam, de achternaam en het e-mailadres in|indique le prénom, le nom et l'adresse e-mail|enter the first name, last name and email address
 vul in waarover het gaat|indique de quoi il s'agit|enter what it is about
 Vul je e-mailadres in. Je krijgt een link én een cijfercode; een wachtwoord is er niet.|Indique ton adresse e-mail. Tu reçois un lien et un code ; il n'y a pas de mot de passe.|Enter your email address. You will get a link and a code; there is no password.
@@ -1551,6 +1606,7 @@ Was jij dit niet? Wijzig dan je wachtwoord bij Basketbal Vlaanderen en laat het 
 Was: {}|Avant : {}|Was: {}
 Wat bewaren we?|Que conservons-nous ?|What do we keep?
 Wat de app je stuurde. Tik een bericht aan om het als gelezen te markeren en, waar dat kan, de volledige tekst te zien.|Ce que l'app t'a envoyé. Touche un message pour le marquer comme lu et, si possible, voir le texte complet.|What the app sent you. Tap a message to mark it as read and, where possible, see the full text.
+Wat gebeurde er?|Que s'est-il passé ?|What happened?
 Wat is er aan de hand? De begeleiding krijgt dit te zien.|Que se passe-t-il ? Le staff verra ceci.|What is going on? The staff will see this.
 Wat is er aan de hand? De beheerders krijgen dit te zien.|Que se passe-t-il ? Les gestionnaires verront ceci.|What is going on? The admins will see this.
 Wat je als coach krijgt, volgens je functie en je diploma.|Ce que tu reçois comme coach, selon ta fonction et ton diplôme.|What you receive as a coach, according to your position and diploma.
@@ -1559,12 +1615,18 @@ WAT JE ER DOET|CE QUE TU Y FAIS|WHAT YOU DO THERE
 Wat je in de app wijzigde, en wanneer.|Ce que tu as modifié dans l'app, et quand.|What you changed in the app, and when.
 Wat je in de club doet, zoals coach of beheerder.|Ce que tu fais au club, comme coach ou gestionnaire.|What you do in the club, such as coach or admin.
 Wat je kiest, wordt meteen bewaard, behalve waar een knop Bewaren staat.|Ce que tu choisis est enregistré tout de suite, sauf là où il y a un bouton Enregistrer.|What you choose is saved right away, except where there is a Save button.
+Wat je over de app doorgaf|Ce que tu as signalé sur l'app|What you reported about the app
 Wat je uitvinkt, verdwijnt uit je tabbalk. Je mag er wel nog bij; Overzicht blijft altijd staan.|Ce que tu décoches disparaît de ta barre d'onglets. Tu y as toujours accès ; Aperçu reste toujours affiché.|What you untick disappears from your tab bar. You can still access it; Overview always stays.
+Wat niet werkt of beter kan volgens jou, met het scherm, je toestel en je rol.|Ce qui ne marche pas ou peut être mieux selon toi, avec l'écran, ton appareil et ton rôle.|What does not work or could be better according to you, with the screen, your device and your role.
 Wat we bewaren, waarom, wie het ziet en hoelang|Ce que nous conservons, pourquoi, qui le voit et combien de temps|What we keep, why, who sees it and for how long
 Wat we met je gegevens doen, lees je op {}/privacy.html|Ce que nous faisons de tes données, tu le lis sur {}/privacy.html|What we do with your data is explained at {}/privacy.html
+Wat werkt er niet? In één zin|Qu'est-ce qui ne marche pas ? En une phrase|What is not working? In one sentence
 Wat wil je zien?|Que veux-tu voir ?|What do you want to see?
+Wat wilde je doen?|Que voulais-tu faire ?|What did you want to do?
+Wat zou je dan kunnen doen?|Que pourrais-tu faire alors ?|What could you do then?
 Wat: {}|Quoi : {}|What: {}
 wat|quoi|what
+We bekijken dit.|Nous examinons cela.|We are looking into this.
 We gebruiken je gegevens enkel om de club te laten werken: trainingen, wedstrijden en scheidsrechters.|Nous utilisons tes données uniquement pour faire fonctionner le club : entraînements, matchs et arbitres.|We only use your data to run the club: practices, games and referees.
 We verkopen niets, tonen geen reclame en volgen je niet op andere websites.|Nous ne vendons rien, ne montrons pas de publicité et ne te suivons pas sur d'autres sites.|We sell nothing, show no advertising and do not track you on other websites.
 We zoeken een oplossing bij onze Youth Officials. Je hoeft nu niets te doen. Is het tegen donderdagavond nog niet gelukt, dan laten we het je weten.|Nous cherchons une solution auprès de nos Youth Officials. Tu n'as rien à faire pour l'instant. Si ce n'est pas réglé jeudi soir, nous te le dirons.|We are looking for a solution among our Youth Officials. You do not need to do anything now. If it has not worked out by Thursday evening, we will let you know.
@@ -1590,6 +1652,7 @@ Weten voor hoeveel mensen we iets organiseren.|Savoir pour combien de personnes 
 Weten wie lid is en je kunnen bereiken.|Savoir qui est membre et pouvoir te joindre.|Knowing who is a member and being able to reach you.
 Wie afwezig meldde, komt op afwezig. Wat je al aantikte, blijft staan.|Ceux qui se sont excusés sont mis absents. Ce que tu as déjà coché reste.|Those who said they can't come are set to absent. What you already ticked stays.
 Wie de activiteit maakte, de begeleiding van je ploeg en de beheerders.|La personne qui a créé l'activité, le staff de ton équipe et les gestionnaires.|Whoever created the event, your team's staff and the admins.
+Wie de techniek van de app opvolgt, zonder je naam.|La personne qui suit la technique de l'app, sans ton nom.|Whoever looks after the technical side of the app, without your name.
 Wie deze link heeft, ziet waar en wanneer jullie trainen en spelen. Geef hem niet door. Is dat toch gebeurd, maak dan een nieuwe.|Quiconque a ce lien voit où et quand vous vous entraînez et jouez. Ne le transmets pas. Si c'est arrivé quand même, crée un nouveau lien.|Anyone with this link sees where and when you practise and play. Do not pass it on. If that did happen, create a new one.
 Wie is verantwoordelijk|Qui est responsable|Who is responsible
 Wie je bent|Qui tu es|Who you are
@@ -1624,9 +1687,9 @@ Zet je beschikbaar in de app als je kan.|Indique dans l'app que tu es disponible
 Zet je beschikbaarheid in de app, ook als het nee is — dan weet de beheerder waar hij aan toe is.|Indique ta disponibilité dans l'app, même si c'est non — le gestionnaire sait alors à quoi s'en tenir.|Enter your availability in the app, even if the answer is no — then the admin knows where they stand.
 Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.|Si tu actives les notifications, elles passent par le fabricant de ton appareil ou navigateur, comme Apple, Google ou Mozilla. Le contenu est chiffré.|If you turn on notifications, they go through the maker of your device or browser, such as Apple, Google or Mozilla. The content is encrypted.
 Zet op beginscherm|Sur l'écran d'accueil|Add to Home Screen
-Ziek of gekwetst|Malade ou blessé|Ill or injured
 ziek|malade|ill
 Ziek|Malade|Ill
+Ziek of gekwetst|Malade ou blessé|Ill or injured
 Ziet de vergoedingen en sluit ze af.|Voit les indemnités et les clôture.|Sees the allowances and closes them.
 Zo herkent de app je bij wedstrijden die de bond je geeft. Laat leeg als je naam klopt. Een andere naam werkt pas na de volgende nacht.|Ainsi l'app te reconnaît aux matchs que la fédération te donne. Laisse vide si ton nom est correct. Un autre nom ne fonctionne qu'après la nuit suivante.|This is how the app recognises you at games the federation gives you. Leave empty if your name is right. A different name only works after the next night.
 zondag|dimanche|Sunday

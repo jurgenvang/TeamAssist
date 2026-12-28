@@ -94,7 +94,8 @@ test('een blok dat door geen enkele reeks gebruikt wordt, is vrij', async () => 
   assert.equal(body.vrij.length, 1);
 });
 
-test('een blok dat al bij een reeks hoort, is niet vrij', async () => {
+test('een blok dat al bij een reeks hoort, is niet vrij', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 8, 10) });
   const db = zetKlaar();
   const zaal = await (await zaalAanmaken({ db, persoon, request: verzoek('/x', { naam: 'A' }) })).json();
   await blokAanmaken({

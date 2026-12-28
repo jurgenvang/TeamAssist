@@ -338,3 +338,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Zet een bucket nooit in `wrangler.toml` vóór hij bestaat**: elke deploy mislukt dan (0.88.0).
 - **Geen aanhalingsteken of puntkomma in het commentaar van een SQL-bestand** (0.88.0). Een los aanhalingsteken in "auto's" stond net voor de eerste CREATE TABLE. De D1-console voerde enkel
   uit wat ervoor stond, zonder dat Jurgen een fout meldde. Vermoedelijke oorzaak, niet in de console zelf nagespeeld. Geef bij zo'n halve uitvoering enkel de rest, met `IF NOT EXISTS` en zonder commentaar.
+- **Hoeveel terreinen er vrij zijn, rekent enkel `terreinstand()` uit** (`zaalgebruik.js`). Tel nooit zelf hoeveel ploegen een blok overlappen: twee ploegen na elkaar delen
+  een terrein, en een reeks die in januari begint staat er in september nog niet (0.89.0).
+- **Een nieuw pad onder `/api/extern` hoort in `PADEN_BASIS`**, anders sluit het mee als de club de officials uitzet (0.89.0).
+- **Een lange keuzelijst duwt een telefoonscherm open**: `min-width: 0` op het vak en `max-width: 100%` op de lijst (0.89.0).

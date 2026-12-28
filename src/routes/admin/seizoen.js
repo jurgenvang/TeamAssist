@@ -137,7 +137,7 @@ export async function seizoenStarten(ctx) {
     doe(`INSERT INTO teams (guid, seizoen, ${kolommen}) SELECT guid, ?2, ${kolommen} ${PLOEGEN}`);
     mee.push('ploegen');
     if (body.zaaluren === true) {
-      doe(`INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde) SELECT zaal_id, ?2, weekdag, begin, einde ${BLOKKEN}`);
+      doe(`INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde, terreinen) SELECT zaal_id, ?2, weekdag, begin, einde, terreinen ${BLOKKEN}`);
       mee.push('zaaluren');
     }
     if (body.trainingsuren === true) {

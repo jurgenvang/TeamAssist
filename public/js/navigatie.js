@@ -108,6 +108,9 @@ export function groepenVan(tabs) {
 let huidig = null;
 const laatst = new Map();
 
+/** De naam van het scherm dat nu open staat, voor bij een melding over de app (S37). */
+export const huidigScherm = () => TABBLADEN.find((t) => t.id === huidig)?.naam ?? null;
+
 export function bouwNavigatie(rechten, bijWissel, extra) {
   const tabs = tabbalkTabbladen(rechten, extra);
   const groepen = groepenVan(tabs);

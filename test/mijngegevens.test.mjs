@@ -219,6 +219,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
+      INSERT INTO app_meldingen (soort, titel, uitleg, belang, persoon_id) VALUES ('idee', 'melding ${p}', 'uitleg', 1, '${p}');
       INSERT INTO mail_problemen (gebeurtenis, email, soort, onderwerp) SELECT 'g-${p}', lower(email), 'geweigerd', 'mail ${p}' FROM personen WHERE id = '${p}' AND email IS NOT NULL;
       INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('${p}', 'T1', 'S');
       INSERT INTO logboek (soort, wie, wat) VALUES ('beheer', '${p}', 'actie ${p}');`);
@@ -259,7 +260,7 @@ test('leest een ouder niet mee, dan staan de berichten van het kind ook niet in 
   s.exec(`UPDATE personen SET ouders_meelezen = 0 WHERE id = 'kind'`);
   const { groepen } = (await vraag('/api/mij/inzage?voor=kind')).body;
   assert.doesNotMatch(JSON.stringify(groepen), /geheimpje/);
-  assert.deepEqual(groepen.filter((g) => g.afgeschermd).map((g) => g.naam), ['Berichten', 'Logboek']);
+  assert.deepEqual(groepen.filter((g) => g.afgeschermd).map((g) => g.naam), ['Berichten', 'Meldingen over de app', 'Logboek']);
   assert.match(JSON.stringify((await vraag('/api/mij/inzage', { wie: 'kind' })).body), /geheimpje/, 'het kind zelf wel');
 });
 

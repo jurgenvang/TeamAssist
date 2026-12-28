@@ -21,6 +21,8 @@
 <link rel="modulepreload" href="/js/schermen/oudervragen.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
 <link rel="modulepreload" href="/js/schermen/documenten.js">
+<link rel="modulepreload" href="/js/schermen/melden.js">
+<link rel="modulepreload" href="/js/schermen/appmeldingen.js">
 <link rel="modulepreload" href="/js/schermen/ploegen.js">
 <link rel="modulepreload" href="/js/schermen/aanwezigheid-beheer.js">
 <link rel="modulepreload" href="/js/schermen/ploeg.js">
@@ -74,9 +76,9 @@
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
+<link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/ploeg-spelers.js">
 <link rel="modulepreload" href="/js/schermen/herinner.js">
-<link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/training-wijzigen.js">
 <link rel="modulepreload" href="/js/schermen/ploeg-bericht.js">
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
@@ -90,6 +92,7 @@
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
+<link rel="modulepreload" href="/js/schermen/zaaltoekennen.js">
 <link rel="modulepreload" href="/js/afspraak.js">
 <!-- modules:einde -->
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
@@ -139,6 +142,7 @@
         <button type="button" role="menuitem" id="naammenu-gegevens">Mijn gegevens</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
         <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
+        <button type="button" role="menuitem" id="naammenu-melden">Vraag, probleem of idee</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
         <a role="menuitem" id="naammenu-platform" href="/platform.html" hidden>Platformbeheer</a>
         <a role="menuitem" id="naammenu-privacy" href="/privacy.html" data-privacylink hidden>Privacyverklaring</a>
@@ -1033,6 +1037,15 @@
         <div id="mailslijf"></div>
       </details>
 
+      <!-- Wat er over de app zelf doorgegeven werd (S37, 0.89.0) -->
+      <details data-recht="techniek.beheren" id="appmeldingenblok">
+        <summary>Meldingen over de app</summary>
+        <p class="klein">Problemen en ideeën over de app zelf. Van wie ze komen, staat er niet bij. Een antwoord krijgt de melder als bericht.</p>
+        <div id="appmeldingenmelding" class="melding" role="status" hidden></div>
+        <label class="veld"><span>Toon</span> <select id="appmeldingenfilter"><option value="open">Nog open</option><option value="alles">Alles</option></select></label>
+        <div id="appmeldingenlijf"></div>
+      </details>
+
       <!-- Welkomstmail (0.53.0) -->
       <details data-recht="personen.beheren">
         <summary>Welkomstmail</summary>
@@ -1297,6 +1310,16 @@
     <section id="lidkaartscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn lidkaart" hidden>
       <div class="paneel-kop"><h2>Mijn lidkaart</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <div id="lidkaarten"></div>
+    </section>
+
+    <!-- Vraag, probleem of idee (S37, 0.89.0). Eerst kiezen: een vraag over de club
+         komt nooit in de lijst over de app. -->
+    <section id="meldenscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Vraag, probleem of idee" hidden>
+      <div class="paneel-kop"><h2>Vraag, probleem of idee</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <div id="meldenmelding" class="melding" role="status" hidden></div>
+      <div id="meldenkeuze"></div>
+      <div id="meldenvak"></div>
+      <div id="meldenlijst"></div>
     </section>
 
     <!-- Over TeamAssist (C21, 0.88.0) -->

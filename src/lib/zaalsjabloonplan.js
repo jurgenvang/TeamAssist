@@ -11,9 +11,9 @@ function sleutel(zaalNaam, weekdag, begin, einde) {
 }
 
 /**
- * @param {Array<object>} csvRijen        uit csvLezen(), kolommen zaal, weekdag, begin, einde, seizoen
+ * @param {Array<object>} csvRijen        uit csvLezen(), kolommen zaal, weekdag, begin, einde, seizoen, en naar keuze terreinen
  * @param {Array<object>} bestaandeZalen   [{ id, naam }]
- * @param {Array<object>} bestaandeBlokken [{ id, zaal_id, zaal_naam, seizoen, weekdag, begin, einde }]
+ * @param {Array<object>} bestaandeBlokken [{ id, zaal_id, zaal_naam, seizoen, weekdag, begin, einde, terreinen }]
  */
 export function maakZaalsjabloonplan(csvRijen, bestaandeZalen, bestaandeBlokken) {
   const zaalOpNaam = new Map(bestaandeZalen.map((z) => [z.naam.trim().toLowerCase(), z]));
@@ -25,6 +25,7 @@ export function maakZaalsjabloonplan(csvRijen, bestaandeZalen, bestaandeBlokken)
   const rijfouten = [];
   const nieuweZalen = new Set();
   const nieuweBlokken = [];
+  const gewijzigdeBlokken = [];
   const ongewijzigd = [];
   const verdwenenBlokken = [];
 
@@ -49,16 +50,26 @@ export function maakZaalsjabloonplan(csvRijen, bestaandeZalen, bestaandeBlokken)
       return;
     }
 
+    // Een ouder bestand heeft die kolom niet: een nieuw blok is dan één terrein, een bestaand blijft wat het was.
+    const gegeven = rij.terreinen?.trim() || null;
+    const terreinen = gegeven === null ? null : Number(gegeven);
+    if (terreinen !== null && (!Number.isInteger(terreinen) || terreinen < 1 || terreinen > 6)) {
+      rijfouten.push({ regel: regelnr, reden: `${zaalNaam}: terreinen moet 1 tot 6 zijn` });
+      return;
+    }
+
     const zaal = zaalOpNaam.get(zaalNaam.toLowerCase());
     if (!zaal) nieuweZalen.add(zaalNaam);
 
     const sl = sleutel(zaalNaam, weekdag, begin, einde);
     geziene.add(sl);
     const bestaand = blokOpSleutel.get(sl);
-    if (bestaand) {
+    if (bestaand && terreinen !== null && terreinen !== bestaand.terreinen) {
+      gewijzigdeBlokken.push({ ...bestaand, terreinen });
+    } else if (bestaand) {
       ongewijzigd.push(bestaand);
     } else {
-      nieuweBlokken.push({ zaal_naam: zaalNaam, zaal_id: zaal?.id ?? null, weekdag, begin, einde, seizoen });
+      nieuweBlokken.push({ zaal_naam: zaalNaam, zaal_id: zaal?.id ?? null, weekdag, begin, einde, seizoen, terreinen: terreinen ?? 1 });
     }
   });
 
@@ -70,6 +81,7 @@ export function maakZaalsjabloonplan(csvRijen, bestaandeZalen, bestaandeBlokken)
   return {
     nieuweZalen: [...nieuweZalen],
     nieuweBlokken,
+    gewijzigdeBlokken,
     ongewijzigd,
     verdwenenBlokken,
     rijfouten,

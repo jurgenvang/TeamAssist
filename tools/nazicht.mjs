@@ -86,6 +86,11 @@ db._sqlite.exec(`
   INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('max', '${C}G12  1', '2026-27'), ('lena', '${C}G14  1', '2026-27');
   INSERT INTO zalen (id, naam, adres, vbl_acc_guid) VALUES ('tb', 'Sporthal Ter Bank', 'Tervuursevest, Leuven', 'A1'), ('kl', 'Sportoase Kessel-Lo', NULL, 'A2');
   INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde) VALUES ('tb', '2026-27', 2, '18:00', '20:00'), ('tb', '2026-27', 2, '20:00', '22:00'), ('tb', '2026-27', 4, '17:00', '18:30'), ('kl', '2026-27', 3, '18:00', '19:30');
+  -- Twee terreinen naast elkaar (0.89.0).
+  UPDATE zaal_blokken SET terreinen = 2 WHERE zaal_id = 'tb' AND weekdag = 2 AND begin = '18:00';
+  INSERT INTO app_meldingen (soort, titel, uitleg, gebeurd, belang, scherm, versie, toestel, rol, persoon_id, status, antwoord) VALUES
+    ('probleem', 'De agenda blijft leeg', 'Mijn agenda openen', 'Er kwam niets', 2, 'Mijn agenda', '0.89.0', 'iPhone, Safari', 'OUVO', 'petra', 'gepland', 'We kijken het na.'),
+    ('idee', 'Een knop om mijn hele gezin tegelijk af te melden', 'In één keer antwoorden', NULL, 3, 'Mijn agenda', '0.89.0', 'Android, Chrome', 'OUVO', 'petra', 'nieuw', NULL);
   INSERT INTO trainingsreeksen (team_guid, seizoen, weekdag, begin, einde, zaal_id, van, tot) VALUES ('${C}G12  1', '2026-27', 2, '18:30', '19:45', 'tb', '2026-09-01', '2027-06-30');
   INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, locatie_tekst, vbl_acc_guid, uitslag) VALUES
     ('M0', '${C}G12  1', '2026-27', '${dag(-6)}', '10:00', 1, 'Tienen G12', 'Sporthal Ter Bank', 'A1', ' 45- 40'),

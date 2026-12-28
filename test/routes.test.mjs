@@ -46,7 +46,7 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // Resend meldt een mail die niet aankwam, met een handtekening (personen-beheer.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
+    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/extern/meldingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie', '/api/website/wedstrijden',
   ]);
 });
@@ -79,6 +79,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // De vergoeding als coach (S34, 0.88.0): enkel van jezelf.
       '/api/coachvergoeding',
       '/api/mij/inzage',
+      '/api/mij/meldingen',
+      '/api/mij/meldingen',
       '/api/mij/email/code',
       '/api/mij/email',
       // Het eigen account bij de bond (0.73.0): enkel van wie aangemeld is.

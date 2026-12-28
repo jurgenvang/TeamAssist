@@ -16,6 +16,8 @@ import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
+import { koppelMelden, toonMelden } from './schermen/melden.js';
+import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js';
 import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
 import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
 import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
@@ -263,6 +265,7 @@ function laadScherm(tab, rechten) {
     if (mag('systeem.beheren')) laadMededelingBeheer();
     if (mag('trainingen.plannen')) laadClubActiviteiten();
     if (mag('techniek.beheren')) laadMails();
+    if (mag('techniek.beheren')) laadAppMeldingen();
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) laadDagelijksOfficials();
     if (mag('wedstrijden.beheren')) openEigenWedstrijden();
@@ -570,6 +573,12 @@ el('naammenu-documenten').addEventListener('click', () => {
   sluitNaammenu();
   toonDocumenten();
 });
+el('naammenu-melden').addEventListener('click', () => {
+  sluitNaammenu();
+  toonMelden();
+});
+koppelMelden();
+koppelAppMeldingen();
 el('naammenu-gegevens').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnGegevens();

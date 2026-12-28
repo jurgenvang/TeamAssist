@@ -11,7 +11,7 @@ let week = null;
 const SOORT = { training: 'training', wedstrijd: 'wedstrijd', vrij: 'vrij' };
 
 const itemHtml = (i) => `<li data-soort="${i.soort}"${i.botst ? ' class="botst"' : ''}><span class="uur">${i.begin}–${i.einde}</span> ${
-  i.soort === 'vrij' ? 'vrij' : veilig(i.wie)}${i.soort === 'wedstrijd' ? ` <span class="klein">${SOORT.wedstrijd}</span>` : ''}${i.botst ? ' <strong>botst met een training</strong>' : ''}</li>`;
+  i.soort === 'vrij' ? (i.vrij === i.terreinen && i.terreinen ? `${i.terreinen} terreinen vrij` : i.terreinen ? `nog ${i.vrij} van ${i.terreinen} vrij` : 'vrij') : veilig(i.wie)}${i.soort === 'wedstrijd' ? ` <span class="klein">${SOORT.wedstrijd}</span>` : ''}${i.botst ? ' <strong>botst met een training</strong>' : ''}</li>`;
 
 export function weekHtml({ zalen, dagen, elders }) {
   if (!zalen.length) return '<p class="klein">Nog geen zalen.</p>';

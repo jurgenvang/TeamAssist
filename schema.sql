@@ -514,6 +514,9 @@ CREATE TABLE zaal_blokken (
   weekdag  INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
   begin    TEXT NOT NULL,                         -- 'uu:mm'
   einde    TEXT NOT NULL,
+  -- Hoeveel ploegen er samen kunnen trainen (S38, 0.89.0). Dezelfde zaal kan op
+  -- maandag twee terreinen hebben en op woensdag een.
+  terreinen INTEGER NOT NULL DEFAULT 1 CHECK (terreinen BETWEEN 1 AND 6),
   FOREIGN KEY (zaal_id) REFERENCES zalen (id),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code),
   CHECK (einde > begin)
@@ -1390,3 +1393,32 @@ CREATE TABLE ledenbestand_invoer (
   wijziging TEXT NOT NULL,
   terug_op  TEXT
 );
+
+-- ---------------------------------------------------------------------------
+-- Meldingen over de app (S37, 0.89.0)
+-- ---------------------------------------------------------------------------
+-- Wat niet werkt en wat beter kan, over de app zelf. Een vraag over de club hoort
+-- hier nooit in: die gaat als bericht naar de clubbeheerders. `persoon_id` dient
+-- enkel om de melder zijn antwoord te geven en gaat nooit mee naar buiten.
+CREATE TABLE app_meldingen (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  soort       TEXT NOT NULL CHECK (soort IN ('probleem', 'idee')),
+  titel       TEXT NOT NULL,
+  uitleg      TEXT NOT NULL,
+  gebeurd     TEXT,
+  belang      INTEGER NOT NULL CHECK (belang BETWEEN 1 AND 3),
+  scherm      TEXT,
+  versie      TEXT,
+  toestel     TEXT,
+  rol         TEXT,
+  persoon_id  TEXT,
+  status      TEXT NOT NULL DEFAULT 'nieuw' CHECK (status IN ('nieuw', 'bekeken', 'gepland', 'klaar', 'niet')),
+  prioriteit  TEXT CHECK (prioriteit IN ('must', 'should', 'could', 'wont')),
+  antwoord    TEXT,
+  aangemaakt  TEXT NOT NULL DEFAULT (datetime('now')),
+  gewijzigd   TEXT,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_app_meldingen_status ON app_meldingen (status, id);
+CREATE INDEX idx_app_meldingen_persoon ON app_meldingen (persoon_id);

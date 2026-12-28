@@ -58,7 +58,7 @@ async function komendeAanduidingen(db, { persoonId = null } = {}) {
 }
 
 /** Twee strings even lang gelijk, zonder vroeg te stoppen: geen timing-lek bij de sleutel. */
-function gelijk(a, b) {
+export function gelijk(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let verschil = 0;
   for (let i = 0; i < a.length; i += 1) verschil |= a.charCodeAt(i) ^ b.charCodeAt(i);

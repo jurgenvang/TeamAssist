@@ -43,7 +43,7 @@ export const ENKEL_VOLLEDIG = {
   officials_vbl_aanduidingen: 'personen', mijnclub_ploegen: 'personen', officials_volg_wedstrijden: 'namen van scheidsrechters, en komt vanzelf terug',
   officials_vbl_lijsten: 'namen van scheidsrechters', vervoer_autos: 'personen', vervoer_passagiers: 'personen', activiteit_antwoorden: 'personen',
   standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
-  coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen',
+  coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen', app_meldingen: 'vrije tekst, en van wie ze komt',
 };
 
 /**

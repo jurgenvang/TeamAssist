@@ -7,24 +7,30 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
+import { ploegenHtml, planTekst, vrijTekst, wegTekst } from './zaaltoekennen.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 const DAGEN = [1, 2, 3, 4, 5, 6, 7];
 
 // gekozen: het id van de zaal, of '' voor allemaal. open: het blok dat bewerkt
-// wordt ({ id }) of de dag die er een bij krijgt ({ dag }).
-const staat = { zalen: [], sluitingen: [], gekozen: '', open: null };
+// wordt ({ id, reeks }) of de dag die er een bij krijgt ({ dag }). toekennen: de ploegen
+// en het seizoen, of null voor wie de trainingen niet plant.
+const staat = { zalen: [], sluitingen: [], gekozen: '', open: null, toekennen: null };
 
 const wie = (b) => b.ploegen.join(' · ');
 const uren = (b) => `${veilig(b.begin)}-${veilig(b.einde)}`;
 
+/** Is er nog een terrein vrij? Zonder stand (één terrein): als er niemand op zit. */
+const heeftPlaats = (b) => (b.stand ? b.stand.vrij > 0 : !b.bezet);
+
 /**
- * Een blok waar geen ploeg op traint, valt op (T18): een eigen kleur en het
- * woord 'vrij'. Bij een bezet blok staat wie erop zit.
+ * Een blok waar nog plaats is, valt op (T18): een eigen kleur en het woord 'vrij',
+ * met hoeveel terreinen als er meer zijn (S38). Wie erop zit, staat er ook bij.
  */
 function blokHtml(b, wijzigbaar) {
-  const inhoud = `${uren(b)} ${b.bezet ? `<span class="blok-wie">${veilig(wie(b))}</span>` : '<span class="blok-vrij">vrij</span>'}`;
-  return `<li class="${b.bezet ? 'bezet' : 'vrij'}">${wijzigbaar
+  const vrij = vrijTekst(b);
+  const inhoud = `${uren(b)} ${b.bezet ? `<span class="blok-wie">${veilig(wie(b))}</span> ` : ''}${vrij ? `<span class="${vrij === 'volzet' ? 'klein' : 'blok-vrij'}">${vrij}</span>` : ''}`;
+  return `<li class="${heeftPlaats(b) ? 'vrij' : 'bezet'}">${wijzigbaar
     ? `<button type="button" data-blok="${b.id}" aria-label="${veilig(`Blok ${b.begin}-${b.einde} wijzigen`)}">${inhoud}</button>`
     : inhoud}</li>`;
 }
@@ -42,9 +48,9 @@ const opDag = (z, dag) => z.blokken.filter((b) => b.weekdag === dag);
 
 function telling(z) {
   if (!z.blokken.length) return 'nog geen blokken';
-  const vrij = z.blokken.filter((b) => !b.bezet).length;
+  const vrij = z.blokken.filter(heeftPlaats).length;
   const alle = `${z.blokken.length} ${z.blokken.length === 1 ? 'blok' : 'blokken'}`;
-  return vrij ? `${alle}, waarvan ${vrij} vrij` : `${alle}, allemaal bezet`;
+  return vrij ? `${alle}, waarvan ${vrij} ${z.blokken.some((b) => b.stand?.terreinen > 1) ? 'met plaats' : 'vrij'}` : `${alle}, allemaal bezet`;
 }
 
 function overzichtHtml(z) {
@@ -61,20 +67,28 @@ export function formulierHtml(blok, dag, begin = '') {
     `<option value="${d}"${d === dag ? ' selected' : ''}>${DAGNAMEN[d]}</option>`).join('')}</select></label>
     <label class="veld">Van <input type="time" data-veld="begin" value="${veilig(blok?.begin ?? begin)}"></label>
     <label class="veld">Tot <input type="time" data-veld="einde" value="${veilig(blok?.einde ?? '')}"></label>
+    <label class="veld">Terreinen <input type="number" data-veld="terreinen" min="1" max="6" inputmode="numeric" value="${blok?.terreinen ?? 1}"></label>
     <div class="blokknoppen"><button type="submit">${blok ? 'Bewaren' : 'Toevoegen'}</button>
       ${blok ? '<button type="button" class="stil" data-verwijder>Verwijderen</button>' : ''}
       <button type="button" class="stil" data-annuleer>Annuleren</button></div>
   </form>`;
 }
 
-function wijzigHtml(z, open) {
+/** Eerst wie er traint, dan de uren van het blok zelf: die zijn van iedereen erop. */
+function blokpaneel(blok, dag, zalen, toekennen, reeks) {
+  if (!toekennen) return formulierHtml(blok, dag);
+  return `${ploegenHtml(blok, zalen, toekennen, reeks)}<details class="deel blokzelf"><summary>Het blok zelf wijzigen</summary>
+    <p class="klein">De trainingsuren van een ploeg veranderen hier niet door.</p>${formulierHtml(blok, dag)}</details>`;
+}
+
+function wijzigHtml(z, open, zalen, toekennen) {
   return `<section class="zaal">
-    <p class="klein">Tik op een blok om het te wijzigen. De trainingsuren van een ploeg veranderen daar niet door.</p>
+    <p class="klein">${toekennen ? 'Tik op een blok om er een ploeg op te zetten, of om het blok zelf te wijzigen.' : 'Tik op een blok om het te wijzigen. De trainingsuren van een ploeg veranderen daar niet door.'}</p>
     ${DAGEN.map((d) => {
     const blokken = opDag(z, d);
     const blok = open?.id ? blokken.find((b) => b.id === open.id) : null;
     // Een nieuw blok sluit meestal aan op het vorige.
-    const onder = blok ? formulierHtml(blok, d)
+    const onder = blok ? blokpaneel(blok, d, zalen, toekennen, open.reeks)
       : open?.dag === d ? formulierHtml(null, d, blokken.map((b) => b.einde).sort().pop()) : '';
     return dagHtml(d, blokken, true, onder);
   }).join('')}
@@ -82,10 +96,10 @@ function wijzigHtml(z, open) {
   </section>`;
 }
 
-export function zalenHtml({ zalen, gekozen, open }) {
+export function zalenHtml({ zalen, gekozen, open, toekennen = null }) {
   if (!zalen.length) return '<p class="klein">Nog geen zalen. Voeg er hieronder een toe.</p>';
   const zaal = zalen.find((z) => z.id === gekozen);
-  return zaal ? wijzigHtml(zaal, open) : zalen.map(overzichtHtml).join('');
+  return zaal ? wijzigHtml(zaal, open, zalen, toekennen) : zalen.map(overzichtHtml).join('');
 }
 
 const optie = (z, gekozen) => `<option value="${veilig(z.id)}"${z.id === gekozen ? ' selected' : ''}>${veilig(z.naam)}</option>`;
@@ -112,6 +126,7 @@ export async function laadZalen() {
   }
   staat.zalen = uit.body.zalen;
   staat.sluitingen = uit.body.sluitingen ?? [];
+  staat.toekennen = uit.body.toekennen ?? null;
   if (!staat.zalen.some((z) => z.id === staat.gekozen)) staat.gekozen = '';
   teken();
 
@@ -155,7 +170,7 @@ export function bewaardTekst({ los = [] }) {
 
 async function bewaarBlok(form) {
   const waarde = (veld) => form.querySelector(`[data-veld="${veld}"]`).value;
-  const body = { weekdag: Number(waarde('weekdag')), begin: waarde('begin'), einde: waarde('einde') };
+  const body = { weekdag: Number(waarde('weekdag')), begin: waarde('begin'), einde: waarde('einde'), terreinen: Number(waarde('terreinen')) };
   if (!body.begin || !body.einde) {
     meld('Vul in van wanneer tot wanneer.', true);
     return;
@@ -163,6 +178,44 @@ async function bewaarBlok(form) {
   const id = Number(form.dataset.blokformulier);
   if (id) await doe('/api/admin/zalen/blok/wijzigen', { id, ...body }, bewaardTekst);
   else await doe('/api/admin/zalen/blok', { zaal_id: staat.gekozen, ...body }, () => 'Blok toegevoegd.');
+}
+
+/** Toekennen, verplaatsen of weghalen: eerst tonen wat er gebeurt. Het blok blijft open. */
+async function plan(pad, body, tekst, vraag, klaar) {
+  const mis = (uit) => meld(`Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
+  if (proef.status !== 200) return mis(proef);
+  if (!confirm(`${tekst(proef.body)}\n\n${vraag}`)) return;
+  const uit = await api(pad, 'POST', { ...body, uitvoeren: true }).catch(() => ({ status: 0 }));
+  if (uit.status !== 200) return mis(uit);
+  // Verhuisde de ploeg, dan is het blok van bestemming het volgende om te bekijken.
+  const blok = body.blok_id ?? staat.open?.id;
+  staat.gekozen = staat.zalen.find((z) => z.blokken.some((b) => b.id === blok))?.id ?? staat.gekozen;
+  staat.open = { id: blok };
+  await laadZalen();
+  return meld(klaar(uit.body));
+}
+
+function bewaarPloeg(form) {
+  const waarde = (veld) => form.querySelector(`[data-veld="${veld}"]`)?.value;
+  const body = { begin: waarde('begin'), einde: waarde('einde'), van: waarde('van'), tot: waarde('tot') };
+  const reeks = Number(form.dataset.verplaatsen);
+  if (reeks) {
+    return plan('/api/admin/trainingsreeksen/toekennen', { ...body, blok_id: Number(waarde('blok')), reeks_id: reeks }, planTekst, 'Wijzigen?', (b) => `${b.ploeg} staat op het nieuwe uur.`);
+  }
+  return plan('/api/admin/trainingsreeksen/toekennen', { ...body, blok_id: Number(form.dataset.toekennen), team_guid: waarde('ploeg') }, planTekst, 'Toekennen?',
+    (b) => `${b.ploeg} toegekend: ${b.trainingen} ${b.trainingen === 1 ? 'training' : 'trainingen'} erbij.`);
+}
+
+/** Een ander blok: even lang trainen als nu, vanaf het begin van dat blok. */
+function volgBlok(form) {
+  const blokken = staat.zalen.flatMap((z) => z.blokken);
+  const naar = blokken.find((b) => b.id === Number(form.querySelector('[data-veld="blok"]').value));
+  const reeks = blokken.flatMap((b) => b.reeksen).find((r) => r.id === Number(form.dataset.verplaatsen));
+  const min = (u) => Number(u.slice(0, 2)) * 60 + Number(u.slice(3, 5));
+  const einde = Math.min(min(naar.begin) + min(reeks.einde) - min(reeks.begin), min(naar.einde));
+  form.querySelector('[data-veld="begin"]').value = naar.begin;
+  form.querySelector('[data-veld="einde"]').value = `${String(Math.floor(einde / 60)).padStart(2, '0')}:${String(einde % 60).padStart(2, '0')}`;
 }
 
 async function verwijderBlok(id) {
@@ -255,17 +308,26 @@ export function koppelZaalbeheer() {
       verwijderBlok(Number(knop.closest('form').dataset.blokformulier));
       return;
     }
-    if (knop.hasAttribute('data-annuleer')) staat.open = null;
+    if (knop.dataset.reeksweg) {
+      const vanaf = knop.closest('form').querySelector('[data-veld="van"]').value;
+      plan('/api/admin/trainingsreeksen/weghalen', { reeks_id: Number(knop.dataset.reeksweg), vanaf }, wegTekst, 'Weghalen?', (b) => `${b.ploeg} staat niet meer op dit blok.`);
+      return;
+    }
+    if (knop.dataset.reeks) staat.open.reeks = knop.dataset.reeks === 'nieuw' ? 'nieuw' : Number(knop.dataset.reeks);
+    else if (knop.hasAttribute('data-reeksdicht')) staat.open.reeks = null;
+    else if (knop.hasAttribute('data-annuleer')) staat.open = null;
     else if (knop.dataset.blok) staat.open = { id: Number(knop.dataset.blok) };
     else if (knop.dataset.nieuw) staat.open = { dag: Number(knop.dataset.nieuw) };
     teken();
-    lijf.querySelector('[data-veld="begin"]')?.focus();
+    lijf.querySelector('.blokploegen form [data-veld], .blokploegen button, form [data-veld="begin"]')?.focus();
   });
   lijf.addEventListener('submit', (e) => {
     e.preventDefault();
-    bewaarBlok(e.target);
+    if (e.target.dataset.blokformulier === undefined) bewaarPloeg(e.target);
+    else bewaarBlok(e.target);
   });
   lijf.addEventListener('change', async (e) => {
+    if (e.target.dataset.veld === 'blok') volgBlok(e.target.form);
     if (e.target.id !== 'zaalfeestdagen') return;
     const open = e.target.checked;
     if (!(await doe('/api/admin/zalen/feestdagen', { zaal_id: staat.gekozen, open }, () => (open ? 'De zaal is open op feestdagen.' : 'De zaal is dicht op feestdagen.')))) {

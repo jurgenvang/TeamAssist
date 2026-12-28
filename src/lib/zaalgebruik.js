@@ -1,7 +1,7 @@
 // Wie zit er wanneer in welke zaal? (0.88.0)
 //
-// Eén bron voor drie dingen: het weekoverzicht van alle zalen (S9), de waarschuwing
-// bij een thuiswedstrijd die botst met een training (S10), en het bericht bij een
+// Eén bron voor vier dingen: hoeveel terreinen er nog vrij zijn (S38), het
+// weekoverzicht van alle zalen (S9), de waarschuwing bij een thuiswedstrijd die botst met een training (S10), en het bericht bij een
 // zaalsluiting (S27).
 
 import { brusselDatum, dagTekst, plusDagen } from './klok.js';
@@ -20,20 +20,57 @@ export const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(
 export const alsUur = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const eindeWedstrijd = (begin) => alsUur(Math.min(minuten(begin) + WEDSTRIJD_DUUR, 23 * 60 + 59));
 
-/** Wat er van de zaaluren overblijft. Een gaatje van minder dan een halfuur is niets waard. */
+/** Hoeveel van deze reeksen samen lopen: een van september en een van januari delen een terrein. */
+function samen(lijst) {
+  if (!lijst.some((x) => x.van && x.tot)) return lijst.length;
+  return Math.max(0, ...lijst.map((i) => lijst.filter((j) => j.van <= i.van && j.tot >= i.van).length));
+}
+
+/** Van begin tot einde in stukken waarin niets verandert, met het aantal terreinen en hoeveel er in gebruik zijn. */
+function stukken(begin, einde, blokken, bezet) {
+  const van = minuten(begin);
+  const tot = minuten(einde);
+  const knippen = [...new Set([van, ...[...blokken, ...bezet].flatMap((x) => [minuten(x.begin), minuten(x.einde)]), tot])]
+    .filter((m) => m >= van && m <= tot).sort((x, y) => x - y);
+  return knippen.slice(0, -1).map((m, i) => {
+    const opDit = (x) => minuten(x.begin) <= m && minuten(x.einde) > m;
+    // Twee blokken op hetzelfde uur zijn twee terreinen: zo gaf een club het in voor 0.89.0.
+    const terreinen = blokken.filter(opDit).reduce((som, b) => som + (b.terreinen ?? 1), 0);
+    const erop = bezet.filter(opDit);
+    // Een wedstrijd neemt de hele zaal in (S38).
+    const gebruikt = erop.some((x) => x.soort === 'wedstrijd') ? Math.max(terreinen, samen(erop)) : samen(erop);
+    return { van: m, tot: knippen[i + 1], terreinen, gebruikt };
+  });
+}
+
+/** Hoeveel terreinen er in dat uur zijn, hoeveel ploegen er hoogstens samen staan, en hoeveel er het hele uur vrij blijven. */
+export function terreinstand({ begin, einde }, blokken, bezet) {
+  const delen = stukken(begin, einde, blokken, bezet);
+  return {
+    terreinen: Math.min(...delen.map((d) => d.terreinen)),
+    piek: Math.max(...delen.map((d) => d.gebruikt)),
+    vrij: Math.max(0, Math.min(...delen.map((d) => d.terreinen - d.gebruikt))),
+  };
+}
+
+/**
+ * Wat er van de zaaluren overblijft. Een gaatje van minder dan een halfuur is niets
+ * waard. Zijn er meer terreinen, dan staat erbij hoeveel er nog vrij zijn.
+ */
 export function vrijeUren(blokken, bezet, minstens = 30) {
+  if (!blokken.length) return [];
+  const grens = new Set(blokken.flatMap((b) => [b.begin, b.einde]));
   const uit = [];
-  for (const b of [...blokken].sort((x, y) => (x.begin < y.begin ? -1 : 1))) {
-    let van = minuten(b.begin);
-    const tot = minuten(b.einde);
-    const erin = bezet.filter((x) => minuten(x.begin) < tot && minuten(x.einde) > van).sort((x, y) => minuten(x.begin) - minuten(y.begin));
-    for (const x of erin) {
-      if (minuten(x.begin) - van >= minstens) uit.push({ begin: alsUur(van), einde: x.begin });
-      van = Math.max(van, minuten(x.einde));
-    }
-    if (tot - van >= minstens) uit.push({ begin: alsUur(van), einde: b.einde });
+  for (const d of stukken(blokken.map((b) => b.begin).sort()[0], blokken.map((b) => b.einde).sort().pop(), blokken, bezet)) {
+    const vrij = d.terreinen - d.gebruikt;
+    if (vrij <= 0) continue;
+    const vorig = uit.at(-1);
+    // Een nieuw blok blijft een apart stuk, ook als het aansluit.
+    if (vorig && vorig.tot === d.van && vorig.vrij === vrij && vorig.terreinen === d.terreinen && !grens.has(alsUur(d.van))) vorig.tot = d.tot;
+    else uit.push({ van: d.van, tot: d.tot, vrij, terreinen: d.terreinen });
   }
-  return uit;
+  return uit.filter((d) => d.tot - d.van >= minstens)
+    .map((d) => ({ begin: alsUur(d.van), einde: alsUur(d.tot), ...(d.terreinen > 1 ? { vrij: d.vrij, terreinen: d.terreinen } : {}) }));
 }
 
 const PLOEG = `coalesce(t.naam_kort, t.naam, '?')`;
@@ -63,7 +100,7 @@ export async function weekVan(db, van, seizoen) {
   const vraag = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results ?? [];
   const [zalen, blokken, sluitingen, trainingen, wedstrijden, feestdagen] = await Promise.all([
     vraag(`SELECT id, naam, vbl_acc_guid, open_op_feestdagen FROM zalen WHERE actief = ? ORDER BY naam`, 1),
-    vraag(`SELECT zaal_id, weekdag, begin, einde FROM zaal_blokken WHERE seizoen = ?`, seizoen),
+    vraag(`SELECT zaal_id, weekdag, begin, einde, terreinen FROM zaal_blokken WHERE seizoen = ?`, seizoen),
     vraag(`SELECT zaal_id, van, tot, reden FROM zaal_sluitingen WHERE van <= ? AND tot >= ?`, tot, van),
     vraag(
       `SELECT tr.zaal_id, tr.datum, tr.begin, tr.einde, tr.status, ${PLOEG} AS ploeg FROM trainingen tr

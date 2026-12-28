@@ -16,6 +16,7 @@ const KOLOMMEN = [
   { sleutel: 'begin', label: 'begin' },
   { sleutel: 'einde', label: 'einde' },
   { sleutel: 'seizoen', label: 'seizoen' },
+  { sleutel: 'terreinen', label: 'terreinen' },
 ];
 
 async function alleZalen(db) {
@@ -26,7 +27,7 @@ async function alleZalen(db) {
 async function alleBlokken(db, seizoen) {
   const rijen = await db
     .prepare(
-      `SELECT zb.id, zb.zaal_id, z.naam AS zaal_naam, zb.seizoen, zb.weekdag, zb.begin, zb.einde
+      `SELECT zb.id, zb.zaal_id, z.naam AS zaal_naam, zb.seizoen, zb.weekdag, zb.begin, zb.einde, zb.terreinen
          FROM zaal_blokken zb
          JOIN zalen z ON z.id = zb.zaal_id
         WHERE zb.seizoen = ?`
@@ -49,6 +50,7 @@ export async function zaalsjabloonExporteren(ctx) {
       begin: b.begin,
       einde: b.einde,
       seizoen: b.seizoen,
+      terreinen: String(b.terreinen),
     }));
 
   const csv = csvSchrijven(rijen, KOLOMMEN);
@@ -93,17 +95,18 @@ export async function zaalsjabloonImporteren(ctx) {
   for (const b of plan.nieuweBlokken) {
     const zaalId = b.zaal_id ?? zaalIdOpNaam.get(b.zaal_naam.toLowerCase());
     await db
-      .prepare(`INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde) VALUES (?, ?, ?, ?, ?)`)
-      .bind(zaalId, b.seizoen, b.weekdag, b.begin, b.einde)
+      .prepare(`INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde, terreinen) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(zaalId, b.seizoen, b.weekdag, b.begin, b.einde, b.terreinen)
       .run();
   }
+  for (const b of plan.gewijzigdeBlokken) await db.prepare(`UPDATE zaal_blokken SET terreinen = ? WHERE id = ?`).bind(b.terreinen, b.id).run();
 
   await logSchrijf(db, {
     soort: 'beheer',
     wie: beheerder.id,
     wat: 'zaaluren-sjabloon ingelezen',
     details:
-      `${plan.nieuweZalen.length} nieuwe zalen, ${plan.nieuweBlokken.length} nieuwe blokken, ` +
+      `${plan.nieuweZalen.length} nieuwe zalen, ${plan.nieuweBlokken.length} nieuwe blokken, ${plan.gewijzigdeBlokken.length} met een ander aantal terreinen, ` +
       `${plan.rijfouten.length} rijfouten, ${plan.verdwenenBlokken.length} blokken niet meer in het bestand`,
     afgehandeld: plan.verdwenenBlokken.length ? 0 : 1,
   });

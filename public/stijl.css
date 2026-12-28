@@ -283,6 +283,17 @@
   .zaalkiezer select { max-width: 100%; }
   .blokformulier { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin: .3rem 0 .6rem; padding: .7rem; background: var(--vlak); border-radius: var(--radius); }
   .blokformulier .veld { margin: 0; }
+  .blokploegen { flex: 1 1 100%; min-width: 0; margin: .3rem 0; }
+  .blokploegen h4 { margin: .4rem 0 .2rem; font-size: .92rem; }
+  .blokreeksen { list-style: none; margin: 0 0 .5rem; padding: 0; }
+  .blokreeksen li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .4rem 0; border-top: 1px solid var(--lijn); }
+  .blokreeksen li > span { flex: 1 1 10rem; }
+  .blokploegen > button, .blokreeksen li > button { margin: 0; width: auto; min-height: 40px; }
+  .blokploegen .blokformulier { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+  .blokploegen .blokformulier .veld:has(select) { flex: 1 1 100%; min-width: 0; }
+  .blokformulier select { max-width: 100%; }
+  .blokformulier input[type="number"] { width: 5rem; }
+  .blokzelf { flex: 1 0 100%; }
   .blokknoppen { display: flex; flex-wrap: wrap; gap: .4rem; }
   .blokknoppen button { margin: 0; }
   .veld-vink { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .5rem; }
@@ -1181,3 +1192,13 @@ main a { color: var(--inkt); }
 
 /* Klein, maar groot genoeg om te raken (C22, 0.88.0) */
 button.alslink { min-height: 24px; }
+/* Vraag, probleem of idee (S37, 0.89.0) */
+.meldkeuzes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.meldkeuzes > * { flex: 1 1 14rem; }
+button.meldkeuze { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; width: 100%; margin: 0; padding: .7rem .8rem; text-align: left;
+  background: var(--kaart); color: var(--inkt); border: 1.5px solid var(--lijn); border-radius: 10px; font: inherit; }
+button.meldkeuze[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.meldkeuzes button.meldkeuze { width: auto; }
+.meldbelang { border: 0; margin: .4rem 0; padding: 0; }
+.meldbelang legend { padding: 0; font-size: .88rem; font-weight: 600; }
+.meldtekst { white-space: pre-wrap; overflow-wrap: anywhere; }

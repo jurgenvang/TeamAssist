@@ -7,9 +7,10 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { brusselDatum, isDatum, plusDagen } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
-import { gevolgenSluiting, stuurSluiting, tekstSluiting, weekVan } from '../../lib/zaalgebruik.js';
+import { gevolgenSluiting, stuurSluiting, tekstSluiting, terreinstand, weekVan } from '../../lib/zaalgebruik.js';
+import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
-const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+export const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
 function nieuwId() {
   return `z-${crypto.randomUUID()}`;
@@ -23,27 +24,33 @@ function nieuwId() {
  * Eén plaats voor de regel, zodat de blokjes bij Zaalbeheer en
  * /api/admin/zalen/vrij hetzelfde zeggen.
  */
-export function ploegenOpBlok(blok, reeksen) {
-  return reeksen
-    .filter((r) => r.zaal_id === blok.zaal_id && r.weekdag === blok.weekdag && r.begin < blok.einde && r.einde > blok.begin)
-    .map((r) => r.ploeg);
+export function reeksenOpBlok(blok, reeksen) {
+  return reeksen.filter((r) => r.zaal_id === blok.zaal_id && r.weekdag === blok.weekdag && r.begin < blok.einde && r.einde > blok.begin);
 }
 
-async function actieveReeksen(db, seizoen, zaalId = null) {
+const ploegenOpBlok = (blok, reeksen) => [...new Set(reeksenOpBlok(blok, reeksen).map((r) => r.ploeg))];
+
+/** De blokken van dezelfde zaal en dag: samen bepalen ze hoeveel terreinen er zijn. */
+export const zelfdeDag = (blok, blokken) => blokken.filter((b) => b.zaal_id === blok.zaal_id && b.weekdag === blok.weekdag);
+
+/** Een reeks die al stopte, houdt geen terrein meer bezet; in een seizoen dat voorbij is, telt alles. */
+export async function actieveReeksen(db, seizoen, zaalId = null) {
+  const vandaag = brusselDatum();
   const r = await db
     .prepare(
-      `SELECT r.zaal_id, r.weekdag, r.begin, r.einde, coalesce(t.naam_kort, t.naam, r.team_guid) AS ploeg
+      `SELECT r.id, r.team_guid, r.zaal_id, r.weekdag, r.begin, r.einde, r.van, r.tot, coalesce(t.naam_kort, t.naam, r.team_guid) AS ploeg
          FROM trainingsreeksen r
          LEFT JOIN teams t ON t.guid = r.team_guid AND t.seizoen = r.seizoen
-        WHERE r.seizoen = ?1 AND r.actief = 1 AND r.zaal_id IS NOT NULL ${zaalId ? 'AND r.zaal_id = ?2' : ''}`
+        WHERE r.seizoen = ?1 AND r.actief = 1 AND r.zaal_id IS NOT NULL AND r.tot >= ?2 ${zaalId ? 'AND r.zaal_id = ?3' : ''}
+        ORDER BY r.begin, ploeg`
     )
-    .bind(...(zaalId ? [seizoen, zaalId] : [seizoen]))
+    .bind(...[seizoen, vandaag > grenzenVanSeizoen(seizoen).tot ? '' : vandaag, zaalId].slice(0, zaalId ? 3 : 2))
     .all();
   return r.results ?? [];
 }
 
 export async function zalenTonen(ctx) {
-  const { db, seizoen } = ctx;
+  const { db, seizoen, rechten } = ctx;
   const zalen = await db
     .prepare(`SELECT * FROM zalen WHERE actief = 1 ORDER BY naam`)
     .all();
@@ -61,13 +68,25 @@ export async function zalenTonen(ctx) {
   const perZaal = new Map();
   for (const b of blokken.results ?? []) {
     if (!perZaal.has(b.zaal_id)) perZaal.set(b.zaal_id, []);
+    const erop = reeksenOpBlok(b, reeksen);
     const ploegen = ploegenOpBlok(b, reeksen);
-    perZaal.get(b.zaal_id).push({ ...b, bezet: ploegen.length > 0, ploegen });
+    perZaal.get(b.zaal_id).push({
+      ...b, bezet: ploegen.length > 0, ploegen, stand: terreinstand(b, zelfdeDag(b, blokken.results), erop),
+      reeksen: erop.map(({ id, ploeg, begin, einde, van, tot }) => ({ id, ploeg, begin, einde, van, tot })),
+    });
   }
 
   return json({
     zalen: (zalen.results ?? []).map((z) => ({ ...z, blokken: perZaal.get(z.id) ?? [] })),
     sluitingen: sluitingen.results ?? [],
+    // Een ploeg toekennen (S38) mag wie de trainingen plant; een zaalbeheerder enkel zalen en uren.
+    toekennen: rechten?.mag('trainingen.plannen')
+      ? {
+        ploegen: (await db.prepare(`SELECT guid, coalesce(naam_kort, naam) AS naam, trainingen_vanaf AS vanaf FROM teams WHERE seizoen = ? AND gevolgd = 1 ORDER BY naam_kort, naam`).bind(seizoen.code).all()).results ?? [],
+        grenzen: grenzenVanSeizoen(seizoen.code),
+        vandaag: brusselDatum(),
+      }
+      : null,
   });
 }
 
@@ -90,16 +109,17 @@ export async function zaalAanmaken(ctx) {
 const UUR = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Waarom dit geen geldig blok is, of null. */
-function bezwaarTegenBlok({ weekdag, begin, einde } = {}) {
+function bezwaarTegenBlok({ weekdag, begin, einde, terreinen } = {}) {
   if (!weekdag || !begin || !einde) return 'weekdag, begin en einde zijn verplicht';
   if (!Number.isInteger(weekdag) || weekdag < 1 || weekdag > 7) return 'weekdag moet 1 (maandag) tot 7 (zondag) zijn';
   if (!UUR.test(begin) || !UUR.test(einde)) return 'begin en einde moeten een uur zijn, zoals 18:30';
   if (einde <= begin) return 'einde moet na begin liggen';
+  if (terreinen !== undefined && (!Number.isInteger(terreinen) || terreinen < 1 || terreinen > 6)) return 'het aantal terreinen moet 1 tot 6 zijn';
   return null;
 }
 
 /**
- * POST /api/admin/zalen/blok/wijzigen  { id, weekdag, begin, einde }
+ * POST /api/admin/zalen/blok/wijzigen  { id, weekdag, begin, einde, terreinen? }
  *
  * De trainingsuren van een ploeg blijven staan (zie blokVerwijderen). `los`
  * zegt welke ploegen op het oude blok trainden en niet op het nieuwe, zodat
@@ -117,15 +137,15 @@ export async function blokWijzigen(ctx) {
     .bind(body.id, seizoen.code)
     .first();
   if (!oud) return fout(404, 'dat blok bestaat niet meer');
-  const { weekdag, begin, einde } = body;
-  await db.prepare(`UPDATE zaal_blokken SET weekdag = ?, begin = ?, einde = ? WHERE id = ?`).bind(weekdag, begin, einde, oud.id).run();
+  const { weekdag, begin, einde, terreinen = oud.terreinen } = body;
+  await db.prepare(`UPDATE zaal_blokken SET weekdag = ?, begin = ?, einde = ?, terreinen = ? WHERE id = ?`).bind(weekdag, begin, einde, terreinen, oud.id).run();
 
   const reeksen = await actieveReeksen(db, seizoen.code, oud.zaal_id);
   const erop = new Set(ploegenOpBlok({ ...oud, weekdag, begin, einde }, reeksen));
   const los = [...new Set(ploegenOpBlok(oud, reeksen))].filter((p) => !erop.has(p));
   await logSchrijf(db, {
     soort: 'beheer', wie: persoon.id, wat: 'zaalblok gewijzigd',
-    details: `${oud.naam}: ${DAG[oud.weekdag]} ${oud.begin}-${oud.einde} → ${DAG[weekdag]} ${begin}-${einde}`,
+    details: `${oud.naam}: ${DAG[oud.weekdag]} ${oud.begin}-${oud.einde} → ${DAG[weekdag]} ${begin}-${einde}${terreinen === oud.terreinen ? '' : `, ${terreinen} ${terreinen === 1 ? 'terrein' : 'terreinen'}`}`,
   });
   return json({ id: oud.id, los });
 }
@@ -133,7 +153,7 @@ export async function blokWijzigen(ctx) {
 export async function blokAanmaken(ctx) {
   const { db, persoon, request, seizoen } = ctx;
   const body = await leesJson(request);
-  const { zaal_id, weekdag, begin, einde } = body ?? {};
+  const { zaal_id, weekdag, begin, einde, terreinen = 1 } = body ?? {};
   if (!zaal_id) return fout(400, 'zaal_id ontbreekt');
   const bezwaar = bezwaarTegenBlok(body);
   if (bezwaar) return fout(400, bezwaar);
@@ -143,10 +163,10 @@ export async function blokAanmaken(ctx) {
 
   const uit = await db
     .prepare(
-      `INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde)
-            VALUES (?, ?, ?, ?, ?)`
+      `INSERT INTO zaal_blokken (zaal_id, seizoen, weekdag, begin, einde, terreinen)
+            VALUES (?, ?, ?, ?, ?, ?)`
     )
-    .bind(zaal_id, seizoen.code, weekdag, begin, einde)
+    .bind(zaal_id, seizoen.code, weekdag, begin, einde, terreinen)
     .run();
 
   await logSchrijf(db, {
@@ -172,7 +192,7 @@ export async function blokVerwijderen(ctx) {
   return json({ id });
 }
 
-/** Welke blokken van een zaal in een gegeven week nog niet aan een reeks hangen. */
+/** Welke blokken van een zaal nog een terrein vrij hebben. */
 export async function vrijeBlokken(ctx) {
   const { db, request, seizoen } = ctx;
   const zaalId = new URL(request.url).searchParams.get('zaal');
@@ -184,7 +204,7 @@ export async function vrijeBlokken(ctx) {
     .all();
 
   const reeksen = await actieveReeksen(db, seizoen.code, zaalId);
-  const vrij = (blokken.results ?? []).filter((b) => ploegenOpBlok(b, reeksen).length === 0);
+  const vrij = (blokken.results ?? []).filter((b) => terreinstand(b, zelfdeDag(b, blokken.results), reeksenOpBlok(b, reeksen)).vrij > 0);
 
   return json({ vrij });
 }

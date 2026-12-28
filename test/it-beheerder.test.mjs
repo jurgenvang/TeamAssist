@@ -71,8 +71,8 @@ test('een IT-beheerder komt aan geen enkele route met personen, ploegen of rolle
   const ivo = await rechten(zetKlaar(), 'ivo');
   const open = ROUTES.filter((r) => r.recht && ivo.mag(r.recht)).map((r) => `${r.methode} ${r.pad}`).sort();
   assert.deepEqual(open, [
-    'GET /api/admin/backup', 'GET /api/admin/backup/tabel', 'GET /api/admin/instellingen', 'GET /api/admin/logboek', 'GET /api/admin/mails',
-    'GET /api/admin/modules', 'GET /api/admin/taken', 'POST /api/admin/backup/terugzetten', 'POST /api/admin/instellingen', 'POST /api/admin/logboek/afvinken', 'POST /api/admin/logboek/alles-afvinken',
+    'GET /api/admin/backup', 'GET /api/admin/backup/tabel', 'GET /api/admin/instellingen', 'GET /api/admin/logboek', 'GET /api/admin/mails', 'GET /api/admin/meldingen',
+    'GET /api/admin/modules', 'GET /api/admin/taken', 'POST /api/admin/backup/terugzetten', 'POST /api/admin/instellingen', 'POST /api/admin/logboek/afvinken', 'POST /api/admin/logboek/alles-afvinken', 'POST /api/admin/meldingen',
     'POST /api/admin/modules',
   ]);
   const beheer = zichtbareTabbladen(ivo.overzicht()).filter((t) => t.groep === 'beheer').map((t) => t.id);

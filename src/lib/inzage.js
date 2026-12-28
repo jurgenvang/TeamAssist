@@ -131,6 +131,12 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
+    naam: 'Meldingen over de app', tabellen: ['app_meldingen'], priveVoorOuder: true, wie: 'Wie de techniek van de app opvolgt, zonder je naam.',
+    hoelang: 'Tot een jaar nadat ze afgesloten is, of tot je vertrek. Daarna blijft ze zonder je naam bewaard.',
+    sql: `SELECT aangemaakt, CASE soort WHEN 'idee' THEN 'idee' ELSE 'probleem' END AS soort, titel, uitleg, gebeurd, belang, scherm, versie, toestel, rol, status, prioriteit, antwoord, gewijzigd
+            FROM app_meldingen WHERE persoon_id = ?1 ORDER BY id DESC`,
+  },
+  {
     naam: 'Mijn club', tabellen: ['mijnclub_ploegen'], wie: 'Niemand anders.', hoelang: TOT_VERTREK,
     sql: `SELECT DISTINCT coalesce((SELECT t.naam FROM teams t WHERE t.guid = m.team_guid ORDER BY t.seizoen DESC LIMIT 1), m.team_guid) AS ploeg,
                  ${jaNee('m.tonen')} AS tonen, ${jaNee('m.op_de_hoogte')} AS 'op de hoogte' FROM mijnclub_ploegen m WHERE m.persoon_id = ?1 ORDER BY ploeg`,

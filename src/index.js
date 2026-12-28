@@ -103,6 +103,8 @@ import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/a
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
+import { reeksToekennen, reeksWeghalen } from './routes/admin/reekstoekennen.js';
+import { appMeldingenExtern, appMeldingenTonen, appMeldingZetten, meldingenVanMij, meldingMaken } from './routes/appmeldingen.js';
 import { trainingsstartTonen, trainingsstartBewaren } from './routes/admin/trainingsstart.js';
 import { trainingWijzigen } from './routes/admin/trainingwijzigen.js';
 import { trainingToevoegen } from './routes/admin/trainingtoevoegen.js';
@@ -190,6 +192,9 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/toestemming', doe: toestemmingZetten },
   { methode: 'POST', pad: '/api/mij/oudervraag', enkelZelf: true, doe: ouderVragen },
   { methode: 'POST', pad: '/api/mij/gegevens/vraag', enkelZelf: true, doe: vraagAanClub },
+  // Over de club naar de beheerders, over de app in de lijst (S37, 0.89.0).
+  { methode: 'GET', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingenVanMij },
+  { methode: 'POST', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingMaken },
   { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
   { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
@@ -277,6 +282,7 @@ export const ROUTES = [
   // Van buitenaf lezen (0.37.0). Publiek, maar met een eigen sleutel: in de
   // header (extern) of in de URL (kalender, want een agenda-app kan geen
   // header meesturen). Het pad van de kalender bevat de sleutel: een prefix.
+  { methode: 'GET', pad: '/api/extern/meldingen', publiek: true, doe: appMeldingenExtern },
   { methode: 'GET', pad: '/api/extern/aanduidingen', publiek: true, doe: externeAanduidingen },
   // Alles uit Mijn agenda (0.57.0), vóór de kortere prefix eronder.
   { methode: 'GET', pad: '/api/kalender/alles/', prefix: true, publiek: true, doe: kalenderAlles },
@@ -371,6 +377,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/rollen', recht: 'personen.beheren', doe: rollenTonen },
   { methode: 'GET', pad: '/api/admin/personen/bereik', recht: 'personen.beheren', doe: bereikTonen },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'leden.beheren', doe: zonderPloeg },
+  { methode: 'GET', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingenTonen },
+  { methode: 'POST', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingZetten },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/oudervragen', recht: 'personen.beheren', doe: ouderVragenTonen },
   { methode: 'POST', pad: '/api/admin/oudervragen', recht: 'personen.beheren', enkelZelf: true, doe: ouderVraagBeslissen },
@@ -450,6 +458,9 @@ export const ROUTES = [
     doe: reeksenTonen,
   },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen', recht: 'trainingen.plannen', doe: reeksAanmaken },
+  // Vanuit Zaalbeheer: een ploeg op een blok, naar een ander of eraf (S38, 0.89.0).
+  { methode: 'POST', pad: '/api/admin/trainingsreeksen/toekennen', recht: 'trainingen.plannen', doe: reeksToekennen },
+  { methode: 'POST', pad: '/api/admin/trainingsreeksen/weghalen', recht: 'trainingen.plannen', doe: reeksWeghalen },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/stoppen', recht: 'trainingen.plannen', doe: reeksStoppen },
   {
     methode: 'POST',

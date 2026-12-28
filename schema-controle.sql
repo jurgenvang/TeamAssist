@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.88.1)
+-- TeamAssist — controle op de databankstructuur (versie 0.89.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -19,6 +19,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_activiteit_antwoorden_persoon'),
   ('index', 'idx_activiteiten_datum'),
   ('index', 'idx_afwezigheden_persoon'),
+  ('index', 'idx_app_meldingen_persoon'),
+  ('index', 'idx_app_meldingen_status'),
   ('index', 'idx_berichten_persoon'),
   ('index', 'idx_coach_vergoeding_maand'),
   ('index', 'idx_coach_vergoeding_persoon'),
@@ -63,6 +65,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'activiteit_ploegen'),
   ('table', 'activiteiten'),
   ('table', 'afwezigheden'),
+  ('table', 'app_meldingen'),
   ('table', 'berichten'),
   ('table', 'bond_accounts'),
   ('table', 'bond_controles'),
@@ -182,6 +185,22 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('afwezigheden', 'toelichting'),
   ('afwezigheden', 'door'),
   ('afwezigheden', 'opgegeven_op'),
+  ('app_meldingen', 'id'),
+  ('app_meldingen', 'soort'),
+  ('app_meldingen', 'titel'),
+  ('app_meldingen', 'uitleg'),
+  ('app_meldingen', 'gebeurd'),
+  ('app_meldingen', 'belang'),
+  ('app_meldingen', 'scherm'),
+  ('app_meldingen', 'versie'),
+  ('app_meldingen', 'toestel'),
+  ('app_meldingen', 'rol'),
+  ('app_meldingen', 'persoon_id'),
+  ('app_meldingen', 'status'),
+  ('app_meldingen', 'prioriteit'),
+  ('app_meldingen', 'antwoord'),
+  ('app_meldingen', 'aangemaakt'),
+  ('app_meldingen', 'gewijzigd'),
   ('berichten', 'id'),
   ('berichten', 'persoon_id'),
   ('berichten', 'kanaal'),
@@ -601,6 +620,7 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('zaal_blokken', 'weekdag'),
   ('zaal_blokken', 'begin'),
   ('zaal_blokken', 'einde'),
+  ('zaal_blokken', 'terreinen'),
   ('zaal_botsingen', 'training_id'),
   ('zaal_botsingen', 'wedstrijd_guid'),
   ('zaal_botsingen', 'gemeld_op'),
@@ -639,7 +659,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.88.1' AS naam
+       'structuur versie 0.89.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

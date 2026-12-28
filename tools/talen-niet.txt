@@ -429,3 +429,28 @@ zonder code
 {}T{}:00Z
 {}namens={}
 — ook geen ouder met een adres
+{} blokken met een ander aantal terreinen
+vraag aan de club
+status NOT IN ('klaar', 'niet')
+iPhone
+iPad
+Android
+Windows
+Mac
+Linux
+Edge
+Firefox
+Samsung Internet
+Chrome
+Safari
+onbekend toestel
+op het beginscherm
+{}De vraag staat open in het logboek tot je ze afhandelt.
+User-Agent
+id, soort, titel, uitleg, gebeurd, belang, scherm, versie, toestel, rol, status, prioriteit, antwoord, aangemaakt
+die melding bestaat niet
+onbekende status
+onbekende prioriteit
+Authorization
+ontbrekende of onjuiste sleutel
+1 = klein, 2 = lastig of vaak nuttig, 3 = kan niet verder of zeer nuttig

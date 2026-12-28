@@ -24,7 +24,7 @@ export const VERWIJZINGEN = [
   ['mijnclub_ploegen', 'persoon_id'], ['vervoer_autos', 'persoon_id'], ['vervoer_passagiers', 'persoon_id'],
   ['activiteiten', 'gemaakt_door'], ['activiteit_antwoorden', 'persoon_id'], ['activiteit_antwoorden', 'door'],
   ['coach_vast', 'persoon_id'], ['coach_maanden', 'afgesloten_door'], ['coach_vergoeding_regels', 'persoon_id'],
-  ['ledenbestand_invoer', 'door'],
+  ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
 ];
 
 /** Wat de beheerder per veld kan kiezen. */

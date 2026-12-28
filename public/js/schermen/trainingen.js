@@ -279,6 +279,7 @@ export async function uploadZaalsjabloon() {
   const stukken = [
     `${plan.nieuweZalen.length} nieuwe zalen: ${plan.nieuweZalen.join(', ') || '—'}`,
     `${plan.nieuweBlokken.length} nieuwe blokken`,
+    `${plan.gewijzigdeBlokken.length} blokken met een ander aantal terreinen`,
     `${plan.ongewijzigd.length} ongewijzigd`,
   ];
   if (plan.rijfouten.length) {

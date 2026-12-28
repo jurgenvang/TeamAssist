@@ -8,8 +8,8 @@
 // er iets bewaard en vertrekt er iets.
 //
 // Een bezette zaal is een waarschuwing, geen weigering: in een sporthal met drie
-// terreinen trainen drie ploegen op hetzelfde uur, en de app kent de terreinen
-// niet. Hetzelfde principe als bij de botsingen in Mijn agenda.
+// terreinen trainen drie ploegen op hetzelfde uur. Sinds 0.89.0 kent de app het
+// aantal terreinen van een blok, en zwijgt ze tot die op zijn. Hetzelfde principe als bij de botsingen in Mijn agenda.
 
 import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout, leesJson } from '../../lib/http.js';
@@ -20,7 +20,7 @@ import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst, isDatum } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
-import { minuten, WEDSTRIJD_DUUR } from '../../lib/zaalgebruik.js';
+import { minuten, terreinstand, WEDSTRIJD_DUUR } from '../../lib/zaalgebruik.js';
 import { meldZaalbeheer, zaalbeheerders } from '../../lib/zaalbeheer.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
@@ -138,11 +138,14 @@ export async function waarschuwingenVoor(db, training, na) {
       .bind(na.datum, training.id, na.begin, na.einde, na.zaal_id, training.team_guid, training.seizoen)
       .all()
   ).results ?? [];
-  for (const t of trainingen) {
-    const eigen = t.team_guid === training.team_guid;
-    uit.push(eigen
-      ? `De ploeg heeft dan al een andere training (${t.begin}–${t.einde}).`
-      : `De zaal is bezet: ${ploegNaam(t)} traint er van ${t.begin} tot ${t.einde}.`);
+  for (const t of trainingen.filter((x) => x.team_guid === training.team_guid)) uit.push(`De ploeg heeft dan al een andere training (${t.begin}–${t.einde}).`);
+  const anderen = trainingen.filter((x) => x.team_guid !== training.team_guid);
+  if (anderen.length) {
+    const blokken = (await db.prepare(`SELECT begin, einde, terreinen FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? AND weekdag = ?`).bind(na.zaal_id, training.seizoen, isoWeekdag(na.datum)).all()).results ?? [];
+    // Buiten de zaaluren weet de app het niet: dan is er één terrein.
+    const { terreinen, piek } = terreinstand(na, blokken, anderen);
+    if (terreinen > 1 && piek >= terreinen) uit.push(`Alle ${terreinen} terreinen zijn bezet: ${[...new Set(anderen.map(ploegNaam))].join(', ')}.`);
+    else if (terreinen <= 1) for (const t of anderen) uit.push(`De zaal is bezet: ${ploegNaam(t)} traint er van ${t.begin} tot ${t.einde}.`);
   }
 
   const zaal = na.zaal_id

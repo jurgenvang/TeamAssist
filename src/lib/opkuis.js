@@ -111,7 +111,11 @@ export async function kuisWachtrijOp(db) {
 export async function kuisInvoerOp(db) {
   const a = await db.prepare(`DELETE FROM ledenbestand_invoer WHERE tijdstip < datetime('now', '-30 days')`).run();
   const b = await db.prepare(`DELETE FROM mail_problemen WHERE tijdstip < datetime('now', ?)`).bind(`-${BERICHTEN_DAGEN} days`).run();
-  return (a.meta?.changes ?? 0) + (b.meta?.changes ?? 0);
+  // Een melding over de app die al een jaar afgesloten is (0.89.0): van wie ze kwam, doet er niet meer toe.
+  const c = await db
+    .prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id IS NOT NULL AND status IN ('klaar', 'niet') AND coalesce(gewijzigd, aangemaakt) < datetime('now', '-365 days')`)
+    .run();
+  return (a.meta?.changes ?? 0) + (b.meta?.changes ?? 0) + (c.meta?.changes ?? 0);
 }
 
 /**
@@ -185,6 +189,8 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`UPDATE activiteiten SET gemaakt_door = NULL WHERE gemaakt_door = ?`).bind(id).run();
     await db.prepare(`DELETE FROM coach_vast WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM ouder_vragen WHERE kind_id = ? OR aanvrager_id = ?`).bind(id, id).run();
+    // Sinds 0.89.0: het probleem blijft nuttig, van wie het kwam niet.
+    await db.prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE personen SET foto_door = NULL WHERE foto_door = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 
