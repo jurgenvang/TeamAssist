@@ -153,6 +153,8 @@ db._sqlite.exec(`
     ('supabase-ping', datetime('now', '-70 minutes'), 'ok', 'wakker, geschreven'),
     ('supabase-ping', datetime('now', '-10 minutes'), 'ok', 'wakker, geschreven');
   INSERT INTO personen (id, voornaam, achternaam, aangemaakt) VALUES ('weg1', 'Wim', 'Weg', '2025-01-01 10:00:00'), ('weg2', 'Wendy', 'Weg <b>', '2025-01-01 10:00:00');
+  UPDATE personen SET straat = 'KERKSTRAAT 5 bus 2', postcode = 'B-3000', gemeente = 'leuven' WHERE id = 'petra';
+  UPDATE personen SET tel_gsm = '0471 22 23 (werk)' WHERE id = 'yara';
   UPDATE personen SET lid_nr = '1' || substr('00000' || rowid * 7919, -5) WHERE id <> 'nul';
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
 `);
@@ -638,6 +640,17 @@ if (tabs.includes('personen')) {
     if (waarde === 'COACH') await foto('personen-filter');
     await p.selectOption(`#${id}`, '');
   }
+  // Gelijkzetten (0.76.0): bekijken, uitvoeren, en vanaf de lijst naar de fiche.
+  await p.$eval('#contactgelijk', (d) => { d.open = true; }); await p.click('#contactgelijkbekijken'); await p.waitForTimeout(400);
+  console.log(`  gelijkzetten: ${await tekst('#contactgelijkmelding')} ${await tekst('#contactgelijklijst')}`);
+  await foto('gelijkzetten');
+  await p.click('#contactgelijkuitvoeren'); await p.waitForTimeout(400);
+  console.log(`    ${await tekst('#contactgelijkmelding')}`);
+  // Rollen (0.76.0): een naam opent de fiche.
+  await naarTab('rollen'); await p.waitForTimeout(400); await foto('rollen');
+  await p.click('#rollenoverzicht [data-persoon]'); await p.waitForTimeout(400);
+  await eis('een naam bij Rollen opent geen fiche', '#persoonkop'); await p.keyboard.press('Escape');
+  await naarTab('personen');
   await p.fill('#zoekterm', 'Anna'); await p.waitForTimeout(700);
   await p.click('#zoeklijf button'); await p.waitForTimeout(500);
   await eis('de fiche opent niet', '#persoonkop');
@@ -645,6 +658,12 @@ if (tabs.includes('personen')) {
   await meet('fiche'); await p.screenshot({ path: `${UIT}/fiche.png` });
   await p.click('#persoonwijzigen'); await p.waitForTimeout(200);
   await meet('fiche-wijzigen'); await p.screenshot({ path: `${UIT}/fiche-wijzigen.png` });
+  // Het veld toont wat er bewaard wordt (0.76.0).
+  await p.fill('[data-veld=tel_gsm]', '0470'); await p.press('[data-veld=tel_gsm]', 'Tab');
+  if (await p.$eval('[data-veld=tel_gsm]', (x) => x.checkValidity())) fouten.push('een half nummer geeft geen fout');
+  await p.fill('[data-veld=tel_gsm]', '0471/22.23.24'); await p.press('[data-veld=tel_gsm]', 'Tab');
+  await p.fill('[data-veld=straat]', 'BONDGENOTENLAAN 12a bus 3'); await p.press('[data-veld=straat]', 'Tab');
+  console.log(`  invoer: ${await p.$$eval('#persoonvelden input', (x) => x.map((y) => y.value).join(' | '))}`);
   await p.fill('[data-veld="gemeente"]', 'Leuven'); await p.click('#persoonbewaren'); await p.waitForTimeout(500);
   console.log(`  fiche bewaard: ${await tekst('#persoonmelding')}`);
   await eis('geen melding na het bewaren', '#persoonmelding');

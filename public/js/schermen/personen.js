@@ -2,8 +2,10 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig, rolNaam } from '../hulp.js';
+import { koppelContactvelden } from '../contactvelden.js';
 import { bijSluitenVan, openPaneel } from '../paneel.js';
 import { ficheGewijzigd, toonPersoon } from './persoon.js';
+import { laadRollen } from './rollen.js';
 
 const FILTERS = { ploeg: 'filterploeg', rol: 'filterrol', mist: 'filtermist' };
 const ROLLEN = ['SPELER', 'OUVO', 'COACH', 'COORD', 'PLOEGV', 'YO', 'YOPLUS', 'YOADM', 'FINADM', 'ITADM', 'ADMIN', 'BACKUP'];
@@ -134,9 +136,10 @@ export function koppelPersonen() {
     if (knop) toonPersoon(knop.dataset.persoon);
   });
   // De lijst klopt pas weer als wat er op de fiche wijzigde, erin staat.
-  bijSluitenVan('persoon', () => { if (ficheGewijzigd()) zoekPersonen(); });
+  bijSluitenVan('persoon', () => { if (ficheGewijzigd()) { zoekPersonen(); if (!el('tab-rollen').hidden) laadRollen(); } });
   el('persoonnieuwknop').addEventListener('click', () => openNieuw());
   el('persoonnieuwform').addEventListener('submit', (e) => { e.preventDefault(); voegToe(false); });
+  koppelContactvelden(el('persoonnieuwform'), (vak) => vak.name);
   // Een andere naam is een andere vraag.
   el('persoonnieuwform').addEventListener('input', () => { vraagToch([]); el('persoonnieuwmelding').hidden = true; });
   el('persoonnieuwtoch').addEventListener('click', () => voegToe(true));
@@ -188,4 +191,37 @@ async function zetWeg() {
 export function koppelZonderPloeg() {
   el('zonderploeg').addEventListener('toggle', laadZonderPloeg);
   el('zonderploegweg').addEventListener('click', zetWeg);
+}
+
+// --- Telefoonnummers en adressen gelijkzetten (0.76.0) ------------------------
+
+export function gelijkHtml({ wijzigen, nakijken }) {
+  const lijst = (kop, rijen) => (rijen.length ? `<h3>${kop} (${rijen.length})</h3><ul class="lijst-rijen">${rijen.join('')}</ul>` : '');
+  const rij = (p, tekst) => `<li><button type="button" class="alslink" data-persoon="${veilig(p.id)}">${veilig(p.naam || 'Zonder naam')}</button> <span class="klein">${tekst}</span></li>`;
+  return lijst('Zelf nakijken', nakijken.map((p) => rij(p, veilig(p.fouten.join('; '))))) +
+    lijst('Wordt aangepast', wijzigen.map((p) => rij(p, `${veilig(p.was)} → ${veilig(p.wordt)}`)));
+}
+
+async function gelijkzetten(uitvoeren) {
+  const knoppen = [el('contactgelijkbekijken'), el('contactgelijkuitvoeren')];
+  for (const k of knoppen) k.disabled = true;
+  const uit = await api(`/api/admin/personen/gelijkzetten${uitvoeren ? '?uitvoeren=1' : ''}`, 'POST', {}).catch(() => ({ status: 0 }));
+  for (const k of knoppen) k.disabled = false;
+  if (uit.status !== 200) return toon('contactgelijkmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  const { wijzigen, nakijken } = uit.body;
+  el('contactgelijkuitvoeren').hidden = uitvoeren || !wijzigen.length;
+  el('contactgelijklijst').innerHTML = gelijkHtml({ wijzigen: uitvoeren ? [] : wijzigen, nakijken });
+  const aantal = wijzigen.length === 1 ? '1 persoon' : `${wijzigen.length} personen`;
+  const rest = nakijken.length ? ` Bij ${nakijken.length} kan de app iets niet lezen; dat blijft zoals het is.` : '';
+  toon('contactgelijkmelding', uitvoeren ? `${aantal} aangepast.${rest}`
+    : wijzigen.length ? `Er is nog niets gewijzigd. Aan te passen: ${aantal}.${rest}` : `Er valt niets aan te passen.${rest}`);
+}
+
+export function koppelGelijkzetten() {
+  el('contactgelijkbekijken').addEventListener('click', () => gelijkzetten(false));
+  el('contactgelijkuitvoeren').addEventListener('click', () => gelijkzetten(true));
+  el('contactgelijklijst').addEventListener('click', (e) => {
+    const id = e.target.closest('[data-persoon]')?.dataset.persoon;
+    if (id) toonPersoon(id);
+  });
 }

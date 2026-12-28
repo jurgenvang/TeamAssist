@@ -14,7 +14,8 @@ import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
 import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
-import { koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
+import { koppelRollen, laadRollen } from './schermen/rollen.js';
+import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
 import { laadMails } from './schermen/mails.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
@@ -186,6 +187,9 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'logboek') {
     laadLogboek(Object.hasOwn(rechten ?? {}, 'techniek.beheren'));
+  }
+  if (tab === 'rollen') {
+    laadRollen();
   }
   if (tab === 'personen') {
     laadPersonen();
@@ -507,6 +511,8 @@ el('sjabloondownload').addEventListener('click', downloadSjabloon);
 el('sjabloonupload').addEventListener('click', uploadSjabloon);
 koppelPersonen();
 koppelZonderPloeg();
+koppelGelijkzetten();
+koppelRollen();
 koppelAanmeldingen();
 koppelZaalbeheer();
 el('periodemaken').addEventListener('click', maakPeriode);

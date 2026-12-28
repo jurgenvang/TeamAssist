@@ -6,6 +6,8 @@
 // op één plaats — twee kopieën van deze logica zouden vroeg of laat
 // uiteenlopen.
 
+import { maakGelijk } from '../../public/js/contact.js';
+
 // Wat aangepast mag worden, en welke bron-vlag daarbij hoort. Velden die de
 // bond levert en die de club niet hoort te wijzigen — de relatie-GUID, het
 // lidnummer, de naam zoals de bond ze geeft — staan hier bewust niet in.
@@ -28,6 +30,20 @@ export function schoon(waarde) {
   if (waarde === null || waarde === undefined) return null;
   const tekst = String(waarde).trim();
   return tekst === '' ? null : tekst;
+}
+
+/**
+ * De aangeboden velden in de vorm waarin ze bewaard worden, met wat er niet aan
+ * klopt. Elke weg naar `personen` gaat hierdoor: anders vergelijkt het sjabloon
+ * '0470123456' met '+32 470 12 34 56' en lijkt iedereen gewijzigd.
+ *
+ * Het adres in kleine letters: zo staat het ook in het token, en met een
+ * hoofdletter erin raakte die persoon niet binnen.
+ */
+export function klaarmaken(aangeboden, bestaand = {}) {
+  const { velden, fouten } = maakGelijk(aangeboden, bestaand);
+  if (velden.email) velden.email = velden.email.toLowerCase();
+  return { velden, fouten: [...controleer(velden), ...fouten.map((f) => f.tekst)] };
 }
 
 export function controleer(velden) {
@@ -104,13 +120,10 @@ async function isEnigeBeheerder(db, id) {
  * Een tikfout kan dan niet meer, dus ook de enige beheerder mag.
  */
 export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}) {
-  // Een adres altijd in kleine letters: zo staat het ook in het token, en met
-  // een hoofdletter erin raakte die persoon niet binnen.
-  const velden = aangeboden.email ? { ...aangeboden, email: aangeboden.email.toLowerCase() } : aangeboden;
   const bestaand = await db.prepare(`SELECT * FROM personen WHERE id = ?`).bind(id).first();
   if (!bestaand) return { fout: 'bestaat niet' };
 
-  const fouten = controleer(velden);
+  const { velden, fouten } = klaarmaken(aangeboden, bestaand);
   if (fouten.length) return { fout: fouten.join('; ') };
 
   const { gewijzigd, bronnen } = berekenWijziging(bestaand, velden);

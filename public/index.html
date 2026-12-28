@@ -403,6 +403,15 @@
         <div id="aanmeldingenmelding" class="melding" role="status" hidden></div>
       </details>
 
+      <details class="deel" id="contactgelijk">
+        <summary>Telefoonnummers en adressen gelijkzetten</summary>
+        <p class="klein">Elk nummer als +32 470 12 34 56, en straat en gemeente met hoofdletters. Nieuwe gegevens gaan vanzelf goed; dit is voor wat er al stond.</p>
+        <button type="button" class="stil" id="contactgelijkbekijken">Bekijken</button>
+        <button type="button" id="contactgelijkuitvoeren" hidden>Gelijkzetten</button>
+        <div id="contactgelijkmelding" class="melding" role="status" hidden></div>
+        <div id="contactgelijklijst"></div>
+      </details>
+
       <details class="deel" id="zonderploeg">
         <summary>Wie hoort nergens meer bij?</summary>
         <p class="klein">Dit seizoen in geen enkele ploeg, zonder rol, en geen ouder van iemand die er wel bij hoort. Vink aan wie weg mag. Die persoon kan zich meteen niet meer aanmelden, en wordt na 180 dagen gewist. Tot dan kan je het terugdraaien op de fiche.</p>
@@ -410,6 +419,13 @@
         <button type="button" id="zonderploegweg" hidden>Op te verwijderen zetten</button>
         <div id="zonderploegmelding" class="melding" role="status" hidden></div>
       </details>
+    </section>
+
+    <!-- Rollen (0.76.0); gevuld door rollen.js -->
+    <section id="tab-rollen" hidden>
+      <h2>Rollen</h2>
+      <p class="klein">Wie welke rol heeft dit seizoen, en wat die rol mag. Tik op iemand om een rol te geven of weg te nemen.</p>
+      <div id="rollenoverzicht"></div>
     </section>
 
     <!-- Logboek (0.48.0), zoals in YOAssist -->
@@ -1133,7 +1149,7 @@
           <label class="veld"><span>Voornaam</span><input type="text" name="voornaam" maxlength="100" autocomplete="off" required></label>
           <label class="veld"><span>Achternaam</span><input type="text" name="achternaam" maxlength="100" autocomplete="off" required></label>
           <label class="veld breed"><span>E-mailadres (nodig om aan te melden)</span><input type="email" name="email" maxlength="100" autocomplete="off"></label>
-          <label class="veld"><span>Gsm</span><input type="tel" name="tel_gsm" maxlength="100" autocomplete="off"></label>
+          <label class="veld"><span>Gsm</span><input type="tel" name="tel_gsm" placeholder="+32 470 12 34 56" maxlength="100" autocomplete="off"></label>
           <label class="veld"><span>Geboortedatum</span><input type="date" name="geboortedatum"></label>
         </div>
         <button type="submit">Toevoegen</button>

@@ -70,6 +70,8 @@ import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
 import { ledenSync } from './routes/admin/leden.js';
+import { rollenTonen } from './routes/admin/rollen.js';
+import { contactGelijkzetten } from './routes/admin/contact.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
 import {
   persoonTonen, persoonBewaren, persoonActief, persoonNieuw, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
@@ -305,6 +307,8 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: teamLeden,
   },
+  { methode: 'POST', pad: '/api/admin/personen/gelijkzetten', recht: 'personen.beheren', doe: contactGelijkzetten },
+  { methode: 'GET', pad: '/api/admin/rollen', recht: 'personen.beheren', doe: rollenTonen },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },

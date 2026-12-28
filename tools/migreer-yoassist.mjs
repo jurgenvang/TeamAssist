@@ -28,6 +28,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { telefoon } from '../public/js/contact.js';
 import { vanYoassist } from '../src/lib/tabbladen.js';
 
 /** Een SQL-letterlijke waarde. Enkel tekst, getallen en NULL komen voor. */
@@ -198,6 +199,8 @@ export function maakMigratie(yo, ta, keuzes = {}) {
   sql.push('-- personen');
   for (const k of koppeling) {
     const { u } = k;
+    // In de vaste vorm van TeamAssist; wat niet te lezen is, blijft staan.
+    const gsm = telefoon(u.gsm).waarde ?? (u.gsm || null);
     const kanaal = kanaalVoorkeur(u);
     // Een kind met het adres van een ouder: het adres gaat naar de ouder.
     const eigenAdres = k.zonderAdres ? null : String(u.email).toLowerCase();
@@ -214,7 +217,7 @@ export function maakMigratie(yo, ta, keuzes = {}) {
       sql.push(
         `INSERT OR IGNORE INTO personen (id, voornaam, achternaam, email, tel_gsm, actief, kanaal_voorkeur, agenda_sleutel, verborgen_tabs, naam_bron)` +
           ` VALUES (${q(k.persoon_id)}, ${q(u.voornaam ?? '')}, ${q(u.achternaam ?? '')}, ${q(eigenAdres)},` +
-          ` ${q(u.gsm || null)}, ${u.actief ? 1 : 0}, ${q(kanaal)}, ${q(u.agenda_sleutel || null)},` +
+          ` ${q(gsm)}, ${u.actief ? 1 : 0}, ${q(kanaal)}, ${q(u.agenda_sleutel || null)},` +
           ` ${q(vanYoassist(u.verborgen_tabs))}, 'club');`
       );
     } else {
@@ -223,7 +226,7 @@ export function maakMigratie(yo, ta, keuzes = {}) {
       // bestaande agenda-abonnementen en een bewuste keuze aan.
       sql.push(
         `UPDATE personen SET email = coalesce(email, ${q(eigenAdres)}),` +
-          ` tel_gsm = coalesce(tel_gsm, ${q(u.gsm || null)}),` +
+          ` tel_gsm = coalesce(tel_gsm, ${q(gsm)}),` +
           ` agenda_sleutel = coalesce(agenda_sleutel, ${q(u.agenda_sleutel || null)}),` +
           // De tabbladen (0.42.0): een keuze in TeamAssist wint, zoals elders.
           ` verborgen_tabs = coalesce(verborgen_tabs, ${q(vanYoassist(u.verborgen_tabs))}),` +

@@ -7,6 +7,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
+import { belLink } from '../contact.js';
 import { sectieVoor, forfaitTekst, grensMaand, internationaal } from '../officials-hulp.js';
 import { kaart as gedeeldeKaart, sectieKop, gegroepeerd } from '../kaart.js';
 
@@ -144,7 +145,7 @@ function refsRegel(w) {
     // Een nummer staat er enkel bij een collega met wie je samen fluit, en
     // enkel als die het deelt — dat beslist de backend.
     const contact = o.gsm
-      ? `<span class="contact"><a href="tel:${veilig(o.gsm)}" title="${veilig(o.gsm)} — bellen">bel</a>
+      ? `<span class="contact"><a href="${belLink(o.gsm)}" title="${veilig(o.gsm)} — bellen">bel</a>
           <a href="https://wa.me/${internationaal(o.gsm)}" target="_blank" rel="noopener noreferrer" title="${veilig(o.gsm)} — WhatsApp">wa</a></span>`
       : o.gsm_ontbreekt
         ? '<span class="contact klein">nog geen gsm-nummer</span>'

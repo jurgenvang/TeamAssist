@@ -45,8 +45,8 @@ test('de tabbalk laat weg wat verborgen is, maar nooit Overzicht', () => {
   const admin = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] }).overzicht();
   const beheer = ['vergoedingen', 'dagelijksbeheer', 'configuratie', 'zaalbeheer'];
   const ids = (extra) => tabbalkTabbladen(admin, extra).map((t) => t.id);
-  assert.deepEqual(ids({ verborgen: ['regio'] }), ['mij', 'mijnclub', 'cluboverzicht', 'ploegen', 'personen', 'logboek', ...beheer]);
-  assert.deepEqual(ids({ verborgen: ['mij', 'mijnclub', 'ploegen', 'personen', 'cluboverzicht', 'regio', 'logboek'] }), ['mij', ...beheer]);
+  assert.deepEqual(ids({ verborgen: ['regio'] }), ['mij', 'mijnclub', 'cluboverzicht', 'ploegen', 'personen', 'rollen', 'logboek', ...beheer]);
+  assert.deepEqual(ids({ verborgen: ['mij', 'mijnclub', 'ploegen', 'personen', 'cluboverzicht', 'regio', 'logboek'] }), ['mij', 'rollen', ...beheer]);
   assert.deepEqual(verbergbareTabbladen(admin).map((t) => t.id), ['mijnclub', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'logboek']);
   // Een coach kan Regio niet aanzetten: hij ziet het niet eens in de keuze.
   const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: 'BVBL1125J16  1' }] }).overzicht();

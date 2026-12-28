@@ -8,6 +8,8 @@
 import { api } from '../api.js';
 import { el, toon, veilig, rolNaam, ROLUITLEG } from '../hulp.js';
 import { momentTekst } from '../kaart.js';
+import { belLink } from '../contact.js';
+import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel, paneelOpen } from '../paneel.js';
 import { koppelWelkom } from './welkom.js';
 
@@ -50,7 +52,7 @@ export function signalen({ persoon: p, account, ouders, minderjarig }) {
 export function overzichtHtml(body) {
   const { persoon: p, account } = body;
   const adres = [[p.straat, p.nummer, p.bus && `bus ${p.bus}`].filter(Boolean).join(' '), [p.postcode, p.gemeente].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const bel = (nr) => `<a href="tel:${veilig(String(nr).replace(/[^\d+]/g, ''))}">${veilig(nr)}</a>`;
+  const bel = (nr) => `<a href="${belLink(nr)}">${veilig(nr)}</a>`;
   const rijen = [
     ['E-mail', p.email && `<a href="mailto:${veilig(encodeURIComponent(p.email).replace('%40', '@'))}">${veilig(p.email)}</a>`],
     ['Gsm', p.tel_gsm && bel(p.tel_gsm)],
@@ -109,7 +111,7 @@ export async function toonPersoon(id) {
   el('persoonoverzicht').innerHTML = overzichtHtml(body);
   el('persoonvelden').innerHTML = VELDEN.map(
     ([veld, naam, breedte, soort]) => `<label class="veld ${breedte}"><span>${naam}</span>
-      <input type="${soort}" data-veld="${veld}" maxlength="100" autocomplete="off" value="${veilig(huidige[veld] ?? '')}"></label>`
+      <input type="${soort}" data-veld="${veld}"${soort === 'tel' ? ' placeholder="+32 470 12 34 56"' : ''} maxlength="100" autocomplete="off" value="${veilig(huidige[veld] ?? '')}"></label>`
   ).join('');
   zetForm(false);
 
@@ -188,6 +190,7 @@ export function koppelPersoonscherm(nieuweOuder) {
   });
   el('persoonannuleren').addEventListener('click', () => toonPersoon(huidige.id));
   el('persoonform').addEventListener('submit', bewaar);
+  koppelContactvelden(el('persoonvelden'), (vak) => vak.dataset.veld);
 
   el('persoonploegenlijf').addEventListener('click', (e) => {
     const team_guid = e.target.closest('[data-team-ontkoppelen]')?.dataset.teamOntkoppelen;

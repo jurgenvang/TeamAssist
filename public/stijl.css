@@ -965,3 +965,10 @@ details.toevoegen > summary { font-size: .92rem; padding: .4rem 0; }
 .persoonfeiten a { color: var(--inkt); }
 .koppelrijen li:last-child { border-bottom: 0; }
 section.paneel details.toevoegen { border-top: 0; }
+
+/* Rollen (0.76.0): elke rol met wie ze heeft; namen naast elkaar waar het past. */
+.roldeel { padding: .75rem 0; border-bottom: 1px solid var(--lijn); }
+.roldeel h3 { margin: 0; color: var(--inkt); }
+.roldeel li, .roldeel button.persoonkaart { border: 0; }
+.roldeel p { margin: .15rem 0 0; }
+.roldeel .personenlijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; margin: .4rem 0 0; }

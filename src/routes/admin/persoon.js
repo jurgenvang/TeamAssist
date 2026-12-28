@@ -10,7 +10,7 @@ import { clubbeheerders } from '../../officials/ontvangers.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { normaliseerNaam } from '../../lib/naam.js';
-import { AANPASBAAR, schoon, controleer, pasPersoonAan } from '../../lib/persoonwijzigen.js';
+import { AANPASBAAR, schoon, controleer, klaarmaken, pasPersoonAan } from '../../lib/persoonwijzigen.js';
 import { isMinderjarig, meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
 import { rondAfAlsIedereenJa } from '../meelezen.js';
 
@@ -84,12 +84,11 @@ export async function persoonTonen(ctx) {
 export async function persoonNieuw(ctx) {
   const { db, persoon: beheerder, request } = ctx;
   const body = (await leesJson(request)) ?? {};
-  const velden = {};
-  for (const veld of ['voornaam', 'achternaam', 'geboortedatum', 'email', 'tel_gsm']) velden[veld] = schoon(body[veld]);
-  if (!velden.voornaam || !velden.achternaam) return fout(400, 'vul een voornaam en een achternaam in');
-  if (Object.values(velden).some((v) => v && v.length > 100)) return fout(400, 'hoogstens 100 tekens per veld');
-  velden.email = velden.email?.toLowerCase() ?? null;
-  const fouten = controleer(velden);
+  const ruw = {};
+  for (const veld of ['voornaam', 'achternaam', 'geboortedatum', 'email', 'tel_gsm']) ruw[veld] = schoon(body[veld]);
+  if (!ruw.voornaam || !ruw.achternaam) return fout(400, 'vul een voornaam en een achternaam in');
+  if (Object.values(ruw).some((v) => v && v.length > 100)) return fout(400, 'hoogstens 100 tekens per veld');
+  const { velden, fouten } = klaarmaken(ruw);
   if (fouten.length) return fout(400, fouten.join('; '));
 
   if (velden.email) {

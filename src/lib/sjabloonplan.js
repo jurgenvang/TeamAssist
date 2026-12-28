@@ -9,7 +9,7 @@
 // spelers aan — een rij met een onbekende of ontbrekende id is een fout, geen
 // aanleiding om te raden wie ermee bedoeld wordt.
 
-import { schoon, controleer } from './persoonwijzigen.js';
+import { schoon, klaarmaken } from './persoonwijzigen.js';
 
 const PERSOONSVELDEN = [
   'voornaam',
@@ -77,13 +77,13 @@ export function maakSjabloonplan(csvRijen, huidigePersonen, huidigeOuders, alleA
     gezieneIds.add(id);
 
     // De speler-eigen velden, inclusief het eigen e-mailadres.
-    const velden = {};
+    const ruw = {};
     for (const veld of PERSOONSVELDEN) {
-      if (Object.hasOwn(rij, veld)) velden[veld] = schoon(rij[veld]);
+      if (Object.hasOwn(rij, veld)) ruw[veld] = schoon(rij[veld]);
     }
-    if (Object.hasOwn(rij, 'email_speler')) velden.email = schoon(rij.email_speler);
+    if (Object.hasOwn(rij, 'email_speler')) ruw.email = schoon(rij.email_speler);
 
-    const fouten = controleer(velden);
+    const { velden, fouten } = klaarmaken(ruw, bestaand);
     if (fouten.length) {
       rijfouten.push({ regel: regelnr, reden: `${bestaand.voornaam} ${bestaand.achternaam}: ${fouten.join('; ')}` });
     } else {

@@ -117,7 +117,9 @@ test('rondtrip: exporteren, een veld wijzigen, importeren met uitvoeren', async 
 
   const dries = db._sqlite.prepare(`SELECT * FROM personen WHERE id = 'p1'`).get();
   assert.equal(dries.email, 'dries@example.org');
-  assert.equal(dries.tel_gsm, '0470123456');
+  assert.equal(dries.tel_gsm, '+32 470 12 34 56');
+  const nogEens = await importeer(db, csv);
+  assert.equal(nogEens.body.spelerwijzigingen.length, 0, 'hetzelfde bestand opnieuw is geen wijziging');
 
   const ouder = db._sqlite.prepare(`SELECT * FROM personen WHERE email = 'ouder@example.org'`).get();
   assert.ok(ouder, 'de ouder hoort aangemaakt te zijn');

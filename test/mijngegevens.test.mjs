@@ -65,7 +65,7 @@ test('je past je eigen gegevens aan, en het logboek zegt welke velden, niet wat 
   assert.deepEqual([voor.lid_nr, voor.email, voor.velden.voornaam, voor.vast], ['12345', 'mama@x.be', 'Mia', []]);
   const uit = await vraag('/api/mij/gegevens', { body: { voornaam: 'Mia', tel_gsm: ' 0470 11 22 33 ', gemeente: 'Leuven' } });
   assert.deepEqual([uit.status, uit.body.gewijzigd], [200, ['tel_gsm', 'gemeente']]);
-  assert.deepEqual([rij('mama').tel_gsm, rij('mama').naam_bron], ['0470 11 22 33', 'afgeleid'], 'een ongewijzigde naam blijft van de bond');
+  assert.deepEqual([rij('mama').tel_gsm, rij('mama').naam_bron], ['+32 470 11 22 33', 'afgeleid'], 'een ongewijzigde naam blijft van de bond');
   assert.deepEqual(log('eigen gegevens%'), [{ wie: 'mama', wat: 'eigen gegevens aangepast', details: 'Mia Mama: tel_gsm, gemeente', afgehandeld: 1 }]);
   await vraag('/api/mij/gegevens', { body: { voornaam: 'Maria' } });
   assert.equal(rij('mama').naam_bron, 'club', 'de synchronisatie zet je eigen keuze niet terug');

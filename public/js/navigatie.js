@@ -44,6 +44,8 @@ export const TABBLADEN = [
   // geeft hem iets: tot 0.46.0 kreeg hij een leeg tabblad.
   { id: 'ploegen', groep: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
   { id: 'personen', groep: 'beheer', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
+  // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
+  { id: 'rollen', groep: 'beheer', naam: 'Rollen', recht: 'personen.beheren' },
   // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
   // standaard aan: een probleem dat openstaat, moet iemand zien.
   { id: 'logboek', groep: 'beheer', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },

@@ -4,6 +4,7 @@
 import { api, verifieerCode, startSessie } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
+import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
 
 // [veld, naam, breedte, invoer, autocomplete]
@@ -27,7 +28,7 @@ let opgevraagd = null;
 export function veldenHtml(velden, vast = []) {
   return VELDEN.map(([veld, naam, breedte, soort, vul]) =>
     `<label class="veld ${breedte}"><span>${naam}${vast.includes(veld) ? ' (via je ouder of de club)' : ''}</span>` +
-    `<input type="${soort}" data-gegeven="${veld}" maxlength="100" autocomplete="${vul}" value="${veilig(velden[veld] ?? '')}"${vast.includes(veld) ? ' disabled' : ''}></label>`
+    `<input type="${soort}" data-gegeven="${veld}"${soort === 'tel' ? ' placeholder="+32 470 12 34 56"' : ''} maxlength="100" autocomplete="${vul}" value="${veilig(velden[veld] ?? '')}"${vast.includes(veld) ? ' disabled' : ''}></label>`
   ).join('');
 }
 
@@ -170,6 +171,7 @@ export function koppelMijnGegevens() {
     laad(el('gegevenswie').value || undefined);
   });
   el('gegevensform').addEventListener('submit', bewaar);
+  koppelContactvelden(el('gegevensvelden'), (vak) => vak.dataset.gegeven);
   el('emailform').addEventListener('submit', vraagCode);
   el('emailcodeform').addEventListener('submit', bevestig);
   el('inzagedeel').addEventListener('toggle', haalInzage);

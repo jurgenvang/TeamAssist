@@ -267,3 +267,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   instelling (0.75.0).
 - **Een recht dat van andere mensen afhangt** (ADMIN zonder ITADM) hoort terug te vallen als die ander niet meer kan
   aanmelden, anders is er niemand meer die het kan (0.75.0).
+- **Elke weg naar `personen` gaat door `klaarmaken()`** (`src/lib/persoonwijzigen.js`), ook om te vergelijken. Vergelijk je de
+  ruwe tekst, dan lijkt `0470…` naast `+32 470…` een wijziging (0.76.0).
+- **Een strengere regel geldt enkel voor een veld dat wijzigt**: anders houdt een oud, fout nummer elke andere wijziging tegen (0.76.0).
+- **`batch()` in `test/d1.mjs` geeft geen rijen terug.** Lees met `Promise.all` (0.76.0).

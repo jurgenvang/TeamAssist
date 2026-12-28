@@ -174,6 +174,7 @@ test('na het script hangt alles aan de juiste persoon en wedstrijd', () => {
   assert.equal(db.prepare(`SELECT email FROM personen WHERE id = 'p-anna'`).get().email, 'anna@example.org');
   const nina = db.prepare(`SELECT * FROM personen WHERE email = 'nieuw@example.org'`).get();
   assert.equal(nina.id, nieuweId('nieuw@example.org'));
+  assert.equal(nina.tel_gsm, '+32 470 00 00 00', 'in de vaste vorm van 0.76.0');
   const bert = db.prepare(`SELECT * FROM personen WHERE id = 'p-bert'`).get();
   assert.equal(bert.kanaal_voorkeur, 'beide');
   assert.equal(bert.agenda_sleutel, 'sleutel-bert', 'het agenda-abonnement blijft werken');
