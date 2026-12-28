@@ -76,6 +76,25 @@ export async function gegevensTonen({ db, persoon, request }) {
 const magFotoZetten = (wie, ouders) => wie.namens || !isMinderjarig(wie.doel.geboortedatum) || !ouders.length;
 
 /**
+ * GET /api/mij/aanvullen: wat ontbreekt nog, om het één keer te vragen (C47, 0.95.0).
+ *
+ * Aan een minderjarige met ouders in de app vragen we niets: over foto's beslist zijn ouder, en
+ * de begeleiding belt de ouder.
+ */
+export async function aanvullenTonen({ db, persoon }) {
+  const zelf = magFotoZetten({ doel: persoon, namens: false }, await oudersVan(db, persoon.id));
+  const kinderen = (await kinderenVan(db, persoon.id)).filter((k) => isMinderjarig(k.geboortedatum));
+  const nietGezegd = (p) => (p.foto_toestemming ?? null) === null;
+  return json({
+    gsm: zelf && !schoon(persoon.tel_gsm),
+    foto: [
+      ...(zelf && nietGezegd(persoon) ? [{ id: persoon.id, zelf: true }] : []),
+      ...kinderen.filter(nietGezegd).map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim() })),
+    ],
+  });
+}
+
+/**
  * POST /api/mij/toestemming  { voor?, foto?: ja/nee, contactlijst?: ja/nee } (0.88.0)
  *
  * Twee keuzes die altijd te herroepen zijn. Geen antwoord is geen toestemming: de

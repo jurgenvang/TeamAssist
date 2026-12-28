@@ -360,3 +360,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   daarna, zonder dat het opviel; 0.89.0 had er geen en lukte. De vermoede oorzaak van 0.88.0 (een los aanhalingsteken) was het dus niet: 0.93.0 had er geen. `test/sql-bestand.test.mjs` bewaakt het.
 - **De bond kijkt soms enkel in de browser na wie iets mag zien** (jeugdverslag, 0.94.0). Dat de dienst antwoordt, wil niet zeggen dat we het mogen tonen: doe dezelfde controle in de Worker.
 - **Een `null` van de bond kan een verkeerde versiecode zijn** (`WQVer`), niet 'er is niets'. Neem de code van de pagina die het op hun site toont (0.94.0).
+- **Iets één keer vragen kan zonder kolom**: hou het op het toestel bij, per persoon. Kan het toestel niets onthouden, vraag het dan niet, anders komt het elke keer terug. Zet zo'n paneel na de rondleiding (`startRondleiding(…, na)`), nooit ernaast (0.95.0).
+- **`isMinderjarig()` zegt ja als de geboortedatum ontbreekt.** Een ouder zonder geboortedatum telt dus als minderjarig: kijk ook of er ouders in de app staan (`magFotoZetten`) (0.95.0).

@@ -112,8 +112,8 @@ export function metGrens(belofte, seconden = 60) {
 }
 
 /** Op een trage verbinding duurt dit lang (28 december 2026): zeg waar we zitten, en dat wachten mag. */
-function bezig(nummer, wat) {
-  toon('meldingenmelding', `Bezig, stap ${nummer} van 3: ${wat} … Dit kan een minuut duren. Hou de app open; hier komt te staan of het gelukt is.`);
+function bezig(zeg, nummer, wat) {
+  zeg(`Bezig, stap ${nummer} van 3: ${wat} … Dit kan een minuut duren. Hou de app open; hier komt te staan of het gelukt is.`);
 }
 
 async function schrijfIn(registratie) {
@@ -131,8 +131,17 @@ async function schrijfIn(registratie) {
   }
 }
 
-export async function zetMeldingenAan() {
-  const knop = el('meldingenaan');
+/** Heeft het zin om het te vragen? Enkel als het kan, en als er op dit toestel nog nooit ja of nee gezegd is. */
+export async function kanMeldingenVragen() {
+  return Boolean(pushMogelijk() && config?.vapid_publiek && Notification.permission === 'default' && !(await abonnementVanDitToestel()));
+}
+
+/**
+ * @param {HTMLElement} knop  de knop waarop getikt is: die van Mijn voorkeuren, of die van aanvullen.js
+ * @param {(tekst: string, foutief?: boolean) => void} zeg  waar de uitleg komt
+ * @returns {Promise<boolean>} gelukt
+ */
+export async function zetMeldingenAan(knop = el('meldingenaan'), zeg = (tekst, foutief) => toon('meldingenmelding', tekst, foutief)) {
   let stap = 'toestemming';
   knop.disabled = true;
   try {
@@ -141,17 +150,18 @@ export async function zetMeldingenAan() {
     const toestemming = await Notification.requestPermission();
     if (toestemming !== 'granted') {
       await toonMeldingenstatus();
-      return toon('meldingenmelding', 'Zonder toestemming kunnen er geen meldingen komen.', true);
+      zeg('Zonder toestemming kunnen er geen meldingen komen.', true);
+      return false;
     }
     knop.textContent = 'Bezig …';
-    bezig(1, 'de app klaarzetten');
+    bezig(zeg, 1, 'de app klaarzetten');
     stap = 'installeren';
     await metGrens(navigator.serviceWorker.register('/sw.js'));
     const registratie = await metGrens(navigator.serviceWorker.ready);
-    bezig(2, 'inschrijven bij Apple of Google');
+    bezig(zeg, 2, 'inschrijven bij Apple of Google');
     stap = 'inschrijven';
     const abonnement = await metGrens(schrijfIn(registratie));
-    bezig(3, 'bewaren');
+    bezig(zeg, 3, 'bewaren');
     stap = 'bewaren';
     const uit = await metGrens(api('/api/push/abonneer', 'POST', {
       endpoint: abonnement.endpoint,
@@ -162,11 +172,13 @@ export async function zetMeldingenAan() {
     if (uit.status !== 200) throw new Error(uit.body?.fout ?? `status ${uit.status}`);
     volgVoorkeur(uit.body.kanaal_voorkeur);
     await toonMeldingenstatus();
-    toon('meldingenmelding', 'Gelukt: de meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.');
+    zeg(knop.id === 'meldingenaan' ? 'Gelukt: de meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.' : 'Gelukt: de meldingen staan aan op dit toestel.');
+    return true;
   } catch (fout) {
     const uitleg = [fout.name !== 'Error' && fout.name, fout.message].filter(Boolean).join(': ');
-    toon('meldingenmelding', `Niet gelukt: de meldingen staan nog uit. Het liep mis bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
+    zeg(`Niet gelukt: de meldingen staan nog uit. Het liep mis bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
     api('/api/push/mislukt', 'POST', { stap, fout: uitleg }).catch(() => {});
+    return false;
   } finally {
     knop.disabled = false;
     knop.textContent = 'Meldingen aanzetten';

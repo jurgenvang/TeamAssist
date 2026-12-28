@@ -86,6 +86,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/gegevens/vraag',
       // De vergoeding als coach (S34, 0.88.0): enkel van jezelf.
       '/api/coachvergoeding',
+      // Wat jij of je kind nog niet invulde (C47, 0.95.0).
+      '/api/mij/aanvullen',
       '/api/mij/inzage',
       '/api/mij/meldingen',
       '/api/mij/meldingen',

@@ -109,7 +109,7 @@ export async function oudersVan(db, kindId) {
 export async function kinderenVan(db, ouderId) {
   const r = await db
     .prepare(
-      `SELECT p.id, p.voornaam, p.achternaam, p.email, p.geboortedatum, p.ouders_meelezen
+      `SELECT p.id, p.voornaam, p.achternaam, p.email, p.geboortedatum, p.ouders_meelezen, p.foto_toestemming
          FROM ouder_kind ok JOIN personen p ON p.id = ok.kind_id
         WHERE ok.ouder_id = ? AND p.actief = 1
         ORDER BY p.voornaam, p.achternaam`

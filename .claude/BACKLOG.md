@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.95.0 (senioren zonder account, één keer vragen wat ontbreekt)** — klaar voor `main`. Geen SQL. Daarna: op een eigen iPhone kijken of *Meldingen aanzetten* ook vanuit *Nog even aanvullen* lukt.
 - **0.94.0 (het wedstrijdverloop)** — staat op `main`. Geen SQL. Nog: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
 - **0.93.0 (doorloop van de backlog: S43 tot S64, C42 tot C45, C48 tot C52)** — SQL uitgevoerd, staat op `main`. Naar keuze: mails via Cloudflare (README).
 - **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
@@ -223,7 +224,7 @@ Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
 - **S64, beveiliging** (Jurgen: 'kan je ondertussen ook een grondige securitycheck doen'): bestaande app en nieuwe code nagekeken, geen lek in wat live staat. Strenger: token met einde en
   doelgroep, geen anonieme aanmelding, gelijke antwoordtijd bij de aanmeldlink, meldingsadressen, grootte van publieke verzoeken, formules in CSV, dagelijkse controle van Supabase. In
   de nieuwe code gevonden en gedicht: een coach of coördinator van vorig seizoen kon met `?seizoen=` bij *Wie is er wanneer weg* en de ploegindeling.
-- Blijven idee: **C46** (verjaardagen) en **C47** (één keer vragen om aan te vullen).
+- Blijft idee: **C46** (verjaardagen). **C47** (één keer vragen om aan te vullen) is gebouwd in 0.95.0.
 
 ### Klaar om te bouwen
 - **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
@@ -714,6 +715,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.95.0 | Het verloop van de senioren zonder eigen account (T25, C53), en *Nog even aanvullen* (C47): één keer per toestel vragen naar het gsm-nummer, de keuze over foto's en meldingen, enkel wat ontbreekt. Bijgehouden op het toestel, niet in de databank. Geen SQL. 1804 tests. |
 | 0.94.0 | Het wedstrijdverloop bij de eigen ploegen (T25, stap 2; M11): score per periode, wie scoorde, fouten. Enkel met een eigen account van de bond. Bericht en stop na een weigering. Dagelijkse controle kijkt twee adressen van de bond meer na. Geen SQL. 1800 tests. |
 | 0.93.0 | S43 tot S63, C42 tot C45 en C48 tot C52 in één versie: vlottere agenda, nota's, inschrijven met wachtlijst, ploegindeling van volgend seizoen, *Aandacht*, blad voor een thuisdag, mails via Cloudflare (uit). Grondige controle van de beveiliging. Nieuw recht `team.indeling.beheren`. SQL: `migratie-0.93.0.sql`. 1782 tests. |
 | 0.92.0 | S42: keuzelijst met spelers zonder ploeg, standaard de leeftijd van de ploeg. `/api/admin/leden/kandidaten` geeft nu alle leden met `past`; filteren en zoeken gebeurt in het scherm. Geen SQL. |
@@ -2104,7 +2106,8 @@ de uitwerking, nog te bevestigen:
 - Hoogstens 25 aanmeldingen per dag en per persoon; na een weigering geen enkele meer, met één bericht.
 
 Niet geweten: of het verloop tijdens de wedstrijd bijwerkt, en of `GetSboUser` met een echt account antwoordt zoals verwacht.
-Mogelijk later: het verloop van de senioren ook voor wie geen account invulde (de bond toont het aan iedereen).
+**0.95.0 (Jurgen: "Bouw 0.95.0", 28 december 2026):** het verloop van de senioren is er ook voor wie geen account invulde, want de bond
+toont het aan iedereen. Nog altijd enkel voor wie bij de ploeg hoort. Bij de jeugd blijft het eigen account nodig.
 
 ---
 

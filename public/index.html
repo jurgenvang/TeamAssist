@@ -1262,8 +1262,8 @@
       <details class="deel" id="mijnbonddeel" hidden>
         <summary>Account van Basketbal Vlaanderen (niet verplicht)</summary>
         <p><strong>Je hoeft dit niet in te vullen.</strong> TeamAssist werkt ook zonder.</p>
-        <p class="klein">Waarom zou je het wel doen? Basketbal Vlaanderen toont het verloop van veel wedstrijden enkel aan wie daar aangemeld is.
-          Met jouw account vraagt TeamAssist dat in jouw naam op. Je ziet dan bij een gespeelde wedstrijd van je ploeg de knop Verloop: de score per periode, wie scoorde en de fouten.</p>
+        <p class="klein">Waarom zou je het wel doen? Basketbal Vlaanderen toont het verloop van jeugdwedstrijden enkel aan wie daar aangemeld is.
+          Met jouw account vraagt TeamAssist dat in jouw naam op. Je ziet dan bij een gespeelde wedstrijd van je ploeg de knop Verloop: de score per periode, wie scoorde en de fouten. Voor de senioren heb je geen account nodig.</p>
         <p class="klein">Je wachtwoord wordt meteen getest bij Basketbal Vlaanderen en daarna versleuteld bewaard. Niemand krijgt het in de app te zien, en je kan het altijd wissen.
           Gebruik een wachtwoord dat je nergens anders gebruikt. Meld je je daar aan met Google, Apple, Facebook of Microsoft, dan kan dit niet.</p>
         <div id="mijnbondstand"></div>
@@ -1330,6 +1330,14 @@
         <button type="button" class="alslink" id="rondleidingoverslaan">Overslaan</button>
       </div>
       <p class="klein" id="rondleidingteller"></p>
+    </section>
+
+    <!-- Eén keer vragen wat ontbreekt (C47, 0.95.0); gevuld door aanvullen.js -->
+    <section id="aanvulscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Nog even aanvullen" hidden>
+      <div class="paneel-kop"><h2>Nog even aanvullen</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <p>Dit vragen we op dit toestel maar één keer. Overslaan mag: je vindt het later terug bij Mijn gegevens en Mijn voorkeuren.</p>
+      <div id="aanvullijst"></div>
+      <button type="button" id="aanvulklaar">Klaar</button>
     </section>
 
     <!-- De digitale lidkaart (C32, 0.88.0) -->

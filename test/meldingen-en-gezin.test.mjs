@@ -15,7 +15,7 @@ import { teamLeden } from '../src/routes/admin/bekijken.js';
 import { ploeggenoten } from '../src/routes/ploeggenoten.js';
 import { blokHtml, vormHtml } from '../public/js/schermen/afwezig.js';
 import { personenIn } from '../public/js/schermen/gezin.js';
-import { juisteSleutel, metGrens, stuurTestbericht, testberichtTekst, toonMeldingenstatus, zetMeldingenAan, zetMeldingenUit } from '../public/js/schermen/meldingen.js';
+import { juisteSleutel, kanMeldingenVragen, metGrens, stuurTestbericht, testberichtTekst, toonMeldingenstatus, zetMeldingenAan, zetMeldingenUit } from '../public/js/schermen/meldingen.js';
 
 const { publiek } = await maakVapidSleutels();
 const ander = await maakVapidSleutels();
@@ -94,6 +94,29 @@ test('aanzetten mislukt: het scherm zegt bij welke stap, en de beheerder ziet he
   await zetMeldingenAan();
   assert.match(melding(nee), /Zonder toestemming/);
   assert.equal(nee.pogingen, 0);
+});
+
+test('aanzetten vanuit Nog even aanvullen: de uitleg komt daar, en enkel wie nog niets koos krijgt de vraag (C47, 0.95.0)', async () => {
+  const s = await browser({});
+  Notification.permission = 'default';
+  assert.equal(await kanMeldingenVragen(), true);
+  const knop = { id: 'aanvulmeldingen', disabled: false, textContent: '' };
+  const gezegd = [];
+  assert.equal(await zetMeldingenAan(knop, (tekst) => gezegd.push(tekst)), true);
+  assert.equal(gezegd.at(-1), 'Gelukt: de meldingen staan aan op dit toestel.', 'er is daar geen knop voor een testbericht');
+  assert.equal(gezegd.length, 4);
+  assert.ok(!s.gezien.length, 'niets in Mijn voorkeuren');
+  assert.equal(await kanMeldingenVragen(), false, 'ze staan al aan');
+  for (const permission of ['granted', 'denied']) {
+    await browser({});
+    Notification.permission = permission;
+    assert.equal(await kanMeldingenVragen(), false, permission);
+  }
+  await browser({ toestemming: 'denied' });
+  assert.equal(await zetMeldingenAan(knop, (tekst) => gezegd.push(tekst)), false);
+  assert.match(gezegd.at(-1), /Zonder toestemming/);
+  await browser({ faal: 9 });
+  assert.equal(await zetMeldingenAan(knop, (tekst) => gezegd.push(tekst)), false);
 });
 
 test('een inschrijving met een oude sleutel van de club wordt vervangen', async () => {

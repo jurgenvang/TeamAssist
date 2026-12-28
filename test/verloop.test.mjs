@@ -153,14 +153,14 @@ test('jeugd: aanmelden als de kijker, zijn club nakijken, en dan pas opvragen', 
   assert.equal(mails.length, 0);
 });
 
-test('senioren: openbaar bij de bond, dus zonder aan te melden, maar wel enkel met een account', async () => {
-  const { account, verloop, stappen, gezien } = await zetKlaar();
-  assert.equal((await verloop(2, HEREN)).status, 409);
-  assert.deepEqual(stappen(), []);
-  await account();
+test('senioren: openbaar bij de bond, dus zonder account en zonder aan te melden', async () => {
+  const { account, verloop, stappen, gezien } = await zetKlaar({ wie: 'niemand' });
   assert.equal((await verloop(2, HEREN)).body.verloop.eigen[0].punten, 5);
   assert.deepEqual(stappen(), ['DwfVgngByWedGuid']);
   assert.equal(gezien[0].headers.authorization, 'na');
+  // Wel nog altijd enkel voor wie bij de ploeg hoort.
+  await account('ander');
+  assert.equal((await verloop(2, HEREN, { wie: 'ander' })).status, 403);
 });
 
 test('niet aangesloten bij de club: het verslag wordt niet eens gevraagd', async () => {
@@ -213,8 +213,10 @@ test('weigert de bond het account: één bericht, en daarna geen enkele poging m
     assert.equal(mails.length, 1);
     assert.match(mails[0].text ?? JSON.stringify(mails[0]), tekst);
     const al = gezien.length;
-    for (const [id, team] of [[1, JEUGD], [2, HEREN]]) assert.equal((await verloop(id, team, { o })).status, 409);
+    for (const keer of [1, 2]) assert.equal((await verloop(1, JEUGD, { o })).status, 409, String(keer));
     assert.equal(gezien.length, al, 'er vertrekt niets meer');
+    assert.equal((await verloop(2, HEREN)).status, 200, 'de senioren hangen daar niet van af');
+    assert.equal(gezien.slice(al).map((x) => x.stap).join(), 'DwfVgngByWedGuid');
     assert.equal(mails.length, 1);
     assert.equal((await vraag(`/api/ploeg/seizoen?team=${encodeURIComponent(JEUGD)}`)).body.verloop, 'geweigerd');
   }
@@ -261,6 +263,8 @@ test('de instelling van de club telt, en een ander kan het niet in jouw naam', a
   assert.equal((await verloop(1, JEUGD, { wie: 'baas', als: 'coach' })).status, 403);
   assert.equal((await vraag(`/api/ploeg/seizoen?team=${encodeURIComponent(JEUGD)}`, { wie: 'baas', als: 'coach' })).body.verloop, null);
   assert.equal(gezien.length, 0);
+  // Wat de bond aan iedereen toont, mag wel: zo kan een beheerder nakijken wat een coach ziet.
+  assert.equal((await verloop(2, HEREN, { wie: 'baas', als: 'coach' })).status, 200);
 });
 
 test('kort onthouden: de jeugd enkel voor wie keek, de senioren voor iedereen', async () => {
@@ -296,10 +300,11 @@ test('de lijsten zeggen of er een verloop is, en verklappen geen GUID', async ()
   const seizoen = async () => (await vraag(`/api/ploeg/seizoen?team=${encodeURIComponent(JEUGD)}`)).body;
   const eerst = await seizoen();
   assert.equal(eerst.verloop, 'geen_account');
-  assert.deepEqual(eerst.wedstrijden.map((w) => [w.id, w.verloop]), [[1, true], [4, false], [3, false]]);
+  assert.deepEqual(eerst.wedstrijden.map((w) => [w.id, w.verloop]), [[1, 'account'], [4, null], [3, null]]);
   assert.ok(eerst.wedstrijden.every((w) => !('team_guid' in w) && !('wedstrijd_guid' in w) && !('bron' in w)));
   await account();
   assert.equal((await seizoen()).verloop, 'klaar');
+  assert.equal((await vraag(`/api/ploeg/seizoen?team=${encodeURIComponent(HEREN)}`)).body.wedstrijden[0].verloop, 'open');
   const coach = (await vraag(`/api/admin/wedstrijden?team=${encodeURIComponent(JEUGD)}`)).body;
   assert.equal(coach.verloop, 'klaar');
   assert.deepEqual(coach.wedstrijden.filter((w) => w.verloop).map((w) => w.id), [1, 6]);
@@ -331,9 +336,14 @@ test('het scherm: scores, namen, verlenging en ontsmetten', () => {
 });
 
 test('de knop: enkel bij een verloop en een werkend account', () => {
-  assert.equal(verloopKnop({ id: 1, verloop: false }, 'T', 'klaar'), '');
-  assert.match(verloopKnop({ id: 1, verloop: true }, 'T"', 'klaar'), /data-verloop="1" data-team="T&quot;"/);
-  const w = { id: 1, datum: '2026-01-02', begin: '10:00', thuis: true, ploeg: 'A', tegenstander: 'B', uitslag: '7-5', verloop: true };
+  assert.equal(verloopKnop({ id: 1, verloop: null }, 'T', 'klaar'), '');
+  assert.match(verloopKnop({ id: 1, verloop: 'account' }, 'T"', 'klaar'), /data-verloop="1" data-team="T&quot;"/);
+  const w = { id: 1, datum: '2026-01-02', begin: '10:00', thuis: true, ploeg: 'A', tegenstander: 'B', uitslag: '7-5', verloop: 'account' };
+  // Bij de senioren hangt de knop niet af van een account, en hoort de uitleg er niet.
+  for (const stand of ['klaar', 'geen_account', 'geweigerd', null]) {
+    const html = seizoenHtml([{ ...w, verloop: 'open' }], { team: 'T', verloop: stand });
+    assert.ok(html.includes('data-verloop=') && !html.includes('Mijn gegevens'), String(stand));
+  }
   for (const [stand, knop, uitleg] of [['klaar', true, null], ['geen_account', false, /Vul bij Mijn gegevens/], ['geweigerd', false, /aanvaardde je account niet meer/], [null, false, null]]) {
     for (const html of [seizoenHtml([w], { team: 'T', verloop: stand }), programmaHtml({ wedstrijden: [{ ...w, thuis: 1, team_guid: 'T' }], verloop: stand }, { vandaag: '2026-02-01' })]) {
       assert.equal(html.includes('data-verloop='), knop, String(stand));

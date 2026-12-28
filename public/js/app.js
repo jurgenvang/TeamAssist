@@ -171,7 +171,17 @@ function toonApp(gegevens) {
   // Als laatste: de rondleiding wijkt voor alles wat al openstaat.
   startRondleiding(gegevens, {
     rollen, ploegen, officials: metOfficials, beheer: zichtbareTabbladen(rechten).some((t) => t.groep === 'beheer'), club: el('clubnaam').textContent,
-  });
+  }, () => vraagWatOntbreekt(gegevens.persoon.id));
+}
+
+/** Eén keer vragen wat ontbreekt (C47). Pas ophalen als het nodig is: de meesten hebben alles al ingevuld. */
+async function vraagWatOntbreekt(id) {
+  try {
+    if (localStorage.getItem(`teamassist.aangevuld.${id}`) === '1') return;
+    const { koppelAanvullen, vraagAanvullen } = await import('./schermen/aanvullen.js');
+    koppelAanvullen();
+    await vraagAanvullen(id);
+  } catch { /* geen net of geen geheugen: dan een volgende keer */ }
 }
 
 /**

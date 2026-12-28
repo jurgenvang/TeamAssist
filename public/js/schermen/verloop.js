@@ -1,21 +1,22 @@
 // Het verloop van een gespeelde wedstrijd, onder de kaart zelf (T25, 0.94.0): de score per
 // periode, wie scoorde, en de fouten.
 //
-// Komt van Basketbal Vlaanderen, met het eigen account van wie kijkt. Van de tegenstander
+// Komt van Basketbal Vlaanderen: bij de jeugd met het eigen account van wie kijkt, bij de
+// senioren zonder (0.95.0). Van de tegenstander
 // geeft de server enkel rugnummers. Pas opgehaald als iemand erop tikt.
 
 import { api } from '../api.js';
 import { veilig } from '../hulp.js';
 import { netteUitslag } from '../kaart.js';
 
-/** De knop op een kaart. Leeg als er niets te tonen is, of als deze gebruiker geen account heeft. */
-export const verloopKnop = (w, team, stand) => (w.verloop && stand === 'klaar'
+/** De knop op een kaart. Leeg als er niets te tonen is, of als er een account nodig is dat deze gebruiker niet heeft. */
+export const verloopKnop = (w, team, stand) => (w.verloop === 'open' || (w.verloop === 'account' && stand === 'klaar')
   ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-verloop="${Number(w.id)}" data-team="${veilig(team)}" aria-expanded="false">Verloop</button></span></div><div class="verloop" hidden></div>`
   : '');
 
 /** Waarom de knop er niet staat, als daar zelf iets aan te doen is. */
 export function verloopUitleg(wedstrijden, stand) {
-  if (!wedstrijden.some((w) => w.verloop)) return '';
+  if (!wedstrijden.some((w) => w.verloop === 'account')) return '';
   if (stand === 'geen_account') return '<p class="klein">Het verloop van een gespeelde wedstrijd zien? Vul bij Mijn gegevens je account van Basketbal Vlaanderen in. Het is niet verplicht.</p>';
   if (stand === 'geweigerd') return '<p class="klein">Basketbal Vlaanderen aanvaardde je account niet meer, dus het wedstrijdverloop is er even niet. Zet het recht bij Mijn gegevens.</p>';
   return '';

@@ -504,3 +504,5 @@ coach
 verloop-{}-{}
 verloop-{}-{}-{}-{}
 wedstrijdverloop gevraagd met het account van Basketbal Vlaanderen
+input, textarea, select
+teamassist.aangevuld.{}

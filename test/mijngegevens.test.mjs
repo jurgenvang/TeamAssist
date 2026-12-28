@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
+import { aanvulHtml, vraagAanvullen } from '../public/js/schermen/aanvullen.js';
+import { openPaneel, sluitPaneel } from '../public/js/paneel.js';
 import worker from '../src/index.js';
 import { ZELF_AANPASBAAR, CODES_PER_DAG, VRAGEN_PER_DAG } from '../src/routes/mijngegevens.js';
 import { GROEPEN, NIET_GETOOND } from '../src/lib/inzage.js';
@@ -273,6 +275,7 @@ test('een beheerder vraagt de inzage van een ander niet op via aanmelden als', a
   s.exec(`UPDATE personen SET aanmelden_als = 1 WHERE id = 'baas'`);
   assert.equal((await vraag('/api/mij/als', { wie: 'baas', body: { persoon_id: 'mama' } })).status, 200);
   assert.equal((await vraag('/api/mij/inzage', { wie: 'baas', als: 'mama' })).status, 403);
+  assert.equal((await vraag('/api/mij/aanvullen', { wie: 'baas', als: 'mama' })).status, 403);
   assert.equal((await vraag('/api/mij/gegevens', { wie: 'baas', als: 'mama' })).status, 200);
 });
 
@@ -310,3 +313,81 @@ test('het lidnummer staat in de balk of in het menu, nooit in allebei', async ()
   assert.match(css, /@media \(max-width: 30rem\) \{ \.topbalk-lidnr \{ display: none; \} \}/);
   assert.match(css, /@media \(min-width: 30\.01rem\) \{ #menulidnr \{ display: none; \} \}/);
 });
+
+test('aanvullen: enkel wat ontbreekt, en enkel aan wie erover beslist', async () => {
+  const { s, vraag, rij } = zetKlaar();
+  const wat = async (wie) => (await vraag('/api/mij/aanvullen', { wie })).body;
+  assert.deepEqual(await wat('mama'), { gsm: true, foto: [{ id: 'mama', zelf: true }, { id: 'kind', naam: 'Kim Kind' }] }, 'niet voor een meerderjarig kind');
+  assert.deepEqual(await wat('kind'), { gsm: false, foto: [] }, 'over een minderjarige beslist zijn ouder');
+  assert.deepEqual(await wat('ander'), { gsm: true, foto: [{ id: 'ander', zelf: true }] }, 'zonder ouder in de app wel');
+  // Beantwoorden met de gewone routes; ook een nee is een antwoord.
+  assert.equal((await vraag('/api/mij/gegevens', { body: { tel_gsm: '0470112233' } })).status, 200);
+  assert.equal(rij('mama').tel_gsm, '+32 470 11 22 33');
+  await vraag('/api/mij/toestemming', { body: { foto: false } });
+  await vraag('/api/mij/toestemming', { body: { foto: true, voor: 'kind' } });
+  assert.deepEqual(await wat('mama'), { gsm: false, foto: [] });
+  // Een kind dat niet meer actief is, hoeft niet.
+  s.exec(`UPDATE personen SET foto_toestemming = NULL, actief = 0 WHERE id = 'kind'`);
+  assert.deepEqual((await wat('mama')).foto, []);
+});
+
+test('aanvullen: het scherm toont enkel wat gevraagd wordt, zonder iets vooraf te kiezen', async () => {
+  assert.equal(aanvulHtml({ gsm: false, foto: [], meldingen: false }), '');
+  const html = aanvulHtml({ gsm: true, foto: [{ id: 'a"b', zelf: true }, { id: 'k"1', naam: '<b>Kim' }], meldingen: true });
+  assert.deepEqual([...html.matchAll(/data-aanvul="(\w+)"/g)].map((m) => m[1]), ['gsm', 'foto', 'meldingen']);
+  assert.ok(!html.includes('<b>Kim') && html.includes('&lt;b&gt;Kim') && html.includes('data-wie="k&quot;1"'));
+  assert.ok(!html.includes('aria-pressed="true"'), 'geen antwoord is geen ja');
+  assert.equal((html.match(/data-wie=""/g) ?? []).length, 2, 'voor jezelf gaat er geen nummer mee');
+  assert.doesNotMatch(aanvulHtml({ gsm: true }), /data-foto|aanvulmeldingen/);
+});
+
+test('aanvullen: één keer per toestel, en nooit over iets anders heen', async () => {
+  const oud = { ...globalThis };
+  const geheugen = new Map();
+  const vakken = new Map();
+  const vak = (id) => { if (!vakken.has(id)) vakken.set(id, { id, hidden: true, innerHTML: '', classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, querySelector: () => null, addEventListener() {} }); return vakken.get(id); };
+  let antwoord = { gsm: true, foto: [] };
+  let status = 200;
+  let oproepen = 0;
+  const actief = { matches: () => false };
+  try {
+    globalThis.localStorage = { getItem: (k) => geheugen.get(k) ?? null, setItem: (k, v) => geheugen.set(k, v), removeItem: (k) => geheugen.delete(k) };
+    globalThis.history = { state: null, pushState() {}, replaceState() {}, back() {} };
+    globalThis.document = { getElementById: vak, body: { classList: { add() {}, remove() {} }, dataset: {} }, activeElement: actief, querySelector: () => null };
+    globalThis.fetch = async () => { oproepen += 1; return new Response(JSON.stringify(antwoord), { status }); };
+    // Mislukt het, dan een volgende keer opnieuw.
+    status = 500;
+    await vraagAanvullen('mama');
+    assert.ok(vak('aanvulscherm').hidden && !geheugen.has('teamassist.aangevuld.mama'));
+    status = 200;
+    // Iemand is al aan het typen: niet storen, en niet onthouden.
+    actief.matches = () => true;
+    await vraagAanvullen('mama');
+    assert.ok(vak('aanvulscherm').hidden && !geheugen.has('teamassist.aangevuld.mama'));
+    actief.matches = () => false;
+    await vraagAanvullen('mama');
+    assert.equal(vak('aanvulscherm').hidden, false);
+    assert.match(vak('aanvullijst').innerHTML, /data-aanvul="gsm"/);
+    const al = oproepen;
+    sluitPaneel();
+    await vraagAanvullen('mama');
+    assert.ok(vak('aanvulscherm').hidden);
+    assert.equal(oproepen, al, 'ook geen oproep meer');
+    // Op hetzelfde toestel een andere persoon: die kreeg de vraag nog niet. Ontbreekt er niets, dan komt er niets.
+    antwoord = { gsm: false, foto: [] };
+    await vraagAanvullen('papa');
+    assert.ok(vak('aanvulscherm').hidden && geheugen.get('teamassist.aangevuld.papa') === '1');
+    // Er staat al iets open.
+    vak('berichtenscherm');
+    openPaneel('berichtenscherm');
+    antwoord = { gsm: true, foto: [] };
+    const voor = oproepen;
+    await vraagAanvullen('oma');
+    assert.equal(oproepen, voor);
+    assert.ok(vak('aanvulscherm').hidden && !geheugen.has('teamassist.aangevuld.oma'));
+    sluitPaneel();
+  } finally {
+    for (const k of ['localStorage', 'history', 'document', 'fetch']) { if (k in oud) globalThis[k] = oud[k]; else delete globalThis[k]; }
+  }
+});
+

@@ -27,7 +27,7 @@ import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelast
 import { ploeggenoten, ploegSeizoen } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
-import { gegevensTonen, gegevensBewaren, toestemmingZetten, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
+import { gegevensTonen, gegevensBewaren, toestemmingZetten, aanvullenTonen, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
 import { meelezenTonen, meelezenZetten, meelezenAntwoord } from './routes/meelezen.js';
 import {
   officialsWedstrijden, beschikbaarheidZetten, probleemMelden, kandidatenTonen, aanduiden, vrijgeven,
@@ -201,6 +201,7 @@ export const ROUTES = [
   // Over de club naar de beheerders, over de app in de lijst (S37, 0.89.0).
   { methode: 'GET', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingenVanMij },
   { methode: 'POST', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingMaken },
+  { methode: 'GET', pad: '/api/mij/aanvullen', enkelZelf: true, doe: aanvullenTonen },
   { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
   { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
@@ -364,7 +365,7 @@ export const ROUTES = [
   // De namen van de ploeg voor wie erin zit (T23): speler, ouder, begeleiding.
   { methode: 'GET', pad: '/api/ploeg/seizoen', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), doe: ploegSeizoen },
   // Met het eigen account van de bond (T25, 0.94.0): enkel voor zichzelf, dus niet via Aanmelden als.
-  { methode: 'GET', pad: '/api/ploeg/verloop', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), enkelZelf: true, doe: wedstrijdVerloop },
+  { methode: 'GET', pad: '/api/ploeg/verloop', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), doe: wedstrijdVerloop },
   {
     methode: 'GET',
     pad: '/api/ploeg/namen',

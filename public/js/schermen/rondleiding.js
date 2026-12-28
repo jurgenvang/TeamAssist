@@ -71,15 +71,22 @@ const gezien = () => { try { return localStorage.getItem(GEZIEN) === '1'; } catc
 
 let wie = null;
 
-/** Bij het openen van de app. Niet als er al iets openstaat, of als je als iemand anders kijkt. */
-export function startRondleiding(gegevens, persoon) {
+let daarna = null;
+
+/**
+ * Bij het openen van de app. Niet als er al iets openstaat, of als je als iemand anders kijkt.
+ * `na` komt als de rondleiding dicht is, of meteen als er geen nodig is.
+ */
+export function startRondleiding(gegevens, persoon, na = () => {}) {
   wie = persoon;
   // Zonder internet is `gegevens` van de vorige keer: dan zou ze altijd terugkomen.
   if (gegevens.aanmelden_als?.bezig || paneelOpen() || !netstand().net) return;
   const t = toestel();
   nieuw = gegevens.rondleiding === true;
   const lijst = [...(nieuw ? stappenVoor(persoon) : []), ...(t.telefoon && !t.app && !gezien() ? [begin()] : [])];
-  if (lijst.length) open(lijst);
+  if (!lijst.length) return na();
+  daarna = na;
+  open(lijst);
 }
 
 export function koppelRondleiding() {
@@ -91,6 +98,9 @@ export function koppelRondleiding() {
     try { localStorage.setItem(GEZIEN, '1'); } catch { /* dan vraagt hij het nog eens */ }
     if (nieuw) api('/api/mij/voorkeuren', 'POST', { rondleiding: true });
     nieuw = false;
+    const na = daarna;
+    daarna = null;
+    na?.();
   });
   el('rondleidingvolgende').addEventListener('click', () => {
     if (nu === stappen.length - 1) return sluitPaneel();

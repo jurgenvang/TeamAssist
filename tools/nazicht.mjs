@@ -327,6 +327,25 @@ const foto = async (naam) => { await p.waitForTimeout(450); await meet(naam); aw
 
 await p.goto(`http://localhost:${poort}/`);
 await p.waitForSelector('#navigatie button, #tab-mij:not([hidden])', { timeout: 5000 }).catch(() => {});
+// Eén keer vragen wat ontbreekt (C47, 0.95.0): invullen, sluiten, en daarna niet meer. Met RONDLEIDING=1 komt eerst die.
+if (!process.env.RONDLEIDING && await p.waitForSelector('#aanvulscherm:not([hidden])', { timeout: 3000 }).catch(() => null)) {
+  await foto('aanvullen');
+  const wat = await p.$$eval('#aanvullijst [data-aanvul]', (d) => d.map((x) => x.dataset.aanvul));
+  if (wat.includes('gsm')) {
+    await p.fill('[data-aanvulgsm] input', '0470112233'); await p.click('[data-aanvulgsm] button');
+    await p.waitForSelector('[data-aanvul=gsm] .melding:not([hidden])', { timeout: 5000 });
+  }
+  if (wat.includes('foto')) {
+    await p.click('#aanvullijst [data-foto=ja]');
+    await p.waitForSelector('#aanvullijst [data-foto=ja][aria-pressed=true]', { timeout: 5000 });
+  }
+  await foto('aanvullen-klaar');
+  console.log(`  aanvullen: ${wat.join(', ')} — ${await p.$$eval('#aanvullijst .melding:not([hidden])', (d) => d.map((x) => x.innerText).join(' '))}`);
+  await p.click('#aanvulklaar'); await p.reload();
+  await p.waitForSelector('#navigatie button, #tab-mij:not([hidden])', { timeout: 5000 }).catch(() => {});
+  await p.waitForTimeout(800);
+  if (await p.isVisible('#aanvulscherm')) fouten.push('aanvullen vraagt het een tweede keer');
+}
 await p.waitForTimeout(600);
 if (ALS) {
   await foto('als-1-keuze');

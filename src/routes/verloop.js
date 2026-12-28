@@ -1,14 +1,12 @@
 // Het verloop van een gespeelde wedstrijd van een eigen ploeg (T25 stap 2, 0.94.0).
 //
-// Enkel voor wie bij Mijn gegevens een eigen account van Basketbal Vlaanderen invulde, en
-// enkel wat de bond aan die persoon toont. Drie voorwaarden, alle drie hier of in de
-// routetabel:
+// Enkel wat de bond aan die persoon toont. De voorwaarden, hier of in de routetabel:
 //   - het recht op de ploeg (`team.spelers.namen`, in de routetabel);
 //   - de wedstrijd staat bij die ploeg in onze eigen databank. Van buitenaf komt enkel ons
 //     eigen nummer binnen, nooit een GUID van de bond;
-//   - een bewaard account dat de bond niet geweigerd heeft.
-// Is het verslag bij de bond openbaar (HSE, DSE), dan vragen we het zonder aan te melden, en
-// delen de kijkers één kopie. Bij alle andere reeksen meldt de app aan in naam van de kijker,
+//   - bij de jeugd: een eigen account bij Mijn gegevens, dat de bond niet geweigerd heeft.
+// Bij de senioren (HSE, DSE) toont de bond het verslag aan iedereen. Dan is er geen account
+// nodig (0.95.0), melden we niet aan, en delen de kijkers één kopie. Bij alle andere reeksen meldt de app aan in naam van de kijker,
 // en is de kopie enkel van hem.
 
 import { json, fout } from '../lib/http.js';
@@ -23,8 +21,11 @@ const MINUUT = 60;
 /** De eerste dagen kan de tafel nog iets rechtzetten, of komt het verslag later. */
 const VERS_DAGEN = 3;
 
-/** Heeft deze rij een verloop om te tonen? Voor de knop op de kaart. */
-export const kanVerloop = (w) => Boolean(String(w.uitslag ?? '').trim()) && !w.forfait && w.bron !== 'handmatig' && heeftVerloop(w.team_guid);
+/** Is er een verloop voor deze rij? Voor de knop op de kaart: 'open' (iedereen van de ploeg), 'account' (enkel met een eigen account), of null. */
+export function kanVerloop(w) {
+  if (!String(w.uitslag ?? '').trim() || w.forfait || w.bron === 'handmatig' || !heeftVerloop(w.team_guid)) return null;
+  return isOpenbaar(w.team_guid) ? 'open' : 'account';
+}
 
 /** Hoe staat het met het account van wie kijkt? Null: de club zette het niet aan voor hem. */
 export async function verloopStand(ctx) {
@@ -69,14 +70,19 @@ export async function wedstrijdVerloop(ctx) {
     .bind(id, team, seizoen.code)
     .first();
   if (!w) return fout(404, 'die wedstrijd is er niet bij deze ploeg');
-  if (!kanVerloop(w)) return fout(404, 'van deze wedstrijd is er geen verloop');
+  const soort = kanVerloop(w);
+  if (!soort) return fout(404, 'van deze wedstrijd is er geen verloop');
 
-  if (!(await magHet(ctx))) return fout(403, 'de club heeft dit niet voor jou aangezet');
-  const account = await bondRij(db, persoon.id);
-  if (!account) return fout(409, 'vul eerst je account van Basketbal Vlaanderen in bij Mijn gegevens');
-  if (account.geweigerd_op) return fout(409, 'Basketbal Vlaanderen aanvaardde je account niet meer. Zet het eerst recht bij Mijn gegevens');
-
-  const openbaar = isOpenbaar(w.team_guid);
+  const openbaar = soort === 'open';
+  let account = null;
+  if (!openbaar) {
+    // Met iemands account opvragen mag enkel hij zelf, niet wie als hem werkt of meekijkt.
+    if (ctx.als) return fout(403, 'dat kan enkel als je onder je eigen naam werkt');
+    if (!(await magHet(ctx))) return fout(403, 'de club heeft dit niet voor jou aangezet');
+    account = await bondRij(db, persoon.id);
+    if (!account) return fout(409, 'vul eerst je account van Basketbal Vlaanderen in bij Mijn gegevens');
+    if (account.geweigerd_op) return fout(409, 'Basketbal Vlaanderen aanvaardde je account niet meer. Zet het eerst recht bij Mijn gegevens');
+  }
   // Met het tijdstip van het account erbij: wie een ander account invult, begint opnieuw.
   const sleutel = openbaar ? `verloop-${w.wedstrijd_guid}-${w.thuis}` : `verloop-${w.wedstrijd_guid}-${w.thuis}-${persoon.id}-${account.getest_op}`;
   let verloop = await leesTijdelijk(sleutel);
@@ -94,11 +100,11 @@ export async function wedstrijdVerloop(ctx) {
       }
       verloop = leesVerloop(await haalVerslag(w.wedstrijd_guid, kop), w.thuis === 1);
     } catch (e) {
-      const soort = e instanceof BondFout ? e.soort : 'onverwacht';
-      if (soort !== 'koppeling') {
-        await logSchrijf(db, { soort: 'fout', wat: 'wedstrijdverloop ophalen mislukt', details: e instanceof BondFout ? e.message : 'onbekende fout', afgehandeld: soort === 'onverwacht' ? 0 : 1 });
+      const mis = e instanceof BondFout ? e.soort : 'onverwacht';
+      if (mis !== 'koppeling') {
+        await logSchrijf(db, { soort: 'fout', wat: 'wedstrijdverloop ophalen mislukt', details: e instanceof BondFout ? e.message : 'onbekende fout', afgehandeld: mis === 'onverwacht' ? 0 : 1 });
       }
-      return fout(...(MELDING[soort] ?? MELDING.onverwacht));
+      return fout(...(MELDING[mis] ?? MELDING.onverwacht));
     }
     const vers = w.datum >= plusDagen(brusselDatum(new Date()), -VERS_DAGEN);
     await bewaarTijdelijk(sleutel, verloop, vers ? 10 * MINUUT : openbaar ? 24 * 60 * MINUUT : 60 * MINUUT);
