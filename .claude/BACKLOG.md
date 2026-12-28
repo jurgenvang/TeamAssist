@@ -136,6 +136,13 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **Doorloop van de online backlog met Jurgen**, begonnen op 28 december 2026. Per punt zijn keuze; de nummers zijn die van de online backlog.
+  - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste.
+  - **M13** wedstrijd verplaatst door de bond: spelers en ouders krijgen altijd bericht. Andere dag: de antwoorden vervallen en de app vraagt
+    opnieuw. Enkel een ander uur: ze blijven staan. Zoals bij trainingen (0.56.0).
+  - **M8** Supabase: nu gratis; het betalende plan komt in de presentatie voor het bestuur (S30).
+  - **M14** uitnodigen: alle leden op één dag. Vraagt een betalend plan van Resend en een hogere grens voor de aanmeldmails bij Supabase; ook dat
+    komt in de presentatie.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
