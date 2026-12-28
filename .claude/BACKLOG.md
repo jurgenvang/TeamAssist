@@ -238,7 +238,11 @@ is afgesloten, en niet in een druk weekend.
   - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, op het einde, als alles gebouwd is (28 december 2026).
     Gemaakt op 28 december 2026 als online slides (link in de online backlog); prijzen van die dag. **Afgewerkt.** Voorstel aan het bestuur, door Jurgen bevestigd: enkel Resend
     betalend, 20 dollar per maand. Het bestuur moet nog beslissen; daarna volgen de uitnodigingen (M14).
-  - **S33** wie de kosten draagt bij een tweede club: later te beslissen.
+  - **S33** wie de kosten draagt bij een tweede club: de clubs delen het bedrag (Jurgen, 28 december 2026). De verdeelsleutel staat nog niet vast.
+  - Alternatieven voor Resend, bekeken op 28 december 2026: Brevo (300 mails per dag gratis, 9 dollar voor 5.000), Cloudflare Email Sending
+    (3.000 mails in het plan van 5 dollar, nog in bèta, daggrens van een nieuwe account onbekend) en Amazon SES (0,10 tot 0,16 dollar per
+    duizend). Resend blijft het voorstel. Opnieuw bekijken als Cloudflare uit bèta komt; alles van Resend zit in `src/lib/mailer.js`, en
+    daarnaast de SMTP-gegevens in Supabase en de webhook.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
