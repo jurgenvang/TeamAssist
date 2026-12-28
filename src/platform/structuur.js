@@ -40,7 +40,7 @@ export const STRUCTUUR = {
     seizoenen: ["code","naam","actief","aangemaakt"],
     taak_runs: ["id","taak","gestart","geeindigd","status","melding"],
     team_spelers: ["persoon_id","team_guid","seizoen","bron","bij_bond","aangemaakt"],
-    teams: ["guid","seizoen","naam","naam_kort","categorie","onderwijsgroep","gevolgd","selectie_aan","opgave_toegelaten_training","opgave_toegelaten_wedstrijd","opgave_termijn_training_uren","opgave_termijn_wedstrijd_uren","bij_bond","laatst_gezien","aangemaakt","officials","herinnering_opgave","afspraak_minuten"],
+    teams: ["guid","seizoen","naam","naam_kort","categorie","onderwijsgroep","gevolgd","selectie_aan","opgave_toegelaten_training","opgave_toegelaten_wedstrijd","opgave_termijn_training_uren","opgave_termijn_wedstrijd_uren","bij_bond","laatst_gezien","aangemaakt","officials","herinnering_opgave","afspraak_minuten","trainingen_vanaf"],
     trainingen: ["id","team_guid","seizoen","reeks_id","datum","begin","einde","zaal_id","locatie_tekst","status","bron","handmatig_gewijzigd","opmerking","aangemaakt","oorspronkelijke_datum"],
     trainingsreeksen: ["id","team_guid","seizoen","weekdag","begin","einde","zaal_id","locatie_tekst","van","tot","vakantie_doorlopen","actief","aangemaakt"],
     wedstrijden: ["id","wedstrijd_guid","team_guid","seizoen","datum","begin","thuis","tegenstander","locatie_tekst","vbl_acc_guid","uitslag","status","wijzigingshash","bij_bond","laatst_gezien","selectie_gepubliceerd","aangemaakt","bron"],

@@ -99,7 +99,8 @@ export function maakReeksensjabloonplan(csvRijen, bestaandeTeams, bestaandeZalen
       return;
     }
 
-    const van = rij.van?.trim() || seizoensgrenzen.van;
+    // Nooit voor de begindag van de ploeg (0.87.0).
+    const van = [rij.van?.trim() || seizoensgrenzen.van, team.trainingen_vanaf ?? ''].sort()[1];
     const tot = rij.tot?.trim() || seizoensgrenzen.tot;
 
     const sl = sleutel(team.guid, weekdag, begin, einde);

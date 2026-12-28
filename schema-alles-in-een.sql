@@ -232,6 +232,9 @@ CREATE TABLE teams (
   -- Hoeveel minuten voor een wedstrijd is de ploeg ter plaatse (0.82.0)? 0: de
   -- app toont geen uur van afspraak.
   afspraak_minuten INTEGER NOT NULL DEFAULT 45 CHECK (afspraak_minuten BETWEEN 0 AND 180),
+  -- Vanaf welke dag de ploeg dit seizoen traint (0.87.0), 'jjjj-mm-dd'. NULL: niet
+  -- gekozen, dan zegt de vroegste reeks het.
+  trainingen_vanaf TEXT,
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );

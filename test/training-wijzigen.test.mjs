@@ -314,7 +314,7 @@ test('de tekst zonder reden of zaal blijft een gewone zin', () => {
 test('migratie-0.56.0.sql geeft het schema van nu, en een tweede keer faalt luid', () => {
   const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   // Wat na 0.56.0 kwam, hoort niet bij deze stap.
-  const nieuw = lees('schema.sql').replace(/^\s*afspraak_minuten [^\n]*\n/m, '');
+  const nieuw = lees('schema.sql').replace(/^\s*(afspraak_minuten|trainingen_vanaf) [^\n]*\n/gm, '');
   const oud = nieuw.replace(/^\s*herinnering_opgave [^\n]*\n/m, '').replace(/^\s*oorspronkelijke_datum [^\n]*\n/m, '');
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db._sqlite; };
   const kolommen = (s) => ['teams', 'trainingen'].map((t) => s.prepare(`PRAGMA table_info(${t})`).all().map((k) => `${k.name} ${k.type} ${k.notnull} ${k.dflt_value}`));

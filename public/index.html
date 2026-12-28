@@ -36,6 +36,7 @@
 <link rel="modulepreload" href="/js/schermen/diagnose.js">
 <link rel="modulepreload" href="/js/huisstijl.js">
 <link rel="modulepreload" href="/js/schermen/trainingen.js">
+<link rel="modulepreload" href="/js/schermen/trainingsstart.js">
 <link rel="modulepreload" href="/js/schermen/zaalbeheer.js">
 <link rel="modulepreload" href="/js/schermen/reistijden.js">
 <link rel="modulepreload" href="/js/schermen/aanmelden-als.js">
@@ -386,6 +387,10 @@
           <div id="instellingenmelding" class="melding" hidden></div>
 
           <h3>Vaste trainingen</h3>
+          <form class="enkel-beheer">
+            <label class="veld">De ploeg traint vanaf <input type="date" id="ploegstart"></label>
+            <button type="button" class="stil" id="ploegstartbewaren">Wijzigen</button>
+          </form>
           <p class="klein" id="geenreeksen" hidden>Er zijn nog geen vaste trainingsuren.</p>
           <table class="stapel">
             <thead><tr><th>Uur</th><th>Locatie</th><th>Periode</th><th></th><th></th></tr></thead>
@@ -736,6 +741,25 @@
           <button type="button" id="reeksensjabloonupload">Inlezen</button>
         </form>
         <div id="reeksensjabloonplan" class="melding" hidden></div>
+      </details>
+
+      <!-- Vanaf welke dag elke ploeg traint (0.87.0) -->
+      <details data-recht="trainingen.plannen">
+        <summary>Begin van de trainingen</summary>
+        <p class="klein">Vanaf welke dag elke ploeg dit seizoen traint. Trainingen voor die dag verdwijnen; schuif je de dag naar voren, dan komen ze erbij.</p>
+        <p class="klein" id="startleeg" hidden>De club volgt nog geen ploegen. Kies ze bij Ploegen.</p>
+        <div id="startblok">
+          <form>
+            <label class="veld">Voor alle ploegen <input type="date" id="startalle"></label>
+            <button type="button" class="stil" id="startinvullen">Overal invullen</button>
+          </form>
+          <table class="stapel">
+            <thead><tr><th>Ploeg</th><th>Eerste dag</th><th></th></tr></thead>
+            <tbody id="startlijf"></tbody>
+          </table>
+          <form><button type="button" id="startbewaren">Nakijken en bewaren</button></form>
+        </div>
+        <div id="startmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details open data-recht="trainingen.plannen">

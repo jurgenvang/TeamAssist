@@ -307,7 +307,8 @@ test('de lijst bij Zaalbeheer: ontsmet, en ze zegt wat er ontbreekt', () => {
 });
 
 test('migratie-0.82.0.sql geeft het schema van nu, en een tweede keer faalt', () => {
-  const nieuw = lees('schema.sql');
+  // Wat na 0.82.0 kwam, hoort niet bij deze stap.
+  const nieuw = lees('schema.sql').replace(/^\s*trainingen_vanaf [^\n]*\n/m, '');
   let oud = nieuw;
   for (const re of [/  -- Hoeveel minuten voor een wedstrijd[\s\S]*?afspraak_minuten [^\n]*\n/, /CREATE TABLE reistijden \([\s\S]*?\n\);\n/]) {
     assert.match(oud, re);

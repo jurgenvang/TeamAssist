@@ -136,6 +136,7 @@ CREATE TABLE teams (
   officials      INTEGER NOT NULL DEFAULT 1 CHECK (officials IN (0, 1)),
   herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
   afspraak_minuten INTEGER NOT NULL DEFAULT 45 CHECK (afspraak_minuten BETWEEN 0 AND 180),
+  trainingen_vanaf TEXT,
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );

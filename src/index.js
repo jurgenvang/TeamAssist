@@ -87,6 +87,7 @@ import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/a
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
+import { trainingsstartTonen, trainingsstartBewaren } from './routes/admin/trainingsstart.js';
 import { trainingWijzigen } from './routes/admin/trainingwijzigen.js';
 import { trainingToevoegen } from './routes/admin/trainingtoevoegen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
@@ -414,6 +415,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/ploeg/bericht', enkelZelf: true, doe: ploegBericht },
   { methode: 'POST', pad: '/api/admin/ploeg/instellingen', doe: ploegInstellingenBewaren },
 
+  { methode: 'GET', pad: '/api/admin/trainingen/start', recht: 'trainingen.plannen', doe: trainingsstartTonen },
+  { methode: 'POST', pad: '/api/admin/trainingen/start', recht: 'trainingen.plannen', doe: trainingsstartBewaren },
   { methode: 'GET', pad: '/api/admin/periodes', recht: 'trainingen.plannen', doe: periodesTonen },
   { methode: 'POST', pad: '/api/admin/periodes', recht: 'trainingen.plannen', doe: periodeAanmaken },
   { methode: 'POST', pad: '/api/admin/periodes/verwijderen', recht: 'trainingen.plannen', doe: periodeVerwijderen },

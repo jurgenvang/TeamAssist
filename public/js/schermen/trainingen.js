@@ -3,6 +3,7 @@
 import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
+import { bewaarStarts } from './trainingsstart.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -144,6 +145,10 @@ export async function toonReeksen(teamGuid) {
   const uitkomst = await api(`/api/admin/trainingsreeksen?team=${encodeURIComponent(teamGuid)}`);
   if (uitkomst.status !== 200) return;
 
+  const { begin, grenzen } = uitkomst.body;
+  Object.assign(el('ploegstart'), { value: begin ?? '', min: grenzen.van, max: grenzen.tot });
+  // Een nieuwe reeks begint gewoonlijk met de andere mee.
+  el('reeksvan').value = begin ?? '';
   el('geenreeksen').hidden = uitkomst.body.reeksen.length > 0;
   el('reeksenlijf').closest('table').hidden = !uitkomst.body.reeksen.length;
   el('reeksenlijf').innerHTML = uitkomst.body.reeksen
@@ -168,6 +173,12 @@ export async function toonReeksen(teamGuid) {
       await toonReeksen(huidigTeam);
     });
   }
+}
+
+export async function wijzigPloegstart() {
+  const datum = el('ploegstart').value;
+  if (!huidigTeam || !datum) return toon('reeksenmelding', 'Kies eerst een dag.', true);
+  if (await bewaarStarts([{ team: huidigTeam, datum }], 'reeksenmelding')) await toonReeksen(huidigTeam);
 }
 
 async function genereerVoorReeks(reeksId) {

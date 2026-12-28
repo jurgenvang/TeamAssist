@@ -121,7 +121,9 @@ test('starten neemt over wat gevraagd is, en precies één seizoen is actief', a
 test('de lijst met overgenomen kolommen volgt het schema', () => {
   const db = maakDb();
   const alle = rijen(db, `SELECT name FROM pragma_table_info('teams')`).map((r) => r.name);
-  const bewustNiet = ['guid', 'seizoen', 'bij_bond', 'laatst_gezien', 'aangemaakt'];
+  const bewustNiet = ['guid', 'seizoen', 'bij_bond', 'laatst_gezien', 'aangemaakt',
+    // Elk seizoen een andere dag; de overgenomen reeksen zeggen al wanneer ze beginnen.
+    'trainingen_vanaf'];
   assert.deepEqual([...PLOEGKOLOMMEN, ...bewustNiet].sort(), alle.sort(), 'nieuwe kolom in teams: beslis of ze meekomt naar een nieuw seizoen');
 });
 

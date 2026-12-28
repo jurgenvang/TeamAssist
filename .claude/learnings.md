@@ -322,6 +322,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Meekijken is GET, min `NIET` in `src/lib/meekijken.js`.** Een nieuwe route die een export of iets persoonlijks geeft, hoort in die lijst. Een GET
   die iets wijzigt, zou erdoor glippen.
 - **openrouteservice.org**: `/geocode/search` wil de sleutel als `api_key` in het verzoek, `/v2/matrix` in de kop `authorization`.
+- **De begindag van een ploeg (0.87.0) verschuift reeksen**, en wist enkel komende trainingen waar niemand zelf op antwoordde. De rest wordt afgelast. Een
+  automatisch ingevulde afwezigheid (`afwezigheid_id`) telt niet als antwoord.
 - **De eerste minuut na een push naar `main` geeft Cloudflare nog 404 op een nieuw bestand of een nieuwe route**, ook als `/api/config` de
   nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).

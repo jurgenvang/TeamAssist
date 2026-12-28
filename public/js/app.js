@@ -34,7 +34,9 @@ import {
   laadPeriodes, maakPeriode, synchroniseerVakanties, synchroniseerFeestdagen, maakReeks,
   synchroniseerWedstrijden,
   downloadZaalsjabloon, uploadZaalsjabloon, downloadReeksensjabloon, uploadReeksensjabloon,
+  wijzigPloegstart,
 } from './schermen/trainingen.js';
+import { koppelTrainingsstart, laadTrainingsstart } from './schermen/trainingsstart.js';
 import { laadZalen, koppelZaalbeheer } from './schermen/zaalbeheer.js';
 import { koppelReistijden } from './schermen/reistijden.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
@@ -231,6 +233,7 @@ function laadScherm(tab, rechten) {
     if (mag('zalen.beheren')) laadZalen();
     // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
     if (mag('trainingen.plannen')) laadPeriodes();
+    if (mag('trainingen.plannen')) laadTrainingsstart();
   }
 }
 
@@ -472,6 +475,8 @@ el('testberichtknop').addEventListener('click', stuurTestbericht);
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
 koppelMededelingBeheer();
 koppelModules();
+koppelTrainingsstart();
+el('ploegstartbewaren').addEventListener('click', wijzigPloegstart);
 koppelMeekijken();
 
 el('naammenu-voorkeuren').addEventListener('click', () => {

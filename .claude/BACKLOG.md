@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.87.0** — `migratie-0.87.0.sql`, dan `schema-controle.sql`. Daarna *Zaalbeheer → Begin van de trainingen*.
 - **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
   rijtijd (0.82.0) kan de sleutel van openrouteservice.org uit de app whats4dinner ook hier dienen.
 - **0.85.0 (databank per club)** — niets te doen tot er een tweede club komt (README, *Een club erbij*). Geen SQL.
@@ -162,6 +163,7 @@ is afgesloten, en niet in een druk weekend.
     erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*). Gebouwd in 0.82.0.
   - **S19** losse training: de coach voegt ze zelf toe; zaalbeheer en coördinatoren krijgen bericht. Gebouwd in 0.83.0.
   - **S20** coach meldt zich af: voorlopig niet gekozen.
+  - **S36** (nieuw, 0.87.0) startdatum van de trainingen per ploeg en per seizoen, ook in bulk.
   - **S35** (nieuw) een rol zaalbeheerder: zalen, uren en sluitingen, en de berichten van S19; ziet geen leden. Zonder zaalbeheerder gaat het
     naar ADMIN. Vraagt een heropbouw van `rollen` (CHECK), zoals bij ITADM (0.75.0). Gebouwd in 0.83.0.
   - **S3** vervoer: ouders regelen het zelf (wie rijdt geeft plaatsen op, anderen nemen er een); de coach ziet wie nog niets heeft.
@@ -589,6 +591,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.87.0 | S36 (gevraagd door Jurgen, 28 december 2026) — vanaf welke dag een ploeg traint (`teams.trainingen_vanaf`), in bulk bij Zaalbeheer en per ploeg. Reeksen die op de oude begindag startten, schuiven mee; een reeks die bewust later begint, blijft. Niet mee naar een nieuw seizoen |
 | 0.86.0 | S32, tweede deel — de platformbeheerder (`src/platform/`, `platform.html`, eigen databank `PLATFORM`): clubs, modules per club, ontbrekende SQL, één mailgrens voor alle clubs, en meekijken met toestemming van de club. Geen SQL in de databank van een club |
 | 0.85.0 | S32, eerste deel — een databank per club, gekozen op het adres (`src/clubs.js`, `omgevingVan`), een uurwerk per club, `tools/nieuwe-club.mjs`; geen club meer vast in de code (`src/lib/club.js`). M17 uitgeklaard: gratis 1000 databankopdrachten per aanroep. Geen SQL |
 | 0.84.1 | Het tabblad *Fluiten* heet *YO*, gevraagd door Jurgen (28 december 2026). Het label *Fluiten* op een kaart in Mijn agenda blijft: dat zegt wat iemand die dag doet. Geen SQL |

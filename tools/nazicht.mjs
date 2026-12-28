@@ -577,6 +577,19 @@ for (const t of tabs) {
     console.log(`    ${await p.$eval('#zonderploegmelding', (x) => x.innerText)} — nog ${(await p.$$('#zonderploeglijst li')).length}`);
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
+  if (await p.isVisible('#startlijf') || (t === 'zaalbeheer' && await p.$('#startlijf tr'))) {
+    // Vanaf welke dag elke ploeg traint (0.87.0).
+    await p.evaluate(() => { document.querySelector('#startlijf').closest('details').open = true; });
+    if (await p.isVisible('#startbewaren')) {
+      await p.fill('#startalle', await p.$eval('#startalle', (x) => x.max.replace('06-30', '02-01')));
+      await p.click('#startinvullen'); await p.waitForTimeout(100);
+      await foto('trainingsstart-ingevuld');
+      await p.click('#startbewaren'); await p.waitForTimeout(500);
+      await p.locator('#startmelding').scrollIntoViewIfNeeded();
+      await foto('trainingsstart-bewaard');
+      console.log(`  trainingsstart: ${(await p.$eval('#startmelding', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 300)}`);
+    }
+  }
   if (t === 'configuratie' && await p.isVisible('#moduleslijst')) {
     // Een module uit en weer aan (0.84.0), en wat de vraag zegt.
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });

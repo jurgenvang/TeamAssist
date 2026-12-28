@@ -28,7 +28,7 @@ function grenzenVanSeizoen(seizoenCode) {
 }
 
 async function alleTeams(db, seizoen) {
-  const rijen = await db.prepare(`SELECT guid, naam, naam_kort, seizoen FROM teams WHERE seizoen = ?`).bind(seizoen).all();
+  const rijen = await db.prepare(`SELECT guid, naam, naam_kort, seizoen, trainingen_vanaf FROM teams WHERE seizoen = ?`).bind(seizoen).all();
   return rijen.results ?? [];
 }
 

@@ -8,6 +8,8 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { dagTekst } from '../../lib/klok.js';
+import { huidigeStart } from '../../lib/trainingsstart.js';
 import { genereerTrainingen } from '../../lib/trainingsgenerator.js';
 
 export function grenzenVanSeizoen(seizoenCode) {
@@ -31,7 +33,9 @@ export async function reeksenTonen(ctx) {
     .bind(team, seizoen.code)
     .all();
 
-  return json({ reeksen: reeksen.results ?? [] });
+  // De begindag van de ploeg (0.87.0): het scherm stelt ze voor bij een nieuwe reeks.
+  const start = await db.prepare(`SELECT trainingen_vanaf FROM teams WHERE guid = ? AND seizoen = ?`).bind(team, seizoen.code).first('trainingen_vanaf');
+  return json({ reeksen: reeksen.results ?? [], begin: huidigeStart(start, reeksen.results ?? []), grenzen: grenzenVanSeizoen(seizoen.code) });
 }
 
 export async function reeksAanmaken(ctx) {
@@ -53,10 +57,11 @@ export async function reeksAanmaken(ctx) {
   }
 
   const ploeg = await db
-    .prepare(`SELECT guid FROM teams WHERE guid = ? AND seizoen = ?`)
+    .prepare(`SELECT guid, trainingen_vanaf FROM teams WHERE guid = ? AND seizoen = ?`)
     .bind(team_guid, seizoen.code)
     .first();
   if (!ploeg) return fout(404, 'die ploeg bestaat niet in dit seizoen');
+  if (ploeg.trainingen_vanaf && van < ploeg.trainingen_vanaf) return fout(400, `de trainingen van deze ploeg beginnen op ${dagTekst(ploeg.trainingen_vanaf)}; wijzig eerst die dag`);
 
   const uit = await db
     .prepare(
@@ -101,7 +106,7 @@ export async function reeksStoppen(ctx) {
   return json({ id });
 }
 
-async function contextVoorReeks(db, reeks) {
+export async function contextVoorReeks(db, reeks) {
   const ploeg = await db
     .prepare(`SELECT onderwijsgroep FROM teams WHERE guid = ? AND seizoen = ?`)
     .bind(reeks.team_guid, reeks.seizoen)
