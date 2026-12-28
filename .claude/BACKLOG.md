@@ -173,6 +173,10 @@ is afgesloten, en niet in een druk weekend.
   - **S34** (T37) vergoeding van coaches: assistenten hebben eigen tarieven, ook volgens diploma. Per ploeg een vergoeding, als hoofdcoach of als
     assistent; een vast bedrag geldt voor de persoon in totaal. Te zien voor de coach zelf, FINADM en ADMIN.
   - **S31, S32** (T36) modules, een databank per club en de platformbeheerder: **alles vóór 1.0.0**.
+  - **C4, C25, C26, C27, C29, C8** goedgekeurd: opkomst als grafiek, rugnummer, overzicht voor de coördinator, toestemming voor foto's, een tweede
+    ouder vragen, contactlijst van de ploeg.
+  - **C1, C2, C3, C5, C24** voorlopig niet gekozen.
+  - **C39** (nieuw) een aparte module Communicatie, later; inhoud te bepalen. C6, C7, C9, C10 en C28 wachten daarop.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
