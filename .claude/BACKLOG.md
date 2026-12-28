@@ -186,6 +186,9 @@ is afgesloten, en niet in een druk weekend.
   - **C19, C20, C21, C22, C23, C34, C35, C37, C38** goedgekeurd: maand vrijgeven, rondleiding, Over TeamAssist, toegankelijkheid, agenda en aanduiden
     zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
   - **C18** evaluatie van officials: voorlopig niet gekozen.
+  - **M10** 1.0.0 (de overstap van YOAssist): pas als alles klaar is wat in deze doorloop goedgekeurd is, ook de Could-punten.
+  - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, nu te maken, vóór het bouwen.
+  - **S33** wie de kosten draagt bij een tweede club: later te beslissen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
