@@ -187,7 +187,7 @@ is afgesloten, en niet in een druk weekend.
     zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
   - **C18** evaluatie van officials: voorlopig niet gekozen.
   - **M10** 1.0.0 (de overstap van YOAssist): pas als alles klaar is wat in deze doorloop goedgekeurd is, ook de Could-punten.
-  - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, nu te maken, vóór het bouwen.
+  - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, op het einde, als alles gebouwd is (28 december 2026).
   - **S33** wie de kosten draagt bij een tweede club: later te beslissen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
