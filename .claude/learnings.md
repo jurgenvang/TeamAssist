@@ -328,3 +328,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).
 - **Een object met een tekst per actie rekent ze allemaal uit**, ook die met een ontbrekende datum. Zet er functies in (0.83.0).
+- **Elke nieuwe tekst voor leden hoort in `public/js/talen.js`** (`nl|fr|en`, `{}` voor wat wisselt), of met reden in `tools/talen-niet.txt`; `talen.test.mjs` faalt tot dat
+  gebeurd is. `node tools/teksten.mjs` zoekt de teksten. De code blijft Nederlands schrijven; `vertaal.js` vertaalt bij het tonen en bij het versturen (0.88.0).
+- **Wat iemand zelf typte, mag de vertaler nooit raken**: `translate="no"` in het scherm, en `vrij:` bij `verwittigen.js`. Een coach die 'Selectie' typt, krijgt anders 'Sélection' (0.88.0).
+- **`translate="no"` op een beheerscherm** houdt het Nederlands. Een nieuw scherm voor beheerders heeft dat nodig, een scherm voor leden mag het niet hebben (0.88.0).
+- **`TeamDetailByGuid` geeft `null`, `PouleByGuid?pouleguid=` geeft de stand** (0.88.0).
+- **SQLite bij Cloudflare is strenger dan in de tests**: hoogstens 32 argumenten per functie en een uitdrukking hoogstens 100 diep. Splits een lange `OR` of `json_object` (0.88.0).
+- **Zet een bucket nooit in `wrangler.toml` vóór hij bestaat**: elke deploy mislukt dan (0.88.0).

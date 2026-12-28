@@ -778,7 +778,3 @@ dan wie je bent, met de rollen die je er hebt.
 Berichten gaan nog niet naar de leden. De instelling *Berichten gaan naar* (`bericht_modus`) staat
 bij een verse installatie op *Enkel het testadres* (`omleiden`) en hoort daar te blijven tot de club van start
 gaat — er is geen aparte testomgeving, dus dat is de enige rem.
-
-De rechten `financieel.bekijken`, `personen.beheren` en
-`persoonsgegevens.bekijken` bestaan al maar hangen nog aan geen enkele route.
-Ze staan er zodat de rollen FINADM en ADMIN nu al kloppen.

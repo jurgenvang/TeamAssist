@@ -21,6 +21,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.88.0 (alles in één versie)** — SQL uitvoeren (`migratie-0.88.0.sql`), controle doorsturen, dan pas `main`. Te kiezen: de licentie (*Over TeamAssist* toont nu enkel
+  © 2026 met de naam van Jurgen; YOAssist gebruikt EUPL-1.2). Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
+  Resend met `RESEND_WEBHOOK_SECRET`, een dienst die `/api/gezond` opvraagt, de kalender op de clubwebsite.
 - **0.87.0** — SQL uitgevoerd, staat op `main`. Nog: de eerste dag per ploeg nakijken bij *Zaalbeheer → Begin van de trainingen*.
 - **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
   rijtijd (0.82.0) kan de sleutel van openrouteservice.org uit de app whats4dinner ook hier dienen.
@@ -150,8 +153,17 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
-- **0.88.0 bundelt alles wat goedgekeurd is** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
-  S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand. Stand per punt: onderaan dit blok.
+- **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
+  S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand.
+  Keuzes bij het bouwen, na te lezen door Jurgen:
+  - **S34** een aparte module *Vergoeding coaches*. Ontbreekt een functie, diploma of tarief, dan kan de maand niet dicht. Een afgesloten maand kan je heropenen, in plaats van correcties.
+  - **S24** twee fiches met elk een lidnummer van de bond zijn niet samen te voegen; het wachtwoord van de bond verhuist niet mee. **S23** `lid_club` ingevuld: de bond blijft van het lidnummer af.
+  - **C38** opladen terug te zetten binnen 30 dagen: nieuwe personen komen op 'op te verwijderen', latere wijzigingen met de hand blijven. **C19** enkel komende wedstrijden, één bericht per official.
+  - **C31** enkel aantallen, voor `financieel.bekijken`. **C17** staat uit; geen trainingen, geen personen.
+  - **S25** de app kan de backup schrijven maar niet lezen: het sleutelbestand en het wachtwoord zijn van de club. **S14** het account blijft als een andere club het nog gebruikt. **S28** meldingen per 15 toestellen.
+  - **C23, C34** enkel eigen en coachgegevens op het toestel, zonder redenen, zeven dagen, weg bij afmelden; het laatste antwoord wint. **C35** 503 als de taken twee en een half uur stilliggen.
+  - **C11** beheerschermen, handleiding, privacyverklaring en technische mails blijven Nederlands. `berichten` staat in het Nederlands in de databank en wordt vertaald bij het tonen. Een taal gekozen op het aanmeldscherm
+    gaat één keer voor op de voorkeur. De aanmeldmail van Supabase heeft één taal.
 - **Doorloop van de online backlog met Jurgen**, begonnen op 28 december 2026. Per punt zijn keuze; de nummers zijn die van de online backlog.
   - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste. Gebouwd in 0.78.0, samen met S29.
   - **M13** wedstrijd verplaatst door de bond: spelers en ouders krijgen altijd bericht. Andere dag: de antwoorden vervallen en de app vraagt
@@ -593,6 +605,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.88.0 | Alles wat Jurgen goedkeurde in één versie: S3, S4, S8, S9, S10, S11, S13, S14, S21, S23 tot S28, S34, C4, C8, C11, C17, C19 tot C23, C25 tot C27, C29, C31, C32, C34 tot C38. De lijst staat in `WIJZIGINGEN-0.88.0.md`, de keuzes bij *Klaar om te bouwen*. SQL: `migratie-0.88.0.sql`. |
 | 0.87.0 | S36 (gevraagd door Jurgen, 28 december 2026) — vanaf welke dag een ploeg traint (`teams.trainingen_vanaf`), in bulk bij Zaalbeheer en per ploeg. Reeksen die op de oude begindag startten, schuiven mee; een reeks die bewust later begint, blijft. Niet mee naar een nieuw seizoen |
 | 0.86.0 | S32, tweede deel — de platformbeheerder (`src/platform/`, `platform.html`, eigen databank `PLATFORM`): clubs, modules per club, ontbrekende SQL, één mailgrens voor alle clubs, en meekijken met toestemming van de club. Geen SQL in de databank van een club |
 | 0.85.0 | S32, eerste deel — een databank per club, gekozen op het adres (`src/clubs.js`, `omgevingVan`), een uurwerk per club, `tools/nieuwe-club.mjs`; geen club meer vast in de code (`src/lib/club.js`). M17 uitgeklaard: gratis 1000 databankopdrachten per aanroep. Geen SQL |

@@ -1178,3 +1178,6 @@ main a { color: var(--inkt); }
 .taalkeuze { display: flex; gap: 1rem; margin-top: 1.5rem; }
 .taalkeuze button { min-height: 44px; }
 .taalkeuze [aria-pressed="true"] { font-weight: 600; text-decoration: none; }
+
+/* Klein, maar groot genoeg om te raken (C22, 0.88.0) */
+button.alslink { min-height: 24px; }
