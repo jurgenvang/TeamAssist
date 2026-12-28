@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.77.1** (op `main` sinds 28 december 2026, samen met 0.76.0 tot en met 0.77.0; geen SQL)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.84.0** (op `main` sinds 28 december 2026, samen met 0.78.0 tot en met 0.83.0; SQL uitgevoerd)
 
 ---
 
@@ -22,9 +22,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.84.0 (modules)** — kijken bij *Configuratie → Modules*. Alles staat aan; niets te doen als dat zo mag blijven. Geen SQL.
-- **0.83.0 (losse training en zaalbeheerder)** — **eerst SQL**: `migratie-0.83.0.sql` (na die van 0.82.0), dan `schema-controle.sql` en de extra
-  controle uit `WIJZIGINGEN-0.83.0.md`. Daarna bij *Personen* iemand de rol *Zaalbeheerder* geven; tot dan krijgen de clubbeheerders die berichten.
-- **0.82.0 (afspraak en rijtijd)** — **eerst SQL**: `migratie-0.82.0.sql`, dan `schema-controle.sql`. Daarna de *Vertrekplaats* invullen bij
+- **0.83.0 (losse training en zaalbeheerder)** — SQL uitgevoerd, staat op `main`. Nog: bij *Personen* iemand de rol *Zaalbeheerder* geven; tot dan krijgen de clubbeheerders die berichten.
+- **0.82.0 (afspraak en rijtijd)** — SQL uitgevoerd, staat op `main`. Nog: de *Vertrekplaats* invullen bij
   Instellingen, en een sleutel van openrouteservice.org als *Secret* `REISTIJD_SLEUTEL` (stappen in `README.md`). Dan *Zaalbeheer → Rijtijd naar
   uitwedstrijden → Nu opzoeken* en een paar tijden nakijken: de dienst is nog nooit met een echte sleutel geprobeerd.
 - **0.81.0 (taken door ouders)** — laten nakijken door een ouder: *Mijn agenda*, onder een wedstrijd *Nog iemand nodig voor*. Geen SQL.
