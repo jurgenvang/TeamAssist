@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.71.0** (op `main` sinds 27 december 2026, samen met 0.68.0 tot en met 0.70.0; SQL uitgevoerd)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.75.0** (op `main` sinds 28 december 2026, samen met 0.72.0 tot en met 0.74.0; SQL uitgevoerd)
 
 ---
 
@@ -21,15 +21,12 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.75.0 (IT-beheerder)** — `migratie-0.75.0.sql` uitvoeren na die van 0.72.0 en 0.73.0, dan één keer
-  `schema-controle.sql`. Na het live zetten jezelf bij *Personen* ook de rol IT-beheerder geven, vóór iemand anders ze krijgt.
-- **0.73.0 (eigen account van de bond, dagelijkse controle)** — na 0.72.0 ook `migratie-0.73.0.sql` uitvoeren, dan
-  `schema-controle.sql`. `BOND_SLEUTEL` als *Secret* bij de Worker zetten (README). Na het live zetten zelf het eerste
-  account proberen, in de app: stap 3 en 4 van het aanmelden zijn nog nooit met een echt account gelopen.
-- **0.72.0 (langere afwezigheid)** — eerst `migratie-0.72.0.sql` uitvoeren, dan `schema-controle.sql`, en pas na het
-  resultaat naar `main`.
-- **I1 (pushmeldingen)** — nagekeken op 27 december 2026: `vapid_publiek` is leeg op de live app. `VAPID_PUBLIEK`,
-  `VAPID_PRIVE` en `VAPID_CONTACT` als *Secret* bij de Worker zetten; het paar kan ook in de browser gemaakt worden (README).
+- **0.75.0 (IT-beheerder)** — SQL uitgevoerd, staat op `main`. Jezelf bij *Personen* ook de rol IT-beheerder geven, vóór
+  iemand anders ze krijgt.
+- **0.73.0 (eigen account van de bond)** — SQL uitgevoerd, staat op `main`. Zelf het eerste account proberen, in de app: stap 3
+  en 4 van het aanmelden zijn nog nooit met een echt account gelopen. Vraagt `BOND_SLEUTEL` als *Secret*.
+- **I1 (pushmeldingen)** — `vapid_publiek` staat sinds 28 december 2026 op de live app. Nog: meldingen aanzetten bij *Mijn
+  voorkeuren* en een testbericht sturen, dat ook `VAPID_PRIVE` en `VAPID_CONTACT` nakijkt.
 - **0.71.0 (bundelen en herinneren)** — op een iPhone nakijken of de balk bovenaan nu onder het uur en de batterij begint
   (vanaf het beginscherm: de app zo nodig één keer verwijderen en opnieuw toevoegen). Geen SQL.
 - **0.70.0 (bericht aan de ploeg)** — beslissen of een ploegverantwoordelijke (PLOEGV) dit ook mag. Nu niet. Geen SQL.
