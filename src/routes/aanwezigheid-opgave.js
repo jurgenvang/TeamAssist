@@ -54,14 +54,15 @@ export async function opgaveZetten(ctx) {
   const { db, persoon: aanroeper, request } = ctx;
   const body = await leesJson(request);
   const { soort, activiteit_id, status, reden, toelichting } = body ?? {};
-  return bewaarOpgave(db, { soort, activiteit_id, voor: body?.persoon_id ?? aanroeper.id, door: aanroeper.id, status, reden, toelichting, leeftijd: body?.leeftijd });
+  return bewaarOpgave(ctx, { soort, activiteit_id, voor: body?.persoon_id ?? aanroeper.id, door: aanroeper.id, status, reden, toelichting, leeftijd: body?.leeftijd });
 }
 
 /**
  * Eén antwoord bewaren, met alle regels. `door` is nagekeken door de aanroeper:
  * uit het token, of uit een ondertekende link in een mail (antwoord.js).
  */
-export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, leeftijd, viaMail = false }) {
+export async function bewaarOpgave(ctx, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, leeftijd, viaMail = false }) {
+  const { db } = ctx;
   if (!['training', 'wedstrijd', 'activiteit'].includes(soort)) return fout(400, 'soort moet training, wedstrijd of activiteit zijn');
   if (!activiteit_id) return fout(400, 'activiteit_id ontbreekt');
 
@@ -71,8 +72,8 @@ export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoon
   // Een andere activiteit (S4): ja of nee, zonder reden en zonder termijn.
   if (soort === 'activiteit') {
     if (!['aanwezig', 'afwezig'].includes(status)) return fout(400, "status moet 'aanwezig' of 'afwezig' zijn");
-    const uit = await antwoordOpActiviteit(db, { id: activiteit_id, voor: voorPersoonId, door, komt: status === 'aanwezig' });
-    return uit.fout ? fout(uit.status, uit.fout) : json({ soort, activiteit_id, persoon_id: voorPersoonId, opgave_status: status });
+    const uit = await antwoordOpActiviteit(ctx, { id: activiteit_id, voor: voorPersoonId, door, komt: status === 'aanwezig' });
+    return uit.fout ? fout(uit.status, uit.fout) : json({ soort, activiteit_id, persoon_id: voorPersoonId, opgave_status: status, ...(uit.plaats ? { plaats: uit.plaats } : {}) });
   }
 
   const activiteit = await haalActiviteit(db, soort, activiteit_id);
@@ -183,7 +184,7 @@ export async function opgavenZetten(ctx) {
   for (const [sleutel, i] of items) {
     if (i.soort !== 'activiteit') continue;
     items.delete(sleutel);
-    const uit = await antwoordOpActiviteit(db, { id: i.id, voor: i.persoon, door: aanroeper.id, komt: velden.opgave_status === 'aanwezig', ookBeantwoord: false });
+    const uit = await antwoordOpActiviteit(ctx, { id: i.id, voor: i.persoon, door: aanroeper.id, komt: velden.opgave_status === 'aanwezig', ookBeantwoord: false });
     if (uit.fout) overgeslagen.push({ soort: i.soort, activiteit_id: i.id, persoon_id: i.persoon, reden: uit.fout });
     else gezet += 1;
   }

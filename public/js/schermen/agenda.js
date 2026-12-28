@@ -48,9 +48,10 @@ export function toestandVan(it) {
   if (gaatNietDoor(it)) return 'weg';
   if (it.uitgesloten || it.opgave_status === 'afwezig') return 'nee';
   if (it.geselecteerd === false) return null; // hoeft er niet te zijn
-  if (it.opgave_status === 'aanwezig') return 'ja';
+  if (it.opgave_status === 'aanwezig') return it.inschrijving?.wacht ? null : 'ja';
   // Geel vraagt om een antwoord, en dat kan hier niet meer (0.58.0).
-  return it.antwoord_kan === false ? null : 'open';
+  // Inschrijven is een aanbod (C44): wie niets zegt, komt niet, en daar hoeft niemand op te wachten.
+  return it.antwoord_kan === false || it.inschrijving ? null : 'open';
 }
 
 /** Haalt de agenda op, en zegt of er iets te tonen is. */
@@ -110,7 +111,7 @@ export function lijst(sleutel, items, tekenItem, alles) {
 }
 
 /** Kan of kon hier geantwoord worden? Enkel dan heeft 'alles is beantwoord' zin. */
-const isVraag = (it) => it.antwoord_kan === true && !gaatNietDoor(it) && !it.uitgesloten && it.geselecteerd !== false;
+const isVraag = (it) => it.antwoord_kan === true && !it.inschrijving && !gaatNietDoor(it) && !it.uitgesloten && it.geselecteerd !== false;
 
 /** Wat nog wacht op een antwoord: van wie er gekozen is, deze en volgende maand. */
 export function openstaand(agenda, wie, grens = grensMaand()) {
@@ -279,7 +280,44 @@ function item(it, gezin) {
 }
 
 /** Tot wanneer ze duurt en wat de club erbij schreef (S4). */
-const activiteitTekst = (it) => `${it.tot || it.einde ? `<p class="klein">tot ${it.tot ? `en met ${veilig(dagTitel(it.tot))}${it.einde ? `, ${veilig(it.einde)}` : ''}` : veilig(it.einde)}</p>` : ''}${it.uitleg ? `<p class="act-uitleg" translate="no">${veilig(it.uitleg)}</p>` : ''}`;
+const activiteitTekst = (it) => `${it.tot || it.einde ? `<p class="klein">tot ${it.tot ? `en met ${veilig(dagTitel(it.tot))}${it.einde ? `, ${veilig(it.einde)}` : ''}` : veilig(it.einde)}</p>` : ''}${it.uitleg ? `<p class="act-uitleg" translate="no">${veilig(it.uitleg)}</p>` : ''}${inschrijfRegel(it)}`;
+
+/** Inschrijven (C44): hoeveel plaatsen, tot wanneer, en of je er een hebt. */
+export function inschrijfRegel(it) {
+  const i = it.inschrijving;
+  if (!i && !it.prijs) return '';
+  const delen = [];
+  if (i?.plaatsen) delen.push(i.vrij === 0 ? 'Volzet' : `Nog ${i.vrij} van ${i.plaatsen} plaatsen vrij`);
+  if (i?.tot) delen.push(i.open ? `Inschrijven kan tot en met ${veilig(dagTitel(i.tot))}` : 'Inschrijven kan niet meer');
+  if (it.prijs) delen.push(`Prijs: <span translate="no">${veilig(it.prijs)}</span>`);
+  return delen.map((d) => `<p class="klein">${d}</p>`).join('');
+}
+
+function inschrijfKnoppen(it) {
+  const i = it.inschrijving;
+  const s = it.opgave_status;
+  if (s === 'aanwezig') {
+    return `<div class="vast"><span><span class="aangeduid-merk${i.wacht ? ' merk-wacht' : ''}">${i.wacht ? `Wachtlijst, nummer ${i.wacht}` : 'Ingeschreven'}</span></span>
+      <span class="vast-knoppen"><button type="button" data-schrijf-uit="${veilig(it.sleutel)}">Uitschrijven</button></span></div>`;
+  }
+  if (!i.open) return '';
+  return `<div class="wed-acties">
+      <button type="button" class="keuze" data-keuze="ja" data-schrijf-in="${veilig(it.sleutel)}" aria-pressed="false">${i.vrij === 0 ? 'Op de wachtlijst' : 'Inschrijven'}</button>
+      <button type="button" class="keuze" data-keuze="nee" data-opgave="${veilig(it.sleutel)}" aria-pressed="${s === 'afwezig'}">Ik kom niet</button>
+    </div>`;
+}
+
+/** In- of uitschrijven, en dan opnieuw ophalen: intussen kan een ander de laatste plaats hebben. */
+async function schrijf(it, aan) {
+  if (!aan && !(await bevestig(it.inschrijving.wacht ? `Van de wachtlijst voor ${it.ploeg} gaan?` : `Uitschrijven voor ${it.ploeg}? Je plaats gaat naar de volgende op de wachtlijst.`, { ja: 'Uitschrijven' }))) return;
+  if (aan && it.prijs && !(await bevestig(it.voor.ik ? `Je schrijft je in voor ${it.ploeg}. Prijs: ${it.prijs}. Betalen gebeurt niet in de app.` : `Je schrijft ${wieTekst(it.voor)} in voor ${it.ploeg}. Prijs: ${it.prijs}. Betalen gebeurt niet in de app.`, { ja: 'Inschrijven' }))) return;
+  const uit = await api('/api/aanwezigheid/opgave', 'POST', { soort: 'activiteit', activiteit_id: it.id, persoon_id: it.voor.id, status: aan ? 'aanwezig' : 'afwezig' }).catch(() => ({ status: 0 }));
+  if (uit.status !== 200) return zeg(uit.body?.fout ?? 'Dat lukte niet: geen verbinding.');
+  await laadAgenda();
+  const { plaats } = uit.body;
+  toon('agendamelding', !aan ? 'Je bent uitgeschreven.' : plaats > 0 ? `Alle plaatsen zijn weg. Je staat op de wachtlijst, nummer ${plaats}. Komt er een plaats vrij, dan krijg je een bericht.` : 'Je bent ingeschreven.');
+  el('agendamelding').scrollIntoView({ block: 'center' });
+}
 
 /** Wat nog niemand doet bij deze wedstrijd. Als vraag aan de ouder, onder het antwoord voor het kind. */
 export function vrijeTakenHtml(it) {
@@ -305,6 +343,7 @@ export function acties(it) {
   }
   if (gaatNietDoor(it)) return '';
   if (it.soort === 'activiteit' && it.antwoord_kan === false) return '';
+  if (it.inschrijving) return inschrijfKnoppen(it);
   if (it.uitgesloten) {
     return `<div class="vast"><span><span class="aangeduid-merk merk-afwezig">Niet opgeroepen</span></span>
       ${it.uitgesloten_reden ? `<span>${veilig(it.uitgesloten_reden)}</span>` : ''}</div>`;
@@ -471,6 +510,10 @@ export function koppelAgenda(opties = {}) {
       teken();
     } else if (knop.dataset.naarAanwezigheid) {
       naarAanwezigheid({ team: knop.dataset.team, soort: knop.dataset.naarAanwezigheid, id: Number(knop.dataset.id) });
+    } else if (knop.dataset.schrijfIn || knop.dataset.schrijfUit) {
+      const it = zoek(knop.dataset.schrijfIn ?? knop.dataset.schrijfUit);
+      knop.disabled = true;
+      if (it) schrijf(it, Boolean(knop.dataset.schrijfIn)).finally(() => { knop.disabled = false; });
     } else if (knop.dataset.opgave) {
       const it = zoek(knop.dataset.opgave);
       if (!it) return;

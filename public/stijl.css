@@ -771,6 +771,7 @@ ul.lijst li.fout b { color: var(--accent); }
 .aangeduid-merk { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
   background: var(--groen); color: #fff; border-radius: 4px; padding: .12rem .35rem; }
 .merk-afwezig { background: var(--rood); }
+.merk-wacht { background: none; color: var(--amber-tekst); border: 1px solid currentColor; }
 .gaat-niet-door { color: var(--gedempt); margin: .4rem 0 0; font-size: .84rem; }
 .verplaatst { color: var(--amber-tekst); margin: .4rem 0 0; font-size: .84rem; font-weight: 600; }
 [data-modus="donker"] .verplaatst { color: var(--inkt); }
@@ -1090,6 +1091,7 @@ section.paneel details.toevoegen { border-top: 0; }
 .vervoer .velden input { width: 100%; margin: .15rem 0 0; }
 .autos { list-style: none; margin: .5rem 0; padding: 0; }
 .autos li { border-left: 3px solid var(--lijn); padding: .2rem 0 .4rem .6rem; margin: .5rem 0; }
+.inschrijflijst { margin: .2rem 0 .8rem; padding-left: 1.6rem; }
 .act-uitleg { margin: .4rem 0 0; font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
 .wijzigvak fieldset { border: 1px solid var(--lijn); border-radius: 8px; margin: .5rem 0; max-height: 16rem; overflow-y: auto; }
 

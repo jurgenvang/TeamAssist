@@ -62,7 +62,8 @@ export async function antwoordBekijken({ db, request }) {
 }
 
 /** POST /api/antwoord { link, status, reden?, toelichting? } */
-export async function antwoordGeven({ db, request }) {
+export async function antwoordGeven(ctx) {
+  const { db, request } = ctx;
   const body = (await leesJson(request)) ?? {};
   const l = await leesLink(db, body.link);
   if (!l) return fout(404, WEG);
@@ -76,6 +77,6 @@ export async function antwoordGeven({ db, request }) {
     }
     return json({ status, test: true });
   }
-  const uit = await bewaarOpgave(db, { soort: l.soort, activiteit_id: l.id, voor: l.persoon, door: l.door, status, reden, toelichting, viaMail: true });
+  const uit = await bewaarOpgave(ctx, { soort: l.soort, activiteit_id: l.id, voor: l.persoon, door: l.door, status, reden, toelichting, viaMail: true });
   return uit.ok ? json({ status }) : uit;
 }

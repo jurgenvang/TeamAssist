@@ -26,7 +26,7 @@ import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
-import { activiteitenVan } from '../lib/activiteiten.js';
+import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
 import { vervoerKort } from './vervoer.js';
 import { notasBij } from './admin/nota.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
@@ -197,6 +197,14 @@ function activiteitItem(r, voor, nu = new Date()) {
     ploeg: r.naam, locatie: r.plaats ?? null, acc: null, status: r.status, opmerking: null, uitleg: r.uitleg ?? null,
     opgave_status: r.komt === null ? null : r.komt === 1 ? 'aanwezig' : 'afwezig', uitgesloten: false,
     antwoord_kan: r.antwoord === 1 && r.status === 'gepland' && !begonnen, antwoord_tot: null,
+    // Inschrijven (C44): hoeveel plaatsen er zijn en of deze persoon er een heeft.
+    inschrijving: metInschrijving(r)
+      ? {
+          plaatsen: r.plaatsen, vrij: r.plaatsen == null ? null : Math.max(0, r.plaatsen - r.ingeschreven), tot: r.inschrijven_tot, open: inschrijvenKan(r, brusselDatum(nu)),
+          wacht: r.komt === 1 && r.plaatsen != null && r.voor_mij >= r.plaatsen ? r.voor_mij - r.plaatsen + 1 : null,
+        }
+      : null,
+    prijs: r.prijs ?? null,
   };
 }
 

@@ -1740,4 +1740,37 @@ Al enkele keren niet gezien, zonder bericht:|Pas vu depuis plusieurs fois, sans 
 {}. Vraag eens hoe het gaat.|{}. Demandez comment ça va.|{}. Ask how things are going.
 {} ({} keer na elkaar)|{} ({} fois de suite)|{} ({} times in a row)
 Niemand meldde zich af voor de komende weken.|Personne ne s'est désinscrit pour les prochaines semaines.|Nobody has reported an absence for the coming weeks.
+Volzet|Complet|Full
+Nog {} van {} plaatsen vrij|Encore {} places libres sur {}|{} of {} places left
+Inschrijven kan tot en met {}|Inscription possible jusqu'au {} inclus|Sign-up is open until {}
+Inschrijven kan niet meer|Les inscriptions sont closes|Sign-up is closed
+Prijs: {}|Prix : {}|Price: {}
+Prijs:|Prix :|Price:
+Wachtlijst, nummer {}|Liste d'attente, numéro {}|Waiting list, number {}
+Ingeschreven|Inscrit|Signed up
+Uitschrijven|Se désinscrire|Cancel sign-up
+Inschrijven|S'inscrire|Sign up
+Op de wachtlijst|Sur la liste d'attente|Join the waiting list
+Ik kom niet|Je ne viens pas|I'm not coming
+Van de wachtlijst voor {} gaan?|Quitter la liste d'attente pour {} ?|Leave the waiting list for {}?
+Uitschrijven voor {}? Je plaats gaat naar de volgende op de wachtlijst.|Se désinscrire de {} ? Ta place ira au suivant sur la liste d'attente.|Cancel your sign-up for {}? Your place goes to the next person on the waiting list.
+Je schrijft je in voor {}. Prijs: {}. Betalen gebeurt niet in de app.|Tu t'inscris à {}. Prix : {}. Le paiement ne se fait pas dans l'app.|You are signing up for {}. Price: {}. Payment does not happen in the app.
+Je schrijft {} in voor {}. Prijs: {}. Betalen gebeurt niet in de app.|Tu inscris {} à {}. Prix : {}. Le paiement ne se fait pas dans l'app.|You are signing up {} for {}. Price: {}. Payment does not happen in the app.
+Je bent uitgeschreven.|Tu es désinscrit.|Your sign-up is cancelled.
+Je bent ingeschreven.|Tu es inscrit.|You are signed up.
+Alle plaatsen zijn weg. Je staat op de wachtlijst, nummer {}. Komt er een plaats vrij, dan krijg je een bericht.|Toutes les places sont prises. Tu es sur la liste d'attente, numéro {}. Si une place se libère, tu recevras un message.|All places are taken. You are number {} on the waiting list. If a place opens up, you will get a message.
+Dat lukte niet: geen verbinding.|Ça n'a pas marché : pas de connexion.|That didn't work: no connection.
+inschrijven kan niet meer|les inscriptions sont closes|sign-up is closed
+inschrijven doe je apart|l'inscription se fait séparément|sign up for this separately
+Je hebt een plaats: {}, {}|Tu as une place : {}, {}|You have a place: {}, {}
+Je staat op de wachtlijst: {}, {}|Tu es sur la liste d'attente : {}, {}|You are on the waiting list: {}, {}
+Je hebt een plaats: {}, {} om {}|Tu as une place : {}, {} à {}|You have a place: {}, {} at {}
+Je staat op de wachtlijst: {}, {} om {}|Tu es sur la liste d'attente : {}, {} à {}|You are on the waiting list: {}, {} at {}
+Er is een plaats vrijgekomen voor {} op {}. Je staat niet meer op de wachtlijst.|Une place s'est libérée pour {} le {}. Tu n'es plus sur la liste d'attente.|A place has opened up for {} on {}. You are no longer on the waiting list.
+Kan je niet meer? Zeg het dan in de app, bij Mijn agenda. Dan gaat de plaats naar de volgende.|Tu ne peux plus ? Dis-le dans l'app, sous Mon agenda. La place ira alors au suivant.|Can't make it any more? Say so in the app, under My calendar. The place then goes to the next person.
+Voor {} op {} zijn er minder plaatsen dan eerst. Je staat nu op de wachtlijst. Komt er een plaats vrij, dan krijg je een bericht.|Pour {} le {}, il y a moins de places qu'avant. Tu es maintenant sur la liste d'attente. Si une place se libère, tu recevras un message.|There are fewer places than before for {} on {}. You are now on the waiting list. If a place opens up, you will get a message.
+Plaatsen: {}|Places : {}|Places: {}
+Inschrijven: tot en met {}|Inscription : jusqu'au {} inclus|Sign-up: until {}
+Prijs: {} (betalen gebeurt niet in de app)|Prix : {} (le paiement ne se fait pas dans l'app)|Price: {} (payment does not happen in the app)
+Inschrijven doe je in de app, bij Mijn agenda.|L'inscription se fait dans l'app, sous Mon agenda.|Sign up in the app, under My calendar.
 `;

@@ -14,6 +14,7 @@ import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerKort } from '../src/ro
 import { activiteitAfgelasten, activiteitBewaren, activiteitenTonen, activiteitWie } from '../src/routes/activiteiten.js';
 import { vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
 import { formulier, voorbeeld, wieHtml } from '../public/js/schermen/activiteiten.js';
+import { acties, inschrijfRegel, openstaand } from '../public/js/schermen/agenda.js';
 import { maandagVan, maandHtml, maandPlus, perDag, weekHtml } from '../public/js/schermen/agenda-weergave.js';
 
 const KIND = `${new Date().getUTCFullYear() - 10}-01-01`;
@@ -245,6 +246,104 @@ test('het formulier: een coach kiest geen doelgroep, en tekst van buiten is veil
   assert.match(formulier({ naam: '"><script>' }, {}), /&quot;&gt;&lt;script&gt;/);
   assert.match(voorbeeld({ mensen: 1, vervallen: 2, bericht: null }), /2 antwoorden vervallen.*1 persoon.*Er vertrekt geen bericht/s);
   assert.equal(wieHtml({ komt: ['<i>'], niet: [], open: [] }), '<p><b>Komt (1):</b> &lt;i&gt;</p>');
+});
+
+// --- Inschrijven met een wachtlijst (C44, 0.93.0) ---------------------------------
+
+/** Een stage met `plaatsen`, en iedereen schreef zich in de gegeven volgorde in. */
+async function zetStage(z, over = {}, wie = [['mia', 'kim'], ['pol', 'bo'], ['gus', 'gus']]) {
+  const id = (await z.doe(activiteitBewaren, 'coach', { ...FEEST, naam: 'Stage', plaatsen: 2, prijs: '€ 45', uitvoeren: true, bericht: false, ...over })).body.id;
+  const geef = (door, voor, status = 'aanwezig') => z.doe(opgaveZetten, door, { soort: 'activiteit', activiteit_id: id, persoon_id: voor, status });
+  const uit = [];
+  for (const [door, voor] of wie) uit.push((await geef(door, voor)).body.plaats);
+  return { id, geef, uit, van: async (w) => (await z.agenda(w)).agenda.find((x) => x.soort === 'activiteit') };
+}
+
+test('na de laatste plaats begint de wachtlijst, en wie wegvalt maakt plaats voor de volgende', async () => {
+  const z = zetKlaar();
+  const st = await zetStage(z);
+  assert.deepEqual(st.uit, ['ja', 'ja', 1]);
+  assert.deepEqual((await st.van('gus')).inschrijving, { plaatsen: 2, vrij: 0, tot: null, open: true, wacht: 1 });
+  assert.equal((await st.van('mia')).inschrijving.wacht, null);
+  // Nog eens op dezelfde knop: je verliest je plaats niet.
+  assert.equal((await st.geef('mia', 'kim')).body.plaats, 'ja');
+  assert.equal(z.mails.length, 0);
+  let wie = (await z.doe(activiteitWie, 'coach', null, `?id=${st.id}`)).body;
+  assert.deepEqual([wie.inschrijven, wie.komt, wie.wacht], [true, ['Kim Kind', 'Bo Kind'], ['Gus Groot']]);
+  await st.geef('mia', 'kim', 'afwezig');
+  assert.deepEqual(z.mails.map((m) => m.to).flat(), ['gus@x.be'], 'enkel wie opschuift');
+  assert.match(z.mails[0].subject, /Je hebt een plaats: Stage/);
+  assert.equal((await st.van('gus')).inschrijving.wacht, null);
+  // Wie terugkomt, sluit achteraan aan.
+  assert.equal((await st.geef('mia', 'kim')).body.plaats, 1);
+  // Van de wachtlijst gaan maakt geen plaats vrij.
+  await st.geef('mia', 'kim', 'afwezig');
+  assert.equal(z.mails.length, 1);
+  wie = (await z.doe(activiteitWie, 'coach', null, `?id=${st.id}`)).body;
+  assert.deepEqual([wie.komt, wie.wacht, wie.niet], [['Bo Kind', 'Gus Groot'], [], ['Kim Kind']]);
+});
+
+test('meer of minder plaatsen: eerst gezegd, en wie van plaats verandert krijgt bericht', async () => {
+  const z = zetKlaar();
+  const st = await zetStage(z);
+  const zet = (over) => z.doe(activiteitBewaren, 'coach', { ...FEEST, naam: 'Stage', id: st.id, bericht: false, ...over });
+  assert.deepEqual([(await zet({ plaatsen: 3 })).body.krijgenPlaats, (await zet({ plaatsen: 1 })).body.naarWachtlijst, z.mails.length], [1, 1, 0]);
+  await zet({ plaatsen: 1, uitvoeren: true });
+  assert.deepEqual([z.mails.map((m) => m.to).flat().sort(), /wachtlijst/.test(z.mails[0].subject)], [['bo@x.be', 'pol@x.be'], true]);
+  z.mails.length = 0;
+  await zet({ plaatsen: null, uitvoeren: true });
+  assert.deepEqual(new Set(z.mails.map((m) => m.to).flat()), new Set(['bo@x.be', 'pol@x.be', 'gus@x.be']), 'zonder maximum heeft iedereen een plaats');
+  assert.match(voorbeeld({ mensen: 1, naarWachtlijst: 2, krijgenPlaats: 1, bericht: null }), /1 persoon schuift.*2 personen verliezen/s);
+});
+
+test('na de laatste dag schrijft niemand meer in, maar uitschrijven kan nog', async () => {
+  const z = zetKlaar();
+  const st = await zetStage(z, { inschrijven_tot: dag(3) }, [['mia', 'kim']]);
+  assert.equal((await st.van('gus')).inschrijving.open, true);
+  z.s.exec(`UPDATE activiteiten SET inschrijven_tot = '${dag(0)}'`);
+  assert.equal((await st.geef('pol', 'bo')).status, 200, 'de laatste dag telt mee');
+  z.s.exec(`UPDATE activiteiten SET inschrijven_tot = '${dag(-1)}'`);
+  assert.equal((await st.geef('gus', 'gus')).status, 403);
+  assert.equal((await st.geef('mia', 'kim')).status, 200, 'wie er al op staat, blijft erop');
+  assert.equal((await st.geef('mia', 'kim', 'afwezig')).status, 200);
+  assert.equal((await st.geef('mia', 'kim')).status, 403);
+  // Een wijziging achteraf kan nog, met dezelfde datum.
+  const zet = (over) => z.doe(activiteitBewaren, 'coach', { ...FEEST, id: st.id, bericht: false, ...over });
+  assert.equal((await zet({ plaatsen: 5, inschrijven_tot: dag(-1) })).status, 200);
+  assert.equal((await zet({ inschrijven_tot: dag(-2) })).status, 400);
+});
+
+test('inschrijven gebeurt nooit in bulk, telt niet als openstaande vraag, en een testpersoon neemt geen plaats in', async () => {
+  const z = zetKlaar();
+  const st = await zetStage(z, { plaatsen: 1 }, []);
+  const samen = await z.doe(opgavenZetten, 'gus', { status: 'aanwezig', items: [{ soort: 'activiteit', activiteit_id: st.id }] });
+  assert.deepEqual([samen.body.gezet, samen.body.overgeslagen[0].reden], [0, 'inschrijven doe je apart']);
+  assert.deepEqual(openstaand((await z.agenda('gus')).agenda.filter((x) => x.soort === 'activiteit'), null), []);
+  await st.geef('proef', 'proef');
+  assert.equal((await st.geef('gus', 'gus')).body.plaats, 'ja');
+  assert.equal((await z.doe(activiteitenTonen, 'coach', null, '?team=T1')).body.activiteiten[0].ja, 1);
+});
+
+test('plaatsen, laatste dag en prijs worden nagekeken, en staan in het bericht', async () => {
+  const z = zetKlaar();
+  for (const over of [{ plaatsen: 0.5 }, { plaatsen: -1 }, { plaatsen: 1001 }, { plaatsen: 'veel' }, { inschrijven_tot: 'x' }, { inschrijven_tot: dag(11) }, { inschrijven_tot: dag(-1) }]) {
+    assert.equal((await z.doe(activiteitBewaren, 'coach', { ...FEEST, ...over })).status, 400, JSON.stringify(over));
+  }
+  const p = (await z.doe(activiteitBewaren, 'coach', { ...FEEST, plaatsen: '20', inschrijven_tot: dag(4), prijs: '€ 45', antwoord: false, uitvoeren: true })).body;
+  assert.match(p.bericht.inhoud, /Plaatsen: 20\nInschrijven: tot en met .*\nPrijs: € 45 \(betalen gebeurt niet in de app\).*Inschrijven doe je in de app/s);
+  assert.equal(z.alles('SELECT antwoord FROM activiteiten')[0].antwoord, 1, 'zonder antwoord is er geen inschrijving');
+});
+
+test('de kaart: inschrijven, wachtlijst of te laat', () => {
+  const it = { soort: 'activiteit', sleutel: 'a-1', ploeg: 'Stage', voor: { ik: true }, antwoord_kan: true, opgave_status: null, prijs: '<b>45', inschrijving: { plaatsen: 20, vrij: 3, tot: dag(4), open: true, wacht: null } };
+  assert.match(acties(it), /data-schrijf-in="a-1"[^>]*>Inschrijven/);
+  assert.match(inschrijfRegel(it), /Nog 3 van 20 plaatsen vrij.*Inschrijven kan tot en met.*&lt;b&gt;45/s);
+  const met = (i, over = {}) => ({ ...it, ...over, inschrijving: { ...it.inschrijving, ...i } });
+  assert.match(acties(met({ vrij: 0 })), />Op de wachtlijst</);
+  assert.equal(acties(met({ open: false })), '');
+  assert.match(inschrijfRegel(met({ open: false, vrij: 0 })), /Volzet.*Inschrijven kan niet meer/s);
+  assert.match(acties(met({ wacht: 2, open: false }, { opgave_status: 'aanwezig' })), /Wachtlijst, nummer 2.*Uitschrijven/s);
+  assert.match(wieHtml({ komt: ['A'], wacht: ['<i>'], niet: [], open: [], inschrijven: true }), /Ingeschreven \(1\).*Wachtlijst \(1\).*&lt;i&gt;/s);
 });
 
 // --- Week en maand --------------------------------------------------------------

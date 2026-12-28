@@ -27,6 +27,14 @@ export function formulier(a = {}, { clubbreed = false, ploegen = [], vandaag = '
     <label class="veld"><span>Uitleg (niet verplicht)</span><textarea data-veld="uitleg" rows="3" maxlength="1500">${v(a.uitleg)}</textarea></label>
     ${clubbreed ? `<label class="veld"><span>Voor wie</span><select data-veld="doelgroep">${GROEPEN.map(([k, t]) => `<option value="${k}"${k === groep ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <fieldset data-ploegkeuze${groep === 'ploegen' ? '' : ' hidden'}><legend>Welke ploegen</legend>${ploegen.map((p) => `<label class="vinkregel"><input type="checkbox" data-ploeg="${v(p.guid)}"${a.ploegen?.includes(p.guid) ? ' checked' : ''}> ${v(p.naam)}</label>`).join('')}</fieldset>` : ''}
+    <details${a.plaatsen || a.inschrijven_tot || a.prijs ? ' open' : ''}><summary>Inschrijven, plaatsen en prijs</summary>
+      <div class="velden">
+        <label>Aantal plaatsen <input type="number" data-veld="plaatsen" min="1" max="1000" step="1" inputmode="numeric" value="${v(a.plaatsen)}"></label>
+        <label>Laatste dag om in te schrijven <input type="date" data-veld="inschrijven_tot" min="${v(vandaag)}" value="${v(a.inschrijven_tot)}"></label>
+        <label>Prijs <input type="text" data-veld="prijs" maxlength="60" value="${v(a.prijs)}" placeholder="bv. € 45"></label>
+      </div>
+      <p class="klein">Zijn alle plaatsen weg, dan komt de volgende op de wachtlijst. Valt er iemand weg, dan schuift de eerste vanzelf op en krijgt die een bericht. Ook begeleiding die inschrijft, neemt een plaats in. Betalen gebeurt niet in de app.</p>
+    </details>
     <label class="vinkregel"><input type="checkbox" data-veld="antwoord"${a.antwoord === 0 ? '' : ' checked'}> Vragen wie er komt</label>
     <label class="vinkregel"><input type="checkbox" data-veld="bericht" checked> Een bericht sturen</label>
     <p class="gaat-niet-door" data-fout hidden></p>
@@ -36,6 +44,8 @@ export function formulier(a = {}, { clubbreed = false, ploegen = [], vandaag = '
 
 export function voorbeeld(p, wat = 'Bewaren') {
   return `${p.vervallen ? `<p class="botsing">${meervoud(p.vervallen, 'antwoord vervalt', 'antwoorden vervallen')}: het is een andere dag, dus iedereen antwoordt opnieuw.</p>` : ''}
+    ${p.krijgenPlaats ? `<p>${meervoud(p.krijgenPlaats, 'persoon schuift', 'personen schuiven')} van de wachtlijst op en ${p.krijgenPlaats === 1 ? 'krijgt' : 'krijgen'} een bericht.</p>` : ''}
+    ${p.naarWachtlijst ? `<p class="botsing">${meervoud(p.naarWachtlijst, 'persoon verliest zijn plaats', 'personen verliezen hun plaats')} en ${p.naarWachtlijst === 1 ? 'komt' : 'komen'} op de wachtlijst, met een bericht.</p>` : ''}
     <p><b>Voor:</b> ${meervoud(p.mensen, 'persoon', 'personen')}${p.mensen ? ', jijzelf niet meegeteld' : ' behalve jijzelf'}.</p>
     ${p.bericht ? `<div class="bericht"><b>${veilig(p.bericht.onderwerp)}</b>\n${veilig(p.bericht.inhoud)}</div>` : '<p class="klein">Er vertrekt geen bericht. De activiteit staat wel in ieders agenda.</p>'}
     <p class="gaat-niet-door" data-fout hidden></p>
@@ -51,20 +61,33 @@ export function uitslag(b, wat = 'De activiteit is bewaard.') {
 
 const VOOR = { iedereen: 'de hele club', begeleiding: 'de begeleiding', officials: 'de officials' };
 
+const metInschrijving = (a) => a.plaatsen != null || Boolean(a.inschrijven_tot);
+
+/** Hoe vol zit het (C44)? */
+function inschrijfStand(a) {
+  const delen = [];
+  if (metInschrijving(a)) delen.push(a.plaatsen ? `<b>${Math.min(a.ja, a.plaatsen)} van ${a.plaatsen}</b> plaatsen bezet${a.ja > a.plaatsen ? `, ${a.ja - a.plaatsen} op de wachtlijst` : ''}` : `<b>${a.ja}</b> ingeschreven`);
+  if (a.inschrijven_tot) delen.push(`inschrijven tot en met ${veilig(dagTitel(a.inschrijven_tot))}`);
+  if (a.prijs) delen.push(veilig(a.prijs));
+  return delen.length ? `<p class="klein">${delen.join(' · ')}</p>` : '';
+}
+
 /** De kaart voor wie ze beheert: met de tellingen en de knoppen. */
 export function beheerKaart(a) {
   const weg = gaatNietDoor(a);
   return kaart({
     soort: 'activiteit', label: true, datum: a.datum, uur: a.begin, ploeg: a.naam, locatie: a.plaats, toestand: weg ? 'weg' : null,
     inhoud: `${a.tot ? `<p class="klein">tot en met ${veilig(dagTitel(a.tot))}</p>` : ''}${statusRegel(a)}<p class="klein">Voor ${veilig(VOOR[a.doelgroep] ?? a.ploegnamen.join(', '))}</p>
-      ${a.antwoord && !weg ? `<p class="antwoorden"><span data-kleur="ja">Komt <b>${a.ja}</b></span> <span data-kleur="nee">Niet <b>${a.nee}</b></span></p>` : ''}`,
+      ${inschrijfStand(a)}${a.antwoord && !weg && !metInschrijving(a) ? `<p class="antwoorden"><span data-kleur="ja">Komt <b>${a.ja}</b></span> <span data-kleur="nee">Niet <b>${a.nee}</b></span></p>` : ''}`,
     acties: `<div class="vast"><span class="vast-knoppen">${a.antwoord ? `<button type="button" data-act-wie="${a.id}">Wie komt er?</button>` : ''}${a.wijzigen ? `<button type="button" data-act-wijzig="${a.id}">Wijzigen</button><button type="button" data-act-weg="${a.id}">Afgelasten</button>` : ''}</span></div><div data-actvak="${a.id}" hidden></div>`,
   });
 }
 
-export function wieHtml({ komt, niet, open }) {
+export function wieHtml({ komt, niet, open, wacht = [], inschrijven = false }) {
   const rij = (kop, namen) => (namen.length ? `<p><b>${kop} (${namen.length}):</b> ${namen.map(veilig).join(', ')}</p>` : '');
-  return `${rij('Komt', komt)}${rij('Komt niet', niet)}${open.length ? `<details><summary>Geen antwoord (${open.length})</summary><p class="klein">${open.map(veilig).join(', ')}</p></details>` : ''}` || '<p class="klein">Niemand.</p>';
+  // Bij inschrijven staan ze in volgorde: genummerd leest dat als een lijst.
+  const lijst = (kop, namen) => (namen.length ? `<p><b>${kop} (${namen.length}):</b></p><ol class="inschrijflijst">${namen.map((n) => `<li>${veilig(n)}</li>`).join('')}</ol>` : '');
+  return `${inschrijven ? lijst('Ingeschreven', komt) + lijst('Wachtlijst', wacht) : rij('Komt', komt)}${rij('Komt niet', niet)}${open.length ? `<details><summary>Geen antwoord (${open.length})</summary><p class="klein">${open.map(veilig).join(', ')}</p></details>` : ''}` || '<p class="klein">Niemand.</p>';
 }
 
 /** Het formulier in `vak`. `klaar(tekst)` als er iets bewaard is. */

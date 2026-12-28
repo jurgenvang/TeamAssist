@@ -469,3 +469,23 @@ Aandacht
 Zoeken in Beheer
 : vraagt aandacht:
 (min-width: 68rem)
+bv. € 45
+Inschrijven, plaatsen en prijs
+Laatste dag om in te schrijven
+Prijs
+Zijn alle plaatsen weg, dan komt de volgende op de wachtlijst. Valt er iemand weg, dan schuift de eerste vanzelf op en krijgt die een bericht. Ook begeleiding die inschrijft, neemt een plaats in. Betalen gebeurt niet in de app.
+{} van de wachtlijst op en {} een bericht.
+persoon schuift
+personen schuiven
+{} en {} op de wachtlijst, met een bericht.
+persoon verliest zijn plaats
+personen verliezen hun plaats
+plaatsen bezet{}
+, {} op de wachtlijst
+ingeschreven
+inschrijven tot en met {}
+Wachtlijst
+geef een aantal plaatsen op tussen 1 en 1000
+kies een laatste dag om in te schrijven
+inschrijven kan niet langer dan tot de dag zelf
+de laatste dag om in te schrijven is al voorbij
