@@ -136,6 +136,12 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
+  bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, en
+  alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, het verschil tussen coach en
+  assistent (`rollen` kent enkel COACH), en of een coach er was (online S20). Voorstel: tarieven met een ingangsdatum, een
+  momentopname bij het afsluiten van de maand zoals bij de officials, en een nieuw recht naast `officials.vergoedingen`. Open vragen, met
+  een voorstel, in de online backlog onder *Vergoeding van coaches*.
 - **T36** — meerdere clubs, gevraagd door Jurgen (28 december 2026), plan aanvaard voor de backlog, nog niet vrijgegeven om te bouwen (online:
   M16, M17, S31 tot S33). Vervangt 'elke club een eigen installatie' en de aparte Worker van V30.
   - **Eén Worker, een D1 per club**, gekozen op het subdomein. Niet alles in één databank met een `club_id`: 47 tabellen en elke query, en één
