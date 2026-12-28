@@ -19,6 +19,7 @@
 <link rel="modulepreload" href="/js/schermen/privacy.js">
 <link rel="modulepreload" href="/js/schermen/seizoen.js">
 <link rel="modulepreload" href="/js/schermen/backup.js">
+<link rel="modulepreload" href="/js/schermen/ledenbestand.js">
 <link rel="modulepreload" href="/js/schermen/rollen.js">
 <link rel="modulepreload" href="/js/schermen/personen.js">
 <link rel="modulepreload" href="/js/schermen/mails.js">
@@ -468,6 +469,23 @@
         <p class="klein">Wie op het aanmeldscherm hulp vroeg, of zich aanmeldde met een adres dat bij niemand staat. Koppel het adres aan het juiste lid. De app keek niet na of iemand is wie hij zegt. Twijfel je, bel dan eerst.</p>
         <div id="aanmeldingenlijst"></div>
         <div id="aanmeldingenmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <!-- Alle leden in één bestand (0.77.0) -->
+      <details class="deel" id="ledenbestand">
+        <summary>Ledenbestand: downloaden, aanpassen en opladen</summary>
+        <ol class="klein">
+          <li>Download het bestand. Het bevat alle actieve leden en ouders, en opent in Excel.</li>
+          <li>Pas aan wat nodig is. Een nieuw lid is een nieuwe rij zonder id. Bewaar als CSV.</li>
+          <li>Laad het op en kijk na wat er verandert. Pas daarna voer je het uit.</li>
+        </ol>
+        <p class="klein">Een lege cel laat staan wat er stond; zet er WISSEN in om iets leeg te maken. Het bestand verwijdert nooit iemand en geeft geen rollen. Er staan persoonsgegevens in: bewaar het niet langer dan nodig.</p>
+        <button type="button" class="stil" id="ledenbestanddownload">Ledenbestand downloaden</button>
+        <label class="veld"><span>Aangepast bestand</span><input type="file" id="ledenbestandkeuze" accept=".csv,text/csv"></label>
+        <button type="button" class="stil" id="ledenbestandnakijken">Bestand nakijken</button>
+        <button type="button" id="ledenbestanduitvoeren" hidden>Wijzigingen uitvoeren</button>
+        <div id="ledenbestandmelding" class="melding" role="status" hidden></div>
+        <div id="ledenbestandplan"></div>
       </details>
 
       <details class="deel" id="contactgelijk">
@@ -1029,13 +1047,13 @@
           <button type="button" id="meldingenaan" hidden>Meldingen aanzetten</button>
           <button type="button" class="stil" id="meldingenuit" hidden>Uitzetten op dit toestel</button>
         </form>
-        <div id="meldingenmelding" class="melding" hidden></div>
+        <div id="meldingenmelding" class="melding" role="status" hidden></div>
 
         <!-- Een testbericht over beide kanalen (0.54.0, uit YOAssist) -->
         <h3>Uitproberen</h3>
         <p class="klein">Stuurt een testbericht naar jezelf: per mail, en naar elk toestel waarop je meldingen aanzette.</p>
         <form><button type="button" class="stil" id="testberichtknop">Testbericht sturen</button></form>
-        <div id="testberichtmelding" class="melding" hidden></div>
+        <div id="testberichtmelding" class="melding" role="status" hidden></div>
 
         <!-- Berichten ook naar de ouders (0.32.0); gevuld door meelezen.js -->
         <div id="meelezen" hidden>

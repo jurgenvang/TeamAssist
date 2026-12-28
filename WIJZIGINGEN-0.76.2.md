@@ -9,7 +9,7 @@
 - Een inschrijving met een oude sleutel van de club wordt vervangen.
 - *Meldingen staan aan* staat er enkel als ook de server het toestel kent.
 - `VAPID_CONTACT` mag met of zonder `mailto:` ingevuld zijn.
-- De oorzaak op de iPhone van Jurgen is nog niet gekend: ze was nergens te zien. Dat kan nu wel.
+- Op de iPhone van Jurgen lukte het uiteindelijk, maar het duurde lang en de app zei dat niet. Zie ook 0.77.0.
 
 ## Mijn agenda
 - Een kind dat dit seizoen in geen enkele ploeg zit, staat nu ook bij de keuze, met uitleg. Vroeger viel het stil weg.

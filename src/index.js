@@ -92,6 +92,7 @@ import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js
 import {
   eigenTonen, eigenToevoegen, eigenWijzigen, eigenVerwijderen, eigenSjabloon, eigenInlezen,
 } from './routes/admin/eigen-wedstrijden.js';
+import { ledenbestandLezen, ledenbestandMaken } from './routes/admin/ledenbestand.js';
 import { sjabloonExporteren, sjabloonImporteren } from './routes/admin/sjabloon.js';
 import { zaalsjabloonExporteren, zaalsjabloonImporteren } from './routes/admin/zaalsjabloon.js';
 import { reeksensjabloonExporteren, reeksensjabloonImporteren } from './routes/admin/reeksensjabloon.js';
@@ -424,6 +425,9 @@ export const ROUTES = [
   // Het sjabloon voor wat de bond niet levert: e-mail, telefoon, adres, ouders.
   // Enkel wie personen mag beheren; het aanmaken van ouders die dit oplevert,
   // hoort bij hetzelfde recht als het aanpassen van een persoon zelf.
+  // Het ledenbestand van de hele club (0.77.0), in een rekenblad te bewerken.
+  { methode: 'GET', pad: '/api/admin/ledenbestand', recht: 'personen.beheren', doe: ledenbestandMaken },
+  { methode: 'POST', pad: '/api/admin/ledenbestand', recht: 'personen.beheren', doe: ledenbestandLezen },
   { methode: 'GET', pad: '/api/admin/sjabloon', recht: 'personen.beheren', doe: sjabloonExporteren },
   { methode: 'POST', pad: '/api/admin/sjabloon', recht: 'personen.beheren', doe: sjabloonImporteren },
 

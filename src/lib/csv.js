@@ -5,9 +5,9 @@
 // met een komma, een aanhalingsteken of een regeleinde staan tussen dubbele
 // aanhalingstekens, met een verdubbeld aanhalingsteken als escape.
 
-function csvVeld(waarde) {
+function csvVeld(waarde, scheiding) {
   const tekst = String(waarde ?? '');
-  if (/[",\n\r]/.test(tekst)) {
+  if (/["\n\r]/.test(tekst) || tekst.includes(scheiding)) {
     return `"${tekst.replace(/"/g, '""')}"`;
   }
   return tekst;
@@ -16,10 +16,11 @@ function csvVeld(waarde) {
 /**
  * @param {Array<object>} rijen
  * @param {Array<{sleutel: string, label: string}>} kolommen
+ * @param {string} [scheiding] `;` voor een bestand dat een Belgische Excel meteen in kolommen opent
  */
-export function csvSchrijven(rijen, kolommen) {
-  const kop = kolommen.map((k) => csvVeld(k.label)).join(',');
-  const inhoud = rijen.map((rij) => kolommen.map((k) => csvVeld(rij[k.sleutel])).join(','));
+export function csvSchrijven(rijen, kolommen, scheiding = ',') {
+  const kop = kolommen.map((k) => csvVeld(k.label, scheiding)).join(scheiding);
+  const inhoud = rijen.map((rij) => kolommen.map((k) => csvVeld(rij[k.sleutel], scheiding)).join(scheiding));
   // \r\n is de RFC-standaard; Excel en Google Sheets verwachten dat om
   // accenten en het aantal kolommen correct te herkennen.
   return [kop, ...inhoud].join('\r\n') + '\r\n';

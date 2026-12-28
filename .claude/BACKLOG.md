@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.75.0** (op `main` sinds 28 december 2026, samen met 0.72.0 tot en met 0.74.0; SQL uitgevoerd)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.77.0** (klaar op een werktak, samen met 0.76.0 tot en met 0.76.2; geen SQL). Op `main`: 0.75.0, sinds 28 december 2026
 
 ---
 
@@ -21,16 +21,18 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.76.2 (meldingen op de iPhone)** — na het live zetten opnieuw *Meldingen aanzetten* en *Testbericht sturen*. Lukt het niet, dan
-  staat de reden op het scherm en in het logboek. Geen SQL.
+- **0.77.0 (ledenbestand)** — na het live zetten: *Personen → Ledenbestand* downloaden, één rij aanpassen in Excel, bewaren als CSV en
+  *Bestand nakijken*. Geen SQL.
+- **Testadres** — *Beheer → Configuratie → Instellingen → Testadres* invullen: zonder vertrekt er geen enkele mail zolang
+  berichten omgeleid worden (28 december 2026).
 - **0.76.0 (telefoon en adres, Rollen)** — na het live zetten: *Personen → Telefoonnummers en adressen gelijkzetten → Bekijken*,
   dan *Gelijkzetten*. Geen SQL.
 - **0.75.0 (IT-beheerder)** — SQL uitgevoerd, staat op `main`. Jezelf bij *Personen* ook de rol IT-beheerder geven, vóór
   iemand anders ze krijgt.
 - **0.73.0 (eigen account van de bond)** — SQL uitgevoerd, staat op `main`. Zelf het eerste account proberen, in de app: stap 3
   en 4 van het aanmelden zijn nog nooit met een echt account gelopen. Vraagt `BOND_SLEUTEL` als *Secret*.
-- **I1 (pushmeldingen)** — `vapid_publiek` staat sinds 28 december 2026 op de live app. Nog: meldingen aanzetten bij *Mijn
-  voorkeuren* en een testbericht sturen, dat ook `VAPID_PRIVE` en `VAPID_CONTACT` nakijkt.
+- **I1 (pushmeldingen)** — aanzetten lukte op 28 december 2026 op de iPhone van Jurgen, maar duurde lang. Nog: kijken of het
+  testbericht als melding aankomt; dat kijkt `VAPID_PRIVE` en `VAPID_CONTACT` na.
 - **0.71.0 (bundelen en herinneren)** — op een iPhone nakijken of de balk bovenaan nu onder het uur en de batterij begint
   (vanaf het beginscherm: de app zo nodig één keer verwijderen en opnieuw toevoegen). Geen SQL.
 - **0.70.0 (bericht aan de ploeg)** — beslissen of een ploegverantwoordelijke (PLOEGV) dit ook mag. Nu niet. Geen SQL.
@@ -481,6 +483,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.77.0 | T32 — alle leden in één bestand, gevraagd door Jurgen: downloaden, aanpassen in Excel, nakijken en opladen (`/api/admin/ledenbestand`, `src/lib/ledenbestand.js`). Besluiten bij het bouwen: een lege cel wijzigt niets, `WISSEN` maakt leeg; herkennen op id, dan lidnummer, e-mailadres, naam met geboortedatum; bij twijfel gebeurt er niets, want twee fiches zijn achteraf niet samen te voegen; ouders en ploegen komen er enkel bij; nooit verwijderen, geen rollen. Ook: het aanzetten van meldingen toont bij welke stap het zit, dat het een minuut kan duren, en of het gelukt is. Geen SQL |
 | 0.76.2 | Gemeld door Jurgen, 28 december 2026. Meldingen aanzetten op een iPhone mislukte zonder uitleg: nu *Bezig*, per stap een grens in tijd, een tweede poging bij het inschrijven, een oude sleutel wordt vervangen, en wat Apple of Google antwoordt staat op het scherm en in het logboek (`/api/push/mislukt`). *Aan* staat er enkel als ook de server het toestel kent. Een kind zonder ploeg viel stil weg uit de keuze: nu staat het er, met uitleg. De langere afwezigheid staat onder de agenda, met een link als je op *Afwezig* tikt. Geen SQL |
 | 0.76.1 | T30 — een melding tijdens het laden, gevraagd door Jurgen: op zijn gsm bleef het scherm lang zwart, met enkel de topbalk. *Bezig met laden* staat in de HTML zelf, na acht seconden komt er uitleg bij (uit de stijl, dus ook zonder script), en een fout bij het openen staat er nu met *Opnieuw proberen*. Sneller: `index.html` noemt alle modules vooraf (`tools/genereer-preload.mjs`) en de sessie wordt samen met de instellingen gevraagd. Geen SQL |
 | 0.76.0 | T28 — telefoon en adres in één vaste vorm, gevraagd door Jurgen: `+32 470 12 34 56`, straat en gemeente met hoofdletters, nummer en bus in hun eigen vak. Eén bestand voor scherm en Worker (`public/js/contact.js`), in elke weg naar `personen` (`klaarmaken()`). Een nummer dat de app niet kan lezen, wordt geweigerd, maar enkel als het veld wijzigt. Bestaande gegevens met een droogloop: *Personen → Telefoonnummers en adressen gelijkzetten*. T29 — het scherm *Rollen*: elke rol met uitleg en wie ze heeft (`/api/admin/rollen`). Besluit: speler en ouder enkel als aantal, want die rollen geeft niemand. Geen SQL |

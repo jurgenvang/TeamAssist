@@ -12,7 +12,7 @@ import { pushMislukt, pushToestellen } from '../src/routes/push.js';
 import { haalConfig } from '../public/js/api.js';
 import { blokHtml, vormHtml } from '../public/js/schermen/afwezig.js';
 import { personenIn } from '../public/js/schermen/gezin.js';
-import { juisteSleutel, metGrens, testberichtTekst, toonMeldingenstatus, zetMeldingenAan } from '../public/js/schermen/meldingen.js';
+import { juisteSleutel, metGrens, stuurTestbericht, testberichtTekst, toonMeldingenstatus, zetMeldingenAan } from '../public/js/schermen/meldingen.js';
 
 const { publiek } = await maakVapidSleutels();
 const ander = await maakVapidSleutels();
@@ -22,13 +22,15 @@ async function browser({ faal = 0, bestaand = null, bewaar = 200, toestemming = 
   const vakken = new Map();
   const vak = (id) => vakken.get(id) ?? vakken.set(id, { id, hidden: false, textContent: '', classList: { toggle() {} } }).get(id);
   const oproepen = [];
+  const gezien = [];
+  vakken.set('meldingenmelding', { classList: { toggle() {} }, set textContent(t) { gezien.push(t); }, get textContent() { return gezien.at(-1) ?? ''; } });
   const abonnement = (sleutel) => ({
     endpoint: `https://web.push.apple.com/${sleutel.slice(0, 5)}`,
     options: { applicationServerKey: b64urlNaarBytes(sleutel).buffer },
     getKey: () => new Uint8Array([1, 2]).buffer,
     unsubscribe: async () => { stand.nu = null; stand.uitgeschreven += 1; },
   });
-  const stand = { nu: bestaand && abonnement(bestaand), pogingen: 0, uitgeschreven: 0, vakken, vak, oproepen };
+  const stand = { nu: bestaand && abonnement(bestaand), pogingen: 0, uitgeschreven: 0, vakken, vak, oproepen, gezien };
   const registratie = {
     pushManager: {
       getSubscription: async () => stand.nu,
@@ -67,14 +69,17 @@ test('aanzetten: een eerste weigering van Apple wordt nog eens geprobeerd', asyn
   const s = await browser({ faal: 1 });
   await zetMeldingenAan();
   assert.equal(s.pogingen, 2);
-  assert.match(melding(s), /Meldingen staan aan op dit toestel/);
+  assert.match(melding(s), /^Gelukt: de meldingen staan aan op dit toestel/);
+  assert.deepEqual(s.gezien.map((t) => t.match(/stap \d van 3/)?.[0] ?? 'klaar'), ['stap 1 van 3', 'stap 2 van 3', 'stap 3 van 3', 'klaar']);
+  assert.match(s.gezien[0], /kan een minuut duren\. Hou de app open/);
+  assert.equal(s.vak('meldingenaan').textContent, 'Meldingen aanzetten');
   assert.deepEqual([s.vak('meldingenaan').hidden, s.vak('meldingenuit').hidden, s.vak('meldingenaan').disabled], [true, false, false]);
 });
 
 test('aanzetten mislukt: het scherm zegt bij welke stap, en de beheerder ziet het ook', async () => {
   const s = await browser({ faal: 9 });
   await zetMeldingenAan();
-  assert.match(melding(s), /lukte niet bij het inschrijven bij Apple of Google: AbortError: dienst weigert\./);
+  assert.match(melding(s), /^Niet gelukt: de meldingen staan nog uit\. Het liep mis bij het inschrijven bij Apple of Google: AbortError: dienst weigert\./);
   assert.deepEqual(s.oproepen.find((o) => o.pad === '/api/push/mislukt').body, { stap: 'inschrijven', fout: 'AbortError: dienst weigert' });
   assert.equal(s.vak('meldingenaan').disabled, false, 'je kan het opnieuw proberen');
 
@@ -107,6 +112,20 @@ test("kent de server het toestel niet, dan staat er niet dat meldingen aanstaan"
   await toonMeldingenstatus();
   assert.equal(s.vak('meldingenaan').hidden, false);
   assert.match(s.vak('meldingenstatus').textContent, /staan uit/);
+});
+
+test('geen testadres: de melding zegt waar het moet', () => {
+  const { tekst, fout } = testberichtTekst({ modus: 'omleiden', mail: 'geen omleidadres', push: { verstuurd: 0, verlopen: 0, toestellen: 0 } });
+  assert.match(tekst, /Beheer, Configuratie, Instellingen: Testadres/);
+  assert.equal(fout, true);
+});
+
+test('testbericht zonder verbinding: dat staat er, en je kan het opnieuw proberen', async () => {
+  const s = await browser();
+  globalThis.fetch = async () => { throw new TypeError('offline'); };
+  await stuurTestbericht();
+  assert.match(s.vak('testberichtmelding').textContent, /Geen antwoord gekregen/);
+  assert.equal(s.vak('testberichtknop').disabled, false);
 });
 
 test('een stap die nooit antwoordt, houdt het scherm niet vast', async () => {

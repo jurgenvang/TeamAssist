@@ -103,12 +103,17 @@ const STAP_TEKST = {
 };
 
 /** Een stap die nooit antwoordt, liet het scherm zonder uitleg achter. */
-export function metGrens(belofte, seconden = 20) {
+export function metGrens(belofte, seconden = 60) {
   let klok;
   const te_laat = new Promise((_, weiger) => {
     klok = setTimeout(() => weiger(new Error('geen antwoord. Kijk je verbinding na')), seconden * 1000);
   });
   return Promise.race([belofte, te_laat]).finally(() => clearTimeout(klok));
+}
+
+/** Op een trage verbinding duurt dit lang (28 december 2026): zeg waar we zitten, en dat wachten mag. */
+function bezig(nummer, wat) {
+  toon('meldingenmelding', `Bezig, stap ${nummer} van 3: ${wat} … Dit kan een minuut duren. Hou de app open; hier komt te staan of het gelukt is.`);
 }
 
 async function schrijfIn(registratie) {
@@ -138,29 +143,33 @@ export async function zetMeldingenAan() {
       await toonMeldingenstatus();
       return toon('meldingenmelding', 'Zonder toestemming kunnen er geen meldingen komen.', true);
     }
-    toon('meldingenmelding', 'Bezig met aanzetten …');
+    knop.textContent = 'Bezig …';
+    bezig(1, 'de app klaarzetten');
     stap = 'installeren';
     await metGrens(navigator.serviceWorker.register('/sw.js'));
     const registratie = await metGrens(navigator.serviceWorker.ready);
+    bezig(2, 'inschrijven bij Apple of Google');
     stap = 'inschrijven';
-    const abonnement = await metGrens(schrijfIn(registratie), 40);
+    const abonnement = await metGrens(schrijfIn(registratie));
+    bezig(3, 'bewaren');
     stap = 'bewaren';
-    const uit = await api('/api/push/abonneer', 'POST', {
+    const uit = await metGrens(api('/api/push/abonneer', 'POST', {
       endpoint: abonnement.endpoint,
       p256dh: alsB64url(abonnement.getKey('p256dh')),
       auth: alsB64url(abonnement.getKey('auth')),
       toestel: navigator.userAgent.slice(0, 100),
-    });
+    }));
     if (uit.status !== 200) throw new Error(uit.body?.fout ?? `status ${uit.status}`);
     volgVoorkeur(uit.body.kanaal_voorkeur);
     await toonMeldingenstatus();
-    toon('meldingenmelding', 'Meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.');
+    toon('meldingenmelding', 'Gelukt: de meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.');
   } catch (fout) {
     const uitleg = [fout.name !== 'Error' && fout.name, fout.message].filter(Boolean).join(': ');
-    toon('meldingenmelding', `Meldingen aanzetten lukte niet bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
+    toon('meldingenmelding', `Niet gelukt: de meldingen staan nog uit. Het liep mis bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
     api('/api/push/mislukt', 'POST', { stap, fout: uitleg }).catch(() => {});
   } finally {
     knop.disabled = false;
+    knop.textContent = 'Meldingen aanzetten';
   }
 }
 
@@ -195,7 +204,7 @@ export function testberichtTekst({ modus, mail, push }) {
     omgeleid: 'Mail: verstuurd, maar naar het testadres van de club. Berichten worden nog omgeleid.',
     mislukt: 'Mail: mislukt. De reden staat in het logboek van de beheerder.',
     'geen adres': 'Mail: niet verstuurd, want de club heeft geen e-mailadres van je.',
-    'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld.',
+    'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Configuratie, Instellingen: Testadres.',
     uitgesteld: 'Mail: vertrekt later. Er zijn vandaag al bijna zoveel mails verstuurd als er kunnen.',
     'te veel': 'Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.',
   }[mail];
@@ -213,11 +222,14 @@ export function testberichtTekst({ modus, mail, push }) {
 export async function stuurTestbericht() {
   const knop = el('testberichtknop');
   knop.disabled = true;
+  toon('testberichtmelding', 'Bezig met versturen … Dit kan even duren.');
   try {
-    const uit = await api('/api/mij/testbericht', 'POST', {});
+    const uit = await metGrens(api('/api/mij/testbericht', 'POST', {}));
     if (uit.status !== 200) return toon('testberichtmelding', uit.body?.fout ?? 'Het testbericht lukte niet.', true);
     const { tekst, fout } = testberichtTekst(uit.body);
     toon('testberichtmelding', tekst, fout);
+  } catch {
+    toon('testberichtmelding', 'Geen antwoord gekregen. Kijk je verbinding na en probeer het nog eens.', true);
   } finally {
     knop.disabled = false;
   }

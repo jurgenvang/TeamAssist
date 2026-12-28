@@ -219,7 +219,8 @@ export async function downloadCsv(pad, bestandsnaam, meldingId) {
     toon(meldingId, `Downloaden lukte niet (${uit.status}).`, true);
     return;
   }
-  const blob = new Blob([uit.tekst], { type: 'text/csv;charset=utf-8' });
+  // De browser haalt de BOM weg bij het lezen, en zonder toont Excel é als Ã©.
+  const blob = new Blob(['\uFEFF', uit.tekst.replace(/^\uFEFF/, '')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

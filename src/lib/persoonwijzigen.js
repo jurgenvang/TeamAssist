@@ -98,8 +98,11 @@ export function berekenWijziging(bestaand, velden) {
   return { gewijzigd, bronnen: [...bronnen] };
 }
 
-/** Is dit een ADMIN, en is er geen andere die kan aanmelden? */
-async function isEnigeBeheerder(db, id) {
+export const ENIGE_BEHEERDER =
+  'dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten';
+
+/** De id van de ADMIN als er maar één is die kan aanmelden, anders null. */
+export async function enigeBeheerder(db) {
   const r = await db
     .prepare(
       `SELECT p.id FROM rollen r JOIN personen p ON p.id = r.persoon_id
@@ -107,7 +110,7 @@ async function isEnigeBeheerder(db, id) {
     )
     .all();
   const ids = new Set((r.results ?? []).map((x) => x.id));
-  return ids.size === 1 && ids.has(id);
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 /**
@@ -132,8 +135,8 @@ export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}
   // Een nieuw adres sluit het oude meteen af (identiteit.js). Een tikfout bij de
   // enige beheerder zou de club dus buitensluiten.
   const nieuwAdres = Object.hasOwn(velden, 'email') && velden.email !== String(bestaand.email ?? '').toLowerCase();
-  if (!bewezen && nieuwAdres && bestaand.email && (await isEnigeBeheerder(db, id))) {
-    return { fout: 'dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten' };
+  if (!bewezen && nieuwAdres && bestaand.email && (await enigeBeheerder(db)) === id) {
+    return { fout: ENIGE_BEHEERDER };
   }
 
   const stukken = gewijzigd.map(([veld]) => `${veld} = ?`);

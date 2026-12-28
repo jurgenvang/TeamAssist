@@ -278,3 +278,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   noteer ze zonder naam in het logboek (`pushMislukt`, 0.76.2).
 - **Een lijst die enkel toont wie iets heeft staan, laat een kind zonder ploeg stil verdwijnen**, en dan lijkt de koppeling stuk. Toon
   het, en zeg waarom er niets staat (0.76.2).
+- **Een bestand dat via de browser gedownload wordt, verliest zijn BOM**: `response.text()` haalt hem weg. `downloadCsv()` zet hem terug,
+  anders toont Excel é als Ã© (0.77.0).
+- **Excel verandert wat het opent**: `12/14` wordt een datum, voorloopnullen vallen weg, en een cel die met `=` begint, wordt uitgerekend. Alles
+  wat in een CSV gaat, passeert `voorExcel()` (0.77.0).
+- **Een grens in tijd mag geen trage verbinding straffen**: aanzetten van meldingen lukte pas na lang wachten. Zeg wat er bezig is, en geef pas
+  na een minuut op (0.77.0).

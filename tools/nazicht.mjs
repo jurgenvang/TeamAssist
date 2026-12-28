@@ -651,6 +651,19 @@ if (tabs.includes('personen')) {
   await foto('gelijkzetten');
   await p.click('#contactgelijkuitvoeren'); await p.waitForTimeout(400);
   console.log(`    ${await tekst('#contactgelijkmelding')}`);
+  // Het ledenbestand (0.77.0): downloaden, één gsm wijzigen, een nieuw lid, opladen.
+  await p.$eval('#ledenbestand', (d) => { d.open = true; });
+  const [neer] = await Promise.all([p.waitForEvent('download'), p.click('#ledenbestanddownload')]);
+  const { readFileSync, writeFileSync } = await import('node:fs');
+  const leden = `${readFileSync(await neer.path(), 'utf8').trimEnd()}\r\n;;;Nora;Nieuw;01/02/2012;;nora.mama@x.be;0470 11 22 33;;;;;;;\r\nfout;;;Wie;Isdat;;;;;;;;;;;\r\n`;
+  if (!leden.startsWith('\uFEFF')) fouten.push('het ledenbestand heeft geen BOM');
+  writeFileSync(`${await neer.path()}.csv`, leden);
+  await p.setInputFiles('#ledenbestandkeuze', `${await neer.path()}.csv`);
+  await p.click('#ledenbestandnakijken'); await p.waitForTimeout(600);
+  console.log(`  ledenbestand: ${await tekst('#ledenbestandmelding')} ${await tekst('#ledenbestandplan')}`);
+  await p.$$eval('#ledenbestandplan details', (d) => d.forEach((x) => { x.open = true; })); await foto('ledenbestand');
+  await p.click('#ledenbestanduitvoeren'); await p.waitForTimeout(600);
+  console.log(`    ${await tekst('#ledenbestandmelding')}`);
   // Rollen (0.76.0): een naam opent de fiche.
   await naarTab('rollen'); await p.waitForTimeout(400); await foto('rollen');
   await p.click('#rollenoverzicht [data-persoon]'); await p.waitForTimeout(400);
