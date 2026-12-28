@@ -484,7 +484,6 @@ plaatsen bezet{}
 , {} op de wachtlijst
 ingeschreven
 inschrijven tot en met {}
-Wachtlijst
 geef een aantal plaatsen op tussen 1 en 1000
 kies een laatste dag om in te schrijven
 inschrijven kan niet langer dan tot de dag zelf

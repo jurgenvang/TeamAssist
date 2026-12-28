@@ -108,7 +108,9 @@ test('leden zien niets tot het bekend is, en dan enkel de eigen ploeg', async ()
   assert.equal(await z.straks('bo'), null, 'de U12 is nog niet bekend');
   // Wie nu in geen enkele ploeg zit, ziet het ook.
   await z.zet('baas', ['wes'], 'U12 A');
-  await z.doe(indelingBekend, 'baas', { alles: true, bekend: true, uitvoeren: true });
+  await z.doe(indelingPloegen, 'baas', { doe: 'nieuw', naam: 'U18' });
+  const rest = (await z.doe(indelingBekend, 'baas', { alles: true, bekend: true, uitvoeren: true })).body;
+  assert.deepEqual([rest.ploegen, rest.leeg], [['U12 A'], ['U18']], 'een lege ploeg gaat niet mee');
   assert.deepEqual((await z.straks('wes')).wie.map((w) => [w.ik, w.ploeg]), [[true, 'U12 A']]);
   assert.equal(z.mails.length, 3, 'wie het al wist, krijgt het niet nog eens');
   assert.equal((await z.doe(indelingBekend, 'baas', { alles: true, bekend: true })).status, 404);
@@ -144,7 +146,7 @@ test('het scherm: filteren, wie je niet meer verzet, en veilige tekst', () => {
   const beheer = ploegenHtml({ ...basis, beheren: true });
   assert.match(beheer, /data-ind-weg="1"/);
   assert.doesNotMatch(beheer, /data-ind-weg="2"/, 'een ploeg met spelers schrap je niet');
-  assert.match(bekendTekst({ ploegen: ['U14'], mensen: 2, leeg: ['U16'], zonder: 3 }), /2 spelers zien.*Nog leeg: U16.*3 spelers van dit seizoen staan/s);
+  assert.match(bekendTekst({ ploegen: ['U14'], mensen: 2, leeg: ['U16'], zonder: 3 }), /2 spelers zien.*Nog leeg, en dus niet mee: U16.*3 spelers van dit seizoen staan/s);
   assert.match(volgendHtml({ seizoen: '2027-2028', wie: [{ ik: false, naam: '<i>', ploeg: 'U14' }] }), /&lt;i&gt;/);
   assert.equal(volgendHtml(null), '');
 });

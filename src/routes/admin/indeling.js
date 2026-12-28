@@ -196,7 +196,10 @@ export async function indelingBekend(ctx) {
   if (!volgend) return fout(409, 'van dit seizoen is het volgende niet af te leiden');
   const body = (await leesJson(ctx.request)) ?? {};
   const aan = body.bekend !== false;
-  const kies = (await ploegenVan(db, volgend.code)).filter((p) => (body.alles === true || p.id === Number(body.id)) && Boolean(p.bekend_op) !== aan);
+  const kan = (await ploegenVan(db, volgend.code)).filter((p) => (body.alles === true || p.id === Number(body.id)) && Boolean(p.bekend_op) !== aan);
+  // Samen bekendmaken slaat een lege ploeg over: anders krijgt wie je er later in zet meteen
+  // bericht, terwijl je nog aan het schuiven bent.
+  const kies = body.alles === true && aan ? kan.filter((p) => p.aantal) : kan;
   if (!kies.length) return fout(404, aan ? 'er is geen ploeg om bekend te maken' : 'die ploeg is nog niet bekendgemaakt');
   const ids = JSON.stringify(kies.map((p) => p.id));
   const wie = aan
@@ -214,7 +217,7 @@ export async function indelingBekend(ctx) {
       .bind(seizoen.code, volgend.code)
       .first('n')
   );
-  const plan = { ploegen: kies.map((p) => p.naam), leeg: kies.filter((p) => !p.aantal).map((p) => p.naam), mensen: berichten.length, zonder, voorbeeld: berichten[0] ?? null };
+  const plan = { ploegen: kies.map((p) => p.naam), leeg: kan.filter((p) => !p.aantal).map((p) => p.naam), mensen: berichten.length, zonder, voorbeeld: berichten[0] ?? null };
   if (body.uitvoeren !== true) return json({ droogloop: true, ...plan });
   const uit = await db
     .prepare(`UPDATE indeling_ploegen SET bekend_op = ${aan ? "datetime('now')" : 'NULL'} WHERE id IN (SELECT value FROM json_each(?)) AND bekend_op IS ${aan ? 'NULL' : 'NOT NULL'}`)

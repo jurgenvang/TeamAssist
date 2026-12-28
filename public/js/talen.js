@@ -1750,7 +1750,7 @@ Wachtlijst, nummer {}|Liste d'attente, numéro {}|Waiting list, number {}
 Ingeschreven|Inscrit|Signed up
 Uitschrijven|Se désinscrire|Cancel sign-up
 Inschrijven|S'inscrire|Sign up
-Op de wachtlijst|Sur la liste d'attente|Join the waiting list
+Wachtlijst|Liste d'attente|Waiting list
 Ik kom niet|Je ne viens pas|I'm not coming
 Van de wachtlijst voor {} gaan?|Quitter la liste d'attente pour {} ?|Leave the waiting list for {}?
 Uitschrijven voor {}? Je plaats gaat naar de volgende op de wachtlijst.|Se désinscrire de {} ? Ta place ira au suivant sur la liste d'attente.|Cancel your sign-up for {}? Your place goes to the next person on the waiting list.

@@ -312,7 +312,7 @@ function inschrijfKnoppen(it) {
   }
   if (!i.open) return '';
   return `<div class="wed-acties">
-      <button type="button" class="keuze" data-keuze="ja" data-schrijf-in="${veilig(it.sleutel)}" aria-pressed="false">${i.vrij === 0 ? 'Op de wachtlijst' : 'Inschrijven'}</button>
+      <button type="button" class="keuze" data-keuze="ja" data-schrijf-in="${veilig(it.sleutel)}" aria-pressed="false">${i.vrij === 0 ? 'Wachtlijst' : 'Inschrijven'}</button>
       <button type="button" class="keuze" data-keuze="nee" data-opgave="${veilig(it.sleutel)}" aria-pressed="${s === 'afwezig'}">Ik kom niet</button>
     </div>`;
 }

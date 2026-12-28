@@ -339,7 +339,7 @@ test('de kaart: inschrijven, wachtlijst of te laat', () => {
   assert.match(acties(it), /data-schrijf-in="a-1"[^>]*>Inschrijven/);
   assert.match(inschrijfRegel(it), /Nog 3 van 20 plaatsen vrij.*Inschrijven kan tot en met.*&lt;b&gt;45/s);
   const met = (i, over = {}) => ({ ...it, ...over, inschrijving: { ...it.inschrijving, ...i } });
-  assert.match(acties(met({ vrij: 0 })), />Op de wachtlijst</);
+  assert.match(acties(met({ vrij: 0 })), />Wachtlijst</);
   assert.equal(acties(met({ open: false })), '');
   assert.match(inschrijfRegel(met({ open: false, vrij: 0 })), /Volzet.*Inschrijven kan niet meer/s);
   assert.match(acties(met({ wacht: 2, open: false }, { opgave_status: 'aanwezig' })), /Wachtlijst, nummer 2.*Uitschrijven/s);

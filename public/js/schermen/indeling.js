@@ -54,7 +54,7 @@ export function spelersHtml(rijen, { ploegen, nu, alles }) {
 
 export function bekendTekst(p) {
   const delen = [`${p.ploegen.join(', ')} bekendmaken? ${meervoud(p.mensen, 'speler ziet', 'spelers zien')} dan zelf bij welke ploeg ${p.mensen === 1 ? 'hij of zij' : 'ze'} volgend seizoen ${p.mensen === 1 ? 'speelt' : 'spelen'}, en ${p.mensen === 1 ? 'krijgt' : 'krijgen'} een bericht. Bij een kind ook de ouders.`];
-  if (p.leeg.length) delen.push(`Nog leeg: ${p.leeg.join(', ')}.`);
+  if (p.leeg.length) delen.push(p.ploegen.includes(p.leeg[0]) ? 'Er staat nog niemand in.' : `Nog leeg, en dus niet mee: ${p.leeg.join(', ')}.`);
   if (p.zonder) delen.push(`${meervoud(p.zonder, 'speler van dit seizoen staat', 'spelers van dit seizoen staan')} nog nergens. Wie nergens staat, krijgt niets te zien.`);
   return delen.join('\n\n');
 }
