@@ -216,6 +216,10 @@ is afgesloten, en niet in een druk weekend.
   - **C19, C20, C21, C22, C23, C34, C35, C37, C38** goedgekeurd: maand vrijgeven, rondleiding, Over TeamAssist, toegankelijkheid, agenda en aanduiden
     zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
   - **C18** evaluatie van officials: voorlopig niet gekozen.
+  - **S38** (28 december 2026, gevraagd door Jurgen) een zaalblok in Zaalbeheer rechtstreeks aan een ploeg toekennen, en meerdere terreinen per blok.
+    Nu: trainingsuren geef je enkel in bij de ploeg of via het sjabloon, los van de blokken. De app kent geen terreinen: `ploegenOpBlok` kijkt enkel naar
+    zaal, dag en uur, dus van twee gelijke blokken lijken beide bezet zodra er één ploeg traint; het weekoverzicht en de botsing met een
+    thuiswedstrijd rekenen ook met één terrein. Voorstel (nog te bevestigen): een aantal terreinen per blok, standaard 1; een wedstrijd neemt de hele zaal in.
   - **S37** (28 december 2026, gevraagd door Jurgen) problemen met de app en voorstellen voor nieuwe functies doorgeven vanuit de app, gestructureerd in
     de databank, zodat hij ze met Claude kan uitlezen en prioriteren. Duidelijk gescheiden van vragen en opmerkingen over het clubbeheer zelf.
     Voorstel (nog te bevestigen): eerst kiezen tussen *Over de app* en *Over de club*; een clubvraag gaat naar de clubbeheerders en nooit in
