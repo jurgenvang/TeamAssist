@@ -621,9 +621,14 @@ for (const t of tabs) {
     await p.evaluate(() => { window.confirm = (v) => { window.vraagtekst = v; return true; }; }); await p.click('#aanmeldingenlijst [data-koppel="nul"]'); await p.waitForSelector('#aanmeldingenmelding:not([hidden])');
     console.log(`    ${(await p.evaluate(() => window.vraagtekst)).replace(/\n+/g, ' / ')} — ${await p.$eval('#aanmeldingenmelding', (x) => x.innerText)} — ${await p.$eval('#aanmeldingentitel', (x) => x.innerText)}`);
     if (uitgezet.has('leden')) continue;
-    await p.reload(); await p.waitForSelector('#app:not([hidden])'); await naarTab('personen'); await p.$eval('#zonderploeg', (d) => { d.open = true; });
+    await p.reload(); await p.waitForSelector('#app:not([hidden])'); await naarTab('personen');
+    // Op een trage computer (GitHub) luistert het scherm pas even later: wachten op wat er moet staan, niet op de klok.
+    for (let i = 0; i < 20 && !(await p.$('#zonderploeglijst input')); i += 1) {
+      await p.$eval('#zonderploeg', (d) => { d.open = false; }); await p.waitForTimeout(100);
+      await p.$eval('#zonderploeg', (d) => { d.open = true; }); await p.waitForTimeout(500);
+    }
     // Wie nergens meer bij hoort (0.63.0): iemand aanduiden.
-    await p.waitForTimeout(300);
+    await p.waitForSelector('#zonderploeglijst input');
     console.log(`  zonder ploeg: ${await p.$$eval('#zonderploeglijst li', (x) => x.map((y) => y.innerText.replace(/\s+/g, ' ')).join(' | '))}`);
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
     await p.check('#zonderploeglijst input'); await p.click('#zonderploegweg'); await p.waitForTimeout(500);

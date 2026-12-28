@@ -116,6 +116,11 @@ test('wie is er wanneer weg: periodes en losse afmeldingen, zonder reden en zond
   assert.deepEqual(body, { periodes: [{ naam: 'Max M', van: dag(-2), tot: dag(6) }], los: [{ naam: 'Noa N', soort: 'training', datum: dag(3), begin: '18:00' }] });
   assert.ok(!/ziek|gekwetst|knie/.test(JSON.stringify(body)));
   for (const wie of ['max', 'ander']) assert.equal((await z.roep(wieIsWeg, wie)).status, 403, wie);
+  // Met ?seizoen= van vorig jaar: dat recht bestaat nog om na te lezen, niet om te zien wie er straks weg is.
+  z.s.exec(`INSERT INTO seizoenen (code, naam, actief) VALUES ('OUD', 'Oud', 0); INSERT INTO teams (guid, seizoen, naam) VALUES ('T1', 'OUD', 'Toen');
+    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('ander', 'COACH', 'T1', 'OUD'); INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('max', 'T1', 'OUD'), ('noa', 'T1', 'OUD');`);
+  const toen = await wieIsWeg({ db: z.db, rechten: await rechtenVoor(z.db, 'ander', 'OUD'), persoon: { id: 'ander' }, seizoen: { code: 'OUD' }, request: new Request('https://x/?team=T1') });
+  assert.deepEqual([toen.status, await toen.json()], [200, { periodes: [], los: [] }]);
   assert.ok(!wegHtml({ periodes: [{ naam: '<i>', van: D, tot: D }], los: [] }).includes('<i>'));
 });
 

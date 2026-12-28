@@ -576,7 +576,7 @@ export const ROUTES = [
   },
   { methode: 'GET', pad: '/api/admin/aanwezigheid/weg', recht: 'team.aanwezigheid.bekijken', team: (request) => new URL(request.url).searchParams.get('team'), doe: wieIsWeg },
   // Geen route.recht: de route geeft enkel de ploegen die iemand begeleidt.
-  { methode: 'GET', pad: '/api/admin/aanwezigheid/ploegen', doe: ploegenOpkomst, wieIsWeg },
+  { methode: 'GET', pad: '/api/admin/aanwezigheid/ploegen', doe: ploegenOpkomst },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/iedereen', doe: iedereenVaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/herinneren', enkelZelf: true, doe: herinneren },

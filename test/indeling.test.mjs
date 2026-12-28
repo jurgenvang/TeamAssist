@@ -81,6 +81,18 @@ test('een coördinator plaatst enkel wie nu bij zijn ploegen speelt, en ziet ook
   assert.equal(z.mails.length, 0, 'er is nog niets bekend');
 });
 
+test('de coördinator van vorig seizoen verdeelt met ?seizoen= de ploegen van dit seizoen niet', async () => {
+  const z = zetKlaar();
+  const TOEN = `${JAAR - 1}-${String(JAAR % 100).padStart(2, '0')}`;
+  z.db._sqlite.exec(`INSERT INTO seizoenen (code, naam, actief) VALUES ('${TOEN}', 'Toen', 0); INSERT INTO teams (guid, seizoen, naam) VALUES ('T1', '${TOEN}', 'Toen');
+    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('wes', 'COORD', 'T1', '${TOEN}'); INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('bo', 'T1', '${TOEN}');
+    INSERT INTO indeling_ploegen (id, seizoen, naam) VALUES (77, '${NU}', 'U12 A')`);
+  const vraag = async (fn, body, wie = 'wes') => (await fn({ db: z.db, env: {}, persoon: { id: wie }, rechten: await rechtenVoor(z.db, wie, TOEN), seizoen: { code: TOEN, naam: 'Toen' }, request: new Request('https://x/', { method: 'POST', body: JSON.stringify(body) }) })).status;
+  assert.equal(await vraag(indelingTonen, {}), 409);
+  assert.equal(await vraag(indelingPlaats, { personen: ['bo'], ploeg_id: 77 }), 409);
+  for (const [fn, body] of [[indelingPloegen, { doe: 'nieuw', naam: 'U18' }], [indelingBekend, { id: 77, uitvoeren: true }]]) assert.equal(await vraag(fn, body, 'baas'), 409);
+});
+
 test('een coach, een ouder en een speler komen er niet in', async () => {
   const z = zetKlaar();
   await z.doe(indelingPloegen, 'baas', { doe: 'overnemen' });

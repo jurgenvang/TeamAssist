@@ -16,6 +16,7 @@ import { csvSchrijven } from '../../lib/csv.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, plusDagen } from '../../lib/klok.js';
+import { isHuidigSeizoen } from '../../lib/seizoen.js';
 
 const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
 
@@ -122,6 +123,8 @@ export async function wieIsWeg(ctx, { nu = new Date() } = {}) {
   const { team, fout: mis } = ploegUit(ctx);
   if (mis) return mis;
   const { db, seizoen } = ctx;
+  // Dit gaat over straks: de coach van vorig seizoen heeft er niets meer mee te maken.
+  if (!(await isHuidigSeizoen(db, seizoen))) return json({ periodes: [], los: [] });
   const vandaag = brusselDatum(nu);
   const tot = plusDagen(vandaag, WEG_DAGEN);
   const leden = `JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0`;

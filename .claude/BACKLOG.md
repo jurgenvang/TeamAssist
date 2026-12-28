@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.93.0 (doorloop van de backlog: S43 tot S63, C42 tot C45, C48 tot C52)** — gebouwd, nog niet op `main`. Eerst `migratie-0.93.0.sql`, dan
+  `schema-controle.sql`, dan de uitkomst melden. Naar keuze daarna: mails via Cloudflare (README).
 - **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
 - **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
@@ -174,6 +176,7 @@ Gebruiksgemak:
 - **S49** tikzones: op Overzicht is bij een beheerder de helft van de links en knoppen lager dan 32 px (45 van 90), zoals *Aanwezigheid →* en *Probleem melden*.
 - **S50** de volle ploegnaam staat nog bij YO en Ploegen, `naam_kort` elders.
 - **S61** sneller openen: `talen.js` is 64 van de 286 kB (gzip) en wordt ook geladen door wie Nederlands leest. Enkel laden bij Frans of Engels.
+  **Rechtzetting (0.93.0):** dit klopte niet. `talen.js` werd al enkel geladen bij Frans of Engels. Opgelost langs een andere weg: de schermen voor beheer, coach en officials laden pas bij het openen (89 naar 44 bestanden bij de start).
   Daarna bekijken of de code eerst van het toestel kan komen (`sw.js` vraagt nu elk bestand eerst aan het net); let op oude versies.
 
 Ouders en ploeg:
@@ -218,6 +221,9 @@ Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
 - **C45**: ploegindeling van volgend seizoen door de clubbeheerder en de coördinatoren (elk voor de eigen ploegen); leden zien ze pas na een knop
   *Bekendmaken*, met een bericht.
 - **C48**: eerste stappen voor een nieuwe club. **C52**: belangrijk nieuws aan enkele ploegen of een leeftijd, en meer dan één tegelijk.
+- **Beveiliging** (Jurgen: 'kan je ondertussen ook een grondige securitycheck doen'): bestaande app en nieuwe code nagekeken, geen lek in wat live staat. Strenger: token met einde en
+  doelgroep, geen anonieme aanmelding, gelijke antwoordtijd bij de aanmeldlink, meldingsadressen, grootte van publieke verzoeken, formules in CSV, dagelijkse controle van Supabase. In
+  de nieuwe code gevonden en gedicht: een coach of coördinator van vorig seizoen kon met `?seizoen=` bij *Wie is er wanneer weg* en de ploegindeling.
 - Blijven idee: **C46** (verjaardagen) en **C47** (één keer vragen om aan te vullen).
 
 ### Klaar om te bouwen
@@ -709,6 +715,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.93.0 | S43 tot S63, C42 tot C45 en C48 tot C52 in één versie: vlottere agenda, nota's, inschrijven met wachtlijst, ploegindeling van volgend seizoen, *Aandacht*, blad voor een thuisdag, mails via Cloudflare (uit). Grondige controle van de beveiliging. Nieuw recht `team.indeling.beheren`. SQL: `migratie-0.93.0.sql`. 1782 tests. |
 | 0.92.0 | S42: keuzelijst met spelers zonder ploeg, standaard de leeftijd van de ploeg. `/api/admin/leden/kandidaten` geeft nu alle leden met `past`; filteren en zoeken gebeurt in het scherm. Geen SQL. |
 | 0.91.0 | S41: *Mijn agenda* filteren op soort (`soortHtml`, `vanSoort` in `gezin.js`), in lijst, week en maand, ook voor begeleide ploegen. Samen beantwoorden volgt de keuze. De keuze wordt niet onthouden. Geen SQL. |
 | 0.90.0 | S40: leden uit de ledenlijst van de bond in een ploeg zetten, als speler of als ploegverantwoordelijke (`/api/admin/leden/kandidaten`, `/toewijzen`). Een vervallen token komt niet meer als fout in het logboek. Geen SQL. |

@@ -11,6 +11,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { isHuidigSeizoen } from '../../lib/seizoen.js';
 import { volgendSeizoen } from '../../lib/seizoensgrens.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
 
@@ -23,7 +24,11 @@ const eigen = (ctx) => {
   const van = ctx.rechten.ploegenMet(RECHT);
   return van === '*' ? null : van;
 };
-const magNiet = (ctx) => (eigen(ctx)?.length === 0 ? fout(403, 'je hebt daar geen recht op') : null);
+/** Enkel vanuit het seizoen van nu: anders verdeelt de coördinator van vorig jaar de ploegen van dit jaar. */
+const magNiet = async (ctx) => {
+  if (eigen(ctx)?.length === 0) return fout(403, 'je hebt daar geen recht op');
+  return (await isHuidigSeizoen(ctx.db, ctx.seizoen)) ? null : fout(409, 'dat kan enkel vanuit het huidige seizoen');
+};
 
 const ploegenVan = async (db, seizoen) => (
   await db
@@ -58,7 +63,7 @@ async function spelersVoor(ctx, volgend, guids = null) {
 
 /** GET /api/admin/indeling — de ploegen van volgend seizoen, en wie je mag plaatsen. */
 export async function indelingTonen(ctx) {
-  const weiger = magNiet(ctx);
+  const weiger = await magNiet(ctx);
   if (weiger) return weiger;
   const { db, seizoen } = ctx;
   const volgend = volgendSeizoen(seizoen.code);
@@ -81,6 +86,8 @@ export async function indelingTonen(ctx) {
 
 /** POST /api/admin/indeling/ploegen { doe: 'overnemen' | 'nieuw' | 'naam' | 'weg', naam?, id? } — enkel de clubbeheerder. */
 export async function indelingPloegen(ctx) {
+  const weiger = await magNiet(ctx);
+  if (weiger) return weiger;
   const { db, seizoen, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const volgend = volgendSeizoen(seizoen.code);
@@ -139,7 +146,7 @@ const stuur = (ctx, berichten) =>
 
 /** POST /api/admin/indeling/plaats { personen: [id], ploeg_id|null } — iemand in een ploeg zetten, of eruit. */
 export async function indelingPlaats(ctx) {
-  const weiger = magNiet(ctx);
+  const weiger = await magNiet(ctx);
   if (weiger) return weiger;
   const { db, seizoen, persoon } = ctx;
   const volgend = volgendSeizoen(seizoen.code);
@@ -191,6 +198,8 @@ async function berichtenVoor(db, volgend, ids, gewijzigd) {
 
 /** POST /api/admin/indeling/bekend { id | alles: true, bekend, uitvoeren? } — standaard een droogloop. Enkel de clubbeheerder. */
 export async function indelingBekend(ctx) {
+  const weiger = await magNiet(ctx);
+  if (weiger) return weiger;
   const { db, seizoen, persoon } = ctx;
   const volgend = volgendSeizoen(seizoen.code);
   if (!volgend) return fout(409, 'van dit seizoen is het volgende niet af te leiden');

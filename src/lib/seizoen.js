@@ -11,6 +11,13 @@ export async function actiefSeizoen(db) {
   return rij ?? null;
 }
 
+/**
+ * Gaat dit verzoek over het seizoen van nu? Rechten van vorig seizoen blijven bestaan, om na te
+ * lezen. Wat van nu of van straks is, vraagt dus altijd dit na: anders ziet of wijzigt de
+ * coördinator van vorig jaar het nog met `?seizoen=` (0.93.0).
+ */
+export const isHuidigSeizoen = async (db, seizoen) => Boolean(seizoen?.code) && (await actiefSeizoen(db))?.code === seizoen.code;
+
 // Een verzoek mag een ander seizoen vragen, maar enkel een bestaand. Een
 // onbekende code stil laten doorgaan zou lege lijsten opleveren die eruitzien
 // als 'er is niets', terwijl er een tikfout in de URL staat.

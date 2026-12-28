@@ -350,3 +350,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   scherm staat (0.91.0).
 - **Knoei in een test nooit met een vaste tekst** ('AAA' op het einde): die is soms gelijk aan het origineel, en dan faalt de test op GitHub zonder dat er iets
   mis is. Vervang één teken door een ander (0.91.0).
+- **Een recht van vorig seizoen bestaat nog**, en `?seizoen=` zet het aan. Een route die iets van nu of straks toont of wijzigt, vraagt eerst `isHuidigSeizoen()` of `magBijActiviteit()`; `rechten.mag()`
+  alleen volstaat niet. Twee nieuwe routes vergaten het (0.93.0).
+- **Wacht in het nazicht op wat er moet staan, nooit op de klok**: GitHub is trager dan hier, en dan faalt een stap die lokaal altijd lukt (0.93.0).
+- **Meet voor je zegt waarom iets traag is**: 'iedereen laadt de vertalingen' stond in de backlog en klopte niet (S61, 0.93.0).
+- **Wie een plaats heeft bij het inschrijven, staat nergens opgeslagen**: het volgt uit de volgorde (`ingeschreven`, `verschoven`). Zet er geen kolom voor (0.93.0).
