@@ -149,6 +149,11 @@ is afgesloten, en niet in een druk weekend.
     erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*).
   - **S19** losse training: de coach voegt ze zelf toe; zaalbeheer en coördinatoren krijgen bericht.
   - **S20** coach meldt zich af: voorlopig niet gekozen.
+  - **S35** (nieuw) een rol zaalbeheerder: zalen, uren en sluitingen, en de berichten van S19; ziet geen leden. Zonder zaalbeheerder gaat het
+    naar ADMIN. Vraagt een heropbouw van `rollen` (CHECK), zoals bij ITADM (0.75.0).
+  - **S3** vervoer: ouders regelen het zelf (wie rijdt geeft plaatsen op, anderen nemen er een); de coach ziet wie nog niets heeft.
+  - **S4** andere activiteiten: per ploeg door de coach, clubbreed of voor een groep door een beheerder.
+  - **S6** gastspeler: niet doen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
