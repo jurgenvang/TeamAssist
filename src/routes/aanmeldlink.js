@@ -13,6 +13,7 @@
 // van minderjarigen erachter.
 
 import { json, leesJson } from '../lib/http.js';
+import { isPlatformbeheerder } from '../platform/platform.js';
 import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 
 // Eén link per minuut per persoon. Wie de knop twee keer aantikt omdat de mail
@@ -65,6 +66,22 @@ export async function aanmeldlink(ctx) {
     )
     .bind(email)
     .first();
+
+  // Een platformbeheerder hoeft in geen enkele club te staan (0.86.0).
+  if (!persoon && (await isPlatformbeheerder(env, email))) {
+    const mag = await env.PLATFORM
+      .prepare(`UPDATE beheerders SET laatste_link = datetime('now') WHERE email = ? AND coalesce(laatste_link, '') <= datetime('now', ?)`)
+      .bind(email, `-${WACHTTIJD_SECONDEN} seconds`)
+      .run();
+    if (mag.meta.changes) {
+      try {
+        await vraagLinkAan(env, email, new URL(request.url).origin);
+      } catch (e) {
+        await logSchrijf(db, { soort: 'fout', wat: 'aanmeldlink niet verstuurd', details: String(e.message || e), afgehandeld: 0 });
+      }
+    }
+    return json(ANTWOORD);
+  }
 
   if (!persoon) {
     // Het adres bewust niet meelogboeken: dat zou gegevens bijhouden van mensen

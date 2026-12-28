@@ -8,7 +8,7 @@
 import { fout, json } from './lib/http.js';
 import { beveilig } from './lib/kopregels.js';
 import { tokenUitVerzoek, verifieerToken } from './lib/supabase.js';
-import { identiteitVoor } from './lib/identiteit.js';
+import { ONBEKEND, identiteitVoor } from './lib/identiteit.js';
 import { rechtenVoor } from './lib/rechten-db.js';
 import { beperkTot, magTestrolGebruiken } from './lib/rechten.js';
 import { neemAan } from './lib/aanmeldenals.js';
@@ -107,6 +107,9 @@ import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
 import { modulesTonen, moduleZetten } from './routes/admin/modules.js';
 import { moduleVanPad, modulesUit } from './lib/modules.js';
+import { isPlatformpad, platformVerzoek } from './platform/routes.js';
+import { kijktMee, logMeekijken, magMeekijken } from './lib/meekijken.js';
+import { meekijkenTonen, meekijkenZetten } from './routes/admin/meekijken.js';
 import { CLUBS, clubVoorAdres, clubVoorCron, clubVoorMail, omgevingVan } from './clubs.js';
 import { STANDAARD, appAdres } from './lib/adres.js';
 import { VERSIE } from './versie.js';
@@ -341,6 +344,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/seizoen', recht: 'systeem.beheren', doe: seizoenTonen },
   { methode: 'POST', pad: '/api/admin/seizoen/start', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenStarten },
   { methode: 'POST', pad: '/api/admin/seizoen/terug', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenTerug },
+  { methode: 'GET', pad: '/api/admin/meekijken', recht: 'personen.beheren', doe: meekijkenTonen },
+  { methode: 'POST', pad: '/api/admin/meekijken', recht: 'personen.beheren', enkelZelf: true, doe: meekijkenZetten },
   { methode: 'GET', pad: '/api/admin/modules', recht: 'techniek.beheren', doe: modulesTonen },
   { methode: 'POST', pad: '/api/admin/modules', recht: 'techniek.beheren', doe: moduleZetten },
   { methode: 'GET', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingenTonen },
@@ -513,12 +518,13 @@ async function bouwContext(request, env, route) {
     return { fout: fout(401, 'aanmelden vereist') };
   }
 
-  const gevonden = await identiteitVoor(env.DB, identiteit);
-  if (gevonden.status !== 'ok') {
+  const gevonden = await identiteitVoor(env.DB, identiteit, { meekijker: (email) => kijktMee(env, email) });
+  if (gevonden.status === ONBEKEND) {
     return {
       fout: fout(403, 'nog geen toegang', {
         reden: 'onbekend',
         email: gevonden.email,
+        ...(gevonden.platform ? { platform: true } : {}),
       }),
     };
   }
@@ -527,6 +533,15 @@ async function bouwContext(request, env, route) {
   if (!seizoen) return { fout: fout(409, 'er is geen actief seizoen ingesteld') };
 
   let rechten = await rechtenVoor(env.DB, gevonden.persoon.id, seizoen.code);
+
+  // De platformbeheerder die mag meekijken (S32): met de ogen van wie het toestond, en
+  // enkel kijken. De koppen hieronder tellen voor hem niet.
+  if (gevonden.status === 'meekijken') {
+    if (route.enkelZelf || !magMeekijken(request.method, new URL(request.url).pathname)) return { fout: fout(403, 'je kijkt mee: dat kan je niet openen of wijzigen') };
+    if (route.recht && !rechten.mag(route.recht, route.team ? route.team(request) : null)) return { fout: fout(403, 'geen recht op deze actie') };
+    if (route.pad === '/api/mij') await logMeekijken(env, gevonden.email);
+    return { ctx: { db: env.DB, env, request, persoon: gevonden.persoon, rechten, seizoen, als: { meekijker: gevonden.email, tot: gevonden.persoon.meekijken_tot } } };
+  }
 
   // Aanmelden als iemand anders (T12): vanaf hier is de gekozen persoon de
   // persoon van dit verzoek. Klopt er iets niet, dan weigeren en niet stil
@@ -581,6 +596,15 @@ async function bouwContext(request, env, route) {
 export const maakWorker = (clubs = CLUBS) => ({
   async fetch(request, omgeving, ctx) {
     const url = new URL(request.url);
+    // Het platform hoort bij geen club, dus deze routes krijgen de hele omgeving.
+    if (isPlatformpad(url.pathname)) {
+      try {
+        return beveilig(await platformVerzoek(request, omgeving, clubs));
+      } catch (e) {
+        console.error('platform', e);
+        return beveilig(fout(500, 'er ging iets mis'));
+      }
+    }
     // Vóór al de rest: welke club, en dus welke databank (S32). De bestanden van de app
     // geeft Cloudflare zelf, zonder dit te vragen: op een adres zonder club opent de app
     // dus wel, en zegt ze wat /api/config antwoordt.

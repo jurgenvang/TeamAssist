@@ -11,6 +11,7 @@
 //
 //   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
 //   VERHUISD=1 node tools/nazicht.mjs …       de app kreeg een ander adres (0.78.0)
+//   PLATFORM=1 node tools/nazicht.mjs jurgen …  er is een platform met twee clubs (0.86.0)
 //   UIT=officials,zalen node tools/nazicht.mjs …  deze modules staan uit (0.84.0)
 //
 // Personen: ivo (enkel IT-beheerder), zara (enkel zaalbeheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
@@ -23,6 +24,7 @@
 // niet naast het project, zet dan PLAYWRIGHT_MAP op de map met node_modules.
 import { maakLink, antwoordSleutel } from '../src/lib/antwoordlink.js';
 import http from 'node:http';
+import { createHmac } from 'node:crypto';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,6 +38,7 @@ const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
 const { effectiefUit, leesGekozen, moduleVanPad, modulesUit } = await import(`${TA}/src/lib/modules.js`);
 const uitgezet = effectiefUit(leesGekozen(process.env.UIT));
+const { platformVerzoek } = await import(`${TA}/src/platform/routes.js`);
 const { VERSIE } = await import(`${TA}/src/versie.js`);
 const { KOPREGELS } = await import(`${TA}/src/lib/kopregels.js`);
 const SZ = { code: '2026-27', naam: '2026-2027' };
@@ -178,6 +181,25 @@ if (wie === 'zara') db._sqlite.exec(`INSERT INTO personen (id, voornaam, achtern
 const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
+// PLATFORM=1: een centrale databank, en een tweede club waar de SQL nog moet lopen.
+const env = { BOND_SLEUTEL: 'A'.repeat(43), SUPABASE_JWT_SECRET: 'een-geheim-voor-het-nazicht-van-32-tekens' };
+let sessie = 't';
+const PCLUBS = ['leuvenbears', 'gent', 'mechelen'].map((code, i) => ({ code, binding: ['DB', 'DB_GENT', 'DB_MECHELEN'][i], adressen: [`${code}.clubassist.org`] }));
+if (process.env.PLATFORM) {
+  const mijn = db._sqlite.prepare('SELECT email FROM personen WHERE id = ?').get(wie).email;
+  env.PLATFORM = maakDb({ metSchema: false });
+  env.PLATFORM._sqlite.exec(readFileSync(`${TA}/platform-schema.sql`, 'utf8').replace('VUL-HIER-JE-ADRES-IN', mijn));
+  env.PLATFORM._sqlite.exec(`INSERT INTO beheerders (email) VALUES ('een.heel.lang.adres.van.iemand@voorbeeldvereniging.be');
+    INSERT INTO mail_teller (uur, aantal) VALUES (strftime('%Y-%m-%dT%H', 'now'), 37);
+    INSERT INTO logboek (wie, club, wat, details) VALUES ('${mijn}', 'gent', 'module niet meer beschikbaar', 'Vergoedingen'), ('${mijn}', 'gent', 'meegekeken', NULL)`);
+  env.DB_GENT = maakDb();
+  env.DB_GENT._sqlite.exec('DROP TABLE reistijden; ALTER TABLE personen DROP COLUMN aanmelden_als');
+  env.DB = db;
+  const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+  const kop = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 's', email: mijn, exp: 9e9 })}`;
+  sessie = `${kop}.${createHmac('sha256', env.SUPABASE_JWT_SECRET).update(kop).digest('base64url')}`;
+}
+
 const fouten = [];
 const slecht = [];
 const server = http.createServer(async (req, res) => {
@@ -189,15 +211,16 @@ const server = http.createServer(async (req, res) => {
     const gekozen = req.headers['x-teamassist-als'];
     const als = gekozen ? await neemAan(db, { beheerder: persoon, rechten, id: gekozen, seizoen: SZ.code }) : null;
     if (als) ({ persoon, rechten } = als);
-    const vast = { '/api/config': { versie: VERSIE, supabase_url: 'https://v', supabase_publishable_key: 'x' }, '/api/sessie/vernieuw': { access_token: 't' } };
+    const vast = { '/api/config': { versie: VERSIE, supabase_url: 'https://v', supabase_publishable_key: 'x' }, '/api/sessie/vernieuw': { access_token: sessie } };
     const route = ROUTES.find((r) => r.methode === req.method && (r.prefix ? url.pathname.startsWith(r.pad) : r.pad === url.pathname));
     let a;
     try {
-      if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
+      if (url.pathname.startsWith('/api/platform')) a = await platformVerzoek(new Request(url, { method: req.method, headers: { authorization: req.headers.authorization ?? '' }, body: req.method === 'POST' ? body : undefined }), env, PCLUBS);
+      else if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
       else if ((await modulesUit(db)).has(moduleVanPad(route.pad.replace(/\/$/, '')))) a = new Response(JSON.stringify({ fout: 'dit onderdeel staat uit', reden: 'module' }), { status: 404 });
       else if (route.recht && !rechten.mag(route.recht, route.team ? route.team(new Request(url)) : null)) a = new Response(JSON.stringify({ fout: 'geen recht' }), { status: 403 });
-      else a = await route.doe({ db, env: { BOND_SLEUTEL: 'A'.repeat(43) }, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
+      else a = await route.doe({ db, env, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
     } catch (e) {
       a = new Response(JSON.stringify({ fout: String(e.message) }), { status: 500 });
     }
@@ -255,6 +278,19 @@ if (ALS) {
   await p.click(`#alskeuze [data-als="${ALS}"]`);
   await p.waitForTimeout(1200);
   console.log(`  aangemeld als: ${await p.$eval('#topbalknaam', (x) => x.textContent)} — ${await p.$eval('#alsbalk', (x) => (x.hidden ? 'GEEN BALK' : x.innerText.replace(/\n/g, ' ')))}`);
+}
+if (process.env.PLATFORM) {
+  await p.click('#naammenuknop');
+  await foto('platform-0-menu');
+  await p.click('#naammenu-platform');
+  await p.waitForSelector('#platform:not([hidden])', { timeout: 5000 });
+  await foto('platform-1-overzicht');
+  await p.click('.platformclub details summary');
+  await foto('platform-2-modules');
+  await p.fill('#daggrens', '500'); await p.click('#daggrensform button');
+  await foto('platform-3-bewaard');
+  await p.goto(`http://localhost:${poort}/`);
+  await p.waitForSelector('#navigatie button', { timeout: 5000 });
 }
 // Een eigen wedstrijd toevoegen, wijzigen, wissen en een bestand inlezen (0.52.0).
 const eigenWedstrijden = async () => {

@@ -47,7 +47,7 @@ export async function teHerinneren(db, soort, id) {
 
 /** POST /api/admin/aanwezigheid/herinneren { soort, activiteit_id, uitvoeren? } */
 export async function herinneren(ctx) {
-  const { db, persoon } = ctx;
+  const { db, env, persoon } = ctx;
   const { soort, activiteit_id, uitvoeren } = (await leesJson(ctx.request)) ?? {};
   if (!['training', 'wedstrijd'].includes(soort)) return fout(400, 'soort moet training of wedstrijd zijn');
   if (!activiteit_id) return fout(400, 'activiteit_id is verplicht');
@@ -63,7 +63,7 @@ export async function herinneren(ctx) {
     .first();
   if (al) return fout(429, 'er vertrok vandaag al een herinnering. Probeer het morgen opnieuw');
 
-  const stand = await mailstand(db);
+  const stand = await mailstand(db, env);
   const plan = {
     namen: wie.map((w) => `${w.voornaam ?? ''} ${w.achternaam ?? ''}`.trim()),
     later: stand.gebruikt + wie.length > stand.gewoon,

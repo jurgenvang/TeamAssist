@@ -19,6 +19,7 @@ import { koppelRollen, laadRollen } from './schermen/rollen.js';
 import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
 import { laadMails } from './schermen/mails.js';
 import { laadModules, koppelModules } from './schermen/modules.js';
+import { laadMeekijken, koppelMeekijken } from './schermen/meekijken.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
@@ -117,6 +118,7 @@ function toonApp(gegevens) {
   toonTestbalk(gegevens);
   toonAlsbalk(gegevens);
   alsStand = gegevens.aanmelden_als;
+  el('naammenu-platform').hidden = gegevens.platform !== true;
 
   const rechten = gegevens.rechten ?? {};
   // De tabel is er enkel voor een beheerder (T23): voor de anderen zijn het
@@ -212,6 +214,7 @@ function laadScherm(tab, rechten) {
   const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'configuratie') {
     if (mag('techniek.beheren')) laadModules();
+    if (mag('personen.beheren')) laadMeekijken();
     if (mag('instellingen.wijzigen')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
     if (mag('systeem.beheren')) laadSeizoen();
@@ -332,6 +335,11 @@ async function voltooiAanmelding(start) {
 
   toonAanmelden();
 
+  if (uitkomst.status === 403 && uitkomst.body?.platform) {
+    // Hier is hij niemand, en zolang de club hem niet laat meekijken, blijft dat zo.
+    location.href = '/platform.html';
+    return;
+  }
   if (uitkomst.status === 403) {
     toon(
       'aanmeldmelding',
@@ -464,6 +472,7 @@ el('testberichtknop').addEventListener('click', stuurTestbericht);
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
 koppelMededelingBeheer();
 koppelModules();
+koppelMeekijken();
 
 el('naammenu-voorkeuren').addEventListener('click', () => {
   sluitNaammenu();

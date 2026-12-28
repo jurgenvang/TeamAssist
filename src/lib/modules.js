@@ -83,7 +83,7 @@ export const PADEN_BASIS = [
   '/api/kalender/alles', '/api/berichten', '/api/mededeling', '/api/push', '/api/ploegen', '/api/ploeg',
   '/api/admin/privacy', '/api/admin/mededeling', '/api/admin/welkom', '/api/admin/vbl-diagnose', '/api/admin/teams', '/api/admin/team-leden',
   '/api/admin/personen', '/api/admin/persoon', '/api/admin/rollen', '/api/admin/mails', '/api/admin/aanmeldingen', '/api/admin/seizoen',
-  '/api/admin/instellingen', '/api/admin/modules', '/api/admin/backup', '/api/admin/logboek', '/api/admin/taken', '/api/admin/wedstrijden',
+  '/api/admin/instellingen', '/api/admin/modules', '/api/admin/meekijken', '/api/admin/backup', '/api/admin/logboek', '/api/admin/taken', '/api/admin/wedstrijden',
   '/api/admin/eigen-wedstrijden', '/api/admin/branding-voorstel',
 ];
 export const RECHTEN_BASIS = [
@@ -97,6 +97,8 @@ export const TAKEN_BASIS = ['ping', 'opkuis', 'mails', 'teams', 'seizoen', 'bond
 const TAAKRUNS = { leden: ['leden-sync'], officials: ['officials-sync', 'regio-sync', 'bond-sync'] };
 
 export const SLEUTEL = 'modules_uit';
+/** Wat de platformbeheerder voor deze club niet beschikbaar maakt (0.86.0). De club kan het niet zelf aanzetten. */
+export const GEBLOKKEERD = 'modules_geblokkeerd';
 const CODES = MODULES.map((m) => m.code);
 
 /**
@@ -118,7 +120,8 @@ export const leesGekozen = (waarde) => String(waarde ?? '').split(',').map((c) =
 
 /** @returns {Promise<Set<string>>} de codes van de modules die uit staan */
 export async function modulesUit(db) {
-  return effectiefUit(leesGekozen(await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = ?`).bind(SLEUTEL).first('waarde')));
+  const rijen = (await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel IN (?, ?)`).bind(SLEUTEL, GEBLOKKEERD).all()).results ?? [];
+  return effectiefUit(rijen.flatMap((r) => leesGekozen(r.waarde)));
 }
 
 /** De rechten die niemand heeft zolang deze modules uit staan. */

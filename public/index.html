@@ -24,6 +24,7 @@
 <link rel="modulepreload" href="/js/schermen/personen.js">
 <link rel="modulepreload" href="/js/schermen/mails.js">
 <link rel="modulepreload" href="/js/schermen/modules.js">
+<link rel="modulepreload" href="/js/schermen/meekijken.js">
 <link rel="modulepreload" href="/js/schermen/aanmeldingen.js">
 <link rel="modulepreload" href="/js/schermen/persoon.js">
 <link rel="modulepreload" href="/js/schermen/meelezen.js">
@@ -114,6 +115,7 @@
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
         <button type="button" role="menuitem" id="naammenu-documenten">Documenten</button>
         <a role="menuitem" id="naammenu-handleiding" href="/handleiding.html">Handleiding</a>
+        <a role="menuitem" id="naammenu-platform" href="/platform.html" hidden>Platformbeheer</a>
         <a role="menuitem" id="naammenu-privacy" href="/privacy.html" data-privacylink hidden>Privacyverklaring</a>
         <button type="button" role="menuitem" id="naammenu-afmelden">Afmelden</button>
       </div>
@@ -559,6 +561,15 @@
         <p class="klein">Zet uit wat de club niet gebruikt. De schermen verdwijnen dan voor iedereen, en de app stuurt er geen berichten meer over. De gegevens blijven bewaard: zet je een module weer aan, dan staat alles er nog.</p>
         <div id="moduleslijst"></div>
         <div id="modulesmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <!-- De platformbeheerder laten meekijken (0.86.0); gevuld door meekijken.js, en enkel als er een platform is -->
+      <details id="meekijkblok" data-recht="personen.beheren" hidden>
+        <summary>Platformbeheerder laten meekijken</summary>
+        <p class="klein">Wie het platform beheert, ziet geen leden van de club. Vraag je hulp, dan kan je die tijdelijk laten meekijken: diegene ziet dan wat jij ziet, ook gegevens van leden, maar kan niets wijzigen en geen ledenlijst downloaden. Het staat in het logboek en stopt vanzelf.</p>
+        <p id="meekijkstand"></p>
+        <form id="meekijkform"></form>
+        <div id="meekijkmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details open data-recht="instellingen.wijzigen">

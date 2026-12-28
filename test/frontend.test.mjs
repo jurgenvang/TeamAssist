@@ -443,8 +443,8 @@ test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wa
   const menu = html.slice(html.indexOf('id="naammenu"'), html.indexOf('</header>'));
   const ids = [...menu.matchAll(/id="(naammenu-\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
-    'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-handleiding', 'naammenu-privacy', 'naammenu-afmelden']);
-  for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als']) {
+    'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-handleiding', 'naammenu-platform', 'naammenu-privacy', 'naammenu-afmelden']);
+  for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als', 'naammenu-platform']) {
     const start = html.indexOf(`id="${id}"`);
     assert.match(html.slice(start, html.indexOf('>', start)), /hidden/, id);
   }

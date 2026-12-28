@@ -24,7 +24,7 @@ const GROEPEN = { iedereen: () => true, spelers: (r) => r.speler === 1, begeleid
 
 /** POST /api/admin/ploeg/bericht { team, groep, onderwerp, tekst, dringend?, uitvoeren? } */
 export async function ploegBericht(ctx) {
-  const { db, persoon, rechten, seizoen } = ctx;
+  const { db, env, persoon, rechten, seizoen } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const team = String(body.team ?? '');
   if (!team) return fout(400, 'team ontbreekt');
@@ -65,7 +65,7 @@ export async function ploegBericht(ctx) {
     onderwerp: `${ploegnaam}: ${kop}`,
     inhoud: `${tekst}\n\n${naam(persoon)}\n\nVerstuurd met TeamAssist aan ${ploegnaam}. Antwoorden op een mail van TeamAssist komt niet aan.`,
   };
-  const stand = await mailstand(db);
+  const stand = await mailstand(db, env);
   const mails = wie.rijen.filter((r) => r.mail).length + wie.ouders;
   const plan = {
     ontvangers: {

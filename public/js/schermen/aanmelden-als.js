@@ -6,6 +6,7 @@
 
 import { api, alsKeuze, bewaarAls, testrol } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { dagTijd } from './meekijken.js';
 
 /** Moet er eerst gekozen worden? Niet tijdens *Kijken als …*. */
 export function moetKiezen(gegevens) {
@@ -15,8 +16,15 @@ export function moetKiezen(gegevens) {
 export function toonAlsbalk(gegevens) {
   const bezig = gegevens.aanmelden_als?.bezig === true;
   el('alsbalk').hidden = !bezig;
+  // De platformbeheerder die meekijkt (0.86.0) koos dat niet zelf, en kan niets wijzigen.
+  const tot = gegevens.meekijken_tot;
+  el('alsstop').hidden = Boolean(tot);
   if (bezig) {
     const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim();
+    if (tot) {
+      el('alsbalktekst').textContent = `Je kijkt mee met ${naam}, tot ${dagTijd(tot)}. Wijzigen kan niet. Wat je opent, weet de club.`;
+      return;
+    }
     el('alsbalktekst').textContent = `Je bent aangemeld als ${naam}. Wat je wijzigt, is echt; anderen krijgen er geen bericht van.`;
   }
 }

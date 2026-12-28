@@ -13,9 +13,11 @@ import { logSchrijf } from './logboek.js';
 export const ONBEKEND = 'onbekend';
 
 /**
- * @returns {Promise<{status: 'ok', persoon: object} | {status: 'onbekend', email: string}>}
+ * @param {(email: string) => Promise<{platform: boolean, persoon: object|null}>} [opties.meekijker]
+ *   de platformbeheerder (meekijken.js): geen lid dat wacht op toegang, dus niet in de wachtrij
+ * @returns {Promise<{status: 'ok', persoon: object} | {status: 'meekijken', persoon: object, email: string} | {status: 'onbekend', email: string, platform?: true}>}
  */
-export async function identiteitVoor(db, { sub, email }) {
+export async function identiteitVoor(db, { sub, email }, { meekijker = null } = {}) {
   const bestaand = await db
     .prepare(
       `SELECT p.* FROM accounts a
@@ -49,6 +51,9 @@ export async function identiteitVoor(db, { sub, email }) {
     .first();
 
   if (!persoon) {
+    const mee = await meekijker?.(email);
+    if (mee?.persoon) return { status: 'meekijken', persoon: mee.persoon, email };
+    if (mee?.platform) return { status: ONBEKEND, email, platform: true };
     await zetInWachtrij(db, sub, email);
     return { status: ONBEKEND, email };
   }

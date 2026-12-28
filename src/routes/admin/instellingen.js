@@ -103,6 +103,9 @@ export async function instellingLezen(db, sleutel, standaard = null) {
   return rij?.waarde ?? standaard;
 }
 
+/** Met een platform tellen alle clubs hun mails samen (maildienst.js): dan is de grens niet meer van één club. */
+const vanPlatform = (ctx, sleutel) => sleutel === 'mail_daggrens' && Boolean(ctx.env?.PLATFORM);
+
 export async function instellingenTonen(ctx) {
   const { db, rechten } = ctx;
   const rijen = await db.prepare(`SELECT sleutel, waarde FROM instellingen`).all();
@@ -112,7 +115,7 @@ export async function instellingenTonen(ctx) {
   // Een installatie van vóór een nieuwe instelling mist die rij anders.
   const uit = {};
   for (const [sleutel, def] of Object.entries(INSTELBAAR)) {
-    if (!mag(rechten, def)) continue;
+    if (!mag(rechten, def) || vanPlatform(ctx, sleutel)) continue;
     uit[sleutel] = { waarde: gevonden[sleutel] ?? def.standaard ?? (def.soort === 'vlag' ? '0' : ''), ...def };
   }
   return json({ instellingen: uit });
@@ -125,6 +128,7 @@ export async function instellingBewaren(ctx) {
   const def = INSTELBAAR[sleutel];
   if (!def) return fout(400, 'onbekende instelling');
   if (!mag(rechten, def)) return fout(403, 'die instelling is niet voor jouw rol');
+  if (vanPlatform(ctx, sleutel)) return fout(400, 'die grens geldt voor alle clubs samen en staat bij de platformbeheerder');
 
   let waarde = body?.waarde;
   if (def.soort === 'vlag') waarde = body?.waarde ? '1' : '0';

@@ -92,11 +92,22 @@ ORDER BY volgorde, soort, naam;
 `;
 }
 
+/** Dezelfde lijst voor de app zelf: het platform kijkt elke club na (0.86.0). */
+export function bouwStructuur(schemaSql) {
+  const { objecten, kolommen } = leesStructuur(schemaSql);
+  const regels = objecten
+    .filter((o) => o.type === 'table')
+    .map((o) => `    ${o.name}: ${JSON.stringify(kolommen.filter((k) => k.tabel === o.name).map((k) => k.kolom))},`);
+  const andere = objecten.filter((o) => o.type !== 'table').map((o) => o.name);
+  return `// Gegenereerd uit schema.sql: node tools/genereer-controle.mjs. Niet met de hand aanpassen.\nexport const STRUCTUUR = {\n  tabellen: {\n${regels.join('\n')}\n  },\n  andere: ${JSON.stringify(andere)},\n};\n`;
+}
+
 // Enkel schrijven wanneer dit bestand rechtstreeks gedraaid wordt, zodat de
 // test de functies kan importeren zonder iets te overschrijven.
 if (process.argv[1] && process.argv[1].endsWith('genereer-controle.mjs')) {
   const schemaSql = readFileSync(join(wortel, 'schema.sql'), 'utf8');
   const versie = readFileSync(join(wortel, 'src', 'versie.js'), 'utf8').match(/'([^']+)'/)[1];
   writeFileSync(join(wortel, 'schema-controle.sql'), bouwControle(schemaSql, versie));
+  writeFileSync(join(wortel, 'src', 'platform', 'structuur.js'), bouwStructuur(schemaSql));
   console.log('schema-controle.sql bijgewerkt');
 }

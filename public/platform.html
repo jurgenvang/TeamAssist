@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TeamAssist — platformbeheer</title>
+<link rel="stylesheet" href="/stijl.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/icoon/favicon-32.png">
+<link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+</head>
+<body class="platform">
+<!-- Het platform (S32, 0.86.0): de clubs, niet hun leden. Gevuld door js/platform.js; wie
+     geen platformbeheerder is, ziet enkel de melding. -->
+<header class="topbalk">
+  <div class="topbalk-rij">
+    <div class="topbalk-merk">
+      <div class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></div>
+      <div class="merk-club">Platformbeheer</div>
+    </div>
+    <a class="handleiding-terug" href="/">Naar de app</a>
+  </div>
+</header>
+
+<main>
+  <p id="platformwacht" role="status">Bezig met laden …</p>
+  <div id="platformmelding" class="melding" role="status" hidden></div>
+  <div id="platform" hidden>
+    <h2>Clubs</h2>
+    <div id="platformclubs"></div>
+
+    <h2>Mails</h2>
+    <p id="platformmails"></p>
+    <form id="daggrensform">
+      <label for="daggrens">Hoogstens zoveel mails per dag, voor alle clubs samen</label>
+      <input type="number" id="daggrens" min="20" max="50000" required inputmode="numeric">
+      <button type="submit" class="stil">Bewaren</button>
+    </form>
+    <p class="klein">Het gratis plan van Resend laat er honderd toe, ook de aanmeldcodes tellen mee.</p>
+
+    <h2>Platformbeheerders</h2>
+    <p class="klein">Zien de clubs en hun modules, maar geen leden. Een club kan hen tijdelijk laten meekijken.</p>
+    <ul id="platformbeheerders" class="lijst-rijen"></ul>
+    <form id="beheerderform">
+      <label for="beheerderadres">Iemand toevoegen</label>
+      <input type="email" id="beheerderadres" placeholder="naam@voorbeeld.be" required autocomplete="off">
+      <button type="submit" class="stil">Toevoegen</button>
+    </form>
+
+    <h2>Laatste wijzigingen</h2>
+    <ul id="platformlogboek" class="lijst-rijen"></ul>
+  </div>
+</main>
+<script type="module" src="/js/platform.js"></script>
+</body>
+</html>

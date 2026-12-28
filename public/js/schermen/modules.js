@@ -11,9 +11,9 @@ let modules = [];
 export function modulesHtml(lijst) {
   return `<ul class="lijst-rijen">${lijst
     .map((m) => {
-      const wacht = m.wacht_op.length > 0;
+      const wacht = m.wacht_op.length > 0 || m.geblokkeerd;
       return `<li><label class="vinkje"><input type="checkbox" data-module="${veilig(m.code)}"${m.aan ? ' checked' : ''}${wacht ? ' disabled' : ''}> <strong>${veilig(m.naam)}</strong></label>
-        <span class="klein">${veilig(m.uitleg)}${wacht ? ` Staat uit omdat ${veilig(m.wacht_op.join(' en '))} uit staat.` : ''}</span></li>`;
+        <span class="klein">${veilig(m.uitleg)}${m.geblokkeerd ? ' Niet beschikbaar voor deze club. Vraag het aan de platformbeheerder.' : wacht ? ` Staat uit omdat ${veilig(m.wacht_op.join(' en '))} uit staat.` : ''}</span></li>`;
     })
     .join('')}</ul>`;
 }

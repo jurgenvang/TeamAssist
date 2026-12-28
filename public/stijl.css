@@ -853,6 +853,10 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .handleiding li { margin: .25rem 0; }
 .handleiding main a { color: var(--inkt); }
 .handleiding td, .handleiding th { vertical-align: top; }
+/* Het platformbeheer (0.86.0). */
+.platformclub { padding: .9rem 1rem; margin: .6rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); }
+.platformclub h3 { margin: 0; }
+.platform h2 { margin-top: 2rem; }
 .handleiding-terug { margin-left: auto; color: inherit; font-size: .85rem; white-space: nowrap; }
 @media print {
   .handleiding { --inkt: #000; --gedempt: #333; --achtergrond: #fff; --lijn: #999; background: #fff; }

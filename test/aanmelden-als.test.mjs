@@ -128,7 +128,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/email/code', '/api/mij/email', '/api/mij/bond', '/api/mij/bond/test', '/api/mij/bond/wissen',
     '/api/admin/ploeg/bericht',
-    '/api/admin/aanwezigheid/herinneren',
+    '/api/admin/aanwezigheid/herinneren', '/api/admin/meekijken',
   ];
   assert.deepEqual(ROUTES.filter((r) => r.enkelZelf && r.methode === 'POST').map((r) => r.pad).sort(), [...verwacht].sort());
   for (const pad of verwacht) {

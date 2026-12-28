@@ -5,6 +5,7 @@
 
 import { json } from '../lib/http.js';
 import { leesVerborgen } from '../lib/tabbladen.js';
+import { isPlatformbeheerder } from '../platform/platform.js';
 import { VERSIE } from '../versie.js';
 import { magTestrolGebruiken, zietRechtentabel } from '../lib/rechten.js';
 import { instellingLezen } from './admin/instellingen.js';
@@ -76,7 +77,7 @@ async function officialsKinderen(db, ouderId) {
 }
 
 export async function mij(ctx) {
-  const { db, persoon, rechten, seizoen, als = null } = ctx;
+  const { db, env, persoon, rechten, seizoen, als = null } = ctx;
   const zietAlles = rechten.ploegenMet('team.bekijken') === '*';
   const ploegen = await ploegenVan(db, persoon.id, seizoen.code, zietAlles);
 
@@ -113,6 +114,9 @@ export async function mij(ctx) {
     rechten_tonen: zietRechtentabel(rechten),
     // Aanmelden als (T12): of hij het mag en aanzette, en of het nu bezig is.
     aanmelden_als: { mogelijk: !als && zietRechtentabel(rechten), aan: !als && persoon.aanmelden_als === 1, bezig: Boolean(als) },
+    // De platformbeheerder kijkt mee (0.86.0): tot wanneer. En wie het platform beheert, krijgt de weg ernaartoe in het menu.
+    meekijken_tot: als?.meekijker ? als.tot : null,
+    platform: !als && (await isPlatformbeheerder(env, persoon.email)),
     officials_kinderen: rechten.heeftModule('officials') ? await officialsKinderen(db, persoon.id) : [],
     // Voor de tabbladen die geen recht vragen, zoals Mijn club (0.84.0).
     modules_uit: rechten.modulesUit,
