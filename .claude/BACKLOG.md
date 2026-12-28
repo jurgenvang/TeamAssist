@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.84.1** (op `main` sinds 28 december 2026; 0.78.0 tot en met 0.84.0 dezelfde dag, SQL uitgevoerd)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.87.0** (op `main` sinds 28 december 2026; 0.78.0 tot en met 0.86.0 dezelfde dag, SQL uitgevoerd)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.87.0** — `migratie-0.87.0.sql`, dan `schema-controle.sql`. Daarna *Zaalbeheer → Begin van de trainingen*.
+- **0.87.0** — SQL uitgevoerd, staat op `main`. Nog: de eerste dag per ploeg nakijken bij *Zaalbeheer → Begin van de trainingen*.
 - **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
   rijtijd (0.82.0) kan de sleutel van openrouteservice.org uit de app whats4dinner ook hier dienen.
 - **0.85.0 (databank per club)** — niets te doen tot er een tweede club komt (README, *Een club erbij*). Geen SQL.
