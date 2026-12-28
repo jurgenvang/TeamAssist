@@ -5,7 +5,7 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonHerinner } from './herinner.js';
-import { kaart, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
+import { kaart, wedstrijdblad, statusRegel, notaRegel, gaatNietDoor } from '../kaart.js';
 import { bevestig, vraagTekst } from '../vraag.js';
 
 let huidigeActiviteit = null; // { soort, id }
@@ -15,7 +15,7 @@ let huidigeActiviteit = null; // { soort, id }
 const gekend = { training: new Map(), wedstrijd: new Map() };
 
 /** Een training of wedstrijd van de ploeg als gedeelde kaart (T21). */
-export function activiteitKaart(soort, a, { knop = true, wijzigen = false, label = false, extra = '' } = {}) {
+export function activiteitKaart(soort, a, { knop = true, wijzigen = false, nota = false, label = false, extra = '' } = {}) {
   const ploeg = a.naam_kort || a.ploeg_naam || '';
   const bond = soort === 'wedstrijd' && a.bij_bond === 0 ? '<p class="gaat-niet-door">niet meer bij de bond</p>' : '';
   const eigen = soort === 'wedstrijd' && a.bron === 'handmatig' ? '<p class="klein">door de club toegevoegd</p>' : '';
@@ -31,9 +31,9 @@ export function activiteitKaart(soort, a, { knop = true, wijzigen = false, label
     blad: soort === 'wedstrijd' && a.wedstrijd_guid ? wedstrijdblad(a.wedstrijd_guid) : null,
     uitslag: a.uitslag,
     toestand: gaatNietDoor(a) || a.bij_bond === 0 ? 'weg' : null,
-    inhoud: statusRegel(a) + bond + eigen + (gaatNietDoor(a) || a.bij_bond === 0 ? '' : extra),
+    inhoud: statusRegel(a) + bond + eigen + (gaatNietDoor(a) || a.bij_bond === 0 ? '' : extra) + notaRegel(a),
     acties: knop
-      ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${wijzigen ? `<button type="button" data-training-wijzigen="${a.id}">Afgelasten of verplaatsen</button>` : ''}</span></div>${wijzigen ? '<div data-wijzigvak hidden></div>' : ''}`
+      ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${wijzigen ? `<button type="button" data-training-wijzigen="${a.id}">Afgelasten of verplaatsen</button>` : ''}${nota ? `<button type="button" data-nota="${soort}" data-id="${a.id}">${a.nota ? 'Nota wijzigen' : 'Nota toevoegen'}</button>` : ''}</span></div>${nota ? '<div data-notavak hidden></div>' : ''}${wijzigen ? '<div data-wijzigvak hidden></div>' : ''}`
       : '',
   });
 }

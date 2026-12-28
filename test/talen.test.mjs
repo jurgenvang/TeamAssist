@@ -127,7 +127,7 @@ test('de woordenlijst laadt niet voor wie Nederlands leest, en het beheer blijft
   const html = lees('public/index.html');
   assert.doesNotMatch(html, /modulepreload" href="\/js\/(talen|vertaal)\.js/);
   for (const id of ['tab-personen', 'tab-configuratie', 'tab-logboek', 'persoon']) assert.match(html, new RegExp(`<section id="${id}" translate="no"`));
-  for (const id of ['mededelingtekst', 'topbalknaam', 'clubnaam']) assert.match(html, new RegExp(`id="${id}"[^>]*translate="no"`));
+  for (const id of ['topbalknaam', 'clubnaam']) assert.match(html, new RegExp(`id="${id}"[^>]*translate="no"`));
 });
 
 test('een datum in een bericht staat voluit, nooit als 2026-09-12', () => {

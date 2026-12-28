@@ -8,12 +8,13 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { stap, stapKlaar } from '../terug.js';
-import { gegroepeerd, afspraakRegel } from '../kaart.js';
+import { gegroepeerd, afspraakRegel, gaatNietDoor } from '../kaart.js';
 import { lijst } from './agenda.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
 import { openWijzigen } from './training-wijzigen.js';
 import { laadSpelers, koppelSpelers } from './ploeg-spelers.js';
 import { toonBericht } from './ploeg-bericht.js';
+import { openNota } from './nota.js';
 import { beheerKaart, openVorm, tikActiviteit } from './activiteiten.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
 import { toonReeksen } from './trainingen.js';
@@ -95,6 +96,7 @@ export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten 
     label: true,
     // Kan deze training nog gewijzigd worden? De route kijkt het zelf ook na.
     wijzigen: a.soort === 'training' && mag.wijzigen === true && new Date(`${a.datum}T${a.begin}:00`) > nu,
+    nota: mag.bericht === true && a.datum >= vandaag && !gaatNietDoor(a),
     // Een ploeg die niets vraagt, heeft ook geen 'geen antwoord'.
     extra: a.datum >= vandaag ? afspraakRegel(a) + (vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '') + (a.soort === 'wedstrijd' ? vervoerKnop(a) : '') : '',
   }));
@@ -246,6 +248,11 @@ export function koppelPloeg({ terug }) {
     else if (knop.dataset.meer) {
       staat.alles = !staat.alles;
       tekenProgramma();
+    } else if (knop.dataset.nota) {
+      const { nota: soort } = knop.dataset;
+      const id = Number(knop.dataset.id);
+      const a = (soort === 'training' ? staat.programma.trainingen : staat.programma.wedstrijden).find((x) => x.id === id);
+      openNota(knop.closest('article').querySelector('[data-notavak]'), { soort, id, nota: a?.nota ?? '', klaar: naWijziging });
     } else if (knop.dataset.aanwezigheid) openAanwezigheid(knop.dataset.aanwezigheid, Number(knop.dataset.id));
     else if (knop.dataset.trainingWijzigen) {
       openWijzigen(knop.closest('article').querySelector('[data-wijzigvak]'), gekendeTraining(Number(knop.dataset.trainingWijzigen)), {

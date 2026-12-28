@@ -67,7 +67,8 @@ import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from '
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
-import { ploegBericht } from './routes/admin/ploegbericht.js';
+import { ploegBericht, ploegBerichten } from './routes/admin/ploegbericht.js';
+import { notaBewaren } from './routes/admin/nota.js';
 import { mailsTonen } from './routes/admin/mails.js';
 import { lidkaart } from './routes/lidkaart.js';
 import { gezond } from './routes/gezond.js';
@@ -488,6 +489,8 @@ export const ROUTES = [
     doe: ploegInstellingenTonen,
   },
   { methode: 'POST', pad: '/api/admin/ploeg/bericht', enkelZelf: true, doe: ploegBericht },
+  { methode: 'GET', pad: '/api/admin/ploeg/berichten', doe: ploegBerichten },
+  { methode: 'POST', pad: '/api/admin/ploeg/nota', enkelZelf: true, doe: notaBewaren },
   { methode: 'POST', pad: '/api/admin/ploeg/instellingen', doe: ploegInstellingenBewaren },
   { methode: 'POST', pad: '/api/admin/ploeg/rugnummers', doe: rugnummersZetten },
 

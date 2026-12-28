@@ -5,6 +5,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
+import { momentTekst } from '../kaart.js';
 
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const GROEPEN = [['iedereen', 'De hele ploeg'], ['spelers', 'Enkel de spelers'], ['begeleiding', 'Enkel de begeleiding']];
@@ -31,12 +32,24 @@ export function voorbeeld(p) {
     <details><summary>Namen</summary><p class="klein">${veilig([...spelers, ...begeleiding].join(', '))}</p></details>
     ${onbereikbaar.length ? `<p class="botsing">Krijgt geen mail, want er is geen adres: ${veilig(onbereikbaar.join(', '))}.</p>` : ''}
     ${p.later ? `<p class="botsing">Er kunnen vandaag niet genoeg mails meer weg: een deel vertrekt later. In de app staat het bericht meteen.${p.dringend ? '' : ' Kan het niet wachten, ga dan terug en vink <b>Dit is dringend</b> aan.'}</p>` : ''}
+    ${p.antwoord_aan ? `<p class="klein">Wie op de mail antwoordt, schrijft naar jou: ${veilig(p.antwoord_aan)}. De ploeg ziet dat adres dus.</p>` : ''}
     <div class="bericht"><b>${veilig(p.bericht.onderwerp)}</b>\n${veilig(p.bericht.inhoud)}</div>
     <p class="gaat-niet-door" data-berichtfout hidden></p>
     <div class="knoppen">
       <button type="button" data-verstuur>Versturen</button>
       <button type="button" class="stil" data-terug>Terug</button>
     </div>`;
+}
+
+/** Wat er al naar de ploeg vertrok (S57, 0.93.0): nalezen, en opnieuw gebruiken. */
+export function vorigeHtml(berichten) {
+  if (!berichten.length) return '';
+  return `<details class="vorige-berichten"><summary>Verstuurd dit seizoen <span class="aantal">${berichten.length}</span></summary>${berichten.map((b) => `<details class="vorig-bericht">
+      <summary><span translate="no">${veilig(b.onderwerp)}</span> <span class="klein">${veilig(momentTekst(b.verstuurd))}</span></summary>
+      <div class="bericht" translate="no">${veilig(b.tekst)}</div>
+      <p class="klein">${(GROEPEN.find(([k]) => k === b.groep) ?? GROEPEN[0])[1]}: ${meervoud(b.ontvangers, 'persoon', 'personen')}${b.wie ? ` · <span translate="no">${veilig(b.wie)}</span>` : ''}</p>
+      <div class="knoppen"><button type="button" class="stil" data-opnieuw="${Number(b.id)}">Opnieuw gebruiken</button></div>
+    </details>`).join('')}</details>`;
 }
 
 /** Wat er gebeurd is, als één zin. */
@@ -54,7 +67,15 @@ export function uitslag({ berichten: b }) {
 export function toonBericht(team) {
   const vak = el('ploegbericht');
   let gevraagd = { groep: 'iedereen' };
-  const teken = () => { vak.innerHTML = formulier(gevraagd); };
+  let vorige = [];
+  const teken = () => { vak.innerHTML = formulier(gevraagd) + vorigeHtml(vorige); };
+  const haalVorige = async () => {
+    const uit = await api(`/api/admin/ploeg/berichten?team=${encodeURIComponent(team)}`);
+    vorige = uit.body?.berichten ?? [];
+    // Enkel de lijst: wie al aan het typen is, mag niets kwijtraken.
+    vak.querySelector('.vorige-berichten')?.remove();
+    if (vak.dataset.team === team && vak.querySelector('[data-bekijk]')) vak.insertAdjacentHTML('beforeend', vorigeHtml(vorige));
+  };
   const meld = (tekst) => {
     const p = vak.querySelector('[data-berichtfout]');
     p.textContent = tekst;
@@ -66,6 +87,12 @@ export function toonBericht(team) {
     if (!knop) return undefined;
     if ('terug' in knop.dataset) teken();
     else if ('nieuw' in knop.dataset) toonBericht(team);
+    else if (knop.dataset.opnieuw) {
+      const b = vorige.find((x) => x.id === Number(knop.dataset.opnieuw));
+      gevraagd = { groep: b.groep, onderwerp: b.onderwerp, tekst: b.tekst, dringend: b.dringend };
+      teken();
+      vak.querySelector('[data-veld="onderwerp"]').focus();
+    }
     else {
       const uitvoeren = 'verstuur' in knop.dataset;
       if (!uitvoeren) {
@@ -86,5 +113,7 @@ export function toonBericht(team) {
     }
     return undefined;
   };
+  vak.dataset.team = team;
   teken();
+  haalVorige();
 }

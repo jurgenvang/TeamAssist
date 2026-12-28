@@ -28,6 +28,7 @@ import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
 import { activiteitenVan } from '../lib/activiteiten.js';
 import { vervoerKort } from './vervoer.js';
+import { notasBij } from './admin/nota.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
 
 
@@ -350,6 +351,13 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.voor.naam.localeCompare(b.voor.naam));
 
   markeerBotsingen(items);
+  const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
+  // Wat de begeleiding erbij schreef (S52, 0.93.0).
+  if (metPloeg) {
+    const alle = [...items.filter((it) => it.opgave_status !== undefined), ...begeleiding.flatMap((b) => b.agenda)];
+    const notas = await notasBij(db, alle);
+    for (const it of alle) it.nota = notas.get(`${it.soort}-${it.id}`) ?? null;
+  }
 
   // Wat er in Aanduidingen nog op een antwoord wacht, per official van het
   // gezin. Met de rechten van die persoon zelf: een kind dat YO is, ziet
@@ -381,7 +389,6 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       .all()
   ).results ?? [];
 
-  const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
   // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
   // lege eigen lijst boven zijn ploegen.
   const eigen = spelers.length > 0 || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0 || activiteiten.length > 0;

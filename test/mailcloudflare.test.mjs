@@ -96,6 +96,7 @@ test('bundel en mededeling: wie geweigerd werd, heeft niets in Mijn berichten en
     assert.equal(uit.verstuurd, 2, hoe);
     assert.equal(uit.niet ?? uit.mislukt, 1, hoe);
     assert.deepEqual(db._sqlite.prepare(`SELECT persoon_id FROM berichten ORDER BY 1`).all().map((r) => r.persoon_id), ['a', 'b'], hoe);
+    assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM logboek WHERE wat = 'bericht versturen mislukt'`).get().n, 1, hoe);
   }
 });
 

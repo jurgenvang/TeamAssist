@@ -120,7 +120,7 @@ export async function berichtVerwijderen(ctx) {
 }
 
 /**
- * GET /api/mededeling — de banner, of niets.
+ * GET /api/mededeling — de berichten van de club bovenaan, het nieuwste eerst.
  *
  * Verlopen, weggeklikt of niet voor jou bedoeld betekent hetzelfde: geen
  * banner. Of ze voor jou bedoeld is, beslist dezelfde voorwaarde als wie ze
@@ -129,7 +129,7 @@ export async function berichtVerwijderen(ctx) {
  */
 export async function mededelingTonen(ctx) {
   const { db, persoon } = ctx;
-  const rij = await db
+  const rijen = await db
     .prepare(
       `SELECT m.id, m.tekst, m.link, m.link_tekst, m.geldig_tot
          FROM mededelingen m
@@ -138,11 +138,11 @@ export async function mededelingTonen(ctx) {
           AND NOT EXISTS (SELECT 1 FROM mededeling_gezien g
                            WHERE g.mededeling_id = m.id AND g.persoon_id = ?1)
           AND ${inDoelgroep('?1', 'm')}
-        ORDER BY m.id DESC LIMIT 1`
+        ORDER BY m.id DESC`
     )
     .bind(persoon.id)
-    .first();
-  return json({ mededeling: rij ?? null });
+    .all();
+  return json({ mededelingen: rijen.results ?? [] });
 }
 
 /** POST /api/mededeling/wegklikken  { id } */

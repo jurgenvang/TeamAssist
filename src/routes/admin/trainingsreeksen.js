@@ -218,10 +218,11 @@ export async function trainingenTonen(ctx) {
     .prepare(
       // De zaal en de ploeg erbij, voor de kaart (T21).
       `SELECT tr.id, tr.datum, tr.begin, tr.einde, tr.status, tr.locatie_tekst, tr.zaal_id,
-              tr.opmerking, tr.oorspronkelijke_datum, z.naam AS zaal,
+              tr.opmerking, tr.oorspronkelijke_datum, z.naam AS zaal, n.tekst AS nota,
               t.naam AS ploeg_naam, t.naam_kort
          FROM trainingen tr
          LEFT JOIN zalen z ON z.id = tr.zaal_id
+         LEFT JOIN activiteit_notas n ON n.soort = 'training' AND n.activiteit_id = tr.id
          LEFT JOIN teams t ON t.guid = tr.team_guid AND t.seizoen = tr.seizoen
         WHERE tr.team_guid = ? AND tr.seizoen = ? AND tr.datum >= date('now', '-7 days')
         ORDER BY tr.datum, tr.begin

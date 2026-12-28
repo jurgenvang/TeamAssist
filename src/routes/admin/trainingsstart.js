@@ -88,6 +88,7 @@ export async function trainingsstartBewaren(ctx) {
     if (plan.schuift.length) doe(`UPDATE trainingsreeksen SET van = ? WHERE id IN (SELECT value FROM json_each(?))`, datum, ids(plan.schuift));
     if (plan.wissen.length) {
       doe(`DELETE FROM aanwezigheden WHERE soort = 'training' AND activiteit_id IN (SELECT value FROM json_each(?))`, ids(plan.wissen));
+      doe(`DELETE FROM activiteit_notas WHERE soort = 'training' AND activiteit_id IN (SELECT value FROM json_each(?))`, ids(plan.wissen));
       doe(`DELETE FROM trainingen WHERE id IN (SELECT value FROM json_each(?))`, ids(plan.wissen));
     }
     if (plan.afgelasten.length) doe(`UPDATE trainingen SET status = 'afgelast', opmerking = ? WHERE id IN (SELECT value FROM json_each(?))`, `De trainingen beginnen op ${dagTekst(datum)}.`, ids(plan.afgelasten));

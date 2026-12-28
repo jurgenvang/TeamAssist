@@ -52,6 +52,7 @@ const MAG_ZONDER = {
   'routes/admin/aanmeldingen.js': [2, 'de testpersoon wordt apart geweigerd; en een adres is uniek over iedereen'],
   'routes/admin/ledenbestand.js': [1, 'de naam bij wie het bestand oplaadde'],
   'routes/admin/logboek.js': [1, 'de naam bij een logregel'],
+  'routes/admin/ploegbericht.js': [1, 'de naam bij wie een bericht aan de ploeg stuurde'],
   'routes/admin/persoon.js': [8, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/admin/samenvoegen.js': [1, `${EEN}; magNiet() weigert de testpersoon`],
   'routes/admin/sjabloon.js': [1, 'zoekt op adres, en dat is uniek over iedereen'],

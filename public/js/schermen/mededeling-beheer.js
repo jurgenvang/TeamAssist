@@ -18,7 +18,7 @@ function invoer() {
     // bewaart.
     geldig_tot: tot ? new Date(tot).toISOString() : '',
     doelgroep: el('mededelingdoelgroep').value,
-    team_guid: el('mededelingploeg').value || null,
+    ploegen: [...el('mededelingploeg').querySelectorAll('[data-ploeg]:checked')].map((v) => v.value),
     bericht: el('mededelingbericht').checked,
   };
 }
@@ -34,26 +34,40 @@ function overEenWeek() {
   return d.toISOString().slice(0, 16);
 }
 
+let teams = [];
+const naamVan = (guid) => { const t = teams.find((x) => x.guid === guid); return t ? t.naam_kort ?? t.naam : guid; };
+const VOOR = { iedereen: 'iedereen', begeleiding: 'de begeleiding' };
+
+/** Wat er nu staat, elk met zijn eigen knop om het weg te halen (C52, 0.93.0). */
+export function huidigHtml(lijst, naam = naamVan) {
+  if (!lijst.length) return '<p class="klein">Er staat nu geen nieuws.</p>';
+  return lijst.map((m) => `<div class="nieuwsregel"><p><strong>Nu zichtbaar:</strong> ${veilig(m.tekst)}</p>
+    <p class="klein">Tot ${veilig(new Date(m.geldig_tot).toLocaleString('nl-BE'))}, voor ${veilig(VOOR[m.doelgroep] ?? m.ploegen.map(naam).join(', '))}. ${m.weggeklikt} keer weggeklikt.
+    <button type="button" class="alslink" data-nieuwsweg="${Number(m.id)}">Weghalen</button></p></div>`).join('');
+}
+
+/** Alle ploegen om aan te vinken, met per leeftijd een knop voor alle ploegen ervan. */
+export function ploegenHtml(lijst) {
+  const leeftijden = new Map();
+  for (const t of lijst) {
+    const n = Number(/\d{2}/.exec(t.categorie ?? '')?.[0]);
+    if (n) leeftijden.set(n, (leeftijden.get(n) ?? 0) + 1);
+  }
+  const knoppen = [...leeftijden].filter(([, n]) => n > 1).sort(([a], [b]) => a - b)
+    .map(([n, aantal]) => `<button type="button" class="stil" data-leeftijd="${n}">U${n} (${aantal})</button>`).join('');
+  return `${knoppen ? `<div class="knoppen leeftijden" role="group" aria-label="Alle ploegen van een leeftijd">${knoppen}</div>` : ''}
+    <div class="ploegkeuze">${lijst.map((t) => `<label class="vinkregel"><input type="checkbox" data-ploeg value="${veilig(t.guid)}" data-jaren="${Number(/\d{2}/.exec(t.categorie ?? '')?.[0]) || ''}"> <span>${veilig(t.naam_kort ?? t.naam)}</span></label>`).join('')}</div>`;
+}
+
 export async function laadMededelingBeheer() {
   if (!el('mededelingtot').value) el('mededelingtot').value = overEenWeek();
   el('mededelingplaatsen').hidden = true;
   el('mededelingplan').hidden = true;
 
   const [huidig, ploegen] = await Promise.all([api('/api/admin/mededeling'), api('/api/admin/teams')]);
-  const m = huidig.body?.mededeling;
-  el('mededelinghuidig').innerHTML = m
-    ? `<p><strong>Nu zichtbaar:</strong> ${veilig(m.tekst)}</p>
-       <p class="klein">Tot ${veilig(new Date(m.geldig_tot).toLocaleString('nl-BE'))} — ${veilig(m.doelgroep)},
-       ${huidig.body.weggeklikt} keer weggeklikt.</p>`
-    : '<p class="klein">Er staat nu geen mededeling.</p>';
-  el('mededelingintrekken').hidden = !m;
-
-  const gevolgd = (ploegen.body?.teams ?? []).filter((p) => p.gevolgd);
-  el('mededelingploeg').innerHTML =
-    '<option value="">— kies een ploeg —</option>' +
-    gevolgd
-      .map((p) => `<option value="${veilig(p.guid)}">${veilig(p.naam_kort ?? p.naam)}</option>`)
-      .join('');
+  teams = (ploegen.body?.teams ?? []).filter((p) => p.gevolgd);
+  el('mededelinghuidig').innerHTML = huidigHtml(huidig.body?.mededelingen ?? []);
+  el('mededelingploeg').innerHTML = ploegenHtml(teams);
   werkPloegkeuzeBij();
 }
 
@@ -76,7 +90,7 @@ export async function bereidMededelingVoor() {
 }
 
 export async function plaatsMededeling() {
-  if (!(await bevestig('Deze mededeling nu plaatsen? Een vorige verdwijnt dan.', { ja: 'Plaatsen' }))) return;
+  if (!(await bevestig('Dit nieuws nu plaatsen?', { ja: 'Plaatsen' }))) return;
   const uit = await api('/api/admin/mededeling', 'POST', { ...invoer(), uitvoeren: true });
   if (uit.status !== 200) return toon('mededelingplan', uit.body?.fout ?? `Fout ${uit.status}`, true);
   const b = uit.body;
@@ -105,9 +119,9 @@ async function stuurMeldingen(id) {
   if (bereikt) el('mededelingplan').append(` Ook als melding bij ${bereikt} ${bereikt === 1 ? 'persoon' : 'personen'}.`);
 }
 
-export async function trekMededelingIn() {
-  if (!(await bevestig('De huidige mededeling weghalen? Wie ze als bericht kreeg, houdt dat bericht.', { ja: 'Weghalen' }))) return;
-  await api('/api/admin/mededeling/intrekken', 'POST', {});
+async function trekIn(id) {
+  if (!(await bevestig('Dit nieuws weghalen? Wie het als bericht kreeg, houdt dat bericht.', { ja: 'Weghalen' }))) return;
+  await api('/api/admin/mededeling/intrekken', 'POST', { id });
   laadMededelingBeheer();
 }
 
@@ -115,7 +129,19 @@ export function koppelMededelingBeheer() {
   el('mededelingdoelgroep').addEventListener('change', werkPloegkeuzeBij);
   el('mededelingvoorbereiden').addEventListener('click', bereidMededelingVoor);
   el('mededelingplaatsen').addEventListener('click', plaatsMededeling);
-  el('mededelingintrekken').addEventListener('click', trekMededelingIn);
+  el('mededelinghuidig').addEventListener('click', (e) => {
+    const id = e.target.closest('[data-nieuwsweg]')?.dataset.nieuwsweg;
+    if (id) trekIn(Number(id));
+  });
+  // Eén tik op U12 vinkt alle ploegen van die leeftijd aan, of weer uit.
+  el('mededelingploeg').addEventListener('click', (e) => {
+    const jaren = e.target.closest('[data-leeftijd]')?.dataset.leeftijd;
+    if (!jaren) return;
+    const vakken = [...el('mededelingploeg').querySelectorAll(`[data-jaren="${jaren}"]`)];
+    const aan = !vakken.every((v) => v.checked);
+    for (const v of vakken) v.checked = aan;
+    el('mededelingplaatsen').hidden = true;
+  });
   // Na elke wijziging aan het formulier opnieuw voorbereiden: anders zou
   // 'Plaatsen' iets anders kunnen versturen dan de droogloop toonde.
   for (const id of ['mededelinginvoer', 'mededelinginvoerlink', 'mededelinginvoerlinktekst', 'mededelingtot',

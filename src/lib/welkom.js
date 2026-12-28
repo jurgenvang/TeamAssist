@@ -66,7 +66,7 @@ export async function welkomKandidaten(db, { groep, team_guid = null, seizoen })
     .prepare(
       `SELECT x.* FROM (
          SELECT m.*, ${VELDEN}
-           FROM personen p, (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
+           FROM personen p, (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen, NULL AS ploegen) m
           WHERE p.actief = 1 AND p.is_testpersoon = 0) x
         WHERE (${NAMEN.map((n) => `x.${n}`).join(' OR ')}) AND ${inGroep}
         ORDER BY x.achternaam COLLATE NOCASE, x.voornaam COLLATE NOCASE, x.id`

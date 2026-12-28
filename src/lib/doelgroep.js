@@ -19,9 +19,11 @@ const BEGELEIDING = `('COORD', 'COACH', 'PLOEGV')`;
  * De voorwaarde dat persoon `p` tot de doelgroep van mededeling `m` hoort.
  *
  * @param {string} p  SQL-uitdrukking voor het persoon-id
- * @param {string} m  alias van een rij met doelgroep, team_guid en seizoen
+ * @param {string} m  alias van een rij met doelgroep, team_guid, ploegen en seizoen. `ploegen` is een
+ *   JSON-lijst (C52, 0.93.0); een oudere mededeling heeft enkel team_guid.
  */
 export function inDoelgroep(p, m) {
+  const ploegen = `(SELECT value FROM json_each(coalesce(${m}.ploegen, json_array(${m}.team_guid))))`;
   return `(
     ${m}.doelgroep = 'iedereen'
     OR (${m}.doelgroep = 'begeleiding' AND EXISTS (
@@ -31,14 +33,14 @@ export function inDoelgroep(p, m) {
     OR (${m}.doelgroep = 'ploeg' AND (
           EXISTS (SELECT 1 FROM team_spelers ts
                    WHERE ts.persoon_id = ${p}
-                     AND ts.team_guid = ${m}.team_guid AND ts.seizoen = ${m}.seizoen)
+                     AND ts.team_guid IN ${ploegen} AND ts.seizoen = ${m}.seizoen)
           OR EXISTS (SELECT 1 FROM ouder_kind ok
                        JOIN team_spelers ts2 ON ts2.persoon_id = ok.kind_id
                       WHERE ok.ouder_id = ${p}
-                        AND ts2.team_guid = ${m}.team_guid AND ts2.seizoen = ${m}.seizoen)
+                        AND ts2.team_guid IN ${ploegen} AND ts2.seizoen = ${m}.seizoen)
           OR EXISTS (SELECT 1 FROM rollen r2
                       WHERE r2.persoon_id = ${p}
-                        AND r2.team_guid = ${m}.team_guid AND r2.seizoen = ${m}.seizoen
+                        AND r2.team_guid IN ${ploegen} AND r2.seizoen = ${m}.seizoen
                         AND r2.rol IN ${BEGELEIDING})))
   )`;
 }
@@ -49,18 +51,18 @@ export function inDoelgroep(p, m) {
  * aanmeldt, en omdat een mail aan iemand die de app nog niet kent (een ouder
  * die enkel in het sjabloon staat) meer verwart dan informeert.
  */
-export async function ontvangers(db, { doelgroep, team_guid = null, seizoen }) {
+export async function ontvangers(db, { doelgroep, team_guid = null, ploegen = null, seizoen }) {
   const rijen = await db
     .prepare(
       `SELECT p.id, p.email
          FROM personen p,
-              (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
+              (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen, ?4 AS ploegen) m
         WHERE p.actief = 1 AND p.is_testpersoon = 0
           AND EXISTS (SELECT 1 FROM accounts a WHERE a.persoon_id = p.id)
           AND ${inDoelgroep('p.id', 'm')}
         ORDER BY p.id`
     )
-    .bind(doelgroep, team_guid, seizoen)
+    .bind(doelgroep, team_guid, seizoen, ploegen ? JSON.stringify(ploegen) : null)
     .all();
   return rijen.results ?? [];
 }

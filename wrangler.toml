@@ -34,3 +34,9 @@ database_id = "0180e02c-f331-4f75-9e29-3f8f004ca1b5"
 # binding = "NACHTBACKUP"
 # bucket_name = "teamassist-backup"
 # jurisdiction = "eu"
+
+# Mails via Cloudflare zelf (0.93.0). Pas aanzetten met het betalende plan én een
+# domein dat klaarstaat: anders mislukt elke deploy. De stappen staan in de README,
+# "Mails via Cloudflare".
+# [[send_email]]
+# name = "MAIL"

@@ -6,6 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mededelingenHtml } from '../public/js/schermen/berichten.js';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
@@ -604,8 +605,13 @@ test('links in een bericht worden klikbaar ná het ontsmetten, en enkel http(s)'
 });
 
 test('de banner zet tekst als tekst, en een link enkel als hij met http(s) begint', () => {
-  assert.match(berichtenJs, /el\('mededelingtekst'\)\.textContent = m\.tekst/);
-  assert.match(berichtenJs, /if \(m\.link && \/\^https\?:\\\/\\\/\/\.test\(m\.link\)\)/);
+  const uit = mededelingenHtml([
+    { id: 2, tekst: '<img src=x>', link: 'https://club.be/?a="b"', link_tekst: '<b>Lees</b>' },
+    { id: 1, tekst: 'Twee', link: 'javascript:alert(1)', link_tekst: 'Klik' },
+  ]);
+  assert.equal(uit.match(/class="mededeling"/g).length, 2);
+  assert.ok(!/<img|<b>|javascript:|"b"/.test(uit), uit);
+  assert.match(uit, /href="https:\/\/club\.be/);
 });
 
 test('een mededeling plaatsen kan pas na de droogloop, en elke wijziging verbergt Plaatsen weer', () => {
@@ -614,7 +620,7 @@ test('een mededeling plaatsen kan pas na de droogloop, en elke wijziging verberg
   assert.ok(!voor.includes('uitvoeren'), 'voorbereiden voert nooit uit');
   assert.match(voor, /el\('mededelingplaatsen'\)\.hidden = false/);
   assert.match(mededelingJs, /addEventListener\('input', \(\) => { el\('mededelingplaatsen'\)\.hidden = true; }\)/);
-  assert.match(mededelingJs, /bevestig\('Deze mededeling nu plaatsen\?/);
+  assert.match(mededelingJs, /bevestig\('Dit nieuws nu plaatsen\?/);
 });
 
 test('de mededeling-beheerroutes en de berichtenroutes lopen via api()', () => {

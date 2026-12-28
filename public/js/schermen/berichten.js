@@ -3,7 +3,7 @@
 // Een bericht wordt pas gelezen als je het zelf aantikt, niet bij het openen
 // van de lijst: zo kan je eerst scannen zonder dat de stipjes verdwijnen.
 
-import { openPaneel } from '../paneel.js';
+import { openPaneel, sluitPaneel } from '../paneel.js';
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 
@@ -13,6 +13,10 @@ import { el, toon, veilig } from '../hulp.js';
 const TELLER_INTERVAL_MS = 3 * 60 * 1000;
 
 let ongelezen = 0;
+let naarAgenda = async () => {};
+
+/** Wat er gebeurt met 'Toon in mijn agenda' (S48): app.js kent de tabbladen. */
+export const koppelBerichten = (doe) => { naarAgenda = doe; };
 
 function zetTeller(n) {
   ongelezen = Math.max(0, n);
@@ -94,6 +98,7 @@ export async function toonBerichten() {
         </div>
         ${b.voor ? `<p class="klein bericht-voor">Voor ${veilig(b.voor)}</p>` : ''}
         <p class="bericht-kort"${eigen(b)}>${veilig(b.kort)}</p>
+        ${b.activiteit ? `<p class="bericht-naar"><button type="button" class="stil" data-agenda="${veilig(b.activiteit)}">Toon in mijn agenda</button></p>` : ''}
         ${b.inhoud ? `<div class="bericht-volledig"${eigen(b)} hidden>${metLinks(b.inhoud)}</div><p class="klein bericht-meer">lees meer</p>` : ''}
       </article>`
     )
@@ -103,6 +108,14 @@ export async function toonBerichten() {
     kaart.addEventListener('click', (e) => {
       if (e.target.closest('a, button')) return;
       openBericht(kaart);
+    });
+  }
+  for (const knop of lijst.querySelectorAll('button[data-agenda]')) {
+    knop.addEventListener('click', async () => {
+      const kaart = knop.closest('article');
+      const gelezen = kaart.classList.contains('ongelezen') ? markeer(kaart) : null;
+      sluitPaneel();
+      await Promise.all([naarAgenda(knop.dataset.agenda), gelezen]);
     });
   }
   for (const knop of lijst.querySelectorAll('button[data-weg]')) {
@@ -119,12 +132,14 @@ async function openBericht(kaart) {
     kaart.querySelector('.bericht-kort').hidden = !volledig.hidden;
     kaart.querySelector('.bericht-meer').textContent = volledig.hidden ? 'lees meer' : 'minder';
   }
-  if (kaart.classList.contains('ongelezen')) {
-    kaart.classList.remove('ongelezen');
-    kaart.querySelector('.bericht-stip')?.remove();
-    zetTeller(ongelezen - 1);
-    await api('/api/berichten/gelezen', 'POST', { id: Number(kaart.dataset.id) });
-  }
+  if (kaart.classList.contains('ongelezen')) await markeer(kaart);
+}
+
+function markeer(kaart) {
+  kaart.classList.remove('ongelezen');
+  kaart.querySelector('.bericht-stip')?.remove();
+  zetTeller(ongelezen - 1);
+  return api('/api/berichten/gelezen', 'POST', { id: Number(kaart.dataset.id) });
 }
 
 async function verwijderBericht(kaart) {
@@ -146,31 +161,27 @@ export async function allesGelezen() {
 
 // --- de banner ---------------------------------------------------------------
 
-export async function toonMededeling() {
-  const uit = await api('/api/mededeling');
-  const m = uit.status === 200 ? uit.body.mededeling : null;
-  const vak = el('mededeling');
-  if (!m) {
-    vak.hidden = true;
-    return;
-  }
-  el('mededelingtekst').textContent = m.tekst;
-  const link = el('mededelinglink');
-  // De backend aanvaardt enkel http(s); hier nog eens, omdat dit in een href
-  // terechtkomt.
-  if (m.link && /^https?:\/\//.test(m.link)) {
-    link.href = m.link;
-    link.textContent = m.link_tekst || 'Meer lezen';
-    link.hidden = false;
-  } else {
-    link.hidden = true;
-  }
-  vak.dataset.id = m.id;
-  vak.hidden = false;
+/** Eén of meer berichten van de club (C52, 0.93.0), het nieuwste bovenaan. */
+export function mededelingenHtml(lijst) {
+  return lijst.map((m) => {
+    // De backend aanvaardt enkel http(s); hier nog eens, omdat dit in een href terechtkomt.
+    const link = m.link && /^https?:\/\//.test(m.link)
+      ? ` <a href="${veilig(m.link)}" target="_blank" rel="noopener noreferrer"${m.link_tekst ? ' translate="no"' : ''}>${veilig(m.link_tekst || 'Meer lezen')}</a>` : '';
+    return `<div class="mededeling" data-id="${Number(m.id)}"><span translate="no">${veilig(m.tekst)}</span>${link}
+      <button type="button" class="sluit-klein" data-mededelingweg aria-label="Wegklikken">×</button></div>`;
+  }).join('');
 }
 
-export async function mededelingWegklikken() {
-  const vak = el('mededeling');
-  vak.hidden = true;
-  await api('/api/mededeling/wegklikken', 'POST', { id: Number(vak.dataset.id) });
+export async function toonMededelingen() {
+  const uit = await api('/api/mededeling');
+  el('mededelingen').innerHTML = uit.status === 200 ? mededelingenHtml(uit.body.mededelingen ?? []) : '';
+}
+
+export function koppelMededelingen() {
+  el('mededelingen').addEventListener('click', (e) => {
+    const vak = e.target.closest('[data-mededelingweg]')?.closest('.mededeling');
+    if (!vak) return;
+    vak.remove();
+    api('/api/mededeling/wegklikken', 'POST', { id: Number(vak.dataset.id) });
+  });
 }

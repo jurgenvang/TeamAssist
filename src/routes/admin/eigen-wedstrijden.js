@@ -256,6 +256,7 @@ export async function eigenVerwijderen(ctx) {
     // Geen foreign key op aanwezigheden (één tabel voor twee soorten), en geen
     // cascade op de selectie en de taken: zelf wissen. De rest volgt vanzelf.
     db.prepare(`DELETE FROM aanwezigheden WHERE soort = 'wedstrijd' AND activiteit_id = ?`).bind(w.id),
+    db.prepare(`DELETE FROM activiteit_notas WHERE soort = 'wedstrijd' AND activiteit_id = ?`).bind(w.id),
     db.prepare(`DELETE FROM wedstrijdselecties WHERE wedstrijd_id = ?`).bind(w.id),
     db.prepare(`DELETE FROM wedstrijdtaken WHERE wedstrijd_id = ?`).bind(w.id),
     db.prepare(`DELETE FROM wedstrijden WHERE id = ? AND bron = 'handmatig'`).bind(w.id),

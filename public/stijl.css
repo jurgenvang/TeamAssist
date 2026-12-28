@@ -1246,6 +1246,16 @@ button.meldkeuze[aria-pressed="true"] { border-color: var(--accent); box-shadow:
 .dag-dicht { color: var(--inkt); }
 .eerst-label { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .4rem; border-radius: 4px; background: var(--inkt); color: var(--achtergrond); }
 
+/* Vanuit een bericht naar deze kaart gestuurd (S48). */
+.wed[data-wijs] { outline: 2px solid var(--inkt); outline-offset: 2px; }
+.nota { margin: .4rem 0 0; padding: .35rem .6rem; border-left: 3px solid var(--lijn); white-space: pre-line; overflow-wrap: anywhere; font-size: .92rem; }
+.bericht-naar { margin: .5rem 0 0; }
+.vorige-berichten { margin-top: 1rem; }
+.vorig-bericht { margin: .4rem 0 .4rem .4rem; }
+.ploegkeuze { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .1rem .6rem; margin: .4rem 0 .8rem; }
+.nieuwsregel + .nieuwsregel { border-top: 1px solid var(--lijn); padding-top: .4rem; }
+[data-notavak] .bericht, .vorig-bericht .bericht { white-space: pre-line; overflow-wrap: anywhere; cursor: auto; }
+
 /* Belangrijk nieuws hoort bij het Overzicht (0.93.0): op elk ander scherm duwde het de inhoud omlaag. */
 body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
 

@@ -52,6 +52,7 @@ function stopReeks(db, reeks, vanaf, trainingen, reden) {
   if (wissen.length) {
     opdrachten.push(
       db.prepare(`DELETE FROM aanwezigheden WHERE soort = 'training' AND activiteit_id IN (SELECT value FROM json_each(?))`).bind(ids(wissen)),
+      db.prepare(`DELETE FROM activiteit_notas WHERE soort = 'training' AND activiteit_id IN (SELECT value FROM json_each(?))`).bind(ids(wissen)),
       db.prepare(`DELETE FROM trainingen WHERE id IN (SELECT value FROM json_each(?))`).bind(ids(wissen))
     );
   }

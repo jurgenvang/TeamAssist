@@ -114,7 +114,7 @@ function mededeling(db, over = {}) {
     .run(m.doelgroep, m.team_guid, m.geldig_tot, m.actief).lastInsertRowid);
 }
 
-const banner = async (db, id) => (await body(await mededelingTonen(ctx(db, id)))).mededeling;
+const banner = async (db, id) => (await body(await mededelingTonen(ctx(db, id)))).mededelingen[0] ?? null;
 
 test('een mededeling voor iedereen ziet iedereen, tot ze verloopt', async () => {
   const db = zetKlaar();

@@ -333,6 +333,26 @@ Resend kan de app melden dat een mail geweigerd werd. Een beheerder ziet dat dan
 4. Open de webhook, kopieer de *Signing Secret* (`whsec_…`) en zet ze bij de Worker als
    *Secret*, naam `RESEND_WEBHOOK_SECRET`. Tot dan antwoordt het adres 404.
 
+### Mails via Cloudflare (sinds 0.93.0, niet verplicht)
+
+De app kan haar mails rechtstreeks via Cloudflare versturen in plaats van via Resend. Dat
+vraagt het betalende plan van Workers: $5 per maand voor alle clubs samen, met 3.000 mails
+erin en $0,35 per duizend extra. Resend blijft de reserve: lukt een mail niet bij Cloudflare,
+dan vertrekt hij via Resend.
+
+1. Cloudflare → *Workers & Pages → Plans*: kies *Workers Paid*.
+2. Cloudflare → *Compute → Email Service → Email Sending → Onboard Domain*. Kies het domein
+   van je afzender en laat de DNS-records toevoegen. Wacht tot het domein klaarstaat.
+3. Haal in `wrangler.toml` de `#` weg voor de twee regels van `MAIL`, onderaan, en zet dat
+   op `main`.
+4. In de app: *Configuratie → Instellingen → Mails vertrekken via*: kies Cloudflare. Stuur
+   daarna een testbericht vanuit *Mijn voorkeuren*.
+5. Zet *Hoogstens zoveel mails per dag* pas hoger als dat enkele dagen goed gaat. Cloudflare
+   heeft een eigen daggrens, die je op hun pagina ziet.
+
+Terug kan altijd: kies weer Resend, er is geen nieuwe versie voor nodig. Welke mails niet
+aankomen, meldt enkel Resend aan de app; bij Cloudflare staat het in hun eigen logboek.
+
 ### Elke nacht een backup (sinds 0.88.0)
 
 De app bewaart elke nacht alles buiten de databank, in R2, de opslag van Cloudflare. Na

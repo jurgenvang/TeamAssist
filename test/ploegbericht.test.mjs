@@ -4,10 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
-import { ploegBericht, PER_DAG, TEKST_MAX, ONDERWERP_MAX } from '../src/routes/admin/ploegbericht.js';
+import { ploegBericht, ploegBerichten, PER_DAG, TEKST_MAX, ONDERWERP_MAX } from '../src/routes/admin/ploegbericht.js';
 import { verwittigPloeg } from '../src/lib/verwittigen.js';
 import { verstuurWachtrij } from '../src/lib/maildienst.js';
-import { formulier, voorbeeld, uitslag } from '../public/js/schermen/ploeg-bericht.js';
+import { notaBewaren, NOTA_MAX } from '../src/routes/admin/nota.js';
+import { agenda as agendaTonen } from '../src/routes/agenda.js';
+import { berichtenTonen } from '../src/routes/berichten.js';
+import { kaartBij } from '../public/js/schermen/agenda.js';
+import { notaVorm } from '../public/js/schermen/nota.js';
+import { notaRegel } from '../public/js/kaart.js';
+import { formulier, voorbeeld, uitslag, vorigeHtml } from '../public/js/schermen/ploeg-bericht.js';
 
 const S = 'S';
 const KIND = `${new Date().getUTCFullYear() - 10}-01-01`;
@@ -65,7 +71,8 @@ test('de droogloop toont wie het krijgt en hoe het eruitziet, en verstuurt niets
     assert.equal(r.body.droogloop, true);
     assert.deepEqual(r.body.ontvangers, { spelers: ['Bo Kind', 'Gus Groot', 'Kim Kind', 'Sam Stil'], begeleiding: ['Hans Hulp', 'Pia Ploeg'], ouders: 1, onbereikbaar: ['Sam Stil'] });
     assert.equal(r.body.bericht.onderwerp, 'U14 A: Truitjes');
-    assert.match(r.body.bericht.inhoud, /^Breng je truitje mee\.\n\nCas Coach\n\n.*komt niet aan\.$/s);
+    assert.match(r.body.bericht.inhoud, /^Breng je truitje mee\.\n\nCas Coach\n\n.*Een antwoord op deze mail gaat naar Cas Coach\.$/s);
+    assert.equal(r.body.antwoord_aan, 'cas@x.be');
     assert.equal(r.body.later, false);
   }
   assert.equal(z.oproepen.length, 0);
@@ -221,4 +228,111 @@ test('het scherm: niets uit een veld wordt opmaak', () => {
   assert.doesNotMatch(voorbeeld({ ...p, later: false }), /later/);
   assert.equal(uitslag({ berichten: { verstuurd: 5, uitgesteld: 1, niet: 1, namen: ['Sam Stil'], reden: 'geen e-mailadres' } }),
     '5 personen zijn verwittigd. Bij 1 persoon vertrekt een mail later, want de daggrens is bereikt. 1 persoon kreeg geen bericht (geen e-mailadres): Sam Stil.');
+});
+
+// --- 0.93.0: antwoordadres (S51), nalezen (S57), nota's (S52), naar de agenda (S48) ---
+
+const DAG = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+const VORIGE = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+function metActiviteiten() {
+  const z = zetKlaar();
+  z.s.exec(`INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde, locatie_tekst) VALUES
+      (1, 'T1', 'S', '${DAG}', '18:30', '20:00', 'Zaal A'), (2, 'T1', 'S', '${VORIGE}', '18:30', '20:00', 'Zaal A'), (3, 'T1', 'oud', '${DAG}', '18:30', '20:00', 'Zaal A');
+    INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander) VALUES (1, 'W1', 'T1', 'S', '${DAG}', '14:00', 1, 'Lier');`);
+  const roep = (fn, wie, body, url = 'https://x') => z.met(async () => {
+    const r = await fn({
+      db: z.db, env: { RESEND_API_KEY: 'x' }, persoon: { ...z.s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) },
+      rechten: await rechtenVoor(z.db, wie, S), seizoen: { code: S },
+      request: new Request(url, body ? { method: 'POST', body: JSON.stringify(body) } : undefined),
+    });
+    return { status: r.status, body: await r.json() };
+  });
+  return { ...z, roep, nota: (body, wie = 'coach') => roep(notaBewaren, wie, { soort: 'training', id: 1, tekst: 'Loopschoenen mee', ...body }) };
+}
+
+test('een antwoord op de mail gaat naar wie schreef; zonder eigen adres blijft de oude zin', async () => {
+  const z = zetKlaar();
+  await z.stuur();
+  assert.ok(z.mails().every((m) => m.reply_to === 'cas@x.be'), JSON.stringify(z.mails()[0]));
+  z.s.exec(`UPDATE personen SET email = NULL WHERE id = 'coach'`);
+  const r = await z.stuur({ uitvoeren: false });
+  assert.match(r.body.bericht.inhoud, /komt niet aan\.$/);
+  assert.equal(r.body.antwoord_aan, null);
+});
+
+test('wat vertrok, leest de hele begeleiding na; een andere ploeg en een speler niet', async () => {
+  const z = metActiviteiten();
+  await z.stuur({ uitvoeren: false });
+  await z.stuur({ groep: 'spelers', dringend: true });
+  const lees = (wie) => z.roep(ploegBerichten, wie, null, 'https://x/?team=T1');
+  const { body } = await lees('pv');
+  assert.deepEqual(body.berichten.map(({ verstuurd, id, ...b }) => b), [{ groep: 'spelers', onderwerp: 'Truitjes', tekst: 'Breng je truitje mee.', dringend: true, ontvangers: 3, wie: 'Cas Coach' }]);
+  for (const wie of ['groot', 'ander', 'mama']) assert.equal((await lees(wie)).status, 403, wie);
+  const uit = zetKlaar({ modus: 'uit' });
+  await uit.stuur();
+  assert.equal(uit.alles('SELECT id FROM ploegberichten').length, 0, 'niets vertrokken is niets om na te lezen');
+});
+
+test('een nota staat stil in de agenda van de ploeg, en leeg haalt ze weg', async () => {
+  const z = metActiviteiten();
+  assert.deepEqual((await z.nota({})).body, { nota: 'Loopschoenen mee' });
+  assert.deepEqual((await z.nota({ soort: 'wedstrijd', tekst: 'Eten achteraf' }, 'pv')).body, { nota: 'Eten achteraf' });
+  assert.equal(z.oproepen.length, 0);
+  const agenda = (await z.roep(agendaTonen, 'mama')).body.agenda;
+  assert.deepEqual(agenda.map((it) => [it.soort, it.voor.id, it.nota]).sort(), [['training', 'bo', 'Loopschoenen mee'], ['training', 'kim', 'Loopschoenen mee'], ['wedstrijd', 'bo', 'Eten achteraf'], ['wedstrijd', 'kim', 'Eten achteraf']]);
+  const coach = (await z.roep(agendaTonen, 'coach')).body.begeleiding[0].agenda;
+  assert.deepEqual(coach.map((it) => it.nota).sort(), ['Eten achteraf', 'Loopschoenen mee']);
+  assert.deepEqual((await z.nota({ tekst: '  ' })).body, { nota: null });
+  assert.equal(z.alles('SELECT 1 FROM activiteit_notas').length, 1);
+});
+
+test('een nota: enkel de eigen begeleiding, enkel wat nog komt, en niet te lang', async () => {
+  const z = metActiviteiten();
+  for (const wie of ['ander', 'groot', 'mama']) assert.equal((await z.nota({}, wie)).status, 403, wie);
+  assert.equal((await z.nota({ id: 2 })).status, 400);
+  assert.equal((await z.nota({ id: 3 })).status, 404);
+  assert.equal((await z.nota({ id: 9 })).status, 404);
+  assert.equal((await z.nota({ soort: 'constructor' })).status, 400);
+  assert.equal((await z.nota({ tekst: 'x'.repeat(NOTA_MAX + 1) })).status, 400);
+  assert.equal(z.alles('SELECT 1 FROM activiteit_notas').length, 0);
+});
+
+test('een nota ook als bericht: eerst een droogloop, en ze telt mee in de grens per dag', async () => {
+  const z = metActiviteiten();
+  const proef = await z.nota({ bericht: true });
+  assert.equal(proef.body.droogloop, true);
+  assert.match(proef.body.bericht.onderwerp, /^U14 A: training .* om 18:30$/);
+  assert.deepEqual([z.oproepen.length, z.alles('SELECT 1 FROM activiteit_notas').length], [0, 0]);
+  await z.nota({ bericht: true, uitvoeren: true });
+  assert.equal(z.mails().length, 5);
+  assert.equal(z.alles('SELECT tekst FROM activiteit_notas')[0].tekst, 'Loopschoenen mee');
+  assert.deepEqual([...new Set(z.alles('SELECT activiteit FROM berichten').map((b) => b.activiteit))], ['training:1']);
+  for (let n = 1; n < PER_DAG; n += 1) await z.stuur();
+  assert.equal((await z.nota({ bericht: true, uitvoeren: true, tekst: 'Nog iets' })).status, 429);
+  assert.equal(z.alles('SELECT tekst FROM activiteit_notas')[0].tekst, 'Loopschoenen mee', 'wat niet vertrok, staat er ook niet');
+});
+
+test('een bericht wijst naar de agenda zolang de dag niet voorbij is', async () => {
+  const z = metActiviteiten();
+  const ins = z.s.prepare(`INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort, activiteit) VALUES ('groot', 'mail', ?1, 'H', 'training', ?1)`);
+  for (const a of ['training:1', 'training:2', 'wedstrijd:1', 'activiteit:7', 'training:99', 'raar']) ins.run(a);
+  const { berichten } = (await z.roep(berichtenTonen, 'groot')).body;
+  assert.deepEqual(Object.fromEntries(berichten.map((b) => [b.onderwerp, b.activiteit])), { 'training:1': 'training:1', 'training:2': null, 'wedstrijd:1': 'wedstrijd:1', 'activiteit:7': null, 'training:99': null, raar: null });
+});
+
+test('welke kaart bij een bericht hoort: eerst het gezin, dan een ploeg die je begeleidt', () => {
+  const agenda = [{ soort: 'training', id: 1, sleutel: 'training-1-kim' }, { soort: 'fluiten', id: 5, wedstrijd_id: 5, sleutel: 'fluiten-5-mia' }, { soort: 'taak', id: 9, wedstrijd_id: 6, sleutel: 'taak-9' }];
+  const begeleiding = [{ functie: 'COACH', agenda: [{ soort: 'training', id: 1 }, { soort: 'wedstrijd', id: 8 }] }];
+  const sleutel = (a) => kaartBij({ agenda, begeleiding }, a)?.sleutel;
+  assert.deepEqual(['training:1', 'wedstrijd:5', 'wedstrijd:6', 'wedstrijd:8', 'training:5', '', null].map(sleutel),
+    ['training-1-kim', 'fluiten-5-mia', 'taak-9', 'ploeg-wedstrijd-8', undefined, undefined, undefined]);
+});
+
+test('de schermen ontsmetten wat een coach schreef', () => {
+  const kwaad = '<img src=x>"';
+  for (const uit of [
+    vorigeHtml([{ id: 1, groep: 'x', onderwerp: kwaad, tekst: kwaad, wie: kwaad, ontvangers: 1, verstuurd: '2026-01-01 10:00:00' }]),
+    notaVorm({ tekst: kwaad, was: kwaad }), notaRegel({ nota: kwaad }),
+  ]) assert.ok(!uit.includes('<img') && uit.includes('&lt;img'), uit);
+  assert.equal(notaRegel({}) + vorigeHtml([]), '');
 });

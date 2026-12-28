@@ -20,7 +20,7 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, gaatNietDoor, dagTitel } from '../kaart.js';
+import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, notaRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
@@ -34,7 +34,9 @@ import { bevestig, vraagTekst, zeg } from '../vraag.js';
 // meerdere tegelijk te beantwoorden, of null als het dicht is.
 // `soort` (S41): trainingen, wedstrijden, … (null = alles); niet onthouden, zodat niemand morgen iets mist.
 // `weergave` (S21): lijst, week of maand, met waar je in de week of maand staat.
-const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set() };
+const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set(), wijs: null };
+/** De kaart waar iemand vanuit een bericht naartoe kwam (S48), krijgt een rand. */
+const merk = (sleutel) => ({ sleutel, wijs: staat.wijs === sleutel ? 'ja' : null });
 
 const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als ploegverantwoordelijke' };
 let naarAanwezigheid = () => {};
@@ -161,6 +163,38 @@ function teken() {
   el('agendalijst').innerHTML = delen.join('');
 }
 
+/**
+ * Welke kaart hoort bij 'wedstrijd:34' (S48)? Eerst wat van het gezin zelf is: spelen,
+ * fluiten of een taak. Anders die van een ploeg die je begeleidt.
+ */
+export function kaartBij({ agenda = [], begeleiding = [] }, activiteit) {
+  const [soort, nr] = String(activiteit ?? '').split(':');
+  const id = Number(nr);
+  const eigen = agenda.find((it) => it.soort === soort && it.id === id)
+    ?? agenda.find((it) => soort === 'wedstrijd' && it.wedstrijd_id === id);
+  if (eigen) return { it: eigen, sleutel: eigen.sleutel };
+  for (const b of begeleiding) {
+    const it = b.agenda.find((x) => x.soort === soort && x.id === id);
+    if (it) return { it, sleutel: `ploeg-${soort}-${id}`, functie: b.functie };
+  }
+  return null;
+}
+
+/** Vanuit een bericht naar de kaart in de agenda (S48, 0.93.0). False als ze er niet (meer) staat. */
+export async function toonInAgenda(activiteit) {
+  await laadAgenda();
+  const doel = staat.gegevens && kaartBij(staat.gegevens, activiteit);
+  if (!doel) return false;
+  // Een filter of de maand mag de kaart niet verbergen. De keuze van de weergave blijft bewaard.
+  Object.assign(staat, { wie: null, soort: null, samen: null, weergave: 'lijst', wijs: doel.sleutel });
+  if (doel.it.datum.slice(0, 7) >= grensMaand()) staat.alles.add(doel.functie ?? 'eigen');
+  teken();
+  const vak = el('agendalijst').querySelector(`[data-sleutel="${CSS.escape(doel.sleutel)}"]`);
+  if (!vak) return false;
+  vak.scrollIntoView({ block: 'center' });
+  return true;
+}
+
 /** Wat eerst komt en doorgaat: daar kijkt iemand naar als hij de app opent (0.93.0). */
 export function eerstvolgende(items, nu = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16)) {
   return items.find((it) => !gaatNietDoor(it) && !it.forfait && !it.uitgesloten && it.geselecteerd !== false && it.opgave_status !== 'afwezig' && `${it.datum} ${it.uur ?? '23:59'}` >= nu);
@@ -205,7 +239,8 @@ export function ploegItem(it, ploegwerking = true) {
     uitslag: it.uitslag,
     forfait: it.forfait,
     toestand: gaatNietDoor(it) ? 'weg' : null,
-    inhoud: statusRegel(it) + afspraakRegel(it),
+    inhoud: statusRegel(it) + afspraakRegel(it) + notaRegel(it),
+    data: merk(`ploeg-${it.soort}-${it.id}`),
     acties: !ploegwerking ? '' : `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>${vervoerKnop(it)}`,
   });
 }
@@ -217,6 +252,7 @@ function item(it, gezin) {
   inhoud.push(statusRegel(it));
   // Wie er niet bij is, hoeft geen uur te onthouden.
   if (it.soort === 'wedstrijd' && it.geselecteerd !== false && !it.uitgesloten && it.opgave_status !== 'afwezig') inhoud.push(afspraakRegel(it));
+  inhoud.push(notaRegel(it));
   if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({
@@ -235,7 +271,7 @@ function item(it, gezin) {
     voor: gezin ? wieTekst(it.voor) : null,
     eerst: staat.weergave === 'lijst' && it.sleutel === staat.eerste,
     toestand: toestandVan(it),
-    data: { sleutel: it.sleutel },
+    data: merk(it.sleutel),
     inhoud: inhoud.join(''),
     acties: acties(it) + vrijeTakenHtml(it) + (it.geselecteerd === false || it.uitgesloten ? '' : vervoerKnop(it)),
   });

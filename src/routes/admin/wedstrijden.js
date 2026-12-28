@@ -293,10 +293,11 @@ export async function wedstrijdenTonen(ctx) {
   const rijen = await db
     .prepare(
       // De naam van de ploeg erbij, voor de kaart (T21).
-      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort, t.afspraak_minuten, rt.minuten AS reistijd
+      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort, t.afspraak_minuten, rt.minuten AS reistijd, n.tekst AS nota
          FROM wedstrijden w
          LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN reistijden rt ON rt.acc_guid = w.vbl_acc_guid
+         LEFT JOIN activiteit_notas n ON n.soort = 'wedstrijd' AND n.activiteit_id = w.id
         WHERE w.team_guid = ? AND w.seizoen = ?
         ORDER BY w.datum, w.begin`
     )

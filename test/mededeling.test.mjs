@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { mededelingPlaatsen, mededelingIntrekken, mededelingHuidige, keurMededelingGoed } from '../src/routes/admin/mededeling.js';
 import { ontvangers } from '../src/lib/doelgroep.js';
+import { mededelingTonen } from '../src/routes/berichten.js';
 
 const T1 = 'BVBL1125J16  2';
 const seizoen = { code: '2026-27', naam: '2026-2027' };
@@ -159,19 +160,35 @@ test('enkel de banner: geen mail, geen berichten', async () => {
   assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM mededelingen WHERE actief = 1`).get().n, 1);
 });
 
-test('een nieuwe mededeling vervangt de vorige; intrekken haalt de banner weg', async () => {
+test('meer dan één tegelijk, hoogstens vier, en elk apart weg te halen (C52)', async () => {
   const db = zetKlaar();
   vangFetch();
+  const lijst = async () => (await (await mededelingHuidige({ db })).json()).mededelingen;
+  const weg = (id) => mededelingIntrekken({ db, persoon: { id: 'admin' }, request: verzoek({ id }) });
   try {
-    await plaats(db, { uitvoeren: true, bericht: false, tekst: 'eerste' });
-    await plaats(db, { uitvoeren: true, bericht: false, tekst: 'tweede' });
+    for (const tekst of ['een', 'twee', 'drie', 'vier']) await plaats(db, { uitvoeren: true, bericht: false, tekst });
+    assert.match((await plaats(db, { uitvoeren: true, bericht: false, tekst: 'vijf' })).fout, /al 4/);
   } finally {
     delete globalThis.fetch;
   }
-  const huidig = await (await mededelingHuidige({ db })).json();
-  assert.equal(huidig.mededeling.tekst, 'tweede');
-  await mededelingIntrekken({ db, persoon: { id: 'admin' } });
-  assert.equal((await (await mededelingHuidige({ db })).json()).mededeling, null);
+  const staan = await lijst();
+  assert.deepEqual(staan.map((m) => m.tekst), ['vier', 'drie', 'twee', 'een']);
+  assert.equal((await weg('x')).status, 400);
+  await weg(staan[1].id);
+  assert.deepEqual((await lijst()).map((m) => m.tekst), ['vier', 'twee', 'een']);
+});
+
+test('meerdere ploegen: elke ploeg ziet het, een andere niet, en niemand krijgt het twee keer (C52)', async () => {
+  const db = zetKlaar();
+  db._sqlite.exec(`INSERT INTO teams (guid, seizoen, naam) VALUES ('T2', '2026-27', 'G12'), ('T3', '2026-27', 'G10');
+    INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('ouder', 'T2', '2026-27'), ('speler', 'T2', '2026-27'), ('admin', 'T3', '2026-27')`);
+  const uit = await plaats(db, { doelgroep: 'ploeg', ploegen: [T1, 'T2', 'T2'] });
+  assert.equal(uit.ontvangers, 3);
+  assert.deepEqual((await ontvangers(db, { doelgroep: 'ploeg', ploegen: [T1, 'T2'], seizoen: '2026-27' })).map((o) => o.id), ['coach', 'ouder', 'speler']);
+  await plaats(db, { doelgroep: 'ploeg', ploegen: [T1, 'T2'], uitvoeren: true, bericht: false });
+  const ziet = async (id) => (await (await mededelingTonen({ db, persoon: { id } })).json()).mededelingen.length;
+  assert.deepEqual([await ziet('ouder'), await ziet('coach'), await ziet('admin')], [1, 1, 0]);
+  assert.equal((await mededelingPlaatsen(ctx(db, { tekst: 'Hallo', geldig_tot: morgen(), doelgroep: 'ploeg', ploegen: ['T2', 'WEG'] }))).status, 400);
 });
 
 test('een ploeg die niet in het seizoen bestaat, wordt geweigerd', async () => {

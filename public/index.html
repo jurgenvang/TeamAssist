@@ -200,13 +200,8 @@
       <button type="button" id="testrolstop">Terug naar mijn eigen rollen</button>
     </div>
 
-    <!-- Belangrijk nieuws: één mededeling tegelijk, tot ze verloopt of tot je
-         ze wegklikt. -->
-    <div class="mededeling" id="mededeling" hidden>
-      <span id="mededelingtekst" translate="no"></span>
-      <a id="mededelinglink" target="_blank" rel="noopener noreferrer" hidden></a>
-      <button type="button" class="sluit-klein" id="mededelingweg" aria-label="Wegklikken">×</button>
-    </div>
+    <!-- Belangrijk nieuws, tot het verloopt of tot je het wegklikt (berichten.js). -->
+    <div class="mededelingen" id="mededelingen"></div>
 
     <!-- Hoogstens vijf hoofdtabbladen (0.60.0); op een telefoon onderaan het
          scherm. Daaronder de schermen van het gekozen tabblad (navigatie.js). -->
@@ -969,13 +964,10 @@
       <details open data-recht="systeem.beheren">
         <summary>Belangrijk nieuws</summary>
         <div id="mededelinghuidig"></div>
-        <form>
-          <button type="button" class="stil" id="mededelingintrekken" hidden>Huidige mededeling weghalen</button>
-        </form>
         <p class="klein">
-          Eén mededeling tegelijk, als balk bovenaan bij wie tot de doelgroep hoort, tot de
-          einddatum of tot iemand ze wegklikt. Wie een account heeft, krijgt ze ook als
-          bericht. Altijd eerst voorbereiden: dat toont hoeveel mensen het krijgen.
+          Nieuws staat als balk bovenaan bij wie het aanbelangt, tot de einddatum of tot iemand
+          het wegklikt. Er kunnen er vier tegelijk staan. Wie een account heeft, krijgt het ook
+          als bericht. Altijd eerst voorbereiden: dat toont hoeveel mensen het krijgen.
         </p>
         <label class="veld"><span>Tekst</span>
           <textarea id="mededelinginvoer" rows="3" maxlength="500"></textarea></label>
@@ -989,10 +981,10 @@
           <select id="mededelingdoelgroep" aria-label="Voor wie">
             <option value="iedereen">Iedereen</option>
             <option value="begeleiding">De begeleiding (COORD, COACH, PLOEGV)</option>
-            <option value="ploeg">Eén ploeg (spelers, ouders, begeleiding)</option>
+            <option value="ploeg">Bepaalde ploegen (spelers, ouders, begeleiding)</option>
           </select>
-          <select id="mededelingploeg" aria-label="Ploeg" hidden></select>
         </form>
+        <div id="mededelingploeg" role="group" aria-label="Ploegen" hidden></div>
         <label class="vinkje"><input type="checkbox" id="mededelingbericht" checked>
           Ook als bericht: mail en Mijn berichten</label>
         <form>

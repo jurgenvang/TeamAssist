@@ -64,6 +64,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij',
       // Een bericht aan de ploeg (0.70.0): de route kijkt het recht op die ploeg na.
       '/api/admin/ploeg/bericht',
+      '/api/admin/ploeg/berichten',
+      '/api/admin/ploeg/nota',
       '/api/admin/aanwezigheid/herinneren',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.
       '/api/mij/agenda',

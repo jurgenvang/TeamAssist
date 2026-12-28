@@ -19,12 +19,12 @@ import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
-import { laadAgenda, koppelAgenda } from './schermen/agenda.js';
+import { laadAgenda, koppelAgenda, toonInAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
 import { pasHuisstijlToe } from './huisstijl.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
-import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
+import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededelingen, koppelMededelingen, koppelBerichten } from './schermen/berichten.js';
 import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker, koppelSchil } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
@@ -149,7 +149,7 @@ function toonApp(gegevens) {
   toonSectiesVolgensRechten(rechten);
 
   startTeller();
-  toonMededeling();
+  toonMededelingen();
   el('naammenu-lidkaart').hidden = gegevens.lidkaart !== true;
 
   // Vanuit het keuzescherm: de testpersoon instellen. Eén keer openen.
@@ -446,7 +446,7 @@ el('berichtenallesgelezen').addEventListener('click', allesGelezen);
 el('berichtensluiten').addEventListener('click', () => {
   sluitPaneel();
 });
-el('mededelingweg').addEventListener('click', mededelingWegklikken);
+koppelMededelingen();
 el('meldingenaan').addEventListener('click', zetMeldingenAan);
 el('meldingenuit').addEventListener('click', zetMeldingenUit);
 el('testberichtknop').addEventListener('click', stuurTestbericht);
@@ -523,6 +523,10 @@ koppelVoorkeuren();
 
 koppelMeelezen();
 koppelAanduidingen();
+koppelBerichten(async (activiteit) => {
+  gaNaar('mij');
+  if (!(await toonInAgenda(activiteit))) await zeg('Dit staat niet meer in je agenda.');
+});
 koppelAgenda({
   naarAanwezigheid: async (doel) => {
     try {

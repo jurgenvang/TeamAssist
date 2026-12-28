@@ -118,6 +118,9 @@ export function afspraakRegel(a) {
   return `<p class="afspraak">${veilig(afspraakTekst(a.afspraak))}</p>`;
 }
 
+/** Wat de begeleiding erbij schreef (S52, 0.93.0), als HTML. Haar eigen woorden, dus niet vertaald. */
+export const notaRegel = (a) => (a.nota ? `<p class="nota"><b>Nota:</b> <span translate="no">${veilig(a.nota)}</span></p>` : '');
+
 /** De kop van een sectie, zoals in YOAssist: hoofdletters, een lijn, het aantal rechts. */
 export function sectieKop(titel, aantal = null, uitleg = '', klasse = '') {
   return `<div class="sectie-kop${klasse ? ` ${klasse}` : ''}"><h3>${veilig(titel)}</h3>${aantal === null ? '' : `<span class="aantal">${aantal}</span>`}</div>

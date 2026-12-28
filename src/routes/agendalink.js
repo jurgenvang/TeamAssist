@@ -60,6 +60,7 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
         it.status === 'verplaatst' && it.oorspronkelijke_datum && it.oorspronkelijke_datum !== it.datum ? `Verplaatst van ${dagTekst(it.oorspronkelijke_datum)}.` : '',
         it.opmerking || '',
         it.uitleg || '',
+        it.nota || '',
         // Wie er niet bij is, hoeft er ook niet te staan.
         !weg && it.geselecteerd !== false ? afspraakTekst(it.afspraak) : '',
         it.opkomst ? `Aanwezig op het terrein om ${it.opkomst}.` : '',
@@ -76,7 +77,7 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
         titel: `${weg ? (it.forfait ? 'FORFAIT: ' : it.status === 'afgelast' ? 'AFGELAST: ' : 'GEEN ZAAL: ') : ''}${titel(it)}${namen.length ? ` (${namen.join(', ')})` : ''}`,
         locatie: it.locatie ?? null,
         uitleg,
-        vrij: [it.opmerking, it.uitleg, it.soort === 'activiteit' && it.ploeg].filter(Boolean).join('\n'),
+        vrij: [it.opmerking, it.uitleg, it.nota, it.soort === 'activiteit' && it.ploeg].filter(Boolean).join('\n'),
         weg,
       };
     });

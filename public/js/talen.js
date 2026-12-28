@@ -1721,4 +1721,13 @@ Berichten en nota's die je als begeleider schreef.|Les messages et notes que tu 
 Ze nalezen en opnieuw gebruiken.|Les relire et les réutiliser.|Rereading and reusing them.
 In welke ploeg je volgend seizoen zou spelen.|Dans quelle équipe tu jouerais la saison prochaine.|Which team you would play in next season.
 Het nieuwe seizoen voorbereiden.|Préparer la nouvelle saison.|Preparing the new season.
+Dit staat niet meer in je agenda.|Ceci n'est plus dans votre agenda.|This is no longer in your calendar.
+Nota:|Note :|Note:
+Nota wijzigen|Modifier la note|Edit note
+Nota toevoegen|Ajouter une note|Add note
+Toon in mijn agenda|Voir dans mon agenda|Show in my calendar
+Wie op de mail antwoordt, schrijft naar jou: {}. De ploeg ziet dat adres dus.|Une réponse à l'e-mail vous parvient à {}. L'équipe voit donc cette adresse.|Replies to the email go to you at {}. The team will therefore see that address.
+Verstuurd dit seizoen|Envoyés cette saison|Sent this season
+Opnieuw gebruiken|Réutiliser|Use again
+Verstuurd met TeamAssist aan {}. Een antwoord op deze mail gaat naar {}.|Envoyé avec TeamAssist à {}. Une réponse à cet e-mail parvient à {}.|Sent with TeamAssist to {}. A reply to this email goes to {}.
 `;
