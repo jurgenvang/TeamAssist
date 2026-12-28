@@ -51,7 +51,7 @@ test('de avond ervoor: één bericht per speler, met alles samen, en de ouder le
   assert.deepEqual(r.uit, { activiteiten: 2, personen: 3, verstuurd: 3 });
   const a = r.voor('a@x.be');
   assert.match(a, /Training U14 A: woensdag 13 januari om 18:30, Zaal A — antwoord morgen voor 17:30\nAanwezig: \S+\nAfwezig: \S+\n\nTraining U16 A: woensdag 13 januari om 20:00, Zaal A — antwoord morgen voor 19:00/);
-  assert.doesNotMatch(r.voor('b@x.be'), /U16/);
+  assert.doesNotMatch(r.voor('b@x.be'), /Training U16/); // enkel 'U16' staat soms toevallig in de code van een link
   assert.match(r.mails.find((m) => [m.to].flat()[0] === 'mia@x.be').subject, /^Voor Kim: Kom je\?/);
 });
 
@@ -64,7 +64,7 @@ test('geen bericht voor wie antwoordde, uitgesloten is, of als het niet doorgaat
     UPDATE trainingen SET status = 'afgelast' WHERE id = 3`);
   const r = await loop();
   assert.deepEqual(r.aan, ['a@x.be']);
-  assert.doesNotMatch(r.voor('a@x.be'), /U16/);
+  assert.doesNotMatch(r.voor('a@x.be'), /Training U16/); // enkel 'U16' staat soms toevallig in de code van een link
 });
 
 test('een verplaatste training telt mee op haar nieuwe dag', async () => {
