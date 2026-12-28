@@ -12,7 +12,7 @@ import { opgavenZetten, MAX_SAMEN } from '../src/routes/aanwezigheid-opgave.js';
 import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
-import { personenIn, kiezerHtml, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
+import { personenIn, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
 import { openstaand } from '../public/js/schermen/agenda.js';
 import { rolNaam } from '../public/js/hulp.js';
 
@@ -151,6 +151,25 @@ test('openstaand: enkel waar nog een antwoord kan, van wie gekozen is, deze en v
     it(7, jan, { geselecteerd: false }), it(8, jan, { datum: '2026-05-01' }), it(9, jan, { soort: 'fluiten', antwoord_kan: undefined }), it(10, jan, { status: 'verplaatst', geselecteerd: true })];
   assert.deepEqual(openstaand(l, null, '2026-05').map((x) => x.id), [1, 2, 10]);
   assert.deepEqual(openstaand(l, 'j', '2026-05').map((x) => x.id), [1, 10]);
+});
+
+test('de keuze van de soort: enkel wat er staat, en bond en taak horen bij fluiten', () => {
+  const l = [it(1, jan, { soort: 'taak' }), it(2, jan, { soort: 'wedstrijd' }), it(3, eva), it(4, jan, { soort: 'fluiten', bond: true }), it(5, eva, { soort: 'fluiten' })];
+  assert.deepEqual(soortenIn(l), ['training', 'wedstrijd', 'fluiten']);
+  const ids = (soort) => l.filter(vanSoort(soort)).map((x) => x.id);
+  assert.deepEqual([ids(null), ids('training'), ids('wedstrijd'), ids('activiteit'), ids('fluiten')], [[1, 2, 3, 4, 5], [3], [2], [], [1, 4, 5]]);
+  const h = soortHtml(soortenIn(l), 'wedstrijd');
+  assert.deepEqual([...h.matchAll(/data-soortkeuze="(\w*)" aria-pressed="(\w+)"/g)].map((m) => `${m[1]} ${m[2]}`), [' false', 'training false', 'wedstrijd true', 'fluiten false']);
+  assert.match(soortHtml(['training', 'wedstrijd'], null), /data-soortkeuze="" aria-pressed="true">Alles</);
+  assert.equal(soortHtml(['training'], null), '', 'met één soort valt er niets te kiezen');
+});
+
+test('samen beantwoorden volgt de gekozen soort: enkel wat je ziet', () => {
+  const l = [it(1, jan), it(2, jan, { soort: 'wedstrijd' }), it(3, eva, { soort: 'wedstrijd' })];
+  assert.deepEqual(openstaand(l.filter(vanSoort('wedstrijd')), 'j', '2026-05').map((x) => x.id), [2]);
+  const bron = readFileSync(new URL('../public/js/schermen/agenda.js', import.meta.url), 'utf8');
+  assert.equal(bron.match(/[^n] openstaand\(staat\.gegevens/g).length, 1, 'enkel in teAntwoorden: anders antwoordt iemand op iets wat verborgen is');
+  assert.match(bron, /openstaand\(staat\.gegevens\.agenda\.filter\(vanSoort\(staat\.soort\)\), staat\.wie\)/);
 });
 
 test('samen beantwoorden: de rijen, het aantal, en geen knop zonder iets aangevinkt', () => {

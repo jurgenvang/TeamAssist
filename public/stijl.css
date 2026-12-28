@@ -926,8 +926,11 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 
 /* Het Overzicht voor een gezin (0.59.0). */
 .wie-kiezer { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+.wie-kiezer + .wie-kiezer { margin-top: -.5rem; gap: .35rem; }
 .wie-knop { width: auto; margin: 0; padding: .4rem .9rem; min-height: 44px; border: 1px solid var(--lijn); border-radius: 999px;
   background: none; color: var(--inkt); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+/* De soorten (0.91.0) smaller: vier ervan passen zo op één regel van een telefoon. */
+.wie-knop[data-soortkeuze] { padding: .4rem .5rem; font-size: .85rem; }
 .wie-knop[aria-pressed='true'] { background: var(--inkt); border-color: var(--inkt); color: var(--achtergrond); }
 .samen { margin: -.4rem 0 1.4rem; padding: .3rem .9rem .9rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); }
 .samen > .alslink { min-height: 44px; }

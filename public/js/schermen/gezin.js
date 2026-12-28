@@ -31,6 +31,28 @@ export function kiezerHtml(personen, gekozen) {
   return `<div class="wie-kiezer" role="group" aria-label="Van wie">${knop('', 'Iedereen')}${personen.map((p) => knop(p.id, p.ik ? 'Jij' : wieTekst(p))).join('')}</div>`;
 }
 
+// Waarop je de agenda filtert (0.91.0). Fluiten voor de club, voor de bond en een taak aan
+// de tafel samen: wie ze zoekt, wil weten waar de club of de bond op hem rekent.
+const SOORTGROEPEN = [['training', 'Trainingen'], ['wedstrijd', 'Wedstrijden'], ['activiteit', 'Activiteiten'], ['fluiten', 'Fluiten en taken']];
+
+export const groepVan = (it) => (it.bond || it.soort === 'taak' ? 'fluiten' : it.soort);
+
+/** Hoort dit item bij de gekozen soort? Zonder keuze alles. */
+export const vanSoort = (soort) => (it) => !soort || groepVan(it) === soort;
+
+/** Welke soorten er staan, in vaste volgorde. */
+export function soortenIn(items) {
+  const er = new Set(items.map(groepVan));
+  return SOORTGROEPEN.map(([k]) => k).filter((k) => er.has(k));
+}
+
+/** De keuze van de soort. Met één soort valt er niets te kiezen. */
+export function soortHtml(soorten, gekozen) {
+  if (soorten.length < 2) return '';
+  const knop = (k, tekst) => `<button type="button" class="wie-knop" data-soortkeuze="${k}" aria-pressed="${(gekozen ?? '') === k}">${tekst}</button>`;
+  return `<div class="wie-kiezer" role="group" aria-label="Soort activiteit">${knop('', 'Alles')}${SOORTGROEPEN.filter(([k]) => soorten.includes(k)).map(([k, t]) => knop(k, t)).join('')}</div>`;
+}
+
 /** Waarom er bij een kind niets staat. */
 export const zonderPloegTekst = (p) => `${wieTekst(p)} zit dit seizoen nog in geen ploeg. Klopt dat niet, laat het de club weten.`;
 

@@ -239,6 +239,7 @@ agenda als|agenda en|calendar as
 Agendalink enkel voor fluiten|Lien d'agenda uniquement pour l'arbitrage|Calendar link for officiating only
 Al een tijd niet gezien|Pas vu depuis un moment|Not seen for a while
 al gespeeld, geen bericht|déjà joué, pas de message|already played, no message
+Alles|Tout|All
 Alles aanvinken|Tout cocher|Tick all
 Alles beantwoord{}.|Tout est répondu{}.|Everything answered{}.
 alles bezet|complet|all full
@@ -682,6 +683,7 @@ Financieel beheerder|Gestionnaire financier|Finance admin
 Fluit ook wedstrijden vanaf U14.|Siffle aussi les matchs à partir des U14.|Also officiates games from U14.
 Fluit wedstrijden van de club tot en met U12.|Siffle les matchs du club jusqu'aux U12 compris.|Officiates the club's games up to and including U12.
 Fluiten en de tafel|Arbitrage et table|Officiating and the table
+Fluiten en taken|Arbitrage et tâches|Officiating and duties
 Fluiten voor de bond|Arbitrage pour la fédération|Officiating for the federation
 Fluiten: {}|Arbitrage : {}|Officiating: {}
 Fluiten: aangeduid|Arbitrage : désigné|Officiating: assigned
@@ -1361,6 +1363,7 @@ Sjabloon downloaden|Télécharger le modèle|Download template
 Sjabloon: e-mail, telefoon en adres|Modèle : e-mail, téléphone et adresse|Template: email, phone and address
 Sluiten|Fermer|Close
 Soort|Type|Type
+Soort activiteit|Type d'activité|Type of event
 speler|joueur|player
 Speler|Joueur|Player
 Spelers en staf ophalen|Récupérer joueurs et staff|Fetch players and staff

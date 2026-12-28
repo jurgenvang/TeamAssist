@@ -346,3 +346,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   bovenaan en *Laatste versies* bij (28 december 2026).
 - **`orgLMS` in de ledenlijst van de bond is de registratie**: `BVBLSL` Speler, `BVBLAL` Lid, `BVBLRS` R-BAB, met de datum erachter (soms na een puntkomma in plaats van een komma).
   De categorie heet daar `J12` of `M12`, bij een ploeg `G12`: vergelijk op de leeftijd (`leeftijdVan`) (0.90.0).
+- **Wie de agenda filtert, filtert ook het samen beantwoorden**: haal wat openstaat enkel uit `teAntwoorden()`. Anders bevestigt een ouder iets wat niet op het
+  scherm staat (0.91.0).

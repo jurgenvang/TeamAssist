@@ -25,14 +25,15 @@ import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
-import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
+import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, vanSoort, soortenIn, soortHtml, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
 // wie zijn eigen agenda verder openklapt, vraagt niet om die van zijn ploegen.
 // `wie`: van wie van het gezin (null = iedereen). `samen`: het formulier om
 // meerdere tegelijk te beantwoorden, of null als het dicht is.
+// `soort` (S41): trainingen, wedstrijden, … (null = alles); niet onthouden, zodat niemand morgen iets mist.
 // `weergave` (S21): lijst, week of maand, met waar je in de week of maand staat.
-const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set() };
+const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set() };
 
 const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als ploegverantwoordelijke' };
 let naarAanwezigheid = () => {};
@@ -113,32 +114,45 @@ export function openstaand(agenda, wie, grens = grensMaand()) {
   return agenda.filter((it) => (!wie || it.voor.id === wie) && it.datum.slice(0, 7) < grens && isVraag(it) && !it.opgave_status);
 }
 
+/** Hetzelfde voor wat er nu op het scherm staat: enkel wat je ziet, beantwoord je samen. */
+const teAntwoorden = () => openstaand(staat.gegevens.agenda.filter(vanSoort(staat.soort)), staat.wie);
+
 function teken() {
   const { agenda, te_beantwoorden: teBeantwoorden, gezin, eigen, begeleiding = [], kinderen = [], zonder_ploeg: zonderPloeg = [] } = staat.gegevens;
   const personen = personenIn(agenda, teBeantwoorden, kinderen);
   if (!personen.some((p) => p.id === staat.wie)) staat.wie = null;
   const { wie } = staat;
   const van = (id) => !wie || id === wie;
-  const mijne = agenda.filter((it) => van(it.voor.id));
-  const open = openstaand(agenda, wie);
+  // Een ploeg die je begeleidt, hoort bij jezelf en niet bij een kind.
+  const ploegen = !wie || personen.find((p) => p.id === wie).ik ? begeleiding : [];
+  const vanWie = agenda.filter((it) => van(it.voor.id));
+  const soorten = soortenIn([...vanWie, ...ploegen.flatMap((b) => b.agenda)]);
+  // Een kind zonder wedstrijden: dan liever alles dan een lege lijst.
+  if (soorten.length < 2 || !soorten.includes(staat.soort)) staat.soort = null;
+  const past = vanSoort(staat.soort);
+  const mijne = vanWie.filter(past);
+  const open = teAntwoorden();
   if (!open.length) staat.samen = null;
 
-  const delen = [kiezerHtml(personen, wie)];
+  const delen = [kiezerHtml(personen, wie), soortHtml(soorten, staat.soort)];
   delen.push(...zonderPloeg.filter((p) => p.id === wie).map((p) => `<p class="klein">${veilig(zonderPloegTekst(p))}</p>`));
-  delen.push(wachtendHtml(open, { vraagt: mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
-  delen.push(...teBeantwoorden.filter((o) => van(o.id)).map((o) => `<p class="teller open"><b>${o.aantal}</b>
+  // 'Alles is beantwoord' geldt voor alles, dus niet terwijl een soort gekozen is.
+  delen.push(wachtendHtml(open, { vraagt: !staat.soort && mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
+  delen.push(...teBeantwoorden.filter((o) => van(o.id) && (!staat.soort || staat.soort === 'fluiten')).map((o) => `<p class="teller open"><b>${o.aantal}</b>
     <span>${o.aantal === 1 ? 'wedstrijd' : 'wedstrijden'} te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
     <button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button></span></p>`));
 
   if (staat.weergave !== 'lijst') {
-    el('agendalijst').innerHTML = delen.join('') + keuzeHtml(staat.weergave) + kalender(mijne, !wie || personen.find((p) => p.id === wie).ik ? begeleiding : [], gezin && !wie);
+    el('agendalijst').innerHTML = delen.join('') + keuzeHtml(staat.weergave) + kalender(mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
     return;
   }
   delen.push(keuzeHtml('lijst'));
-  if (eigen) delen.push(lijst('eigen', mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
-  // Een ploeg die je begeleidt, hoort bij jezelf en niet bij een kind.
-  for (const b of !wie || personen.find((p) => p.id === wie).ik ? begeleiding : []) {
-    delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, b.agenda, (it) => ploegItem(it, staat.gegevens.ploegwerking), staat.alles.has(b.functie)));
+  // Met een soort gekozen valt een deel zonder die soort weg, in plaats van 'niets gepland' te zeggen.
+  if (eigen && (!staat.soort || mijne.length)) delen.push(lijst('eigen', mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
+  for (const b of ploegen) {
+    const items = b.agenda.filter(past);
+    if (staat.soort && !items.length) continue;
+    delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, items, (it) => ploegItem(it, staat.gegevens.ploegwerking), staat.alles.has(b.functie)));
   }
   el('agendalijst').innerHTML = delen.join('');
 }
@@ -294,7 +308,7 @@ async function geefOp(it, status, reden = null, toelichting = null) {
 }
 
 async function geefSamenOp(status, reden = null, toelichting = null) {
-  const items = openstaand(staat.gegevens.agenda, staat.wie).filter((it) => staat.samen.gekozen.has(it.sleutel)).slice(0, MAX_SAMEN);
+  const items = teAntwoorden().filter((it) => staat.samen.gekozen.has(it.sleutel)).slice(0, MAX_SAMEN);
   const uit = await api('/api/aanwezigheid/opgaven', 'POST', {
     status, reden, toelichting, items: items.map((it) => ({ soort: it.soort, activiteit_id: it.id, persoon_id: it.voor.id })),
   }).catch(() => ({ status: 0 }));
@@ -374,13 +388,19 @@ export function koppelAgenda(opties = {}) {
       staat.wie = d.wie || null;
       staat.samen = null;
       teken();
+      el('agendalijst').querySelector('[data-wie][aria-pressed="true"]')?.focus({ preventScroll: true });
+    } else if ('soortkeuze' in d) {
+      staat.soort = d.soortkeuze || null;
+      staat.samen = null;
+      teken();
+      el('agendalijst').querySelector('[data-soortkeuze][aria-pressed="true"]')?.focus({ preventScroll: true });
     } else if ('samen' in d) {
       el('agendamelding').hidden = true;
       // Alles aangevinkt: meestal komt iemand, en het gaat om de uitzondering.
-      staat.samen = staat.samen ? null : { gekozen: new Set(openstaand(staat.gegevens.agenda, staat.wie).map((it) => it.sleutel)), afwezig: false };
+      staat.samen = staat.samen ? null : { gekozen: new Set(teAntwoorden().map((it) => it.sleutel)), afwezig: false };
       teken();
     } else if ('samenAlles' in d) {
-      const open = openstaand(staat.gegevens.agenda, staat.wie);
+      const open = teAntwoorden();
       staat.samen.gekozen = open.every((it) => staat.samen.gekozen.has(it.sleutel)) ? new Set() : new Set(open.map((it) => it.sleutel));
       teken();
     } else if ('samenJa' in d) {
