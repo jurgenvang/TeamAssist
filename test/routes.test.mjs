@@ -83,6 +83,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // Mijn club (T7): enkel je eigen keuze en de wedstrijden van gevolgde ploegen.
       '/api/mijnclub',
       '/api/mijnclub/ploegen',
+    '/api/mijnclub/standen',
       '/api/mijnclub/keuze',
       '/api/mij/voorkeuren',
       // De ploegen die je begeleidt: de route filtert zelf op team.spelers.bekijken.

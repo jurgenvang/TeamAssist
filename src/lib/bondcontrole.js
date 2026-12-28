@@ -15,6 +15,7 @@
 // Bewaard worden enkel de namen van velden, nooit wat erin staat: de ledenlijst
 // gaat over kinderen.
 
+import { pouleUrl } from './standen.js';
 import { clubGuid } from './club.js';
 import { bondPagina } from './bondlogin.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
@@ -45,6 +46,10 @@ export const OPROEPEN = [
   },
   { naam: 'TeamMatchesByGuid', waarvoor: 'wedstrijden ophalen', url: ({ ploeg }) => ploeg && teamMatchesUrl(ploeg), velden: WEDSTRIJD, waarden: WEDSTRIJDWAARDEN },
   { naam: 'OrgMatchesByGuid', waarvoor: 'wedstrijden voor de officials ophalen', url: ({ club }) => orgMatchesUrl(club), velden: [...WEDSTRIJD, 'pouleNaam'], waarden: WEDSTRIJDWAARDEN },
+  {
+    naam: 'PouleByGuid', waarvoor: 'de rangschikking ophalen', url: ({ poule }) => poule && pouleUrl(poule),
+    velden: ['naam', 'teams', 'teams.guid', 'teams.naam', 'teams.rangNr', 'teams.wedAant', 'teams.wedPunt', 'teams.wedWinst', 'teams.wedVerloren', 'teams.wedGelijk', 'teams.ptVoor', 'teams.ptTegen'],
+  },
   // Geeft sinds 24 november 2026 `null`. De app heeft het niet meer nodig; dat het
   // terug opengaat, is wel nieuws.
   { naam: 'TeamDetailByGuid', waarvoor: 'enkel nog een voorstel voor de clubkleur', url: ({ ploeg }) => ploeg && teamDetailUrl(ploeg), velden: [], stil: true },
@@ -142,9 +147,11 @@ export async function controleerBond(ctx, fetcher = fetch) {
     .first('guid');
   const gekend = new Map(((await db.prepare(`SELECT * FROM bond_controles`).all()).results ?? []).map((r) => [r.oproep, r]));
 
-  const uitslagen = await Promise.all(OPROEPEN.filter((o) => o.pagina || o.url({ club, ploeg })).map(async (o) => {
+  // Een reeks waarvan we al een stand hadden: een oefenreeks heeft er geen.
+  const poule = await db.prepare(`SELECT poule_guid FROM standen WHERE seizoen = ? AND rijen LIKE '%"rang":1,%' ORDER BY poule_guid LIMIT 1`).bind(seizoen.code).first('poule_guid');
+  const uitslagen = await Promise.all(OPROEPEN.filter((o) => o.pagina || o.url({ club, ploeg, poule })).map(async (o) => {
     const vorige = gekend.get(o.naam);
-    const nu = await kijkNa(o, { club, ploeg }, JSON.parse(vorige?.vorm ?? '[]'), fetcher);
+    const nu = await kijkNa(o, { club, ploeg, poule }, JSON.parse(vorige?.vorm ?? '[]'), fetcher);
     nu.dagen = nu.stand === 'onbereikbaar' ? (vorige?.stand === 'onbereikbaar' ? vorige.dagen : 0) + 1 : 0;
     return { o, vorige, nu, nieuws: isNieuws(vorige, nu, o.stil) };
   }));

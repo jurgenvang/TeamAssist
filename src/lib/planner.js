@@ -59,6 +59,10 @@ export function takenVoorUur(uur, dag) {
   // bond bijna alle oproepen die een Worker mag doen.
   if (uur >= 7 && uur <= 20) taken.push('mails');
 
+  // De rangschikkingen (0.88.0), in uren met weinig andere oproepen, en in het
+  // weekend ook 's avonds: dan staan de meeste uitslagen er.
+  if (uur === 9 || uur === 16 || (uur === 20 && dag >= 6)) taken.push('standen');
+
   // Een thuiswedstrijd op het uur van een training (0.88.0): na de wedstrijden van 6
   // uur, en niet 's nachts, want er volgt een bericht.
   if (uur === 8) taken.push('botsingen');

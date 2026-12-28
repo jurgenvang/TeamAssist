@@ -1025,3 +1025,14 @@ section.paneel details.toevoegen { border-top: 0; }
 .zaaldag li[data-soort="vrij"] { background: var(--amber-zacht); border-color: var(--amber); }
 .zaaldag li.botst { border-color: var(--rood); }
 .zaaldag .uur { font-weight: 600; }
+
+/* Kiezen tussen twee of drie weergaven van hetzelfde (0.88.0) */
+.keuzeknoppen { display: inline-flex; margin: .5rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
+.keuzeknoppen button { margin: 0; border: 0; border-radius: 0; background: var(--achtergrond); color: var(--inkt); font-weight: 400; min-height: 44px; }
+.keuzeknoppen button + button { border-left: 1px solid var(--lijn); }
+.keuzeknoppen button[aria-pressed="true"] { background: var(--vlak); font-weight: 600; box-shadow: inset 0 -3px var(--accent); }
+.standtabel { width: 100%; font-size: .9rem; }
+.standtabel :is(th, td) { padding: .3rem .35rem; text-align: right; }
+.standtabel :is(th, td):nth-child(2) { text-align: left; }
+.standtabel abbr { text-decoration: none; }
+.standtabel .wij { font-weight: 700; background: var(--vlak); }

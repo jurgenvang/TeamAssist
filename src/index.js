@@ -23,7 +23,7 @@ import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
 import { ploeggenoten } from './routes/ploeggenoten.js';
-import { mijnclubTonen, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
+import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
 import { gegevensTonen, gegevensBewaren, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
 import { meelezenTonen, meelezenZetten, meelezenAntwoord } from './routes/meelezen.js';
@@ -187,6 +187,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/agendalink', enkelZelf: true, doe: agendalinkAlles },
   // Mijn club (T7): over jezelf; de route kijkt zelf welke ploegen je ziet.
   { methode: 'GET', pad: '/api/mijnclub', doe: mijnclubTonen },
+  { methode: 'GET', pad: '/api/mijnclub/standen', doe: mijnclubStanden },
   { methode: 'GET', pad: '/api/mijnclub/ploegen', doe: mijnclubPloegen },
   { methode: 'POST', pad: '/api/mijnclub/keuze', doe: mijnclubKeuzeBewaren },
   { methode: 'POST', pad: '/api/mij/voorkeuren', doe: voorkeurenBewaren },

@@ -1,0 +1,96 @@
+// De rangschikking per ploeg (S8, 0.88.0).
+//
+// De bond geeft per reeks (poule) een lijst met de stand. De code van de reeks is die
+// van de wedstrijd zonder de laatste twee tekens. Een oefenwedstrijd of een
+// kwartfinale zit ook in zo'n reeks, maar zonder rang: die tonen we niet.
+//
+// Een ophaling is één oproep per reeks, en een Worker mag er maar vijftig doen. Dus
+// een paar keer per dag telkens twintig, de langst geleden opgehaalde eerst, en enkel
+// waar er intussen gespeeld is.
+
+import { haalVbl, VBL_BASIS } from './vbl.js';
+import { brusselDatum } from './klok.js';
+
+export const PER_RONDE = 20;
+
+export const pouleUrl = (guid, basis = VBL_BASIS) => `${basis}/PouleByGuid?pouleguid=${encodeURIComponent(guid)}`;
+const POULE = `substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2)`;
+
+const getal = (v) => Number.parseInt(String(v ?? '').trim(), 10) || 0;
+
+/** Het antwoord van de bond, tot wat het scherm toont. De bond stuurt cijfers als tekst met spaties. */
+export function leesStand(data) {
+  const poule = Array.isArray(data) ? data[0] : data;
+  if (!poule || !Array.isArray(poule.teams ?? [])) throw new Error('de bond gaf geen reeks terug');
+  const rijen = (poule.teams ?? []).filter(Boolean).map((t) => ({
+    guid: t.guid ?? null,
+    naam: String(t.naam ?? '').trim(),
+    rang: getal(t.rangNr) || null,
+    gespeeld: getal(t.wedAant),
+    gewonnen: getal(t.wedWinst),
+    gelijk: getal(t.wedGelijk),
+    verloren: getal(t.wedVerloren),
+    punten: getal(t.wedPunt),
+    voor: getal(t.ptVoor),
+    tegen: getal(t.ptTegen),
+  }));
+  rijen.sort((a, b) => (a.rang ?? 999) - (b.rang ?? 999) || b.punten - a.punten || a.naam.localeCompare(b.naam));
+  return { naam: String(poule.naam ?? '').trim() || null, rijen };
+}
+
+/** De geplande taak: de reeksen van de gevolgde ploegen waar er sinds de vorige keer gespeeld is. */
+export async function haalStanden({ db, seizoen }, fetcher = fetch) {
+  const poules = (
+    await db
+      .prepare(
+        `SELECT ${POULE} AS guid, max(s.opgehaald) AS opgehaald
+           FROM wedstrijden w
+           JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen AND t.gevolgd = 1 AND t.bij_bond = 1
+           LEFT JOIN standen s ON s.poule_guid = ${POULE}
+          WHERE w.seizoen = ?1 AND w.bij_bond = 1 AND w.bron = 'vbl' AND length(w.wedstrijd_guid) > 10
+            -- Een uitslag komt soms pas een paar dagen later binnen.
+            AND (s.opgehaald IS NULL OR (w.datum <= ?2 AND w.datum >= date(s.opgehaald, '-3 days') AND s.opgehaald < datetime('now', '-5 hours')))
+          GROUP BY 1 ORDER BY max(s.opgehaald) IS NOT NULL, max(s.opgehaald), 1 LIMIT ?3`
+      )
+      .bind(seizoen.code, brusselDatum(), PER_RONDE)
+      .all()
+  ).results ?? [];
+  const fouten = [];
+  const nieuw = [];
+  // Per vijf tegelijk: snel genoeg, en we overvallen de bond niet.
+  for (let i = 0; i < poules.length; i += 5) {
+    await Promise.all(poules.slice(i, i + 5).map(async ({ guid }) => {
+      try {
+        nieuw.push({ guid, ...leesStand(await haalVbl(pouleUrl(guid), (u, o) => fetcher(u, { ...o, signal: AbortSignal.timeout(15000) }))) });
+      } catch (e) {
+        fouten.push(`${guid}: ${String(e?.message ?? e).slice(0, 100)}`);
+      }
+    }));
+  }
+  if (nieuw.length) {
+    await db.batch(nieuw.map((p) =>
+      db
+        .prepare(
+          `INSERT INTO standen (poule_guid, seizoen, naam, rijen) VALUES (?, ?, ?, ?)
+           ON CONFLICT (poule_guid) DO UPDATE SET naam = excluded.naam, rijen = excluded.rijen, opgehaald = datetime('now')`
+        )
+        .bind(p.guid, seizoen.code, p.naam, JSON.stringify(p.rijen))));
+  }
+  return { opgehaald: nieuw.length, fouten };
+}
+
+/** De standen van deze ploegen, enkel waar er een rang is. De reeks met de laatste wedstrijd eerst. */
+export async function standenVan(db, seizoen, guids) {
+  const rijen = (
+    await db
+      .prepare(
+        `SELECT w.team_guid, s.poule_guid, s.naam, s.rijen, s.opgehaald
+           FROM wedstrijden w JOIN standen s ON s.poule_guid = ${POULE}
+          WHERE w.seizoen = ?1 AND w.bij_bond = 1 AND w.team_guid IN (SELECT value FROM json_each(?2))
+          GROUP BY w.team_guid, s.poule_guid ORDER BY max(w.datum) DESC`
+      )
+      .bind(seizoen, JSON.stringify(guids))
+      .all()
+  ).results ?? [];
+  return rijen.map((r) => ({ ...r, rijen: JSON.parse(r.rijen) })).filter((r) => r.rijen.some((x) => x.rang));
+}

@@ -51,7 +51,7 @@ export const MODULES = [
     uitleg: 'Het tabblad Mijn club: de wedstrijden en uitslagen van alle ploegen.',
     rechten: [],
     paden: ['/api/mijnclub'],
-    taken: [],
+    taken: ['standen'],
   },
   {
     code: 'officials',

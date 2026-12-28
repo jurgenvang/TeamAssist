@@ -8,7 +8,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
-import { kaart, gegroepeerd, dagTitel } from '../kaart.js';
+import { kaart, gegroepeerd, dagTitel, momentTekst } from '../kaart.js';
 
 /** De toestand voor de rand: een gespeelde wedstrijd groen, een forfait of afgelaste grijs. */
 export function toestandMijnClub(w) {
@@ -52,7 +52,39 @@ function tekenWedstrijden(gegevens) {
   }));
 }
 
+let weergave = 'wedstrijden';
+
+const saldo = (n) => (n > 0 ? `+${n}` : String(n));
+
+/** De rangschikking van één reeks, met de eigen ploeg in het vet. */
+export function standHtml(ploeg, stand, open) {
+  const wij = stand.rijen.find((x) => x.guid === ploeg.guid);
+  const gelijk = stand.rijen.some((x) => x.gelijk);
+  const deelnemers = stand.rijen.length;
+  return `<details class="stand"${open ? ' open' : ''}>
+    <summary>${veilig(ploeg.naam)}${wij?.rang ? `: ${wij.rang}e van ${deelnemers}` : ''} <span class="klein">${veilig(stand.naam ?? '')}</span></summary>
+    <div class="breed"><table class="standtabel">
+      <thead><tr><th scope="col">#</th><th scope="col">Ploeg</th><th scope="col"><abbr title="gespeeld">G</abbr></th><th scope="col"><abbr title="gewonnen">W</abbr></th>${gelijk ? '<th scope="col"><abbr title="gelijk">=</abbr></th>' : ''}<th scope="col"><abbr title="verloren">V</abbr></th><th scope="col"><abbr title="verschil tussen gemaakte en gekregen punten">+/−</abbr></th><th scope="col"><abbr title="punten in de rangschikking">Ptn</abbr></th></tr></thead>
+      <tbody>${stand.rijen.map((x) => `<tr${x.guid === ploeg.guid ? ' class="wij"' : ''}><td>${x.rang ?? ''}</td><td>${veilig(x.naam)}</td><td>${x.gespeeld}</td><td>${x.gewonnen}</td>${gelijk ? `<td>${x.gelijk}</td>` : ''}<td>${x.verloren}</td><td>${saldo(x.voor - x.tegen)}</td><td>${x.punten}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="klein">Opgehaald bij Basketbal Vlaanderen: ${veilig(momentTekst(stand.opgehaald))}.</p>
+  </details>`;
+}
+
+export function standenHtml({ ploegen, getoond }) {
+  if (!getoond) return '<p class="melding">Je toont geen enkele ploeg. Kies ploegen met de knop hierboven.</p>';
+  if (!ploegen.length) return '<p class="melding">Er is nog geen rangschikking voor je ploegen. Ze komt er zodra er gespeeld is.</p>';
+  const alle = ploegen.flatMap((p) => p.standen.map((s) => [p, s]));
+  return alle.map(([p, s]) => standHtml(p, s, alle.length === 1)).join('');
+}
+
+async function laadStanden() {
+  const uit = await api('/api/mijnclub/standen');
+  el('mijnclublijst').innerHTML = uit.status === 200 ? standenHtml(uit.body) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+}
+
 export async function laadMijnClub() {
+  if (weergave === 'standen') return laadStanden();
   const uit = await api('/api/mijnclub');
   if (uit.status !== 200) {
     el('mijnclublijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
@@ -107,6 +139,13 @@ export async function toonKiezer(doelId, naBewaren = () => {}) {
 }
 
 export function koppelMijnClub() {
+  for (const knop of document.querySelectorAll('[data-mijnclub]')) {
+    knop.addEventListener('click', () => {
+      weergave = knop.dataset.mijnclub;
+      for (const k of document.querySelectorAll('[data-mijnclub]')) k.setAttribute('aria-pressed', String(k === knop));
+      laadMijnClub();
+    });
+  }
   el('mijnclubkies').addEventListener('click', async () => {
     const blok = el('mijnclubkiezer');
     blok.hidden = !blok.hidden;

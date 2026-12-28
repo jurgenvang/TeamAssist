@@ -11,6 +11,7 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum } from '../lib/klok.js';
 import { mijnclubVenster, toonPloegen, netteUitslag } from '../lib/mijnclub.js';
+import { standenVan } from '../lib/standen.js';
 import { ploegenVan } from './mij.js';
 import { wedstrijdbladUrl } from '../officials/routes.js';
 
@@ -92,6 +93,19 @@ export async function mijnclubTonen(ctx) {
     }));
 
   return json({ van, tot, gekozen, ploegen, wedstrijden });
+}
+
+/** GET /api/mijnclub/standen — de rangschikking van de ploegen die je toont (S8, 0.88.0). */
+export async function mijnclubStanden(ctx) {
+  const { ploegen } = await ploegenVoor(ctx);
+  const getoond = ploegen.filter((p) => p.tonen);
+  const standen = await standenVan(ctx.db, ctx.seizoen.code, getoond.map((p) => p.guid));
+  return json({
+    ploegen: getoond
+      .map((p) => ({ guid: p.guid, naam: p.naam_kort || p.naam, standen: standen.filter((s) => s.team_guid === p.guid).map(({ team_guid, ...s }) => s) }))
+      .filter((p) => p.standen.length),
+    getoond: getoond.length,
+  });
 }
 
 /** GET /api/mijnclub/ploegen — enkel de keuze, voor Mijn voorkeuren. */
