@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.88.1** (op `main` sinds 28 december 2026, geen SQL)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.89.0** (op `main` sinds 28 december 2026)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.89.0 (terreinen, toekennen, meldingen)** — wacht op `migratie-0.89.0.sql`, daarna `schema-controle.sql`, en dan pas naar `main`. Daarna: het aantal
+- **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
   terreinen per blok invullen bij *Zaalbeheer*, en naar keuze `MELDINGEN_SLEUTEL` (README, *De meldingen over de app uitlezen*).
 - **0.88.1 (handleiding, nieuw adres van openrouteservice)** — staat op `main`. Geen SQL.
 - **0.88.0 (alles in één versie)** — SQL uitgevoerd, staat op `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
