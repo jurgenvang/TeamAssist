@@ -1287,3 +1287,40 @@ body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
 .vraagknoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .8rem; }
 .vraagknoppen button { min-height: 44px; margin: 0; }
 button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
+
+/* Aandacht (S58, S59 en C48, 0.93.0) */
+.navteller { display: inline-block; min-width: 1.25rem; margin-left: .35rem; padding: 0 .3rem; border-radius: 999px; background: #b4231f; color: #fff; font-size: .7rem; line-height: 1.25rem; text-align: center; }
+.alleen-lezer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stappen { margin: .5rem 0; padding-left: 1.4rem; }
+.stappen li { padding: .25rem 0; }
+.stappen li[data-klaar="true"] .alslink { color: var(--gedempt); text-decoration: line-through; }
+#tab-aandacht .alslink { min-height: 32px; text-align: left; vertical-align: top; }
+#kiesploeg { display: none; }
+#thuisdagblad { overflow-x: auto; margin-top: .8rem; }
+#thuisdagblad td { vertical-align: top; }
+#afdruk td { vertical-align: top; }
+@media (max-width: 40rem) {
+  #navigatie button { position: relative; }
+  .navteller { position: absolute; top: 0; left: 50%; margin-left: .35rem; }
+}
+
+/* Beheer op een computer (C42, 0.93.0): tot dan stond alles in de smalle kolom van de telefoon. */
+@media (min-width: 68rem) {
+  body:is([data-tab="aandacht"], [data-tab="rollen"], [data-tab="logboek"], [data-tab="vergoedingen"], [data-tab="cijfers"], [data-tab="dagelijksbeheer"], [data-tab="configuratie"], [data-tab="zaalbeheer"], [data-tab="cluboverzicht"]) main { max-width: 58rem; }
+  body:is([data-tab="personen"], [data-tab="ploegen"]) main { max-width: 74rem; }
+  /* Een regel tekst van 58rem leest niet: enkel tabellen en lijsten worden breder. */
+  main p { max-width: 44rem; }
+  #tab-personen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 32rem; gap: 0 2.5rem; align-items: start; }
+  #tab-personen > .kolom { min-width: 0; }
+  #tab-personen > section.paneel.naast { position: sticky; top: 6rem; width: auto; max-height: calc(100vh - 7rem); z-index: auto; grid-column: 2; padding: 0 0 2rem 1.2rem; border-left: 1px solid var(--lijn); box-shadow: none; }
+  #tab-personen:has(> .paneel.naast:not([hidden])) > .kolom + .kolom { display: none; }
+  #tab-ploegen[data-lijst="1"]:not([hidden]) { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
+  #tab-ploegen[data-lijst="1"] #ploegenoverzicht { display: block !important; grid-column: 1; }
+  #tab-ploegen[data-lijst="1"] > :not(#ploegenoverzicht) { grid-column: 2; grid-row: 1; min-width: 0; }
+  #tab-ploegen[data-lijst="1"][data-laag="lijst"] #kiesploeg { display: block; margin-top: 3rem; }
+  #tab-ploegen[data-lijst="1"] #ploegterug { display: none; }
+  #tab-ploegen[data-lijst="1"] h2 { margin-top: 1rem; }
+  body:is([data-tab="personen"], [data-tab="ploegen"]) .topbalk-rij { max-width: 71.5rem; }
+  body:is([data-tab="aandacht"], [data-tab="rollen"], [data-tab="logboek"], [data-tab="vergoedingen"], [data-tab="cijfers"], [data-tab="dagelijksbeheer"], [data-tab="configuratie"], [data-tab="zaalbeheer"], [data-tab="cluboverzicht"]) .topbalk-rij { max-width: 55.5rem; }
+  #ploegenlijf button[aria-current="true"] { font-weight: 700; text-decoration: none; }
+}

@@ -1,0 +1,45 @@
+# Het nazicht in de browser bij elke push (S62, 0.93.0): elk scherm, voor vijf soorten
+# gebruikers, met verzonnen gegevens. Los van de gewone tests: deze controle houdt niets
+# tegen, en Cloudflare wacht er niet op. Ze zegt enkel dat er iets te bekijken valt.
+name: nazicht
+
+on:
+  push:
+    paths: ['public/**', 'src/**', 'tools/nazicht.mjs', 'schema.sql', '.github/workflows/nazicht.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nazicht:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wie: petra, breedte: 390, thema: licht }
+          - { wie: max, breedte: 390, thema: donker }
+          - { wie: carl, breedte: 390, thema: licht }
+          - { wie: ann, breedte: 390, thema: licht }
+          - { wie: jurgen, breedte: 1280, thema: licht }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Buiten de map van het project: de app zelf heeft geen dependencies.
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
+      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+      - run: node --no-warnings tools/nazicht.mjs ${{ matrix.wie }} ${{ matrix.breedte }} ${{ matrix.thema }} 8810 "$RUNNER_TEMP/beelden"
+        env:
+          PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
+          STRENG: '1'
+      # De beelden tonen enkel verzonnen namen. Enkel als er iets misging, en een week lang.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: beelden-${{ matrix.wie }}
+          path: ${{ runner.temp }}/beelden
+          retention-days: 7

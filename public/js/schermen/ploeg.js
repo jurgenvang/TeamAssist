@@ -29,9 +29,12 @@ function toonLaag(laag) {
   el('ploegenoverzicht').hidden = laag !== 'lijst';
   el('ploegscherm').hidden = laag !== 'ploeg';
   el('aanwezigheidscherm').hidden = laag !== 'aanwezigheid';
+  // Op een breed scherm blijft de lijst ernaast staan (C42, 0.93.0): de stijl doet dat.
+  el('tab-ploegen').dataset.laag = laag;
 }
 
 export function toonPloegenlijst() {
+  el('tab-ploegen').dataset.lijst = '1';
   staat.ploeg = null;
   toonLaag('lijst');
 }
@@ -44,6 +47,8 @@ export async function openPloeg(ploeg, { terug = true, ploegwerking = true } = {
   staat.programma = null;
   el('ploegnaam').textContent = ploeg.naam_kort || ploeg.naam;
   el('ploegterug').hidden = !terug;
+  el('tab-ploegen').dataset.lijst = terug ? '1' : '0';
+  for (const k of el('ploegenlijf').querySelectorAll('button[data-toon]')) k.setAttribute('aria-current', String(k.dataset.toon === ploeg.guid));
   for (const id of ['programmamelding', 'instellingenmelding', 'reeksenmelding', 'wedstrijdenplan', 'sjabloonplan']) el(id).hidden = true;
   el('programmalijst').innerHTML = '';
   el('stilweg').innerHTML = '';

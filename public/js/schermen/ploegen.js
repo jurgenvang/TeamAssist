@@ -20,6 +20,11 @@ export function vraagAanwezigheid(doel) {
   gevraagd = doel;
 }
 
+/** Vanuit Aandacht (S59, 0.93.0): die ploeg moet openstaan zodra het tabblad er is. */
+export function vraagPloeg(team) {
+  gevraagd = { team };
+}
+
 export async function laadPloegen() {
   // De lijst komt er opnieuw: wat er openstond, is dicht.
   stapKlaar('aanwezigheid');
@@ -59,6 +64,8 @@ export async function laadPloegen() {
   const open = (guid, opties) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige, ploegwerking: mag.ploegwerking !== false, ...opties });
   for (const knop of el('ploegenlijf').querySelectorAll('button[data-toon]')) {
     knop.addEventListener('click', async () => {
+      // Van de ene ploeg naar de andere, met de lijst ernaast: dat is één stap terug, geen twee.
+      stapKlaar('ploeg');
       stap('ploeg', laadPloegen);
       await open(knop.dataset.toon);
       window.scrollTo(0, 0);
@@ -68,7 +75,7 @@ export async function laadPloegen() {
     // Pas na het programma: de aanwezigheid toont de activiteit die daar in staat.
     await open(doel.team);
     // Zonder eigen stap: de terugknop brengt je meteen weer bij Mijn agenda.
-    await openAanwezigheid(doel.soort, doel.id, { metStap: false });
+    if (doel.soort) await openAanwezigheid(doel.soort, doel.id, { metStap: false });
   } else if (enige) await open(ploegen[0].guid);
   else toonPloegenlijst();
 

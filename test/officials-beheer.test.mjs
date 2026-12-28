@@ -58,7 +58,7 @@ test('een YOADM ziet Regio en zijn beheerschermen, een coach niets daarvan', () 
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
   assert.ok(tabbalkTabbladen(yoadm).some((t) => t.id === 'regio'));
   const beheer = (r) => tabbalkTabbladen(r).filter((t) => t.groep === 'beheer').map((t) => t.id);
-  assert.deepEqual(beheer(yoadm), ['vergoedingen', 'dagelijksbeheer', 'configuratie']);
+  assert.deepEqual(beheer(yoadm), ['aandacht', 'vergoedingen', 'dagelijksbeheer', 'configuratie']);
   const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: 'BVBL1125J16  1' }] }).overzicht();
   assert.ok(!tabbalkTabbladen(coach).some((t) => t.id === 'regio'));
   assert.deepEqual(beheer(coach), []);

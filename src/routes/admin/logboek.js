@@ -37,6 +37,8 @@ const TECHNISCH = ['sync', 'taak', 'fout'];
 const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|gewijzigde wedstrijden melden mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$|supabase)/;
 
 const zietNamen = (rechten) => rechten.mag('personen.beheren');
+/** Welke soorten iemand mag zien; ook voor de teller bij Beheer (S58). */
+export const soortenVoor = (rechten) => (zietNamen(rechten) ? SOORTEN : TECHNISCH);
 
 /** De details van een regel voor wie geen namen mag zien, of null als dat niet zeker is. */
 function technischeDetails(r) {
@@ -61,7 +63,7 @@ const isGeheel = (n) => Number.isInteger(n) && n > 0;
 /** GET /api/admin/logboek?soort=&dagen=&open=1&zoek= — nieuwste eerst. */
 export async function logboekTonen({ db, request, rechten }) {
   const namen = zietNamen(rechten);
-  const soorten = namen ? SOORTEN : TECHNISCH;
+  const soorten = soortenVoor(rechten);
   const vraag = new URL(request.url).searchParams;
   const soort = vraag.get('soort') || null;
   if (soort && !soorten.includes(soort)) return fout(400, 'onbekende soort');
@@ -134,7 +136,7 @@ export async function logboekTonen({ db, request, rechten }) {
 export async function logboekAfvinken({ db, request, rechten }) {
   const body = await leesJson(request);
   if (!isGeheel(body?.id)) return fout(400, 'id ontbreekt');
-  const soorten = zietNamen(rechten) ? SOORTEN : TECHNISCH;
+  const soorten = soortenVoor(rechten);
   const r = await db
     .prepare(`UPDATE logboek SET afgehandeld = ? WHERE id = ? AND soort IN (${soorten.map(() => '?').join(', ')})`)
     .bind(body.open === true ? 0 : 1, body.id, ...soorten)
@@ -152,7 +154,7 @@ export async function logboekAfvinken({ db, request, rechten }) {
 export async function logboekAllesAfvinken({ db, request, persoon, rechten }) {
   const body = await leesJson(request);
   if (!isGeheel(body?.tot)) return fout(400, 'tot ontbreekt');
-  const soorten = zietNamen(rechten) ? SOORTEN : TECHNISCH;
+  const soorten = soortenVoor(rechten);
   if (body.soort && !soorten.includes(body.soort)) return fout(400, 'onbekende soort');
   const kies = body.soort ? [body.soort] : soorten;
   const r = await db

@@ -45,9 +45,11 @@ import { openEigenWedstrijden, koppelEigenWedstrijden } from './schermen/eigen-w
 import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js';
 import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
+import { koppelAandacht, laadAandacht, werkTeller } from './schermen/aandacht.js';
+import { koppelThuisdag, laadThuisdagen } from './schermen/thuisdag.js';
 import { toonDiagnose } from './schermen/diagnose.js';
 
-export { vraagAanwezigheid, toonPersoon };
+export { vraagAanwezigheid, toonPersoon, werkTeller };
 
 /**
  * Elk scherm laadt pas wanneer het geopend wordt: dat scheelt oproepen voor
@@ -55,6 +57,9 @@ export { vraagAanwezigheid, toonPersoon };
  */
 export function laadWerk(tab, rechten) {
   const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
+  if (tab === 'aandacht') {
+    laadAandacht();
+  }
   if (tab === 'cluboverzicht') {
     laadCluboverzicht();
   }
@@ -102,6 +107,7 @@ export function laadWerk(tab, rechten) {
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) laadDagelijksOfficials();
     if (mag('wedstrijden.beheren')) openEigenWedstrijden();
+    if (mag('systeem.beheren') || mag('officials.beheren')) laadThuisdagen();
   }
   if (tab === 'zaalbeheer') {
     if (mag('zalen.beheren')) laadZalen();
@@ -112,7 +118,9 @@ export function laadWerk(tab, rechten) {
 }
 
 /** Eén keer: de knoppen van al deze schermen. */
-export function koppelWerk() {
+export function koppelWerk(gaNaar) {
+  koppelAandacht(gaNaar);
+  koppelThuisdag();
   koppelAppMeldingen();
   koppelOpkomst();
   koppelOudervragen();

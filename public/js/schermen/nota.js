@@ -41,7 +41,7 @@ export function openNota(vak, { soort, id, nota, klaar }) {
       const p = vak.querySelector('[data-berichtfout]');
       p.textContent = `Dat lukte niet: ${uit.body?.fout ?? uit.status}.`;
       p.hidden = false;
-    } else if (uit.body.droogloop) vak.innerHTML = voorbeeld(uit.body);
+    } else if (uit.body.droogloop) vak.innerHTML = voorbeeld({ ...uit.body, dringend: true }); // hier is er geen vinkje voor dringend
     else klaar(versturen ? `De nota is bewaard. ${uitslag(uit.body)}` : uit.body.nota ? 'De nota is bewaard.' : 'De nota is weg.');
   };
   teken();

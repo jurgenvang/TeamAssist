@@ -909,3 +909,5 @@ console.log(`  fouten: ${JSON.stringify(fouten)}`);
 console.log(`  foute antwoorden: ${JSON.stringify([...new Set(slecht)])}`);
 console.log(`  schermafdrukken: ${UIT}`);
 await b.close(); server.close();
+// STRENG=1: voor de controle op GitHub (S62, 0.93.0). Een fout moet daar rood staan, niet enkel in de tekst.
+if (process.env.STRENG && (fouten.length || slecht.length)) process.exitCode = 1;

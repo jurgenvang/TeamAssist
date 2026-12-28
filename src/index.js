@@ -96,6 +96,8 @@ import {
   ouderKoppelen, ouderOntkoppelen,
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
+import { aandachtTonen, stappenWeg } from './routes/admin/aandacht.js';
+import { thuisdag } from './routes/admin/thuisdag.js';
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
 import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
@@ -431,6 +433,11 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/backup/volledig', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigInhoud },
   { methode: 'GET', pad: '/api/admin/backup/volledig/tabel', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigBlad },
   { methode: 'POST', pad: '/api/admin/backup/volledig/terugzetten', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigTerugzetten },
+  // Wat vraagt aandacht (0.93.0). Geen route.recht: elk deel volgt het recht van zijn scherm.
+  { methode: 'GET', pad: '/api/admin/aandacht', doe: aandachtTonen },
+  { methode: 'POST', pad: '/api/admin/aandacht/stappen', recht: 'systeem.beheren', doe: stappenWeg },
+  // Voor de clubbeheerder en voor wie de officials beheert: de route kijkt het zelf na.
+  { methode: 'GET', pad: '/api/admin/wedstrijden/thuisdag', doe: thuisdag },
   // Het logboek (0.48.0). Een IT-beheerder ziet enkel de technische regels,
   // zonder namen (0.75.0): dat regelt logboek.js zelf.
   { methode: 'GET', pad: '/api/admin/logboek', recht: 'logboek.bekijken', doe: logboekTonen },

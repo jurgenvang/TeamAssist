@@ -8,6 +8,7 @@
 // Verbergen is een gemak, geen beveiliging: elke route controleert zelf.
 
 import { el } from './hulp.js';
+import { sluitNaast } from './paneel.js';
 import { stap } from './terug.js';
 
 // De hoofdtabbladen (0.60.0). Tot dan stond elk scherm zelf in de tabbalk: wie
@@ -44,6 +45,9 @@ export const TABBLADEN = [
   // speler of ouder heeft team.bekijken, maar geen van de routes erachter
   // geeft hem iets: tot 0.46.0 kreeg hij een leeg tabblad.
   { id: 'ploegen', groep: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
+  // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
+  // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
+  { id: 'aandacht', groep: 'beheer', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
   { id: 'personen', groep: 'beheer', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
   // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
   { id: 'rollen', groep: 'beheer', naam: 'Rollen', recht: 'personen.beheren' },
@@ -112,6 +116,16 @@ const laatst = new Map();
 /** De naam van het scherm dat nu open staat, voor bij een melding over de app (S37). */
 export const huidigScherm = () => TABBLADEN.find((t) => t.id === huidig)?.naam ?? null;
 
+/** Hoeveel er op Beheer aandacht vraagt (S58): een getal op de knop van Beheer. */
+let teller = 0;
+const tellerHtml = () => (teller ? `<b class="navteller"><span class="alleen-lezer">: vraagt aandacht: </span>${teller}</b>` : '');
+export function zetBeheerTeller(n) {
+  teller = Number(n) || 0;
+  const knop = el('navigatie').querySelector('[data-groep="beheer"]');
+  knop?.querySelector('.navteller')?.remove();
+  knop?.insertAdjacentHTML('beforeend', tellerHtml());
+}
+
 export function bouwNavigatie(rechten, bijWissel, extra) {
   const tabs = tabbalkTabbladen(rechten, extra);
   const groepen = groepenVan(tabs);
@@ -119,7 +133,7 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
   const sub = el('subnavigatie');
 
   nav.innerHTML = groepen
-    .map((g) => `<button type="button" data-groep="${g.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g.pad}"/></svg><span>${g.naam}</span></button>`)
+    .map((g) => `<button type="button" data-groep="${g.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g.pad}"/></svg><span>${g.naam}</span>${g.id === 'beheer' ? tellerHtml() : ''}</button>`)
     .join('');
   nav.hidden = groepen.length < 2;
   // Op een telefoon hangt de balk onderaan over de pagina: die krijgt dan ruimte.
@@ -152,6 +166,8 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     // De balk staat onderaan het scherm: zonder dit begint een nieuw scherm
     // halverwege, waar het vorige stond.
     if (verandert) window.scrollTo(0, 0);
+    // De fiche naast Personen hoort bij dat scherm: op een ander tabblad gaat ze dicht.
+    if (verandert) sluitNaast();
     if (bijWissel) bijWissel(id);
   };
 

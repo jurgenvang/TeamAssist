@@ -42,7 +42,7 @@ test('Overzicht staat altijd vooraan, ook voor een official (T22); een ouder van
   assert.deepEqual(tabbalkTabbladen(ouder, { ouderVanOfficial: true }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen']);
   // Iemand met alles: Overzicht eerst, de rest in de beslisde volgorde.
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
-  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'personen', 'rollen', 'logboek', ...BEHEER]);
+  assert.deepEqual(tabbalkTabbladen(alles, { verborgen: [] }).map((t) => t.id), ['mij', 'mijnclub', 'aanduidingen', 'cluboverzicht', 'regio', 'ploegen', 'aandacht', 'personen', 'rollen', 'logboek', ...BEHEER]);
   assert.ok(!('beheer' in indeling(ouder, { ouderVanOfficial: true })), 'geen beheer voor een ouder');
 });
 
@@ -87,7 +87,7 @@ test('hoogstens vijf hoofdtabbladen, en elk scherm hoort bij een ervan', () => {
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
   assert.deepEqual(indeling(alles, { verborgen: [] }), {
     overzicht: ['mij'], club: ['mijnclub'], fluiten: ['aanduidingen', 'cluboverzicht', 'regio'], ploegen: ['ploegen'],
-    beheer: ['personen', 'rollen', 'logboek', ...BEHEER],
+    beheer: ['aandacht', 'personen', 'rollen', 'logboek', ...BEHEER],
   });
 });
 
@@ -101,7 +101,7 @@ test('wie de officials beheert, krijgt YO en zijn deel van Beheer', () => {
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
   // Dagelijks beheer en Configuratie, maar enkel met de secties van de
   // officials (data-recht); Zaalbeheer niet (0.41.0).
-  assert.deepEqual(indeling(yoadm), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['cluboverzicht', 'regio'], beheer: ['vergoedingen', 'dagelijksbeheer', 'configuratie'] });
+  assert.deepEqual(indeling(yoadm), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['cluboverzicht', 'regio'], beheer: ['aandacht', 'vergoedingen', 'dagelijksbeheer', 'configuratie'] });
   // De penningmeester sluit de maand af, maar beheert de officials niet.
   const finadm = bouwRechten({ rollen: [{ rol: 'FINADM', team_guid: null }] }).overzicht();
   assert.deepEqual(indeling(finadm), { overzicht: ['mij'], club: ['mijnclub'], beheer: ['vergoedingen', 'cijfers'] });
@@ -159,14 +159,14 @@ test('een hoofdtabblad opent zijn eerste scherm, en daarna het laatst gekozene',
   const s = await maakScherm(['regio']);
   assert.deepEqual([s.open(), s.gekozen(), s.rij()], [['mij'], ['overzicht'], null]);
   s.groep('beheer');
-  assert.deepEqual([s.open(), s.gekozen()], [['personen'], ['beheer']]);
-  assert.deepEqual(s.rij(), ['*personen', 'rollen', 'logboek', ...BEHEER]);
+  assert.deepEqual([s.open(), s.gekozen()], [['aandacht'], ['beheer']]);
+  assert.deepEqual(s.rij(), ['*aandacht', 'personen', 'rollen', 'logboek', ...BEHEER]);
   s.scherm('logboek');
   assert.deepEqual([s.open(), s.gekozen(), s.gefocust()], [['logboek'], ['beheer'], 'logboek']);
   s.groep('overzicht');
   s.groep('beheer');
   assert.deepEqual(s.open(), ['logboek'], 'terug waar je was');
-  assert.deepEqual(s.geladen, ['mij', 'personen', 'logboek', 'mij', 'logboek'], 'elk scherm laadt bij het openen');
+  assert.deepEqual(s.geladen, ['mij', 'aandacht', 'logboek', 'mij', 'logboek'], 'elk scherm laadt bij het openen');
 });
 
 test('één scherm: geen tweede rij, behalve bij Beheer', async () => {
@@ -187,7 +187,7 @@ test('na een wijziging bij Mijn voorkeuren blijf je waar je was; was het dat sch
   s.bouw(['regio', 'logboek']);
   assert.deepEqual(s.open(), ['mij']);
   s.groep('beheer');
-  assert.deepEqual(s.open(), ['personen'], 'niet naar het scherm dat er niet meer staat');
+  assert.deepEqual(s.open(), ['aandacht'], 'niet naar het scherm dat er niet meer staat');
 });
 
 test('naar een scherm dat je verborg, kan nog altijd vanuit een ander scherm', async () => {

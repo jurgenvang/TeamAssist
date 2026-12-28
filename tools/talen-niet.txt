@@ -464,3 +464,8 @@ WHEN 'training' THEN {} WHEN 'wedstrijd' THEN {}
 THEN b.activiteit END
 de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen in de README
 spelerMeer
+bijvoorbeeld backup, vakantie of logo
+Aandacht
+Zoeken in Beheer
+: vraagt aandacht:
+(min-width: 68rem)

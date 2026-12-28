@@ -376,6 +376,8 @@
         </details>
       </div>
 
+      <p id="kiesploeg" class="klein">Kies links een ploeg.</p>
+
       <div id="ploegscherm" hidden>
         <button type="button" class="alslink terug" id="ploegterug" hidden>← Alle ploegen</button>
         <h2 id="ploegnaam"></h2>
@@ -554,7 +556,17 @@
     </section>
 
     <!-- Personen -->
+    <!-- Wat vraagt aandacht (0.93.0); gevuld door aandacht.js -->
+    <section id="tab-aandacht" translate="no" hidden>
+      <h2>Aandacht</h2>
+      <label class="veld"><span>Zoeken in Beheer</span>
+        <input type="search" id="beheerzoek" placeholder="bijvoorbeeld backup, vakantie of logo" autocomplete="off"></label>
+      <ul id="beheertreffers" class="lijst-rijen" aria-live="polite"></ul>
+      <div id="aandachtlijst"></div>
+    </section>
+
     <section id="tab-personen" translate="no" hidden>
+      <div class="kolom">
       <h2>Personen</h2>
       <!-- Zoeken terwijl je typt, en filteren (0.74.0); gevuld door personen.js -->
       <input type="search" id="zoekterm" placeholder="naam, e-mailadres of lidnummer" aria-label="Zoeken op naam, e-mailadres of lidnummer" autocomplete="off">
@@ -572,6 +584,8 @@
       <button type="button" class="stil" id="persoonnieuwknop">Persoon toevoegen</button>
       <p id="zoekmelding" class="klein" role="status"></p>
       <ul id="zoeklijf" class="personenlijst"></ul>
+      </div>
+      <div class="kolom">
 
       <!-- Een ouder vroeg om de andere ouder toe te voegen (0.88.0) -->
       <div id="oudervragen" hidden>
@@ -633,6 +647,7 @@
         <button type="button" id="zonderploegweg" hidden>Op te verwijderen zetten</button>
         <div id="zonderploegmelding" class="melding" role="status" hidden></div>
       </details>
+      </div>
     </section>
 
     <!-- Rollen (0.76.0); gevuld door rollen.js -->
@@ -1061,6 +1076,15 @@
       </form>
       <pre id="diagnoseuitvoer" hidden></pre>
       </details>
+      <!-- Eén blad per dag, om af te drukken (C43, 0.93.0) -->
+      <details data-recht="systeem.beheren officials.beheren" id="thuisdag">
+        <summary>Blad voor een thuisdag</summary>
+        <p class="klein">Alle thuiswedstrijden van één dag, met uur, zaal, officials en taken. Er staan namen op: laat het blad niet rondslingeren.</p>
+        <label class="veld"><span>Dag</span><select id="thuisdagkeuze"></select></label>
+        <button type="button" class="stil" id="thuisdagafdrukken" hidden>Afdrukken</button>
+        <div id="thuisdagblad" class="tabelvak"></div>
+      </details>
+
       <details data-recht="wedstrijden.beheren">
         <summary>Eigen wedstrijden</summary>
         <p class="klein">

@@ -13,6 +13,9 @@ let open = null;
 let vandaan = null; // waar je was, om er weer naartoe te gaan
 const bijSluiten = new Map();
 
+/** Op een breed scherm staat de fiche naast de lijst van Personen, en blijft die lijst bruikbaar (C42, 0.93.0). */
+const naast = (id) => id === 'persoon' && document.body.dataset?.tab === 'personen' && window.matchMedia?.('(min-width: 68rem)').matches === true;
+
 /** Opent het paneel met dit id en sluit wat er openstond. */
 export function openPaneel(id) {
   if (open && open !== id) sluitPaneel();
@@ -21,8 +24,14 @@ export function openPaneel(id) {
   const paneel = el(id);
   paneel.hidden = false;
   paneel.scrollTop = 0;
-  el('paneelachtergrond').hidden = false;
-  document.body.classList.add('paneel-open');
+  const erNaast = naast(id);
+  paneel.classList?.toggle('naast', erNaast);
+  // Naast de lijst staat de fiche in dat scherm zelf; anders ligt ze over de pagina, zoals elk paneel.
+  const plek = erNaast ? el('tab-personen') : id === 'persoon' ? document.querySelector?.('main') : null;
+  if (plek && paneel.parentElement !== plek) plek.append(paneel);
+  el('paneelachtergrond').hidden = erNaast;
+  if (erNaast) document.body.classList.remove('paneel-open');
+  else document.body.classList.add('paneel-open');
   open = id;
   // Wie niet met de muis werkt, begint in het paneel en niet erachter (C22, 0.88.0).
   const kop = paneel.querySelector?.('.paneel-kop h2');
@@ -34,7 +43,7 @@ export function openPaneel(id) {
 
 /** Tab blijft in het paneel: wat erachter staat, is niet te bedienen. */
 function houBinnen(e) {
-  if (!open || e.key !== 'Tab') return;
+  if (!open || e.key !== 'Tab' || el(open).classList?.contains('naast')) return;
   const kan = [...el(open).querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
   if (!kan.length) return;
   const [eerste, laatste] = [kan[0], kan.at(-1)];
@@ -57,6 +66,11 @@ export function sluitPaneel() {
   if (vandaan && vandaan !== document.body) (vandaan.offsetParent ? vandaan : el('naammenuknop'))?.focus?.({ preventScroll: true });
   vandaan = null;
   bijSluiten.get(id)?.();
+}
+
+/** Sluit een paneel dat naast de lijst staat; een gewoon paneel ligt over de tabbalk en sluit zichzelf. */
+export function sluitNaast() {
+  if (open && el(open).classList?.contains('naast')) sluitPaneel();
 }
 
 export function paneelOpen() {

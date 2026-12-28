@@ -66,6 +66,9 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/admin/ploeg/bericht',
       '/api/admin/ploeg/berichten',
       '/api/admin/ploeg/nota',
+      // Wat vraagt aandacht (S58) en het blad van een thuisdag (C43): elk deel kijkt zijn recht na.
+      '/api/admin/aandacht',
+      '/api/admin/wedstrijden/thuisdag',
       '/api/admin/aanwezigheid/herinneren',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.
       '/api/mij/agenda',

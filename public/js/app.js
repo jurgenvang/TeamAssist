@@ -143,7 +143,7 @@ function toonApp(gegevens) {
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
   // Wie zo'n scherm heeft, haalt het alvast in alle rust op: dan is het er meteen, en
   // ook als de zaal straks geen internet heeft (C34).
-  if (tabbalkTabbladen(rechten, navigatie.extra).some((t) => !ZONDER_WERK.includes(t.id))) setTimeout(() => haalWerk().catch(() => {}), 1500);
+  if (tabbalkTabbladen(rechten, navigatie.extra).some((t) => !ZONDER_WERK.includes(t.id))) setTimeout(() => haalWerk().then((m) => m.werkTeller(rechten)).catch(() => {}), 1500);
 
   toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
@@ -180,7 +180,7 @@ function toonApp(gegevens) {
  */
 let werk = null;
 function haalWerk() {
-  werk ??= import('./werk.js').then((m) => { m.koppelWerk(); return m; });
+  werk ??= import('./werk.js').then((m) => { m.koppelWerk((tab) => gaNaar(tab)); return m; });
   // Mislukt het (even geen net), dan mag een volgende tik het opnieuw proberen.
   werk.catch(() => { werk = null; });
   return werk;
