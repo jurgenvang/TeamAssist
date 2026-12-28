@@ -162,7 +162,7 @@ is afgesloten, en niet in een druk weekend.
   - **C31** enkel aantallen, voor `financieel.bekijken`. **C17** staat uit; geen trainingen, geen personen.
   - **S25** de app kan de backup schrijven maar niet lezen: het sleutelbestand en het wachtwoord zijn van de club. **S14** het account blijft als een andere club het nog gebruikt. **S28** meldingen per 15 toestellen.
   - **C23, C34** enkel eigen en coachgegevens op het toestel, zonder redenen, zeven dagen, weg bij afmelden; het laatste antwoord wint. **C35** 503 als de taken twee en een half uur stilliggen.
-  - **C11** beheerschermen, handleiding, privacyverklaring en technische mails blijven Nederlands. `berichten` staat in het Nederlands in de databank en wordt vertaald bij het tonen. Een taal gekozen op het aanmeldscherm
+  - **C11** beheerschermen, handleiding en technische mails blijven Nederlands. `berichten` staat in het Nederlands in de databank en wordt vertaald bij het tonen. Een taal gekozen op het aanmeldscherm
     gaat één keer voor op de voorkeur. De aanmeldmail van Supabase heeft één taal.
 - **Doorloop van de online backlog met Jurgen**, begonnen op 28 december 2026. Per punt zijn keuze; de nummers zijn die van de online backlog.
   - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste. Gebouwd in 0.78.0, samen met S29.

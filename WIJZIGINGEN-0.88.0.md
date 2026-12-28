@@ -36,7 +36,7 @@
 Zonder die sleutels werkt de rest gewoon. De stappen staan in `README.md`.
 
 ## Blijft Nederlands
-De schermen voor beheerders, de handleiding, de privacyverklaring en de technische mails. De aanmeldmail van Supabase bestaat in één taal.
+De schermen voor beheerders, de handleiding en de technische mails. De aanmeldmail van Supabase bestaat in één taal.
 
 ## Nagekeken
 Alle tests zijn groen. Nieuwe tests werden eerst rood gezien door de fout erin te zetten, op enkele voor toegankelijkheid na.

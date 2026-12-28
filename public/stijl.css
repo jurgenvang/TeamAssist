@@ -355,7 +355,7 @@
   }
 
   /* Datum en uur kregen tot 0.52.0 de stijl van de browser. */
-  input[type=date], input[type=time] {
+  input[type=date], input[type=time], input[type=number] {
     padding: .5rem .6rem;
     border: 1px solid var(--lijn);
     border-radius: var(--radius);
