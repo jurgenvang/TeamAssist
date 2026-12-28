@@ -8,7 +8,7 @@ import { leesAlleLeden, leesRegistratie } from '../src/lib/vbl.js';
 import { moduleVanPad } from '../src/lib/modules.js';
 import { ledenKandidaten, ledenToewijzen, pastBij } from '../src/routes/admin/ledentoewijzen.js';
 import { ledenSync } from '../src/routes/admin/leden.js';
-import { kandidatenHtml, voorstelHtml } from '../public/js/schermen/ledentoewijzen.js';
+import { gekozenHtml, keuzelijstHtml, leeftijdenHtml, voorstelHtml, zelfHtml } from '../public/js/schermen/ledentoewijzen.js';
 
 const U8 = 'BVBL1125G08  1';
 const U12 = 'BVBL1125G12  3';
@@ -52,7 +52,8 @@ async function met(antwoord, doe) {
 }
 const kijk = (db, vraag, leden = LEDEN) => met(leden, () => ledenKandidaten({ db, seizoen, request: new Request(`https://x/?${new URLSearchParams(vraag)}`) }));
 const wijs = (db, body, leden = LEDEN) => met(leden, () => ledenToewijzen({ db, seizoen, persoon: { id: 'baas' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify(body) }) }));
-const namen = (uit) => uit.body.leden.map((l) => l.naam);
+const passend = (uit) => uit.body.leden.filter((l) => l.past).map((l) => l.naam);
+const zoekLid = (uit, naam) => uit.body.leden.find((l) => l.naam === naam);
 const inPloeg = (db, guid = U8) => db._sqlite.prepare(`SELECT p.voornaam, ts.bron, ts.bij_bond FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id WHERE team_guid = ? ORDER BY 1`).all(guid).map((r) => ({ ...r }));
 
 test('de registratie: Speler, Lid of R-BAB, met de datum', () => {
@@ -69,13 +70,12 @@ test('welke categorie bij welke ploeg past', () => {
   assert.ok(!pastBij('G08', 'G10') && !pastBij('G10', 'G08') && !pastBij('HSE', 'DSE') && !pastBij('M14', 'J14') && !pastBij('ROL', 'HSE'));
 });
 
-test('de lijst: wie qua leeftijd past, en anderen op naam, ook zonder accenten', async () => {
+test('de lijst: alle leden, met wie qua leeftijd past, en waar ze al spelen', async () => {
   const db = zetKlaar();
-  assert.deepEqual(namen(await kijk(db, { team: U8 })), ['Noor Peeters', 'Saar Dubbel', 'Tuur Maes', 'Wim Weg', 'Zoë Van Acker']);
-  assert.deepEqual(namen(await kijk(db, { team: U8, zoek: 'claes' })), ['Bas Claes']);
-  assert.deepEqual(namen(await kijk(db, { team: U8, zoek: 'acker zoe' })), ['Zoë Van Acker']);
-  assert.equal((await kijk(db, { team: U8, zoek: 'a' })).status, 400);
-  const [lotte] = (await kijk(db, { team: U12 })).body.leden;
+  const u8 = await kijk(db, { team: U8 });
+  assert.equal(u8.body.leden.length, LEDEN.length);
+  assert.deepEqual(passend(u8), ['Noor Peeters', 'Saar Dubbel', 'Tuur Maes', 'Wim Weg', 'Zoë Van Acker']);
+  const lotte = zoekLid(await kijk(db, { team: U12 }), 'Lotte Wouters');
   assert.deepEqual([lotte.ploegen, lotte.jaar, lotte.al, lotte.registratie.soort], [['U12 A'], '2015', false, 'speler']);
   assert.equal((await kijk(db, { team: 'bestaat niet' })).status, 404);
   assert.equal((await kijk(db, { team: U8 }, null)).status, 502);
@@ -113,16 +113,15 @@ test('de nachtelijke ophaling laat een zelf toegevoegde speler staan', async () 
 
 test('een Lid wordt nooit speler, wel ploegverantwoordelijke', async () => {
   const db = zetKlaar();
-  const [rik] = (await kijk(db, { team: U8, zoek: 'lidmans' })).body.leden;
+  const rik = zoekLid(await kijk(db, { team: U8 }), 'Rik Lidmans');
   assert.equal(rik.mag, false);
   const nee = await wijs(db, { team_guid: U8, leden: ['REL-6'], uitvoeren: true });
   assert.deepEqual([nee.body.geen_speler, inPloeg(db)], [['Rik Lidmans'], []]);
-  assert.deepEqual(namen(await kijk(db, { team: U8, als: 'PLOEGV' })), [], 'geen lijst op leeftijd');
-  assert.equal((await kijk(db, { team: U8, als: 'PLOEGV', zoek: 'lidmans' })).body.leden[0].mag, true);
+  assert.equal(zoekLid(await kijk(db, { team: U8, als: 'PLOEGV' }), 'Rik Lidmans').mag, true);
   await wijs(db, { team_guid: U8, leden: ['REL-6'], als: 'PLOEGV', uitvoeren: true });
   assert.deepEqual({ ...db._sqlite.prepare(`SELECT rol, team_guid, bron FROM rollen`).get() }, { rol: 'PLOEGV', team_guid: U8, bron: 'club' });
   assert.deepEqual(inPloeg(db), []);
-  assert.equal((await kijk(db, { team: U8, als: 'PLOEGV', zoek: 'lidmans' })).body.leden[0].al, true);
+  assert.equal(zoekLid(await kijk(db, { team: U8, als: 'PLOEGV' }), 'Rik Lidmans').al, true);
   assert.equal((await wijs(db, { team_guid: U8, leden: ['REL-6'], als: 'ADMIN' })).status, 400);
 });
 
@@ -137,18 +136,40 @@ test('wat niet kan, en wie het mag', async () => {
   }
 });
 
-test('het scherm: per groep, een Lid niet aan te vinken, en namen veilig', async () => {
+test('de keuzelijst: standaard de juiste leeftijd zonder ploeg, typen zoekt overal', async () => {
   const db = zetKlaar();
   await wijs(db, { team_guid: U8, leden: ['REL-1'], uitvoeren: true });
-  const html = kandidatenHtml((await kijk(db, { team: U8 })).body);
-  assert.match(html, /Nog zonder ploeg \(4\)/);
-  assert.match(html, /Al in deze ploeg \(1\)/);
-  assert.match(html, /Speler sinds 1\/7\/2026/);
-  assert.match(html, /data-weg="[^"]+" data-naam="Noor Peeters"/);
-  const lidHtml = kandidatenHtml((await kijk(db, { team: U8, zoek: 'lidmans' })).body, 'lidmans');
-  assert.match(lidHtml, /value="REL-6" disabled/);
-  assert.doesNotMatch(lidHtml, /data-doe="bekijk"/);
-  assert.match(kandidatenHtml((await kijk(db, { team: U12 })).body), /nu in U12 A/);
+  const u8 = (await kijk(db, { team: U8 })).body;
+  const standaard = keuzelijstHtml(u8);
+  assert.match(standaard, /Nog zonder ploeg \(4\)/);
+  assert.match(standaard, /Al in deze ploeg \(1\)/);
+  assert.match(standaard, /Speler sinds 1\/7\/2026/);
+  assert.doesNotMatch(standaard, /Bas Claes|Lotte|Rik/);
+  assert.match(keuzelijstHtml(u8, { zoek: 'claes' }), /G10, nog zonder ploeg \(1\)[^]*Bas Claes/);
+  assert.match(keuzelijstHtml(u8, { zoek: 'ACKER zoe' }), /Zoë Van Acker/);
+  assert.match(keuzelijstHtml(u8, { zoek: 'lotte' }), /<details open><summary>Al in een andere ploeg[^]*nu in U12 A/);
+  assert.match(keuzelijstHtml(u8, { zoek: 'lidmans' }), /value="REL-6" disabled/);
+  assert.match(keuzelijstHtml(u8, { zoek: '<b>q' }), /Niemand gevonden voor &lt;b/);
+  const alle = keuzelijstHtml(u8, { leeftijd: 'alle' });
+  assert.ok(alle.indexOf('G06, nog') < alle.indexOf('G08, nog') && alle.indexOf('G08, nog') < alle.indexOf('G10, nog'), 'per leeftijd, de jongsten eerst');
+  assert.doesNotMatch(alle, /Rik Lidmans/);
+  const g10 = keuzelijstHtml(u8, { leeftijd: 'G10', gekozen: new Set(['REL-3']) });
+  assert.match(g10, /value="REL-3" checked/);
+  assert.doesNotMatch(g10, /Tuur/);
+  assert.match(leeftijdenHtml(u8), /value="ploeg">Van deze ploeg: G08 \(4\)<[^]*value="alle">Alle leeftijden \(5\)<[^]*value="G06">G06 \(1\)/);
+});
+
+test('het scherm: een ploegverantwoordelijke zoek je op naam, en wat je koos blijft staan', async () => {
+  const db = zetKlaar();
+  const als = (await kijk(db, { team: U8, als: 'PLOEGV' })).body;
+  assert.match(keuzelijstHtml(als), /minstens twee letters/);
+  assert.match(keuzelijstHtml(als, { zoek: 'lidmans' }), /Gevonden \(1\)[^]*value="REL-6">/);
+  const gekozen = gekozenHtml(new Map([['REL-3', '<i>Bas']]), { gevolgd: true });
+  assert.match(gekozen, /data-laat="REL-3"[^]*Toevoegen \(1\)/);
+  assert.doesNotMatch(gekozen, /<i>Bas/);
+  assert.match(gekozenHtml(new Map([['x', 'y']]), { gevolgd: false }), /volgt deze ploeg niet[^]*data-doe="bekijk" disabled/);
+  assert.doesNotMatch(gekozenHtml(new Map(), { gevolgd: true }), /<button/);
+  assert.match(zelfHtml({ als: 'SPELER', zelf_toegevoegd: [{ id: 'p1', naam: 'Noor Peeters' }] }), /data-weg="p1" data-naam="Noor Peeters"/);
   const plan = { ploeg: 'U8 A', als: 'SPELER', droogloop: true, nieuw: ['<b>x'], gekend: [], al: [], twijfel: [], inactief: [], geen_speler: [], weg: 0 };
   assert.match(voorstelHtml(plan), /1 speler in U8 A zetten/);
   assert.doesNotMatch(voorstelHtml(plan), /<b>x/);

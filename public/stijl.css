@@ -984,6 +984,18 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .toewijslijst { columns: 18rem; }
 .toewijslijst li { break-inside: avoid; }
 .toewijslijst .vinkje { margin: 0; }
+/* De keuzelijst (0.92.0): een veld waarin je typt, met de lijst eronder. Ze duwt de rest omlaag
+   in plaats van erover te vallen: op een telefoon zit het toetsenbord al in de weg. */
+.keuzelijst { max-width: 40rem; margin: .5rem 0; }
+.keuzelijst-veld { display: flex; gap: .4rem; }
+.keuzelijst-veld input { flex: 1; min-width: 0; margin: 0; }
+.keuzelijst-veld button { width: auto; min-width: 44px; margin: 0; }
+.keuzelijst-lijst { max-height: 20rem; margin-top: .3rem; padding: .3rem .8rem; overflow-y: auto; border: 1px solid var(--lijn); border-radius: var(--radius); background: var(--kaart); }
+.keuzelijst-lijst .toewijslijst { columns: auto; }
+.keuzelijst-lijst .vinkje { min-height: 44px; }
+.keuzelijst-lijst h4 { margin: .6rem 0 .2rem; }
+.keuzelijst-lijst details { margin: .6rem 0; padding-left: 1.1rem; } /* plaats voor het pijltje */
+.gekozen-namen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
 .toewijsrij { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 
 .aanmeldingen .lijst-rijen { margin: .3rem 0; }

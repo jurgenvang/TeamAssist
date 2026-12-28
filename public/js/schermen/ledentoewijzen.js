@@ -8,34 +8,67 @@ const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 
 let team = null;
 let herlaad = () => {};
+let gegevens = null; // de ledenlijst van deze ploeg
+const gekozen = new Map(); // rel_guid → naam
 
 const SOORT = { speler: 'Speler', lid: 'Lid', 'r-bab': 'R-BAB' };
 const registratie = (r) => (r?.soort ? `${SOORT[r.soort]}${r.sinds ? ` sinds ${r.sinds.split('-').reverse().map(Number).join('/')}` : ''}` : '');
 const alsWat = () => el('toewijsals').value;
 
-const rij = (l) => `<li><label class="vinkje"><input type="checkbox" value="${veilig(l.rel_guid)}"${l.al ? ' checked disabled' : l.mag ? '' : ' disabled'}>
+const rij = (l, gekozen) => `<li><label class="vinkje"><input type="checkbox" value="${veilig(l.rel_guid)}"${l.al ? ' checked disabled' : !l.mag ? ' disabled' : gekozen.has(l.rel_guid) ? ' checked' : ''}>
   <span>${veilig(l.naam)}<span class="klein overzicht-extra">${veilig([l.jaar, l.categorie, registratie(l.registratie), l.ploegen.length ? `nu in ${l.ploegen.join(', ')}` : ''].filter(Boolean).join(' · '))}</span></span></label></li>`;
 
-/** De lijst: eerst wie nog nergens speelt, want die zoek je. */
-export function kandidatenHtml({ als = 'SPELER', ploeg, leden, meer, zelf_toegevoegd: zelf }, zoek = '') {
-  const speler = als === 'SPELER';
-  const kan = leden.filter((l) => !l.al && l.mag);
-  // Voor een ploegverantwoordelijke doet het er niet toe of hij zelf ergens speelt.
-  const vrij = speler ? kan.filter((l) => !l.ploegen.length) : kan;
-  const elders = speler ? kan.filter((l) => l.ploegen.length) : [];
-  const nooit = leden.filter((l) => !l.al && !l.mag);
-  const al = leden.filter((l) => l.al);
-  const lijst = (l) => `<ul class="lijst-rijen toewijslijst">${l.map(rij).join('')}</ul>`;
-  const groep = (titel, l, open) => (l.length ? `<details${open ? ' open' : ''}><summary>${titel} (${l.length})</summary>${lijst(l)}</details>` : '');
-  const niets = !speler && !zoek ? 'Zoek de ploegverantwoordelijke op naam.' : zoek ? `Niemand gevonden voor ${veilig(zoek)} op de ledenlijst van de bond.` : 'De bond geeft voor deze leeftijd geen leden. Zoek op naam.';
-  return `${ploeg.gevolgd ? '' : '<p class="melding fout">De app volgt deze ploeg niet. Vink ze eerst aan bij Ploegen.</p>'}
-    ${leden.length ? '' : `<p class="melding">${niets}</p>`}
-    ${groep(speler ? 'Nog zonder ploeg' : 'Gevonden', vrij, true)}${groep('Al in een andere ploeg', elders, Boolean(zoek))}${groep(speler ? 'Al in deze ploeg' : 'Al ploegverantwoordelijke van deze ploeg', al, false)}
-    ${groep('Aangesloten als Lid: kan geen speler zijn', nooit, false)}
-    ${meer ? `<p class="klein">En nog ${meer}. Typ meer letters.</p>` : ''}
-    ${vrij.length || elders.length ? `<div class="knoppenrij"><button type="button" data-doe="bekijk"${ploeg.gevolgd ? '' : ' disabled'}>Toevoegen</button> <span class="klein" id="toewijsaantal" role="status"></span></div>` : ''}
-    ${speler && zelf.length ? `<h4>Zelf toegevoegd aan deze ploeg</h4><ul class="lijst-rijen toewijslijst">${zelf.map((p) => `<li class="toewijsrij"><span>${veilig(p.naam)}</span><button type="button" class="stil" data-weg="${veilig(p.id)}" data-naam="${veilig(p.naam)}">Weghalen</button></li>`).join('')}</ul>` : ''}`;
+const zonderAccent = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const opLeeftijd = (a, b) => (a.leeftijd ?? 99) - (b.leeftijd ?? 99) || a.categorie.localeCompare(b.categorie);
+
+/** De leeftijden om uit te kiezen, met hoeveel spelers er nog geen ploeg hebben. */
+export function leeftijdenHtml({ ploeg, leden }) {
+  const vrij = leden.filter((l) => l.mag && !l.al && !l.ploegen.length);
+  const per = new Map();
+  for (const l of [...vrij].sort(opLeeftijd)) per.set(l.categorie, (per.get(l.categorie) ?? 0) + 1);
+  return `<option value="ploeg">Van deze ploeg: ${veilig(ploeg.categorie)} (${vrij.filter((l) => l.past).length})</option><option value="alle">Alle leeftijden (${vrij.length})</option>${
+    [...per].map(([cat, n]) => `<option value="${veilig(cat)}">${veilig(cat)} (${n})</option>`).join('')}`;
 }
+
+/**
+ * De keuzelijst. Zonder te typen: wie nog geen ploeg heeft, in de gekozen leeftijd (standaard die van de
+ * ploeg). Wie typt, zoekt altijd in alle leeftijden: anders lijkt iemand die meespeelt met een oudere ploeg er niet te zijn.
+ */
+export function keuzelijstHtml({ als = 'SPELER', leden }, { zoek = '', leeftijd = 'ploeg', gekozen = new Set() } = {}) {
+  const woorden = zonderAccent(zoek).split(/\s+/).filter(Boolean);
+  const speler = als === 'SPELER';
+  if (!speler && woorden.join('').length < 2) return '<p class="klein">Typ minstens twee letters van de naam.</p>';
+  const inLeeftijd = (l) => leeftijd === 'alle' || (leeftijd === 'ploeg' ? l.past : l.categorie === leeftijd);
+  const hier = leden.filter((l) => (woorden.length ? woorden.every((w) => zonderAccent(l.naam).includes(w)) : inLeeftijd(l)));
+  const lijst = (l) => `<ul class="lijst-rijen toewijslijst">${l.map((x) => rij(x, gekozen)).join('')}</ul>`;
+  const groep = (titel, l) => (l.length ? `<h4>${veilig(titel)} (${l.length})</h4>${lijst(l)}` : '');
+  const dicht = (titel, l) => (l.length ? `<details${woorden.length ? ' open' : ''}><summary>${titel} (${l.length})</summary>${lijst(l)}</details>` : '');
+  const kan = hier.filter((l) => l.mag && !l.al);
+  const al = hier.filter((l) => l.al);
+  let uit;
+  if (!speler) uit = groep('Gevonden', kan) + dicht('Al ploegverantwoordelijke van deze ploeg', al);
+  else {
+    const vrij = kan.filter((l) => !l.ploegen.length);
+    const perCat = new Map();
+    for (const l of vrij.filter((x) => !inLeeftijd(x) || leeftijd === 'alle').sort(opLeeftijd)) perCat.set(l.categorie, [...(perCat.get(l.categorie) ?? []), l]);
+    uit = (leeftijd === 'alle' ? '' : groep('Nog zonder ploeg', vrij.filter(inLeeftijd)))
+      + [...perCat].map(([cat, l]) => groep(`${cat}, nog zonder ploeg`, l)).join('')
+      + dicht('Al in een andere ploeg', kan.filter((l) => l.ploegen.length))
+      + dicht('Al in deze ploeg', al)
+      + (woorden.length ? dicht('Aangesloten als Lid: kan geen speler zijn', hier.filter((l) => !l.mag && !l.al)) : '');
+  }
+  return uit || `<p class="klein">${woorden.length ? `Niemand gevonden voor ${veilig(zoek.trim())} op de ledenlijst van de bond.` : 'Van deze leeftijd is er niemand zonder ploeg. Kies een andere leeftijd of typ een naam.'}</p>`;
+}
+
+/** Wie je al koos, ook als de lijst intussen iets anders toont. */
+export function gekozenHtml(gekozen, ploeg) {
+  const namen = [...gekozen].map(([guid, naam]) => `<button type="button" class="wie-knop" data-laat="${veilig(guid)}" aria-label="${veilig(naam)} niet toevoegen">${veilig(naam)} <span aria-hidden="true">×</span></button>`).join('');
+  return `${ploeg.gevolgd ? '' : '<p class="melding fout">De app volgt deze ploeg niet. Vink ze eerst aan bij Ploegen.</p>'}
+    ${gekozen.size ? `<div class="gekozen-namen">${namen}</div><div class="knoppenrij"><button type="button" data-doe="bekijk"${ploeg.gevolgd ? '' : ' disabled'}>Toevoegen (${gekozen.size})</button></div>` : ''}`;
+}
+
+export const zelfHtml = ({ als, zelf_toegevoegd: zelf }) => (als === 'SPELER' && zelf.length
+  ? `<h4>Zelf toegevoegd aan deze ploeg</h4><ul class="lijst-rijen toewijslijst">${zelf.map((p) => `<li class="toewijsrij"><span>${veilig(p.naam)}</span><button type="button" class="stil" data-weg="${veilig(p.id)}" data-naam="${veilig(p.naam)}">Weghalen</button></li>`).join('')}</ul>` : '');
 
 /** Wat er zou gebeuren, of wat er gebeurde. */
 export function voorstelHtml(p) {
@@ -54,24 +87,52 @@ const meld = (tekst, fout = false) => {
   el('toewijsmelding').className = `melding${fout ? ' fout' : ''}`;
   el('toewijsmelding').hidden = !tekst;
 };
-const gekozen = () => [...el('toewijslijst').querySelectorAll('input:checked:not(:disabled)')].map((v) => v.value);
+
+function tekenLijst() {
+  if (gegevens) el('toewijslijst').innerHTML = keuzelijstHtml(gegevens, { zoek: el('toewijszoek').value, leeftijd: el('toewijsleeftijd').value || 'ploeg', gekozen });
+}
+function tekenKeuze() {
+  el('toewijsplan').innerHTML = ''; // een voorstel voor een andere keuze klopt niet meer
+  el('toewijskeuze').innerHTML = gegevens ? gekozenHtml(gekozen, gegevens.ploeg) : '';
+}
+function zetOpen(open) {
+  if (open === !el('toewijslijst').hidden) return;
+  if (open) tekenLijst();
+  el('toewijslijst').hidden = !open;
+  el('toewijsopen').setAttribute('aria-expanded', String(open));
+}
+function maakLeeg() {
+  gegevens = null;
+  gekozen.clear();
+  zetOpen(false);
+  el('toewijszoek').value = '';
+  for (const id of ['toewijslijst', 'toewijskeuze', 'toewijsplan', 'toewijszelf', 'toewijsleeftijd']) el(id).innerHTML = '';
+}
 
 async function laad() {
-  const voor = team;
-  const zoek = el('toewijszoek').value.trim();
-  el('toewijsplan').innerHTML = '';
-  el('toewijslijst').innerHTML = '<p class="klein">De ledenlijst van de bond ophalen…</p>';
-  const uit = await api(`/api/admin/leden/kandidaten?team=${encodeURIComponent(voor)}&als=${alsWat()}${zoek ? `&zoek=${encodeURIComponent(zoek)}` : ''}`);
-  if (voor !== team) return; // intussen een andere ploeg gekozen
+  const voor = `${team}|${alsWat()}`;
+  const leeftijd = el('toewijsleeftijd').value;
+  maakLeeg();
+  const speler = alsWat() === 'SPELER';
+  el('toewijsleeftijdveld').hidden = !speler;
+  el('toewijszoeknaam').textContent = speler ? 'Kies een speler' : 'Zoek de ploegverantwoordelijke';
+  el('toewijslijst').innerHTML = el('toewijskeuze').innerHTML = '<p class="klein">De ledenlijst van de bond ophalen…</p>';
+  const uit = await api(`/api/admin/leden/kandidaten?team=${encodeURIComponent(team)}&als=${alsWat()}`);
+  if (voor !== `${team}|${alsWat()}`) return; // intussen iets anders gekozen
   if (uit.status !== 200) {
-    el('toewijslijst').innerHTML = '';
+    maakLeeg();
     return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
   }
-  el('toewijslijst').innerHTML = kandidatenHtml(uit.body, zoek);
+  gegevens = uit.body;
+  el('toewijsleeftijd').innerHTML = leeftijdenHtml(gegevens);
+  if ([...el('toewijsleeftijd').options].some((o) => o.value === leeftijd)) el('toewijsleeftijd').value = leeftijd;
+  el('toewijszelf').innerHTML = zelfHtml(gegevens);
+  tekenKeuze();
+  tekenLijst();
 }
 
 async function wijsToe(uitvoeren) {
-  const leden = gekozen();
+  const leden = [...gekozen.keys()];
   if (!leden.length) return meld('Vink eerst minstens één lid aan.', true);
   meld('');
   const uit = await api('/api/admin/leden/toewijzen', 'POST', { team_guid: team, leden, als: alsWat(), uitvoeren });
@@ -101,27 +162,56 @@ export function zetToewijsploeg(guid, opnieuw) {
   if (guid === team) return;
   team = guid;
   el('toewijsvak').open = false;
-  el('toewijszoek').value = '';
   el('toewijsals').value = 'SPELER';
-  el('toewijslijst').innerHTML = '';
-  el('toewijsplan').innerHTML = '';
+  maakLeeg();
   meld('');
 }
 
+function kies(guid, aan) {
+  const lid = gegevens?.leden.find((l) => l.rel_guid === guid);
+  if (aan && lid) gekozen.set(guid, lid.naam);
+  else gekozen.delete(guid);
+  meld('');
+  tekenKeuze();
+}
+
 export function koppelToewijzen() {
-  el('toewijsvak').addEventListener('toggle', () => { if (el('toewijsvak').open && !el('toewijslijst').innerHTML) laad(); });
-  el('toewijszoekform').addEventListener('submit', (e) => { e.preventDefault(); meld(''); laad(); });
-  el('toewijsvak').addEventListener('change', (e) => {
-    if (e.target === el('toewijsals')) { meld(''); return laad(); }
-    if (e.target.type !== 'checkbox') return;
-    el('toewijsplan').innerHTML = '';
-    const n = gekozen().length;
-    if (document.getElementById('toewijsaantal')) el('toewijsaantal').textContent = n ? `${n} gekozen` : '';
+  const vak = el('toewijsvak');
+  const zoek = el('toewijszoek');
+  vak.addEventListener('toggle', () => { if (vak.open && !gegevens) laad(); });
+  el('toewijszoekform').addEventListener('submit', (e) => e.preventDefault());
+  zoek.addEventListener('click', () => zetOpen(true));
+  zoek.addEventListener('input', () => { zetOpen(true); tekenLijst(); });
+  el('toewijskeuzelijst').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !el('toewijslijst').hidden) {
+      e.preventDefault();
+      e.stopPropagation(); // enkel de lijst dicht, niet het hele paneel
+      zetOpen(false);
+      zoek.focus();
+    }
+    if (e.target !== zoek) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      zetOpen(true);
+      el('toewijslijst').querySelector('input:not(:disabled)')?.focus();
+    }
+    // Blijft er één naam over, dan is Enter genoeg.
+    const over = e.key === 'Enter' && zoek.value.trim() ? [...el('toewijslijst').querySelectorAll('input:not(:disabled)')] : [];
+    if (over.length === 1 && !over[0].checked) over[0].click();
   });
-  el('toewijsvak').addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => { if (e.target.isConnected && !e.target.closest('#toewijskeuzelijst')) zetOpen(false); });
+  vak.addEventListener('change', (e) => {
+    if (e.target === el('toewijsals')) { meld(''); return laad(); }
+    if (e.target === el('toewijsleeftijd')) { zoek.value = ''; tekenLijst(); return zetOpen(true); }
+    if (e.target.type === 'checkbox') kies(e.target.value, e.target.checked);
+  });
+  vak.addEventListener('click', (e) => {
     const knop = e.target.closest('button');
-    if (knop?.dataset.weg) return haalWeg(knop);
-    const doe = knop?.dataset.doe;
+    if (!knop) return;
+    if (knop === el('toewijsopen')) return zetOpen(el('toewijslijst').hidden);
+    if (knop.dataset.weg) return haalWeg(knop);
+    if (knop.dataset.laat) { kies(knop.dataset.laat, false); tekenLijst(); return (el('toewijskeuze').querySelector('button') ?? zoek).focus(); }
+    const doe = knop.dataset.doe;
     if (doe === 'bekijk') wijsToe(false);
     if (doe === 'uitvoeren') wijsToe(true);
     if (doe === 'terug') el('toewijsplan').innerHTML = '';

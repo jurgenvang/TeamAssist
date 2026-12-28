@@ -20,13 +20,10 @@ import { velden, zoekPersoon } from '../../lib/ledensync.js';
 import { leeftijdVan } from '../../lib/categorie.js';
 import { nieuwId, schrijfPersoon } from './leden.js';
 
-export const HOOGSTENS_GEVONDEN = 60;
 export const HOOGSTENS_TEGELIJK = 60;
 
 const ROLLEN = ['SPELER', 'PLOEGV'];
 const kanSpelen = (lid) => lid.registratie.soort !== 'lid';
-
-const zonderAccent = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Hoort een lid met deze categorie bij deze ploeg? U8 neemt ook de U6 mee: daar is geen ploeg voor. */
 export function pastBij(ploegCategorie, lidCategorie) {
@@ -66,17 +63,16 @@ async function indeling(db, seizoen) {
 }
 
 /**
- * GET /api/admin/leden/kandidaten?team=…&zoek=…&als=SPELER|PLOEGV — zonder zoek: wie qua leeftijd
- * past, en voor een ploegverantwoordelijke niemand: daar zegt de leeftijd niets.
+ * GET /api/admin/leden/kandidaten?team=…&als=SPELER|PLOEGV — de hele ledenlijst, met `past` bij
+ * wie de leeftijd van de ploeg heeft. Filteren en zoeken doet het scherm (0.92.0): een vraag per
+ * letter zou telkens de volledige lijst bij de bond ophalen.
  */
 export async function ledenKandidaten({ db, request, seizoen }) {
   const vraag = new URL(request.url).searchParams;
   const ploeg = await ploegVan(db, vraag.get('team') ?? '', seizoen.code);
   if (!ploeg) return fout(404, 'die ploeg bestaat niet in dit seizoen');
-  const zoek = zonderAccent(vraag.get('zoek')).trim();
   const als = vraag.get('als') ?? 'SPELER';
   if (!ROLLEN.includes(als)) return fout(400, `als moet een van ${ROLLEN.join(', ')} zijn`);
-  if (zoek && zoek.length < 2) return fout(400, 'typ minstens twee letters');
 
   let leden;
   try {
@@ -93,16 +89,14 @@ export async function ledenKandidaten({ db, request, seizoen }) {
     db.prepare(`SELECT guid, naam FROM teams WHERE seizoen = ?`).bind(seizoen.code).all(),
   ]);
   const naamVan = new Map((namen.results ?? []).map((t) => [t.guid, t.naam]));
-  const woorden = zoek.split(/\s+/).filter(Boolean);
-  const gevonden = leden
-    .filter((l) => (zoek ? woorden.every((w) => zonderAccent(l.naam).includes(w)) : als === 'SPELER' && kanSpelen(l) && pastBij(ploeg.categorie, l.cat)))
+  const lijst = leden
     .map((l) => {
       const inApp = waar.get(l.relGuid) ?? [];
       const ploegen = new Map(inApp.map((t) => [t.guid, t.naam]));
       for (const guid of l.ploegen) ploegen.set(guid, naamVan.get(guid) ?? 'een ploeg van een andere club');
       return {
-        rel_guid: l.relGuid, naam: l.naam, jaar: velden(l).geboortedatum?.slice(0, 4) ?? null, categorie: l.cat,
-        registratie: l.registratie, mag: als === 'PLOEGV' || kanSpelen(l),
+        rel_guid: l.relGuid, naam: l.naam, jaar: velden(l).geboortedatum?.slice(0, 4) ?? null, categorie: l.cat, leeftijd: leeftijdVan(l.cat),
+        past: pastBij(ploeg.categorie, l.cat), registratie: l.registratie, mag: als === 'PLOEGV' || kanSpelen(l),
         al: als === 'PLOEGV' ? verantwoordelijk.has(l.relGuid) : ploegen.has(ploeg.guid), ploegen: [...ploegen].filter(([guid]) => als === 'PLOEGV' || guid !== ploeg.guid).map(([, naam]) => naam),
       };
     })
@@ -119,8 +113,7 @@ export async function ledenKandidaten({ db, request, seizoen }) {
   return json({
     als,
     ploeg: { guid: ploeg.guid, naam: ploeg.naam, categorie: ploeg.categorie, gevolgd: ploeg.gevolgd === 1 },
-    leden: zoek ? gevonden.slice(0, HOOGSTENS_GEVONDEN) : gevonden,
-    meer: zoek ? Math.max(0, gevonden.length - HOOGSTENS_GEVONDEN) : 0,
+    leden: lijst,
     zelf_toegevoegd: zelf,
   });
 }

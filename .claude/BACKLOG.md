@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.92.0 (keuzelijst met spelers zonder ploeg)** — gebouwd, wacht op akkoord voor `main`. Geen SQL.
 - **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
   terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
@@ -212,6 +213,8 @@ is afgesloten, en niet in een druk weekend.
   - **C1, C2, C3, C5, C24** voorlopig niet gekozen.
   - **S41** (nieuw, gevraagd door Jurgen op 28 december 2026) *Mijn agenda* filteren op soort, naast de keuze per gezinslid die er al is
     (0.59.0). Voorstel: een tweede rij knoppen met enkel de soorten die er staan, in lijst, week en maand. Gebouwd in 0.91.0.
+  - **S42** (nieuw, gevraagd door Jurgen op 28 december 2026) Het zoeken op naam bij *Toevoegen uit de ledenlijst van de bond* wordt een keuzelijst met
+    spelers zonder ploeg, standaard gefilterd op de leeftijd van de ploeg. Gebouwd in 0.92.0.
   - **C41** (nieuw, vraag van Jurgen op 28 december 2026; de club heeft vermoedelijk Microsoft 365) mails versturen via Microsoft 365 in
     plaats van Resend. Kan via Microsoft Graph (`sendMail`) vanuit één clubmailbox: 10.000 ontvangers per dag, 30 mails per minuut. Nodig:
     een beheerder die in Entra een app registreert, beperkt tot die ene mailbox (RBAC for Applications), en een sleutel die vervalt en
@@ -639,6 +642,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.92.0 | S42: keuzelijst met spelers zonder ploeg, standaard de leeftijd van de ploeg. `/api/admin/leden/kandidaten` geeft nu alle leden met `past`; filteren en zoeken gebeurt in het scherm. Geen SQL. |
 | 0.91.0 | S41: *Mijn agenda* filteren op soort (`soortHtml`, `vanSoort` in `gezin.js`), in lijst, week en maand, ook voor begeleide ploegen. Samen beantwoorden volgt de keuze. De keuze wordt niet onthouden. Geen SQL. |
 | 0.90.0 | S40: leden uit de ledenlijst van de bond in een ploeg zetten, als speler of als ploegverantwoordelijke (`/api/admin/leden/kandidaten`, `/toewijzen`). Een vervallen token komt niet meer als fout in het logboek. Geen SQL. |
 | 0.89.0 | S38: terreinen per zaalblok, en een ploeg toekennen, verplaatsen of weghalen vanuit Zaalbeheer, met de trainingen erbij. S37: *Vraag, probleem of idee*, met een vraag over de club apart van een melding over de app, een lijst met status en antwoord, en een leessleutel. SQL-bestand `migratie-0.89.0.sql`. |

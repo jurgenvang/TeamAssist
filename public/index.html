@@ -465,15 +465,23 @@
           <div data-recht="leden.beheren">
           <details class="deel" id="toewijsvak" translate="no">
             <summary>Toevoegen uit de ledenlijst van de bond</summary>
-            <p class="klein">Voor een ploeg zonder spelerslijst bij Basketbal Vlaanderen, zoals de U8 en de U10. Je ziet de leden van de club met de juiste leeftijd. Iemand van een andere leeftijd, of een ploegverantwoordelijke, vind je op naam. Wie als Lid aangesloten is, kan geen speler zijn.</p>
+            <p class="klein">Voor een ploeg zonder spelerslijst bij Basketbal Vlaanderen, zoals de U8 en de U10. Je ziet eerst de spelers van de juiste leeftijd die nog geen ploeg hebben. Typ een naam om in alle leeftijden te zoeken. Wie als Lid aangesloten is, kan geen speler zijn.</p>
             <form id="toewijszoekform" class="knoppenrij" role="search">
               <label class="veld">Als <select id="toewijsals"><option value="SPELER">Speler</option><option value="PLOEGV">Ploegverantwoordelijke</option></select></label>
-              <label class="veld">Zoek op naam <input type="search" id="toewijszoek" autocomplete="off" placeholder="leeg: de juiste leeftijd"></label>
-              <button type="submit" class="stil">Zoeken</button>
+              <label class="veld" id="toewijsleeftijdveld">Leeftijd <select id="toewijsleeftijd"></select></label>
             </form>
-            <div id="toewijslijst"></div>
+            <div class="keuzelijst" id="toewijskeuzelijst">
+              <label for="toewijszoek" id="toewijszoeknaam">Kies een speler</label>
+              <div class="keuzelijst-veld">
+                <input type="search" id="toewijszoek" autocomplete="off" placeholder="Kies of typ een naam">
+                <button type="button" class="stil" id="toewijsopen" aria-expanded="false" aria-controls="toewijslijst" aria-label="Lijst openen of sluiten">▾</button>
+              </div>
+              <div id="toewijslijst" class="keuzelijst-lijst" hidden></div>
+            </div>
+            <div id="toewijskeuze"></div>
             <div id="toewijsplan"></div>
             <div id="toewijsmelding" class="melding" role="status" hidden></div>
+            <div id="toewijszelf"></div>
           </details>
           <h3>Sjabloon: e-mail, telefoon en adres</h3>
           <p class="klein">
