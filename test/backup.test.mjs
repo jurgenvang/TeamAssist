@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { maakDb } from './d1.mjs';
+import { maakDb, schemaVoor088 } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { bouwRechten } from '../src/lib/rechten.js';
 import { INSTELBAAR } from '../src/routes/admin/instellingen.js';
@@ -323,7 +323,7 @@ test('BACKUP enkel naast ADMIN, en elke beheerder krijgt een bericht', async (t)
 
 test('migratie-0.64.0.sql geeft het schema van nu, met alle rollen, en een tweede keer faalt', () => {
   // Zonder ITADM en ZAALADM, die later kwamen (it-beheerder, zaalbeheerder).
-  const nieuw = lees('schema.sql').replaceAll("'ADMIN', 'ITADM', 'ZAALADM'", "'ADMIN'");
+  const nieuw = schemaVoor088(lees('schema.sql')).replaceAll("'ADMIN', 'ITADM', 'ZAALADM'", "'ADMIN'");
   const oud = nieuw.replaceAll("'YOPLUS', 'BACKUP'", "'YOPLUS'").replace(/CREATE TABLE gewiste_personen \([\s\S]*?\n\);/, '');
   assert.doesNotMatch(oud, /BACKUP'|CREATE TABLE gewiste/);
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { maakDb } from './d1.mjs';
+import { maakDb, schemaVoor088 } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { beperkTot } from '../src/lib/rechten.js';
@@ -192,7 +192,7 @@ test('de backup met persoonsgegevens blijft op het scherm bij wie de clubbackup 
 
 test('migratie-0.75.0.sql geeft het schema van nu, met alle rollen, en een tweede keer verliest niets', () => {
   // Zonder ZAALADM, dat pas in 0.83.0 kwam (zaalbeheerder.test.mjs).
-  const nieuw = lees('schema.sql').replaceAll("'ITADM', 'ZAALADM'", "'ITADM'");
+  const nieuw = schemaVoor088(lees('schema.sql')).replaceAll("'ITADM', 'ZAALADM'", "'ITADM'");
   const oud = nieuw.replaceAll("'ADMIN', 'ITADM'", "'ADMIN'");
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };
   const alles = (db, sql) => db._sqlite.prepare(sql).all().map((r) => ({ ...r }));

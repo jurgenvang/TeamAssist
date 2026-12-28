@@ -14,7 +14,7 @@ import { dagMaandTekst, OPKUIS_STANDAARD } from './seizoensgrens.js';
 
 /** Wat elke groep van inzage.js inhoudt, en waarvoor ze dient. */
 export const WAT_EN_WAAROM = {
-  'Wie je bent': ['Naam, geboortedatum, lidnummer, e-mailadres, telefoon en adres.', 'Weten wie lid is en je kunnen bereiken.'],
+  'Wie je bent': ['Naam, geboortedatum, lidnummer, e-mailadres, telefoon, adres en taal, of we foto\'s mogen gebruiken, en van een coach het trainersdiploma.', 'Weten wie lid is en je kunnen bereiken.'],
   Aanmelden: ['Je e-mailadres, en wanneer je je aanmeldde.', 'Je veilig laten aanmelden zonder wachtwoord.'],
   Voorkeuren: ['Hoe je de app en je berichten wil.', 'De app laten werken zoals jij kiest.'],
   'Toestellen voor meldingen': ['Het soort toestel en het adres waar meldingen heen gaan.', 'Meldingen sturen, als je dat aanzet.'],
@@ -25,11 +25,14 @@ export const WAT_EN_WAAROM = {
   'Langere afwezigheden': ['Van wanneer tot wanneer je er niet bent, met de reden.', 'Je trainingen en wedstrijden in één keer afzeggen.'],
   Selecties: ['Voor welke wedstrijden je geselecteerd bent.', 'De ploeg samenstellen.'],
   'Taken bij een wedstrijd': ['Of je tijdopnemer, 24 seconden, aantekenaar of ploegafgevaardigde bent.', 'Wedstrijden laten doorgaan.'],
+  Vervoer: ['Of je naar een uitwedstrijd rijdt, met hoeveel plaatsen, en wie er meerijdt.', 'Ouders samen laten rijden.'],
+  Activiteiten: ['Of je naar een activiteit van de club of je ploeg komt.', 'Weten voor hoeveel mensen we iets organiseren.'],
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],
   'Mijn club': ['Welke andere ploegen je volgt.', 'Je hun kalender tonen.'],
   'Fluiten: beschikbaar': ['Wanneer je kan fluiten.', 'Scheidsrechters vinden.'],
   'Fluiten: aangeduid': ['Welke wedstrijden je fluit.', 'Scheidsrechters aanduiden.'],
   Vergoedingen: ['Wat je als scheidsrechter kreeg.', 'Je uitbetalen en de boekhouding.'],
+  'Vergoeding als coach': ['Wat je als coach krijgt, volgens je functie en je diploma.', 'Je uitbetalen en de boekhouding.'],
   'Account van Basketbal Vlaanderen': ['Je gebruikersnaam en wachtwoord bij de bond, versleuteld. Enkel als je ze zelf invult.', 'In jouw naam opvragen wat de bond aan jou toont.'],
   Logboek: ['Wat je in de app wijzigde, en wanneer.', 'Fouten en misbruik kunnen nagaan.'],
 };

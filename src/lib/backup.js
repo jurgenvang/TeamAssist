@@ -18,6 +18,9 @@ export const CLUBTABELLEN = {
   zaal_blokken: {},
   zaal_sluitingen: {},
   reistijden: {},
+  activiteiten: { uitleg: 'vrije tekst, daar kan een naam in staan', plaats: 'soms bij iemand thuis', gemaakt_door: 'een persoon' },
+  activiteit_ploegen: {},
+  coach_tarieven: {},
   periodes: {},
   trainingsreeksen: {},
   trainingen: { opmerking: 'vrije tekst, daar kan een naam in staan' },
@@ -38,7 +41,9 @@ export const ENKEL_VOLLEDIG = {
   officials_problemen: 'personen', officials_maanden: 'adressen en personen', officials_vergoeding_regels: 'vergoedingen van personen',
   officials_vergoeding_verwerkt: 'vergoedingen van personen', officials_voorkeuren: 'personen', officials_vbl_clubs: 'komt vanzelf terug',
   officials_vbl_aanduidingen: 'personen', mijnclub_ploegen: 'personen', officials_volg_wedstrijden: 'namen van scheidsrechters, en komt vanzelf terug',
-  officials_vbl_lijsten: 'namen van scheidsrechters',
+  officials_vbl_lijsten: 'namen van scheidsrechters', vervoer_autos: 'personen', vervoer_passagiers: 'personen', activiteit_antwoorden: 'personen',
+  standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
+  coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen',
 };
 
 /**
@@ -46,7 +51,8 @@ export const ENKEL_VOLLEDIG = {
  * bestand dat iemand bewaart, is geen plaats voor een wachtwoord, ook niet als
  * het versleuteld is. Per tabel de reden.
  */
-export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaanderen', bond_controles: 'maakt de app elke dag opnieuw' };
+export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaanderen', bond_controles: 'maakt de app elke dag opnieuw',
+  te_wissen_accounts: 'accounts die weg moeten', ledenbestand_invoer: 'oude gegevens van leden, hoogstens dertig dagen' };
 
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
@@ -65,11 +71,12 @@ export const INSTELLING_BLIJFT = ['bericht_modus', 'officials_automatisch', 'tes
 // krijgt het oude niet terug.
 export const BIJWERKEN = [
   'teams', 'instellingen', 'zalen', 'zaal_blokken', 'zaal_sluitingen', 'periodes', 'trainingsreeksen', 'trainingen', 'officials_categorieen',
+  'coach_tarieven', 'activiteiten',
 ];
 
 // Nooit teruggezet: een aanmeldpoging, een afgelopen taak of een mail die toen
 // wachtte, heeft dan geen zin.
-export const NOOIT_TERUG = ['aanmeldingen_wachtrij', 'taak_runs', 'mail_teller', 'mail_wachtrij'];
+export const NOOIT_TERUG = ['aanmeldingen_wachtrij', 'taak_runs', 'mail_teller', 'mail_wachtrij', 'mail_problemen'];
 
 /** De tabellen van de databank zelf, zonder die van SQLite en D1, en zonder wat nooit mee mag. */
 export async function alleTabellen(db) {

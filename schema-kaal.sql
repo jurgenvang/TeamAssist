@@ -1,3 +1,18 @@
+DROP TABLE IF EXISTS ledenbestand_invoer;
+DROP TABLE IF EXISTS ouder_vragen;
+DROP TABLE IF EXISTS coach_vergoeding_regels;
+DROP TABLE IF EXISTS coach_maanden;
+DROP TABLE IF EXISTS coach_vast;
+DROP TABLE IF EXISTS coach_tarieven;
+DROP TABLE IF EXISTS te_wissen_accounts;
+DROP TABLE IF EXISTS mail_problemen;
+DROP TABLE IF EXISTS zaal_botsingen;
+DROP TABLE IF EXISTS standen;
+DROP TABLE IF EXISTS activiteit_antwoorden;
+DROP TABLE IF EXISTS activiteit_ploegen;
+DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS vervoer_passagiers;
+DROP TABLE IF EXISTS vervoer_autos;
 DROP TABLE IF EXISTS reistijden;
 DROP TABLE IF EXISTS gewiste_personen;
 DROP TABLE IF EXISTS officials_vbl_lijsten;
@@ -90,7 +105,16 @@ CREATE TABLE personen (
   verborgen_tabs     TEXT,
   aanmelden_als      INTEGER NOT NULL DEFAULT 0 CHECK (aanmelden_als IN (0, 1)),
   is_testpersoon     INTEGER NOT NULL DEFAULT 0 CHECK (is_testpersoon IN (0, 1)),
-  agenda_sleutel_alles TEXT
+  agenda_sleutel_alles TEXT,
+  taal               TEXT NOT NULL DEFAULT 'nl' CHECK (taal IN ('nl', 'fr', 'en')),
+  agenda_weergave    TEXT NOT NULL DEFAULT 'lijst' CHECK (agenda_weergave IN ('lijst', 'week', 'maand')),
+  lid_club           TEXT,
+  lid_club_bewezen_op TEXT,
+  foto_toestemming   INTEGER CHECK (foto_toestemming IN (0, 1)),
+  foto_op            TEXT,
+  foto_door          TEXT,
+  rondleiding_op     TEXT,
+  diploma            TEXT CHECK (diploma IN ('geen', 'initiator', 'instructeur_b', 'trainer_b', 'trainer_a'))
 );
 
 CREATE INDEX idx_personen_email ON personen (email);
@@ -150,6 +174,7 @@ CREATE TABLE rollen (
   seizoen    TEXT,
   bron       TEXT NOT NULL DEFAULT 'club' CHECK (bron IN ('club', 'vbl')),
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  functie    TEXT CHECK (functie IN ('hoofd', 'assistent', 'geen')),
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (
     (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
@@ -169,6 +194,7 @@ CREATE TABLE team_spelers (
   bron       TEXT NOT NULL DEFAULT 'vbl' CHECK (bron IN ('club', 'vbl')),
   bij_bond   INTEGER NOT NULL DEFAULT 1 CHECK (bij_bond IN (0, 1)),
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
+  rugnummer  TEXT,
   PRIMARY KEY (persoon_id, team_guid, seizoen),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
@@ -769,4 +795,166 @@ CREATE TABLE reistijden (
   vanaf     TEXT,
   gezocht   TEXT,
   melding   TEXT
+);
+
+CREATE TABLE vervoer_autos (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  wedstrijd_id INTEGER NOT NULL,
+  persoon_id   TEXT NOT NULL,
+  plaatsen     INTEGER NOT NULL CHECK (plaatsen BETWEEN 1 AND 8),
+  vertrek      TEXT,
+  nota         TEXT,
+  aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (wedstrijd_id, persoon_id),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE TABLE vervoer_passagiers (
+  wedstrijd_id INTEGER NOT NULL,
+  persoon_id   TEXT NOT NULL,
+  auto_id      INTEGER NOT NULL,
+  aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (wedstrijd_id, persoon_id),
+  FOREIGN KEY (auto_id) REFERENCES vervoer_autos (id) ON DELETE CASCADE,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_vervoer_passagiers_auto ON vervoer_passagiers (auto_id);
+
+CREATE TABLE activiteiten (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  seizoen      TEXT NOT NULL,
+  naam         TEXT NOT NULL,
+  datum        TEXT NOT NULL,
+  tot          TEXT,
+  begin        TEXT NOT NULL,
+  einde        TEXT,
+  plaats       TEXT,
+  uitleg       TEXT,
+  doelgroep    TEXT NOT NULL CHECK (doelgroep IN ('ploegen', 'iedereen', 'begeleiding', 'officials')),
+  antwoord     INTEGER NOT NULL DEFAULT 1 CHECK (antwoord IN (0, 1)),
+  status       TEXT NOT NULL DEFAULT 'gepland' CHECK (status IN ('gepland', 'afgelast')),
+  gemaakt_door TEXT,
+  aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (seizoen) REFERENCES seizoenen (code),
+  CHECK (tot IS NULL OR tot >= datum)
+);
+
+CREATE INDEX idx_activiteiten_datum ON activiteiten (seizoen, datum);
+
+CREATE TABLE activiteit_ploegen (
+  activiteit_id INTEGER NOT NULL,
+  team_guid     TEXT NOT NULL,
+  PRIMARY KEY (activiteit_id, team_guid),
+  FOREIGN KEY (activiteit_id) REFERENCES activiteiten (id) ON DELETE CASCADE
+);
+
+CREATE TABLE activiteit_antwoorden (
+  activiteit_id INTEGER NOT NULL,
+  persoon_id    TEXT NOT NULL,
+  komt          INTEGER NOT NULL CHECK (komt IN (0, 1)),
+  door          TEXT,
+  tijdstip      TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (activiteit_id, persoon_id),
+  FOREIGN KEY (activiteit_id) REFERENCES activiteiten (id) ON DELETE CASCADE,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_activiteit_antwoorden_persoon ON activiteit_antwoorden (persoon_id);
+
+CREATE TABLE standen (
+  poule_guid TEXT PRIMARY KEY,
+  seizoen    TEXT NOT NULL,
+  naam       TEXT,
+  rijen      TEXT NOT NULL,
+  opgehaald  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE zaal_botsingen (
+  training_id    INTEGER NOT NULL,
+  wedstrijd_guid TEXT NOT NULL,
+  gemeld_op      TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (training_id, wedstrijd_guid),
+  FOREIGN KEY (training_id) REFERENCES trainingen (id) ON DELETE CASCADE
+);
+
+CREATE TABLE mail_problemen (
+  gebeurtenis TEXT PRIMARY KEY,
+  email       TEXT NOT NULL,
+  soort       TEXT NOT NULL CHECK (soort IN ('geweigerd', 'spam', 'vertraagd')),
+  onderwerp   TEXT,
+  uitleg      TEXT,
+  tijdstip    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_mail_problemen_email ON mail_problemen (email);
+
+CREATE TABLE te_wissen_accounts (
+  sub      TEXT PRIMARY KEY,
+  sinds    TEXT NOT NULL DEFAULT (datetime('now')),
+  pogingen INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE coach_tarieven (
+  functie     TEXT NOT NULL CHECK (functie IN ('hoofd', 'assistent')),
+  diploma     TEXT NOT NULL CHECK (diploma IN ('geen', 'initiator', 'instructeur_b', 'trainer_b', 'trainer_a')),
+  vanaf       TEXT NOT NULL,
+  bedrag_cent INTEGER NOT NULL CHECK (bedrag_cent >= 0),
+  PRIMARY KEY (functie, diploma, vanaf)
+);
+
+CREATE TABLE coach_vast (
+  persoon_id  TEXT NOT NULL,
+  vanaf       TEXT NOT NULL,
+  bedrag_cent INTEGER CHECK (bedrag_cent >= 0),
+  PRIMARY KEY (persoon_id, vanaf),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE TABLE coach_maanden (
+  maand           TEXT PRIMARY KEY,
+  seizoen         TEXT NOT NULL,
+  afgesloten_op   TEXT NOT NULL DEFAULT (datetime('now')),
+  afgesloten_door TEXT NOT NULL,
+  totaal_cent     INTEGER NOT NULL DEFAULT 0,
+  verstuurd_naar  TEXT
+);
+
+CREATE TABLE coach_vergoeding_regels (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  maand       TEXT NOT NULL,
+  persoon_id  TEXT NOT NULL,
+  naam        TEXT NOT NULL,
+  soort       TEXT NOT NULL CHECK (soort IN ('vast', 'diploma')),
+  ploeg       TEXT,
+  functie     TEXT,
+  diploma     TEXT,
+  bedrag_cent INTEGER NOT NULL,
+  FOREIGN KEY (maand) REFERENCES coach_maanden (maand) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_coach_vergoeding_maand ON coach_vergoeding_regels (maand, persoon_id);
+CREATE INDEX idx_coach_vergoeding_persoon ON coach_vergoeding_regels (persoon_id, maand);
+
+CREATE TABLE ouder_vragen (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind_id      TEXT NOT NULL,
+  aanvrager_id TEXT NOT NULL,
+  voornaam     TEXT NOT NULL,
+  achternaam   TEXT NOT NULL,
+  email        TEXT NOT NULL,
+  gsm          TEXT,
+  gevraagd_op  TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (kind_id, email),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (aanvrager_id) REFERENCES personen (id)
+);
+
+CREATE TABLE ledenbestand_invoer (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  tijdstip  TEXT NOT NULL DEFAULT (datetime('now')),
+  door      TEXT NOT NULL,
+  wijziging TEXT NOT NULL,
+  terug_op  TEXT
 );

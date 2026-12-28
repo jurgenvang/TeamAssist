@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { maakDb } from './d1.mjs';
+import { maakDb, schemaVoor088 } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { trainingToevoegen } from '../src/routes/admin/trainingtoevoegen.js';
 import { trainingWijzigen } from '../src/routes/admin/trainingwijzigen.js';
@@ -217,7 +217,7 @@ test('het scherm: enkel Bekijken bij een nieuwe training, en alles ontsmet', asy
 });
 
 test('migratie-0.83.0.sql geeft het schema van nu, met alle rollen, en een tweede keer verliest niets', () => {
-  const nieuw = lees('schema.sql');
+  const nieuw = schemaVoor088(lees('schema.sql'));
   const oud = nieuw.replaceAll("'ITADM', 'ZAALADM'", "'ITADM'");
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };
   const alles = (db, sql) => db._sqlite.prepare(sql).all().map((r) => ({ ...r }));

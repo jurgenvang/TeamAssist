@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { maakDb } from './d1.mjs';
+import { maakDb, schemaVoor088 } from './d1.mjs';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { teamLeden, personenZoeken } from '../src/routes/admin/bekijken.js';
 import { ploeggenoten } from '../src/routes/ploeggenoten.js';
@@ -30,7 +30,7 @@ const MAG_ZONDER = {
   'lib/aanmeldenals.js': [1, EEN],
   'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
   'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
-  'lib/inzage.js': [4, `${EEN}; en ${ZELF}`],
+  'lib/inzage.js': [5, `${EEN}; en ${ZELF}`],
   'lib/maildienst.js': [1, 'het adres bij een mail die al voor die persoon klaarstond'],
   'lib/namens.js': [1, ZELF],
   'lib/opkuis.js': [1, 'wissen wat op te verwijderen staat'],
@@ -147,7 +147,7 @@ test('de backup: niets van hem, wel wat hij bij een ander wijzigde', async () =>
 
 test('migratie-0.51.0.sql geeft het schema van nu, en een tweede keer faalt luid', () => {
   const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  const nieuw = lees('schema.sql');
+  const nieuw = schemaVoor088(lees('schema.sql'));
   // Ook wat na 0.51.0 bij personen kwam (de agendalink van 0.57.0) hoort hier niet.
   const van51 = nieuw.replace(/CREATE UNIQUE INDEX idx_personen_agenda_alles[^\n]*\n/, '').replace(/,\n(\s*--[^\n]*\n)*\s*agenda_sleutel_alles TEXT\n/, '\n');
   assert.doesNotMatch(van51, /agenda_sleutel_alles/);

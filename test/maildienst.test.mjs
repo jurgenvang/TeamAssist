@@ -255,7 +255,7 @@ test('migratie-0.69.0.sql geeft de tabellen van nu, en een tweede keer faalt', (
   const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const oud = lees('schema.sql').replace(/CREATE TABLE mail_teller \([\s\S]*?\n\);/, '').replace(/CREATE TABLE mail_wachtrij \([\s\S]*?\n\);/, '');
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db._sqlite; };
-  const vorm = (s) => s.prepare(`SELECT name, sql FROM sqlite_master WHERE name LIKE 'mail_%' ORDER BY name`).all().map((r) => ({ ...r }));
+  const vorm = (s) => s.prepare(`SELECT name, sql FROM sqlite_master WHERE name IN ('mail_teller', 'mail_wachtrij') ORDER BY name`).all().map((r) => ({ ...r }));
   const na = maak(oud);
   assert.equal(vorm(na).length, 0);
   na.exec(lees('migratie-0.69.0.sql'));

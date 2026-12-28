@@ -193,6 +193,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
     INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, selectie_gepubliceerd) VALUES
       (1, 'W1', 'T1', 'S', '2026-10-01', '10:00', 1, 'Diest', 1), (2, 'W2', 'T1', 'S', '2026-10-08', '10:00', 1, 'Kladploeg', 0);
     INSERT INTO officials_maanden (maand, seizoen, afgesloten_door) VALUES ('2026-10', 'S', 'baas');
+    INSERT INTO coach_maanden (maand, seizoen, afgesloten_door) VALUES ('2026-10', 'S', 'baas');
+    INSERT INTO activiteiten (id, seizoen, naam, datum, begin, doelgroep) VALUES (1, 'S', 'Ploegfeest', '2026-12-01', '19:00', 'iedereen');
     INSERT INTO mededelingen (id, tekst, geldig_tot, gezet_door) VALUES (1, 'Feest', '2099-01-01T00:00:00Z', 'baas');`);
   s.exec(`INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('baas', 'groot')`);
   for (const p of ['mama', 'ander']) {
@@ -212,6 +214,12 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO officials_vbl_aanduidingen (guid, persoon_id, datum, uur, thuis_naam, uit_naam) VALUES ('B', '${p}', '2026-11-01', '12:00', 'Thuis ${p}', 'Uit');
       INSERT INTO officials_vergoeding_regels (maand, persoon_id, naam, cat_code, aantal, tarief_cent, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'G12', 1, 1250, 1250);
       INSERT INTO mijnclub_ploegen (persoon_id, team_guid, tonen) VALUES ('${p}', 'T1', 1);
+      INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen, nota) VALUES (${p === 'mama' ? 1 : 2}, 1, '${p}', 3, 'auto ${p}');
+      INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, '${p}', 1);
+      INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
+      INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
+      INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
+      INSERT INTO mail_problemen (gebeurtenis, email, soort, onderwerp) SELECT 'g-${p}', lower(email), 'geweigerd', 'mail ${p}' FROM personen WHERE id = '${p}' AND email IS NOT NULL;
       INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('${p}', 'T1', 'S');
       INSERT INTO logboek (soort, wie, wat) VALUES ('beheer', '${p}', 'actie ${p}');`);
   }
@@ -219,7 +227,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   const { groepen } = (await vraag('/api/mij/inzage')).body;
   assert.deepEqual(groepen.filter((g) => !g.rijen.length).map((g) => g.naam), [], 'elke groep heeft iets');
   const tekst = JSON.stringify(groepen);
-  for (const w of ['gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie']) {
+  for (const w of ['auto', 'ploeg', 'mail', 'gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie']) {
     assert.ok(tekst.includes(`${w} mama`), w);
     assert.ok(!tekst.includes(`${w} ander`), w);
   }
@@ -228,7 +236,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   assert.equal(van('Vergoedingen')[0].euro, 12.5);
   assert.deepEqual(van('Selecties'), [{ wedstrijd: '2026-10-01 10:00 tegen Diest' }], 'een klad hoor je niet hier te lezen');
   assert.equal(van('Familie').length, 2, 'niet de andere ouder van je kind');
-  for (const n of ['Rollen', 'Ploegen', 'Aanwezigheden', 'Taken bij een wedstrijd', 'Berichten', 'Mijn club', 'Fluiten: beschikbaar', 'Vergoedingen', 'Toestellen voor meldingen']) {
+  assert.equal(van('Berichten').length, 2, 'de weggeklikte mededeling en de mail die niet aankwam');
+  for (const n of ['Rollen', 'Ploegen', 'Aanwezigheden', 'Taken bij een wedstrijd', 'Mijn club', 'Fluiten: beschikbaar', 'Vergoedingen', 'Toestellen voor meldingen']) {
     assert.equal(van(n).length, 1, n);
   }
 });

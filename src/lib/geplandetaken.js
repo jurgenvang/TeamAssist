@@ -32,7 +32,7 @@ import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
 import { zoekReistijden } from './reistijd.js';
 import { werkAfwezighedenBij } from './afwezigheid.js';
-import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisBondaccountsOp, verwijderInactievePersonenOp } from './opkuis.js';
+import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisBondaccountsOp, kuisInvoerOp, verwijderInactievePersonenOp } from './opkuis.js';
 
 const OFFICIALS_AUTOMATISCH = [
   'woensdagregel', 'woensdag-terugval', 'avondcontrole', 'herinnering-avond', 'herinnering-ochtend', 'weekoverzicht',
@@ -155,6 +155,7 @@ export async function voerGeplandeTakenUit(gepland, db, env) {
     await voerOpkuisFunctieUit(db, env, 'opkuis-berichten', kuisBerichtenOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-redenen', (d) => kuisRedenenOp(d));
     await voerOpkuisFunctieUit(db, env, 'opkuis-wachtrij', kuisWachtrijOp);
+    await voerOpkuisFunctieUit(db, env, 'opkuis-invoer', kuisInvoerOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-bondaccounts', kuisBondaccountsOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-personen', verwijderInactievePersonenOp);
   }

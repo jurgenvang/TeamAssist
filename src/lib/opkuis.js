@@ -81,7 +81,15 @@ export async function kuisRedenenOp(db, vandaag = new Date().toISOString().slice
   // Een langere afwezigheid (0.72.0) is niets anders dan een reden met datums.
   await db.prepare(`UPDATE aanwezigheden SET afwezigheid_id = NULL WHERE afwezigheid_id IN (SELECT id FROM afwezigheden WHERE tot < ?)`).bind(grens).run();
   const perioden = await db.prepare(`DELETE FROM afwezigheden WHERE tot < ?`).bind(grens).run();
-  return (uit.meta?.changes ?? 0) + (perioden.meta?.changes ?? 0);
+  // Wie met wie reed en wie naar het ploegfeest kwam (0.88.0): ook dat heeft de club daarna niet meer nodig.
+  const rest = [
+    `DELETE FROM vervoer_passagiers WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
+    `DELETE FROM vervoer_autos WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
+    `DELETE FROM activiteit_antwoorden WHERE activiteit_id IN (SELECT id FROM activiteiten WHERE coalesce(tot, datum) < ?)`,
+  ];
+  let extra = 0;
+  for (const sql of rest) extra += (await db.prepare(sql).bind(grens).run()).meta?.changes ?? 0;
+  return (uit.meta?.changes ?? 0) + (perioden.meta?.changes ?? 0) + extra;
 }
 
 /**
@@ -94,6 +102,16 @@ export async function kuisWachtrijOp(db) {
     .bind(`-${WACHTRIJ_DAGEN} days`)
     .run();
   return uit.meta?.changes ?? 0;
+}
+
+/**
+ * Een opgeladen ledenbestand (0.88.0): wat ervoor stond, is na dertig dagen niet meer
+ * terug te zetten. Een mail die niet aankwam, blijft even lang als de berichten.
+ */
+export async function kuisInvoerOp(db) {
+  const a = await db.prepare(`DELETE FROM ledenbestand_invoer WHERE tijdstip < datetime('now', '-30 days')`).run();
+  const b = await db.prepare(`DELETE FROM mail_problemen WHERE tijdstip < datetime('now', ?)`).bind(`-${BERICHTEN_DAGEN} days`).run();
+  return (a.meta?.changes ?? 0) + (b.meta?.changes ?? 0);
 }
 
 /**
@@ -132,6 +150,9 @@ export async function verwijderInactievePersonenOp(db) {
 
   let aantal = 0;
   for (const { id } of inactief.results ?? []) {
+    // Ook bij het aanmeldsysteem weg (S14, 0.88.0): eerst onthouden, want na het wissen is het nummer weg.
+    await db.prepare(`INSERT INTO te_wissen_accounts (sub) SELECT sub FROM accounts WHERE persoon_id = ? ON CONFLICT DO NOTHING`).bind(id).run();
+    await db.prepare(`DELETE FROM mail_problemen WHERE email = (SELECT lower(email) FROM personen WHERE id = ?)`).bind(id).run();
     await db.prepare(`DELETE FROM accounts WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM team_spelers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM rollen WHERE persoon_id = ?`).bind(id).run();
@@ -156,6 +177,15 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM officials_voorkeuren WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM bond_accounts WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM mijnclub_ploegen WHERE persoon_id = ?`).bind(id).run();
+    // Sinds 0.88.0. Zijn auto gaat weg, en daarmee ook wie erin zat (ON DELETE CASCADE).
+    await db.prepare(`DELETE FROM vervoer_passagiers WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM vervoer_autos WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM activiteit_antwoorden WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE activiteit_antwoorden SET door = NULL WHERE door = ?`).bind(id).run();
+    await db.prepare(`UPDATE activiteiten SET gemaakt_door = NULL WHERE gemaakt_door = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM coach_vast WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM ouder_vragen WHERE kind_id = ? OR aanvrager_id = ?`).bind(id, id).run();
+    await db.prepare(`UPDATE personen SET foto_door = NULL WHERE foto_door = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 
     // Sinds 0.72.0: de langere afwezigheden, en zijn spoor in die van zijn kind.
