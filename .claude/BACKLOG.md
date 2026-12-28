@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.89.0** (op `main` sinds 28 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.90.0** (op `main` sinds 28 december 2026)
 
 ---
 
@@ -21,7 +21,6 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.90.0** — klaar op de branch, niet op `main`: S40 en een vervallen token dat niet langer als fout in het logboek staat. Geen SQL. Wacht op het akkoord van Jurgen.
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
   terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
   staat op beide plaatsen en is getest met een lege lijst (28 december 2026).
