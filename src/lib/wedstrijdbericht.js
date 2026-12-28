@@ -13,6 +13,8 @@ import { totActiviteit } from './maildienst.js';
 import { verwittigBundel } from './verwittigen.js';
 import { werkAfwezighedenBij } from './afwezigheid.js';
 import { appAdres } from './adres.js';
+import { afspraken } from './reistijd.js';
+import { afspraakTekst } from '../../public/js/afspraak.js';
 import { brusselMoment, dagTekst } from './klok.js';
 
 const ploegNaam = (w) => w.ploeg.naam_kort || w.ploeg.naam;
@@ -50,6 +52,8 @@ function teDoen(w, als, app) {
 export function tekstWedstrijden(lijst, app) {
   const stuk = ({ w, als }) => [
     `${duel(w)}\nNieuw: ${regel(w)}\nWas: ${regel(w.was)}${(w.was.tegenstander ?? '') !== (w.tegenstander ?? '') && w.was.tegenstander ? ` tegen ${w.was.tegenstander}` : ''}`,
+    // Een official en wie enkel een taak heeft, volgen hun eigen uur.
+    ...((als.has('speler') || als.has('begeleiding')) && moetNogKomen(w) && w.afspraak ? [afspraakTekst(w.afspraak)] : []),
     ...teDoen(w, als, app),
   ].join('\n');
   const een = lijst.length === 1;
@@ -131,6 +135,9 @@ export async function meldWedstrijden(ctx, lijst, { officials = true } = {}) {
   }
   if (!vanPersoon.size) return { per, verstuurd: 0 };
   const app = await appAdres(db);
+  // Met het nieuwe uur en de nieuwe zaal: alles is al bewaard.
+  const uur = await afspraken(db, lijst.map((w) => w.id));
+  for (const w of lijst) w.afspraak = uur.get(w.id) ?? null;
   const berichten = [...vanPersoon].map(([persoon_id, van]) => ({
     persoon_id,
     ...tekstWedstrijden(van, app),

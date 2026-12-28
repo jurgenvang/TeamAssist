@@ -75,11 +75,13 @@ test('een andere dag: spelers, ouders, begeleiding en wie een taak heeft; het an
   assert.deepEqual(aan, ['ada@x.be', 'coach@x.be', 'klok@x.be', 'mama@x.be'], 'de official krijgt het van YOAssist');
   assert.equal(oproepen, 1, 'één oproep voor iedereen');
   assert.match(van('ada@x.be').subject, /^Wedstrijd verplaatst: U14 A, nu .* om 14:00$/);
-  assert.match(van('ada@x.be').text, /U14 A tegen Lier\nNieuw: .*14:00, Ter Bank\nWas: .*10:30, Ter Bank\nEen eerder antwoord telt niet meer\. Zeg opnieuw of je komt: https:/);
+  assert.match(van('ada@x.be').text, /U14 A tegen Lier\nNieuw: .*14:00, Ter Bank\nWas: .*10:30, Ter Bank\nTer plaatse om 13:15\.\nEen eerder antwoord telt niet meer\. Zeg opnieuw of je komt: https:/);
   assert.match(van('mama@x.be').subject, /^Voor Kim: /);
   assert.match(van('coach@x.be').text, /selectie is niet meer gepubliceerd/);
   assert.doesNotMatch(van('coach@x.be').text, /eerder antwoord|taak/);
+  assert.match(van('coach@x.be').text, /Ter plaatse om 13:15/);
   assert.match(van('klok@x.be').text, /Je hebt een taak/);
+  assert.doesNotMatch(van('klok@x.be').text, /Ter plaatse/);
   assert.equal(antwoord(), null);
   assert.equal(antwoord('training'), 'aanwezig', 'de training met hetzelfde nummer blijft');
   assert.deepEqual(rij(`SELECT selectie_gepubliceerd AS p, datum, begin FROM wedstrijden WHERE wedstrijd_guid = 'W1'`), { p: 0, datum: dag(8), begin: '14:00' });

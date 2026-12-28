@@ -6,6 +6,7 @@
 --
 -- De volgorde van de DROP's is omgekeerd aan die van de foreign keys.
 
+DROP TABLE IF EXISTS reistijden;
 DROP TABLE IF EXISTS gewiste_personen;
 DROP TABLE IF EXISTS officials_vbl_lijsten;
 DROP TABLE IF EXISTS officials_volg_wedstrijden;
@@ -228,6 +229,9 @@ CREATE TABLE teams (
   -- Krijgt wie nog niet antwoordde één herinnering, de avond voor de dag waarop
   -- de opgavetermijn sluit (0.56.0)? Standaard uit: de begeleiding zet het aan.
   herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
+  -- Hoeveel minuten voor een wedstrijd is de ploeg ter plaatse (0.82.0)? 0: de
+  -- app toont geen uur van afspraak.
+  afspraak_minuten INTEGER NOT NULL DEFAULT 45 CHECK (afspraak_minuten BETWEEN 0 AND 180),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -1180,4 +1184,26 @@ CREATE INDEX idx_officials_vbl_lijsten_weekend ON officials_vbl_lijsten (weekend
 CREATE TABLE gewiste_personen (
   id       TEXT PRIMARY KEY,
   gewist_op TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ---------------------------------------------------------------------------
+-- De zalen waar een ploeg op verplaatsing speelt, en hoe ver ze zijn (0.82.0)
+-- ---------------------------------------------------------------------------
+-- Eén rij per zaal van de bond. Een rijtijd opzoeken kost een oproep bij een
+-- dienst van buitenaf, dus gebeurt dat één keer. `bron = 'club'`: iemand vulde de
+-- minuten zelf in, en dan blijft de app eraf.
+CREATE TABLE reistijden (
+  acc_guid  TEXT PRIMARY KEY,
+  naam      TEXT,
+  -- De thuisploeg van de wedstrijd: bij die club geeft de bond het adres.
+  club_guid TEXT,
+  adres     TEXT,
+  lon       REAL,
+  lat       REAL,
+  minuten   INTEGER CHECK (minuten BETWEEN 0 AND 600),
+  bron      TEXT NOT NULL DEFAULT 'dienst' CHECK (bron IN ('dienst', 'club')),
+  -- Vanaf welk adres gerekend is. Verhuist de club, dan telt de rij niet meer.
+  vanaf     TEXT,
+  gezocht   TEXT,
+  melding   TEXT
 );

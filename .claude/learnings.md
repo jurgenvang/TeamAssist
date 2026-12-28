@@ -298,3 +298,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Zoek in een test nooit een paar letters in versleutelde tekst**: base64 bevat ze af en toe bij toeval (`bondaccount.test.mjs`, 0.80.0).
 - **Rechten van een vorig seizoen blijven bestaan, voor het inkijken.** Wat van vandaag is (een gsm-nummer, een bericht sturen), vraagt ook dat het
   seizoen actief is (0.80.0).
+- **Een dienst van buitenaf krijgt een tabel als tussenstap, en de app werkt ook zonder** (0.82.0): `reistijden` is met de hand in te vullen, en een
+  scherm of bericht wacht nooit op de dienst. Zoek hoogstens een vast aantal per keer op, en onthoud ook wat niet gevonden is, anders vraagt
+  de app het elke ronde opnieuw.
+- **`OrgDetailByGuid` geeft de sporthallen van een club met hun adres** (`accomms`), en het huisnummer kan `null` zijn (0.82.0).

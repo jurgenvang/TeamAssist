@@ -65,6 +65,11 @@ export function takenVoorUur(uur, dag) {
   // Antwoordt de bond nog zoals verwacht (0.73.0)? Overdag: er volgt soms een mail.
   if (uur === 10) taken.push('bondcontrole');
 
+  // De rijtijd naar nieuwe zalen (0.82.0). Verspreid over de dag, telkens een
+  // tiental: een Worker mag maar vijftig oproepen doen, en een verse installatie
+  // heeft er meer dan zestig nodig.
+  if ([11, 13, 15, 17].includes(uur)) taken.push('reistijden');
+
   // Regio (0.37.0): elke ochtend om 5 uur, los van de hoofdcyclus.
   if (uur === 5) taken.push('regio');
   // De eigen aanduidingen van de bond (0.50.0): 45 clubs per keer, in de uren

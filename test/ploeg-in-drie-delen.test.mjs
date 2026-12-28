@@ -130,8 +130,8 @@ test('de instellingen van een ploeg: lezen, bewaren, en enkel wat verandert in h
   const k = zetKlaar();
   const lees = (wie = 'pv', t = 'T1') => k.doe(ploegInstellingenTonen, wie, null, `/x?team=${t}`);
   const bewaar = (b, wie = 'pv') => k.doe(ploegInstellingenBewaren, wie, { team: 'T1', ...b });
-  assert.deepEqual((await lees()).body, { antwoord_training: 1, antwoord_wedstrijd: 1, selectie: false, herinnering: false });
-  const nieuw = { antwoord_training: null, antwoord_wedstrijd: 48, selectie: true, herinnering: true };
+  assert.deepEqual((await lees()).body, { antwoord_training: 1, antwoord_wedstrijd: 1, selectie: false, herinnering: false, afspraak: 45 });
+  const nieuw = { antwoord_training: null, antwoord_wedstrijd: 48, selectie: true, herinnering: true, afspraak: 45 };
   assert.deepEqual((await bewaar(nieuw)).body, nieuw);
   assert.deepEqual((await lees()).body, nieuw);
   assert.deepEqual(k.een(`SELECT opgave_termijn_training_uren AS t, (SELECT selectie_aan FROM teams WHERE guid = 'T2') AS ander FROM teams WHERE guid = 'T1'`), { t: 1, ander: 0 });

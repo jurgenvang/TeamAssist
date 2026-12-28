@@ -328,6 +328,23 @@ Zet de uitkomst als *Secret* bij de Worker. Zonder toont de app dat het nog niet
 ingesteld is. Wijzig je de sleutel later, dan zijn alle bewaarde accounts
 onleesbaar en moet iedereen het zijne opnieuw invullen.
 
+### De rijtijd naar een uitwedstrijd (sinds 0.82.0)
+
+Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
+*Zaalbeheer → Rijtijd naar uitwedstrijden*. Met een sleutel zoekt de app ze op:
+
+1. Maak een gratis account op https://openrouteservice.org en daar een sleutel
+   (*API key*) voor het gratis plan.
+2. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
+   Secrets* → *Add*: type *Secret*, naam `REISTIJD_SLEUTEL`, waarde de sleutel.
+3. In de app: *Configuratie → Instellingen → Vertrekplaats voor een
+   uitwedstrijd*, een volledig adres.
+4. *Zaalbeheer → Rijtijd naar uitwedstrijden → Nu opzoeken*. Daarna doet de app
+   het vier keer per dag zelf, een paar zalen per keer.
+
+Naar buiten gaan enkel de vertrekplaats en de adressen van sporthallen, nooit
+iets over een lid. De rijtijd houdt geen rekening met files.
+
 ### Pushmeldingen (sinds 0.29.0)
 
 ```

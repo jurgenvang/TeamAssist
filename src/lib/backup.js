@@ -17,6 +17,7 @@ export const CLUBTABELLEN = {
   zalen: {},
   zaal_blokken: {},
   zaal_sluitingen: {},
+  reistijden: {},
   periodes: {},
   trainingsreeksen: {},
   trainingen: { opmerking: 'vrije tekst, daar kan een naam in staan' },
@@ -49,7 +50,7 @@ export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaa
 
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
-  'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'bond_account', 'opkuis_vorig_seizoen', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
+  'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'bond_account', 'opkuis_vorig_seizoen', 'vertrekplaats', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
   'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen',
 ];
 

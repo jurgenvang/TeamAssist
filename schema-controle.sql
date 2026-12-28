@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.81.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.82.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -84,6 +84,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'periodes'),
   ('table', 'personen'),
   ('table', 'push_abonnementen'),
+  ('table', 'reistijden'),
   ('table', 'rollen'),
   ('table', 'seizoenen'),
   ('table', 'taak_runs'),
@@ -369,6 +370,17 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('push_abonnementen', 'aangemaakt'),
   ('push_abonnementen', 'laatst_ok'),
   ('push_abonnementen', 'mislukt'),
+  ('reistijden', 'acc_guid'),
+  ('reistijden', 'naam'),
+  ('reistijden', 'club_guid'),
+  ('reistijden', 'adres'),
+  ('reistijden', 'lon'),
+  ('reistijden', 'lat'),
+  ('reistijden', 'minuten'),
+  ('reistijden', 'bron'),
+  ('reistijden', 'vanaf'),
+  ('reistijden', 'gezocht'),
+  ('reistijden', 'melding'),
   ('rollen', 'id'),
   ('rollen', 'persoon_id'),
   ('rollen', 'rol'),
@@ -409,6 +421,7 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('teams', 'aangemaakt'),
   ('teams', 'officials'),
   ('teams', 'herinnering_opgave'),
+  ('teams', 'afspraak_minuten'),
   ('trainingen', 'id'),
   ('trainingen', 'team_guid'),
   ('trainingen', 'seizoen'),
@@ -509,7 +522,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.81.0' AS naam
+       'structuur versie 0.82.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

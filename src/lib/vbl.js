@@ -194,6 +194,8 @@ export function leesWedstrijden(data, ploegGuid) {
       begin_ruw: w.beginTijd ?? null,
       locatie_tekst: w.accNaam ?? null,
       vbl_acc_guid: w.accGUID ?? null,
+      // De club van de thuisploeg: daar staat het adres van de zaal (0.82.0).
+      thuisclub: /^BVBL\d{4}/.exec(String(w.tTGUID ?? ''))?.[0] ?? null,
       uitslag: w.uitslag ? String(w.uitslag).trim() : null,
       gespeeld: w.gespeeld === 'G',
       scheidsrechters: Array.isArray(w.wedOff) ? w.wedOff : [],

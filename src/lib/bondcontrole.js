@@ -36,7 +36,7 @@ const WEDSTRIJDWAARDEN = {
  * veld eruit moet zien, op het hoogste niveau. `stil`: niet melden als het stuk is.
  */
 export const OPROEPEN = [
-  { naam: 'OrgDetailByGuid', waarvoor: 'ploegen ophalen', url: ({ club }) => orgDetailUrl(club), velden: ['naam', 'teams', 'teams.guid', 'teams.naam'] },
+  { naam: 'OrgDetailByGuid', waarvoor: 'ploegen ophalen', url: ({ club }) => orgDetailUrl(club), velden: ['naam', 'teams', 'teams.guid', 'teams.naam', 'accomms.guid', 'accomms.adres.straat', 'accomms.adres.huisNr', 'accomms.adres.postcode', 'accomms.adres.plaats'] },
   {
     naam: 'RelatiesByOrgGuid', waarvoor: 'spelers en staf ophalen', url: ({ club }) => relatiesUrl(club),
     velden: ['relGuid', 'lidNr', 'naam', 'vnaam', 'gebdat', 'teams', 'teams.teamGuid', 'teams.info'],

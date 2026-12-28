@@ -26,6 +26,11 @@ export const INSTELBAAR = {
     techniek: true, soort: 'adres', groep: 'Club', naam: 'Adres van de app', standaard: STANDAARD,
     uitleg: 'Staat in elke mail. Verhuist de app, open ze dan op het nieuwe adres, meld je aan en kies daar de knop. Op het oude adres staat dan waar de app nu is.',
   },
+  // Vanaf hier telt de rijtijd naar een uitwedstrijd (0.82.0, src/lib/reistijd.js).
+  vertrekplaats: {
+    soort: 'tekst', groep: 'Club', naam: 'Vertrekplaats voor een uitwedstrijd',
+    uitleg: 'Het volledige adres van de sporthal of parking, met postcode. Vanaf daar rekent de app de rijtijd. De lijst staat bij Zaalbeheer.',
+  },
   bericht_modus: {
     soort: 'keuze',
     groep: 'Berichten',

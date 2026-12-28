@@ -20,6 +20,8 @@ import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
 import { volgerRegels, bundelPerPersoon } from '../../lib/mijnclub.js';
 import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
 import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
+import { afspraakVan } from '../../../public/js/afspraak.js';
+import { onthoudZalen } from '../../lib/reistijd.js';
 import { instellingLezen } from './instellingen.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
@@ -157,7 +159,7 @@ async function verwerkPloeg(ctx, ploeg, seizoen, uitvoeren, periodes) {
     rij: { ...w, id: w.was.id, ploeg, antwoorden: ploeg.opgave_toegelaten_wedstrijd === 1, selectie: ploeg.selectie_aan === 1 && w.was.selectie_gepubliceerd === 1 },
     opdracht: wijzig(w),
   }));
-  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan, meldbaar };
+  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan, meldbaar, uit: gevonden };
 }
 
 /**
@@ -237,10 +239,12 @@ export async function wedstrijdenSync(ctx) {
   const periodes = await stillePeriodes(db);
   const uitslagen = [];
   const teMelden = [];
+  const gezien = [];
   for (const ploeg of ploegen) {
     try {
-      const { meldbaar = [], ...uit } = await verwerkPloeg(ctx, ploeg, seizoen.code, uitvoeren, periodes);
+      const { meldbaar = [], uit: gevonden = [], ...uit } = await verwerkPloeg(ctx, ploeg, seizoen.code, uitvoeren, periodes);
       teMelden.push(...meldbaar);
+      gezien.push(...gevonden);
       uitslagen.push(uit);
     } catch (e) {
       uitslagen.push({ ploeg: ploeg.guid, naam: ploeg.naam, status: 'fout', melding: e.message });
@@ -261,6 +265,7 @@ export async function wedstrijdenSync(ctx) {
 
   if (uitvoeren) {
     await verwerkMeldbaar(ctx, teMelden);
+    await onthoudZalen(db, gezien);
     await verwittigVolgers(ctx, ploegen, uitslagen);
     await logSchrijf(db, {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',
@@ -282,14 +287,17 @@ export async function wedstrijdenTonen(ctx) {
   const rijen = await db
     .prepare(
       // De naam van de ploeg erbij, voor de kaart (T21).
-      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort
+      `SELECT w.*, t.naam AS ploeg_naam, t.naam_kort, t.afspraak_minuten, rt.minuten AS reistijd
          FROM wedstrijden w
          LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
+         LEFT JOIN reistijden rt ON rt.acc_guid = w.vbl_acc_guid
         WHERE w.team_guid = ? AND w.seizoen = ?
         ORDER BY w.datum, w.begin`
     )
     .bind(team, seizoen.code)
     .all();
 
-  return json({ wedstrijden: rijen.results ?? [] });
+  return json({
+    wedstrijden: (rijen.results ?? []).map(({ afspraak_minuten, reistijd, ...w }) => ({ ...w, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }) })),
+  });
 }

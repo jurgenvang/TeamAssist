@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS reistijden;
 DROP TABLE IF EXISTS gewiste_personen;
 DROP TABLE IF EXISTS officials_vbl_lijsten;
 DROP TABLE IF EXISTS officials_volg_wedstrijden;
@@ -134,6 +135,7 @@ CREATE TABLE teams (
   aangemaakt     TEXT NOT NULL DEFAULT (datetime('now')),
   officials      INTEGER NOT NULL DEFAULT 1 CHECK (officials IN (0, 1)),
   herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
+  afspraak_minuten INTEGER NOT NULL DEFAULT 45 CHECK (afspraak_minuten BETWEEN 0 AND 180),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -752,4 +754,18 @@ CREATE INDEX idx_officials_vbl_lijsten_weekend ON officials_vbl_lijsten (weekend
 CREATE TABLE gewiste_personen (
   id       TEXT PRIMARY KEY,
   gewist_op TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE reistijden (
+  acc_guid  TEXT PRIMARY KEY,
+  naam      TEXT,
+  club_guid TEXT,
+  adres     TEXT,
+  lon       REAL,
+  lat       REAL,
+  minuten   INTEGER CHECK (minuten BETWEEN 0 AND 600),
+  bron      TEXT NOT NULL DEFAULT 'dienst' CHECK (bron IN ('dienst', 'club')),
+  vanaf     TEXT,
+  gezocht   TEXT,
+  melding   TEXT
 );

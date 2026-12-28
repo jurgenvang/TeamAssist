@@ -20,7 +20,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { kaart, gegroepeerd, sectieKop, statusRegel, gaatNietDoor, dagTitel } from '../kaart.js';
+import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
@@ -128,7 +128,7 @@ export function ploegItem(it) {
     uitslag: it.uitslag,
     forfait: it.forfait,
     toestand: gaatNietDoor(it) ? 'weg' : null,
-    inhoud: statusRegel(it),
+    inhoud: statusRegel(it) + afspraakRegel(it),
     acties: `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`,
   });
 }
@@ -137,6 +137,8 @@ function item(it, gezin) {
   const inhoud = [];
   if (it.soort === 'taak') inhoud.push(`<div class="wed-refs"><span class="ref-plaats gevuld${it.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${veilig(it.taak_naam)}</span></div>`);
   inhoud.push(statusRegel(it));
+  // Wie er niet bij is, hoeft geen uur te onthouden.
+  if (it.soort === 'wedstrijd' && it.geselecteerd !== false && !it.uitgesloten && it.opgave_status !== 'afwezig') inhoud.push(afspraakRegel(it));
   if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({

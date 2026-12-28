@@ -15,6 +15,7 @@ import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { dagTekst } from '../lib/klok.js';
 import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, stempel, SLEUTEL } from '../lib/ics.js';
 import { agendaVan } from './agenda.js';
+import { afspraakTekst } from '../../public/js/afspraak.js';
 
 const PAD = '/api/kalender/alles/';
 
@@ -40,6 +41,8 @@ export function afspraken({ agenda, begeleiding }) {
     const sleutel = `${it.bond ? 'bond' : it.soort}-${it.id}`;
     if (!per.has(sleutel)) per.set(sleutel, { sleutel, it, wie: [] });
     const a = per.get(sleutel);
+    // Eén kind op de selectie en het andere niet: dan telt wie wel mee moet.
+    if (a.it.geselecteerd === false && it.geselecteerd !== false) a.it = it;
     if (wie) a.wie.push(wie);
   };
   for (const it of agenda) zet(it, it.voor.ik ? 'ik' : it.voor.kort);
@@ -53,6 +56,8 @@ export function afspraken({ agenda, begeleiding }) {
       const uitleg = [
         it.status === 'verplaatst' && it.oorspronkelijke_datum && it.oorspronkelijke_datum !== it.datum ? `Verplaatst van ${dagTekst(it.oorspronkelijke_datum)}.` : '',
         it.opmerking || '',
+        // Wie er niet bij is, hoeft er ook niet te staan.
+        !weg && it.geselecteerd !== false ? afspraakTekst(it.afspraak) : '',
         it.opkomst ? `Aanwezig op het terrein om ${it.opkomst}.` : '',
       ].filter(Boolean).join('\n');
       return {

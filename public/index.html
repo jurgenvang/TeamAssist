@@ -35,6 +35,7 @@
 <link rel="modulepreload" href="/js/huisstijl.js">
 <link rel="modulepreload" href="/js/schermen/trainingen.js">
 <link rel="modulepreload" href="/js/schermen/zaalbeheer.js">
+<link rel="modulepreload" href="/js/schermen/reistijden.js">
 <link rel="modulepreload" href="/js/schermen/aanmelden-als.js">
 <link rel="modulepreload" href="/js/schermen/testrol.js">
 <link rel="modulepreload" href="/js/schermen/berichten.js">
@@ -64,6 +65,7 @@
 <link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
+<link rel="modulepreload" href="/js/afspraak.js">
 <!-- modules:einde -->
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
      iPhone is dat de enige weg naar meldingen. -->
@@ -369,6 +371,9 @@
             <p class="klein">Eén bericht, om 19 uur op de avond voor de dag waarop het antwoorden sluit.</p>
             <label class="vinkregel"><input type="checkbox" id="selectieaan"> Wij werken met een selectie voor wedstrijden</label>
             <p class="klein">Bij elke wedstrijd duid je dan aan wie meegaat. Spelers weten het pas als je publiceert.</p>
+            <h3>Afspraak bij een wedstrijd</h3>
+            <label class="veld"><span>Hoelang vooraf is de ploeg ter plaatse?</span><select id="afspraakminuten"></select></label>
+            <p class="klein">Staat bij elke wedstrijd. Op verplaatsing komt het uur van vertrek erbij, als de club de rijtijd kent.</p>
             <form><button type="button" id="ploeginstellingenbewaren">Bewaren</button></form>
           </div>
           <div id="instellingenmelding" class="melding" hidden></div>
@@ -662,6 +667,18 @@
           <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th></tr></thead>
           <tbody id="sluitingenlijf"></tbody>
         </table>
+      </details>
+
+      <details id="reistijddeel">
+        <summary>Rijtijd naar uitwedstrijden</summary>
+        <p class="klein">
+          Vanaf de vertrekplaats van de club, zonder files. De app zoekt de rijtijd zelf op en toont daarmee het
+          uur van vertrek. Klopt een tijd niet, vul ze dan zelf in. Maak het vak leeg om ze opnieuw te laten opzoeken.
+        </p>
+        <p id="reistijdstand" class="klein"></p>
+        <button type="button" class="stil" id="reistijdopzoeken">Nu opzoeken</button>
+        <div id="reistijdmelding" class="melding" role="status" hidden></div>
+        <div id="reistijdlijst"></div>
       </details>
 
       <details>

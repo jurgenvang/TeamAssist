@@ -14,6 +14,7 @@
 
 import { veilig } from './hulp.js';
 import { dagVan, maandLabel, forfaitTekst } from './officials-hulp.js';
+import { afspraakTekst } from './afspraak.js';
 
 export const SOORTEN = {
   training: 'Training',
@@ -106,6 +107,12 @@ export function statusRegel(a) {
     ? ` van ${dagTitel(a.oorspronkelijke_datum)}` : '';
   const tekst = `${STATUS[a.status] ?? a.status}${van}${a.opmerking ? ` — ${a.opmerking}` : ''}`;
   return `<p class="${gaatNietDoor(a) ? 'gaat-niet-door' : 'verplaatst'}">${veilig(tekst)}</p>`;
+}
+
+/** Hoe laat de ploeg er is en vertrekt (0.82.0). Leeg bij een wedstrijd die niet doorgaat. */
+export function afspraakRegel(a) {
+  if (!a.afspraak || gaatNietDoor(a) || a.forfait) return '';
+  return `<p class="afspraak">${veilig(afspraakTekst(a.afspraak))}</p>`;
 }
 
 /** De kop van een sectie, zoals in YOAssist: hoofdletters, een lijn, het aantal rechts. */

@@ -95,6 +95,11 @@ db._sqlite.exec(`
     ('HAND-1', '${C}G12  1', '2026-27', '${dag(6)}', '10:00', 1, 'Haacht (oefenwedstrijd)', 'Sporthal Ter Bank', 'A1', NULL),
     ('HAND-2', '${C}G14  1', '2026-27', '${dag(3)}', '09:30', 0, 'Kersttoernooi Koninklijke Basketbalclub Aarschot', 'Sporthal Demervallei', NULL, NULL);
   UPDATE wedstrijden SET bron = 'handmatig' WHERE wedstrijd_guid LIKE 'HAND-%';
+  -- De rijtijd (0.82.0): opgezocht, en een die de dienst niet kent.
+  INSERT INTO reistijden (acc_guid, naam, club_guid, adres, minuten, vanaf, melding) VALUES
+    ('A9', 'Sporthal Lange Munte', 'BVBL1111', 'Bad Godesberglaan 22, 8500 Kortrijk', 83, 'Philipssite 6, 3001 Heverlee', NULL),
+    ('A7', 'Sporthal De Zeven Zillen Sint-Katelijne-Waver', 'BVBL1112', 'Wilsonstraat 100, 2860 Sint-Katelijne-Waver', NULL, NULL, 'de reisdienst kent dit adres niet');
+  INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('vertrekplaats', 'Philipssite 6, 3001 Heverlee');
   INSERT INTO officials_wedstrijd (wedstrijd_id, cat_code, off_aantal, off_namen, scope, scope_reden, forfait)
     SELECT id, substr(team_guid, 9, 3),
       CASE wedstrijd_guid WHEN 'M5' THEN 1 WHEN 'M6' THEN 2 ELSE 0 END,
@@ -462,6 +467,11 @@ for (const t of tabs) {
   if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { x.open = true; }));
   await foto(`tab-${t}`);
   if (t === 'zaalbeheer') {
+    // De rijtijd zelf invullen (0.82.0).
+    const zeg = async (stap) => { await p.waitForTimeout(400); console.log(`  rijtijd ${stap}: ${await p.$eval('#reistijdmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
+    await p.waitForSelector('#reistijdlijst form'); console.log(`  rijtijd: ${await p.$eval('#reistijdstand', (x) => x.innerText)} (${await p.$$eval('#reistijdlijst form', (x) => x.length)} zalen)`);
+    await p.fill('#reistijdlijst [data-acc="A7"] input', '25'); await p.click('#reistijdlijst [data-acc="A7"] button'); await zeg('zelf ingevuld');
+    await p.locator('#reistijddeel').screenshot({ path: `${UIT}/reistijden.png` });
     // Eén zaal kiezen, een blok wijzigen, er een bijzetten en weer weghalen (0.61.0).
     const meld = async (stap) => { await p.waitForTimeout(400); console.log(`  zaal ${stap}: ${await p.$eval('#zalenmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });

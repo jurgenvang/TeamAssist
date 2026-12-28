@@ -18,7 +18,7 @@ const TAAK = {
   'vakanties-sync': 'Schoolvakanties ophalen', 'feestdagen-sync': 'Feestdagen ophalen',
   'opkuis-logboek': 'Logboek opkuisen', 'opkuis-taak_runs': 'Oude taakruns opkuisen',
   'opkuis-berichten': 'Berichten opkuisen', 'opkuis-personen': 'Inactieve personen opkuisen',
-  mails: 'Wachtende mails versturen',
+  mails: 'Wachtende mails versturen', reistijden: 'Rijtijd naar uitwedstrijden opzoeken',
   'opkuis-redenen': 'Redenen van afwezigheid opkuisen', afwezigheden: 'Langere afwezigheden aanvullen', 'opkuis-bondaccounts': 'Accounts van de bond opkuisen', 'opkuis-wachtrij': 'Onbekende aanmeldingen opkuisen',
   woensdagregel: 'Woensdagregel', 'woensdag-terugval': 'Woensdag: terugval', avondcontrole: 'Avondcontrole',
   'herinnering-avond': 'Herinnering avond', 'herinnering-ochtend': 'Herinnering ochtend', weekoverzicht: 'Weekoverzicht',

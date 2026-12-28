@@ -11,12 +11,14 @@ import { logSchrijf } from '../../lib/logboek.js';
 // Verder dan twee weken vooraf sluiten heeft geen zin, en de herinnering kijkt
 // maar drie weken vooruit (opgaveherinnering.js).
 export const MAX_TERMIJN_UREN = 14 * 24;
+// Hoelang vooraf ter plaatse bij een wedstrijd (0.82.0). 0: geen uur tonen.
+export const MAX_AFSPRAAK = 180;
 
 const lees = (db, team, seizoen) =>
   db
     .prepare(
       `SELECT opgave_toegelaten_training, opgave_termijn_training_uren, opgave_toegelaten_wedstrijd,
-              opgave_termijn_wedstrijd_uren, selectie_aan, herinnering_opgave
+              opgave_termijn_wedstrijd_uren, selectie_aan, herinnering_opgave, afspraak_minuten
          FROM teams WHERE guid = ? AND seizoen = ?`
     )
     .bind(team, seizoen)
@@ -28,6 +30,7 @@ const vorm = (r) => ({
   antwoord_wedstrijd: r.opgave_toegelaten_wedstrijd === 1 ? r.opgave_termijn_wedstrijd_uren : null,
   selectie: r.selectie_aan === 1,
   herinnering: r.herinnering_opgave === 1,
+  afspraak: r.afspraak_minuten,
 });
 
 /** GET /api/admin/ploeg/instellingen?team= */
@@ -65,6 +68,11 @@ export async function ploegInstellingenBewaren(ctx) {
     nieuw[veld] = body[veld];
   }
 
+  if (body.afspraak !== undefined) {
+    if (!(Number.isInteger(body.afspraak) && body.afspraak >= 0 && body.afspraak <= MAX_AFSPRAAK)) return fout(400, `de afspraak moet tussen 0 en ${MAX_AFSPRAAK} minuten vooraf liggen`);
+    nieuw.afspraak = body.afspraak;
+  }
+
   const anders = Object.keys(nieuw).filter((k) => nieuw[k] !== oud[k]);
   if (!anders.length) return json(nieuw);
   // Wie het vragen uitzet, houdt zijn termijn: zet hij het weer aan met een
@@ -73,18 +81,18 @@ export async function ploegInstellingenBewaren(ctx) {
     .prepare(
       `UPDATE teams SET opgave_toegelaten_training = ?, opgave_termijn_training_uren = coalesce(?, opgave_termijn_training_uren),
               opgave_toegelaten_wedstrijd = ?, opgave_termijn_wedstrijd_uren = coalesce(?, opgave_termijn_wedstrijd_uren),
-              selectie_aan = ?, herinnering_opgave = ?
+              selectie_aan = ?, herinnering_opgave = ?, afspraak_minuten = ?
         WHERE guid = ? AND seizoen = ?`
     )
     .bind(
       nieuw.antwoord_training === null ? 0 : 1, nieuw.antwoord_training, nieuw.antwoord_wedstrijd === null ? 0 : 1, nieuw.antwoord_wedstrijd,
-      nieuw.selectie ? 1 : 0, nieuw.herinnering ? 1 : 0, team, seizoen.code
+      nieuw.selectie ? 1 : 0, nieuw.herinnering ? 1 : 0, nieuw.afspraak, team, seizoen.code
     )
     .run();
-  const tekst = (v) => (v === null ? 'niet vragen' : v === true ? 'aan' : v === false ? 'uit' : `${v} uur`);
+  const tekst = (k, v) => (k === 'afspraak' ? `${v} minuten` : v === null ? 'niet vragen' : v === true ? 'aan' : v === false ? 'uit' : `${v} uur`);
   await logSchrijf(db, {
     soort: 'beheer', wie: persoon.id, wat: 'instellingen van een ploeg gewijzigd',
-    details: `${team}: ${anders.map((k) => `${k.replace('_', ' ')} ${tekst(oud[k])} → ${tekst(nieuw[k])}`).join(', ')}`,
+    details: `${team}: ${anders.map((k) => `${k.replace('_', ' ')} ${tekst(k, oud[k])} → ${tekst(k, nieuw[k])}`).join(', ')}`,
   });
   return json(nieuw);
 }

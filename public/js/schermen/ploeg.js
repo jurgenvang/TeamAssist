@@ -7,7 +7,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
-import { gegroepeerd } from '../kaart.js';
+import { gegroepeerd, afspraakRegel } from '../kaart.js';
 import { lijst } from './agenda.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
 import { openWijzigen } from './training-wijzigen.js';
@@ -83,7 +83,7 @@ export function programmaHtml({ trainingen = [], wedstrijden = [], mag = {}, vra
     // Kan deze training nog gewijzigd worden? De route kijkt het zelf ook na.
     wijzigen: a.soort === 'training' && mag.wijzigen === true && new Date(`${a.datum}T${a.begin}:00`) > nu,
     // Een ploeg die niets vraagt, heeft ook geen 'geen antwoord'.
-    extra: a.datum >= vandaag && vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '',
+    extra: a.datum >= vandaag ? afspraakRegel(a) + (vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '') : '',
   });
   const voorbij = items.filter((a) => a.datum < vandaag).reverse();
   return lijst('programma', items.filter((a) => a.datum >= vandaag), teken, alles) +
@@ -127,6 +127,14 @@ export function termijnOpties(waarde) {
     alle.map(([u, tekst]) => `<option value="${u}"${u === waarde ? ' selected' : ''}>${tekst}</option>`).join('');
 }
 
+const AFSPRAKEN = [[0, 'geen uur tonen'], [15, '15 minuten vooraf'], [30, '30 minuten vooraf'], [45, '45 minuten vooraf'], [60, '1 uur vooraf'], [75, '1 uur en 15 minuten vooraf'], [90, '1 uur en 30 minuten vooraf']];
+
+/** Zoals termijnOpties: wat er al staat, blijft kiesbaar. */
+export function afspraakOpties(waarde) {
+  const alle = AFSPRAKEN.some(([m]) => m === waarde) ? AFSPRAKEN : [...AFSPRAKEN, [waarde, `${waarde} minuten vooraf`]].sort((a, b) => a[0] - b[0]);
+  return alle.map(([m, tekst]) => `<option value="${m}"${m === waarde ? ' selected' : ''}>${tekst}</option>`).join('');
+}
+
 async function laadInstellingen() {
   const team = huidigePloeg();
   const uit = await api(`/api/admin/ploeg/instellingen?team=${encodeURIComponent(team)}`);
@@ -139,6 +147,7 @@ async function laadInstellingen() {
   el('termijntraining').innerHTML = termijnOpties(uit.body.antwoord_training);
   el('termijnwedstrijd').innerHTML = termijnOpties(uit.body.antwoord_wedstrijd);
   el('selectieaan').checked = uit.body.selectie;
+  el('afspraakminuten').innerHTML = afspraakOpties(uit.body.afspraak);
   el('herinneringaan').checked = uit.body.herinnering;
 }
 
@@ -150,6 +159,7 @@ async function bewaarInstellingen() {
     antwoord_wedstrijd: uren('termijnwedstrijd'),
     selectie: el('selectieaan').checked,
     herinnering: el('herinneringaan').checked,
+    afspraak: Number(el('afspraakminuten').value),
   });
   toon('instellingenmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
 }

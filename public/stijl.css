@@ -724,6 +724,15 @@ ul.lijst li.fout b { color: var(--accent); }
    duim, en enkel de gekozen knop kleurt. */
 .wed-acties { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
 .wed-acties button { width: auto; margin: 0; }
+/* Hoe laat ter plaatse (0.82.0): valt op, maar is geen vraag en dus geen kleur. */
+.afspraak { margin: .5rem 0 0; font-size: .88rem; font-weight: 600; }
+.reistijden { list-style: none; margin: .8rem 0 0; padding: 0; }
+.reistijden li { border-top: 1px solid var(--lijn); padding: .6rem 0; }
+.reistijden form { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: 0; }
+.reistijden form > span { flex: 1 1 14rem; min-width: 0; }
+.reistijden form > span .klein { display: block; }
+.reistijden input { width: 5rem; margin: 0; padding: .5rem; font: inherit; color: var(--inkt); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 8px; }
+.reistijden button { width: auto; margin: 0; }
 .vrije-taken { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--lijn); }
 .vrije-taken button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
 .keuze { flex: 1; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;

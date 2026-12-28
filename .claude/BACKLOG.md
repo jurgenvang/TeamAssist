@@ -21,6 +21,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.82.0 (afspraak en rijtijd)** — **eerst SQL**: `migratie-0.82.0.sql`, dan `schema-controle.sql`. Daarna de *Vertrekplaats* invullen bij
+  Instellingen, en een sleutel van openrouteservice.org als *Secret* `REISTIJD_SLEUTEL` (stappen in `README.md`). Dan *Zaalbeheer → Rijtijd naar
+  uitwedstrijden → Nu opzoeken* en een paar tijden nakijken: de dienst is nog nooit met een echte sleutel geprobeerd.
 - **0.81.0 (taken door ouders)** — laten nakijken door een ouder: *Mijn agenda*, onder een wedstrijd *Nog iemand nodig voor*. Geen SQL.
 - **0.80.0 (gsm-nummers en berichten)** — nakijken bij *Ploegen → Spelers*. Staat de privacyverklaring al gepubliceerd, zeg de leden dan dat ze
   wijzigde: de begeleiding ziet nu gsm-nummers. Geen SQL.
@@ -151,7 +154,7 @@ is afgesloten, en niet in een druk weekend.
   - **S17** gsm-nummer: de hele begeleiding (COACH, COORD, PLOEGV), enkel voor de eigen ploeg, en het moet in de privacyverklaring staan. Gebouwd in 0.80.0.
   - **S22** bericht aan de ploeg: ook PLOEGV, bij elke ploeg. Gebouwd in 0.80.0.
   - **S18** afspraak bij een wedstrijd: standaard 45 minuten vooraf ter plaatse, aan te passen per ploeg. Bij een uitwedstrijd komt de reistijd
-    erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*).
+    erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*). Gebouwd in 0.82.0.
   - **S19** losse training: de coach voegt ze zelf toe; zaalbeheer en coördinatoren krijgen bericht.
   - **S20** coach meldt zich af: voorlopig niet gekozen.
   - **S35** (nieuw) een rol zaalbeheerder: zalen, uren en sluitingen, en de berichten van S19; ziet geen leden. Zonder zaalbeheerder gaat het
@@ -579,6 +582,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.82.0 | S18 — hoe laat ter plaatse (`teams.afspraak_minuten`, standaard 45, 0 = geen uur) en bij een uitwedstrijd het uur van vertrek. De rijtijd per sporthal staat in `reistijden` (`src/lib/reistijd.js`): adres van de bond, plek en minuten van openrouteservice, vier keer per dag een paar zalen. Besluiten bij het bouwen: werkt ook zonder sleutel, dan vult een beheerder de minuten in; wat hij invult, wijzigt de app niet; het vertrek wordt op vijf minuten naar beneden afgerond; niet te zien voor wie afwezig of niet geselecteerd is. Migratie: `migratie-0.82.0.sql` |
 | 0.81.0 | S7 — ouders nemen in *Mijn agenda* zelf een vrije taak op (recht `team.taak.opnemen`, OUVO). Namen: Tijdopnemer, 24 seconden, DWF/aantekenaar, Ploegafgevaardigde; de codes bleven. Besluiten bij het bouwen: één taak per wedstrijd als je ze zelf neemt; zelf teruggeven tot twee dagen vooraf, daarna *Probleem melden*; de begeleiding kan een taak ook weer vrijmaken, en wie ze had krijgt bericht. Geen SQL |
 | 0.80.0 | S17 — de begeleiding ziet de gsm-nummers van haar ploeg, met bellen en WhatsApp (recht `team.telefoon.bekijken`: COACH, COORD, PLOEGV, ADMIN). Besluiten bij het bouwen: bij een minderjarige ook de ouders, bij een volwassene niet; niet van een vorig seizoen; ook van de begeleiding onderling. In de privacyverklaring. S22 — PLOEGV mag berichten sturen en herinneren. Geen SQL |
 | 0.79.0 | M13 — verplaatst de bond een wedstrijd, dan krijgen ook spelers, ouders en wie een taak heeft bericht (`src/lib/wedstrijdbericht.js`). Andere dag: antwoorden vervallen. Besluiten bij het bouwen: een gepubliceerde selectie wordt dan weer een klad; binnen veertien dagen geldt de stille periode niet; één bericht per persoon per ophaling; officials pas na de overstap. Geen SQL |

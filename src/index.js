@@ -83,6 +83,7 @@ import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, vo
 import {
   zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
+import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/admin/reistijden.js';
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
@@ -354,6 +355,9 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/taken', recht: 'techniek.beheren', doe: takenTonen },
 
   // Zalen: clubbrede infrastructuur, dus enkel wie het systeem beheert.
+  { methode: 'GET', pad: '/api/admin/reistijden', recht: 'systeem.beheren', doe: reistijdenTonen },
+  { methode: 'POST', pad: '/api/admin/reistijden', recht: 'systeem.beheren', doe: reistijdBewaren },
+  { methode: 'POST', pad: '/api/admin/reistijden/opzoeken', recht: 'systeem.beheren', doe: reistijdenOpzoeken },
   { methode: 'GET', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zalenTonen },
   { methode: 'POST', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zaalAanmaken },
   { methode: 'POST', pad: '/api/admin/zalen/blok', recht: 'systeem.beheren', doe: blokAanmaken },

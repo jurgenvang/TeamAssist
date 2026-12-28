@@ -2,6 +2,8 @@
 // vaststellen, iemand vooraf uitsluiten, en een selectie samenstellen en
 // publiceren.
 
+import { afspraakTekst } from '../../../public/js/afspraak.js';
+import { afspraken } from '../../lib/reistijd.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
@@ -37,12 +39,13 @@ async function meldSelectiePublicatie(ctx, wed) {
 
   const beschrijving = wedstrijdBeschrijving(wed);
   const onderwerp = `Selectie bekend — ${beschrijving}`;
+  const afspraak = afspraakTekst((await afspraken(db, [wed.id])).get(wed.id));
 
   const berichten = (roster.results ?? []).map(({ persoon_id }) => ({
     persoon_id,
     onderwerp,
     inhoud: geselecteerdeIds.has(persoon_id)
-      ? `Je staat op de selectie voor de wedstrijd van ${beschrijving}.`
+      ? `Je staat op de selectie voor de wedstrijd van ${beschrijving}.${afspraak ? `\n\n${afspraak}` : ''}`
       : `De selectie voor de wedstrijd van ${beschrijving} is bekend. Je staat er deze keer niet bij.`,
   }));
   if (berichten.length) await verwittigBundel(ctx, berichten, { soort: 'selectie' });

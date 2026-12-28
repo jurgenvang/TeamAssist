@@ -32,8 +32,8 @@ function zetKlaar(actief = OUD) {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('${actief.code}', '${actief.naam}', 1);
     INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, onderwijsgroep, gevolgd, selectie_aan, opgave_toegelaten_training,
-        opgave_toegelaten_wedstrijd, opgave_termijn_training_uren, opgave_termijn_wedstrijd_uren, officials, herinnering_opgave, laatst_gezien)
-      VALUES ('${T}', '${actief.code}', 'Bears G12 A', 'U12 A', 'G12', 'secundair', 1, 1, 0, 0, 5, 48, 0, 1, '2020-01-01');
+        opgave_toegelaten_wedstrijd, opgave_termijn_training_uren, opgave_termijn_wedstrijd_uren, officials, herinnering_opgave, afspraak_minuten, laatst_gezien)
+      VALUES ('${T}', '${actief.code}', 'Bears G12 A', 'U12 A', 'G12', 'secundair', 1, 1, 0, 0, 5, 48, 0, 1, 60, '2020-01-01');
     INSERT INTO teams (guid, seizoen, naam, categorie, bij_bond) VALUES ('${T2}', '${actief.code}', 'Weg bij de bond', 'G14', 0);
     INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('baas', 'Bea', 'Baas', 'b@x.be'), ('cora', 'Cora', 'C', 'c@x.be'),
       ('carl', 'Carl', 'C', NULL), ('vbl', 'Vic', 'B', NULL), ('kind', 'Kim', 'K', NULL);

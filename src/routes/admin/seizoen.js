@@ -24,7 +24,7 @@ const vandaagIso = () => new Date().toISOString().slice(0, 10);
 export const PLOEGKOLOMMEN = [
   'naam', 'naam_kort', 'categorie', 'onderwijsgroep', 'gevolgd', 'selectie_aan',
   'opgave_toegelaten_training', 'opgave_toegelaten_wedstrijd', 'opgave_termijn_training_uren',
-  'opgave_termijn_wedstrijd_uren', 'officials', 'herinnering_opgave',
+  'opgave_termijn_wedstrijd_uren', 'officials', 'herinnering_opgave', 'afspraak_minuten',
 ];
 
 // Enkel wat de club zelf toekende: een coach die van de bond komt, komt met de
