@@ -7,6 +7,7 @@
 // op tijd op de juiste plaats te zijn: nooit waarom iemand afwezig is, en ook
 // niet dat hij uitgesloten is.
 
+import { agendakenmerk } from '../clubs.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { actiefSeizoen } from '../lib/seizoen.js';
@@ -35,7 +36,7 @@ function titel(it) {
  * Bewust geen STATUS:CANCELLED: sommige agenda-apps laten de afspraak dan
  * gewoon verdwijnen, en dan weet je niet of ze ooit bestond.
  */
-export function afspraken({ agenda, begeleiding }) {
+export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
   const per = new Map();
   const zet = (it, wie) => {
     const sleutel = `${it.bond ? 'bond' : it.soort}-${it.id}`;
@@ -63,7 +64,7 @@ export function afspraken({ agenda, begeleiding }) {
       return {
         // Geen adres maar een kenmerk: het blijft zo als de app verhuist, anders staat
         // elke afspraak dubbel in iemands agenda.
-        uid: `${sleutel}@teamassist.clubassist.org`,
+        uid: `${sleutel}@${kenmerk}`,
         datum: it.datum,
         begin: it.uur,
         einde: it.einde ?? null,
@@ -90,7 +91,7 @@ const event = (a, nu) =>
   ].filter(Boolean).join('\r\n');
 
 /** GET /api/kalender/alles/<sleutel>.ics — zonder aanmelden, de sleutel is het bewijs. */
-export async function kalenderAlles({ db, request }) {
+export async function kalenderAlles({ db, env, request }) {
   const ongeldig = () => fout(404, 'deze agendalink is niet (meer) geldig');
   const sleutel = new URL(request.url).pathname.slice(PAD.length).replace(/\.ics$/, '');
   if (!SLEUTEL.test(sleutel)) return ongeldig();
@@ -104,7 +105,7 @@ export async function kalenderAlles({ db, request }) {
   // meer is, ziet die ploeg ook in zijn agenda niet meer.
   const seizoen = await actiefSeizoen(db);
   const events = seizoen
-    ? afspraken(await agendaVan({ db, persoon, rechten: await rechtenVoor(db, persoon.id, seizoen.code), seizoen }, { bondVoorAgenda: true }))
+    ? afspraken(await agendaVan({ db, persoon, rechten: await rechtenVoor(db, persoon.id, seizoen.code), seizoen }, { bondVoorAgenda: true }), agendakenmerk(env?.CLUB))
     : [];
   const nu = stempel();
   return agendaAntwoord({ naam: 'TeamAssist', bestand: 'teamassist.ics', prodid: 'agenda', events: events.map((a) => event(a, nu)) });

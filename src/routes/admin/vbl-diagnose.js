@@ -13,6 +13,7 @@
 // niet voor niets achter een extra handeling, en het wordt gelogd.
 
 import { json, fout } from '../../lib/http.js';
+import { clubGuid } from '../../lib/club.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import {
   haalVbl,
@@ -23,17 +24,17 @@ import {
   zoekPloegGuids,
 } from '../../lib/vbl.js';
 
-async function clubGuid(db) {
-  const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'club_guid'`).first();
-  return rij?.waarde || 'BVBL1125';
-}
-
 export async function vblDiagnose(ctx) {
   const { db, persoon, request } = ctx;
   const url = new URL(request.url);
   const team = url.searchParams.get('team');
   const ruw = url.searchParams.get('ruw') === '1';
-  const club = await clubGuid(db);
+  let club;
+  try {
+    club = await clubGuid(db);
+  } catch (e) {
+    return fout(400, e.message);
+  }
 
   const doel = team ? teamDetailUrl(team) : orgDetailUrl(club);
 

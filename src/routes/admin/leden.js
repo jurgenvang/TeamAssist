@@ -9,6 +9,7 @@
 // Enkel gevolgde ploegen. Een ploeg waar de club niets mee doet, hoeft geen
 // gegevens van minderjarigen in de databank te hebben staan.
 
+import { clubGuid } from '../../lib/club.js';
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { voerBundelUit } from '../../lib/bundel.js';
@@ -258,7 +259,7 @@ export async function ledenSync(ctx) {
 
   let perPloeg;
   try {
-    const club = (await instellingLezen(db, 'club_guid')) || 'BVBL1125';
+    const club = await clubGuid(db);
     perPloeg = leesLeden(await haalVbl(relatiesUrl(club)), ploegen.map((p) => p.guid));
   } catch (e) {
     // Loopt het vanzelf, dan schrijft de geplande taak de logregel al.

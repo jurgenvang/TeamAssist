@@ -16,6 +16,7 @@
 //
 // Enkel verwittigen.js en geplandetaken.js roepen dit aan.
 
+import { mailAfzender } from './club.js';
 import { techniekbeheerders } from './techniek.js';
 import { verstuurMail, verstuurMailBatch } from './mailer.js';
 import { logSchrijf } from './logboek.js';
@@ -211,7 +212,7 @@ export async function verstuurWachtrij({ db, env }) {
   const kies = rijen.filter((r, i) => stand.gebruikt + i < (r.dringend ? stand.dringend : stand.gewoon));
   if (!kies.length || !(await neemPlaats(db, kies.length, DEEL_DRINGEND))) return klaar;
 
-  const van = (await instelling('mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const van = await mailAfzender(db);
   const mails = kies.map((r) => ({ van, naar: r.naar, onderwerp: r.onderwerp, tekst: r.tekst, html: r.html }));
   try {
     await stelBij(db, await verstuurMailBatch(mails, env));

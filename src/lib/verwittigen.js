@@ -30,6 +30,7 @@
 //  'normaal'  — echt versturen naar de echte ontvanger. Bij succes komt het
 //               in `berichten`; bij een mislukking enkel in het logboek.
 
+import { mailAfzender } from './club.js';
 import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
 import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
@@ -264,7 +265,7 @@ async function bezorg(ctx, modus, ontvanger, { onderwerp, inhoud, kort, mailInho
     if (!ontvanger.email) {
       if (push.verstuurd === 0) return { verstuurd: false, mail: false, push: 0, reden: 'geen e-mailadres' };
     } else {
-      const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+      const van = await mailAfzender(db);
       let bestemming = ontvanger.email;
 
       if (modus === 'omleiden') {
@@ -382,7 +383,7 @@ async function testmail({ db, env }, persoon_id, modus) {
     const hoe = await mailOfWacht(
       { db, env },
       {
-        van: (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>',
+        van: await mailAfzender(db),
         naar,
         onderwerp,
         tekst: modus === 'omleiden' ? `[Omgeleid: bedoeld voor ${persoon.email}]\n\n${tekst}` : tekst,
@@ -440,7 +441,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     return { ...uitkomst, reden: 'modus uit' };
   }
 
-  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const van = await mailAfzender(db);
 
   if (modus === 'omleiden') {
     const omleidadres = await instelling(db, 'bericht_omleidadres');
@@ -607,7 +608,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
     mails.push({ id: o.id, email: o.email, onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null, voor: m.voor });
   }
 
-  const afzenderAdres = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const afzenderAdres = await mailAfzender(db);
   let zoeken = MAX_ZOEKEN;
   const verstuur = async (groep) => {
     const uit = await mailsOfWacht({ db, env }, groep, { van: afzenderAdres, dringend });
@@ -695,7 +696,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
     const tekst = `[Omgeleid: bedoeld voor ${n} ontvanger(s)]\n\n${b.mailInhoud ? await b.mailInhoud(o, { test: true }) : b.inhoud}`;
     mails.push({ id: null, email: omleidadres, onderwerp: b.onderwerp, tekst, html: b.mailInhoud ? mailHtml(tekst) : null, geldigTot: b.geldigTot ?? null });
   }
-  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const van = await mailAfzender(db);
   for (let i = 0; i < mails.length; i += 100) {
     const uit = await mailsOfWacht({ db, env }, mails.slice(i, i + 100), { van });
     if (uit.mislukt) {
@@ -742,7 +743,7 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
     return { ...uitkomst, reden: 'modus uit' };
   }
 
-  const van = (await instelling(db, 'mail_afzender')) || 'TeamAssist <noreply@clubassist.org>';
+  const van = await mailAfzender(db);
   let naar = adressen;
   let tekst = inhoud;
   if (modus === 'omleiden') {

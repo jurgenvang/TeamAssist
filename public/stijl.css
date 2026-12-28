@@ -119,7 +119,8 @@
   }
   .versie:empty { display: none; }
   .merk-club { font-size: .72rem; opacity: .7; letter-spacing: .01em; }
-  .merk-club:empty { display: none; }
+  /* Komt van de databank van de club. De regel houdt haar plaats, anders verspringt alles eronder. */
+  .merk-club:empty::before { content: '\00a0'; }
 
   /* De naam is zelf de menuknop: je eigen naam is de plek waar mensen hun
      eigen dingen verwachten. Het pijltje zegt dat er iets openklapt. */

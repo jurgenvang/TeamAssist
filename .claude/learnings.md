@@ -308,6 +308,14 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   `zaalbeheerder`) (0.83.0).
 - **Een nieuwe route, recht of geplande taak hoort bij een module** (`src/lib/modules.js`), of met naam bij de basis: `modules.test.mjs`
   faalt tot je kiest. Iets zonder recht (een lijst in Mijn agenda, een tabblad) moet zelf vragen of de module aan staat (0.84.0).
+- **Een club kiezen gebeurt enkel in `src/clubs.js`, op het adres van het verzoek** (0.85.0). Routes krijgen een omgeving met
+  één databank; geef nooit de hele `env` van Cloudflare door. Geen club als terugval in de code: `clubGuid(db)` gooit, en de
+  afzender is de naam van de club (`src/lib/club.js`).
+- **`schema-kaal.sql` begint met DROP's.** Voor de databank van een nieuwe club dus `tools/nieuwe-club.mjs`, dat ze weglaat: in de
+  verkeerde databank geplakt stopt het dan, in plaats van alles te wissen (0.85.0).
+- **Nagelezen in de documentatie van Cloudflare op 28 december 2026 (M17)**: gratis 1000 databankopdrachten per aanroep (een `batch` is er
+  één), 50 oproepen naar buiten per aanroep, vijf uurwerken per account, tien databanken van 500 MB. De 50 die eerder voor de databank
+  opdook, geldt voor `fetch`. Daarom krijgt elke club haar eigen minuut: elk uurwerk is een eigen aanroep.
 - **De eerste minuut na een push naar `main` geeft Cloudflare nog 404 op een nieuw bestand of een nieuwe route**, ook als `/api/config` de
   nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).

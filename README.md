@@ -658,6 +658,35 @@ vraagt, blijft staan onder *Enkel open* tot iemand het afvinkt.
 Geen openstaande. De laatste, V44 (een woensdagmail zonder link werd als fout
 gelezen), is opgelost in 0.39.1 — zie `WIJZIGINGEN-0.39.1.md`.
 
+## Een club erbij (sinds 0.85.0)
+
+Elke club heeft een eigen databank en een eigen adres; het programma en het aanmelden zijn gedeeld.
+Voorbeeld: `gent`, op `gent.clubassist.org`. De code is één woord, kleine letters en cijfers.
+
+1. **Cloudflare**: Storage & Databases → D1 → *Create* → `teamassist-gent`. Neem de *Database ID* over.
+2. **De tabellen**: `node tools/nieuwe-club.mjs --code gent --naam "Basket Gent" --bond BVBL1234 --seizoen 2026-27
+   --email … --voornaam … --achternaam …` maakt `club-gent.sql`, met de eerste beheerder erin. Plak het in de
+   *Console* van de **nieuwe** databank, daarna `schema-controle.sql`: `ALLES OK`. In de databank van een
+   bestaande club geplakt, stopt het bij de eerste tabel en verandert er niets.
+3. **De code**, in één keer naar `main`:
+   - `wrangler.toml`: een tweede `[[d1_databases]]` met `binding = "DB_GENT"` en de *Database ID*, en
+     `"1 * * * *"` erbij bij `crons`. Enkel in het dashboard gekoppeld is niet genoeg: de volgende deploy haalt het weg.
+   - `src/clubs.js`: een regel met `code`, `binding`, `cron` en `adressen`.
+   - Vanaf de tweede club moet **elk** adres in `src/clubs.js` staan, ook elk adres van de eerste club: een onbekend
+     adres toont niets meer.
+4. **Cloudflare**: Workers & Pages → `teamassist` → Settings → Domains & Routes → *Custom domain* → `gent.clubassist.org`.
+5. **Supabase**: Authentication → URL Configuration → *Redirect URLs* → `https://gent.clubassist.org/**`.
+6. De beheerder van de club meldt zich aan op `https://gent.clubassist.org`. De berichten gaan bij een nieuwe club
+   naar het testadres tot die beheerder ze openzet.
+7. Enkel als de club de woensdaglijst wil: Email Routing → `vbl-gent@clubassist.org` → *Send to a Worker*.
+8. Enkel als ze de externe API wil: een secret `EXTERN_API_SLEUTEL_GENT`.
+
+**Gedeeld door alle clubs**: de aanmeldmails van Supabase, de honderd mails per dag van Resend, de grenzen van
+Cloudflare, en de secrets voor meldingen, bondaccounts en rijtijden. Het gratis plan van Cloudflare kent vijf
+uurwerken per account en tien databanken.
+
+**Bij elke versie met SQL**: uitvoeren in **elke** databank, en telkens `schema-controle.sql`.
+
 ## Wat er nog niet is
 
 Berichten gaan nog niet naar de leden. De instelling *Berichten gaan naar* (`bericht_modus`) staat

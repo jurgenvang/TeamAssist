@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
+# De start van een nieuwe club (tools/nieuwe-club.mjs): het adres van de eerste beheerder staat erin.
+club-*.sql
 .dev.vars

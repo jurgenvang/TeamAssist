@@ -11,16 +11,17 @@ import { json, fout } from '../../lib/http.js';
 import { gekozenAdres } from '../../lib/adres.js';
 import { haalVbl, orgDetailUrl, teamDetailUrl, clubLogoUrl, zoekShirtkleur, zoekPloegGuids } from '../../lib/vbl.js';
 import { geldigeHex, keurAccentkleurGoed, keurAchtergrondkleurGoed, kiesLeesbareTekstkleur } from '../../lib/kleur.js';
+import { clubGuid } from '../../lib/club.js';
 import { logSchrijf } from '../../lib/logboek.js';
-
-async function clubGuid(db) {
-  const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'club_guid'`).first();
-  return rij?.waarde || 'BVBL1125';
-}
 
 export async function brandingVoorstel(ctx) {
   const { db, persoon } = ctx;
-  const club = await clubGuid(db);
+  let club;
+  try {
+    club = await clubGuid(db);
+  } catch (e) {
+    return fout(400, e.message);
+  }
 
   const voorstel = {
     club_guid: club,

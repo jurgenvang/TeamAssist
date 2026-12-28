@@ -15,6 +15,7 @@
 // Bewaard worden enkel de namen van velden, nooit wat erin staat: de ledenlijst
 // gaat over kinderen.
 
+import { clubGuid } from './club.js';
 import { bondPagina } from './bondlogin.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
 import { logSchrijf } from './logboek.js';
@@ -134,7 +135,7 @@ const REGEL = {
 /** De taak zelf (planner.js, elke dag om 10 uur). */
 export async function controleerBond(ctx, fetcher = fetch) {
   const { db, seizoen } = ctx;
-  const club = (await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'club_guid'`).first('waarde')) || 'BVBL1125';
+  const club = await clubGuid(db);
   const ploeg = await db
     .prepare(`SELECT guid FROM teams WHERE seizoen = ? AND bij_bond = 1 AND guid LIKE 'BVBL%' ORDER BY gevolgd DESC, guid LIMIT 1`)
     .bind(seizoen.code)

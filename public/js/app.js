@@ -282,7 +282,8 @@ async function start() {
 
   if (!config.supabase_url) {
     toonAanmelden();
-    toon('aanmeldmelding', 'Het aanmeldsysteem is nog niet ingesteld op deze installatie.', true);
+    // Op een adres zonder club zegt de server dat (src/clubs.js).
+    toon('aanmeldmelding', config.fout || 'Het aanmeldsysteem is nog niet ingesteld op deze installatie.', true);
     return;
   }
 

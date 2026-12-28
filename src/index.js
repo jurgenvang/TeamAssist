@@ -107,6 +107,7 @@ import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
 import { modulesTonen, moduleZetten } from './routes/admin/modules.js';
 import { moduleVanPad, modulesUit } from './lib/modules.js';
+import { CLUBS, clubVoorAdres, clubVoorCron, clubVoorMail, omgevingVan } from './clubs.js';
 import { STANDAARD, appAdres } from './lib/adres.js';
 import { VERSIE } from './versie.js';
 
@@ -491,6 +492,9 @@ function zoekRoute(methode, pad) {
   return ROUTES.find((r) => r.methode === methode && (r.prefix ? pad.startsWith(r.pad) : r.pad === pad)) ?? null;
 }
 
+const geenClub = (url, tekst, status) =>
+  url.pathname.startsWith('/api/') ? fout(status, tekst) : new Response(tekst, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
 async function bouwContext(request, env, route) {
   const token = tokenUitVerzoek(request);
   if (!token) return { fout: fout(401, 'aanmelden vereist') };
@@ -573,9 +577,17 @@ async function bouwContext(request, env, route) {
   return { ctx: { db: env.DB, env: { ...env, ALS_PERSOON: persoon.id }, request, persoon, rechten, seizoen, als } };
 }
 
-export default {
-  async fetch(request, env, ctx) {
+/** `clubs`: enkel de tests geven een andere lijst mee. */
+export const maakWorker = (clubs = CLUBS) => ({
+  async fetch(request, omgeving, ctx) {
     const url = new URL(request.url);
+    // Vóór al de rest: welke club, en dus welke databank (S32). De bestanden van de app
+    // geeft Cloudflare zelf, zonder dit te vragen: op een adres zonder club opent de app
+    // dus wel, en zegt ze wat /api/config antwoordt.
+    const club = clubVoorAdres(url.hostname, clubs);
+    if (!club) return beveilig(geenClub(url, 'Op dit adres staat geen club.', 404));
+    const env = omgevingVan(omgeving, club, clubs);
+    if (!env.DB) return beveilig(geenClub(url, 'De databank van deze club is nog niet gekoppeld.', 503));
 
     // yoassist.org stuurt door naar de app (I1, Domein), behalve de agendafeed
     // en de externe API: een agenda-abonnement staat al in iemands agenda, en
@@ -613,7 +625,8 @@ export default {
   // De woensdaglijst van de bond komt per mail binnen (Cloudflare Email
   // Routing, 0.34.0). Nooit gooien en nooit weigeren: een geweigerde mail
   // kaatst terug naar de bond of naar Gmail.
-  async email(message, env) {
+  async email(message, omgeving) {
+    const env = omgevingVan(omgeving, clubVoorMail(message.to, clubs), clubs);
     try {
       // Zonder de module Youth officials heeft niemand iets aan de lijst.
       if ((await modulesUit(env.DB)).has('officials')) return;
@@ -630,7 +643,10 @@ export default {
 
   // Eén cron per uur; de planner beslist wat er op dit Brusselse uur moet
   // gebeuren. Zie klok.js voor waarom het zo en niet met zeven cron-expressies.
-  async scheduled(event, env, ctx) {
+  async scheduled(event, omgeving, ctx) {
+    const club = clubVoorCron(event.cron, clubs);
+    if (!club) return;
+    const env = omgevingVan(omgeving, club, clubs);
     const nu = new Date(event.scheduledTime);
     const uur = brusselUur(nu);
     const dag = brusselWeekdag(nu);
@@ -644,4 +660,6 @@ export default {
       ctx.waitUntil(voerGeplandeTakenUit(overige, env.DB, env));
     }
   },
-};
+});
+
+export default maakWorker();

@@ -8,14 +8,10 @@
 // aanwezigheden — is niet met één klik terug te draaien.
 
 import { json, fout, leesJson } from '../../lib/http.js';
+import { clubGuid } from '../../lib/club.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { haalVbl, orgDetailUrl, leesPloegen } from '../../lib/vbl.js';
 import { maakPloegplan } from '../../lib/teamsync.js';
-
-async function clubGuid(db) {
-  const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'club_guid'`).first();
-  return rij?.waarde || 'BVBL1125';
-}
 
 async function clubnaam(db) {
   const rij = await db.prepare(`SELECT waarde FROM instellingen WHERE sleutel = 'clubnaam'`).first();
@@ -71,10 +67,10 @@ export async function teamsSync(ctx) {
   // Uitvoeren moet expliciet gevraagd worden. Wie de parameter vergeet, krijgt
   // een droogloop en niet per ongeluk een uitgevoerde synchronisatie.
   const uitvoeren = url.searchParams.get('uitvoeren') === '1';
-  const club = await clubGuid(db);
-
+  let club;
   let data;
   try {
+    club = await clubGuid(db);
     data = await haalVbl(orgDetailUrl(club));
   } catch (e) {
     await logSchrijf(db, {

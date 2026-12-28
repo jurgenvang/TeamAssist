@@ -16,6 +16,7 @@
 // club: ze tellen niet mee voor de vergoeding, de woensdagregel of het
 // automatisch aanvullen, enkel als botsing.
 
+import { clubGuid } from '../lib/club.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { haalVbl } from '../lib/vbl.js';
@@ -130,7 +131,7 @@ export async function synchroniseerBond(db, { fetcher = fetch, maxClubs = MAX_CL
   }
   if (!opNaam.size) return uit;
 
-  const eigen = (await instellingLezen(db, 'club_guid')) || 'BVBL1125';
+  const eigen = await clubGuid(db);
   await db.prepare(`INSERT OR IGNORE INTO officials_vbl_clubs (guid) VALUES (?)`).bind(eigen).run();
   const clubs = (await db.prepare(`SELECT guid, geprobeerd FROM officials_vbl_clubs ORDER BY coalesce(geprobeerd, ''), guid`).all()).results ?? [];
   const bekend = new Set(clubs.map((c) => c.guid));

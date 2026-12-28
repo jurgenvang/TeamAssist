@@ -5,6 +5,10 @@ compatibility_date = "2026-08-01"
 # Eén cron per uur; de planner in src/index.js beslist wat er op dat Brusselse
 # uur moet gebeuren. Zeven taken over zeven cron-expressies verdelen zou twee
 # keer per jaar verschuiven met de zomertijd.
+#
+# Elke club heeft haar eigen minuut (S32, 0.85.0), dezelfde als bij haar `cron` in
+# src/clubs.js: club twee "1 * * * *", en zo voort. Hoogstens vijf op het gratis
+# plan, voor het hele account samen.
 [triggers]
 crons = ["0 * * * *"]
 
@@ -12,6 +16,8 @@ crons = ["0 * * * *"]
 directory = "./public"
 binding = "ASSETS"
 
+# Eén databank per club, met de `binding` uit src/clubs.js. Een databank die enkel in
+# het dashboard gekoppeld is, verdwijnt bij de volgende deploy: ze hoort hier.
 [[d1_databases]]
 binding = "DB"
 database_name = "teamassist"
