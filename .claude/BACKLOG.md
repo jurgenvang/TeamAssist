@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.88.0** (op `main` sinds 28 december 2026, SQL uitgevoerd)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.88.1** (op `main` sinds 28 december 2026, geen SQL)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.88.1 (handleiding, nieuw adres van openrouteservice)** — klaar, wacht op zijn ja voor `main`. Geen SQL.
+- **0.88.1 (handleiding, nieuw adres van openrouteservice)** — staat op `main`. Geen SQL.
 - **0.88.0 (alles in één versie)** — SQL uitgevoerd, staat op `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
   Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
   Resend met `RESEND_WEBHOOK_SECRET`, een dienst die `/api/gezond` opvraagt, de kalender op de clubwebsite.
