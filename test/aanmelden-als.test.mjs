@@ -124,7 +124,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/push/abonneer', '/api/push/afmelden', '/api/mij/testbericht', '/api/admin/mededeling', '/api/admin/mededeling/push', '/api/admin/officials/vrijgeven-periode', '/api/admin/welkom',
     '/api/admin/officials/facturatie/afsluiten', '/api/admin/coachvergoeding/afsluiten', '/api/admin/coachvergoeding/heropenen', '/api/admin/wedstrijden/sync', '/api/admin/officials/sync',
     '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen', '/api/admin/trainingen/wijzigen', '/api/admin/trainingen/toevoegen',
-    '/api/admin/backup/terugzetten', '/api/admin/backup/volledig/terugzetten',
+    '/api/admin/backup/terugzetten', '/api/admin/backup/nacht/nu', '/api/admin/backup/nacht/sleutel', '/api/admin/backup/volledig/terugzetten',
     '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/email/code', '/api/mij/email', '/api/mij/bond', '/api/mij/bond/test', '/api/mij/bond/wissen',
     '/api/admin/ploeg/bericht', '/api/admin/activiteiten', '/api/admin/activiteiten/afgelasten',

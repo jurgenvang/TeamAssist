@@ -70,6 +70,14 @@ export function omgevingVan(env, club, clubs = CLUBS) {
   // De sleutel van de externe API opent de aanduidingen van een club, met namen. Een
   // andere club krijgt dus haar eigen sleutel, en nooit stil die van de eerste.
   if (club !== clubs[0]) eigen.EXTERN_API_SLEUTEL = env[`EXTERN_API_SLEUTEL_${club.code.toUpperCase()}`];
+  // Is dit account ook in een andere club in gebruik? Enkel ja of nee, voor wie het bij
+  // Supabase wil wissen (S14, 0.88.0): de databank van een ander krijgt niemand te zien.
+  eigen.ELDERS = async (sub) => {
+    for (const c of clubs) {
+      if (c !== club && env[c.binding] && (await env[c.binding].prepare(`SELECT 1 AS ja FROM accounts WHERE sub = ?`).bind(sub).first())) return true;
+    }
+    return false;
+  };
   return eigen;
 }
 

@@ -196,6 +196,18 @@ if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?'
 const env = { BOND_SLEUTEL: 'A'.repeat(43), SUPABASE_JWT_SECRET: 'een-geheim-voor-het-nazicht-van-32-tekens' };
 let sessie = 't';
 const PCLUBS = ['leuvenbears', 'gent', 'mechelen'].map((code, i) => ({ code, binding: ['DB', 'DB_GENT', 'DB_MECHELEN'][i], adressen: [`${code}.clubassist.org`] }));
+// NACHT=1: een opslagruimte in het geheugen, voor de nachtelijke backup.
+if (process.env.NACHT) {
+  const o = new Map();
+  env.NACHTBACKUP = {
+    put: async (k, v) => { o.set(k, v); }, get: async (k) => (o.has(k) ? { body: o.get(k) } : null), head: async (k) => (o.has(k) ? {} : null),
+    delete: async (ks) => { for (const k of [ks].flat()) o.delete(k); },
+    list: async ({ prefix, delimiter }) => {
+      const namen = [...o.keys()].filter((k) => k.startsWith(prefix));
+      return delimiter ? { objects: [], delimitedPrefixes: [...new Set(namen.map((k) => `${prefix}${k.slice(prefix.length).split('/')[0]}/`))] } : { objects: namen.map((key) => ({ key })) };
+    },
+  };
+}
 if (process.env.PLATFORM) {
   const mijn = db._sqlite.prepare('SELECT email FROM personen WHERE id = ?').get(wie).email;
   env.PLATFORM = maakDb({ metSchema: false });
@@ -236,7 +248,7 @@ const server = http.createServer(async (req, res) => {
       a = new Response(JSON.stringify({ fout: String(e.message) }), { status: 500 });
     }
     if (a.status >= 400) slecht.push(`${a.status} ${req.method} ${url.pathname}${url.search}`);
-    res.writeHead(a.status, { 'content-type': 'application/json' }); res.end(await a.text()); return;
+    res.writeHead(a.status, { 'content-type': a.headers.get('content-type') ?? 'application/json' }); res.end(Buffer.from(await a.arrayBuffer())); return;
   }
   const f = join(TA, 'public', url.pathname === '/' ? 'index.html' : url.pathname);
   if (!existsSync(f)) { res.writeHead(404); res.end(); return; }

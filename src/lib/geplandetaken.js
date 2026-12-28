@@ -30,6 +30,8 @@ import { verwittigPloegen } from '../officials/ploegtekort.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { verstuurWachtrij } from './maildienst.js';
 import { json } from './http.js';
+import { nachtbackup } from './nachtbackup.js';
+import { wisAccounts } from './accountswissen.js';
 import { zoekReistijden } from './reistijd.js';
 import { haalStanden } from './standen.js';
 import { meldBotsingen } from './zaalgebruik.js';
@@ -166,7 +168,11 @@ export async function voerGeplandeTakenUit(gepland, db, env) {
   // uur nog bijkomt.
   if (taken.includes('mails')) await voerTaakUit(db, env, 'mails', async () => json(await verstuurWachtrij({ db, env })));
 
-  const overige = taken.filter((t) => !['opkuis', 'mails'].includes(t));
+  // Zonder opslag of sleutel is er niets te doen, en dan hoort er ook geen regel in de lijst.
+  if (taken.includes('accounts') && env.SUPABASE_SECRET_KEY) await voerTaakUit(db, env, 'accounts', async () => json(await wisAccounts({ db, env })));
+  if (taken.includes('nachtbackup') && env.NACHTBACKUP) await voerTaakUit(db, env, 'nachtbackup', async () => json(await nachtbackup({ db, env })));
+
+  const overige = taken.filter((t) => !['opkuis', 'mails', 'accounts', 'nachtbackup'].includes(t));
   if (!overige.length) return;
 
   const seizoen = await actiefSeizoen(db);

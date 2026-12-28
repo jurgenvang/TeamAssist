@@ -19,6 +19,12 @@ export function takenVoorUur(uur, dag) {
   // vaker te moeten lopen.
   if (uur === 2) taken.push('opkuis');
 
+  // De nachtelijke backup (0.88.0), in stukken: wat om 1 uur niet klaar raakt, gaat om 2,
+  // 4 en 5 uur verder. Oproepen naar R2 tellen niet mee bij de vijftig naar buiten.
+  if ([1, 2, 4, 5].includes(uur)) taken.push('nachtbackup');
+  // Accounts bij Supabase van wie gewist is (0.88.0), in een uur met weinig oproepen.
+  if (uur === 14) taken.push('accounts');
+
   // Wedstrijden: het meest tijdsgevoelig, want een wijziging triggert een
   // echte mail (verwittig(), sinds 0.18.0). Vier keer per dag, zoals YOAssist.
   if ([0, 6, 12, 18].includes(uur)) taken.push('wedstrijden');

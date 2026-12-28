@@ -69,6 +69,9 @@ import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht } from './routes/admin/ploegbericht.js';
 import { mailsTonen } from './routes/admin/mails.js';
+import { gezond } from './routes/gezond.js';
+import { websiteWedstrijden } from './routes/website.js';
+import { nachtNu, nachtSleutel, nachtStuk, nachtTonen } from './routes/admin/nachtbackup.js';
 import { mailGebeurtenis } from './routes/mailgebeurtenis.js';
 import { bereikTonen } from './routes/admin/bereik.js';
 import { samenvoegen, samenvoegenBekijken } from './routes/admin/samenvoegen.js';
@@ -168,6 +171,9 @@ export const ROUTES = [
   // Wie niet binnenraakt (0.68.0): ook altijd hetzelfde antwoord, en begrensd per dag.
   { methode: 'POST', pad: '/api/aanmeldhulp', publiek: true, doe: aanmeldhulp },
   // Resend meldt een mail die niet aankwam (S26, 0.88.0): de handtekening is de toegang.
+  // Voor een dienst van buitenaf (C35), en voor de website van de club (C17).
+  { methode: 'GET', pad: '/api/gezond', publiek: true, doe: gezond },
+  { methode: 'GET', pad: '/api/website/wedstrijden', publiek: true, doe: websiteWedstrijden },
   { methode: 'POST', pad: '/api/mailgebeurtenis', publiek: true, doe: mailGebeurtenis },
   // De sessie (T20): publiek, want ze zijn de aanmelding zelf. Het
   // verversingstoken zit in een HttpOnly-cookie die enkel deze paden zien.
@@ -402,6 +408,11 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/backup', recht: 'techniek.beheren', doe: clubInhoud },
   { methode: 'GET', pad: '/api/admin/backup/tabel', recht: 'techniek.beheren', doe: clubBlad },
   { methode: 'POST', pad: '/api/admin/backup/terugzetten', recht: 'techniek.beheren', enkelZelf: true, doe: clubTerugzetten },
+  // Elke nacht, buiten de databank (S25, 0.88.0).
+  { methode: 'GET', pad: '/api/admin/backup/nacht', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: nachtTonen },
+  { methode: 'GET', pad: '/api/admin/backup/nacht/stuk', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: nachtStuk },
+  { methode: 'POST', pad: '/api/admin/backup/nacht/sleutel', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: nachtSleutel },
+  { methode: 'POST', pad: '/api/admin/backup/nacht/nu', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: nachtNu },
   { methode: 'GET', pad: '/api/admin/backup/volledig', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigInhoud },
   { methode: 'GET', pad: '/api/admin/backup/volledig/tabel', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigBlad },
   { methode: 'POST', pad: '/api/admin/backup/volledig/terugzetten', recht: 'persoonsgegevens.backup', enkelZelf: true, doe: volledigTerugzetten },

@@ -69,7 +69,7 @@ test('elke sectie van Dagelijks beheer en Configuratie zegt voor wie ze is', () 
     const s = html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section>', html.indexOf(`<section id="${id}"`)));
     const secties = s.match(/<details[^>]*>/g) ?? [];
     assert.ok(secties.length >= 4, id);
-    for (const d of secties) assert.match(d, /data-recht="((systeem|techniek|officials|personen|wedstrijden)\.beheren|instellingen\.wijzigen|trainingen\.plannen)[ "]/, `${id}: ${d}`);
+    for (const d of secties) assert.match(d, /data-recht="((systeem|techniek|officials|personen|wedstrijden)\.beheren|persoonsgegevens\.backup|instellingen\.wijzigen|trainingen\.plannen)[ "]/, `${id}: ${d}`);
   }
   assert.match(app, /sectie\.hidden = !sectie\.dataset\.recht\.split\(' '\)\.some\(\(r\) => Object\.hasOwn\(rechten \?\? \{\}, r\)\)/);
   // Elk deel laadt enkel voor wie het mag: anders een 403 bij de YOADM.

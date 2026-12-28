@@ -27,3 +27,10 @@ database_id = "0180e02c-f331-4f75-9e29-3f8f004ca1b5"
 # secret bij de Worker, samen met SUPABASE_JWT_SECRET indien het project met een
 # gedeeld geheim ondertekent. Wat in wrangler.toml staat, wordt bij elke deploy
 # overschreven.
+
+# De nachtelijke backup (0.88.0). Pas aanzetten als de opslagruimte bestaat: anders
+# mislukt elke deploy. De stappen staan in de README, "Elke nacht een backup".
+# [[r2_buckets]]
+# binding = "NACHTBACKUP"
+# bucket_name = "teamassist-backup"
+# jurisdiction = "eu"

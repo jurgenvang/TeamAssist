@@ -6,3 +6,15 @@
   x-frame-options: DENY
   referrer-policy: same-origin
   permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# De kalender voor de website van de club (0.88.0) mag in een kader op een andere site
+# staan. Verder dezelfde regels: ! haalt een header van hierboven weg.
+/wedstrijden
+  ! x-frame-options
+  ! content-security-policy
+  content-security-policy: default-src 'self'; connect-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors *
+
+/wedstrijden.html
+  ! x-frame-options
+  ! content-security-policy
+  content-security-policy: default-src 'self'; connect-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors *

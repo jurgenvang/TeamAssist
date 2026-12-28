@@ -15,6 +15,9 @@ const NAMEN = {
   zaal_sluitingen: 'Sluitingen van een zaal', periodes: 'Vakanties en examens', trainingsreeksen: 'Trainingsreeksen', trainingen: 'Trainingen',
   wedstrijden: 'Wedstrijden', officials_categorieen: 'Tarieven', officials_wedstrijd: 'Wedstrijden voor de officials',
   officials_volg_clubs: 'Gevolgde clubs', personen: 'Personen', accounts: 'Aanmeldingen', rollen: 'Rollen', team_spelers: 'Spelers in een ploeg',
+  vervoer_autos: 'Vervoer', vervoer_passagiers: 'Wie meerijdt', activiteiten: 'Activiteiten', activiteit_ploegen: 'Ploegen bij een activiteit', activiteit_antwoorden: 'Antwoorden op een activiteit',
+  coach_tarieven: 'Tarieven van coaches', coach_vast: 'Vaste bedragen van coaches', coach_maanden: 'Afgesloten maanden van coaches', coach_vergoeding_regels: 'Vergoedingen van coaches',
+  ouder_vragen: 'Vragen van ouders', reistijden: 'Rijtijden', standen: 'Rangschikkingen',
   ouder_kind: 'Ouders en kinderen', ouder_toestemming: 'Toestemmingen van ouders', aanwezigheden: 'Aanwezigheden', afwezigheden: 'Langere afwezigheden', berichten: 'Berichten',
   logboek: 'Logboek', mededelingen: 'Belangrijk nieuws', mededeling_gezien: 'Weggeklikt nieuws', push_abonnementen: 'Toestellen voor meldingen',
   wedstrijdselecties: 'Selecties', wedstrijdtaken: 'Wedstrijdtaken', officials_beschikbaarheid: 'Beschikbaarheden van officials',
@@ -61,7 +64,7 @@ async function haalAlles(soort, doel, vooruit) {
   return { vorm, inhoud };
 }
 
-function bewaarBestand(inhoud, naam) {
+export function bewaarBestand(inhoud, naam) {
   const url = URL.createObjectURL(new Blob([inhoud], { type: 'application/octet-stream' }));
   const link = document.createElement('a');
   link.href = url;
@@ -73,7 +76,7 @@ function bewaarBestand(inhoud, naam) {
 }
 
 /** Eén knop tegelijk, en een fout in gewone taal bij de juiste melding. */
-async function bezigMet(knop, melding, doe) {
+export async function bezigMet(knop, melding, doe) {
   knop.disabled = true;
   try {
     await doe((tekst) => toon(melding, tekst));
@@ -133,13 +136,18 @@ async function bekijk(meld) {
   const wachtwoord = el('backupontgrendel').value;
   if (isVersleuteld(bytes) && !wachtwoord) throw new Error('vul het wachtwoord van deze backup in');
   meld('Lezen …');
-  const backup = ontleed(await leesBestand(bytes, wachtwoord));
+  await toonVergelijking(ontleed(await leesBestand(bytes, wachtwoord)), meld);
+  meld('Er is nog niets gewijzigd.');
+}
+
+/** Ook voor een nacht uit de opslag (nachtbackup.js). */
+export async function toonVergelijking(backup, meld) {
+  wisVergelijking();
   const { vorm, inhoud } = await haalAlles(backup.soort, 'terugzetten', meld);
   const delen = vergelijk(vorm, inhoud, backup.tabellen, backup.gewist ?? []);
   klaargezet = { soort: backup.soort, werk: stukken(delen) };
   el('backupvergelijking').innerHTML = vergelijkingHtml(backup, delen);
   el('backupterug').hidden = !klaargezet.werk.length;
-  meld('Er is nog niets gewijzigd.');
 }
 
 async function zetTerug(meld) {

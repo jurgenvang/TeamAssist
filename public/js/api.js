@@ -219,6 +219,15 @@ export async function apiRuw(pad, methode, lichaam, contentType) {
   return { status: antwoord.status, tekst: await antwoord.text().catch(() => '') };
 }
 
+/** Bytes in plaats van tekst: een versleuteld stuk van de nachtelijke backup (0.88.0). */
+export async function apiBytes(pad) {
+  const antwoord = await voerUit(pad, (token) => ({ method: 'GET', headers: kopHeaders(token, {}) }));
+  if (antwoord === 'weg') throw new Error('je bent niet meer aangemeld');
+  if (antwoord === 'storing') throw new Error(STORING.fout);
+  if (!antwoord.ok) throw new Error(`fout ${antwoord.status}`);
+  return new Uint8Array(await antwoord.arrayBuffer());
+}
+
 /** Vraagt een aanmeldlink via de eigen route, niet rechtstreeks bij Supabase. */
 export async function vraagAanmeldlink(email) {
   const antwoord = await fetch('/api/aanmeldlink', {
@@ -311,6 +320,16 @@ export async function haalPrivacy() {
   const antwoord = await fetch('/api/privacy');
   if (!antwoord.ok) throw new Error(String(antwoord.status));
   return antwoord.json();
+}
+
+/** De kalender op de website van de club (0.88.0), publiek. null als ze uit staat. */
+export async function haalWebsitekalender(ploeg) {
+  try {
+    const antwoord = await fetch(`/api/website/wedstrijden${ploeg ? `?ploeg=${encodeURIComponent(ploeg)}` : ''}`);
+    return antwoord.ok ? await antwoord.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Antwoorden vanuit een mail (0.66.0): publiek, de link is het bewijs. */

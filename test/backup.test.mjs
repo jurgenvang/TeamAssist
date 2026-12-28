@@ -109,7 +109,7 @@ test('een clubroute geeft geen tabel met personen, ook niet als je erom vraagt',
 
 test('de volledige backup vraagt de rol BACKUP en ook ADMIN', async () => {
   for (const r of ROUTES.filter((x) => x.pad.startsWith('/api/admin/backup'))) {
-    const volledig = r.pad.includes('/volledig');
+    const volledig = /\/(volledig|nacht)/.test(r.pad);
     assert.equal(r.recht, volledig ? 'persoonsgegevens.backup' : 'techniek.beheren', r.pad);
     if (volledig || r.methode === 'POST') assert.equal(r.enkelZelf, true, r.pad);
   }
@@ -276,7 +276,7 @@ test('de server kijkt elk stuk zelf na', async () => {
   // Een bundel is alles of niets.
   assert.equal(await zet({ tabel: 'zaal_blokken', nieuw: [{ id: 8, zaal_id: 'Z', seizoen: 'S', weekdag: 5, begin: '18:00', einde: '19:00' }, { id: 9, zaal_id: 'weg', seizoen: 'S', weekdag: 5, begin: '18:00', einde: '19:00' }] }), 409);
   assert.equal(alles(db, 'SELECT * FROM zaal_blokken').length, 2);
-  assert.ok(INSTELLING_BLIJFT.every((k) => CLUBINSTELLINGEN.includes(k)));
+  assert.ok(INSTELLING_BLIJFT.every((k) => CLUBINSTELLINGEN.includes(k) || k.startsWith('nachtbackup_')));
 });
 
 test('versleuteld: leesbaar met het wachtwoord, en met geen ander', async () => {

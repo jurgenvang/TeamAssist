@@ -22,6 +22,8 @@
 <link rel="modulepreload" href="/js/schermen/privacy.js">
 <link rel="modulepreload" href="/js/schermen/seizoen.js">
 <link rel="modulepreload" href="/js/schermen/backup.js">
+<link rel="modulepreload" href="/js/schermen/nachtbackup.js">
+<link rel="modulepreload" href="/js/schermen/website.js">
 <link rel="modulepreload" href="/js/schermen/ledenbestand.js">
 <link rel="modulepreload" href="/js/schermen/rollen.js">
 <link rel="modulepreload" href="/js/schermen/personen.js">
@@ -75,6 +77,8 @@
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
 <link rel="modulepreload" href="/js/privacy-tekst.js">
 <link rel="modulepreload" href="/js/backup.js">
+<link rel="modulepreload" href="/js/nachtbackup.js">
+<link rel="modulepreload" href="/js/wedstrijden-tekst.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/schermen/samenvoegen.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
@@ -706,6 +710,17 @@
         <div id="privacyontwerp" class="privacyontwerp"></div>
       </details>
 
+      <!-- De kalender op de clubwebsite (C17, 0.88.0) -->
+      <details id="website" data-recht="systeem.beheren">
+        <summary>Clubwebsite</summary>
+        <p class="klein">Zet de kalender met uitslagen op de website van de club. Zet eerst „Kalender voor de clubwebsite” aan bij de instellingen hierboven, onder Club. Plak dan deze code in een blok voor HTML of insluiten.</p>
+        <label class="veld"><span>Ploeg</span><select id="websiteploeg"></select></label>
+        <label class="veld"><span>Code</span><textarea id="websitecode" rows="4" readonly></textarea></label>
+        <button type="button" class="stil" id="websitekopie">Code kopiëren</button>
+        <p><a id="websitevoorbeeld" target="_blank" rel="noopener">Voorbeeld openen</a></p>
+        <div id="websitemelding" class="melding" role="status" hidden></div>
+      </details>
+
       <details data-recht="techniek.beheren persoonsgegevens.backup">
         <summary>Backup</summary>
         <p class="klein" data-recht="techniek.beheren">Instellingen, ploegen, zalen, trainingen, wedstrijden en tarieven. Zonder persoonsgegevens: leden, rollen en aanwezigheden zitten er niet in.</p>
@@ -722,6 +737,32 @@
           </form>
           <div id="backupvolledigmelding" class="melding" role="status" hidden></div>
         </div>
+
+        <!-- Elke nacht, buiten de databank (S25, 0.88.0) -->
+        <details class="deel" id="nachtbackup" data-recht="persoonsgegevens.backup">
+          <summary>Elke nacht een backup</summary>
+          <p class="klein">De app bewaart elke nacht alles buiten de databank, versleuteld, en wist het na 30 dagen. Openen kan enkel met het sleutelbestand van de club en het wachtwoord ervan.</p>
+          <div id="nachtstand"></div>
+          <button type="button" class="stil" id="nachtnu" hidden>Nu een backup maken</button>
+          <div id="nachtsleuteldeel" hidden>
+            <h3>Sleutelbestand</h3>
+            <form>
+              <label class="veld"><span>Wachtwoord, minstens 12 tekens</span><input type="password" id="nachtwachtwoord" autocomplete="new-password"></label>
+              <label class="veld"><span>Nog eens</span><input type="password" id="nachtwachtwoord2" autocomplete="new-password"></label>
+              <button type="button" class="stil" id="nachtsleutel">Sleutelbestand maken</button>
+            </form>
+          </div>
+          <div id="nachtterugdeel" hidden>
+            <h3>Een nacht openen</h3>
+            <form>
+              <label class="veld"><span>Nacht</span><select id="nachtdag"></select></label>
+              <label class="veld"><span>Sleutelbestand</span><input type="file" id="nachtbestand"></label>
+              <label class="veld"><span>Wachtwoord van het sleutelbestand</span><input type="password" id="nachtontgrendel" autocomplete="off"></label>
+              <button type="button" class="stil" id="nachtbekijk">Openen en vergelijken</button>
+            </form>
+          </div>
+          <div id="nachtmelding" class="melding" role="status" hidden></div>
+        </details>
 
         <h3>Terugzetten</h3>
         <p class="klein">Je ziet eerst wat er verandert. Er wordt nooit iets verwijderd, en wie gewist is, komt niet terug.</p>

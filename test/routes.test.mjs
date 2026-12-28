@@ -46,8 +46,8 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // Resend meldt een mail die niet aankwam, met een handtekening (personen-beheer.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
-    '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
+    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
+    '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie', '/api/website/wedstrijden',
   ]);
 });
 

@@ -88,7 +88,7 @@ export const MODULES = [
 // Wat bij geen enkele module hoort, met naam: een nieuwe route, recht of taak hoort
 // ofwel hier, ofwel hierboven.
 export const PADEN_BASIS = [
-  '/api/versie', '/api/config', '/api/privacy', '/api/branding', '/api/aanmeldlink', '/api/aanmeldhulp', '/api/mailgebeurtenis', '/api/sessie', '/api/mij', '/api/meelezen',
+  '/api/versie', '/api/config', '/api/privacy', '/api/branding', '/api/aanmeldlink', '/api/aanmeldhulp', '/api/mailgebeurtenis', '/api/gezond', '/api/website', '/api/sessie', '/api/mij', '/api/meelezen',
   '/api/kalender/alles', '/api/berichten', '/api/mededeling', '/api/push', '/api/ploegen', '/api/ploeg',
   '/api/admin/privacy', '/api/admin/mededeling', '/api/admin/welkom', '/api/admin/vbl-diagnose', '/api/admin/teams', '/api/admin/team-leden', '/api/admin/oudervragen',
   '/api/admin/personen', '/api/admin/persoon', '/api/admin/rollen', '/api/admin/mails', '/api/admin/aanmeldingen', '/api/admin/seizoen',
@@ -100,7 +100,7 @@ export const RECHTEN_BASIS = [
   'persoonsgegevens.backup', 'financieel.bekijken', 'wedstrijden.beheren', 'team.bekijken', 'team.spelers.namen', 'team.spelers.bekijken',
   'team.telefoon.bekijken',
 ];
-export const TAKEN_BASIS = ['ping', 'opkuis', 'mails', 'teams', 'seizoen', 'bondcontrole', 'wedstrijden'];
+export const TAKEN_BASIS = ['ping', 'opkuis', 'nachtbackup', 'accounts', 'mails', 'teams', 'seizoen', 'bondcontrole', 'wedstrijden'];
 
 // De naam in taak_runs is soms een andere dan die van de planner.
 const TAAKRUNS = { leden: ['leden-sync'], officials: ['officials-sync', 'regio-sync', 'bond-sync'] };

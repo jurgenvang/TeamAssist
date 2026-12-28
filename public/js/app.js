@@ -17,6 +17,8 @@ import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
 import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
 import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
+import { koppelNachtbackup } from './schermen/nachtbackup.js';
+import { koppelWebsite } from './schermen/website.js';
 import { koppelLedenbestand } from './schermen/ledenbestand.js';
 import { koppelRollen, laadRollen } from './schermen/rollen.js';
 import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
@@ -552,6 +554,8 @@ el('testrolsluiten').addEventListener('click', () => {
 koppelVoorkeuren();
 
 koppelBackup();
+koppelNachtbackup();
+koppelWebsite();
 koppelPrivacy();
 
 el('ploegenladen').addEventListener('click', laadPloegen);

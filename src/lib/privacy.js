@@ -38,7 +38,7 @@ export const WAT_EN_WAAROM = {
 };
 
 /** De hele verklaring, als titels en tekst. `gegevens` is de tabel. */
-export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false }) {
+export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, wist = false, nacht = false }) {
   const naam = club || 'De club';
   const adres = contact || '(nog in te vullen)';
   return {
@@ -72,6 +72,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
         'De beheerders van de app kunnen ook rechtstreeks aan de databank, om problemen op te lossen.',
         'In een herinnering per mail staan knoppen om te antwoorden zonder aan te melden. Wie die mail heeft, kan ze gebruiken tot de antwoordtermijn voorbij is.',
         'Moeten we iets herstellen, dan gebruiken we een reservekopie. Wie intussen gewist is, zetten we daarbij niet terug. Daarvoor houden we enkel een intern nummer bij, zonder naam. In een oude reservekopie zelf kunnen nog gegevens staan die in de app al weg zijn.',
+        ...(nacht ? ['Elke nacht maakt de app een versleutelde reservekopie, bij Cloudflare. Enkel de club kan ze openen. Na dertig dagen wordt ze gewist.'] : []),
         `De website van de club kan bij de app opvragen wie welke wedstrijd fluit, met ${externVoluit ? 'de volledige naam' : 'enkel de initialen'}.`,
       ] },
       {
@@ -102,7 +103,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
         tekst: ['Deze bedrijven verwerken gegevens in onze opdracht:'],
         lijst: [
           'Cloudflare: de app en de databank.',
-          'Supabase: het aanmelden. Het kent je e-mailadres en wanneer je je aanmeldde, niet je naam. Je account daar wissen we apart, met de hand.',
+          `Supabase: het aanmelden. Het kent je e-mailadres en wanneer je je aanmeldde, niet je naam. ${wist ? 'Wissen we je in de app, dan wist ze ook dat account.' : 'Je account daar wissen we apart, met de hand.'}`,
           'Resend: het versturen van mails.',
           ...(platform ? ['De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.'] : []),
         ],
@@ -139,5 +140,5 @@ export async function privacyVan(db, env = null) {
   const sinds = aan === '1'
     ? await db.prepare(`SELECT date(gewijzigd) AS dag FROM instellingen WHERE sleutel = 'privacy_gepubliceerd'`).first('dag')
     : null;
-  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM) }) };
+  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), wist: Boolean(env?.SUPABASE_SECRET_KEY), nacht: Boolean(env?.NACHTBACKUP) }) };
 }

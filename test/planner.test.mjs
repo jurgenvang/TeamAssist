@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { UREN } from '../src/lib/nachtbackup.js';
 import { takenVoorUur } from '../src/lib/planner.js';
 
 test('wedstrijden lopen vier keer per dag: 0, 6, 12, 18 uur', () => {
@@ -46,8 +47,13 @@ test('de ping loopt elk uur, precies één keer (0.47.1)', () => {
 });
 
 test('een rustig uur heeft enkel de ping en de afwezigheden', () => {
-  assert.deepEqual(takenVoorUur(4, 3).filter((t) => t !== 'bond'), ['afwezigheden', 'ping']);
+  assert.deepEqual(takenVoorUur(4, 3).filter((t) => !['bond', 'nachtbackup'].includes(t)), ['afwezigheden', 'ping']);
   assert.deepEqual(takenVoorUur(12, 3).filter((t) => !['wedstrijden', 'officials'].includes(t)), ['afwezigheden', 'mails', 'ping']);
+});
+
+test('de nachtelijke backup viermaal per nacht, de accounts één keer overdag (0.88.0)', () => {
+  const uren = (taak) => Array.from({ length: 24 }, (_, u) => u).filter((u) => takenVoorUur(u, 2).includes(taak));
+  assert.deepEqual([uren('nachtbackup'), uren('accounts')], [UREN, [14]]);
 });
 
 test('langere afwezigheden: elk uur, na de wedstrijden en voor de herinnering (0.72.0)', () => {

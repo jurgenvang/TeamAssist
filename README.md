@@ -267,9 +267,9 @@ project nog op de oude sleutels — die knop is veilig en laat de bestaande
 sleutels ongemoeid. Een ouder project kan ook de `anon`-sleutel uit het tabblad
 Legacy gebruiken; die werkt nog, maar wordt eind 2026 afgevoerd.
 
-**De secret key heb je niet nodig.** TeamAssist gebruikt ze nergens: de Worker
-verifieert tokens en doet een publieke leesoproep. Een sleutel die alle
-beveiliging omzeilt, hoort niet in een applicatie die ze niet nodig heeft.
+**De secret key heb je niet nodig om te starten.** De Worker verifieert tokens en
+doet een publieke leesoproep. Enkel om accounts vanzelf te wissen vraagt de app ze:
+zie *Accounts bij Supabase vanzelf wissen*.
 
 **Het JWT-geheim, enkel indien nodig.** Settings, dan JWT Keys. Staat het project
 nog op het oude gedeelde geheim, dan heb je het nodig; ben je overgestapt op JWT
@@ -289,11 +289,9 @@ die instelling leidt de Worker het adres af uit `SUPABASE_URL` en probeert hij d
 twee paden die Supabase gebruikt. Ze invullen is beter: geen giswerk, en geen
 mislukte oproep bij elke koude start.
 
-**`SUPABASE_SECRET_KEY` staat hier niet, en dat is opzettelijk.** De secret key
-(`sb_secret_...`) vervangt `service_role` en omzeilt alle beveiliging. TeamAssist
-heeft ze nergens voor nodig. Ze is ook iets anders dan het JWT-geheim, ook al
-klinken de namen gelijk: het eerste geeft toegang, het tweede controleert
-handtekeningen.
+**`SUPABASE_SECRET_KEY` is iets anders dan het JWT-geheim**, ook al klinken de namen
+gelijk: het eerste geeft toegang tot alles, het tweede controleert handtekeningen.
+Ze is niet verplicht: zie *Accounts bij Supabase vanzelf wissen*.
 
 **`SUPABASE_JWT_SECRET`** bestaat nog als terugval, voor een project dat nog met
 een gedeeld geheim ondertekent (Settings, dan JWT Keys). Ben je overgestapt op JWT
@@ -304,6 +302,75 @@ stilzwijgend iets anders te doen.
 
 De `alg` uit het token bepaalt nooit welke weg gekozen wordt; dat is precies het
 lek dat je niet wil.
+
+### Accounts bij Supabase vanzelf wissen (sinds 0.88.0)
+
+Wie in de app gewist wordt, heeft bij Supabase nog een account met zijn e-mailadres.
+Met de secret key wist de app dat elke dag om 14 uur mee. Zonder moet je het zelf
+doen, bij Supabase onder *Authentication → Users*. De privacyverklaring zegt vanzelf
+welke van de twee het is.
+
+1. Supabase → *Project Settings → API Keys → Secret keys*. Maak een nieuwe, met de naam
+   `teamassist`, en kopieer ze (`sb_secret_…`).
+2. Cloudflare → *Workers & Pages* → de Worker → *Settings → Variables and Secrets →
+   Add*: type *Secret*, naam `SUPABASE_SECRET_KEY`.
+
+Deze sleutel omzeilt alle beveiliging van het Supabase-project. Stuur ze nooit door. De
+code gebruikt ze op één plaats: `src/lib/accountswissen.js`.
+
+### Weten welke mails niet aankomen (sinds 0.88.0)
+
+Resend kan de app melden dat een mail geweigerd werd. Een beheerder ziet dat dan bij
+*Personen → Wie mist zijn berichten?*.
+
+1. Resend → *Webhooks → Add Webhook*.
+2. Adres: `https://teamassist.clubassist.org/api/mailgebeurtenis` (het adres van je app).
+3. Kies `email.bounced`, `email.complained`, `email.delivered`, `email.delivery_delayed`,
+   `email.failed` en `email.suppressed`. **Niet** `email.opened` en `email.clicked`: wie
+   een mail opent, bewaart de app niet.
+4. Open de webhook, kopieer de *Signing Secret* (`whsec_…`) en zet ze bij de Worker als
+   *Secret*, naam `RESEND_WEBHOOK_SECRET`. Tot dan antwoordt het adres 404.
+
+### Elke nacht een backup (sinds 0.88.0)
+
+De app bewaart elke nacht alles buiten de databank, in R2, de opslag van Cloudflare. Na
+dertig dagen gaat het weg. Het is versleuteld: de app kan het maken, maar niet lezen.
+
+1. Cloudflare → *R2 Object Storage*. De eerste keer vraagt Cloudflare een betaalkaart, ook
+   al is het gebruik van één club gratis (tot 10 GB).
+2. *Create bucket*, naam `teamassist-backup`, en bij de plaats *Specify jurisdiction →
+   European Union*. Laat de publieke toegang uit.
+3. Haal in `wrangler.toml` de `#` weg voor de regels van `NACHTBACKUP`, onderaan, en zet dat
+   op `main`. Doe dit niet vóór stap 2: zonder bucket mislukt elke deploy. Koppel de bucket
+   ook niet in het dashboard, want dat verdwijnt bij de volgende deploy.
+4. In de app, met de rol *Volledige backup*: *Configuratie → Backup → Elke nacht een
+   backup → Sleutelbestand maken*. Bewaar het bestand en het wachtwoord op twee
+   verschillende plaatsen, en geef ze ook aan een tweede persoon. **Zonder die twee kan
+   niemand een backup nog openen.**
+5. *Nu een backup maken*, en daarna *Openen en vergelijken*. Dan weet je dat het werkt.
+
+De backup loopt om 1 uur, en gaat om 2, 4 en 5 uur verder als hij niet in één keer klaar
+raakt. Lukt het die nacht niet, dan staat het in het logboek.
+
+**Is de databank zelf weg?** Maak een nieuwe (`schema.sql`, en de eerste beheerder met de
+hand, zoals bij een eerste installatie), geef jezelf de rol BACKUP en open de laatste nacht.
+
+### Een dienst die kijkt of de app nog leeft (sinds 0.88.0)
+
+Ligt de app plat, dan kan ze dat zelf niet meer melden. Neem een gratis dienst die elke
+paar minuten een adres opvraagt, zoals UptimeRobot of Better Stack:
+
+- Adres: `https://teamassist.clubassist.org/api/gezond`
+- Elke 5 minuten, met een mail naar twee mensen.
+
+Het adres antwoordt 200 als alles loopt, en 503 als de databank niet antwoordt of de
+geplande taken al meer dan twee uur stilliggen. Er staat niets in over de club.
+
+### De kalender op de clubwebsite (sinds 0.88.0)
+
+*Configuratie → Instellingen → Kalender voor de clubwebsite* aanzetten, en daarna bij
+*Clubwebsite* de code kopiëren en op de website plakken. Alleen `wedstrijden.html` mag in
+een kader op een andere site staan; de rest van de app niet (`public/_headers`).
 
 ### De externe API (sinds 0.37.0)
 

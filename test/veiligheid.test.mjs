@@ -220,14 +220,22 @@ test('elk antwoord van de Worker draagt de headers', async () => {
 test('public/_headers zegt hetzelfde als kopregels.js', () => {
   const regels = lees('public/_headers').split('\n').filter((r) => r.trim() && !r.startsWith('#'));
   assert.equal(regels[0], '/*');
-  const uit = Object.fromEntries(regels.slice(1).map((r) => [r.trim().split(': ')[0], r.trim().split(': ').slice(1).join(': ')]));
-  assert.deepEqual(uit, KOPREGELS);
+  const alsObject = (lijst) => Object.fromEntries(lijst.map((r) => [r.trim().split(': ')[0], r.trim().split(': ').slice(1).join(': ')]));
+  const eind = regels.findIndex((r, i) => i && r.startsWith('/'));
+  assert.deepEqual(alsObject(regels.slice(1, eind)), KOPREGELS);
+
+  // Enkel de kalender voor de clubwebsite mag in een kader op een andere site (0.88.0).
+  const rest = regels.slice(eind);
+  assert.deepEqual(rest.filter((r) => r.startsWith('/')), ['/wedstrijden', '/wedstrijden.html']);
+  const eigen = rest.filter((r) => !r.startsWith('/')).map((r) => r.trim());
+  assert.deepEqual([...new Set(eigen)].map((r) => r.split(':')[0]), ['! x-frame-options', '! content-security-policy', 'content-security-policy']);
+  assert.equal(eigen.at(-1), `content-security-policy: ${KOPREGELS['content-security-policy'].replace(' https://*.supabase.co', '').replace("frame-ancestors 'none'", 'frame-ancestors *')}`);
 });
 
 test('geen code of stijl in de pagina zelf: de CSP zou ze blokkeren', () => {
   const csp = KOPREGELS['content-security-policy'];
   assert.ok(!csp.includes('unsafe'), 'geen unsafe-inline of unsafe-eval');
-  const bestanden = ['index.html', 'handleiding.html', 'privacy.html', 'antwoord.html'].map((f) => `public/${f}`);
+  const bestanden = ['index.html', 'handleiding.html', 'privacy.html', 'antwoord.html', 'wedstrijden.html'].map((f) => `public/${f}`);
   for (const f of readdirSync(new URL('../public/js', import.meta.url), { recursive: true })) {
     if (String(f).endsWith('.js')) bestanden.push(`public/js/${f}`);
   }
