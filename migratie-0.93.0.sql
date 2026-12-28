@@ -12,11 +12,6 @@ ALTER TABLE activiteiten ADD COLUMN plaatsen INTEGER CHECK (plaatsen BETWEEN 1 A
 ALTER TABLE activiteiten ADD COLUMN inschrijven_tot TEXT;
 ALTER TABLE activiteiten ADD COLUMN prijs TEXT;
 
--- ---------------------------------------------------------------------------
--- Een nota van de coach bij een training of wedstrijd (S52, 0.93.0)
--- ---------------------------------------------------------------------------
--- Staat in de agenda van de ploeg, zonder dat er een bericht vertrekt. Niet in
--- `trainingen.opmerking`: daar staat waarom een training niet doorgaat.
 CREATE TABLE activiteit_notas (
   soort         TEXT NOT NULL CHECK (soort IN ('training', 'wedstrijd')),
   activiteit_id INTEGER NOT NULL,
@@ -27,11 +22,6 @@ CREATE TABLE activiteit_notas (
   FOREIGN KEY (door) REFERENCES personen (id)
 );
 
--- ---------------------------------------------------------------------------
--- Wat de begeleiding aan een ploeg stuurde (S57, 0.93.0)
--- ---------------------------------------------------------------------------
--- Om na te lezen en opnieuw te gebruiken, door de hele begeleiding. De opkuis wist
--- het samen met het vorige seizoen.
 CREATE TABLE ploegberichten (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   team_guid  TEXT NOT NULL,
@@ -48,11 +38,6 @@ CREATE TABLE ploegberichten (
 
 CREATE INDEX idx_ploegberichten_team ON ploegberichten (team_guid, seizoen, id);
 
--- ---------------------------------------------------------------------------
--- De ploegindeling van volgend seizoen (C45, 0.93.0)
--- ---------------------------------------------------------------------------
--- Een voorbereiding: de ploegen van volgend seizoen bestaan bij de bond nog niet.
--- Zolang `bekend_op` leeg is, ziet enkel wie eraan werkt wie er in de ploeg staat.
 CREATE TABLE indeling_ploegen (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
   seizoen   TEXT NOT NULL,

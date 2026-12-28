@@ -22,7 +22,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.93.0 (doorloop van de backlog: S43 tot S63, C42 tot C45, C48 tot C52)** — gebouwd, nog niet op `main`. Eerst `migratie-0.93.0.sql`, dan
-  `schema-controle.sql`, dan de uitkomst melden. Naar keuze daarna: mails via Cloudflare (README).
+  `schema-controle.sql`, dan de uitkomst melden. Op 28 december 2026 stonden de kolommen erin en de vier tabellen niet: de rest apart gegeven. Naar keuze daarna: mails via Cloudflare (README).
 - **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
 - **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
