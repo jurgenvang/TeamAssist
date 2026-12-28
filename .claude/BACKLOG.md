@@ -236,7 +236,8 @@ is afgesloten, en niet in een druk weekend.
     per rol. Ná het bouwen, vóór de uitnodigingen.
   - **M10** 1.0.0 (de overstap van YOAssist): pas als alles klaar is wat in deze doorloop goedgekeurd is, ook de Could-punten.
   - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, op het einde, als alles gebouwd is (28 december 2026).
-    Gemaakt op 28 december 2026 als online slides (link in de online backlog); prijzen van die dag. Voorstel: enkel Resend betalend, 20 dollar per maand. Wacht op Jurgen.
+    Gemaakt op 28 december 2026 als online slides (link in de online backlog); prijzen van die dag. **Afgewerkt.** Voorstel aan het bestuur, door Jurgen bevestigd: enkel Resend
+    betalend, 20 dollar per maand. Het bestuur moet nog beslissen; daarna volgen de uitnodigingen (M14).
   - **S33** wie de kosten draagt bij een tweede club: later te beslissen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
@@ -265,7 +266,7 @@ is afgesloten, en niet in een druk weekend.
   - **Buiten de app**: een verwerkersovereenkomst per club, en toestemming van Basketbal Vlaanderen.
 - **T35** — gevraagd door Jurgen (28 december 2026), S30 in de online backlog: een presentatie om de app voor te stellen aan het
   clubbestuur. Zeker erin: de beperkingen van de diensten waarop de app draait (Supabase, Resend, ook Cloudflare), wat de club daarvan
-  merkt, en wat het kost om ze weg te nemen. De prijzen pas bij het maken opzoeken, met datum en bron.
+  merkt, en wat het kost om ze weg te nemen. De prijzen pas bij het maken opzoeken, met datum en bron. Afgewerkt op 28 december 2026.
 - **T34** — gevonden bij het nalopen van de code (28 december 2026), nog niet beslist; de volledige lijst staat in de online backlog
   (nummers M13 tot M15, S17 tot S29, C24 tot C38). De belangrijkste: verplaatst de bond een wedstrijd, dan krijgt enkel de begeleiding
   bericht en blijven de antwoorden van spelers staan (`wedstrijden.js`); de begeleiding ziet geen enkel gsm-nummer, hoewel punt F dat
