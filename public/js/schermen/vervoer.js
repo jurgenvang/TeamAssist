@@ -1,0 +1,92 @@
+// Vervoer naar een uitwedstrijd (S3, 0.88.0): wie rijdt, en wie rijdt met wie mee.
+//
+// Het vak staat onder de kaart van de wedstrijd, in Mijn agenda en bij het programma
+// van een ploeg. De ouders regelen het zelf; de begeleiding ziet er ook wie nog
+// niets heeft.
+
+import { api } from '../api.js';
+import { veilig } from '../hulp.js';
+
+const plaatsen = (n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`;
+
+/** De knop op de kaart, met wat er al is. */
+export function vervoerKnop(it) {
+  if (!it.vervoer) return '';
+  const { autos, vrij, geregeld } = it.vervoer;
+  const stand = geregeld ? 'geregeld' : !autos ? 'nog niemand rijdt' : vrij ? `${plaatsen(vrij)} vrij` : 'alles bezet';
+  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" aria-expanded="false">Vervoer: ${stand}</button><div data-vervoervak hidden></div></div>`;
+}
+
+/** Zuiver, zodat het zonder browser te testen is. */
+export function vervoerHtml({ autos, eigen, zonder, wijzigen }) {
+  const mee = eigen.filter((p) => p.komt || p.auto_id);
+  const knoppen = (a) => (!wijzigen ? '' : mee.map((p) => (p.auto_id === a.id
+    ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="">${p.ik ? 'Ik rijd niet mee' : `${veilig(p.naam)} rijdt niet mee`}</button>`
+    : a.vrij > 0 && !(p.ik && a.ik) ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="${Number(a.id)}">${p.ik ? 'Plaats voor mij' : `Plaats voor ${veilig(p.naam)}`}</button>` : '')).join(''));
+  const lijst = autos.map((a) => `<li><p><b>${a.ik ? 'Jij rijdt' : veilig(a.wie)}</b> · ${a.vrij ? `nog ${plaatsen(a.vrij)} vrij` : 'vol'}${a.vertrek ? ` · vertrekt om ${veilig(a.vertrek)}` : ''}</p>
+      ${a.nota ? `<p class="klein">${veilig(a.nota)}</p>` : ''}
+      ${a.mee.length ? `<p class="klein">Rijdt mee: ${a.mee.map((m) => veilig(m.naam)).join(', ')}</p>` : ''}
+      <div class="knoppen">${knoppen(a)}</div></li>`).join('');
+  const mijn = autos.find((a) => a.ik);
+  const vorm = !wijzigen ? '' : `<details${autos.length ? '' : ' open'}><summary>${mijn ? 'Mijn auto aanpassen' : 'Ik kan rijden'}</summary>
+      <div class="velden">
+        <label>Plaatsen voor spelers <input type="number" inputmode="numeric" min="1" max="8" data-veld="plaatsen" value="${mijn ? Number(mijn.plaatsen) : 3}"></label>
+        <label>Vertrek (niet verplicht) <input type="time" data-veld="vertrek" value="${veilig(mijn?.vertrek ?? '')}"></label>
+        <label>Uitleg (niet verplicht) <input type="text" maxlength="120" data-veld="nota" placeholder="bv. vertrek aan de sporthal" value="${veilig(mijn?.nota ?? '')}"></label>
+      </div>
+      <p class="klein">Je eigen kind telt mee in de plaatsen.</p>
+      <div class="knoppen"><button type="button" data-auto-bewaar>Bewaren</button>${mijn ? '<button type="button" class="stil" data-auto-weg>Ik rijd niet meer</button>' : ''}</div></details>`;
+  return `${lijst ? `<ul class="autos">${lijst}</ul>` : '<p class="klein">Er rijdt nog niemand.</p>'}
+    ${zonder?.length ? `<p class="klein"><b>Nog geen vervoer:</b> ${zonder.map(veilig).join(', ')}</p>` : ''}
+    ${zonder && !zonder.length ? '<p class="klein">Iedereen die komt, heeft vervoer.</p>' : ''}
+    ${vorm}<p class="melding fout" data-vervoerfout role="alert" hidden></p>`;
+}
+
+/** Opent of sluit het vak bij deze knop. `klaar` ververst de lijst eromheen, bij het sluiten na een wijziging. */
+export async function schakelVervoer(knop, klaar = () => {}) {
+  const vak = knop.parentElement.querySelector('[data-vervoervak]');
+  const id = Number(knop.dataset.vervoer);
+  if (!vak.hidden) {
+    vak.hidden = true;
+    knop.setAttribute('aria-expanded', 'false');
+    if (vak.dataset.gewijzigd) klaar();
+    return;
+  }
+  const toon = (uit) => {
+    if (uit.status === 200) {
+      vak.innerHTML = vervoerHtml(uit.body);
+      return;
+    }
+    const tekst = `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`;
+    const p = vak.querySelector('[data-vervoerfout]');
+    if (!p) vak.innerHTML = `<p class="melding fout">${veilig(tekst)}</p>`;
+    else {
+      p.textContent = tekst;
+      p.hidden = false;
+    }
+  };
+  const stuur = async (pad, body) => {
+    for (const k of vak.querySelectorAll('button')) k.disabled = true;
+    const uit = await api(pad, 'POST', { wedstrijd_id: id, ...body }).catch(() => ({ status: 0 }));
+    for (const k of vak.querySelectorAll('button')) k.disabled = false;
+    if (uit.status === 200) vak.dataset.gewijzigd = '1';
+    toon(uit);
+  };
+  vak.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    // Het vak hangt in een lijst met een eigen luisteraar.
+    e.stopPropagation();
+    if ('plaats' in b.dataset) stuur('/api/vervoer/plaats', { persoon_id: b.dataset.plaats, auto_id: b.dataset.auto ? Number(b.dataset.auto) : null });
+    else if ('autoWeg' in b.dataset) {
+      if (confirm('Je rijdt niet meer? Wie bij jou meereed, krijgt daar bericht van.')) stuur('/api/vervoer/auto', { plaatsen: 0 });
+    } else if ('autoBewaar' in b.dataset) {
+      const v = (n) => vak.querySelector(`[data-veld="${n}"]`).value;
+      stuur('/api/vervoer/auto', { plaatsen: Number(v('plaatsen')) || -1, vertrek: v('vertrek'), nota: v('nota') });
+    }
+  };
+  vak.innerHTML = '<p class="klein">Laden…</p>';
+  vak.hidden = false;
+  knop.setAttribute('aria-expanded', 'true');
+  toon(await api(`/api/vervoer?wedstrijd=${id}`).catch(() => ({ status: 0 })));
+}

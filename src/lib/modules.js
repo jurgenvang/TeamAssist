@@ -24,15 +24,15 @@ export const MODULES = [
   {
     code: 'ploegwerking',
     naam: 'Ploegwerking',
-    uitleg: 'Trainingen, aanwezigheden, selecties, taken bij een wedstrijd en berichten van de coach.',
+    uitleg: 'Trainingen, aanwezigheden, selecties, andere activiteiten, taken en vervoer bij een wedstrijd, en berichten van de coach.',
     vraagt: ['leden'],
     rechten: [
-      'trainingen.plannen', 'team.configureren', 'team.trainingen.wijzigen', 'team.bericht.sturen', 'team.aanwezigheid.bekijken',
+      'trainingen.plannen', 'team.configureren', 'team.trainingen.wijzigen', 'team.bericht.sturen', 'team.activiteit.beheren', 'team.aanwezigheid.bekijken',
       'team.aanwezigheid.vaststellen', 'team.selectie.beheren', 'team.taak.opnemen', 'speler.uitsluiten',
       'aanwezigheid.opgeven.eigen', 'aanwezigheid.opgeven.kind',
     ],
     paden: [
-      '/api/aanwezigheid', '/api/antwoord', '/api/mij/taak', '/api/admin/aanwezigheid', '/api/admin/selectie', '/api/admin/wedstrijdtaken',
+      '/api/aanwezigheid', '/api/antwoord', '/api/vervoer', '/api/mij/taak', '/api/admin/activiteiten', '/api/admin/aanwezigheid', '/api/admin/selectie', '/api/admin/wedstrijdtaken',
       '/api/admin/ploeg', '/api/admin/trainingen', '/api/admin/trainingsreeksen', '/api/admin/periodes',
     ],
     taken: ['afwezigheden', 'herinnering-opgave', 'periodes', 'reistijden'],

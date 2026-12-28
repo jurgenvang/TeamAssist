@@ -13,6 +13,8 @@ import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './a
 import { openWijzigen } from './training-wijzigen.js';
 import { laadSpelers, koppelSpelers } from './ploeg-spelers.js';
 import { toonBericht } from './ploeg-bericht.js';
+import { beheerKaart, openVorm, tikActiviteit } from './activiteiten.js';
+import { schakelVervoer, vervoerKnop } from './vervoer.js';
 import { toonReeksen } from './trainingen.js';
 
 const DELEN = ['programma', 'spelers', 'bericht', 'instellingen'];
@@ -77,17 +79,17 @@ export function antwoordRegel(a, spelers) {
  * Trainingen en wedstrijden door elkaar, op datum. Wat nog komt eerst, wat voorbij
  * is dichtgeklapt eronder, het laatste bovenaan.
  */
-export function programmaHtml({ trainingen = [], wedstrijden = [], mag = {}, vraagt = {}, spelers = 0, antwoorden = [] }, { vandaag, nu = new Date(), alles = false }) {
+export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten = [], mag = {}, vraagt = {}, spelers = 0, antwoorden = [] }, { vandaag, nu = new Date(), alles = false }) {
   const per = new Map(antwoorden.map((a) => [`${a.soort}-${a.id}`, a]));
-  const items = [...trainingen.map((a) => ({ ...a, soort: 'training' })), ...wedstrijden.map((a) => ({ ...a, soort: 'wedstrijd' }))]
+  const items = [...trainingen.map((a) => ({ ...a, soort: 'training' })), ...wedstrijden.map((a) => ({ ...a, soort: 'wedstrijd' })), ...activiteiten.map((a) => ({ ...a, soort: 'activiteit' }))]
     .sort((a, b) => `${a.datum} ${a.begin}`.localeCompare(`${b.datum} ${b.begin}`));
-  const teken = (a) => activiteitKaart(a.soort, a, {
+  const teken = (a) => (a.soort === 'activiteit' ? beheerKaart(a) : activiteitKaart(a.soort, a, {
     label: true,
     // Kan deze training nog gewijzigd worden? De route kijkt het zelf ook na.
     wijzigen: a.soort === 'training' && mag.wijzigen === true && new Date(`${a.datum}T${a.begin}:00`) > nu,
     // Een ploeg die niets vraagt, heeft ook geen 'geen antwoord'.
-    extra: a.datum >= vandaag ? afspraakRegel(a) + (vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '') : '',
-  });
+    extra: a.datum >= vandaag ? afspraakRegel(a) + (vraagt[a.soort] ? antwoordRegel(per.get(`${a.soort}-${a.id}`), spelers) : '') + (a.soort === 'wedstrijd' ? vervoerKnop(a) : '') : '',
+  }));
   const voorbij = items.filter((a) => a.datum < vandaag).reverse();
   return lijst('programma', items.filter((a) => a.datum >= vandaag), teken, alles) +
     (voorbij.length ? `<details class="voorbij"><summary>Voorbij <span class="aantal">${voorbij.length}</span></summary>${gegroepeerd(voorbij, teken)}</details>` : '');
@@ -103,7 +105,7 @@ export async function laadProgramma() {
   const team = staat.ploeg?.guid;
   if (!team) return;
   const vraag = `team=${encodeURIComponent(team)}`;
-  const [t, w] = await Promise.all([api(`/api/admin/trainingen?${vraag}`), api(`/api/admin/wedstrijden?${vraag}`)]);
+  const [t, w, x] = await Promise.all([api(`/api/admin/trainingen?${vraag}`), api(`/api/admin/wedstrijden?${vraag}`), api(`/api/admin/activiteiten?${vraag}`)]);
   if (team !== huidigePloeg()) return; // intussen een andere ploeg gekozen
   const mis = [t, w].find((r) => r.status !== 200);
   if (mis) {
@@ -111,12 +113,15 @@ export async function laadProgramma() {
     el('programmalijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(mis.body?.fout ?? mis.status))}</p>`;
     return;
   }
-  staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [] };
+  staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [], activiteiten: x.body?.activiteiten ?? [] };
+  // Een ploegverantwoordelijke mag dit niet, en krijgt dan ook de knop niet.
+  el('actnieuw').hidden = x.status !== 200;
   onthoud('training', staat.programma.trainingen ?? []);
   onthoud('wedstrijd', staat.programma.wedstrijden);
   el('deelknopbericht').hidden = staat.programma.mag?.bericht !== true;
   // Een open vak hoort bij de vorige ploeg.
-  el('losblok').hidden = staat.programma.mag?.wijzigen !== true;
+  el('losblok').hidden = staat.programma.mag?.wijzigen !== true && x.status !== 200;
+  el('lostraining').hidden = staat.programma.mag?.wijzigen !== true;
   el('losvak').hidden = true;
   tekenProgramma();
 }
@@ -219,10 +224,16 @@ export function koppelPloeg({ terug }) {
     el('programmamelding').hidden = true;
     openWijzigen(el('losvak'), voorbeeldTraining(staat.programma), { zalen: staat.programma.zalen ?? [], team: huidigePloeg(), klaar: naWijziging });
   });
-  el('programmalijst').addEventListener('click', (e) => {
+  el('actnieuw').addEventListener('click', () => {
+    el('programmamelding').hidden = true;
+    openVorm(el('losvak'), {}, { team: huidigePloeg(), klaar: naWijziging });
+  });
+  el('programmalijst').addEventListener('click', async (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
-    if (knop.dataset.meer) {
+    if (knop.dataset.vervoer) schakelVervoer(knop, laadProgramma);
+    else if (await tikActiviteit(knop, { activiteiten: staat.programma.activiteiten, klaar: naWijziging })) return;
+    else if (knop.dataset.meer) {
       staat.alles = !staat.alles;
       tekenProgramma();
     } else if (knop.dataset.aanwezigheid) openAanwezigheid(knop.dataset.aanwezigheid, Number(knop.dataset.id));

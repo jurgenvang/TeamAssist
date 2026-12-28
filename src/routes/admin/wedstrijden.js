@@ -21,6 +21,8 @@ import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
 import { volgerRegels, bundelPerPersoon } from '../../lib/mijnclub.js';
 import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
 import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
+import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
+import { vervoerKort } from '../vervoer.js';
 import { afspraakVan } from '../../../public/js/afspraak.js';
 import { onthoudZalen } from '../../lib/reistijd.js';
 import { instellingLezen } from './instellingen.js';
@@ -301,7 +303,14 @@ export async function wedstrijdenTonen(ctx) {
     .bind(team, seizoen.code)
     .all();
 
+  // Hoe het met het vervoer staat, voor de coach (S3, 0.88.0).
+  const vandaag = brusselDatum();
+  const weg = !ctx.rechten?.heeftModule('ploegwerking') ? [] : (rijen.results ?? []).filter((w) => w.thuis === 0 && w.datum >= vandaag && w.bij_bond === 1 && !GAAT_NIET_DOOR.includes(w.status)).map((w) => w.id);
+  const vervoer = await vervoerKort(db, weg, []);
+
   return json({
-    wedstrijden: (rijen.results ?? []).map(({ afspraak_minuten, reistijd, ...w }) => ({ ...w, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }) })),
+    wedstrijden: (rijen.results ?? []).map(({ afspraak_minuten, reistijd, ...w }) => ({
+      ...w, vervoer: vervoer.has(w.id) ? { ...vervoer.get(w.id), geregeld: false } : null, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }),
+    })),
   });
 }

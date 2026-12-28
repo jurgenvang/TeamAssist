@@ -34,7 +34,7 @@ export function kiezerHtml(personen, gekozen) {
 /** Waarom er bij een kind niets staat. */
 export const zonderPloegTekst = (p) => `${wieTekst(p)} zit dit seizoen nog in geen ploeg. Klopt dat niet, laat het de club weten.`;
 
-const wat = (it) => (it.soort === 'training' ? `Training ${it.ploeg}` : `${it.ploeg} – ${it.tegenstander ?? '?'}`);
+const wat = (it) => (it.soort === 'activiteit' ? it.ploeg : it.soort === 'training' ? `Training ${it.ploeg}` : `${it.ploeg} – ${it.tegenstander ?? '?'}`);
 
 /**
  * Wat nog op een antwoord wacht, met de knop om het samen te doen.

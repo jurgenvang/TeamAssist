@@ -19,13 +19,15 @@
 // kinderen samen.
 
 import { json } from '../lib/http.js';
-import { brusselDatum, brusselTijd } from '../lib/klok.js';
+import { brusselDatum, brusselMoment, brusselTijd } from '../lib/klok.js';
 import { GAAT_NIET_DOOR, magNogOpgeven } from '../lib/aanwezigheidregels.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
+import { activiteitenVan } from '../lib/activiteiten.js';
+import { vervoerKort } from './vervoer.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
 
 
@@ -71,8 +73,8 @@ export function markeerBotsingen(items) {
 }
 
 function korteNaam(it) {
-  const wat = { training: 'training', wedstrijd: 'wedstrijd', fluiten: 'fluiten', taak: it.taak_naam?.toLowerCase() ?? 'taak' }[it.soort];
-  return `${wat} om ${it.uur}${it.ploeg ? ` (${it.ploeg})` : ''}`;
+  const wat = { training: 'training', wedstrijd: 'wedstrijd', fluiten: 'fluiten', activiteit: it.ploeg, taak: it.taak_naam?.toLowerCase() ?? 'taak' }[it.soort];
+  return `${wat} om ${it.uur}${it.ploeg && it.soort !== 'activiteit' ? ` (${it.ploeg})` : ''}`;
 }
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
@@ -85,6 +87,8 @@ const antwoord = (r) => {
   const { mag, sluit } = magNogOpgeven({ datum: r.datum, begin: r.begin }, r);
   return { antwoord_kan: mag, antwoord_tot: sluit ? `${brusselDatum(sluit)} ${brusselTijd(sluit)}` : null };
 };
+const heeftVervoer = (w) => w.thuis === 0 && !GAAT_NIET_DOOR.includes(w.status) && !w.forfait;
+const vervoerVoor = (v, wie = null) => (v ? { autos: v.autos, vrij: v.vrij, geregeld: v.geregeld.includes(wie) } : null);
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
 
 // In deze volgorde op het scherm.
@@ -135,6 +139,8 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
       .all()
   ).results ?? [];
 
+  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, wedstrijden.filter(heeftVervoer).map((w) => w.id), []);
+
   const items = [
     ...trainingen.map((r) => ({
       soort: 'training', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r),
@@ -144,15 +150,31 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
       soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
       tegenstander: r.tegenstander, thuis: r.thuis === 1, locatie: r.locatie_tekst, status: r.status,
       uitslag: r.uitslag ?? null, forfait: r.forfait ?? null, wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid), afspraak: metPloeg ? afspraakVan(r) : null,
+      vervoer: vervoerVoor(vervoer.get(r.id)),
     })),
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.ploeg.localeCompare(b.ploeg));
 
   return functies.map(({ functie, ploegen }) => ({ functie, agenda: items.filter((it) => ploegen.includes(it.team)) }));
 }
 
+/**
+ * De andere activiteiten (S4, 0.88.0), in de vorm van de agenda. `komt` heet hier
+ * opgave_status, zodat antwoorden, samen antwoorden en de kleuren werken zoals bij een training.
+ */
+function activiteitItem(r, voor, nu = new Date()) {
+  const begonnen = brusselMoment(r.datum, r.begin) <= nu;
+  return {
+    soort: 'activiteit', sleutel: `activiteit-${r.id}-${r.persoon_id}`, id: r.id, voor, datum: r.datum, tot: r.tot ?? null, uur: r.begin, einde: r.einde ?? null,
+    ploeg: r.naam, locatie: r.plaats ?? null, acc: null, status: r.status, opmerking: null, uitleg: r.uitleg ?? null,
+    opgave_status: r.komt === null ? null : r.komt === 1 ? 'aanwezig' : 'afwezig', uitgesloten: false,
+    antwoord_kan: r.antwoord === 1 && r.status === 'gepland' && !begonnen, antwoord_tot: null,
+  };
+}
+
 /** GET /api/mij/agenda */
 export async function agenda(ctx) {
-  return json(await agendaVan(ctx));
+  // De weergave (S21) hoort bij de persoon en niet bij het toestel.
+  return json({ ...(await agendaVan(ctx)), weergave: ctx.persoon.agenda_weergave ?? 'lijst' });
 }
 
 /**
@@ -277,6 +299,10 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     for (const r of rijen) vrijeTaken.set(r.wedstrijd_id, [...(vrijeTaken.get(r.wedstrijd_id) ?? []), { id: r.id, naam: TAAKNAMEN[r.taak] ?? r.taak }]);
   }
 
+  const activiteiten = !metPloeg ? [] : await activiteitenVan(db, ids, seizoen.code, vandaag);
+  // Vervoer (S3): enkel waar het nog om iets gaat.
+  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(heeftVervoer).map((w) => w.id))], ids);
+
   const bond = !metOfficials ? [] : await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 
   const voor = (id) => wie.get(id);
@@ -298,6 +324,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
         // null: er is (nog) geen selectie bekend (0.58.0).
         geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
         afspraak: afspraakVan(r),
+        vervoer: vervoerVoor(vervoer.get(r.id), r.persoon_id),
       } : { opgave_status: null, uitgesloten: false, antwoord_kan: false, antwoord_tot: null, geselecteerd: null, afspraak: null }),
       vrije_taken: vrijeTaken.get(r.id) ?? [],
     })),
@@ -313,6 +340,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       datum: b.datum, uur: b.uur, ploeg: b.thuis_naam, tegenstander: b.uit_naam, thuis: null,
       locatie: b.acc_naam, acc: b.acc_guid ?? null, cat_label: b.cat_label ?? b.cat_code, wedstrijdblad: wedstrijdbladUrl(b.guid),
     })),
+    ...activiteiten.map((r) => activiteitItem(r, voor(r.persoon_id))),
     ...taken.map((r) => ({
       soort: 'taak', sleutel: `taak-${r.taak_id}`, id: r.taak_id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
       datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: r.thuis === 1,
@@ -356,7 +384,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
   // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
   // lege eigen lijst boven zijn ploegen.
-  const eigen = spelers.length > 0 || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0;
+  const eigen = spelers.length > 0 || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0 || activiteiten.length > 0;
 
   return {
     tonen: eigen || begeleiding.length > 0,

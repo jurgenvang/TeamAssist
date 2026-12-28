@@ -9,6 +9,7 @@ import { magNamens } from '../lib/namens.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { magOpgaveZetten, bouwOpgave } from '../lib/aanwezigheidregels.js';
 import { logSchrijf } from '../lib/logboek.js';
+import { antwoordOpActiviteit } from './activiteiten.js';
 
 async function haalActiviteit(db, soort, id) {
   const tabel = soort === 'training' ? 'trainingen' : 'wedstrijden';
@@ -61,11 +62,18 @@ export async function opgaveZetten(ctx) {
  * uit het token, of uit een ondertekende link in een mail (antwoord.js).
  */
 export async function bewaarOpgave(db, { soort, activiteit_id, voor: voorPersoonId, door, status, reden, toelichting, viaMail = false }) {
-  if (!['training', 'wedstrijd'].includes(soort)) return fout(400, 'soort moet training of wedstrijd zijn');
+  if (!['training', 'wedstrijd', 'activiteit'].includes(soort)) return fout(400, 'soort moet training, wedstrijd of activiteit zijn');
   if (!activiteit_id) return fout(400, 'activiteit_id ontbreekt');
 
   const namens = await controleerNamens(db, door, voorPersoonId);
   if (!namens.ok) return fout(namens.status, namens.fout);
+
+  // Een andere activiteit (S4): ja of nee, zonder reden en zonder termijn.
+  if (soort === 'activiteit') {
+    if (!['aanwezig', 'afwezig'].includes(status)) return fout(400, "status moet 'aanwezig' of 'afwezig' zijn");
+    const uit = await antwoordOpActiviteit(db, { id: activiteit_id, voor: voorPersoonId, door, komt: status === 'aanwezig' });
+    return uit.fout ? fout(uit.status, uit.fout) : json({ soort, activiteit_id, persoon_id: voorPersoonId, opgave_status: status });
+  }
 
   const activiteit = await haalActiviteit(db, soort, activiteit_id);
   if (!activiteit) return fout(404, 'die activiteit bestaat niet');
@@ -156,7 +164,7 @@ export async function opgavenZetten(ctx) {
   if (body.items.length > MAX_SAMEN) return fout(400, `hoogstens ${MAX_SAMEN} in één keer`);
   const items = new Map();
   for (const i of body.items) {
-    if (!['training', 'wedstrijd'].includes(i?.soort) || !Number.isInteger(i.activiteit_id)) return fout(400, 'een item klopt niet');
+    if (!['training', 'wedstrijd', 'activiteit'].includes(i?.soort) || !Number.isInteger(i.activiteit_id)) return fout(400, 'een item klopt niet');
     const persoon = i.persoon_id ?? aanroeper.id;
     if (typeof persoon !== 'string') return fout(400, 'een item klopt niet');
     items.set(`${i.soort}-${i.activiteit_id}-${persoon}`, { soort: i.soort, id: i.activiteit_id, persoon });
@@ -165,6 +173,18 @@ export async function opgavenZetten(ctx) {
   const kinderen = await db.prepare(`SELECT kind_id FROM ouder_kind WHERE ouder_id = ?`).bind(aanroeper.id).all();
   const gezin = new Set([aanroeper.id, ...(kinderen.results ?? []).map((r) => r.kind_id)]);
   if ([...items.values()].some((i) => !gezin.has(i.persoon))) return fout(403, 'je mag niet namens deze persoon invullen');
+
+  const goed = [];
+  const overgeslagen = [];
+  let gezet = 0;
+  // Een gezin heeft er hoogstens een handvol: één voor één, met dezelfde regels als hierboven.
+  for (const [sleutel, i] of items) {
+    if (i.soort !== 'activiteit') continue;
+    items.delete(sleutel);
+    const uit = await antwoordOpActiviteit(db, { id: i.id, voor: i.persoon, door: aanroeper.id, komt: velden.opgave_status === 'aanwezig', ookBeantwoord: false });
+    if (uit.fout) overgeslagen.push({ soort: i.soort, activiteit_id: i.id, persoon_id: i.persoon, reden: uit.fout });
+    else gezet += 1;
+  }
 
   const rijen = (
     await db
@@ -186,8 +206,6 @@ export async function opgavenZetten(ctx) {
   ).results ?? [];
   const gekend = new Map(rijen.map((r) => [`${r.soort}-${r.id}-${r.persoon}`, r]));
 
-  const goed = [];
-  const overgeslagen = [];
   for (const [sleutel, i] of items) {
     const r = gekend.get(sleutel);
     let reden = null;
@@ -205,7 +223,6 @@ export async function opgavenZetten(ctx) {
     else goed.push({ ...i, team: r.team_guid, seizoen: r.seizoen, hoedanigheid: i.persoon === aanroeper.id ? 'SPELER' : 'OUVO' });
   }
 
-  let gezet = 0;
   if (goed.length) {
     const uit = await db
       .prepare(
@@ -221,7 +238,7 @@ export async function opgavenZetten(ctx) {
       )
       .bind(JSON.stringify(goed), velden.opgave_status, velden.opgave_reden, velden.opgave_toelichting, velden.opgave_door)
       .run();
-    gezet = uit.meta.changes ?? 0;
+    gezet += uit.meta.changes ?? 0;
     await logSchrijf(db, {
       soort: 'beheer',
       wie: aanroeper.id,

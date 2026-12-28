@@ -81,6 +81,8 @@ export function bijAndereDag(db, w) {
       )
       .bind(w.id),
     db.prepare(`UPDATE wedstrijden SET selectie_gepubliceerd = 0 WHERE id = ?`).bind(w.id),
+    // Wie zaterdag kon rijden, kan dat zondag misschien niet (0.88.0). De plaatsen gaan mee weg.
+    db.prepare(`DELETE FROM vervoer_autos WHERE wedstrijd_id = ?`).bind(w.id),
   ];
 }
 

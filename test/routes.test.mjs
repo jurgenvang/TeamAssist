@@ -119,6 +119,14 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/aanwezigheid/afwezigheid/einde',
       '/api/aanwezigheid/afwezigheid/schrappen',
       '/api/aanwezigheid/mijn',
+      // Vervoer (0.88.0): de ploeg volgt uit de wedstrijd. Activiteiten: voor een ploeg of clubbreed.
+      '/api/vervoer',
+      '/api/vervoer/auto',
+      '/api/vervoer/plaats',
+      '/api/admin/activiteiten',
+      '/api/admin/activiteiten',
+      '/api/admin/activiteiten/wie',
+      '/api/admin/activiteiten/afgelasten',
       // Welke ploeg, volgt uit de training of uit het verzoek (0.56.0).
       '/api/admin/trainingen/wijzigen',
       '/api/admin/trainingen/toevoegen',

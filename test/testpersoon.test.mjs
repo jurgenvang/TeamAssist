@@ -28,6 +28,7 @@ const AANGEDUID = 'enkel wie aangeduid is, en de testpersoon kan niet aangeduid 
 // bestand → [aantal queries zonder uitsluiting, waarom]
 const MAG_ZONDER = {
   'lib/aanmeldenals.js': [1, EEN],
+  'lib/activiteiten.js': [1, ZELF],
   'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
   'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/inzage.js': [5, `${EEN}; en ${ZELF}`],
@@ -46,6 +47,7 @@ const MAG_ZONDER = {
   'officials/voorkeuren.js': [1, EEN],
   'routes/aanmeldlink.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'routes/aanwezigheid-opgave.js': [2, ZELF],
+  'routes/activiteiten.js': [1, ZELF],
   'routes/admin/aanmeldingen.js': [2, 'de testpersoon wordt apart geweigerd; en een adres is uniek over iedereen'],
   'routes/admin/logboek.js': [1, 'de naam bij een logregel'],
   'routes/admin/persoon.js': [7, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
@@ -59,6 +61,7 @@ const MAG_ZONDER = {
   'routes/mij.js': [1, ZELF],
   'routes/mijngegevens.js': [4, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/push.js': [2, EEN],
+  'routes/vervoer.js': [1, ZELF],
 };
 
 test('elke query op personen sluit de testpersoon uit, of zegt waarom niet', () => {

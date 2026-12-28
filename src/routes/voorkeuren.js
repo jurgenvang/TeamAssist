@@ -11,12 +11,13 @@ import { json, fout } from '../lib/http.js';
 import { keurVerborgenGoed, leesVerborgen } from '../lib/tabbladen.js';
 
 const GELDIGE_MODUS = ['systeem', 'licht', 'donker'];
+const GELDIGE_WEERGAVE = ['lijst', 'week', 'maand']; // Mijn agenda (S21, 0.88.0)
 const GELDIG_KANAAL = ['mail', 'push', 'beide'];
 
 export async function voorkeurenBewaren(ctx) {
   const { db, persoon, request } = ctx;
   const body = await request.json().catch(() => null);
-  const { donkere_modus, kanaal_voorkeur, verborgen_tabs } = body ?? {};
+  const { donkere_modus, kanaal_voorkeur, verborgen_tabs, agenda_weergave } = body ?? {};
 
   if (donkere_modus !== undefined && !GELDIGE_MODUS.includes(donkere_modus)) {
     return fout(400, `donkere_modus moet een van ${GELDIGE_MODUS.join(', ')} zijn`);
@@ -26,7 +27,10 @@ export async function voorkeurenBewaren(ctx) {
   }
   const verborgen = verborgen_tabs === undefined ? undefined : keurVerborgenGoed(verborgen_tabs);
   if (verborgen === null) return fout(400, 'verborgen_tabs moet een lijst van tabbladen zijn');
-  if (donkere_modus === undefined && kanaal_voorkeur === undefined && verborgen === undefined) {
+  if (agenda_weergave !== undefined && !GELDIGE_WEERGAVE.includes(agenda_weergave)) {
+    return fout(400, `agenda_weergave moet een van ${GELDIGE_WEERGAVE.join(', ')} zijn`);
+  }
+  if (donkere_modus === undefined && kanaal_voorkeur === undefined && verborgen === undefined && agenda_weergave === undefined) {
     return fout(400, 'niets om te bewaren');
   }
 
@@ -37,8 +41,8 @@ export async function voorkeurenBewaren(ctx) {
   const nieuwVerborgen = verborgen === undefined ? persoon.verborgen_tabs ?? null : JSON.stringify(verborgen);
 
   await db
-    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, gewijzigd = datetime('now') WHERE id = ?`)
-    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, persoon.id)
+    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, agenda_weergave = coalesce(?, agenda_weergave), gewijzigd = datetime('now') WHERE id = ?`)
+    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, agenda_weergave ?? null, persoon.id)
     .run();
 
   return json({ donkere_modus: nieuweModus, kanaal_voorkeur: nieuwKanaal, verborgen_tabs: leesVerborgen(nieuwVerborgen) });

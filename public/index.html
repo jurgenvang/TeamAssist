@@ -44,6 +44,7 @@
 <link rel="modulepreload" href="/js/schermen/testrol.js">
 <link rel="modulepreload" href="/js/schermen/berichten.js">
 <link rel="modulepreload" href="/js/schermen/welkom.js">
+<link rel="modulepreload" href="/js/schermen/activiteiten.js">
 <link rel="modulepreload" href="/js/schermen/mededeling-beheer.js">
 <link rel="modulepreload" href="/js/schermen/meldingen.js">
 <link rel="modulepreload" href="/js/schermen/aanduidingen.js">
@@ -63,11 +64,13 @@
 <link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/training-wijzigen.js">
 <link rel="modulepreload" href="/js/schermen/ploeg-bericht.js">
+<link rel="modulepreload" href="/js/schermen/vervoer.js">
 <link rel="modulepreload" href="/js/privacy-tekst.js">
 <link rel="modulepreload" href="/js/backup.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
+<link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
 <link rel="modulepreload" href="/js/afspraak.js">
 <!-- modules:einde -->
@@ -342,6 +345,7 @@
           <div id="programmamelding" class="melding" hidden></div>
           <div id="losblok" hidden>
             <button type="button" class="stil" id="lostraining">Training toevoegen</button>
+            <button type="button" class="stil" id="actnieuw">Activiteit toevoegen</button>
             <div id="losvak" hidden></div>
           </div>
           <div id="programmalijst"></div>
@@ -855,6 +859,16 @@
           <button type="button" id="mededelingplaatsen" hidden>Plaatsen</button>
         </form>
         <div id="mededelingplan" class="melding" hidden></div>
+      </details>
+
+      <!-- Clubbreed of voor een groep (S4, 0.88.0); van één ploeg staat bij die ploeg. -->
+      <details data-recht="trainingen.plannen">
+        <summary>Activiteiten</summary>
+        <p class="klein">Een clubfeest, een stage, een vergadering. Ze komt in Mijn agenda van iedereen voor wie ze bedoeld is. Een coach maakt er zelf een voor zijn ploeg, bij Ploegen.</p>
+        <div id="clubactmelding" class="melding" role="status" hidden></div>
+        <button type="button" class="stil" id="clubactnieuw">Activiteit toevoegen</button>
+        <div id="clubactvak" hidden></div>
+        <div id="clubactlijst"></div>
       </details>
 
       <!-- De daggrens van de mails (0.69.0) -->

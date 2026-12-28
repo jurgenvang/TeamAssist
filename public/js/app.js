@@ -44,6 +44,7 @@ import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeld
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
 import { laadWelkom } from './schermen/welkom.js';
+import { laadClubActiviteiten, koppelClubActiviteiten } from './schermen/activiteiten.js';
 import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
 import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
@@ -225,6 +226,7 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'dagelijksbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
+    if (mag('trainingen.plannen')) laadClubActiviteiten();
     if (mag('techniek.beheren')) laadMails();
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) laadDagelijksOfficials();
@@ -475,6 +477,7 @@ el('testberichtknop').addEventListener('click', stuurTestbericht);
 // service worker om Mijn berichten te openen — sneller dan een herlaadbeurt.
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
 koppelMededelingBeheer();
+koppelClubActiviteiten();
 koppelModules();
 koppelTrainingsstart();
 el('ploegstartbewaren').addEventListener('click', wijzigPloegstart);

@@ -22,6 +22,7 @@ export const SOORTEN = {
   fluiten: 'Fluiten',
   bond: 'Fluiten voor de bond',
   taak: 'Taak',
+  activiteit: 'Activiteit',
 };
 
 export const kaartlink = (plaats) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plaats)}`;

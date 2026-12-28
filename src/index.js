@@ -22,6 +22,8 @@ import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
 import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
+import { vervoerTonen, vervoerAuto, vervoerPlaats } from './routes/vervoer.js';
+import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelasten } from './routes/activiteiten.js';
 import { ploeggenoten } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
@@ -281,6 +283,16 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/aanwezigheid/afwezigheid/einde', doe: afwezigheidEinde },
   { methode: 'POST', pad: '/api/aanwezigheid/afwezigheid/schrappen', doe: afwezigheidSchrappen },
   { methode: 'GET', pad: '/api/aanwezigheid/mijn', doe: mijnOpgaven },
+  // Vervoer (S3, 0.88.0): de ploeg volgt uit de wedstrijd, dus kijkt de route het zelf na.
+  { methode: 'GET', pad: '/api/vervoer', doe: vervoerTonen },
+  { methode: 'POST', pad: '/api/vervoer/auto', doe: vervoerAuto },
+  { methode: 'POST', pad: '/api/vervoer/plaats', doe: vervoerPlaats },
+  // Andere activiteiten (S4, 0.88.0): voor één ploeg of clubbreed, dat hangt van de
+  // activiteit af en kijkt de route zelf na (team.activiteit.beheren).
+  { methode: 'GET', pad: '/api/admin/activiteiten', doe: activiteitenTonen },
+  { methode: 'GET', pad: '/api/admin/activiteiten/wie', doe: activiteitWie },
+  { methode: 'POST', pad: '/api/admin/activiteiten', enkelZelf: true, doe: activiteitBewaren },
+  { methode: 'POST', pad: '/api/admin/activiteiten/afgelasten', enkelZelf: true, doe: activiteitAfgelasten },
 
   // Enkel voor wie het systeem beheert: het toont ruwe gegevens van de bond.
   {

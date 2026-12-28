@@ -1,0 +1,193 @@
+// Een activiteit maken, wijzigen, afgelasten, en erop antwoorden (S4, 0.88.0).
+// Wie erbij hoort: lib/activiteiten.js.
+
+import { json, fout, leesJson } from '../lib/http.js';
+import { brusselDatum, brusselMoment, dagTekst, isDatum } from '../lib/klok.js';
+import { logSchrijf } from '../lib/logboek.js';
+import { totActiviteit } from '../lib/maildienst.js';
+import { verwittigBundel } from '../lib/verwittigen.js';
+import { DOELGROEPEN, hoortBij, wieHoortBij } from '../lib/activiteiten.js';
+
+export const RECHT = 'team.activiteit.beheren';
+const isUur = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x ?? '');
+const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+const clubbreed = (ctx) => ctx.rechten.ploegenMet(RECHT) === '*';
+
+const wanneer = (a) => `${dagTekst(a.datum)}${a.tot && a.tot !== a.datum ? ` tot ${dagTekst(a.tot)}` : ''}, ${a.begin}${a.einde ? ` tot ${a.einde}` : ''}`;
+
+export function tekstActiviteit(a, actie) {
+  const kop = { nieuw: `Nieuw: ${a.naam}`, gewijzigd: `Gewijzigd: ${a.naam}`, afgelast: `Gaat niet door: ${a.naam}` }[actie];
+  const feiten = [`Wanneer: ${wanneer(a)}`, a.plaats && `Waar: ${a.plaats}`, a.uitleg && `\n${a.uitleg}`].filter(Boolean).join('\n');
+  return {
+    onderwerp: `${kop}, ${dagTekst(a.datum)}`,
+    inhoud: actie === 'afgelast' ? `${a.naam} op ${wanneer(a)} gaat niet door.` : `${a.naam}\n\n${feiten}${a.antwoord ? '\n\nZeg in de app, bij Mijn agenda, of je komt.' : ''}`,
+    kort: `${kop}, ${dagTekst(a.datum)} om ${a.begin}`,
+    geldigTot: totActiviteit(a.datum, a.begin),
+  };
+}
+
+async function lees(db, id) {
+  const a = await db.prepare(`SELECT * FROM activiteiten WHERE id = ?`).bind(Number(id) || 0).first();
+  if (!a) return null;
+  a.ploegen = ((await db.prepare(`SELECT team_guid FROM activiteit_ploegen WHERE activiteit_id = ?`).bind(a.id).all()).results ?? []).map((r) => r.team_guid);
+  return a;
+}
+
+/** Mag deze persoon hieraan werken? Voor een ploeg enkel als elke ploeg van hem is. */
+const mag = (ctx, a) => (clubbreed(ctx) ? true : a.seizoen === ctx.seizoen.code && a.doelgroep === 'ploegen' && a.ploegen.length > 0 && a.ploegen.every((g) => ctx.rechten.mag(RECHT, g)));
+
+/** GET /api/admin/activiteiten?team=… — van één ploeg, of zonder ploeg alles (enkel clubbreed). */
+export async function activiteitenTonen(ctx) {
+  const { db, seizoen, rechten } = ctx;
+  const team = new URL(ctx.request.url).searchParams.get('team');
+  if (team ? !rechten.mag(RECHT, team) : !clubbreed(ctx)) return fout(403, 'geen recht op deze ploeg');
+  const rijen = (
+    await db
+      .prepare(
+        `SELECT a.*, (SELECT json_group_array(ap.team_guid) FROM activiteit_ploegen ap WHERE ap.activiteit_id = a.id) AS ploegen,
+                (SELECT count(*) FROM activiteit_antwoorden x JOIN personen p ON p.id = x.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0 WHERE x.activiteit_id = a.id AND x.komt = 1) AS ja,
+                (SELECT count(*) FROM activiteit_antwoorden x JOIN personen p ON p.id = x.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0 WHERE x.activiteit_id = a.id AND x.komt = 0) AS nee
+           FROM activiteiten a
+          WHERE a.seizoen = ?1 AND coalesce(a.tot, a.datum) >= ?2
+            AND (?3 IS NULL OR EXISTS (SELECT 1 FROM activiteit_ploegen ap WHERE ap.activiteit_id = a.id AND ap.team_guid = ?3))
+          ORDER BY a.datum, a.begin`
+      )
+      .bind(seizoen.code, brusselDatum(), team)
+      .all()
+  ).results ?? [];
+  const ploegen = (await db.prepare(`SELECT guid, coalesce(naam_kort, naam) AS naam FROM teams WHERE seizoen = ? AND gevolgd = 1 ORDER BY categorie, naam`).bind(seizoen.code).all()).results ?? [];
+  const namen = new Map(ploegen.map((p) => [p.guid, p.naam]));
+  return json({
+    activiteiten: rijen.map(({ gemaakt_door, ...a }) => {
+      const guids = JSON.parse(a.ploegen);
+      return { ...a, ploegen: guids, ploegnamen: guids.map((g) => namen.get(g) ?? '?'), wijzigen: a.status === 'gepland' && mag(ctx, { ...a, ploegen: guids }) };
+    }),
+    clubbreed: clubbreed(ctx),
+    ploegen: clubbreed(ctx) ? ploegen : [],
+  });
+}
+
+/** GET /api/admin/activiteiten/wie?id=… — wie komt er? */
+export async function activiteitWie(ctx) {
+  const a = await lees(ctx.db, new URL(ctx.request.url).searchParams.get('id'));
+  if (!a) return fout(404, 'die activiteit bestaat niet');
+  if (!mag(ctx, a) && !a.ploegen.some((g) => a.seizoen === ctx.seizoen.code && ctx.rechten.mag(RECHT, g))) return fout(403, 'geen recht op deze activiteit');
+  const wie = await wieHoortBij(ctx.db, a.id);
+  // Een coach van één van de ploegen ziet enkel wie bij zijn ploegen hoort.
+  const eigen = mag(ctx, a) ? null : new Set(((await ctx.db
+    .prepare(`SELECT persoon_id FROM team_spelers WHERE seizoen = ?1 AND team_guid IN (SELECT value FROM json_each(?2)) UNION SELECT persoon_id FROM rollen WHERE seizoen = ?1 AND team_guid IN (SELECT value FROM json_each(?2))`)
+    .bind(a.seizoen, JSON.stringify(a.ploegen.filter((g) => ctx.rechten.mag(RECHT, g)))).all()).results ?? []).map((r) => r.persoon_id));
+  const van = (test) => wie.filter((p) => (!eigen || eigen.has(p.id)) && test(p.komt)).map(naam);
+  return json({ komt: van((k) => k === 1), niet: van((k) => k === 0), open: van((k) => k === null) });
+}
+
+/**
+ * POST /api/admin/activiteiten { id?, naam, datum, tot?, begin, einde?, plaats?, uitleg?, doelgroep, ploegen, antwoord, bericht?, uitvoeren? }
+ * Standaard een droogloop: wie erbij hoort en hoeveel mensen bericht krijgen.
+ */
+export async function activiteitBewaren(ctx) {
+  const { db, persoon, seizoen } = ctx;
+  const body = (await leesJson(ctx.request)) ?? {};
+  const oud = body.id ? await lees(db, body.id) : null;
+  if (body.id && !oud) return fout(404, 'die activiteit bestaat niet meer');
+  if (oud && (!mag(ctx, oud) || oud.status !== 'gepland')) return fout(403, 'die activiteit kan je niet wijzigen');
+  const tekst = (v, max) => String(v ?? '').trim().slice(0, max) || null;
+  const a = {
+    seizoen: seizoen.code, naam: tekst(body.naam, 80), datum: body.datum, tot: body.tot || null, begin: body.begin, einde: body.einde || null,
+    plaats: tekst(body.plaats, 200), uitleg: tekst(body.uitleg, 1500), doelgroep: body.doelgroep ?? 'ploegen', antwoord: body.antwoord === false ? 0 : 1,
+    ploegen: [...new Set(Array.isArray(body.ploegen) ? body.ploegen.map(String) : [])],
+  };
+  if (!a.naam) return fout(400, 'geef de activiteit een naam');
+  if (!isDatum(a.datum) || (a.tot && !isDatum(a.tot))) return fout(400, 'kies een dag');
+  if (a.tot && a.tot < a.datum) return fout(400, 'de laatste dag ligt voor de eerste');
+  if (a.tot === a.datum) a.tot = null;
+  if (!isUur(a.begin) || (a.einde && !isUur(a.einde))) return fout(400, 'geef een begin op, zoals 19:30');
+  if (a.einde && !a.tot && a.einde <= a.begin) return fout(400, 'het einde moet na het begin liggen');
+  if (brusselMoment(a.datum, a.begin) <= new Date()) return fout(400, 'dat moment is al voorbij');
+  if (!DOELGROEPEN.includes(a.doelgroep)) return fout(400, `doelgroep moet een van ${DOELGROEPEN.join(', ')} zijn`);
+  if (a.doelgroep !== 'ploegen') a.ploegen = [];
+  else if (!a.ploegen.length) return fout(400, 'kies minstens een ploeg');
+  if (!mag(ctx, a)) return fout(403, 'dat kan enkel voor je eigen ploeg');
+  if (a.ploegen.length) {
+    const n = await db.prepare(`SELECT count(*) AS n FROM teams WHERE seizoen = ? AND guid IN (SELECT value FROM json_each(?))`).bind(seizoen.code, JSON.stringify(a.ploegen)).first('n');
+    if (n !== a.ploegen.length) return fout(400, 'die ploeg bestaat niet in dit seizoen');
+  }
+
+  // Dezelfde voorwaarde als straks in de agenda, maar dan op wat er nog niet staat.
+  const wie = (
+    await db
+      .prepare(
+        `WITH activiteit_ploegen AS (SELECT 0 AS activiteit_id, value AS team_guid FROM json_each(?1)), a AS (SELECT 0 AS id, ?2 AS doelgroep, ?3 AS seizoen)
+         SELECT p.id FROM personen p, a WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.id <> ?4 AND ${hoortBij('p.id', 'a')}`
+      )
+      .bind(JSON.stringify(a.ploegen), a.doelgroep, seizoen.code, persoon.id)
+      .all()
+  ).results ?? [];
+  const andereDag = Boolean(oud) && (oud.datum !== a.datum || (oud.tot ?? null) !== a.tot);
+  const vervallen = andereDag ? await db.prepare(`SELECT count(*) AS n FROM activiteit_antwoorden WHERE activiteit_id = ?`).bind(oud.id).first('n') : 0;
+  const bericht = body.bericht === false ? null : tekstActiviteit(a, oud ? 'gewijzigd' : 'nieuw');
+  const plan = { mensen: wie.length, bericht, vervallen };
+  if (body.uitvoeren !== true) return json({ droogloop: true, ...plan });
+
+  const velden = [a.seizoen, a.naam, a.datum, a.tot, a.begin, a.einde, a.plaats, a.uitleg, a.doelgroep, a.antwoord];
+  const id = oud
+    ? oud.id
+    : await db
+        .prepare(`INSERT INTO activiteiten (seizoen, naam, datum, tot, begin, einde, plaats, uitleg, doelgroep, antwoord, gemaakt_door) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
+        .bind(...velden, persoon.id)
+        .first('id');
+  await db.batch([
+    ...(oud ? [db.prepare(`UPDATE activiteiten SET seizoen = ?, naam = ?, datum = ?, tot = ?, begin = ?, einde = ?, plaats = ?, uitleg = ?, doelgroep = ?, antwoord = ? WHERE id = ?`).bind(...velden, id)] : []),
+    db.prepare(`DELETE FROM activiteit_ploegen WHERE activiteit_id = ?`).bind(id),
+    db.prepare(`INSERT INTO activiteit_ploegen (activiteit_id, team_guid) SELECT ?1, value FROM json_each(?2)`).bind(id, JSON.stringify(a.ploegen)),
+    // Wie zaterdag kon, zei niets over zondag. Zoals bij een training.
+    ...(andereDag ? [db.prepare(`DELETE FROM activiteit_antwoorden WHERE activiteit_id = ?`).bind(id)] : []),
+  ]);
+  const berichten = bericht && wie.length ? await stuur(ctx, wie, bericht) : null;
+  await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: oud ? 'activiteit gewijzigd' : 'activiteit gemaakt', details: `${a.naam}, ${a.datum} ${a.begin} (${a.doelgroep}${a.ploegen.length ? `, ${a.ploegen.length} ploeg(en)` : ''})` });
+  return json({ droogloop: false, id, ...plan, berichten });
+}
+
+const stuur = (ctx, wie, bericht) =>
+  verwittigBundel(ctx, wie.map((p) => ({ persoon_id: p.id, ...bericht })), { soort: 'activiteit' }).catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: wie.length, reden: String(e?.message ?? e) }));
+
+/** POST /api/admin/activiteiten/afgelasten { id, uitvoeren? } */
+export async function activiteitAfgelasten(ctx) {
+  const { db, persoon } = ctx;
+  const body = (await leesJson(ctx.request)) ?? {};
+  const a = await lees(db, body.id);
+  if (!a) return fout(404, 'die activiteit bestaat niet');
+  if (!mag(ctx, a)) return fout(403, 'geen recht op deze activiteit');
+  if (a.status === 'afgelast') return fout(409, 'die activiteit is al afgelast');
+  const wie = (await wieHoortBij(db, a.id)).filter((p) => p.id !== persoon.id);
+  const bericht = tekstActiviteit(a, 'afgelast');
+  if (body.uitvoeren !== true) return json({ droogloop: true, mensen: wie.length, bericht });
+  await db.prepare(`UPDATE activiteiten SET status = 'afgelast' WHERE id = ?`).bind(a.id).run();
+  const berichten = wie.length ? await stuur(ctx, wie, bericht) : null;
+  await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'activiteit afgelast', details: `${a.naam}, ${a.datum}` });
+  return json({ droogloop: false, mensen: wie.length, bericht, berichten });
+}
+
+/**
+ * Komt deze persoon? Via dezelfde route als een training (aanwezigheid-opgave.js), die
+ * al nakeek dat het voor jezelf of je kind is. Geeft { fout, status } of niets.
+ * `ookBeantwoord: false` laat een bestaand antwoord staan, zoals bij samen beantwoorden.
+ */
+export async function antwoordOpActiviteit(db, { id, voor, door, komt, ookBeantwoord = true }) {
+  const a = await db
+    .prepare(`SELECT a.* FROM activiteiten a WHERE a.id = ?1 AND EXISTS (SELECT 1 FROM personen p WHERE p.id = ?2 AND p.actief = 1 AND ${hoortBij('p.id', 'a')})`)
+    .bind(Number(id) || 0, voor)
+    .first();
+  if (!a) return { status: 404, fout: 'die activiteit bestaat niet' };
+  if (!a.antwoord) return { status: 400, fout: 'voor deze activiteit hoef je niet te antwoorden' };
+  if (a.status !== 'gepland') return { status: 403, fout: 'dit gaat niet door' };
+  if (brusselMoment(a.datum, a.begin) <= new Date()) return { status: 403, fout: 'dit is al begonnen' };
+  const uit = await db
+    .prepare(
+      `INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt, door) VALUES (?, ?, ?, ?)
+       ON CONFLICT (activiteit_id, persoon_id) DO ${ookBeantwoord ? "UPDATE SET komt = excluded.komt, door = excluded.door, tijdstip = datetime('now')" : 'NOTHING'}`
+    )
+    .bind(a.id, voor, komt ? 1 : 0, door)
+    .run();
+  return uit.meta?.changes ? {} : { status: 409, fout: 'intussen al beantwoord' };
+}

@@ -23,6 +23,7 @@ const PAD = '/api/kalender/alles/';
 function titel(it) {
   const duel = it.thuis === false ? `${it.tegenstander ?? '?'} - ${it.ploeg}` : `${it.ploeg} - ${it.tegenstander ?? '?'}`;
   if (it.soort === 'training') return `Training ${it.ploeg}`;
+  if (it.soort === 'activiteit') return it.ploeg;
   if (it.soort === 'fluiten') return `Fluiten: ${duel}`;
   if (it.soort === 'taak') return `${it.taak_naam}: ${duel}`;
   return duel;
@@ -57,6 +58,7 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
       const uitleg = [
         it.status === 'verplaatst' && it.oorspronkelijke_datum && it.oorspronkelijke_datum !== it.datum ? `Verplaatst van ${dagTekst(it.oorspronkelijke_datum)}.` : '',
         it.opmerking || '',
+        it.uitleg || '',
         // Wie er niet bij is, hoeft er ook niet te staan.
         !weg && it.geselecteerd !== false ? afspraakTekst(it.afspraak) : '',
         it.opkomst ? `Aanwezig op het terrein om ${it.opkomst}.` : '',
@@ -67,6 +69,8 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
         uid: `${sleutel}@${kenmerk}`,
         datum: it.datum,
         begin: it.uur,
+        // Een stage van drie dagen is één afspraak, tot de laatste dag.
+        tot: it.tot ?? null,
         einde: it.einde ?? null,
         titel: `${weg ? (it.forfait ? 'FORFAIT: ' : it.status === 'afgelast' ? 'AFGELAST: ' : 'GEEN ZAAL: ') : ''}${titel(it)}${namen.length ? ` (${namen.join(', ')})` : ''}`,
         locatie: it.locatie ?? null,
@@ -82,7 +86,7 @@ const event = (a, nu) =>
     `UID:${a.uid}`,
     `DTSTAMP:${nu}`,
     `DTSTART;TZID=Europe/Brussels:${lokaal(a.datum, a.begin)}`,
-    `DTEND;TZID=Europe/Brussels:${a.einde ? lokaal(a.datum, a.einde) : plusTweeUur(a.datum, a.begin)}`,
+    `DTEND;TZID=Europe/Brussels:${a.einde ? lokaal(a.tot ?? a.datum, a.einde) : plusTweeUur(a.tot ?? a.datum, a.begin)}`,
     `SUMMARY:${ics(a.titel)}`,
     a.locatie ? `LOCATION:${ics(a.locatie)}` : null,
     a.uitleg ? `DESCRIPTION:${ics(a.uitleg)}` : null,
