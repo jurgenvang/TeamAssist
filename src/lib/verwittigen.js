@@ -33,6 +33,7 @@
 import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
 import { mailHtml } from './mailhtml.js';
 import { stuurPush } from './push.js';
+import { brusselTijd } from './klok.js';
 import { logBegrensd, logSchrijf, logSchrijfAlle } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
 
@@ -80,8 +81,10 @@ export async function pushNaarToestellen(ctx, persoon_id, { titel, tekst }) {
   // per bericht: je landt altijd op hetzelfde vertrouwde scherm.
   const bericht = { titel, tekst };
 
-  for (const t of toestellen) {
-    const res = await stuurPush(t, bericht, sleutels);
+  // Samen versturen: een oud toestel dat niet antwoordt, houdt het nieuwe niet op.
+  const uitkomsten = await Promise.all(toestellen.map((t) => stuurPush(t, bericht, sleutels)));
+  for (const [i, t] of toestellen.entries()) {
+    const res = uitkomsten[i];
     try {
       if (res.verstuurd) {
         uit.verstuurd += 1;
@@ -347,7 +350,8 @@ export async function verwittigTest(ctx, persoon_id) {
 
   const push = await pushNaarToestellen(ctx, persoon_id, {
     titel: 'TeamAssist — testbericht',
-    tekst: 'Als je dit ziet, werken meldingen op dit toestel.',
+    // Met het uur: zo zie je welke van twee tests aankwam.
+    tekst: `Verstuurd om ${brusselTijd(new Date())}. Als je dit ziet, werken meldingen op dit toestel.`,
   });
   const mail = await testmail({ db, env }, persoon_id, modus);
   // Eén regel per poging, ook een mislukte: daarop telt de grens per uur.

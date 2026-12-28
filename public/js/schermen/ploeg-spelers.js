@@ -36,7 +36,8 @@ function wie(r, magPersonen, extra = '') {
     extra,
     r.geboortedatum ? r.geboortedatum.split('-').reverse().map(Number).join('/') : '',
     magPersonen && r.naam_vbl && r.naam_vbl.toLowerCase() !== n.toLowerCase() ? `bij de bond: ${r.naam_vbl}` : '',
-    r.bij_bond === 0 ? 'niet meer bij de bond' : '',
+    // Wie de club zelf toevoegde, stond er bij de bond nooit bij (0.77.1).
+    r.bij_bond !== 0 ? '' : r.bron === 'club' ? 'zelf toegevoegd' : 'niet meer bij de bond',
   ].filter(Boolean).join(' · ');
   return `${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}`;
 }

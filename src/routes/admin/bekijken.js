@@ -22,6 +22,7 @@ function ledenVeilig(rij, magPersoonsgegevens) {
     naam_bron: rij.naam_bron,
     lid_nr: rij.lid_nr,
     bij_bond: rij.bij_bond,
+    bron: rij.bron,
   };
   if (magPersoonsgegevens) {
     uit.geboortedatum = rij.geboortedatum;
@@ -47,7 +48,7 @@ export async function teamLeden(ctx) {
   const spelers = await db
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, p.naam_vbl, p.naam_bron, p.lid_nr,
-              p.geboortedatum, p.email, p.tel_gsm, ts.bij_bond
+              p.geboortedatum, p.email, p.tel_gsm, ts.bij_bond, ts.bron
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
         WHERE ts.team_guid = ? AND ts.seizoen = ? AND p.actief = 1 AND p.is_testpersoon = 0

@@ -235,6 +235,8 @@ export async function stuurPush(abonnement, bericht, { publiek, prive, onderwerp
         Urgency: 'normal',
       },
       body: inhoud,
+      // Een pushdienst die zwijgt, mag de rest niet ophouden.
+      signal: AbortSignal.timeout(10_000),
     });
 
     if (res.ok) return { verstuurd: true };

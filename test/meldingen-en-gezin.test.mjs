@@ -10,9 +10,12 @@ import { pushNaarToestellen } from '../src/lib/verwittigen.js';
 import { agendaVan } from '../src/routes/agenda.js';
 import { pushMislukt, pushToestellen } from '../src/routes/push.js';
 import { haalConfig } from '../public/js/api.js';
+import { spelersTabel } from '../public/js/schermen/ploeg-spelers.js';
+import { teamLeden } from '../src/routes/admin/bekijken.js';
+import { ploeggenoten } from '../src/routes/ploeggenoten.js';
 import { blokHtml, vormHtml } from '../public/js/schermen/afwezig.js';
 import { personenIn } from '../public/js/schermen/gezin.js';
-import { juisteSleutel, metGrens, stuurTestbericht, testberichtTekst, toonMeldingenstatus, zetMeldingenAan } from '../public/js/schermen/meldingen.js';
+import { juisteSleutel, metGrens, stuurTestbericht, testberichtTekst, toonMeldingenstatus, zetMeldingenAan, zetMeldingenUit } from '../public/js/schermen/meldingen.js';
 
 const { publiek } = await maakVapidSleutels();
 const ander = await maakVapidSleutels();
@@ -28,7 +31,7 @@ async function browser({ faal = 0, bestaand = null, bewaar = 200, toestemming = 
     endpoint: `https://web.push.apple.com/${sleutel.slice(0, 5)}`,
     options: { applicationServerKey: b64urlNaarBytes(sleutel).buffer },
     getKey: () => new Uint8Array([1, 2]).buffer,
-    unsubscribe: async () => { stand.nu = null; stand.uitgeschreven += 1; },
+    unsubscribe: async () => { if (!stand.klem) stand.nu = null; stand.uitgeschreven += 1; return !stand.klem; },
   });
   const stand = { nu: bestaand && abonnement(bestaand), pogingen: 0, uitgeschreven: 0, vakken, vak, oproepen, gezien };
   const registratie = {
@@ -114,6 +117,71 @@ test("kent de server het toestel niet, dan staat er niet dat meldingen aanstaan"
   assert.match(s.vak('meldingenstatus').textContent, /staan uit/);
 });
 
+test('uitzetten: bij de server en op het toestel, ook als de server niet antwoordt', async () => {
+  const s = await browser({ bestaand: publiek });
+  await zetMeldingenUit();
+  assert.match(s.gezien[0], /^Bezig met uitzetten/);
+  assert.match(melding(s), /^Gelukt: de meldingen staan uit/);
+  assert.deepEqual(s.oproepen.find((o) => o.pad === '/api/push/afmelden').body, { endpoint: `https://web.push.apple.com/${publiek.slice(0, 5)}` });
+  assert.deepEqual([s.nu, s.vak('meldingenaan').hidden, s.vak('meldingenuit').hidden], [null, false, true]);
+  await zetMeldingenAan();
+  assert.match(melding(s), /^Gelukt: de meldingen staan aan/, 'daarna kan het weer aan');
+
+  const offline = await browser({ bestaand: publiek });
+  globalThis.fetch = async () => { throw new TypeError('offline'); };
+  await zetMeldingenUit();
+  assert.equal(offline.nu, null);
+  assert.match(melding(offline), /^Gelukt/);
+
+  const vast = await browser({ bestaand: publiek });
+  vast.klem = true;
+  await zetMeldingenUit();
+  assert.match(melding(vast), /^Niet gelukt: de meldingen staan nog aan/);
+  assert.equal(vast.vak('meldingenuit').disabled, false);
+});
+
+test('elke melding komt er apart bij: geen vast label dat de vorige stil vervangt', async () => {
+  const luister = {};
+  const getoond = [];
+  const self = {
+    addEventListener: (naam, fn) => { luister[naam] = fn; }, skipWaiting() {},
+    registration: { showNotification: async (titel, o) => getoond.push(o) }, clients: { matchAll: async () => [] },
+  };
+  new Function('self', readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'))(self);
+  for (const tekst of ['een', 'twee']) {
+    let klaar;
+    luister.push({ data: { json: () => ({ titel: 't', tekst }) }, waitUntil: (p) => { klaar = p; } });
+    await klaar;
+  }
+  assert.deepEqual(getoond.map((o) => o.body), ['een', 'twee']);
+  assert.ok(getoond.every((o) => !o.tag));
+});
+
+test('een toestel dat niet antwoordt, houdt het andere niet op', async () => {
+  const db = maakDb();
+  db._sqlite.exec(`INSERT INTO personen (id, email) VALUES ('p1', 'a@x.be')`);
+  const paar = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const p256dh = Buffer.from(await crypto.subtle.exportKey('raw', paar.publicKey)).toString('base64url');
+  for (const n of ['oud', 'nieuw']) db._sqlite.prepare(`INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p1', ?, ?, ?)`).run(`https://push.example/${n}`, p256dh, Buffer.alloc(16, 1).toString('base64url'));
+  let nieuw;
+  const nieuwVertrok = new Promise((k) => { nieuw = k; });
+  globalThis.fetch = async (url, o) => {
+    assert.ok(o.signal instanceof AbortSignal, 'met een grens in tijd');
+    if (String(url).endsWith('nieuw')) { nieuw(); return { ok: true, status: 201 }; }
+    await nieuwVertrok; // antwoordt pas als het nieuwe al vertrokken is
+    return { ok: false, status: 410 };
+  };
+  const uit = await pushNaarToestellen({ db, env: { VAPID_PUBLIEK: ander.publiek, VAPID_PRIVE: ander.prive } }, 'p1', { titel: 't', tekst: 'x' });
+  assert.deepEqual([uit.verstuurd, uit.verlopen], [1, 1]);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM push_abonnementen`).get().n, 1);
+});
+
+test('twee keer testen geeft twee keer een ander uur', () => {
+  const uit = { modus: 'normaal', mail: 'verstuurd', push: { verstuurd: 1, verlopen: 0, toestellen: 1 } };
+  assert.match(testberichtTekst(uit, '14:32:10').tekst, /^Om 14:32:10: Mail: verstuurd/);
+  assert.match(testberichtTekst(uit).tekst, /^Om \d\d:\d\d:\d\d: /);
+});
+
 test('geen testadres: de melding zegt waar het moet', () => {
   const { tekst, fout } = testberichtTekst({ modus: 'omleiden', mail: 'geen omleidadres', push: { verstuurd: 0, verlopen: 0, toestellen: 0 } });
   assert.match(tekst, /Beheer, Configuratie, Instellingen: Testadres/);
@@ -191,4 +259,24 @@ test('de langere afwezigheid staat onder de agenda, met een link bij Afwezig', (
   const agenda = readFileSync(new URL('../public/js/schermen/agenda.js', import.meta.url), 'utf8');
   assert.match(agenda, /data-langer="\$\{veilig\(it\.voor\.id\)\}"/);
   assert.match(agenda, /openAfwezig\(knop\.dataset\.langer\)/);
+});
+
+test('wie de club zelf toevoegde, is niet "niet meer bij de bond", en hoort bij de ploeggenoten', async () => {
+  const db = maakDb();
+  db._sqlite.exec(`
+    INSERT INTO seizoenen (code, naam, actief) VALUES ('s', 's', 1);
+    INSERT INTO teams (guid, seizoen, naam, categorie) VALUES ('T', 's', 'U12', 'G12');
+    INSERT INTO personen (id, voornaam, achternaam) VALUES ('a', 'Zelf', 'Club'), ('b', 'Weg', 'Bond'), ('c', 'Gewoon', 'Lid');
+    INSERT INTO team_spelers (persoon_id, team_guid, seizoen, bron, bij_bond) VALUES ('a', 'T', 's', 'club', 0), ('b', 'T', 's', 'vbl', 0), ('c', 'T', 's', 'vbl', 1);
+  `);
+  const ctx = { db, persoon: { id: 'c' }, rechten: { mag: () => true }, seizoen: { code: 's' }, request: new Request('https://x/?team=T') };
+  const { spelers } = await (await teamLeden(ctx)).json();
+  const rij = (naam) => spelersTabel(spelers.filter((s) => s.voornaam === naam), [], true);
+  assert.match(rij('Zelf'), /zelf toegevoegd/);
+  assert.doesNotMatch(rij('Zelf'), /niet meer/);
+  assert.match(rij('Weg'), /niet meer bij de bond/);
+  assert.doesNotMatch(rij('Gewoon'), /zelf|niet meer/);
+  const genoten = JSON.stringify(await (await ploeggenoten(ctx)).json());
+  assert.match(genoten, /Zelf/);
+  assert.doesNotMatch(genoten, /Weg/);
 });

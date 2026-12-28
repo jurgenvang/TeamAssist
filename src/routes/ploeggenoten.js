@@ -26,13 +26,14 @@ export async function ploeggenoten(ctx) {
   if (!ploeg) return fout(404, 'die ploeg bestaat niet in dit seizoen');
 
   // Wie de bond niet meer in de ploeg heeft, is geen ploeggenoot meer. De
-  // begeleiding ziet hem nog wel, met die melding erbij (bekijken.js).
+  // begeleiding ziet hem nog wel, met die melding erbij (bekijken.js). Wie de club zelf
+  // toevoegde, hoort er wel bij (0.77.1).
   const spelers = await db
     .prepare(
       `SELECT p.voornaam, p.achternaam
          FROM team_spelers ts
          JOIN personen p ON p.id = ts.persoon_id
-        WHERE ts.team_guid = ? AND ts.seizoen = ? AND ts.bij_bond = 1 AND p.actief = 1 AND p.is_testpersoon = 0
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND (ts.bij_bond = 1 OR ts.bron = 'club') AND p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY lower(p.voornaam), lower(p.achternaam)`
     )
     .bind(guid, seizoen.code)

@@ -284,3 +284,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   wat in een CSV gaat, passeert `voorExcel()` (0.77.0).
 - **Een grens in tijd mag geen trage verbinding straffen**: aanzetten van meldingen lukte pas na lang wachten. Zeg wat er bezig is, en geef pas
   na een minuut op (0.77.0).
+- **Een vaste `tag` op een pushmelding vervangt de vorige zonder geluid of banner.** Dat lijkt op 'het werkt niet meer', en een ongelezen
+  bericht is weg (0.77.1).
+- **`team_spelers.bij_bond = 0` betekent twee dingen**: door de bond weggehaald (`bron = 'vbl'`) of door de club toegevoegd (`bron = 'club'`).
+  Kijk altijd naar beide (0.77.1).

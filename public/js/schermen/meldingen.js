@@ -179,17 +179,27 @@ export async function zetMeldingenAan() {
  * weg is, of blijft de server iets aanroepen dat niet meer bestaat.
  */
 export async function zetMeldingenUit() {
+  const knop = el('meldingenuit');
+  knop.disabled = true;
+  knop.textContent = 'Bezig …';
+  toon('meldingenmelding', 'Bezig met uitzetten … Dit kan even duren. Hou de app open; hier komt te staan of het gelukt is.');
   try {
     const abonnement = await abonnementVanDitToestel();
     if (abonnement) {
-      const uit = await api('/api/push/afmelden', 'POST', { endpoint: abonnement.endpoint });
-      volgVoorkeur(uit.body?.kanaal_voorkeur);
-      await abonnement.unsubscribe();
+      // Antwoordt de server niet, dan toch uitzetten: het toestel krijgt niets meer, en de
+      // server merkt dat bij de volgende melding (404/410) en schrapt het zelf.
+      const uit = await metGrens(api('/api/push/afmelden', 'POST', { endpoint: abonnement.endpoint }), 20).catch(() => null);
+      volgVoorkeur(uit?.body?.kanaal_voorkeur);
+      await metGrens(abonnement.unsubscribe());
+      if (await abonnementVanDitToestel()) throw new Error('het toestel houdt de inschrijving vast');
     }
     await toonMeldingenstatus();
-    toon('meldingenmelding', 'Meldingen staan uit op dit toestel.');
+    toon('meldingenmelding', 'Gelukt: de meldingen staan uit op dit toestel.');
   } catch (fout) {
-    toon('meldingenmelding', `Uitzetten lukte niet: ${fout.message}`, true);
+    toon('meldingenmelding', `Niet gelukt: de meldingen staan nog aan. ${fout.message}. Probeer het nog eens.`, true);
+  } finally {
+    knop.disabled = false;
+    knop.textContent = 'Uitzetten op dit toestel';
   }
 }
 
@@ -197,7 +207,7 @@ export async function zetMeldingenUit() {
  * Wat een testbericht opleverde, per kanaal (0.54.0). `push` is van alle
  * toestellen samen, niet enkel dit.
  */
-export function testberichtTekst({ modus, mail, push }) {
+export function testberichtTekst({ modus, mail, push }, uur = new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })) {
   if (modus === 'uit') return { tekst: 'Er vertrok niets: de club heeft berichten nog uitgezet.', fout: true };
   const mailTekst = {
     verstuurd: 'Mail: verstuurd. Kijk ook bij je ongewenste mail.',
@@ -213,7 +223,8 @@ export function testberichtTekst({ modus, mail, push }) {
   else if (push.geweigerd) pushTekst = 'Melding: geweigerd door Apple of Google. De reden staat in het logboek van de beheerder.';
   else if (push.toestellen) pushTekst = 'Melding: geen enkel toestel bereikbaar. Zet meldingen uit en opnieuw aan.';
   return {
-    tekst: `${mailTekst} ${pushTekst}`,
+    // Met het uur, anders lijkt een tweede keer tikken niets te doen.
+    tekst: `Om ${uur}: ${mailTekst} ${pushTekst}`,
     // Geen toestel ingeschreven is geen fout: de meesten krijgen enkel mail.
     fout: !['verstuurd', 'omgeleid', 'uitgesteld'].includes(mail) || (push.toestellen > 0 && !push.verstuurd),
   };

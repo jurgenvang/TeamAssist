@@ -21,7 +21,8 @@ self.addEventListener('push', (event) => {
     Promise.all([
       self.registration.showNotification(gegevens.titel, {
         body: gegevens.tekst,
-        tag: 'teamassist',
+        // Geen `tag`: met een vast label verving elke melding de vorige zonder geluid of
+        // banner, en een ongelezen bericht was dan weg (0.77.1).
         icon: '/icoon/icoon-192.png',
       }),
       // Staat de app al open, dan hoeft het bolletje niet te wachten tot de
