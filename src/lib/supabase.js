@@ -145,10 +145,15 @@ export async function verifieerToken(token, env, fetcher = fetch) {
 
   const nu = Math.floor(Date.now() / 1000);
   const p = ontleed.payload;
+  // Elk token van Supabase vervalt. Een zonder einde komt dus niet daarvandaan (0.93.0).
+  if (typeof p.exp !== 'number') throw new Error('token heeft geen einde');
   // De handtekening klopte al: dit was een echt token, enkel te oud. Dat overkomt
   // elke pagina die langer dan een uur openstaat; ze haalt dan zelf een nieuw.
-  if (typeof p.exp === 'number' && p.exp <= nu) throw Object.assign(new Error('token is vervallen'), { vervallen: true });
+  if (p.exp <= nu) throw Object.assign(new Error('token is vervallen'), { vervallen: true });
   if (typeof p.nbf === 'number' && p.nbf > nu) throw new Error('token is nog niet geldig');
+  // Met dezelfde sleutel ondertekent Supabase ook tokens die geen aangemelde persoon zijn.
+  if (p.aud !== undefined && ![p.aud].flat().includes('authenticated')) throw new Error('token is niet voor een aangemelde persoon');
+  if (p.is_anonymous === true) throw new Error('token is van een anonieme aanmelding');
   if (!p.sub) throw new Error('token heeft geen sub');
   if (!p.email) throw new Error('token heeft geen e-mailadres');
 

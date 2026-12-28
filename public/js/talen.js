@@ -1698,4 +1698,8 @@ Zo herkent de app je bij wedstrijden die de bond je geeft. Laat leeg als je naam
 zondag|dimanche|Sunday
 zonder eigen e-mailadres gaan de berichten altijd naar de ouders|sans adresse e-mail propre, les messages vont toujours aux parents|without an email address of their own, the messages always go to the parents
 Zonder toestemming kunnen er geen meldingen komen.|Sans autorisation, aucune notification ne peut arriver.|Without permission no notifications can come through.
+Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.|Cet écran n'a pas pu se charger. Vérifie ta connexion et touche-le à nouveau.|This screen could not load. Check your connection and tap it again.
+Ouder|Parent|Parent
+Lid|Membre|Member
+dat bestand is te groot|ce fichier est trop volumineux|that file is too large
 `;

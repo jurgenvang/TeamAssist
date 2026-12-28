@@ -7,6 +7,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { stap, stapKlaar } from '../terug.js';
 import { gegroepeerd, afspraakRegel } from '../kaart.js';
 import { lijst } from './agenda.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
@@ -40,7 +41,7 @@ export async function openPloeg(ploeg, { terug = true, ploegwerking = true } = {
   staat.ploeg = ploeg;
   staat.alles = false;
   staat.programma = null;
-  el('ploegnaam').textContent = ploeg.naam;
+  el('ploegnaam').textContent = ploeg.naam_kort || ploeg.naam;
   el('ploegterug').hidden = !terug;
   for (const id of ['programmamelding', 'instellingenmelding', 'reeksenmelding', 'wedstrijdenplan', 'sjabloonplan']) el(id).hidden = true;
   el('programmalijst').innerHTML = '';
@@ -64,7 +65,7 @@ async function toonDeel(deel) {
     const vandaag = new Date().toLocaleDateString('sv-SE');
     await laadSpelers(team, {
       tellen: staat.ploegwerking,
-      ploeg: staat.ploeg.naam,
+      ploeg: staat.ploeg.naam_kort || staat.ploeg.naam,
       dagen: () => (staat.programma?.trainingen ?? []).filter((t) => t.datum >= vandaag && ['gepland', 'verplaatst'].includes(t.status)).map((t) => t.datum).sort(),
     });
   }
@@ -196,7 +197,8 @@ async function bewaarInstellingen() {
 
 // --- Aanwezigheid ----------------------------------------------------------------
 
-export async function openAanwezigheid(soort, id) {
+export async function openAanwezigheid(soort, id, { metStap = true } = {}) {
+  if (metStap) stap('aanwezigheid', sluitAanwezigheid);
   staat.scroll = window.scrollY;
   toonLaag('aanwezigheid');
   await toonAanwezigheid(soort, id);
@@ -204,6 +206,7 @@ export async function openAanwezigheid(soort, id) {
 }
 
 async function sluitAanwezigheid() {
+  stapKlaar('aanwezigheid');
   toonLaag('ploeg');
   // De antwoorden of de selectie kunnen intussen anders zijn.
   await laadProgramma();

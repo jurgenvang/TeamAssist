@@ -5,8 +5,16 @@
 // met een komma, een aanhalingsteken of een regeleinde staan tussen dubbele
 // aanhalingstekens, met een verdubbeld aanhalingsteken als escape.
 
+/**
+ * Een veld dat met =, @, + of - begint, voert Excel uit als formule. Een lid kiest zijn
+ * eigen adres, en een beheerder opent het bestand (0.93.0). Een aanhalingsteken vooraan maakt er
+ * tekst van. Een getal of een gsm-nummer blijft zoals het is. Het ledenbestand deed dit al zelf.
+ */
+const FORMULE = /^(?:[=@\t]|[+-](?![\d\s().,/-]*$))/;
+
 function csvVeld(waarde, scheiding) {
-  const tekst = String(waarde ?? '');
+  const ruw = String(waarde ?? '');
+  const tekst = FORMULE.test(ruw) ? `'${ruw}` : ruw;
   if (/["\n\r]/.test(tekst) || tekst.includes(scheiding)) {
     return `"${tekst.replace(/"/g, '""')}"`;
   }

@@ -39,7 +39,7 @@ export async function clubOverzicht(ctx) {
   const w = await db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid, w.uitslag,
-              t.naam AS ploeg, o.cat_code, o.poule_naam, o.off_namen, o.off_aantal, o.off_gewist, o.bond_officials,
+              coalesce(t.naam_kort, t.naam) AS ploeg, o.cat_code, o.poule_naam, o.off_namen, o.off_aantal, o.off_gewist, o.bond_officials,
               o.forfait, o.scope, o.scope_reden, o.scope_uit, o.refs_bevestigd,
               c.label AS cat_label, c.groep AS cat_groep, c.tarief_cent
          ${BASIS}

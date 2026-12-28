@@ -56,13 +56,38 @@ export async function pingSupabase(env, fetcher = fetch) {
   }
 }
 
+export const ONVEILIG = 'aanmelden is niet veilig ingesteld bij Supabase';
+
+/**
+ * Eén keer per dag: bevestigt Supabase elk e-mailadres nog (0.93.0)? De app herkent iemand aan
+ * het adres in zijn token. Zet iemand in het dashboard 'Confirm email' af, dan kan een vreemde
+ * zich aanmelden met het adres van een lid, en de app zelf merkt daar niets van.
+ */
+export async function controleerAanmelding(db, env, fetcher = fetch) {
+  const basis = String(env.SUPABASE_URL || '').replace(/\/+$/, '');
+  let s;
+  try {
+    const r = await fetcher(`${basis}/auth/v1/settings`, { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY } });
+    if (!r.ok) return null;
+    s = await r.json();
+  } catch {
+    return null; // Onbereikbaar is de zaak van de ping.
+  }
+  const mis = [
+    s.mailer_autoconfirm === true && 'zet Confirm email aan bij Authentication, Sign In / Providers, Email',
+    s.external?.anonymous_users === true && 'zet Anonymous sign-ins uit bij Authentication, Sign In / Providers',
+  ].filter(Boolean);
+  if (mis.length) await logSchrijf(db, { soort: 'fout', wat: ONVEILIG, details: mis.join('; '), afgehandeld: 0 });
+  return mis;
+}
+
 /**
  * Voert de ping uit en houdt bij hoe het ging. Bij twee opeenvolgende
  * mislukkingen een onafgehandelde regel in het logboek én, sinds 0.30.1, een
  * bericht aan de beheerders (taakalarm.js). Tot dan bleef het bij het logboek,
  * en faalde de ping een maand lang zonder dat iemand het zag.
  */
-export async function voerPingUit(db, env, fetcher = fetch) {
+export async function voerPingUit(db, env, fetcher = fetch, nu = new Date()) {
   const uitslag = await pingSupabase(env, fetcher);
 
   await db
@@ -72,6 +97,8 @@ export async function voerPingUit(db, env, fetcher = fetch) {
     )
     .bind(PING_TAAK, uitslag.ok ? 'ok' : 'fout', uitslag.melding)
     .run();
+
+  if (uitslag.ok && nu.getUTCHours() === 3) await controleerAanmelding(db, env, fetcher);
 
   if (!uitslag.ok) {
     const reeks = await mislukkingenNaElkaar(db, PING_TAAK);

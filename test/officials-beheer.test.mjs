@@ -16,7 +16,7 @@ import { bronVanDag } from '../public/js/schermen/regio.js';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const html = lees('../public/index.html');
-const app = lees('../public/js/app.js');
+const app = lees('../public/js/app.js') + lees('../public/js/werk.js');
 const beheer = lees('../public/js/schermen/officials-beheer.js');
 const regio = lees('../public/js/schermen/regio.js');
 

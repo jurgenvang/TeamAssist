@@ -58,6 +58,7 @@ test('Mijn voorkeuren staat in delen, met Berichten open', () => {
   for (const id of ['officialsvoorkeuren', 'alsblok']) assert.match(s, new RegExp(`<details id="${id}"[^>]* hidden>`));
 });
 
+globalThis.history ??= { state: null, pushState() {}, replaceState() {} };
 test('kiezen is bewaren; lukt het niet, dan springt de keuze terug', async () => {
   const vak = () => ({ value: '', hidden: true, textContent: '', classList: { toggle() {} }, doe: {}, addEventListener(s, f) { this.doe[s] = f; } });
   const vakken = {};

@@ -73,7 +73,7 @@ export async function tekortKomendWeekend(db, seizoen, nu = new Date()) {
   const [van, tot] = komendWeekend(nu);
   const r = await db
     .prepare(
-      `SELECT w.id, w.team_guid, w.seizoen, w.datum, w.begin, w.tegenstander, w.locatie_tekst, t.naam AS ploeg,
+      `SELECT w.id, w.team_guid, w.seizoen, w.datum, w.begin, w.tegenstander, w.locatie_tekst, coalesce(t.naam_kort, t.naam) AS ploeg,
               o.off_aantal, o.bond_officials,
               (SELECT COUNT(*) FROM officials_aanduidingen a WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS bezet
          FROM wedstrijden w

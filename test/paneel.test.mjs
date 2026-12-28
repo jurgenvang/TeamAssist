@@ -54,6 +54,7 @@ function nepDom(ids) {
   const knopen = new Map(ids.map((id) => [id, { id, hidden: true, scrollTop: 5 }]));
   const luisteraars = {};
   const klassen = new Set();
+  globalThis.history = { pushState() {}, replaceState() {} };
   globalThis.document = {
     getElementById: (id) => knopen.get(id),
     querySelectorAll: () => [],

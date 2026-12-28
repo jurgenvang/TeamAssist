@@ -51,7 +51,7 @@ export async function vraagLinkAan(env, email, herkomst, fetcher = fetch) {
 }
 
 export async function aanmeldlink(ctx) {
-  const { db, env, request } = ctx;
+  const { request, later } = ctx;
   const body = await leesJson(request);
   const email = normaliseerEmail(body?.email);
 
@@ -59,6 +59,15 @@ export async function aanmeldlink(ctx) {
   // nutteloze oproep naar Supabase.
   if (!email || !email.includes('@')) return json(ANTWOORD);
 
+  // Het antwoord wacht nergens op (0.93.0). Voor een gekend adres duurt het versturen even,
+  // en aan die halve seconde was te zien wie lid is, ook al is de tekst dezelfde.
+  const werk = () => verstuur(ctx, email);
+  if (later) later(werk().catch((e) => logBegrensd(ctx.db, { soort: 'fout', wat: 'aanmeldlink niet verstuurd', details: String(e?.message ?? e) })));
+  else await werk();
+  return json(ANTWOORD);
+}
+
+async function verstuur({ db, env, request }, email) {
   const persoon = await db
     .prepare(
       `SELECT id, laatste_aanmeldlink FROM personen
@@ -80,14 +89,14 @@ export async function aanmeldlink(ctx) {
         await logSchrijf(db, { soort: 'fout', wat: 'aanmeldlink niet verstuurd', details: String(e.message || e), afgehandeld: 0 });
       }
     }
-    return json(ANTWOORD);
+    return;
   }
 
   if (!persoon) {
     // Het adres bewust niet meelogboeken: dat zou gegevens bijhouden van mensen
     // die niets met de club te maken hebben. Het signaal volstaat.
     await logBegrensd(db, { soort: 'aanmelding', wat: 'aanvraag voor een onbekend adres' });
-    return json(ANTWOORD);
+    return;
   }
 
   const teVroeg = await db
@@ -103,7 +112,7 @@ export async function aanmeldlink(ctx) {
   if (teVroeg) {
     // Hetzelfde antwoord als anders. Zeggen dat er net al een link vertrok,
     // verklapt dat het adres bestaat.
-    return json(ANTWOORD);
+    return;
   }
 
   try {
@@ -124,6 +133,4 @@ export async function aanmeldlink(ctx) {
       afgehandeld: 0,
     });
   }
-
-  return json(ANTWOORD);
 }

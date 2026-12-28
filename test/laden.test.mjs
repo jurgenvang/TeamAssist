@@ -10,7 +10,9 @@ const html = lees('index.html');
 const app = lees('js/app.js');
 
 test('index.html noemt elke module vooraf (anders: node tools/genereer-preload.mjs)', () => {
-  assert.ok(modules().length > 40 && modules().includes('/js/schermen/rollen.js') && modules().includes('/js/contact.js'));
+  assert.ok(modules().length > 30 && modules().includes('/js/schermen/agenda.js') && modules().includes('/js/contact.js'));
+  // Wat enkel een coach of beheerder nodig heeft, laadt pas als hij het opent (werk.js, 0.93.0).
+  assert.ok(!modules().includes('/js/schermen/rollen.js') && !modules().includes('/js/werk.js'));
   assert.equal(metLijst(html), html);
   assert.match(html, /<link rel="modulepreload" href="\/js\/api\.js">/);
 });

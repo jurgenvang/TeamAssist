@@ -684,6 +684,8 @@ async function bouwContext(request, env, route) {
   return { ctx: { db: env.DB, env: { ...env, ALS_PERSOON: persoon.id }, request, persoon, rechten, seizoen, als } };
 }
 
+const MAX_PUBLIEK = 200_000;
+
 /** `clubs`: enkel de tests geven een andere lijst mee. */
 export const maakWorker = (clubs = CLUBS) => ({
   async fetch(request, omgeving, ctx) {
@@ -724,7 +726,11 @@ export const maakWorker = (clubs = CLUBS) => ({
       const module = moduleVanPad(route.pad.replace(/\/$/, ''));
       if (module && (await modulesUit(env.DB)).has(module)) return beveilig(fout(404, 'dit onderdeel staat uit', { reden: 'module' }));
 
-      if (route.publiek) return beveilig(await route.doe({ db: env.DB, env, request }));
+      if (route.publiek) {
+        // Wie niet aangemeld is, heeft nooit een groot verzoek nodig (0.93.0).
+        if (Number(request.headers.get('content-length') ?? 0) > MAX_PUBLIEK) return beveilig(fout(413, 'dat bestand is te groot'));
+        return beveilig(await route.doe({ db: env.DB, env, request, later: ctx?.waitUntil ? (werk) => ctx.waitUntil(werk) : null }));
+      }
 
       const uitkomst = await bouwContext(request, env, route);
       return beveilig(uitkomst.fout ?? (await route.doe(uitkomst.ctx)));
@@ -769,7 +775,7 @@ export const maakWorker = (clubs = CLUBS) => ({
     const taken = takenVoorUur(uur, dag);
 
     if (taken.includes('ping')) {
-      ctx.waitUntil(voerPingUit(env.DB, env));
+      ctx.waitUntil(voerPingUit(env.DB, env, fetch, nu));
     }
     const overige = taken.filter((t) => t !== 'ping');
     if (overige.length) {

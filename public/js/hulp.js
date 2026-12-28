@@ -47,3 +47,13 @@ export const ROLUITLEG = {
 };
 /** Een rolcode als gewone tekst; een onbekende code blijft zichtbaar. */
 export const rolNaam = (code) => ROLNAMEN[code] ?? code;
+
+// Van veel naar weinig: wat iemand vooral is, staat in de kopbalk.
+const ROLVOLGORDE = ['ADMIN', 'ITADM', 'ZAALADM', 'YOADM', 'FINADM', 'COORD', 'COACH', 'PLOEGV', 'YOPLUS', 'YO', 'BACKUP'];
+/** Eén rol in gewone woorden, met '+2' als er meer zijn (S46, 0.93.0). */
+export function rolKort(rollen = [], ploegen = []) {
+  const op = [...new Set(rollen)].sort((a, b) => (ROLVOLGORDE.indexOf(a) + 1 || 99) - (ROLVOLGORDE.indexOf(b) + 1 || 99));
+  if (!op.length) return !ploegen.length ? 'Lid' : ploegen.some((p) => p.speelt) ? 'Speler' : 'Ouder';
+  const kort = op[0] === 'YOPLUS' ? 'Youth Official' : rolNaam(op[0]);
+  return op.length > 1 ? `${kort} +${op.length - 1}` : kort;
+}

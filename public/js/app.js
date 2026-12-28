@@ -3,75 +3,33 @@
 import {
   api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, vraagAanmeldhulp, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls, netstand, config,
 } from './api.js';
-import { el, toon, veilig, rolNaam } from './hulp.js';
-import { bouwNavigatie, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
+import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
+import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { koppelTerug } from './terug.js';
 import { gekozenBijAanmelden, koppelTaalknoppen, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
 import { uitGeheugen } from './offline.js';
 import { koppelOffline } from './schermen/offline.js';
 import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
 import { toonLidkaart } from './schermen/lidkaart.js';
-import { koppelOpkomst } from './schermen/opkomst.js';
-import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { koppelMelden, toonMelden } from './schermen/melden.js';
-import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js';
-import { laadPloegen, vraagAanwezigheid, synchroniseerPloegen, synchroniseerLeden, downloadSjabloon, uploadSjabloon } from './schermen/ploegen.js';
-import { bewaarSelectie, publiceerSelectie, koppelAanwezigheid } from './schermen/aanwezigheid-beheer.js';
-import { koppelPloeg, huidigePloeg } from './schermen/ploeg.js';
-import { laadPrivacy, koppelPrivacy } from './schermen/privacy.js';
-import { laadSeizoen } from './schermen/seizoen.js';
-import { koppelBackup } from './schermen/backup.js';
-import { koppelNachtbackup } from './schermen/nachtbackup.js';
-import { koppelWebsite } from './schermen/website.js';
-import { koppelLedenbestand } from './schermen/ledenbestand.js';
-import { koppelRollen, laadRollen } from './schermen/rollen.js';
-import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
-import { laadMails } from './schermen/mails.js';
-import { laadModules, koppelModules } from './schermen/modules.js';
-import { laadMeekijken, koppelMeekijken } from './schermen/meekijken.js';
-import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
-import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
-import { laadInstellingen, haalBrandingvoorstel } from './schermen/instellingen.js';
 import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
 import { laadAgenda, koppelAgenda } from './schermen/agenda.js';
 import { laadMijnClub, koppelMijnClub, toonKiezer } from './schermen/mijnclub.js';
-import { toonDiagnose } from './schermen/diagnose.js';
 import { pasHuisstijlToe } from './huisstijl.js';
-import {
-  laadPeriodes, maakPeriode, synchroniseerVakanties, synchroniseerFeestdagen, maakReeks,
-  synchroniseerWedstrijden,
-  downloadZaalsjabloon, uploadZaalsjabloon, downloadReeksensjabloon, uploadReeksensjabloon,
-  wijzigPloegstart,
-} from './schermen/trainingen.js';
-import { koppelTrainingsstart, laadTrainingsstart } from './schermen/trainingsstart.js';
-import { laadZalen, koppelZaalbeheer } from './schermen/zaalbeheer.js';
-import { koppelZaalweek } from './schermen/zaalweek.js';
-import { koppelReistijden } from './schermen/reistijden.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededeling, mededelingWegklikken } from './schermen/berichten.js';
-import { laadWelkom } from './schermen/welkom.js';
-import { laadClubActiviteiten, koppelClubActiviteiten } from './schermen/activiteiten.js';
-import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededeling-beheer.js';
 import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker, koppelSchil } from './schermen/meldingen.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
-import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
-import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
-import { koppelCijfers, laadCijfers } from './schermen/cijfers.js';
-import { koppelBereik } from './schermen/bereik.js';
-import { koppelCoaches, laadCoaches } from './schermen/vergoeding-coaches.js';
-import { laadRegio } from './schermen/regio.js';
-import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
-import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
-import { openEigenWedstrijden, koppelEigenWedstrijden } from './schermen/eigen-wedstrijden.js';
 
 /** Weg met 'Bezig met laden': er staat iets op het scherm (0.76.1). */
 const klaarMetLaden = () => { el('laden').hidden = true; };
@@ -120,11 +78,13 @@ function toonApp(gegevens) {
 
   const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim() || gegevens.persoon.email;
 
-  // De topbalk: naam met de rol(len) eronder, zoals bij YOAssist. Compact, dus
-  // een korte opsomming — voluit staat het bij Mijn gegevens.
+  // De topbalk: naam met de rol eronder, zoals bij YOAssist. Eén rol in gewone
+  // woorden (S46, 0.93.0); tot dan stonden er codes. De hele lijst staat bovenaan het menu.
   el('topbalkik').hidden = false;
   el('topbalknaam').textContent = naam;
-  el('topbalkrollen').textContent = (gegevens.rollen ?? []).join(', ') || 'geen rol';
+  el('topbalkrollen').textContent = rolKort(gegevens.rollen, gegevens.ploegen);
+  el('menurollen').textContent = (gegevens.rollen ?? []).map(rolNaam).join(', ');
+  el('menurollen').hidden = (gegevens.rollen ?? []).length < 2;
 
   // Het lidnummer: in de balk waar er plaats is, anders bovenaan het menu (CSS).
   const lidnr = gegevens.persoon.lid_nr;
@@ -181,6 +141,9 @@ function toonApp(gegevens) {
 
   navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, modulesUit: gegevens.modules_uit ?? [], verborgen: gegevens.verborgen_tabs ?? [] } };
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
+  // Wie zo'n scherm heeft, haalt het alvast in alle rust op: dan is het er meteen, en
+  // ook als de zaal straks geen internet heeft (C34).
+  if (tabbalkTabbladen(rechten, navigatie.extra).some((t) => !ZONDER_WERK.includes(t.id))) setTimeout(() => haalWerk().catch(() => {}), 1500);
 
   toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
@@ -193,14 +156,14 @@ function toonApp(gegevens) {
   const fiche = alsKeuze()?.fiche;
   if (fiche) {
     bewaarAls({ zelf: true });
-    toonPersoon(fiche);
+    haalWerk().then((werkschermen) => werkschermen.toonPersoon(fiche));
   }
 
   // Aangekomen via een tik op een melding, terwijl de app nog niet openstond
   // (sw.js opent dan /?open=berichten). De URL daarna opkuisen, zodat een
   // herlaadbeurt niet opnieuw naar de berichten springt.
   if (new URLSearchParams(location.search).get('open') === 'berichten') {
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(history.state, '', location.pathname);
     toonBerichten();
   }
 
@@ -211,70 +174,30 @@ function toonApp(gegevens) {
 }
 
 /**
- * Elk scherm laadt pas wanneer het geopend wordt: dat scheelt oproepen voor
- * schermen die iemand nooit bekijkt.
+ * Alles van een coach, een beheerder of wie de officials aanduidt, komt pas
+ * binnen als iemand het nodig heeft (S61, 0.93.0): een ouder of speler opent
+ * daardoor maar de helft van de code. Eén keer koppelen, hoe vaak het ook gevraagd wordt.
  */
-function laadScherm(tab, rechten) {
-  const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
-  if (tab === 'mijnclub') {
-    laadMijnClub();
-  }
-  if (tab === 'aanduidingen') {
-    laadAanduidingen();
-  }
-  if (tab === 'cluboverzicht') {
-    laadCluboverzicht();
-  }
-  if (tab === 'vergoedingen') {
-    if (mag('officials.vergoedingen')) laadVergoedingen(rechten);
-    if (mag('coaches.vergoedingen')) laadCoaches();
-  }
-  if (tab === 'cijfers') {
-    laadCijfers();
-  }
-  if (tab === 'regio') {
-    laadRegio();
-  }
-  if (tab === 'logboek') {
-    laadLogboek(Object.hasOwn(rechten ?? {}, 'techniek.beheren'));
-  }
-  if (tab === 'rollen') {
-    laadRollen();
-  }
-  if (tab === 'personen') {
-    laadPersonen();
-    laadAanmeldingen();
-    laadOudervragen();
-  }
-  if (tab === 'ploegen') {
-    laadPloegen();
-    // De zaalkeuze van het reeksformulier: enkel voor wie reeksen aanmaakt.
-    if (['trainingen.plannen', 'zalen.beheren'].every((r) => Object.hasOwn(rechten ?? {}, r))) laadZalen();
-  }
-  // Dagelijks beheer en Configuratie zijn er voor twee soorten beheerders:
-  // elk deel laadt enkel voor wie het mag, anders volgt een 403.
-  if (tab === 'configuratie') {
-    if (mag('techniek.beheren')) laadModules();
-    if (mag('personen.beheren')) laadMeekijken();
-    if (mag('instellingen.wijzigen')) laadInstellingen();
-    if (mag('systeem.beheren')) laadPrivacy();
-    if (mag('systeem.beheren')) laadSeizoen();
-    if (mag('officials.beheren')) laadConfiguratieOfficials();
-  }
-  if (tab === 'dagelijksbeheer') {
-    if (mag('systeem.beheren')) laadMededelingBeheer();
-    if (mag('trainingen.plannen')) laadClubActiviteiten();
-    if (mag('techniek.beheren')) laadMails();
-    if (mag('techniek.beheren')) laadAppMeldingen();
-    if (mag('personen.beheren')) laadWelkom();
-    if (mag('officials.beheren')) laadDagelijksOfficials();
-    if (mag('wedstrijden.beheren')) openEigenWedstrijden();
-  }
-  if (tab === 'zaalbeheer') {
-    if (mag('zalen.beheren')) laadZalen();
-    // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
-    if (mag('trainingen.plannen')) laadPeriodes();
-    if (mag('trainingen.plannen')) laadTrainingsstart();
+let werk = null;
+function haalWerk() {
+  werk ??= import('./werk.js').then((m) => { m.koppelWerk(); return m; });
+  // Mislukt het (even geen net), dan mag een volgende tik het opnieuw proberen.
+  werk.catch(() => { werk = null; });
+  return werk;
+}
+
+const ZONDER_WERK = ['mij', 'mijnclub', 'aanduidingen'];
+
+/** Elk scherm laadt pas wanneer het geopend wordt: dat scheelt oproepen voor schermen die iemand nooit bekijkt. */
+async function laadScherm(tab, rechten) {
+  if (tab === 'mijnclub') laadMijnClub();
+  if (tab === 'aanduidingen') laadAanduidingen();
+  el('laadfout').hidden = true;
+  if (ZONDER_WERK.includes(tab)) return;
+  try {
+    (await haalWerk()).laadWerk(tab, rechten);
+  } catch {
+    toon('laadfout', 'Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.', true);
   }
 }
 
@@ -530,12 +453,6 @@ el('testberichtknop').addEventListener('click', stuurTestbericht);
 // Stond de app al open toen er op een melding getikt werd, dan vraagt de
 // service worker om Mijn berichten te openen — sneller dan een herlaadbeurt.
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
-koppelMededelingBeheer();
-koppelClubActiviteiten();
-koppelModules();
-koppelTrainingsstart();
-el('ploegstartbewaren').addEventListener('click', wijzigPloegstart);
-koppelMeekijken();
 
 el('naammenu-voorkeuren').addEventListener('click', () => {
   sluitNaammenu();
@@ -578,18 +495,12 @@ el('naammenu-melden').addEventListener('click', () => {
   toonMelden();
 });
 koppelMelden();
-koppelAppMeldingen();
 el('naammenu-gegevens').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnGegevens();
 });
 koppelMijnGegevens();
 koppelAfdruk();
-koppelOpkomst();
-koppelOudervragen();
-koppelCoaches();
-koppelCijfers();
-koppelBereik();
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();
 });
@@ -610,60 +521,21 @@ el('testrolsluiten').addEventListener('click', () => {
 
 koppelVoorkeuren();
 
-koppelBackup();
-koppelNachtbackup();
-koppelWebsite();
-koppelPrivacy();
-
-el('ploegenladen').addEventListener('click', laadPloegen);
-el('ploegensync').addEventListener('click', synchroniseerPloegen);
-el('ledensync').addEventListener('click', synchroniseerLeden);
-el('sjabloondownload').addEventListener('click', downloadSjabloon);
-el('sjabloonupload').addEventListener('click', uploadSjabloon);
-koppelPersonen();
-koppelZonderPloeg();
-koppelGelijkzetten();
-koppelLedenbestand();
-koppelRollen();
-koppelAanmeldingen();
-koppelZaalbeheer();
-koppelReistijden();
-koppelZaalweek();
-el('periodemaken').addEventListener('click', maakPeriode);
-el('zaalsjabloondownload').addEventListener('click', downloadZaalsjabloon);
-el('zaalsjabloonupload').addEventListener('click', uploadZaalsjabloon);
-el('reeksensjabloondownload').addEventListener('click', downloadReeksensjabloon);
-el('reeksensjabloonupload').addEventListener('click', uploadReeksensjabloon);
-el('vakantiesync').addEventListener('click', synchroniseerVakanties);
-el('feestdagensync').addEventListener('click', synchroniseerFeestdagen);
-el('reeksmaken').addEventListener('click', maakReeks);
-el('wedstrijdensync').addEventListener('click', () => synchroniseerWedstrijden(huidigePloeg()));
-el('selectiebewaren').addEventListener('click', bewaarSelectie);
-el('selectiepubliceren').addEventListener('click', publiceerSelectie);
-
-el('diagnoseknop').addEventListener('click', () => toonDiagnose(false));
-el('diagnoseruw').addEventListener('click', () => toonDiagnose(true));
-el('brandingvoorstelknop').addEventListener('click', haalBrandingvoorstel);
-koppelPersoonscherm(openNieuw);
 koppelMeelezen();
 koppelAanduidingen();
 koppelAgenda({
-  naarAanwezigheid: (doel) => {
-    vraagAanwezigheid(doel);
+  naarAanwezigheid: async (doel) => {
+    try {
+      (await haalWerk()).vraagAanwezigheid(doel);
+    } catch { /* gaNaar meldt zelf dat het scherm niet kon laden */ }
     gaNaar('ploegen');
   },
   naarAanduidingen: () => gaNaar('aanduidingen'),
 });
 koppelMijnPloegen();
 koppelMijnClub();
-koppelAanwezigheid();
-koppelPloeg({ terug: laadPloegen });
-koppelCluboverzicht();
 koppelPanelen();
-koppelVergoedingen();
-koppelLogboek();
-koppelOfficialsBeheer();
-koppelEigenWedstrijden();
+koppelTerug();
 koppelOfficialsVoorkeuren();
 koppelAllesAgenda();
 koppelTestrol();

@@ -22,7 +22,7 @@ export async function ploegenVan(db, persoonId, seizoen, alles) {
   if (alles) {
     const rijen = await db
       .prepare(
-        `SELECT guid, naam, categorie FROM teams
+        `SELECT guid, coalesce(naam_kort, naam) AS naam, categorie FROM teams
           WHERE seizoen = ? ORDER BY categorie, naam`
       )
       .bind(seizoen)
@@ -32,7 +32,8 @@ export async function ploegenVan(db, persoonId, seizoen, alles) {
 
   const rijen = await db
     .prepare(
-      `SELECT t.guid, t.naam, t.categorie
+      `SELECT t.guid, coalesce(t.naam_kort, t.naam) AS naam, t.categorie,
+              EXISTS (SELECT 1 FROM team_spelers x WHERE x.persoon_id = ?2 AND x.team_guid = t.guid AND x.seizoen = t.seizoen) AS speelt
          FROM teams t
         WHERE t.seizoen = ?1
           AND (

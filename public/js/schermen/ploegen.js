@@ -2,6 +2,7 @@
 
 import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { stap, stapKlaar } from '../terug.js';
 import { bewaarAlsBestand } from '../bestand.js';
 import { toonOpkomst } from './opkomst.js';
 import { leesBestand } from './trainingen.js';
@@ -19,6 +20,9 @@ export function vraagAanwezigheid(doel) {
 }
 
 export async function laadPloegen() {
+  // De lijst komt er opnieuw: wat er openstond, is dicht.
+  stapKlaar('aanwezigheid');
+  stapKlaar('ploeg');
   const doel = gevraagd;
   gevraagd = null;
   // /api/ploegen, niet /api/admin/teams: die vraagt systeem.beheren, en dan
@@ -40,9 +44,9 @@ export async function laadPloegen() {
   el('ploegenlijf').innerHTML = ploegen
     .map(
       (p) => `<tr>
-        <td class="enkel-beheer"><input type="checkbox" aria-label="${veilig(p.naam)} volgen" data-guid="${veilig(p.guid)}" ${p.gevolgd ? 'checked' : ''}></td>
+        <td class="enkel-beheer"><input type="checkbox" aria-label="${veilig(p.naam_kort || p.naam)} volgen" data-guid="${veilig(p.guid)}" ${p.gevolgd ? 'checked' : ''}></td>
         <td>${veilig(p.categorie ?? '?')}</td>
-        <td><button type="button" class="alslink" data-toon="${veilig(p.guid)}">${veilig(p.naam)}</button></td>
+        <td><button type="button" class="alslink" data-toon="${veilig(p.guid)}">${veilig(p.naam_kort || p.naam)}</button></td>
         <td class="ploegen">${p.bij_bond ? '' : 'niet meer bij de bond'}</td>
       </tr>`
     )
@@ -51,9 +55,10 @@ export async function laadPloegen() {
   // Wie maar één ploeg begeleidt, hoeft ze niet eerst aan te tikken, en heeft dan
   // ook geen lijst om naar terug te keren.
   const enige = !magBeheren && ploegen.length === 1;
-  const open = (guid) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige, ploegwerking: mag.ploegwerking !== false });
+  const open = (guid, opties) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige, ploegwerking: mag.ploegwerking !== false, ...opties });
   for (const knop of el('ploegenlijf').querySelectorAll('button[data-toon]')) {
     knop.addEventListener('click', async () => {
+      stap('ploeg', laadPloegen);
       await open(knop.dataset.toon);
       window.scrollTo(0, 0);
     });
@@ -61,7 +66,8 @@ export async function laadPloegen() {
   if (doel && ploegen.some((p) => p.guid === doel.team)) {
     // Pas na het programma: de aanwezigheid toont de activiteit die daar in staat.
     await open(doel.team);
-    await openAanwezigheid(doel.soort, doel.id);
+    // Zonder eigen stap: de terugknop brengt je meteen weer bij Mijn agenda.
+    await openAanwezigheid(doel.soort, doel.id, { metStap: false });
   } else if (enige) await open(ploegen[0].guid);
   else toonPloegenlijst();
 

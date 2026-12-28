@@ -54,7 +54,7 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
     // forfaits er ook tegelijk binnenkomen.
     const r = await db
       .prepare(
-        `SELECT a.persoon_id, p.voornaam, p.achternaam, w.datum, w.begin, w.tegenstander, t.naam AS ploeg
+        `SELECT a.persoon_id, p.voornaam, p.achternaam, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
            FROM officials_aanduidingen a
            JOIN personen p ON p.id = a.persoon_id
            JOIN wedstrijden w ON w.id = a.wedstrijd_id

@@ -43,6 +43,7 @@ test('een paneel neemt de focus, houdt Tab binnen, en geeft ze terug', async () 
   const maak = (naam, extra = {}) => ({ naam, hidden: false, offsetParent: {}, focus() { document.activeElement = this; }, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, ...extra });
   const [eerst, midden, laatst, kop, knop, achter] = ['eerst', 'midden', 'laatst', 'kop', 'knop', 'achter'].map((n) => maak(n));
   const vakken = { p: maak('p', { querySelector: () => kop, querySelectorAll: () => [eerst, midden, laatst] }), paneelachtergrond: achter, naammenuknop: maak('menu') };
+  globalThis.history = { pushState() {}, replaceState() {} };
   globalThis.document = { activeElement: knop, body: { classList: { add() {}, remove() {} } }, getElementById: (id) => vakken[id], querySelectorAll: () => [], addEventListener: (n, f) => { luister[n] = f; } };
   const { koppelPanelen, openPaneel, sluitPaneel } = await import('../public/js/paneel.js');
   koppelPanelen();

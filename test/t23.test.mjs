@@ -175,7 +175,7 @@ test('elke lijst heeft haar eigen venster: deze en volgende maand, de rest op vr
 
 test('naar de aanwezigheid gaat via de navigatie, niet via een knop die verborgen kan zijn', () => {
   const app = lees('../public/js/app.js');
-  assert.match(app, /vraagAanwezigheid\(doel\);\s*gaNaar\('ploegen'\)/);
+  assert.match(app, /vraagAanwezigheid\(doel\);[^\n]*\n[^\n]*\n\s*gaNaar\('ploegen'\)/);
   assert.match(app, /naarAanduidingen: \(\) => gaNaar\('aanduidingen'\)/);
   assert.match(lees('../public/js/schermen/agenda.js'), /kiesOfficial\([^\n]*\n\s*naarAanduidingen\(\);/);
   assert.equal((app.match(/gaNaar = bouwNavigatie\(/g) ?? []).length, 2, 'ook na een wijziging van de tabbladen');
@@ -205,7 +205,7 @@ test('de rechtentabel staat dichtgeklapt en verborgen tot de backend ja zegt', (
 test('gemelde problemen: de datum apart, zodat het scherm ze voluit schrijft', async () => {
   const db = zetKlaar();
   const [p] = (await (await problemenTonen(await ctx(db, 'admin'))).json()).problemen;
-  assert.deepEqual([p.datum, p.wedstrijd], [dag(3), '10:00 Bears G12 A — Tienen']);
+  assert.deepEqual([p.datum, p.wedstrijd], [dag(3), '10:00 U12 A — Tienen']);
   assert.match(lees('../public/js/schermen/cluboverzicht.js'), /dagTitel\(p\.datum\)/);
   assert.match(lees('../public/js/schermen/officials-beheer.js'), /dagTitel\(l\.van\)\} tot \$\{dagTitel\(l\.tot\)/);
 });

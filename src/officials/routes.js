@@ -66,7 +66,7 @@ export async function officialsWedstrijden(ctx) {
   const r = await db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.uitslag,
-              t.naam AS ploeg, o.cat_code, o.poule_naam, o.off_namen, o.off_aantal, o.off_gewist,
+              coalesce(t.naam_kort, t.naam) AS ploeg, o.cat_code, o.poule_naam, o.off_namen, o.off_aantal, o.off_gewist,
               o.bond_officials, o.forfait, o.scope_reden, c.label AS cat_label, c.groep AS cat_groep,
               b.status AS beschikbaarheid, a.status AS aanduiding
          ${BASIS}
@@ -183,7 +183,7 @@ async function wedstrijdVoor(db, seizoen, id, vanafU14) {
   return db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst,
-              t.naam AS ploeg, o.forfait, o.off_aantal, o.bond_officials, c.groep AS cat_groep
+              coalesce(t.naam_kort, t.naam) AS ploeg, o.forfait, o.off_aantal, o.bond_officials, c.groep AS cat_groep
          ${BASIS}
         WHERE ${IN_LIJST} AND w.id = ?2 ${vanafU14 ? '' : "AND c.groep = 'U10U12'"}`
     )
@@ -255,7 +255,7 @@ export async function probleemMelden(ctx) {
 
   const a = await db
     .prepare(
-      `SELECT a.status, w.datum, w.begin, w.tegenstander, t.naam AS ploeg, p.voornaam, p.achternaam
+      `SELECT a.status, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg, p.voornaam, p.achternaam
          FROM officials_aanduidingen a
          JOIN wedstrijden w ON w.id = a.wedstrijd_id
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
@@ -302,7 +302,7 @@ async function wedstrijdVoorBeheer(db, id) {
   return db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst, w.bij_bond,
-              t.naam AS ploeg, o.scope, o.forfait, o.off_aantal, o.bond_officials, o.refs_bevestigd, c.groep AS cat_groep
+              coalesce(t.naam_kort, t.naam) AS ploeg, o.scope, o.forfait, o.off_aantal, o.bond_officials, o.refs_bevestigd, c.groep AS cat_groep
          FROM wedstrijden w
          JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
@@ -327,7 +327,7 @@ async function bondRond(db, persoonIds, datum) {
 async function aanduidingenRond(db, persoonId, datum) {
   const r = await db
     .prepare(
-      `SELECT w.id, w.datum, w.begin AS uur, w.vbl_acc_guid AS accGuid, w.tegenstander, t.naam AS ploeg
+      `SELECT w.id, w.datum, w.begin AS uur, w.vbl_acc_guid AS accGuid, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
          FROM officials_aanduidingen a
          JOIN wedstrijden w ON w.id = a.wedstrijd_id
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
@@ -573,7 +573,7 @@ export async function problemenTonen(ctx) {
   const r = await ctx.db
     .prepare(
       `SELECT pr.id, pr.wedstrijd_id, pr.bericht, pr.gemeld_op, p.voornaam, p.achternaam,
-              w.datum, w.begin, w.tegenstander, t.naam AS ploeg
+              w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
          FROM officials_problemen pr
          JOIN personen p ON p.id = pr.persoon_id
          JOIN wedstrijden w ON w.id = pr.wedstrijd_id

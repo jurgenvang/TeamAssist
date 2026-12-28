@@ -15,7 +15,7 @@ import { bouwRechten, beperkTot } from '../src/lib/rechten.js';
 const bron = readFileSync(new URL('../public/js/navigatie.js', import.meta.url), 'utf8');
 const { GROEPEN, TABBLADEN, zichtbareTabbladen, tabbalkTabbladen, groepenVan } = await import(
   `data:text/javascript,${encodeURIComponent(
-    bron.replace(/^import .*$/m, '').replace(/export function bouwNavigatie[\s\S]*$/, '')
+    bron.replace(/^import .*$/gm, '').replace(/export function bouwNavigatie[\s\S]*$/, '')
   )}`
 );
 
@@ -135,8 +135,9 @@ async function maakScherm(verborgen = [], rollen = [{ rol: 'ADMIN', team_guid: n
   const vakken = Object.fromEntries(['navigatie', 'subnavigatie', ...TABBLADEN.map((t) => `tab-${t.id}`)].map((id) => [id, maak(id)]));
   const klassen = new Set();
   let geschoven = 0;
-  globalThis.document = { getElementById: (id) => vakken[id], body: { classList: { toggle: (k, aan) => (aan ? klassen.add(k) : klassen.delete(k)) } } };
+  globalThis.document = { getElementById: (id) => vakken[id], body: { dataset: {}, classList: { toggle: (k, aan) => (aan ? klassen.add(k) : klassen.delete(k)) } } };
   globalThis.window = { scrollTo: () => { geschoven += 1; } };
+  globalThis.history = { state: null, pushState() {}, replaceState() {} };
   // Een eigen exemplaar per test: de module onthoudt waar je was.
   const { bouwNavigatie } = await import(`../public/js/navigatie.js?${Math.random()}`);
   const geladen = [];

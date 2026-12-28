@@ -35,7 +35,7 @@ export async function automatischAanvullen(ctx) {
 
   const r = await db
     .prepare(
-      `SELECT w.id, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst, t.naam AS ploeg,
+      `SELECT w.id, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst, coalesce(t.naam_kort, t.naam) AS ploeg,
               o.off_aantal, o.bond_officials, c.groep AS cat_groep,
               (SELECT COUNT(*) FROM officials_aanduidingen a
                 WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS bezet

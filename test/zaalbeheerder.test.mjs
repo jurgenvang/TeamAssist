@@ -78,7 +78,7 @@ test('het scherm vraagt van een zaalbeheerder niets wat geweigerd wordt', () => 
   for (const kop of ['Trainingsuren-sjabloon', 'Schoolvakanties', 'Handmatig een periode']) {
     assert.match(blok, new RegExp(`<details[^>]* data-recht="trainingen\\.plannen">\\s*<summary>${kop}`), kop);
   }
-  assert.match(lees('public/js/app.js'), /if \(mag\('trainingen\.plannen'\)\) laadPeriodes\(\);/);
+  assert.match(lees('public/js/werk.js'), /if \(mag\('trainingen\.plannen'\)\) laadPeriodes\(\);/);
 });
 
 test('de rol vraagt een e-mailadres: anders komt er nooit een bericht aan', async () => {

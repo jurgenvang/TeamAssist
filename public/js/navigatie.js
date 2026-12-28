@@ -8,6 +8,7 @@
 // Verbergen is een gemak, geen beveiliging: elke route controleert zelf.
 
 import { el } from './hulp.js';
+import { stap } from './terug.js';
 
 // De hoofdtabbladen (0.60.0). Tot dan stond elk scherm zelf in de tabbalk: wie
 // alles is, had er acht, en die pasten zelfs op een laptop niet. Nu zijn het er
@@ -124,9 +125,14 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
   // Op een telefoon hangt de balk onderaan over de pagina: die krijgt dan ruimte.
   document.body.classList.toggle('met-tabbalk', groepen.length > 1);
 
-  const kies = (id) => {
+  const kies = (id, { terug = false } = {}) => {
     const verandert = huidig !== id;
+    const vorige = huidig;
+    // De terugknop van het toestel brengt je naar het tabblad waar je was (S43).
+    if (verandert && vorige && !terug) stap('tab', () => kies(tabs.some((t) => t.id === vorige) ? vorige : tabs[0].id, { terug: true }));
     huidig = id;
+    // Voor wat maar op één tabblad hoort: belangrijk nieuws staat enkel op Overzicht (S47).
+    document.body.dataset.tab = id;
     const groep = TABBLADEN.find((t) => t.id === id).groep;
     laatst.set(groep, id);
     for (const tab of TABBLADEN) {

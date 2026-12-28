@@ -135,7 +135,7 @@ test('wedstrijden synchroniseren toont eerst een droogloop', () => {
 });
 
 test('de synchronisatieknop voor wedstrijden werkt op de getoonde ploeg', () => {
-  const app = lees('../public/js/app.js');
+  const app = lees('../public/js/werk.js');
   assert.ok(app.includes('synchroniseerWedstrijden(huidigePloeg())'), 'anders synchroniseert de knop alle ploegen in plaats van de getoonde');
 });
 

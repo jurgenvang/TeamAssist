@@ -24,11 +24,19 @@ export async function pushAbonneer(ctx) {
   const p256dh = String(body.p256dh ?? '').trim();
   const auth = String(body.auth ?? '').trim();
   if (!endpoint || !p256dh || !auth) return fout(400, 'endpoint, p256dh en auth zijn alle drie nodig');
+  // De server stuurt naar dit adres. Dus enkel een gewone naam op het internet: geen IP-adres,
+  // geen naam van een intern toestel, en niet de app zelf (0.93.0).
+  let adres;
   try {
-    if (new URL(endpoint).protocol !== 'https:') return fout(400, 'een push-endpoint moet https zijn');
+    adres = new URL(endpoint);
   } catch {
     return fout(400, 'ongeldig endpoint');
   }
+  if (adres.protocol !== 'https:') return fout(400, 'een push-endpoint moet https zijn');
+  if (adres.port || !/\.[a-z]{2,}$/i.test(adres.hostname) || /\.(local|internal|localhost)$/i.test(adres.hostname) || adres.hostname === new URL(request.url).hostname) {
+    return fout(400, 'ongeldig endpoint');
+  }
+  if (endpoint.length > 1000 || p256dh.length > 200 || auth.length > 100) return fout(400, 'ongeldig endpoint');
 
   await db
     .prepare(

@@ -37,7 +37,7 @@ export async function persoonTonen(ctx) {
 
   const rollen = await db
     .prepare(
-      `SELECT r.rol, r.team_guid, r.bron, t.naam AS team_naam
+      `SELECT r.rol, r.team_guid, r.bron, coalesce(t.naam_kort, t.naam) AS team_naam
          FROM rollen r
          LEFT JOIN teams t ON t.guid = r.team_guid AND t.seizoen = r.seizoen
         WHERE r.persoon_id = ? AND (r.seizoen IS NULL OR r.seizoen = ?)`

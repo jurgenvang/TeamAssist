@@ -185,7 +185,7 @@ test('de backup met persoonsgegevens blijft op het scherm bij wie de clubbackup 
   assert.match(blok, /<details data-recht="techniek\.beheren persoonsgegevens\.backup">/);
   assert.match(blok, /id="backupdownload" data-recht="techniek\.beheren"/);
   // Zelfde recht als de route erachter, anders vraagt het scherm iets wat geweigerd wordt.
-  const app = lees('public/js/app.js');
+  const app = lees('public/js/werk.js');
   assert.match(app, /laadLogboek\(Object\.hasOwn\(rechten \?\? \{\}, 'techniek\.beheren'\)\)/);
   assert.match(app, /if \(mag\('techniek\.beheren'\)\) laadMails\(\);/);
 });

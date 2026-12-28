@@ -35,7 +35,7 @@ export async function herinner(ctx, { avond, nu = new Date() }) {
   const dag = plusDagen(brusselDatum(nu), avond ? 1 : 0);
   const r = await db
     .prepare(
-      `SELECT a.persoon_id, p.voornaam, w.begin, w.locatie_tekst, w.tegenstander, t.naam AS ploeg,
+      `SELECT a.persoon_id, p.voornaam, w.begin, w.locatie_tekst, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg,
               coalesce(v.herinner_avond, 1) AS wil_avond, coalesce(v.herinner_ochtend, 1) AS wil_ochtend
          FROM officials_aanduidingen a
          JOIN personen p ON p.id = a.persoon_id AND p.actief = 1
@@ -103,7 +103,7 @@ export async function weekoverzicht(ctx, { nu = new Date() } = {}) {
   const tot = plusDagen(van, 7);
   const r = await db
     .prepare(
-      `SELECT w.datum, w.begin, w.tegenstander, t.naam AS ploeg, o.off_aantal, o.bond_officials, c.groep AS cat_groep,
+      `SELECT w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg, o.off_aantal, o.bond_officials, c.groep AS cat_groep,
               (SELECT COUNT(*) FROM officials_aanduidingen a
                 WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS bezet
          ${LIJST} AND w.datum BETWEEN ?2 AND ?3
@@ -151,7 +151,7 @@ export async function vulNogIn(ctx) {
 
   const w = await db
     .prepare(
-      `SELECT w.id, w.datum, w.begin, w.tegenstander, t.naam AS ploeg, c.groep AS cat_groep
+      `SELECT w.id, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg, c.groep AS cat_groep
          ${LIJST} AND w.datum BETWEEN ?2 AND ?3
         ORDER BY w.datum, w.begin, t.naam`
     )

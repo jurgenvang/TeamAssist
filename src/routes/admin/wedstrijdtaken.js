@@ -169,7 +169,8 @@ export async function taakKandidaten(ctx) {
 export async function wedstrijdtaakProbleemMelden(ctx) {
   const { db, persoon, request } = ctx;
   const body = await leesJson(request);
-  const { wedstrijdtaak_id, reden } = body ?? {};
+  const { wedstrijdtaak_id } = body ?? {};
+  const reden = String(body?.reden ?? '').trim().slice(0, 500);
   if (!wedstrijdtaak_id || !reden) return fout(400, 'wedstrijdtaak_id en reden zijn verplicht');
 
   const taak = await db

@@ -7,6 +7,7 @@
 // met een × om te sluiten; Escape of een tik ernaast sluit ook.
 
 import { el } from './hulp.js';
+import { stap, stapKlaar } from './terug.js';
 
 let open = null;
 let vandaan = null; // waar je was, om er weer naartoe te gaan
@@ -16,6 +17,7 @@ const bijSluiten = new Map();
 export function openPaneel(id) {
   if (open && open !== id) sluitPaneel();
   if (!open) vandaan = document.activeElement ?? null;
+  if (open !== id) stap('paneel', sluitPaneel);
   const paneel = el(id);
   paneel.hidden = false;
   paneel.scrollTop = 0;
@@ -46,6 +48,7 @@ function houBinnen(e) {
 export function sluitPaneel() {
   if (!open) return;
   const id = open;
+  stapKlaar('paneel');
   el(id).hidden = true;
   el('paneelachtergrond').hidden = true;
   document.body.classList.remove('paneel-open');
