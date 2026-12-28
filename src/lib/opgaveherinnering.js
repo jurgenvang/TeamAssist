@@ -13,7 +13,8 @@
 // vanzelf maar één keer over. Loopt de taak door een storing twee keer op
 // dezelfde avond, dan houdt taak_runs de tweede tegen.
 
-import { antwoordSleutel, maakLink, linkRegels, APP } from './antwoordlink.js';
+import { antwoordSleutel, maakLink, linkRegels } from './antwoordlink.js';
+import { appAdres } from './adres.js';
 import { verwittigBundel } from './verwittigen.js';
 import { alsTijd } from './maildienst.js';
 import { logSchrijf } from './logboek.js';
@@ -38,24 +39,24 @@ const regelVan = (a) => `${a.naam}: ${dagTekst(a.datum)} om ${a.begin}${a.plaats
  * links van wie de mail krijgt. In Mijn berichten staan die links niet: daar
  * leest ook een ander gezinslid mee.
  */
-export async function mailOpgave(sleutel, { persoon, voornaam, activiteiten }, ontvanger, { test }) {
+export async function mailOpgave(sleutel, { persoon, voornaam, activiteiten }, ontvanger, { test, app }) {
   const delen = [];
   for (const a of activiteiten) {
     const link = await maakLink(sleutel, { soort: a.soort, id: a.id, persoon, door: ontvanger.id, email: ontvanger.email, test });
-    delen.push(`${regelVan(a)}\n${linkRegels(link)}`);
+    delen.push(`${regelVan(a)}\n${linkRegels(link, app)}`);
   }
   return `Dag${voornaam ? ` ${voornaam}` : ''},\n\nJe zei nog niet of je komt. Antwoorden kan meteen hier, zonder aan te melden:\n\n${delen.join('\n\n')}\n\n` +
-    `Stuur deze mail niet door: wie de links heeft, kan in jouw plaats antwoorden.\n\nLiever in de app? ${APP}`;
+    `Stuur deze mail niet door: wie de links heeft, kan in jouw plaats antwoorden.\n\nLiever in de app? ${app}`;
 }
 
 /** De tekst van de herinnering, voor alle activiteiten van één speler samen. */
-export function tekstOpgave({ voornaam, activiteiten }) {
+export function tekstOpgave({ voornaam, activiteiten }, app) {
   const regels = activiteiten.map((a) => `- ${regelVan(a)}`);
   const een = activiteiten.length === 1;
   return {
     onderwerp: een ? `Kom je? ${activiteiten[0].naam}, ${dagTekst(activiteiten[0].datum)}` : `Kom je? ${activiteiten.length} keer nog geen antwoord`,
     inhoud: `Dag${voornaam ? ` ${voornaam}` : ''},\n\nJe zei nog niet of je komt:\n\n${regels.join('\n')}\n\n` +
-      'Tik in de app bij Mijn agenda op Aanwezig of Afwezig: ' + APP,
+      'Tik in de app bij Mijn agenda op Aanwezig of Afwezig: ' + app,
     kort: een ? `Kom je? ${activiteiten[0].naam}, ${dagTekst(activiteiten[0].datum)} om ${activiteiten[0].begin}` : `Kom je? ${activiteiten.length} keer nog geen antwoord`,
   };
 }
@@ -128,11 +129,12 @@ export async function wieNietAntwoordde(db, activiteiten, seizoen) {
 export async function stuurOpgave(ctx, lijst) {
   if (!lijst.length) return { verstuurd: 0, uitgesteld: 0, niet: 0, namen: [], reden: null };
   const sleutel = await antwoordSleutel(ctx.db, { maken: true });
+  const app = await appAdres(ctx.db);
   return verwittigBundel(ctx, lijst.map(([persoon_id, p]) => ({
-    persoon_id, ...tekstOpgave(p),
+    persoon_id, ...tekstOpgave(p, app),
     // Na de eerste termijn klopt de mail niet meer.
     geldigTot: alsTijd(new Date(Math.min(...p.activiteiten.map((a) => a.moment)))),
-    mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, hoe),
+    mailInhoud: (ontvanger, hoe) => mailOpgave(sleutel, { persoon: persoon_id, ...p }, ontvanger, { ...hoe, app }),
   })), { soort: 'herinnering' });
 }
 

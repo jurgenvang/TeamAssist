@@ -8,17 +8,24 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { DAGGRENS_STANDAARD } from '../../lib/maildienst.js';
 import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
+import { STANDAARD, magAdresZijn } from '../../lib/adres.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
 // `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
 // (0.60.0). `techniek: true` hoort bij de IT-beheerder (0.75.0), al de rest bij de
 // club. Ook het testadres en naar wie de berichten gaan: wie die twee kan zetten,
 // kan de mails van alle leden naar zichzelf sturen.
+// `soort: 'adres'` wordt nooit ingetypt: het is het adres waarop de beheerder de app
+// open heeft. Zo is meteen bewezen dat de app en het aanmelden er werken.
 // Ze staan hier, naast de sleutel, zodat een nieuwe instelling nooit
 // zonder leesbare naam op het scherm komt.
 export const INSTELBAAR = {
   clubnaam: { soort: 'tekst', groep: 'Club', naam: 'Naam van de club' },
   club_guid: { techniek: true, soort: 'tekst', groep: 'Club', naam: 'Clubnummer bij de bond', uitleg: 'BVBL en vier cijfers. Hiermee haalt de app ploegen, leden en wedstrijden op.' },
+  app_adres: {
+    techniek: true, soort: 'adres', groep: 'Club', naam: 'Adres van de app', standaard: STANDAARD,
+    uitleg: 'Staat in elke mail. Verhuist de app, open ze dan op het nieuwe adres, meld je aan en kies daar de knop. Op het oude adres staat dan waar de app nu is.',
+  },
   bericht_modus: {
     soort: 'keuze',
     groep: 'Berichten',
@@ -116,7 +123,10 @@ export async function instellingBewaren(ctx) {
 
   let waarde = body?.waarde;
   if (def.soort === 'vlag') waarde = body?.waarde ? '1' : '0';
-  else waarde = String(waarde ?? '').trim();
+  else if (def.soort === 'adres') {
+    waarde = new URL(request.url).origin;
+    if (!magAdresZijn(waarde)) return fout(400, 'open de app eerst op het adres dat je wil gebruiken');
+  } else waarde = String(waarde ?? '').trim();
 
   if (def.soort === 'keuze' && !def.keuzes.includes(waarde)) {
     return fout(400, `waarde moet een van deze zijn: ${def.keuzes.join(', ')}`);

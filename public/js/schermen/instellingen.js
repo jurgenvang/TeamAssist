@@ -25,6 +25,10 @@ function instellingHtml(sleutel, def) {
     return `<label class="vinkje"><input type="checkbox" data-sleutel="${sleutel}" ${def.waarde === '1' ? 'checked' : ''}> ${naam}</label>${uitleg}`;
   }
   if (def.soort === 'dagmaand') return dagMaandHtml(sleutel, naam, def.waarde) + uitleg;
+  if (def.soort === 'adres') {
+    return `<div class="veld"><span>${naam}</span><strong>${veilig(def.waarde)}</strong></div>` +
+      `<button type="button" class="stil" data-adres="${veilig(def.waarde)}" data-sleutel="${sleutel}">Dit adres gebruiken</button>${uitleg}`;
+  }
   let invoer;
   if (def.soort === 'keuze') {
     invoer = `<select data-sleutel="${sleutel}">${def.keuzes
@@ -64,6 +68,15 @@ export async function laadInstellingen() {
   for (const invoer of el('instellingenlijf').querySelectorAll('[data-sleutel]')) {
     invoer.addEventListener('change', () => bewaarInstelling(invoer.dataset.sleutel, invoer));
   }
+  for (const knop of el('instellingenlijf').querySelectorAll('[data-adres]')) {
+    // Enkel op een ander adres valt er iets te kiezen.
+    knop.hidden = knop.dataset.adres === location.origin;
+    knop.textContent = `${location.host} gebruiken`;
+    knop.addEventListener('click', async () => {
+      await bewaarInstelling(knop.dataset.sleutel, knop);
+      await laadInstellingen();
+    });
+  }
   for (const vak of el('instellingenlijf').querySelectorAll('[data-dagmaand]')) {
     const [dag, maand] = vak.querySelectorAll('select');
     vak.addEventListener('change', () => bewaarInstelling(vak.dataset.dagmaand, { value: `${maand.value}-${dag.value}` }));
@@ -96,7 +109,7 @@ async function bewaarInstelling(sleutel, invoer) {
   }
   // De testrolschakelaar verandert wat er op het scherm hoort te staan.
   if (sleutel === 'testrol_toegelaten') location.reload();
-  const beinvloedtHuisstijl = ['clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_contact', 'privacy_gepubliceerd'];
+  const beinvloedtHuisstijl = ['app_adres', 'clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_contact', 'privacy_gepubliceerd'];
   if (beinvloedtHuisstijl.includes(sleutel)) await pasHuisstijlToe();
   // De verklaring noemt deze waarden zelf.
   if (sleutel.startsWith('privacy_') || ['clubnaam', 'opkuis_vorig_seizoen', 'extern_namen'].includes(sleutel)) await laadPrivacy();

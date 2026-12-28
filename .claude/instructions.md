@@ -17,7 +17,9 @@ Antwoord in het Nederlands.
   gaat eerst in `BACKLOG.md`.
 - **Eén pakket per versie, met twee zips**: een volledige en een delta-zip
   met `WIJZIGINGEN.md`. Vraag daarna of je doorgaat; bouw niet twee pakketten
-  in één beurt.
+  in één beurt. Uitzondering: op 28 december 2026 vroeg Jurgen om de hele goedgekeurde
+  backlog te bouwen. Dan volgen de pakketten elkaar op, elk apart getest en
+  opgeleverd; naar `main` blijft pas na zijn akkoord.
 - **Vertel wat er in de databank moet veranderen**, telkens: volstaat een
   `ALTER TABLE ... ADD COLUMN`, of is er een heropbouw nodig? Lever het
   script mee (`migratie-<versie>.sql`), getoetst tegen het schema van de

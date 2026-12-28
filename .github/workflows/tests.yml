@@ -1,0 +1,23 @@
+# Alle tests bij elke push (0.78.0). Ze hebben geen netwerk en geen
+# dependencies nodig, dus er is niets te installeren en geen geheim in te
+# stellen. Cloudflare wacht hier niet op: het deployt zodra er iets op main komt.
+name: tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: test

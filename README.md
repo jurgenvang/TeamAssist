@@ -411,6 +411,29 @@ TeamAssist alles van `yoassist.org` door, behalve `/api/kalender/` en
 hoort bij de overstap (fase 5), samen met Email Routing voor de woensdaglijst
 en `officials_automatisch`.
 
+**Bij de overstap ook een doorverwijzing in Cloudflare zetten** (Rules → Redirect
+Rules) voor `yoassist.org`, behalve `/api/kalender/` en `/api/extern/`. De
+Worker stuurt enkel door wat geen bestand is: `/` is `index.html`, en dat geeft
+Cloudflare zelf, zonder de Worker te vragen.
+
+## De app naar een ander adres (0.78.0)
+
+Voorbeeld: `leuvenbears.clubassist.org`. Het oude adres blijft werken.
+
+1. **Cloudflare**: Workers & Pages → `teamassist` → Settings → Domains & Routes →
+   Add → *Custom domain* → `leuvenbears.clubassist.org`. Wachten tot het
+   certificaat *Active* is.
+2. **Supabase**: Authentication → URL Configuration → *Redirect URLs* →
+   `https://leuvenbears.clubassist.org/**` erbij, en *Site URL* op
+   `https://leuvenbears.clubassist.org`.
+3. **De app** openen op het nieuwe adres en aanmelden.
+4. **Beheer → Configuratie → Instellingen → Adres van de app**: de knop met het
+   nieuwe adres. Vanaf dan staat het in elke mail, en toont het oude adres waar
+   de app nu is.
+5. Op elk toestel: meldingen uitzetten op het oude adres, de app van het
+   beginscherm halen, en alles opnieuw doen op het nieuwe.
+6. Bestaat er een doorverwijzing van `clubassist.org` naar de app, pas ze aan.
+
 ## YOAssist overzetten (I1)
 
 ```

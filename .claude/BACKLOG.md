@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.78.0 (nieuw adres)** — `leuvenbears.clubassist.org` toevoegen bij Cloudflare en Supabase, daar aanmelden en bij *Configuratie →
+  Instellingen → Adres van de app* de knop kiezen (stappen in `README.md`, *De app naar een ander adres*). Geen SQL.
 - **0.77.1 (testbericht)** — twee keer na elkaar *Testbericht sturen*: komen er twee meldingen? Daarna *Uitzetten* en weer aan. Geen SQL.
 - **0.77.0 (ledenbestand)** — na het live zetten: *Personen → Ledenbestand* downloaden, één rij aanpassen in Excel, bewaren als CSV en
   *Bestand nakijken*. Geen SQL.
@@ -137,7 +139,7 @@ is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
 - **Doorloop van de online backlog met Jurgen**, begonnen op 28 december 2026. Per punt zijn keuze; de nummers zijn die van de online backlog.
-  - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste.
+  - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste. Gebouwd in 0.78.0, samen met S29.
   - **M13** wedstrijd verplaatst door de bond: spelers en ouders krijgen altijd bericht. Andere dag: de antwoorden vervallen en de app vraagt
     opnieuw. Enkel een ander uur: ze blijven staan. Zoals bij trainingen (0.56.0).
   - **M8** Supabase: nu gratis; het betalende plan komt in de presentatie voor het bestuur (S30).
@@ -574,6 +576,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.78.0 | M16 — het adres van de app staat in de databank (`app_adres`, `src/lib/adres.js`) en niet meer in de code. Besluit: niemand typt het in; het is het adres waarop de beheerder de app open heeft, dus het werkt er bewezen. Het oude adres stuurt niet door maar zegt waar de app nu is: een agendalink blijft werken en een beheerder raakt altijd binnen. S29 — de tests lopen op GitHub bij elke push. Geen SQL |
 | 0.77.1 | Gemeld door Jurgen: het testbericht leek na één keer niet meer te werken. Alle meldingen droegen hetzelfde label (`tag`), dus een nieuwe kon de vorige stil vervangen, ook bij echte berichten; dat label is weg. Het scherm toont het uur van elke test. Uitzetten zegt dat het bezig is en of het lukte, en werkt ook als de server niet antwoordt. Toestellen krijgen hun melding tegelijk, met een grens van tien seconden. Wie zelf aan een ploeg toegevoegd is, heet niet meer *niet meer bij de bond*, en staat nu ook bij de ploeggenoten. Geen SQL |
 | 0.77.0 | T32 — alle leden in één bestand, gevraagd door Jurgen: downloaden, aanpassen in Excel, nakijken en opladen (`/api/admin/ledenbestand`, `src/lib/ledenbestand.js`). Besluiten bij het bouwen: een lege cel wijzigt niets, `WISSEN` maakt leeg; herkennen op id, dan lidnummer, e-mailadres, naam met geboortedatum; bij twijfel gebeurt er niets, want twee fiches zijn achteraf niet samen te voegen; ouders en ploegen komen er enkel bij; nooit verwijderen, geen rollen. Ook: het aanzetten van meldingen toont bij welke stap het zit, dat het een minuut kan duren, en of het gelukt is. Geen SQL |
 | 0.76.2 | Gemeld door Jurgen, 28 december 2026. Meldingen aanzetten op een iPhone mislukte zonder uitleg: nu *Bezig*, per stap een grens in tijd, een tweede poging bij het inschrijven, een oude sleutel wordt vervangen, en wat Apple of Google antwoordt staat op het scherm en in het logboek (`/api/push/mislukt`). *Aan* staat er enkel als ook de server het toestel kent. Een kind zonder ploeg viel stil weg uit de keuze: nu staat het er, met uitleg. De langere afwezigheid staat onder de agenda, met een link als je op *Afwezig* tikt. Geen SQL |

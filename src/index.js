@@ -103,6 +103,7 @@ import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelde
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
 import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
+import { STANDAARD, appAdres } from './lib/adres.js';
 import { VERSIE } from './versie.js';
 
 export const ROUTES = [
@@ -467,11 +468,11 @@ export const ROUTES = [
 ];
 
 /** Het adres waarheen yoassist.org doorverwijst, of null als het verzoek hier blijft. */
-export function doorverwijzingVoor(url) {
+export function doorverwijzingVoor(url, adres = STANDAARD) {
   const host = url.hostname.toLowerCase();
   if (host !== 'yoassist.org' && host !== 'www.yoassist.org') return null;
   if (url.pathname.startsWith('/api/kalender/') || url.pathname.startsWith('/api/extern/')) return null;
-  return `https://teamassist.clubassist.org${url.pathname}${url.search}`;
+  return `${adres}${url.pathname}${url.search}`;
 }
 
 function zoekRoute(methode, pad) {
@@ -567,8 +568,7 @@ export default {
     // yoassist.org stuurt door naar de app (I1, Domein), behalve de agendafeed
     // en de externe API: een agenda-abonnement staat al in iemands agenda, en
     // niet elke agenda-app volgt een doorverwijzing.
-    const doorverwijzing = doorverwijzingVoor(url);
-    if (doorverwijzing) return Response.redirect(doorverwijzing, 301);
+    if (doorverwijzingVoor(url)) return Response.redirect(doorverwijzingVoor(url, await appAdres(env.DB)), 301);
 
     if (!url.pathname.startsWith('/api/')) {
       // Alles wat geen API is, is een statisch bestand.

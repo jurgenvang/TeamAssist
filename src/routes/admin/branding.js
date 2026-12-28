@@ -8,6 +8,7 @@
 // hexwaarde. Beide worden dus getoond, niet opgelegd.
 
 import { json, fout } from '../../lib/http.js';
+import { gekozenAdres } from '../../lib/adres.js';
 import { haalVbl, orgDetailUrl, teamDetailUrl, clubLogoUrl, zoekShirtkleur, zoekPloegGuids } from '../../lib/vbl.js';
 import { geldigeHex, keurAccentkleurGoed, keurAchtergrondkleurGoed, kiesLeesbareTekstkleur } from '../../lib/kleur.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -93,6 +94,8 @@ export async function brandingTonen(ctx) {
     // plaats die weet welke tekstkleur bij welke achtergrond hoort.
     kleur_topbalk_tekst: topbalkKleur ? kiesLeesbareTekstkleur(topbalkKleur) : null,
     logo_url: gevonden.clublogo_url || null,
+    // Waar de app woont, als een beheerder dat koos: het oude adres verwijst ernaar (0.78.0).
+    adres: await gekozenAdres(db),
     // Of er een privacyverklaring te lezen is; het adres zelf hoort hier niet.
     privacy: gevonden.privacy_gepubliceerd === '1' && Boolean(gevonden.privacy_contact),
   });

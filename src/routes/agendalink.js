@@ -56,6 +56,8 @@ export function afspraken({ agenda, begeleiding }) {
         it.opkomst ? `Aanwezig op het terrein om ${it.opkomst}.` : '',
       ].filter(Boolean).join('\n');
       return {
+        // Geen adres maar een kenmerk: het blijft zo als de app verhuist, anders staat
+        // elke afspraak dubbel in iemands agenda.
         uid: `${sleutel}@teamassist.clubassist.org`,
         datum: it.datum,
         begin: it.uur,

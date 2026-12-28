@@ -10,6 +10,7 @@
 //   ALS=ann node tools/nazicht.mjs jurgen …   aanmelden als ann (0.51.0)
 //
 //   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
+//   VERHUISD=1 node tools/nazicht.mjs …       de app kreeg een ander adres (0.78.0)
 //
 // Personen: ivo (enkel IT-beheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
 // petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
@@ -43,6 +44,7 @@ const UIT = join(map, `${wie}-${breedte}-${modus}`);
 mkdirSync(UIT, { recursive: true });
 
 const db = maakDb();
+if (process.env.VERHUISD) db._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('app_adres', 'https://leuvenbears.clubassist.org')`);
 db._sqlite.exec(`
   INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
   UPDATE instellingen SET waarde = 'uit' WHERE sleutel = 'bericht_modus';

@@ -9,6 +9,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { appAdres } from '../../lib/adres.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { pasPersoonAan } from '../../lib/persoonwijzigen.js';
 import { normaliseerEmail } from '../aanmeldlink.js';
@@ -101,7 +102,7 @@ export async function aanmeldingKoppelen(ctx) {
   try {
     const r = await verwittig(ctx, {
       persoon_id: doel.id, soort: 'systeem', onderwerp: 'Je kan je nu aanmelden', kort: 'Je kan je nu aanmelden',
-      inhoud: `De club kent je adres nu. Meld je aan met ${email}:\n\n${new URL(request.url).origin}`,
+      inhoud: `De club kent je adres nu. Meld je aan met ${email}:\n\n${await appAdres(db, new URL(request.url).origin)}`,
     });
     later = Boolean(r?.uitgesteld && !r.omgeleid);
     bericht = Boolean(r?.verstuurd && !r.omgeleid && r.mail);

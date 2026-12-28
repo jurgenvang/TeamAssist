@@ -58,6 +58,17 @@ export async function pasHuisstijlToe() {
   // De link staat er pas als er iets te lezen valt (0.65.0).
   for (const link of document.querySelectorAll('[data-privacylink]')) link.hidden = !gegevens.privacy;
 
+  // De app verhuisde (0.78.0). Enkel zeggen waar ze is, nooit vanzelf doorsturen:
+  // zo raakt een beheerder altijd nog binnen op het oude adres.
+  const verhuisd = el('verhuisd');
+  if (verhuisd) {
+    verhuisd.hidden = !gegevens.adres || gegevens.adres === location.origin;
+    if (!verhuisd.hidden) {
+      el('verhuisdlink').href = gegevens.adres;
+      el('verhuisdlink').textContent = new URL(gegevens.adres).host;
+    }
+  }
+
   const clubnaamEl = el('clubnaam');
   if (clubnaamEl && gegevens.clubnaam) clubnaamEl.textContent = gegevens.clubnaam;
 

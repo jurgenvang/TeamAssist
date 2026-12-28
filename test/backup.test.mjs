@@ -86,9 +86,10 @@ test('over elke tabel en elke kolom is beslist of ze in een clubbackup mag', asy
   db._sqlite.exec(`CREATE UNIQUE INDEX later ON zalen (vbl_acc_guid) WHERE actief = 1`);
   assert.deepEqual((await structuur(db, 'club')).find((t) => t.naam === 'zalen').uniek, []);
   for (const n of [...BIJWERKEN, ...NOOIT_TERUG]) assert.ok((await alleTabellen(db)).includes(n), n);
+  // Het adres van de app niet: een oude backup zou elke mail naar het oude adres laten wijzen.
   // Een adres is van iemand; de rest van de instellingen mag mee.
   const nietMee = Object.keys(INSTELBAAR).filter((k) => !CLUBINSTELLINGEN.includes(k));
-  assert.deepEqual(nietMee, ['bericht_omleidadres', 'mail_afzender', 'privacy_contact', 'privacy_zetel', 'privacy_gepubliceerd']);
+  assert.deepEqual(nietMee, ['app_adres', 'bericht_omleidadres', 'mail_afzender', 'privacy_contact', 'privacy_zetel', 'privacy_gepubliceerd']);
 });
 
 test('de clubbackup bevat geen enkele naam, geen adres en geen persoonsnummer', async () => {

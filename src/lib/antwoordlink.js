@@ -14,7 +14,6 @@ import { magNamens } from './namens.js';
 import { nieuweSleutel } from './ics.js';
 
 export const SLEUTELNAAM = 'antwoord_sleutel';
-export const APP = 'https://teamassist.clubassist.org';
 
 const tekens = new TextEncoder();
 const naarTekst = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -75,4 +74,4 @@ export async function leesLink(db, link) {
 }
 
 /** De twee regels in de mail. mailHtml() maakt er knoppen van. */
-export const linkRegels = (link) => `Aanwezig: ${APP}/antwoord.html#j.${link}\nAfwezig: ${APP}/antwoord.html#n.${link}`;
+export const linkRegels = (link, app) => `Aanwezig: ${app}/antwoord.html#j.${link}\nAfwezig: ${app}/antwoord.html#n.${link}`;

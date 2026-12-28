@@ -9,6 +9,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { verwittigVelen } from '../../lib/verwittigen.js';
 import { alsTijd } from '../../lib/maildienst.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { appAdres } from '../../lib/adres.js';
 import { instellingLezen } from './instellingen.js';
 import {
   WELKOM_GROEPEN, ONDERWERP, KORT, welkomKandidaten, welkomPersoon, verdeel, welkomTekst,
@@ -52,7 +53,7 @@ export async function welkomVersturen(ctx) {
   if (w.fout) return fout(w.status, w.fout);
 
   const info = {
-    adres: new URL(request.url).origin,
+    adres: await appAdres(db, new URL(request.url).origin),
     clubnaam: await instellingLezen(db, 'clubnaam', ''),
     extra,
     privacy: (await privacyVan(db)).gepubliceerd,

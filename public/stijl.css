@@ -505,6 +505,7 @@ details.deel > summary { padding: .5rem 0; }
   align-items: center;
   font-size: .9rem;
 }
+.testbalk a { color: inherit; font-weight: 600; }
 .testbalk button {
   background: #fff;
   color: var(--accent);

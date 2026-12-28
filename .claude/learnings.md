@@ -288,3 +288,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   bericht is weg (0.77.1).
 - **`team_spelers.bij_bond = 0` betekent twee dingen**: door de bond weggehaald (`bron = 'vbl'`) of door de club toegevoegd (`bron = 'club'`).
   Kijk altijd naar beide (0.77.1).
+- **Een bestand in `public/` passeert de Worker niet.** `/` geeft Cloudflare zelf, dus code in `fetch()` (een doorverwijzing, een controle)
+  geldt daar niet. Wat voor een pagina moet gelden, staat in `_headers`, in een regel bij Cloudflare of in het script van de pagina (0.78.0).
+- **Een mail van de uurplanner hoort bij geen enkel verzoek**: haal het adres van de app uit `appAdres()` (`src/lib/adres.js`) (0.78.0).
