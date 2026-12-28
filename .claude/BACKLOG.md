@@ -22,7 +22,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
-  terreinen per blok invullen bij *Zaalbeheer*, en naar keuze `MELDINGEN_SLEUTEL` (README, *De meldingen over de app uitlezen*).
+  terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
+  staat op beide plaatsen en is getest met een lege lijst (28 december 2026).
 - **0.88.1 (handleiding, nieuw adres van openrouteservice)** — staat op `main`. Geen SQL.
 - **0.88.0 (alles in één versie)** — SQL uitgevoerd, staat op `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
   Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
