@@ -155,10 +155,16 @@ is afgesloten, en niet in een druk weekend.
   - **S4** andere activiteiten: per ploeg door de coach, clubbreed of voor een groep door een beheerder.
   - **S6** gastspeler: niet doen.
   - **S7** taken: ouders nemen zelf een taak op, de begeleiding kan ook toewijzen; geen automatische verdeling. De taken zelf volgens Jurgen: op
-    verplaatsing enkel DWF/aantekenaar; thuis tijdopnemer, en vanaf U14 ook 24 seconden.
+    verplaatsing DWF/aantekenaar; thuis tijdopnemer, en vanaf U14 ook 24 seconden; en overal een ploegafgevaardigde. Dat is wat
+    `wedstrijdtaken.js` al doet; enkel de namen veranderen (klok → Tijdopnemer, tablet → DWF/aantekenaar), niet de codes in de databank.
   - **S8** rangschikking: de stand per ploeg. Eerst nakijken of de bond ze nog geeft (`TeamDetailByGuid` antwoordt sinds november 2026 `null`).
   - **S21** agenda: lijst (standaard), week en maand; de keuze wordt onthouden.
   - **S9, S10** zalen: beide, eerst de waarschuwing bij een botsing (coach en zaalbeheerder), daarna het weekoverzicht.
+  - **S23** (T33) lidnummer bij een andere club: beide wegen, met de hand op de fiche en bewezen via het eigen account van de bond.
+  - **S25** elke nacht een volledige, versleutelde backup buiten de databank, hoogstens 30 dagen, vermeld in de privacyverklaring. Uit te klaren bij
+    het bouwen: waar het wachtwoord zit, want de Worker mag het niet samen met de backup bewaren (voorstel: versleutelen met een publieke
+    sleutel, de geheime blijft bij de club).
+  - **S26, S28** beide: zien welke mails niet aankomen, en belangrijk nieuws ook als pushmelding.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; vragen nog te beantwoorden. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), een apart tarief voor assistent-coaches, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
