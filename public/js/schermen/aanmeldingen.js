@@ -2,6 +2,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const dag = (t) => new Date(`${t.replace(' ', 'T')}Z`).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' });
 
@@ -52,7 +53,7 @@ async function koppel(email, knop) {
   const { koppel: persoon_id, naam, vorig } = knop.dataset;
   const vraag = `${email} koppelen aan ${naam}?\n\nWie dit adres heeft, ziet daarna alles van ${naam}. Ben je zeker dat het klopt? Bel anders eerst.` +
     (vorig ? `\n\nHet oude adres ${vorig} werkt dan niet meer.` : '');
-  if (!confirm(vraag)) return;
+  if (!(await bevestig(vraag))) return;
   knop.disabled = true;
   const uit = await api('/api/admin/aanmeldingen/koppelen', 'POST', { email, persoon_id, vorig: vorig || null });
   if (uit.status !== 200) {
@@ -64,7 +65,7 @@ async function koppel(email, knop) {
 }
 
 async function haalWeg(email) {
-  if (!confirm(`${email} uit de lijst halen? Aan de leden verandert er niets.`)) return;
+  if (!(await bevestig(`${email} uit de lijst halen? Aan de leden verandert er niets.`, { ja: 'Weghalen' }))) return;
   const uit = await api('/api/admin/aanmeldingen/weg', 'POST', { email });
   await laadAanmeldingen();
   toon('aanmeldingenmelding', uit.status === 200 ? 'Uit de lijst gehaald.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);

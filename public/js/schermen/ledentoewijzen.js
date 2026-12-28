@@ -3,6 +3,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 
@@ -149,7 +150,7 @@ async function wijsToe(uitvoeren) {
 }
 
 async function haalWeg(knop) {
-  if (!confirm(`${knop.dataset.naam} uit deze ploeg halen?\n\nDe persoon blijft in de app.`)) return;
+  if (!(await bevestig(`${knop.dataset.naam} uit deze ploeg halen?\n\nDe persoon blijft in de app.`, { ja: 'Weghalen' }))) return;
   const uit = await api('/api/admin/persoon/team-ontkoppelen', 'POST', { persoon_id: knop.dataset.weg, team_guid: team });
   if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
   await Promise.all([laad(), herlaad()]);

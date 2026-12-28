@@ -5,6 +5,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 function invoer() {
   const tot = el('mededelingtot').value;
@@ -75,7 +76,7 @@ export async function bereidMededelingVoor() {
 }
 
 export async function plaatsMededeling() {
-  if (!confirm('Deze mededeling nu plaatsen? Een vorige verdwijnt dan.')) return;
+  if (!(await bevestig('Deze mededeling nu plaatsen? Een vorige verdwijnt dan.', { ja: 'Plaatsen' }))) return;
   const uit = await api('/api/admin/mededeling', 'POST', { ...invoer(), uitvoeren: true });
   if (uit.status !== 200) return toon('mededelingplan', uit.body?.fout ?? `Fout ${uit.status}`, true);
   const b = uit.body;
@@ -105,7 +106,7 @@ async function stuurMeldingen(id) {
 }
 
 export async function trekMededelingIn() {
-  if (!confirm('De huidige mededeling weghalen? Wie ze als bericht kreeg, houdt dat bericht.')) return;
+  if (!(await bevestig('De huidige mededeling weghalen? Wie ze als bericht kreeg, houdt dat bericht.', { ja: 'Weghalen' }))) return;
   await api('/api/admin/mededeling/intrekken', 'POST', {});
   laadMededelingBeheer();
 }

@@ -5,6 +5,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { MIN_WACHTWOORD } from '../backup.js';
 import { maakSleutel, openNacht, openSleutel } from '../nachtbackup.js';
 import { bewaarBestand, bezigMet, toonVergelijking } from './backup.js';
+import { bevestig } from '../vraag.js';
 
 const PAD = '/api/admin/backup/nacht';
 const dagTekst = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -43,7 +44,7 @@ async function nieuweSleutel(meld) {
   if (wachtwoord.length < MIN_WACHTWOORD) throw new Error(`kies een wachtwoord van minstens ${MIN_WACHTWOORD} tekens`);
   if (wachtwoord !== el('nachtwachtwoord2').value) throw new Error('de twee wachtwoorden zijn niet gelijk');
   const { kenmerk } = await vraag('');
-  if (kenmerk && !confirm('Er is al een sleutelbestand. De backups die er staan, open je enkel met het oude. Toch een nieuw maken?')) return;
+  if (kenmerk && !(await bevestig('Er is al een sleutelbestand. De backups die er staan, open je enkel met het oude. Toch een nieuw maken?', { ja: 'Nieuw maken' }))) return;
   meld('Bezig …');
   const { publiek, bestand } = await maakSleutel(wachtwoord);
   const uit = await vraag('/sleutel', 'POST', { publiek });

@@ -454,3 +454,6 @@ onbekende prioriteit
 Authorization
 ontbrekende of onjuiste sleutel
 1 = klein, 2 = lastig of vaak nuttig, 3 = kan niet verder of zeer nuttig
+geef minstens één tarief
+tarief {} gewijzigd
+{} tarieven gewijzigd

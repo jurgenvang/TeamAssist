@@ -4,6 +4,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { maandLabel, naarCent } from '../officials-hulp.js';
+import { bevestig } from '../vraag.js';
 
 let staat = null;
 
@@ -101,13 +102,13 @@ async function toonMaand(maand) {
   const dicht = () => { vak.hidden = true; vak.innerHTML = ''; };
   vak.querySelector('[data-dicht]').addEventListener('click', dicht);
   vak.querySelector('[data-sluitaf]')?.addEventListener('click', async (e) => {
-    if (!confirm(`${maandLabel(maand)} afsluiten?\n\nDe bedragen liggen daarna vast en elke coach krijgt zijn overzicht.`)) return;
+    if (!(await bevestig(`${maandLabel(maand)} afsluiten?\n\nDe bedragen liggen daarna vast en elke coach krijgt zijn overzicht.`, { ja: 'Bevestigen' }))) return;
     e.target.disabled = true;
     if (await doe('/api/admin/coachvergoeding/afsluiten', { maand }, (r) => `${maandLabel(maand)} is afgesloten: ${r.coaches === 1 ? '1 coach' : `${r.coaches} coaches`}, ${r.totaal}.`)) dicht();
     else e.target.disabled = false;
   });
   vak.querySelector('[data-heropen]')?.addEventListener('click', async () => {
-    if (!confirm(`${maandLabel(maand)} heropenen?\n\nDe bewaarde bedragen vervallen. Bij het afsluiten rekent de app opnieuw en krijgt elke coach een nieuw overzicht.`)) return;
+    if (!(await bevestig(`${maandLabel(maand)} heropenen?\n\nDe bewaarde bedragen vervallen. Bij het afsluiten rekent de app opnieuw en krijgt elke coach een nieuw overzicht.`, { ja: 'Bevestigen' }))) return;
     if (await doe('/api/admin/coachvergoeding/heropenen', { maand }, `${maandLabel(maand)} staat weer open.`)) dicht();
   });
 }

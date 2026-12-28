@@ -7,6 +7,7 @@ import { api, haalConfig, herneemSessie } from './api.js';
 import { el, toon } from './hulp.js';
 import { beheerderHtml, clubHtml, logHtml } from './platform-tekst.js';
 import { pasDonkereModusToe } from './schermen/voorkeuren.js';
+import { bevestig } from './vraag.js';
 
 function teken(p) {
   el('topbalkversie').textContent = `v${p.versie}`;
@@ -50,7 +51,7 @@ el('platformclubs').addEventListener('change', async (e) => {
   const vak = e.target.closest('[data-module]');
   if (!vak) return;
   const beschikbaar = vak.checked;
-  if (!beschikbaar && !confirm('Niet meer beschikbaar maken? De schermen verdwijnen voor iedereen in de club. De gegevens blijven bewaard.')) {
+  if (!beschikbaar && !(await bevestig('Niet meer beschikbaar maken? De schermen verdwijnen voor iedereen in de club. De gegevens blijven bewaard.', { ja: 'Uitzetten' }))) {
     vak.checked = true;
     return;
   }
@@ -68,9 +69,9 @@ el('beheerderform').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (await doe('/api/platform/beheerder', { email: el('beheerderadres').value }, 'Toegevoegd. Diegene kan zich nu aanmelden met dat adres.')) el('beheerderadres').value = '';
 });
-el('platformbeheerders').addEventListener('click', (e) => {
+el('platformbeheerders').addEventListener('click', async (e) => {
   const adres = e.target.closest('[data-weg]')?.dataset.weg;
-  if (adres && confirm(`${adres} wegnemen als platformbeheerder?`)) doe('/api/platform/beheerder/weg', { email: adres }, 'Weggenomen.');
+  if (adres && (await bevestig(`${adres} wegnemen als platformbeheerder?`, { ja: 'Wegnemen' }))) doe('/api/platform/beheerder/weg', { email: adres }, 'Weggenomen.');
 });
 
 try {

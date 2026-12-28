@@ -85,7 +85,7 @@ test('wat wijzigt of wist, toont eerst wat er zou gebeuren', () => {
   // Leegmaken: eerst tellen, dan bevestigen, dan wissen.
   const wis = beheer.slice(beheer.indexOf("el('volgclubwis')"));
   const proef = wis.indexOf("'/api/admin/officials/regio/leegmaken', 'POST', {}");
-  const vraag = wis.indexOf('confirm(');
+  const vraag = wis.indexOf('bevestig(');
   const echt = wis.indexOf('uitvoeren: true');
   assert.ok(proef > 0 && proef < vraag && vraag < echt);
 });

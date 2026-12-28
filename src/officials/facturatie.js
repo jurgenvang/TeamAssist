@@ -463,27 +463,30 @@ export async function tarievenTonen(ctx) {
 }
 
 /**
- * POST /api/admin/officials/tarieven  { code, tarief_cent }
+ * POST /api/admin/officials/tarieven  { tarieven: [{ code, tarief_cent }] }
  *
  * Een nieuw tarief geldt voor wat nog niet afgesloten is. Een afgesloten maand
  * ligt vast, en ook een correctie rekent met het tarief van toen (het staat
- * in het spoor), niet met het nieuwe.
+ * in het spoor), niet met het nieuwe. Alles of niets (0.93.0): één fout bedrag, en er
+ * verandert niets.
  */
-export async function tariefZetten(ctx) {
+export async function tarievenZetten(ctx) {
   const { db, persoon } = ctx;
-  const body = (await leesJson(ctx.request)) ?? {};
-  const cent = Number(body.tarief_cent);
-  if (!Number.isInteger(cent) || cent < 0 || cent > 100000) return fout(400, 'tarief_cent moet een geheel aantal cent zijn');
-  const oud = await db.prepare(`SELECT tarief_cent FROM officials_categorieen WHERE code = ?`).bind(body.code).first();
-  if (!oud) return fout(404, 'onbekende categorie');
-  await db.prepare(`UPDATE officials_categorieen SET tarief_cent = ? WHERE code = ?`).bind(cent, body.code).run();
+  const { tarieven } = (await leesJson(ctx.request)) ?? {};
+  if (!Array.isArray(tarieven) || !tarieven.length || tarieven.length > 50) return fout(400, 'geef minstens één tarief');
+  const oud = new Map(((await db.prepare(`SELECT code, tarief_cent FROM officials_categorieen`).all()).results ?? []).map((r) => [r.code, r.tarief_cent]));
+  for (const t of tarieven) {
+    if (!Number.isInteger(t?.tarief_cent) || t.tarief_cent < 0 || t.tarief_cent > 100000) return fout(400, 'tarief_cent moet een geheel aantal cent zijn');
+    if (!oud.has(t.code)) return fout(404, 'onbekende categorie');
+  }
+  await db.batch(tarieven.map((t) => db.prepare(`UPDATE officials_categorieen SET tarief_cent = ? WHERE code = ?`).bind(t.tarief_cent, t.code)));
   await logSchrijf(db, {
     soort: 'officials',
     wie: persoon.id,
-    wat: `tarief ${body.code} gewijzigd`,
-    details: `${alsBedrag(oud.tarief_cent)} → ${alsBedrag(cent)}`,
+    wat: tarieven.length === 1 ? `tarief ${tarieven[0].code} gewijzigd` : `${tarieven.length} tarieven gewijzigd`,
+    details: tarieven.map((t) => `${t.code}: ${alsBedrag(oud.get(t.code))} → ${alsBedrag(t.tarief_cent)}`).join('; '),
   });
-  return json({ code: body.code, tarief_cent: cent });
+  return json({ gewijzigd: tarieven.length });
 }
 
 /**

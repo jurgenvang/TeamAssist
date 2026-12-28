@@ -8,6 +8,7 @@ import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 import { ploegenHtml, planTekst, vrijTekst, wegTekst } from './zaaltoekennen.js';
+import { bevestig } from '../vraag.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 const DAGEN = [1, 2, 3, 4, 5, 6, 7];
@@ -185,7 +186,7 @@ async function plan(pad, body, tekst, vraag, klaar) {
   const mis = (uit) => meld(`Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
   const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   if (proef.status !== 200) return mis(proef);
-  if (!confirm(`${tekst(proef.body)}\n\n${vraag}`)) return;
+  if (!(await bevestig(`${tekst(proef.body)}\n\n${vraag}`))) return;
   const uit = await api(pad, 'POST', { ...body, uitvoeren: true }).catch(() => ({ status: 0 }));
   if (uit.status !== 200) return mis(uit);
   // Verhuisde de ploeg, dan is het blok van bestemming het volgende om te bekijken.
@@ -221,7 +222,7 @@ function volgBlok(form) {
 async function verwijderBlok(id) {
   const blok = staat.zalen.flatMap((z) => z.blokken).find((b) => b.id === id);
   const gevolg = blok?.bezet ? ` ${wie(blok)} blijft op dat uur trainen.` : '';
-  if (!confirm(`Dit blok verwijderen?${gevolg}`)) return;
+  if (!(await bevestig(`Dit blok verwijderen?${gevolg}`, { ja: 'Verwijderen', gevaar: true }))) return;
   await doe('/api/admin/zalen/blok/verwijderen', { id }, () => 'Blok verwijderd.');
 }
 
@@ -263,7 +264,7 @@ async function bevestigSluiting(pad, body, dicht) {
   const mis = (uit) => toon('sluitingmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
   const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   if (proef.status !== 200) { mis(proef); return false; }
-  if (!confirm(`${sluitingTekst(proef.body, dicht)}\n\n${dicht ? 'De zaal sluiten?' : 'De sluiting intrekken?'}`)) return false;
+  if (!(await bevestig(`${sluitingTekst(proef.body, dicht)}\n\n${dicht ? 'De zaal sluiten?' : 'De sluiting intrekken?'}`, { ja: 'Bevestigen' }))) return false;
   const uit = await api(pad, 'POST', { ...body, uitvoeren: true }).catch(() => ({ status: 0 }));
   if (uit.status !== 200) { mis(uit); return false; }
   const b = uit.body.berichten;

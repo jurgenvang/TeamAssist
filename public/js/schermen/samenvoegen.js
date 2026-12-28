@@ -3,6 +3,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const AANTAL = { ploegen: ['ploeg', 'ploegen'], rollen: ['rol', 'rollen'], familie: ['familieband', 'familiebanden'], aanwezigheden: ['aanwezigheid', 'aanwezigheden'], account: ['aanmelding', 'aanmeldingen'] };
 
@@ -39,7 +40,7 @@ export function koppelSamenvoegen(huidige, klaar) {
       vak().innerHTML = vergelijkHtml(uit.body);
       return;
     }
-    if (!Object.hasOwn(knop.dataset, 'voegsamen') || !confirm('Deze twee fiches samenvoegen? Dit kan je niet terugdraaien.')) return;
+    if (!Object.hasOwn(knop.dataset, 'voegsamen') || !(await bevestig('Deze twee fiches samenvoegen? Dit kan je niet terugdraaien.', { ja: 'Samenvoegen', gevaar: true }))) return;
     knop.disabled = true;
     const uit_weg = [...vak().querySelectorAll('input[value="weg"]:checked')].map((x) => x.name.slice(3));
     const uit = await api('/api/admin/persoon/samenvoegen', 'POST', { houd: huidige().id, weg, uit_weg }).catch(() => ({ status: 0 }));

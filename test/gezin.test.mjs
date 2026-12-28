@@ -12,8 +12,9 @@ import { opgavenZetten, MAX_SAMEN } from '../src/routes/aanwezigheid-opgave.js';
 import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
-import { personenIn, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
-import { openstaand } from '../public/js/schermen/agenda.js';
+import { filterHtml, personenIn, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
+import { eerstvolgende, openstaand } from '../public/js/schermen/agenda.js';
+import { dagKop } from '../public/js/kaart.js';
 import { rolNaam } from '../public/js/hulp.js';
 
 const S = 'nu';
@@ -190,7 +191,7 @@ test('samen beantwoorden: de rijen, het aantal, en geen knop zonder iets aangevi
   assert.match(maak(['s1'], { samen: { gekozen: new Set(['s1']), afwezig: true } }), /data-reden[\s\S]*value="gekwetst"[\s\S]*data-samen-bevestig>/);
   assert.doesNotMatch(maak(['s1'], { metNaam: false }), /voor-label/);
   const een = wachtendHtml([l[0]], { vraagt: true, samen: null });
-  assert.match(een, /activiteit wacht op/);
+  assert.match(een, /zonder antwoord/);
   assert.doesNotMatch(een, /data-samen/, 'één antwoord geef je op de kaart zelf');
   assert.match(wachtendHtml([], { vraagt: true }), /is beantwoord/);
   assert.equal(wachtendHtml([], { vraagt: false }), '', 'wie enkel fluit, heeft niets beantwoord');
@@ -211,4 +212,32 @@ test('rollen als tekst, en Mijn gegevens uit het Overzicht', () => {
   assert.match(app, /el\('nietgekoppeld'\)\.hidden = !leeg \|\| rollen\.length > 0;/);
   // Wie enkel iets beheert, kreeg een leeg tabblad (0.60.0).
   assert.match(app, /el\('geeneigenagenda'\)\.hidden = !leeg \|\| rollen\.length === 0;/);
+});
+
+// --- 0.93.0 -----------------------------------------------------------------------
+
+test('de filter zit achter één knop die zegt wat er gekozen is', () => {
+  const personen = [{ id: 'm', ik: true }, { id: 'j', naam: 'Jan', ik: false }];
+  const soorten = ['training', 'wedstrijd'];
+  const dicht = filterHtml({ personen, wie: null, soorten, soort: null, open: false });
+  assert.match(dicht.knop, /<span>Iedereen<\/span> · <span>Alles<\/span>/);
+  assert.match(dicht.knop, /aria-expanded="false"/);
+  assert.equal(dicht.vak, '');
+  const open = filterHtml({ personen, wie: 'j', soorten, soort: 'wedstrijd', open: true });
+  assert.match(open.knop, /gekozen[\s\S]*<span>Jan<\/span> · <span>Wedstrijden<\/span>/);
+  assert.match(open.vak, /data-wie="j" aria-pressed="true"[\s\S]*data-soortkeuze="wedstrijd" aria-pressed="true"/);
+  assert.deepEqual(filterHtml({ personen: [personen[0]], wie: null, soorten: ['training'], soort: null, open: true }), { knop: '', vak: '' }, 'niets te kiezen, dan geen knop');
+});
+
+test('Eerstvolgende is wat doorgaat, nog moet komen en waar je bij bent', () => {
+  const it = (sleutel, datum, uur, over = {}) => ({ sleutel, datum, uur, soort: 'training', status: 'gepland', ...over });
+  const lijst = [it('voorbij', '2026-01-10', '09:00'), it('afgelast', '2026-01-10', '18:00', { status: 'afgelast' }), it('weg', '2026-01-11', '18:00', { opgave_status: 'afwezig' }), it('ja', '2026-01-12', '18:00')];
+  assert.equal(eerstvolgende(lijst, '2026-01-10 12:00').sleutel, 'ja');
+  assert.equal(eerstvolgende(lijst.slice(0, 3), '2026-01-10 12:00'), undefined);
+});
+
+test('boven een groep staat Vandaag of Morgen, en verder enkel de dag', () => {
+  assert.match(dagKop('2026-02-28', '2026-02-28'), /Vandaag<\/span> <span>za 28 februari/);
+  assert.match(dagKop('2026-03-01', '2026-02-28'), /Morgen<\/span> <span>zo 1 maart/);
+  assert.equal(dagKop('2026-03-02', '2026-02-28'), '<span>ma 2 maart</span>');
 });

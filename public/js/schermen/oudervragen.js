@@ -2,6 +2,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 export const vraagHtml = (v) => `<li data-vraag="${Number(v.id)}"><strong>${veilig(v.voornaam)} ${veilig(v.achternaam)}</strong> als ouder van <strong>${veilig(v.kind)}</strong>
   <br><span class="klein">gevraagd door ${veilig(v.aanvrager)} · ${veilig(v.email)}${v.gsm ? ` · ${veilig(v.gsm)}` : ''}</span>
@@ -21,7 +22,7 @@ export function koppelOudervragen() {
     if (!knop) return;
     const rij = knop.closest('[data-vraag]');
     const goed = knop.dataset.goed === '1';
-    if (!goed && !confirm('Deze vraag weigeren? Wie het vroeg, krijgt daar bericht van.')) return;
+    if (!goed && !(await bevestig('Deze vraag weigeren? Wie het vroeg, krijgt daar bericht van.', { ja: 'Weigeren', gevaar: true }))) return;
     for (const k of rij.querySelectorAll('button')) k.disabled = true;
     const uit = await api('/api/admin/oudervragen', 'POST', { id: Number(rij.dataset.vraag), goed }).catch(() => ({ status: 0 }));
     await laadOudervragen();

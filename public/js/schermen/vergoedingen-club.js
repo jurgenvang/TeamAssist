@@ -16,6 +16,7 @@
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { maandLabel, naarCent, wedstrijdTekst } from '../officials-hulp.js';
+import { bevestig, zeg } from '../vraag.js';
 
 const staat = { magVrijgeven: false };
 
@@ -125,14 +126,14 @@ async function toonVoorbeeld(maand) {
   el('vergoedingenannuleer').addEventListener('click', () => { doel.innerHTML = ''; });
   for (const k of doel.querySelectorAll('[data-weg]')) {
     k.addEventListener('click', async () => {
-      if (!confirm(`${k.dataset.wat} weghalen bij ${k.dataset.naam}?\n\n` +
+      if (!(await bevestig(`${k.dataset.wat} weghalen bij ${k.dataset.naam}?\n\n` +
           'De aanduiding wordt vrijgegeven en telt niet meer mee voor de vergoeding. ' +
-          'Omdat de wedstrijd voorbij is, krijgt de official geen bericht.')) return;
+          'Omdat de wedstrijd voorbij is, krijgt de official geen bericht.', { ja: 'Weghalen' }))) return;
       k.disabled = true;
       const v = await api('/api/admin/officials/vrijgeven', 'POST', { wedstrijd_id: Number(k.dataset.weg), persoon_id: k.dataset.persoon });
       if (v.status !== 200) {
         k.disabled = false;
-        alert(v.body?.fout ?? `Fout ${v.status}`);
+        await zeg(v.body?.fout ?? `Fout ${v.status}`);
         return;
       }
       await toonVoorbeeld(maand);
@@ -140,8 +141,8 @@ async function toonVoorbeeld(maand) {
     });
   }
   el('vergoedingenafsluiten').addEventListener('click', async () => {
-    if (!confirm(`${maandLabel(maand)} afsluiten?\n\nDe bedragen liggen daarna vast, elke official krijgt zijn overzicht ` +
-        'en de ontvangers de verzamelstaat. Wat nadien nog verandert, komt als correctie in de volgende maand.')) return;
+    if (!(await bevestig(`${maandLabel(maand)} afsluiten?\n\nDe bedragen liggen daarna vast, elke official krijgt zijn overzicht ` +
+        'en de ontvangers de verzamelstaat. Wat nadien nog verandert, komt als correctie in de volgende maand.', { ja: 'Bevestigen' }))) return;
     el('vergoedingenafsluiten').disabled = true;
     const a = await api('/api/admin/officials/facturatie/afsluiten', 'POST', { maand });
     if (a.status !== 200) {
@@ -198,29 +199,30 @@ async function laadTarieven() {
     doel.innerHTML = fout(uit);
     return;
   }
-  doel.innerHTML = `<table><thead><tr><th>Categorie</th><th>Tarief</th><th></th></tr></thead><tbody>${uit.body.tarieven
+  const { tarieven } = uit.body;
+  const nu = (t) => (t.tarief_cent === null ? '' : t.tarief.replace('€ ', ''));
+  doel.innerHTML = `<table><thead><tr><th>Categorie</th><th>Tarief in euro</th></tr></thead><tbody>${tarieven
     .map(
       (t) => `<tr><td>${veilig(t.label ?? t.code)} <span class="klein">${veilig(t.code)}</span></td>
-        <td><input type="text" inputmode="decimal" size="7" data-tarief="${veilig(t.code)}"
-             value="${t.tarief_cent === null ? '' : veilig(t.tarief.replace('€ ', ''))}" placeholder="geen"></td>
-        <td><button type="button" class="mini" data-bewaar="${veilig(t.code)}">bewaar</button></td></tr>`
+        <td><input type="text" inputmode="decimal" size="7" data-tarief="${veilig(t.code)}" aria-label="Tarief ${veilig(t.code)}"
+             value="${veilig(nu(t))}" placeholder="geen"></td></tr>`
     )
-    .join('')}</tbody></table>`;
-  for (const k of doel.querySelectorAll('[data-bewaar]')) {
-    k.addEventListener('click', async () => {
-      const veld = doel.querySelector(`[data-tarief="${CSS.escape(k.dataset.bewaar)}"]`);
-      const cent = naarCent(veld.value);
-      if (cent === null) {
-        alert('Geef een bedrag in euro, bijvoorbeeld 15 of 17,50.');
-        return;
-      }
-      if (!confirm(`Tarief ${k.dataset.bewaar} op ${veld.value} zetten?\n\n` +
-          'Het geldt voor wat nog niet afgesloten is. Afgesloten maanden blijven zoals ze waren.')) return;
-      const v = await api('/api/admin/officials/tarieven', 'POST', { code: k.dataset.bewaar, tarief_cent: cent });
-      if (v.status !== 200) alert(v.body?.fout ?? `Fout ${v.status}`);
-      await laadTarieven();
-    });
-  }
+    .join('')}</tbody></table><button type="button" data-bewaartarieven disabled>Bewaren</button>`;
+  const knop = doel.querySelector('[data-bewaartarieven]');
+  // Enkel wat anders is dan het stond. Een leeggemaakt veld telt niet: een tarief wissen kan niet.
+  const gewijzigd = () => tarieven
+    .map((t) => ({ code: t.code, was: nu(t), wordt: doel.querySelector(`[data-tarief="${CSS.escape(t.code)}"]`).value.trim() }))
+    .filter((t) => t.wordt !== t.was);
+  doel.oninput = () => { knop.disabled = !gewijzigd().length; };
+  knop.addEventListener('click', async () => {
+    const lijst = gewijzigd().map((t) => ({ ...t, cent: naarCent(t.wordt) }));
+    if (lijst.some((t) => t.cent === null)) return zeg('Geef elk bedrag in euro, bijvoorbeeld 15 of 17,50.');
+    if (!(await bevestig(`${lijst.map((t) => `${t.code}: ${t.was || 'geen'} wordt ${t.wordt}`).join('\n')}\n\n` +
+        'Dit geldt voor wat nog niet afgesloten is. Afgesloten maanden blijven zoals ze waren.', { ja: 'Bewaren' }))) return;
+    const v = await api('/api/admin/officials/tarieven', 'POST', { tarieven: lijst.map((t) => ({ code: t.code, tarief_cent: t.cent })) });
+    if (v.status !== 200) await zeg(v.body?.fout ?? `Fout ${v.status}`);
+    await laadTarieven();
+  });
 }
 
 /** Eén keer, bij het starten van de app: de knoppen die niet bij een lijst horen. */

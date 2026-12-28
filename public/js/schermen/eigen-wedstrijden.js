@@ -8,6 +8,7 @@ import { api, apiRuw } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { kaart, gegroepeerd, sectieKop } from '../kaart.js';
 import { downloadCsv, leesBestand } from './trainingen.js';
+import { bevestig } from '../vraag.js';
 
 const PAD = '/api/admin/eigen-wedstrijden';
 const VELDEN = ['ploeg', 'datum', 'uur', 'thuis', 'tegenstander', 'zaal'];
@@ -108,7 +109,7 @@ async function bewaar() {
 }
 
 async function verwijder(w) {
-  if (!confirm(`${w.naam_kort || w.ploeg_naam} – ${w.tegenstander} op ${w.datum} verwijderen?\n\nOok de opgaves, de selectie en de taken van deze wedstrijd verdwijnen. De begeleiding en wie een taak heeft, krijgen bericht.`)) return;
+  if (!(await bevestig(`${w.naam_kort || w.ploeg_naam} – ${w.tegenstander} op ${w.datum} verwijderen?\n\nOok de opgaves, de selectie en de taken van deze wedstrijd verdwijnen. De begeleiding en wie een taak heeft, krijgen bericht.`, { ja: 'Verwijderen', gevaar: true }))) return;
   const uit = await api(`${PAD}/verwijderen`, 'POST', { id: w.id });
   meld(uit.status === 200 ? metVerwittigd('Verwijderd.', uit.body.verwittigd) : foutTekst(uit), uit.status !== 200);
   if (uit.status === 200 && bezigMet === w.id) formulier();
@@ -138,7 +139,7 @@ async function inlezen() {
     return;
   }
   const samenvatting = planTekst(proef.body);
-  if (!proef.body.nieuw.length || !confirm(`${samenvatting}\n\nToevoegen?`)) {
+  if (!proef.body.nieuw.length || !(await bevestig(`${samenvatting}\n\nToevoegen?`, { ja: 'Toevoegen' }))) {
     vak.textContent = `Niets gewijzigd.\n${samenvatting}`;
     return;
   }

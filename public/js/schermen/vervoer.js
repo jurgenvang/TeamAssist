@@ -6,6 +6,7 @@
 
 import { api } from '../api.js';
 import { veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const plaatsen = (n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`;
 
@@ -72,14 +73,14 @@ export async function schakelVervoer(knop, klaar = () => {}) {
     if (uit.status === 200) vak.dataset.gewijzigd = '1';
     toon(uit);
   };
-  vak.onclick = (e) => {
+  vak.onclick = async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     // Het vak hangt in een lijst met een eigen luisteraar.
     e.stopPropagation();
     if ('plaats' in b.dataset) stuur('/api/vervoer/plaats', { persoon_id: b.dataset.plaats, auto_id: b.dataset.auto ? Number(b.dataset.auto) : null });
     else if ('autoWeg' in b.dataset) {
-      if (confirm('Je rijdt niet meer? Wie bij jou meereed, krijgt daar bericht van.')) stuur('/api/vervoer/auto', { plaatsen: 0 });
+      if ((await bevestig('Je rijdt niet meer? Wie bij jou meereed, krijgt daar bericht van.', { ja: 'Ik rijd niet meer' }))) stuur('/api/vervoer/auto', { plaatsen: 0 });
     } else if ('autoBewaar' in b.dataset) {
       const v = (n) => vak.querySelector(`[data-veld="${n}"]`).value;
       stuur('/api/vervoer/auto', { plaatsen: Number(v('plaatsen')) || -1, vertrek: v('vertrek'), nota: v('nota') });

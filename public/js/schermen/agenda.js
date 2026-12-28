@@ -25,7 +25,8 @@ import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
-import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, vanSoort, soortenIn, soortHtml, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
+import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
+import { bevestig, vraagTekst, zeg } from '../vraag.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
 // wie zijn eigen agenda verder openklapt, vraagt niet om die van zijn ploegen.
@@ -33,7 +34,7 @@ import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, kiezerHtml, vanS
 // meerdere tegelijk te beantwoorden, of null als het dicht is.
 // `soort` (S41): trainingen, wedstrijden, … (null = alles); niet onthouden, zodat niemand morgen iets mist.
 // `weergave` (S21): lijst, week of maand, met waar je in de week of maand staat.
-const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set() };
+const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set() };
 
 const FUNCTIES = { COACH: 'Als coach', COORD: 'Als coördinator', PLOEGV: 'Als ploegverantwoordelijke' };
 let naarAanwezigheid = () => {};
@@ -134,19 +135,22 @@ function teken() {
   const open = teAntwoorden();
   if (!open.length) staat.samen = null;
 
-  const delen = [kiezerHtml(personen, wie), soortHtml(soorten, staat.soort)];
+  const filter = filterHtml({ personen, wie, soorten, soort: staat.soort, open: staat.filter });
+  const delen = [`<div class="agendabalk">${filter.knop}${keuzeHtml(staat.weergave)}</div>${filter.vak}`];
   delen.push(...zonderPloeg.filter((p) => p.id === wie).map((p) => `<p class="klein">${veilig(zonderPloegTekst(p))}</p>`));
+  const tellers = [];
   // 'Alles is beantwoord' geldt voor alles, dus niet terwijl een soort gekozen is.
-  delen.push(wachtendHtml(open, { vraagt: !staat.soort && mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
-  delen.push(...teBeantwoorden.filter((o) => van(o.id) && (!staat.soort || staat.soort === 'fluiten')).map((o) => `<p class="teller open"><b>${o.aantal}</b>
-    <span>${o.aantal === 1 ? 'wedstrijd' : 'wedstrijden'} te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
+  tellers.push(wachtendHtml(open, { vraagt: !staat.soort && mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
+  tellers.push(...teBeantwoorden.filter((o) => van(o.id) && (!staat.soort || staat.soort === 'fluiten')).map((o) => `<p class="teller open"><b>${o.aantal}</b>
+    <span>te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
     <button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button></span></p>`));
+  if (tellers.some(Boolean)) delen.push(`<div class="tellers">${tellers.join('')}</div>`);
+  staat.eerste = eerstvolgende(mijne)?.sleutel ?? null;
 
   if (staat.weergave !== 'lijst') {
-    el('agendalijst').innerHTML = delen.join('') + keuzeHtml(staat.weergave) + kalender(mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
+    el('agendalijst').innerHTML = delen.join('') + kalender(mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
     return;
   }
-  delen.push(keuzeHtml('lijst'));
   // Met een soort gekozen valt een deel zonder die soort weg, in plaats van 'niets gepland' te zeggen.
   if (eigen && (!staat.soort || mijne.length)) delen.push(lijst('eigen', mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
   for (const b of ploegen) {
@@ -155,6 +159,11 @@ function teken() {
     delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, items, (it) => ploegItem(it, staat.gegevens.ploegwerking), staat.alles.has(b.functie)));
   }
   el('agendalijst').innerHTML = delen.join('');
+}
+
+/** Wat eerst komt en doorgaat: daar kijkt iemand naar als hij de app opent (0.93.0). */
+export function eerstvolgende(items, nu = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16)) {
+  return items.find((it) => !gaatNietDoor(it) && !it.forfait && !it.uitgesloten && it.geselecteerd !== false && it.opgave_status !== 'afwezig' && `${it.datum} ${it.uur ?? '23:59'}` >= nu);
 }
 
 /** Week of maand: alles samen, ook van de ploegen die je begeleidt, maar niets dubbel. */
@@ -224,6 +233,7 @@ function item(it, gezin) {
     uitslag: it.uitslag,
     forfait: it.forfait,
     voor: gezin ? wieTekst(it.voor) : null,
+    eerst: staat.weergave === 'lijst' && it.sleutel === staat.eerste,
     toestand: toestandVan(it),
     data: { sleutel: it.sleutel },
     inhoud: inhoud.join(''),
@@ -298,7 +308,7 @@ async function geefOp(it, status, reden = null, toelichting = null) {
     soort: it.soort, activiteit_id: it.id, persoon_id: it.voor.id, status, reden, toelichting,
   });
   if (uit.status !== 200) {
-    alert(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
     return;
   }
   it.opgave_status = status;
@@ -325,17 +335,17 @@ async function geefSamenOp(status, reden = null, toelichting = null) {
 }
 
 async function meldProbleem(it) {
-  const tekst = prompt('Wat is er aan de hand? De begeleiding krijgt dit te zien.');
+  const tekst = await vraagTekst('Wat is er aan de hand? De begeleiding krijgt dit te zien.', { ja: 'Melden', lang: true });
   if (!tekst || !tekst.trim()) return;
   const uit = it.soort === 'fluiten'
     ? await api('/api/officials/probleem', 'POST', { wedstrijd_id: it.id, bericht: tekst.trim(), namens: it.voor.ik ? null : it.voor.id })
     : await api('/api/admin/wedstrijdtaken/probleem', 'POST', { wedstrijdtaak_id: it.id, reden: tekst.trim() });
   if (uit.status !== 200) {
-    alert(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
     return;
   }
   if (it.soort === 'taak') it.probleem_gemeld = true;
-  alert('Gemeld.');
+  await zeg('Gemeld.');
   teken();
 }
 
@@ -366,7 +376,7 @@ export function koppelAgenda(opties = {}) {
   koppelAfwezig(laadAgenda);
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
   naarAanduidingen = opties.naarAanduidingen ?? naarAanduidingen;
-  el('agendalijst').addEventListener('click', (e) => {
+  el('agendalijst').addEventListener('click', async (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
     const d = knop.dataset;
@@ -384,7 +394,11 @@ export function koppelAgenda(opties = {}) {
       el('agendalijst').querySelector(`[data-dag="${d.dag}"]`)?.focus({ preventScroll: true });
       if (staat.dag) el('maanddagkaarten').scrollIntoView({ block: 'nearest' });
     } else if (d.vervoer) schakelVervoer(knop, laadAgenda);
-    else if ('wie' in d) {
+    else if ('filter' in d) {
+      staat.filter = !staat.filter;
+      teken();
+      el('agendalijst').querySelector('[data-filter]')?.focus({ preventScroll: true });
+    } else if ('wie' in d) {
       staat.wie = d.wie || null;
       staat.samen = null;
       teken();
@@ -442,11 +456,11 @@ export function koppelAgenda(opties = {}) {
       const it = zoek(knop.dataset.probleem);
       if (it) meldProbleem(it);
     } else if (d.taakNeem) {
-      if (!confirm(`Jij doet ${d.naam} bij deze wedstrijd?`)) return;
+      if (!(await bevestig(`Jij doet ${d.naam} bij deze wedstrijd?`, { ja: 'Ik doe het' }))) return;
       knop.disabled = true;
       taak('/api/mij/taak/opnemen', Number(d.taakNeem), `Bedankt! ${d.naam} staat nu in je agenda.`);
     } else if (d.taakTerug) {
-      if (!confirm('Deze taak teruggeven? Dan kan iemand anders ze nemen.')) return;
+      if (!(await bevestig('Deze taak teruggeven? Dan kan iemand anders ze nemen.', { ja: 'Teruggeven' }))) return;
       knop.disabled = true;
       taak('/api/mij/taak/teruggeven', Number(d.taakTerug), 'De taak is weer vrij.');
     } else if ('naarAanduidingen' in knop.dataset) {

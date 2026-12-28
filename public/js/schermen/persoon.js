@@ -13,6 +13,7 @@ import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel, paneelOpen } from '../paneel.js';
 import { koppelWelkom } from './welkom.js';
 import { koppelSamenvoegen } from './samenvoegen.js';
+import { bevestig } from '../vraag.js';
 
 // [veld, naam, breedte, invoer]
 const VELDEN = [
@@ -200,9 +201,9 @@ export function koppelPersoonscherm(nieuweOuder) {
   el('persoonform').addEventListener('submit', bewaar);
   koppelContactvelden(el('persoonvelden'), (vak) => vak.dataset.veld);
 
-  el('persoonploegenlijf').addEventListener('click', (e) => {
+  el('persoonploegenlijf').addEventListener('click', async (e) => {
     const team_guid = e.target.closest('[data-team-ontkoppelen]')?.dataset.teamOntkoppelen;
-    if (!team_guid || !confirm('Deze persoon uit de ploeg halen?')) return;
+    if (!team_guid || !(await bevestig('Deze persoon uit de ploeg halen?', { ja: 'Weghalen' }))) return;
     doe((persoon_id) => api('/api/admin/persoon/team-ontkoppelen', 'POST', { persoon_id, team_guid }), 'Uit de ploeg gehaald.');
   });
   el('persoonteamkoppelen').addEventListener('click', () => {
@@ -210,11 +211,11 @@ export function koppelPersoonscherm(nieuweOuder) {
     if (team_guid) doe((persoon_id) => api('/api/admin/persoon/team-koppelen', 'POST', { persoon_id, team_guid }), 'Toegevoegd aan de ploeg.');
   });
 
-  el('persoonrollenlijf').addEventListener('click', (e) => {
+  el('persoonrollenlijf').addEventListener('click', async (e) => {
     const knop = e.target.closest('[data-rol-ontkoppelen]');
     if (!knop) return;
     const { rolOntkoppelen: rol, rolTeam } = knop.dataset;
-    if (!confirm(`De rol ${rolNaam(rol)} weghalen?`)) return;
+    if (!(await bevestig(`De rol ${rolNaam(rol)} weghalen?`, { ja: 'Weghalen' }))) return;
     doe((persoon_id) => api('/api/admin/persoon/rol-ontkoppelen', 'POST', { persoon_id, rol, team_guid: rolTeam || undefined }), `${rolNaam(rol)}: weggehaald.`);
   });
   // Een clubbrede rol vraagt geen ploeg: het keuzeveld verbergen voorkomt dat
@@ -226,20 +227,20 @@ export function koppelPersoonscherm(nieuweOuder) {
   };
   el('persoonrolkeuze').addEventListener('change', toonRolteamveld);
   toonRolteamveld();
-  el('persoonrolkoppelen').addEventListener('click', () => {
+  el('persoonrolkoppelen').addEventListener('click', async () => {
     const rol = el('persoonrolkeuze').value;
     const team_guid = CLUBBREDE_ROLLEN.includes(rol) ? undefined : el('persoonrolteam').value;
     if (team_guid === '') return;
-    if (rol === 'ADMIN' && !confirm(`${naamVan(huidige)} clubbeheerder maken? Die persoon mag dan personen beheren en rollen geven.`)) return;
-    if (rol === 'ITADM' && !confirm(`${naamVan(huidige)} IT-beheerder maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de clubbeheerders, tenzij ze deze rol ook hebben.`)) return;
+    if (rol === 'ADMIN' && !(await bevestig(`${naamVan(huidige)} clubbeheerder maken? Die persoon mag dan personen beheren en rollen geven.`, { ja: 'Rol geven' }))) return;
+    if (rol === 'ITADM' && !(await bevestig(`${naamVan(huidige)} IT-beheerder maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de clubbeheerders, tenzij ze deze rol ook hebben.`, { ja: 'Rol geven' }))) return;
     doe((persoon_id) => api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id, rol, team_guid }), `${rolNaam(rol)}: gegeven.`);
   });
 
   el('persoonfamilieform').addEventListener('submit', zoekFamilie);
-  el('persoonfamilielijf').addEventListener('click', (e) => {
+  el('persoonfamilielijf').addEventListener('click', async (e) => {
     const knop = e.target.closest('button');
     if (knop?.dataset.persoonOpen) return toonPersoon(knop.dataset.persoonOpen);
-    if (!knop?.dataset.ouder || !confirm('Deze ouder en dit kind loskoppelen?')) return;
+    if (!knop?.dataset.ouder || !(await bevestig('Deze ouder en dit kind loskoppelen?', { ja: 'Loskoppelen' }))) return;
     doe(() => api('/api/admin/persoon/ouder-ontkoppelen', 'POST', { ouder_id: knop.dataset.ouder, kind_id: knop.dataset.kind }), 'Losgekoppeld.');
   });
   el('persoonfamilietreffers').addEventListener('click', (e) => {
@@ -259,9 +260,9 @@ export function koppelPersoonscherm(nieuweOuder) {
     toon('persoonmelding', tekst);
   });
 
-  el('persoonverwijderen').addEventListener('click', () => {
+  el('persoonverwijderen').addEventListener('click', async () => {
     const actief = !huidige.actief;
-    if (!actief && !confirm(`${naamVan(huidige)} op te verwijderen zetten? Aanmelden kan dan niet meer.`)) return;
+    if (!actief && !(await bevestig(`${naamVan(huidige)} op te verwijderen zetten? Aanmelden kan dan niet meer.`, { ja: 'Op te verwijderen', gevaar: true }))) return;
     doe((id) => api('/api/admin/persoon/actief', 'POST', { id, actief }), actief ? 'Deze persoon blijft in de club.' : 'Staat nu op te verwijderen.');
   });
 }

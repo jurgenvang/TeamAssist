@@ -7,6 +7,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { kaart, dagTitel, gegroepeerd, gaatNietDoor, statusRegel } from '../kaart.js';
+import { bevestig, zeg } from '../vraag.js';
 
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const GROEPEN = [['ploegen', 'Eén of meer ploegen'], ['iedereen', 'De hele club'], ['begeleiding', 'De begeleiding van alle ploegen'], ['officials', 'De officials']];
@@ -136,11 +137,11 @@ export async function tikActiviteit(knop, { activiteiten, ploegen = [], clubbree
   } else {
     knop.disabled = true;
     const plan = await api('/api/admin/activiteiten/afgelasten', 'POST', { id });
-    if (plan.status !== 200) alert(plan.body?.fout ?? 'Dat lukte niet.');
-    else if (confirm(`"${a.naam}" gaat niet door? ${meervoud(plan.body.mensen, 'persoon krijgt', 'personen krijgen')} daar bericht van.`)) {
+    if (plan.status !== 200) await zeg(plan.body?.fout ?? 'Dat lukte niet.');
+    else if ((await bevestig(`"${a.naam}" gaat niet door? ${meervoud(plan.body.mensen, 'persoon krijgt', 'personen krijgen')} daar bericht van.`, { ja: 'Gaat niet door', gevaar: true }))) {
       const uit = await api('/api/admin/activiteiten/afgelasten', 'POST', { id, uitvoeren: true });
       if (uit.status === 200) klaar(uitslag(uit.body, 'De activiteit is afgelast.'));
-      else alert(uit.body?.fout ?? 'Dat lukte niet.');
+      else await zeg(uit.body?.fout ?? 'Dat lukte niet.');
     }
     knop.disabled = false;
   }

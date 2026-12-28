@@ -1702,4 +1702,14 @@ Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.|Cet écra
 Ouder|Parent|Parent
 Lid|Membre|Member
 dat bestand is te groot|ce fichier est trop volumineux|that file is too large
+Eerstvolgende|Prochaine|Next up
+Melden|Signaler|Report
+Gaat niet door|Annuler|Cancel it
+Ik doe het|Je m'en charge|I'll do it
+Nieuwe link|Nouveau lien|New link
+Tonen:|Afficher :|Show:
+zonder antwoord —|sans réponse —|without an answer —
+zonder antwoord|sans réponse|without an answer
+te fluiten: kan je? —|à siffler : tu peux ? —|to officiate: can you? —
+te fluiten: kan {}? —|à siffler : {} peut ? —|to officiate: can {}? —
 `;

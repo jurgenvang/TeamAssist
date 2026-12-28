@@ -6,6 +6,7 @@ import { koppelContactvelden } from '../contactvelden.js';
 import { bijSluitenVan, openPaneel } from '../paneel.js';
 import { ficheGewijzigd, toonPersoon } from './persoon.js';
 import { laadRollen } from './rollen.js';
+import { bevestig } from '../vraag.js';
 
 const FILTERS = { ploeg: 'filterploeg', rol: 'filterrol', mist: 'filtermist' };
 const ROLLEN = ['SPELER', 'OUVO', 'COACH', 'COORD', 'PLOEGV', 'YO', 'YOPLUS', 'YOADM', 'FINADM', 'ZAALADM', 'ITADM', 'ADMIN', 'BACKUP'];
@@ -174,7 +175,7 @@ async function zetWeg() {
   const gekozen = [...el('zonderploeglijst').querySelectorAll('input:checked')].map((x) => x.value);
   if (!gekozen.length) return toon('zonderploegmelding', 'Vink eerst iemand aan.', true);
   const wie = gekozen.length === 1 ? 'Deze persoon' : `Deze ${gekozen.length} personen`;
-  if (!confirm(`${wie} op te verwijderen zetten? Aanmelden kan dan niet meer.`)) return;
+  if (!(await bevestig(`${wie} op te verwijderen zetten? Aanmelden kan dan niet meer.`, { ja: 'Op te verwijderen', gevaar: true }))) return;
   el('zonderploegweg').disabled = true;
   let gelukt = 0;
   const fouten = new Set();

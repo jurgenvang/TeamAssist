@@ -7,6 +7,7 @@ import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { zoekPersonen } from './personen.js';
 import { downloadCsv, leesBestand } from './trainingen.js';
+import { bevestig } from '../vraag.js';
 
 const NAMEN = {
   voornaam: 'voornaam', achternaam: 'achternaam', geboortedatum: 'geboortedatum', email: 'e-mail', tel_gsm: 'gsm', tel_vast: 'telefoon',
@@ -115,7 +116,7 @@ async function toonLaatste() {
 }
 
 async function draaiTerug(id) {
-  if (!confirm('Dit opgeladen bestand terugdraaien?')) return;
+  if (!(await bevestig('Dit opgeladen bestand terugdraaien?', { ja: 'Terugdraaien', gevaar: true }))) return;
   const uit = await api(`${PAD}/terug`, 'POST', { id: Number(id) }).catch(() => ({ status: 0 }));
   toon('ledenbestandmelding', uit.status === 200 ? 'Teruggedraaid.' : `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, uit.status !== 200);
   if (uit.status === 200) { opnieuw(); zoekPersonen(); }

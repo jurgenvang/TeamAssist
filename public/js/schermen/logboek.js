@@ -5,6 +5,7 @@
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { momentTekst, dagTitel } from '../kaart.js';
+import { bevestig } from '../vraag.js';
 
 const SOORT = {
   beheer: 'Beheer', sync: 'Synchronisatie', officials: 'Officials', taak: 'Taken', fout: 'Fouten', aanmelding: 'Aanmelden',
@@ -171,8 +172,8 @@ export function koppelLogboek() {
     knop.disabled = true;
     vinkAf('/api/admin/logboek/afvinken', { id: Number(knop.dataset.vinkaf) });
   });
-  el('logalles').addEventListener('click', () => {
-    if (!confirm('Alle openstaande regels van deze keuze afvinken?')) return;
+  el('logalles').addEventListener('click', async () => {
+    if (!(await bevestig('Alle openstaande regels van deze keuze afvinken?', { ja: 'Afvinken' }))) return;
     vinkAf('/api/admin/logboek/alles-afvinken', { tot: nieuwste, ...(filter.soort ? { soort: filter.soort } : {}) });
   });
 }

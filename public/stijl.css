@@ -128,7 +128,9 @@
      regels (0.46.1). */
   .topbalk-merk { flex-shrink: 0; }
   .topbalk-ik { position: relative; margin-left: auto; min-width: 0; }
-  .topbalk-ik-knop > span { overflow-wrap: anywhere; }
+  /* Eén regel (0.93.0): een lange naam over drie regels maakte de balk een derde hoger. */
+  .topbalk-ik-knop { max-width: 100%; }
+  .topbalk-ik-knop > span { min-width: 0; }
   .topbalk-ik-knop {
     background: transparent;
     border: 0;
@@ -149,6 +151,8 @@
   .topbalk-ik-knop[aria-expanded="true"]::after { transform: rotate(180deg); }
   .topbalk-ik-knop > span { display: block; text-align: right; }
   #topbalknaam { display: block; font-weight: 600; font-size: .85rem; }
+  #topbalknaam, .topbalk-rollen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .naammenu-rollen { margin: 0; padding: 0 .7rem .4rem; font-size: .82rem; color: var(--gedempt); }
   .topbalk-rollen { display: block; font-size: .7rem; letter-spacing: .04em; opacity: .75; }
   .topbalk-rollen.beheer { color: var(--merk-accent, #e8a317); opacity: 1; font-weight: 600; }
 
@@ -348,6 +352,8 @@
     cursor: pointer;
   }
   button.stil { background: var(--achtergrond); color: var(--inkt); }
+  /* Een knop die niets doet, hoort er ook zo uit te zien (0.93.0). */
+  button:disabled { opacity: .45; cursor: default; }
 
   .melding { padding: .7rem .85rem; border-radius: var(--radius); background: var(--vlak); margin-top: 1rem; white-space: pre-line; }
   .melding.fout { background: var(--fout-vlak); border-left: 3px solid var(--accent); }
@@ -1223,3 +1229,45 @@ button.meldkeuze[aria-pressed="true"] { border-color: var(--accent); box-shadow:
 .meldbelang { border: 0; margin: .4rem 0; padding: 0; }
 .meldbelang legend { padding: 0; font-size: .88rem; font-weight: 600; }
 .meldtekst { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* De balk boven de agenda (0.93.0): de filter achter één knop, met de weergave ernaast. */
+.agendabalk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .4rem 0 .8rem; }
+.agendabalk .keuzeknoppen { margin: 0 0 0 auto; }
+.agendabalk .keuzeknoppen button { padding: .4rem .65rem; font-size: .9rem; }
+.filterknop { margin: 0; padding: .4rem .9rem; min-height: 44px; background: var(--kaart); color: var(--inkt); border: 1px solid var(--lijn); border-radius: 999px; font-size: .92rem; }
+.filterknop.gekozen { border-color: var(--inkt); font-weight: 600; }
+.agendafilter { margin: 0 0 .8rem; padding: .1rem .8rem; background: var(--vlak); border-radius: 12px; }
+.agendafilter .wie-kiezer { margin: .6rem 0; }
+.agendafilter .wie-kiezer + .wie-kiezer { margin-top: 0; }
+.tellers { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+.tellers > .teller { flex: 1 1 15rem; margin: 0; padding: .45rem .8rem; font-size: .92rem; }
+.tellers .teller b { font-size: 1.1rem; }
+.tellers > .samen { flex: 1 1 100%; margin: 0; }
+.dag-dicht { color: var(--inkt); }
+.eerst-label { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .4rem; border-radius: 4px; background: var(--inkt); color: var(--achtergrond); }
+
+/* Belangrijk nieuws hoort bij het Overzicht (0.93.0): op elk ander scherm duwde het de inhoud omlaag. */
+body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
+
+/* Met een duim (0.93.0): een zaal, een wedstrijdblad of 'Probleem melden' was amper 16 pixels hoog. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .wed-meta { gap: 0 .7rem; }
+  .wed-meta a { display: inline-flex; align-items: center; min-height: 36px; }
+  .wed-meta .blad { border: 0; text-decoration: underline; text-underline-offset: 2px; }
+  .vast-knoppen { gap: 0 1.1rem; }
+  .vast-knoppen button, .vast-knoppen a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: underline; text-underline-offset: 2px; }
+  button.alslink { min-height: 32px; }
+  .teller button.alslink { min-height: 36px; }
+  .bericht-weg { min-width: 40px; min-height: 40px; }
+}
+
+/* Een vraag of een melding (vraag.js, 0.93.0) */
+.vraagvak { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100dvh - 4rem); overflow-y: auto; padding: 1.2rem; background: var(--achtergrond); color: var(--inkt);
+  border: 1px solid var(--lijn); border-radius: 14px; box-shadow: 0 12px 40px rgba(18, 22, 28, .35); }
+.vraagvak::backdrop { background: rgba(18, 22, 28, .45); }
+.vraagtekst p { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.vraagvak input, .vraagvak textarea, .vraagvak select { width: 100%; margin: .2rem 0 .4rem; padding: .55rem .7rem; border: 1px solid var(--lijn); border-radius: var(--radius); font: inherit;
+  background: var(--achtergrond); color: var(--inkt); }
+.vraagknoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .8rem; }
+.vraagknoppen button { min-height: 44px; margin: 0; }
+button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }

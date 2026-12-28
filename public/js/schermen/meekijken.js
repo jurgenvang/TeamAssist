@@ -4,6 +4,7 @@
 
 import { api } from '../api.js';
 import { el, toon } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 /** '2026-12-29 10:00:00' (UTC, zoals SQLite) → 'dinsdag 29 december 11:00' */
 export const dagTijd = (t) =>
@@ -36,7 +37,7 @@ export function koppelMeekijken() {
     const knop = e.target.closest('[data-dagen]');
     if (!knop) return;
     const n = Number(knop.dataset.dagen);
-    if (n && !confirm(`De platformbeheerder ${dagen(n)} laten meekijken? Diegene ziet dan wat jij ziet, ook gegevens van leden.`)) return;
+    if (n && !(await bevestig(`De platformbeheerder ${dagen(n)} laten meekijken? Diegene ziet dan wat jij ziet, ook gegevens van leden.`, { ja: 'Toelaten' }))) return;
     knop.disabled = true;
     const uit = await api('/api/admin/meekijken', 'POST', { dagen: n }).catch(() => ({ status: 0 }));
     knop.disabled = false;

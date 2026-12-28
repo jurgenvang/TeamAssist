@@ -9,6 +9,7 @@
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { dagTitel, momentTekst } from '../kaart.js';
+import { bevestig, vraagTekst } from '../vraag.js';
 
 const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
 
@@ -100,7 +101,7 @@ async function laadBond() {
   for (const k of el('bondofficials').querySelectorAll('[data-bondnaam]')) {
     const o = officials.find((x) => x.id === k.dataset.bondnaam);
     k.addEventListener('click', async () => {
-      const naam = prompt(`Hoe schrijft de bond de naam van ${o.naam}? Leeg = ${o.standaard}.`, o.bond_naam ?? '');
+      const naam = await vraagTekst(`Hoe schrijft de bond de naam van ${o.naam}? Leeg = ${o.standaard}.`, { standaard: o.bond_naam ?? '' });
       if (naam === null) return;
       const v = await api('/api/admin/officials/bond/naam', 'POST', { persoon_id: o.id, naam });
       el('bondmelding').innerHTML = v.status === 200 ? '<p class="klein">Bewaard. Na de volgende nacht zijn de aanduidingen bijgewerkt.</p>' : fout(v);
@@ -146,7 +147,7 @@ async function laadVolgClubs() {
     : '<p class="klein">Nog geen clubs.</p>';
   for (const k of doel.querySelectorAll('[data-volgweg]')) {
     k.addEventListener('click', async () => {
-      if (!confirm(`${k.dataset.volgweg} niet meer volgen?`)) return;
+      if (!(await bevestig(`${k.dataset.volgweg} niet meer volgen?`, { ja: 'Niet meer volgen', gevaar: true }))) return;
       const v = await api('/api/admin/officials/volg-clubs/weg', 'POST', { guid: k.dataset.volgweg });
       el('volgclubmelding').innerHTML = v.status === 200 ? '' : fout(v);
       await laadVolgClubs();
@@ -221,8 +222,8 @@ export function koppelOfficialsBeheer() {
       doel.innerHTML = fout(proef);
       return;
     }
-    if (!confirm(`De wedstrijdenlijst van Regio wissen (${proef.body.zou_wissen} wedstrijden)?\n\n` +
-        'De gevolgde clubs blijven staan; de volgende synchronisatie bouwt de lijst opnieuw op.')) return;
+    if (!(await bevestig(`De wedstrijdenlijst van Regio wissen (${proef.body.zou_wissen} wedstrijden)?\n\n` +
+        'De gevolgde clubs blijven staan; de volgende synchronisatie bouwt de lijst opnieuw op.', { ja: 'Wissen', gevaar: true }))) return;
     const uit = await api('/api/admin/officials/regio/leegmaken', 'POST', { uitvoeren: true });
     doel.innerHTML = uit.status === 200 ? `<p class="klein">${uit.body.gewist} wedstrijden gewist.</p>` : fout(uit);
   });

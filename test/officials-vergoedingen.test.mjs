@@ -102,7 +102,7 @@ test('weghalen enkel met officials.beheren, enkel werk in een open maand, na bev
   assert.match(scherm, /staat\.magVrijgeven = Object\.hasOwn\(rechten, 'officials\.beheren'\)/);
   assert.match(scherm, /weghalen && staat\.magVrijgeven && w\.soort !== 'correctie' && w\.wedstrijdId/);
   const weg = scherm.slice(scherm.indexOf("querySelectorAll('[data-weg]')"));
-  assert.ok(weg.indexOf('confirm(') < weg.indexOf("'/api/admin/officials/vrijgeven'"));
+  assert.ok(weg.indexOf('bevestig(') < weg.indexOf("'/api/admin/officials/vrijgeven'"));
   // De afgesloten staat toont nooit een knop om weg te halen.
   assert.match(scherm, /\$\{r\.officials\.map\(\(o\) => officialHtml\(o\)\)\.join\(''\)\}/);
 });
@@ -110,7 +110,7 @@ test('weghalen enkel met officials.beheren, enkel werk in een open maand, na bev
 test('afsluiten en een tarief wijzigen enkel na bevestiging', () => {
   for (const pad of ["'/api/admin/officials/facturatie/afsluiten'", "'/api/admin/officials/tarieven', 'POST'"]) {
     const voor = scherm.slice(0, scherm.indexOf(pad));
-    assert.ok(voor.lastIndexOf('confirm(') > voor.lastIndexOf('addEventListener'), pad);
+    assert.ok(voor.lastIndexOf('bevestig(') > voor.lastIndexOf('addEventListener'), pad);
   }
 });
 

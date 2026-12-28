@@ -6,6 +6,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { momentTekst } from '../kaart.js';
+import { bevestig } from '../vraag.js';
 
 /** Hoe het ervoor staat, als HTML. */
 export function standHtml({ account, kan }) {
@@ -53,11 +54,11 @@ export function koppelBondaccount() {
           ander ? '\nLet op: dit account heeft bij de bond een ander lidnummer dan jij in TeamAssist. Is het wel van jou?' : ''}`;
       });
   });
-  el('mijnbondstand').addEventListener('click', (e) => {
+  el('mijnbondstand').addEventListener('click', async (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
     if ('bondTest' in knop.dataset) doe(knop, '/api/mij/bond/test', {}, () => 'Het account werkt nog.');
-    else if ('bondWis' in knop.dataset && confirm('Je account van Basketbal Vlaanderen uit TeamAssist wissen?')) {
+    else if ('bondWis' in knop.dataset && (await bevestig('Je account van Basketbal Vlaanderen uit TeamAssist wissen?', { ja: 'Wissen', gevaar: true }))) {
       doe(knop, '/api/mij/bond/wissen', {}, () => 'Gewist.');
     }
   });

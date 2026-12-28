@@ -6,6 +6,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { MIN_WACHTWOORD, versleutel, isVersleuteld, leesBestand, ontleed, vergelijk, stukken } from '../backup.js';
+import { bevestig } from '../vraag.js';
 
 const PADEN = { club: '/api/admin/backup', volledig: '/api/admin/backup/volledig' };
 const TEGELIJK = 4;
@@ -152,7 +153,7 @@ export async function toonVergelijking(backup, meld) {
 
 async function zetTerug(meld) {
   const { soort, werk } = klaargezet;
-  if (!confirm('Deze backup terugzetten? Wat bij „Oude waarde” staat, wordt overschreven.')) return;
+  if (!(await bevestig('Deze backup terugzetten? Wat bij „Oude waarde” staat, wordt overschreven.', { ja: 'Terugzetten', gevaar: true }))) return;
   let gedaan = 0;
   for (const [i, stuk] of werk.entries()) {
     meld(`${i + 1} van ${werk.length} …`);

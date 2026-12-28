@@ -8,6 +8,7 @@ import { toonOpkomst } from './opkomst.js';
 import { leesBestand } from './trainingen.js';
 import { openPloeg, openAanwezigheid, toonPloegenlijst, huidigePloeg } from './ploeg.js';
 import { laadSpelers } from './ploeg-spelers.js';
+import { bevestig } from '../vraag.js';
 
 // Vanuit Mijn agenda (T23): welke activiteit moet er opengaan zodra de lijst
 // er staat? Het tabblad laadt zichzelf bij het openen; twee keer laden of
@@ -111,7 +112,7 @@ export async function synchroniseerPloegen() {
     `${plan.ongewijzigd.length} ongewijzigd, ${plan.verdwenen.length} niet meer bij de bond` +
     (plan.melding ? `\n\nLet op: ${plan.melding}` : '');
 
-  if (!confirm(`Dit zou er gebeuren:\n\n${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`Dit zou er gebeuren:\n\n${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;
     return;
   }
@@ -234,7 +235,7 @@ export async function uploadSjabloon() {
   }
   const samenvatting = stukken.join('\n\n');
 
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd.\n\n${samenvatting}`;
     return;
   }

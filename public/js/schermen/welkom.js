@@ -6,6 +6,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const PAD = '/api/admin/welkom';
 const mensen = (n) => `${n} ${n === 1 ? 'persoon' : 'personen'}`;
@@ -77,7 +78,7 @@ function koppelBlok(id, vraag) {
   });
 
   verstuurknop.addEventListener('click', async () => {
-    if (!klaar || !confirm(`De welkomstmail nu versturen naar ${mensen(klaar.aantal)}?`)) return;
+    if (!klaar || !(await bevestig(`De welkomstmail nu versturen naar ${mensen(klaar.aantal)}?`, { ja: 'Versturen' }))) return;
     const { body } = klaar;
     // Meteen weg: een tweede tik mag geen tweede mail geven.
     klaar = null;

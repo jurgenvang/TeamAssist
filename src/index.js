@@ -40,7 +40,7 @@ import { automatischAanvullen } from './officials/aanvullen.js';
 import { vulNogIn } from './officials/herinneringen.js';
 import {
   facturatieOverzicht, facturatieVoorbeeld, facturatieAfsluiten, facturatieStaat, ontvangersZetten,
-  facturatiePerOfficial, tarievenTonen, tariefZetten, mijnVergoeding,
+  facturatiePerOfficial, tarievenTonen, tarievenZetten, mijnVergoeding,
 } from './officials/facturatie.js';
 import {
   coachAfsluiten, coachBewaren, coachHeropenen, coachMaand, coachOntvangers, coachOverzicht, coachTarieven, mijnCoachvergoeding,
@@ -256,7 +256,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/officials/facturatie/officials', recht: 'officials.vergoedingen', doe: facturatiePerOfficial },
   { methode: 'POST', pad: '/api/admin/officials/facturatie/ontvangers', recht: 'officials.vergoedingen', doe: ontvangersZetten },
   { methode: 'GET', pad: '/api/admin/officials/tarieven', recht: 'officials.vergoedingen', doe: tarievenTonen },
-  { methode: 'POST', pad: '/api/admin/officials/tarieven', recht: 'officials.vergoedingen', doe: tariefZetten },
+  { methode: 'POST', pad: '/api/admin/officials/tarieven', recht: 'officials.vergoedingen', doe: tarievenZetten },
   // Mijn vergoeding: wie iets verdiende, ook als hij intussen geen rol meer heeft.
   { methode: 'GET', pad: '/api/officials/vergoeding', doe: mijnVergoeding },
   // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen.

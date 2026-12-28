@@ -79,7 +79,7 @@ test('de sectie-indeling ligt vast per bezoek, de teller niet', () => {
 });
 
 test('een nieuwe agendalink vraagt bevestiging, want de oude stopt te werken', () => {
-  assert.match(agendalink, /if \(vernieuw && !confirm\(/);
+  assert.match(agendalink, /if \(vernieuw && !\(await bevestig\(/);
 });
 
 test('Aanduidingen, Mijn vergoeding en de voorkeuren hangen aan official of ouder van een official', () => {

@@ -3,6 +3,7 @@
 
 import { api } from '../api.js';
 import { el, veilig, toon } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 const DAGMAAND = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const datum = (iso) => DAGMAAND.format(new Date(`${iso}T00:00:00Z`));
@@ -68,13 +69,13 @@ export async function laadSeizoen() {
   el('seizoenmelding').hidden = true;
   const lijf = el('seizoenlijf');
   lijf.innerHTML = seizoenHtml(uit);
-  el('seizoenstart')?.addEventListener('click', (e) => {
-    if (!confirm(`Seizoen ${uit.volgend.naam} starten? Iedereen in de club werkt vanaf dan in het nieuwe seizoen. Je kan nog terug tot de eerste leden antwoorden.`)) return;
+  el('seizoenstart')?.addEventListener('click', async (e) => {
+    if (!(await bevestig(`Seizoen ${uit.volgend.naam} starten? Iedereen in de club werkt vanaf dan in het nieuwe seizoen. Je kan nog terug tot de eerste leden antwoorden.`, { ja: 'Starten' }))) return;
     const mee = Object.fromEntries([...lijf.querySelectorAll('[data-mee]')].map((v) => [v.dataset.mee, v.checked]));
     wissel('/api/admin/seizoen/start', { seizoen: uit.volgend.code, ...mee }, e.target);
   });
-  el('seizoenterug')?.addEventListener('click', (e) => {
-    if (!confirm(`Terug naar ${uit.vorig.naam}? Iedereen ziet dan weer dat seizoen. ${uit.huidig.naam} blijft bewaard.`)) return;
+  el('seizoenterug')?.addEventListener('click', async (e) => {
+    if (!(await bevestig(`Terug naar ${uit.vorig.naam}? Iedereen ziet dan weer dat seizoen. ${uit.huidig.naam} blijft bewaard.`, { ja: 'Teruggaan' }))) return;
     wissel('/api/admin/seizoen/terug', { seizoen: uit.vorig.code }, e.target);
   });
 }

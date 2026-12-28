@@ -4,6 +4,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 /**
  * @param {object} ids     de id's van knop, blok, tekst, kopieer, nieuw en melding
@@ -30,7 +31,7 @@ export function koppelAgendalink(ids, pad, body = () => ({})) {
     }
   };
   const haal = async (vernieuw) => {
-    if (vernieuw && !confirm('Een nieuwe link maken? De oude stopt dan te werken, ook in je agenda-app.')) return;
+    if (vernieuw && !(await bevestig('Een nieuwe link maken? De oude stopt dan te werken, ook in je agenda-app.', { ja: 'Nieuwe link' }))) return;
     const uit = await api(pad, 'POST', { ...body(), vernieuw });
     if (uit.status !== 200) {
       toon(ids.melding, uit.body?.fout ?? `Fout ${uit.status}`, true);

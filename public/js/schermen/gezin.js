@@ -53,6 +53,25 @@ export function soortHtml(soorten, gekozen) {
   return `<div class="wie-kiezer" role="group" aria-label="Soort activiteit">${knop('', 'Alles')}${SOORTGROEPEN.filter(([k]) => soorten.includes(k)).map(([k, t]) => knop(k, t)).join('')}</div>`;
 }
 
+/**
+ * Eén knop die zegt wat er gekozen is, met de keuzes eronder (0.93.0). Twee rijen knoppen
+ * boven de agenda duwden op een telefoon de eerste activiteit uit beeld.
+ */
+export function filterHtml({ personen, wie, soorten, soort, open }) {
+  const metWie = personen.length > 1;
+  const metSoort = soorten.length > 1;
+  if (!metWie && !metSoort) return { knop: '', vak: '' };
+  const p = personen.find((x) => x.id === wie);
+  const nu = [
+    metWie && (p ? (p.ik ? 'Jij' : wieTekst(p)) : 'Iedereen'),
+    metSoort && (SOORTGROEPEN.find(([k]) => k === soort)?.[1] ?? 'Alles'),
+  ].filter(Boolean).map((t) => `<span>${veilig(t)}</span>`).join(' · ');
+  return {
+    knop: `<button type="button" class="filterknop${wie || soort ? ' gekozen' : ''}" data-filter aria-expanded="${Boolean(open)}" aria-controls="agendafilter"><span class="alleen-voorlezen">Tonen:</span> ${nu} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>`,
+    vak: open ? `<div id="agendafilter" class="agendafilter">${kiezerHtml(personen, wie)}${soortHtml(soorten, soort)}</div>` : '',
+  };
+}
+
 /** Waarom er bij een kind niets staat. */
 export const zonderPloegTekst = (p) => `${wieTekst(p)} zit dit seizoen nog in geen ploeg. Klopt dat niet, laat het de club weten.`;
 
@@ -69,8 +88,8 @@ const wat = (it) => (it.soort === 'activiteit' ? it.ploeg : it.soort === 'traini
 export function wachtendHtml(open, { vraagt, samen, metNaam }) {
   if (!open.length) return vraagt ? '<p class="teller klaar"><b>✓</b><span>Alles van deze en volgende maand is beantwoord.</span></p>' : '';
   const een = open.length === 1;
-  const kop = `<div class="teller open"><b>${open.length}</b><span>${een ? 'activiteit wacht' : 'activiteiten wachten'} op een antwoord${
-    een ? '' : ` — <button type="button" class="alslink" data-samen aria-expanded="${Boolean(samen)}">${samen ? 'sluiten' : 'samen beantwoorden'}</button>`}</span></div>`;
+  const knop = `<button type="button" class="alslink" data-samen aria-expanded="${Boolean(samen)}">${samen ? 'sluiten' : 'samen beantwoorden'}</button>`;
+  const kop = `<div class="teller open"><b>${open.length}</b>${een ? '<span>zonder antwoord</span>' : `<span>zonder antwoord — ${knop}</span>`}</div>`;
   if (!samen || een) return kop;
   const n = open.filter((it) => samen.gekozen.has(it.sleutel)).length;
   const rijen = open.map((it) => `<label class="vinkregel samen-rij"><input type="checkbox" data-samen-item="${veilig(it.sleutel)}"${samen.gekozen.has(it.sleutel) ? ' checked' : ''}>

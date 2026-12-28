@@ -4,6 +4,7 @@ import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 import { bewaarStarts } from './trainingsstart.js';
+import { bevestig } from '../vraag.js';
 
 const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
@@ -29,7 +30,7 @@ export async function laadPeriodes() {
 
   for (const knop of el('periodeslijf').querySelectorAll('[data-periode-verwijderen]')) {
     knop.addEventListener('click', async () => {
-      if (!confirm('Deze periode verwijderen?')) return;
+      if (!(await bevestig('Deze periode verwijderen?', { ja: 'Verwijderen', gevaar: true }))) return;
       const uit = await api('/api/admin/periodes/verwijderen', 'POST', { id: Number(knop.dataset.periodeVerwijderen) });
       if (uit.status === 200) await laadPeriodes();
       else toon('periodesplan', `Dat lukte niet: ${uit.body?.fout}`, true);
@@ -70,7 +71,7 @@ export async function synchroniseerVakanties() {
     return;
   }
   const samenvatting = `${proef.body.gevonden} gevonden, ${proef.body.nieuw} nieuw, ${proef.body.ongewijzigd} ongewijzigd.`;
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;
     return;
   }
@@ -90,7 +91,7 @@ export async function synchroniseerFeestdagen() {
     return;
   }
   const samenvatting = `${proef.body.gevonden} gevonden, ${proef.body.nieuw} nieuw, ${proef.body.ongewijzigd} ongewijzigd.`;
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;
     return;
   }
@@ -125,7 +126,7 @@ export async function synchroniseerWedstrijden(teamGuid) {
     `${t.uitslag_bijgewerkt} uitslagen bijgewerkt, ${t.verdwenen} niet meer bij de bond` +
     (t.zonder_moment ? `, ${t.zonder_moment} nog zonder datum of uur` : '');
 
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;
     return;
   }
@@ -168,7 +169,7 @@ export async function toonReeksen(teamGuid) {
   }
   for (const knop of el('reeksenlijf').querySelectorAll('button[data-stop]')) {
     knop.addEventListener('click', async () => {
-      if (!confirm('Deze reeks stoppen? Bestaande trainingen blijven staan.')) return;
+      if (!(await bevestig('Deze reeks stoppen? Bestaande trainingen blijven staan.', { ja: 'Stoppen' }))) return;
       await api('/api/admin/trainingsreeksen/stoppen', 'POST', { id: Number(knop.dataset.stop) });
       await toonReeksen(huidigTeam);
     });
@@ -197,7 +198,7 @@ async function genereerVoorReeks(reeksId) {
     `${p.behouden.length} handmatig gewijzigd (blijft staan), ` +
     `${p.overgeslagen_vakantie.length} vakantie, ${p.overgeslagen_sluiting.length} zaalsluiting`;
 
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd. ${samenvatting}`;
     return;
   }
@@ -292,7 +293,7 @@ export async function uploadZaalsjabloon() {
   }
   const samenvatting = stukken.join('\n\n');
 
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd.\n\n${samenvatting}`;
     return;
   }
@@ -350,7 +351,7 @@ export async function uploadReeksensjabloon() {
   }
   const samenvatting = stukken.join('\n\n');
 
-  if (!confirm(`${samenvatting}\n\nUitvoeren?`)) {
+  if (!(await bevestig(`${samenvatting}\n\nUitvoeren?`, { ja: 'Uitvoeren' }))) {
     vak.textContent = `Niets gewijzigd.\n\n${samenvatting}`;
     return;
   }

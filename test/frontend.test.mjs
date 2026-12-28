@@ -125,13 +125,13 @@ test('waarden in de trainingenmodule worden ontsmet', () => {
 
 test('reeksen aanmaken en genereren tonen eerst een droogloop', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.includes('confirm('), 'genereren vraagt bevestiging vóór het uitvoert');
+  assert.ok(bron.includes('bevestig('), 'genereren vraagt bevestiging vóór het uitvoert');
 });
 
 test('wedstrijden synchroniseren toont eerst een droogloop', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
   assert.ok(bron.includes('synchroniseerWedstrijden'));
-  assert.ok(bron.match(/synchroniseerWedstrijden[\s\S]*?confirm\(/), 'moet bevestigen vóór uitvoeren');
+  assert.ok(bron.match(/synchroniseerWedstrijden[\s\S]*?bevestig\(/), 'moet bevestigen vóór uitvoeren');
 });
 
 test('de synchronisatieknop voor wedstrijden werkt op de getoonde ploeg', () => {
@@ -247,7 +247,7 @@ test('het sjabloon downloaden gebruikt apiRuw, geen kale link naar een beveiligd
 
 test('het sjabloon uploaden toont eerst een droogloop', () => {
   const bron = lees('../public/js/schermen/ploegen.js');
-  assert.ok(bron.match(/uploadSjabloon[\s\S]*?confirm\(/), 'uitvoeren vraagt bevestiging');
+  assert.ok(bron.match(/uploadSjabloon[\s\S]*?bevestig\(/), 'uitvoeren vraagt bevestiging');
   assert.ok(bron.includes('&uitvoeren=1'));
 });
 
@@ -269,12 +269,12 @@ test('rijfouten en overgeslagen ouderkoppelingen worden getoond, niet verzwegen'
 
 test('uitsluiten vraagt altijd een reden vóór de oproep', () => {
   const bron = lees('../public/js/schermen/aanwezigheid-beheer.js');
-  assert.ok(bron.match(/if \(uitsluiten\) \{\s*reden = prompt\([^\n]*\n\s*if \(!reden\?\.trim\(\)\) return;[\s\S]*aanwezigheid\/uitsluiten/), 'een reden hoort verplicht te zijn, ook in de frontend');
+  assert.ok(bron.match(/if \(uitsluiten\) \{\s*reden = await vraagTekst\([^\n]*\n\s*if \(!reden\?\.trim\(\)\) return;[\s\S]*aanwezigheid\/uitsluiten/), 'een reden hoort verplicht te zijn, ook in de frontend');
 });
 
 test('publiceren van een selectie vraagt bevestiging', () => {
   const bron = lees('../public/js/schermen/aanwezigheid-beheer.js');
-  assert.ok(bron.match(/publiceerSelectie[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/publiceerSelectie[\s\S]*?bevestig\(/));
 });
 
 test('de opgave- en beheerschermen ontsmetten namen voor ze in HTML komen', () => {
@@ -301,13 +301,13 @@ test('een periode kan nu handmatig aangemaakt worden, met soort examens beschikb
 
 test('een periode verwijderen vraagt bevestiging en is enkel zichtbaar bij handmatige periodes', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.match(/data-periode-verwijderen[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/data-periode-verwijderen[\s\S]*?bevestig\(/));
   assert.ok(bron.includes("p.bron === 'club'"), 'de knop hoort enkel bij handmatige periodes te staan');
 });
 
 test('zaalbeheer: verwijderen vraagt een bevestiging, en een mislukte schakelaar springt terug', () => {
   const bron = lees('../public/js/schermen/zaalbeheer.js');
-  assert.match(bron, /if \(!confirm\(`Dit blok verwijderen\?[\s\S]{0,120}blok\/verwijderen/);
+  assert.match(bron, /if \(!\(await bevestig\(`Dit blok verwijderen\?[\s\S]{0,120}blok\/verwijderen/);
   assert.match(bron, /zalen\/feestdagen[\s\S]{0,200}e\.target\.checked = !open/);
   assert.match(bron, /zalen\/sluiting/);
 });
@@ -325,8 +325,8 @@ test('geen twee elementen in index.html delen dezelfde id', () => {
 
 test('beide nieuwe sjablonen tonen eerst een droogloop vóór uitvoeren', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.match(/uploadZaalsjabloon[\s\S]*?confirm\(/));
-  assert.ok(bron.match(/uploadReeksensjabloon[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/uploadZaalsjabloon[\s\S]*?bevestig\(/));
+  assert.ok(bron.match(/uploadReeksensjabloon[\s\S]*?bevestig\(/));
 });
 
 test('onbekende teams en zalen worden getoond, niet verzwegen', () => {
@@ -357,7 +357,7 @@ test('feestdag is een keuzeoptie bij het handmatig toevoegen van een periode', (
 
 test('feestdagen ophalen toont eerst een droogloop', () => {
   const bron = lees('../public/js/schermen/trainingen.js');
-  assert.ok(bron.match(/synchroniseerFeestdagen[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/synchroniseerFeestdagen[\s\S]*?bevestig\(/));
 });
 
 test('de dichtstbevolkte secties zijn samenvouwbaar met <details>, geen kale <h2>/<h3> meer in die twee tabbladen', () => {
@@ -403,7 +403,7 @@ test('ontkoppelen is enkel zichtbaar bij een handmatige koppeling, niet bij een 
 
 test('ontkoppelen vraagt bevestiging vóór het echt gebeurt', () => {
   const bron = lees('../public/js/schermen/persoon.js');
-  assert.ok(bron.match(/data-team-ontkoppelen[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/data-team-ontkoppelen[\s\S]*?bevestig\(/));
 });
 
 test('de teamkeuze bij een persoon gebruikt de verkorte naam wanneer die er is', () => {
@@ -528,7 +528,7 @@ test('een clubbrede rol verbergt het teamveld bij het koppelen van een rol', () 
 test('ontkoppelen van een rol is enkel zichtbaar bij een handmatige koppeling, en vraagt bevestiging', () => {
   const bron = lees('../public/js/schermen/persoon.js');
   assert.ok(bron.match(/r\.bron === 'club'[\s\S]{0,150}data-rol-ontkoppelen/));
-  assert.ok(bron.match(/data-rol-ontkoppelen[\s\S]*?confirm\(/));
+  assert.ok(bron.match(/data-rol-ontkoppelen[\s\S]*?bevestig\(/));
 });
 
 test('COACH is een keuzeoptie bij het handmatig koppelen van een rol', () => {
@@ -614,7 +614,7 @@ test('een mededeling plaatsen kan pas na de droogloop, en elke wijziging verberg
   assert.ok(!voor.includes('uitvoeren'), 'voorbereiden voert nooit uit');
   assert.match(voor, /el\('mededelingplaatsen'\)\.hidden = false/);
   assert.match(mededelingJs, /addEventListener\('input', \(\) => { el\('mededelingplaatsen'\)\.hidden = true; }\)/);
-  assert.match(mededelingJs, /confirm\('Deze mededeling nu plaatsen\?/);
+  assert.match(mededelingJs, /bevestig\('Deze mededeling nu plaatsen\?/);
 });
 
 test('de mededeling-beheerroutes en de berichtenroutes lopen via api()', () => {

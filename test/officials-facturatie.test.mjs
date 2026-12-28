@@ -17,7 +17,7 @@ import {
 } from '../src/officials/vergoeding.js';
 import {
   facturatieOverzicht, facturatieVoorbeeld, facturatieAfsluiten, facturatieStaat, ontvangersZetten,
-  facturatiePerOfficial, tarievenTonen, tariefZetten, mijnVergoeding,
+  facturatiePerOfficial, tarievenTonen, tarievenZetten, mijnVergoeding,
 } from '../src/officials/facturatie.js';
 
 const seizoen = { code: '2025-26', naam: '2025-2026' };
@@ -283,9 +283,13 @@ test('overzicht, per official, en tarieven aanpassen', async () => {
   const p = await json(await facturatiePerOfficial(await ctx(db, 'baas')));
   assert.deepEqual([p.officials[0].naam, p.officials[0].bedrag, p.totaal], ['Ann Aerts', '€ 15,00', '€ 15,00']);
 
-  assert.equal((await tariefZetten(await ctx(db, 'baas', { body: { code: 'G12', tarief_cent: 1.5 } }))).status, 400);
-  assert.equal((await tariefZetten(await ctx(db, 'baas', { body: { code: 'XXX', tarief_cent: 100 } }))).status, 404);
-  await tariefZetten(await ctx(db, 'baas', { body: { code: 'G12', tarief_cent: 1800 } }));
+  assert.equal((await tarievenZetten(await ctx(db, 'baas', { body: { tarieven: [{ code: 'G12', tarief_cent: 1.5 }] } }))).status, 400);
+  assert.equal((await tarievenZetten(await ctx(db, 'baas', { body: { tarieven: [{ code: 'XXX', tarief_cent: 100 }] } }))).status, 404);
+  const G12 = () => db._sqlite.prepare(`SELECT tarief_cent AS c FROM officials_categorieen WHERE code = 'G12'`).get().c;
+  const was = G12();
+  assert.equal((await tarievenZetten(await ctx(db, 'baas', { body: { tarieven: [{ code: 'G12', tarief_cent: 1700 }, { code: 'XXX', tarief_cent: 1 }] } }))).status, 404);
+  assert.equal(G12(), was, 'één fout bedrag, en er verandert niets');
+  await tarievenZetten(await ctx(db, 'baas', { body: { tarieven: [{ code: 'G12', tarief_cent: 1800 }] } }));
   const t = await json(await tarievenTonen(await ctx(db, 'baas')));
   assert.equal(t.tarieven.find((x) => x.code === 'G12').tarief, '€ 18,00');
   assert.equal((await voorbeeld(db, M2)).totaal, '€ 18,00', 'het nieuwe tarief voor wat nog open is');

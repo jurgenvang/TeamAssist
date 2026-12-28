@@ -6,6 +6,7 @@ import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 import { REDENEN, redenKeuzes, wieTekst, zonderPloegTekst } from './gezin.js';
+import { bevestig } from '../vraag.js';
 
 const keer = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const opsomming = (delen) => delen.filter(Boolean).join(' en ');
@@ -126,7 +127,7 @@ export function koppelAfwezig(herlaad) {
       const tot = knop.closest('.afwezig-vorm').querySelector('[data-periode-tot]').value;
       await stuur(knop, '/api/aanwezigheid/afwezigheid/einde', { id: Number(d.periodeBewaar), tot }, () => `Bewaard: afwezig tot en met ${dagTitel(tot)}.`);
     } else if (d.periodeSchrap) {
-      if (!confirm('Deze afwezigheid schrappen? Wat er nog moet komen, wacht dan weer op een antwoord.')) return;
+      if (!(await bevestig('Deze afwezigheid schrappen? Wat er nog moet komen, wacht dan weer op een antwoord.', { ja: 'Schrappen' }))) return;
       await stuur(knop, '/api/aanwezigheid/afwezigheid/schrappen', { id: Number(d.periodeSchrap) },
         ({ weg }) => `Geschrapt. ${weg ? `${keer(weg, 'activiteit wacht', 'activiteiten wachten')} weer op een antwoord.` : ''}`.trim());
     } else if ('afBekijk' in d || 'afBevestig' in d) {

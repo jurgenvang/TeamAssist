@@ -275,6 +275,9 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: breedte, height: 800 } });
 p.on('pageerror', (e) => fouten.push(`pageerror: ${e.message}`));
 p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fouten.push(`console: ${m.text()}`); });
+// Zonder <dialog> toont de app het venster van de browser (vraag.js), en dat laat zich hier beantwoorden.
+// VENSTER=1 toont de eigen vensters, om ze te bekijken.
+if (!process.env.VENSTER) await p.addInitScript(() => { delete window.HTMLDialogElement; });
 p.on('dialog', (d) => d.dismiss());
 
 // Wat breder is dan het scherm of buiten beeld valt: een horizontale schuifbalk

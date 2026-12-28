@@ -5,6 +5,7 @@
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { bevestig } from '../vraag.js';
 
 let modules = [];
 
@@ -45,7 +46,7 @@ export function koppelModules() {
     const m = modules.find((x) => x.code === vak?.dataset.module);
     if (!m) return;
     const aan = vak.checked;
-    if (!aan && !confirm(uitVraag(m))) return teken();
+    if (!aan && !(await bevestig(uitVraag(m), { ja: 'Uitzetten' }))) return teken();
     vak.disabled = true;
     const uit = await api('/api/admin/modules', 'POST', { code: m.code, aan }).catch(() => ({ status: 0 }));
     if (uit.status !== 200) {

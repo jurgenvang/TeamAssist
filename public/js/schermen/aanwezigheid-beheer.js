@@ -6,6 +6,7 @@ import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonHerinner } from './herinner.js';
 import { kaart, wedstrijdblad, statusRegel, gaatNietDoor } from '../kaart.js';
+import { bevestig, vraagTekst } from '../vraag.js';
 
 let huidigeActiviteit = null; // { soort, id }
 
@@ -177,7 +178,7 @@ async function sluitUit(rij, knop) {
   const uitsluiten = knop.dataset.uitsluiten === 'uit';
   let reden = null;
   if (uitsluiten) {
-    reden = prompt('Reden voor uitsluiting (verplicht). De speler ziet ze.');
+    reden = await vraagTekst('Reden voor uitsluiting (verplicht). De speler ziet ze.', { ja: 'Uitsluiten' });
     if (!reden?.trim()) return; // geannuleerd, of geen reden: de route zou dit toch weigeren
   }
   const uit = await api('/api/admin/aanwezigheid/uitsluiten', 'POST', {
@@ -299,7 +300,7 @@ export async function bewaarSelectie() {
 
 export async function publiceerSelectie() {
   if (!huidigeActiviteit || huidigeActiviteit.soort !== 'wedstrijd') return;
-  if (!confirm('Deze selectie publiceren? Elke speler krijgt bericht of hij erbij is.')) return;
+  if (!(await bevestig('Deze selectie publiceren? Elke speler krijgt bericht of hij erbij is.', { ja: 'Publiceren' }))) return;
   const uit = await api('/api/admin/selectie/publiceren', 'POST', { wedstrijd_id: huidigeActiviteit.id });
   if (uit.status !== 200) {
     melding(uit);

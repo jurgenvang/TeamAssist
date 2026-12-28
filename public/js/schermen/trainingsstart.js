@@ -4,6 +4,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
+import { bevestig } from '../vraag.js';
 
 let bekend = new Map();
 
@@ -40,7 +41,7 @@ export async function bewaarStarts(starts, meldingId) {
   if (proef.status !== 200) { mis(proef); return false; }
   const tekst = startTekst(proef.body.ploegen);
   if (proef.body.ploegen.every((p) => p.fout)) { toon(meldingId, tekst, true); return false; }
-  if (!confirm(`${tekst}\n\nEr vertrekt geen bericht. Bewaren?`)) return false;
+  if (!(await bevestig(`${tekst}\n\nEr vertrekt geen bericht. Bewaren?`, { ja: 'Bewaren' }))) return false;
   const uit = await api(pad, 'POST', { starts, uitvoeren: true }).catch(() => ({ status: 0 }));
   if (uit.status !== 200) { mis(uit); return false; }
   toon(meldingId, `Bewaard.\n${startTekst(uit.body.ploegen)}`);

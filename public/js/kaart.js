@@ -46,6 +46,7 @@ export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null :
  * @param {string} [k.blad]       URL van het wedstrijdblad
  * @param {string} [k.uitslag]
  * @param {string} [k.forfait]    'thuis' | 'uit' | 'beide'
+ * @param {boolean} [k.eerst]     dit is het eerste wat komt
  * @param {string} [k.voor]       'Max' of 'jij', in een lijst voor het hele gezin
  * @param {string} [k.toestand]   zet de kleur van de rand (data-toestand)
  * @param {string} [k.inhoud]     HTML onder de kop (scheidsrechters, botsing, …)
@@ -67,6 +68,7 @@ export function kaart(k) {
     .map(([s, v]) => ` data-${s}="${veilig(String(v))}"`)
     .join('');
   const labels = [
+    k.eerst ? '<span class="eerst-label">Eerstvolgende</span>' : '',
     k.label && k.soort ? `<span class="soort-label" data-soort="${veilig(k.soort)}">${veilig(SOORTEN[k.soort] ?? k.soort)}</span>` : '',
     k.voor ? `<span class="voor-label">${veilig(k.voor)}</span>` : '',
   ].join('');
@@ -133,12 +135,19 @@ export function gegroepeerd(items, teken, { per = 'dag', extraKop = null } = {})
   for (const it of items) {
     const sleutel = per === 'maand' ? it.datum.slice(0, 7) : it.datum;
     if (sleutel !== vorige) {
-      delen.push(`<div class="dag-kop">${veilig(per === 'maand' ? maandLabel(sleutel) : dagTitel(it.datum))}${extraKop ? extraKop(it, items) : ''}</div>`);
+      delen.push(`<div class="dag-kop">${per === 'maand' ? veilig(maandLabel(sleutel)) : dagKop(it.datum)}${extraKop ? extraKop(it, items) : ''}</div>`);
       vorige = sleutel;
     }
     delen.push(teken(it));
   }
   return delen.join('');
+}
+
+/** Boven een groep: 'Vandaag za 14 november' (0.93.0), als HTML. Verder weg volstaat de dag zelf. */
+export function dagKop(iso, vandaag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' })) {
+  const morgen = new Date(Date.parse(`${vandaag}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const dicht = iso === vandaag ? 'Vandaag' : iso === morgen ? 'Morgen' : '';
+  return `${dicht ? `<span class="dag-dicht">${dicht}</span> ` : ''}<span>${veilig(dagTitel(iso))}</span>`;
 }
 
 /** '2026-11-14' → 'za 14 november' */

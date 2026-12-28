@@ -12,6 +12,7 @@ import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { forfaitTekst, maandLabel } from '../officials-hulp.js';
 import { sectieKop, gegroepeerd, dagTitel, netteUitslag } from '../kaart.js';
+import { bevestig, vraagKeuze, zeg } from '../vraag.js';
 
 const staat = { o: null, filter: null, alles: false, voorbij: false };
 
@@ -169,38 +170,34 @@ async function wijsAan(id, persoonId, forceer = false) {
   const uit = await api('/api/admin/officials/aanduiden', 'POST', { wedstrijd_id: id, persoon_id: persoonId, forceer });
   // 'bevestig' in de reden: iets wat de beheerder mag overrulen (een 'nee', een botsing).
   if (uit.status === 409 && /bevestig/i.test(uit.body?.fout ?? '') && !forceer) {
-    if (confirm(`${uit.body.fout}.\n\nToch aanduiden?`)) return wijsAan(id, persoonId, true);
+    if ((await bevestig(`${uit.body.fout}.\n\nToch aanduiden?`, { ja: 'Toch aanduiden' }))) return wijsAan(id, persoonId, true);
     return;
   }
-  if (uit.status !== 200) alert(fout(uit));
+  if (uit.status !== 200) await zeg(fout(uit));
   await laadCluboverzicht();
 }
 
 async function geefVrij(id, persoonId) {
-  if (!confirm('Deze aanduiding vrijgeven? Bij een wedstrijd die nog moet komen, krijgt de official bericht.')) return;
+  if (!(await bevestig('Deze aanduiding vrijgeven? Bij een wedstrijd die nog moet komen, krijgt de official bericht.', { ja: 'Vrijgeven' }))) return;
   const uit = await api('/api/admin/officials/vrijgeven', 'POST', { wedstrijd_id: id, persoon_id: persoonId });
-  if (uit.status !== 200) alert(fout(uit));
+  if (uit.status !== 200) await zeg(fout(uit));
   await laadCluboverzicht();
 }
 
 async function iemandAnders(id) {
   const uit = await api(`/api/admin/officials/kandidaten?wedstrijd_id=${id}`);
-  if (uit.status !== 200) return alert(fout(uit));
+  if (uit.status !== 200) return zeg(fout(uit));
   const lijst = uit.body.kandidaten.filter((k) => !k.toegewezen);
-  if (!lijst.length) return alert('Er is niemand die hier nog in aanmerking komt.');
-  const keuze = prompt(
-    `Wie wil je aanduiden?\n\n${lijst
-      .map((k, i) => `${i + 1}. ${k.naam}${k.beschikbaarheid ? ` (${k.beschikbaarheid})` : ''}${k.botsingen.length ? ` — staat al op ${k.botsingen.join(', ')}` : ''}`)
-      .join('\n')}`
-  );
-  const nr = Number(keuze);
-  if (!Number.isInteger(nr) || nr < 1 || nr > lijst.length) return;
-  await wijsAan(id, lijst[nr - 1].id);
+  if (!lijst.length) return zeg('Er is niemand die hier nog in aanmerking komt.');
+  const wie = await vraagKeuze('Wie wil je aanduiden?', lijst.map((k) => ({
+    id: k.id, naam: `${k.naam}${k.beschikbaarheid ? ` (${k.beschikbaarheid})` : ''}${k.botsingen.length ? `, staat al op ${k.botsingen.join(', ')}` : ''}`,
+  })), { ja: 'Aanduiden' });
+  if (wie) await wijsAan(id, wie);
 }
 
 async function post(pad, body) {
   const uit = await api(pad, 'POST', body);
-  if (uit.status !== 200) alert(fout(uit));
+  if (uit.status !== 200) await zeg(fout(uit));
   await laadCluboverzicht();
 }
 
@@ -234,9 +231,9 @@ async function vulNogIn() {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7));
   const zaterdag = d.toISOString().slice(0, 10);
-  if (!confirm(`Een herinnering sturen aan wie voor het weekend van ${dagTitel(zaterdag)} nog niets invulde?`)) return;
+  if (!(await bevestig(`Een herinnering sturen aan wie voor het weekend van ${dagTitel(zaterdag)} nog niets invulde?`, { ja: 'Versturen' }))) return;
   const uit = await api('/api/admin/officials/vul-nog-in', 'POST', { zaterdag });
-  alert(uit.status === 200
+  await zeg(uit.status === 200
     ? uit.body.aantal ? `${uit.body.verstuurd} van ${uit.body.aantal} herinnering(en) verstuurd.` : uit.body.boodschap
     : fout(uit));
 }
@@ -252,7 +249,7 @@ const periodeTekst = (b) => `${b.aanduidingen === 1 ? '1 aanduiding' : `${b.aand
 
 async function periode(uitvoeren) {
   const maand = el('periodevrijmaand').value;
-  if (uitvoeren && !confirm(`${periodeTekst(staat.periode)} vrijgeven?`)) return;
+  if (uitvoeren && !(await bevestig(`${periodeTekst(staat.periode)} vrijgeven?`, { ja: 'Vrijgeven' }))) return;
   const knoppen = [el('periodevrijbekijk'), el('periodevrijdoe')];
   for (const k of knoppen) k.disabled = true;
   const uit = await api('/api/admin/officials/vrijgeven-periode', 'POST', { maand: maand || null, uitvoeren, verwittigen: el('periodevrijbericht').checked }).catch(() => ({ status: 0 }));

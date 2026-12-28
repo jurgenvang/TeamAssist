@@ -108,6 +108,6 @@ test('het scherm: ontsmet, bevestigen enkel waar de backend erom vraagt, voorste
   const auto = scherm.slice(scherm.indexOf('async function automatisch'));
   assert.match(auto.slice(0, 400), /\{ dagen: 21 \}\)/, 'eerst zonder uitvoeren');
   assert.match(scherm, /\{ dagen: 21, uitvoeren: true \}/);
-  assert.match(scherm, /if \(!confirm\('Deze aanduiding vrijgeven\?/);
-  assert.match(scherm, /if \(!confirm\(`Een herinnering sturen/);
+  assert.match(scherm, /if \(!\(await bevestig\('Deze aanduiding vrijgeven\?/);
+  assert.match(scherm, /if \(!\(await bevestig\(`Een herinnering sturen/);
 });

@@ -10,6 +10,7 @@ import { el, veilig } from '../hulp.js';
 import { belLink } from '../contact.js';
 import { sectieVoor, forfaitTekst, grensMaand, internationaal } from '../officials-hulp.js';
 import { kaart as gedeeldeKaart, sectieKop, gegroepeerd } from '../kaart.js';
+import { vraagTekst, zeg } from '../vraag.js';
 
 const staat = {
   ik: null, // { id, naam, official }
@@ -207,7 +208,7 @@ async function kies(knop) {
   for (const k of knop.parentElement.querySelectorAll('.keuze')) k.disabled = true;
   const uit = await api('/api/officials/beschikbaarheid', 'POST', { wedstrijd_id: w.id, status: nieuw, namens: staat.namens });
   if (uit.status !== 200) {
-    alert(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
     for (const k of knop.parentElement.querySelectorAll('.keuze')) k.disabled = false;
     return;
   }
@@ -216,10 +217,10 @@ async function kies(knop) {
 }
 
 async function meldProbleem(id) {
-  const bericht = prompt('Wat is er aan de hand? De beheerders krijgen dit te zien.');
+  const bericht = await vraagTekst('Wat is er aan de hand? De beheerders krijgen dit te zien.', { ja: 'Melden', lang: true });
   if (!bericht || !bericht.trim()) return;
   const uit = await api('/api/officials/probleem', 'POST', { wedstrijd_id: id, bericht: bericht.trim(), namens: staat.namens });
-  alert(uit.status === 200 ? 'Gemeld bij de beheerders.' : uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+  await zeg(uit.status === 200 ? 'Gemeld bij de beheerders.' : uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
 }
 
 export function koppelAanduidingen() {
