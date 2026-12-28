@@ -101,6 +101,7 @@
 <meta name="apple-mobile-web-app-title" content="TeamAssist">
 </head>
 <body>
+<a class="naar-inhoud" href="#inhoud">Naar de inhoud</a>
 <!-- De kopstrook van YOAssist (I1): appnaam met de club eronder links, de
      eigen naam met de rol(len) eronder rechts, en die naam is zelf de knop
      naar het naammenu. Buiten het main-element, zodat de strook de volle breedte neemt
@@ -147,7 +148,7 @@
   </div>
 </header>
 
-<main>
+<main id="inhoud" tabindex="-1">
   <!-- Geen internet, of iets dat nog wacht (C23 en C34); gevuld door schermen/offline.js -->
   <p id="offlinebalk" class="testbalk" role="status" hidden></p>
 
@@ -166,7 +167,7 @@
     <h2>Aanmelden</h2>
     <p>Vul je e-mailadres in. Je krijgt een link én een cijfercode; een wachtwoord is er niet.</p>
     <form id="aanmeldform">
-      <input type="email" id="email" placeholder="jouw@adres.be" required autocomplete="email">
+      <input type="email" id="email" placeholder="jouw@adres.be" aria-label="Je e-mailadres" required autocomplete="email">
       <button type="submit">Stuur me een link en een code</button>
     </form>
     <div id="aanmeldmelding" class="melding" hidden></div>
@@ -178,7 +179,7 @@
         niet in de app zelf. Typ de zescijferige code uit de mail hier in.
       </p>
       <form id="codeform">
-        <input type="text" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="123456" autocomplete="one-time-code">
+        <input type="text" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="123456" aria-label="Code uit de mail" autocomplete="one-time-code">
         <button type="submit">Bevestigen</button>
       </form>
     </details>
@@ -460,7 +461,7 @@
             <button type="button" class="stil" id="sjabloondownload">Sjabloon downloaden</button>
           </form>
           <form>
-            <input type="file" id="sjabloonbestand" accept=".csv,text/csv">
+            <input type="file" id="sjabloonbestand" aria-label="Bestand met spelers en rollen" accept=".csv,text/csv">
             <button type="button" id="sjabloonupload">Inlezen</button>
           </form>
           <div id="sjabloonplan" class="melding" hidden></div>
@@ -499,16 +500,16 @@
             <tbody id="reeksenlijf"></tbody>
           </table>
           <form class="enkel-beheer">
-            <select id="reeksweekdag">
+            <select id="reeksweekdag" aria-label="Weekdag">
               <option value="1">maandag</option><option value="2">dinsdag</option>
               <option value="3">woensdag</option><option value="4">donderdag</option>
               <option value="5">vrijdag</option><option value="6">zaterdag</option>
               <option value="7">zondag</option>
             </select>
-            <input type="time" id="reeksbegin">
-            <input type="time" id="reekseinde">
-            <select id="reekszaal"><option value="">— vrije locatie —</option></select>
-            <input type="text" id="reekslocatie" placeholder="of een vrije locatie">
+            <input type="time" id="reeksbegin" aria-label="Begin">
+            <input type="time" id="reekseinde" aria-label="Einde">
+            <select id="reekszaal" aria-label="Zaal"><option value="">— vrije locatie —</option></select>
+            <input type="text" id="reekslocatie" placeholder="of een vrije locatie" aria-label="Vrije locatie">
           </form>
           <form class="enkel-beheer">
             <label>Van <input type="date" id="reeksvan"></label>
@@ -846,7 +847,7 @@
           <button type="button" class="stil" id="zaalweeknu">Deze week</button>
         </div>
         <div id="zaalweekmelding" class="melding" role="status" hidden></div>
-        <div id="zaalweeklijf" class="breed"></div>
+        <div id="zaalweeklijf" class="breed" tabindex="0" role="region" aria-label="Zalen per week"></div>
       </details>
 
       <details data-recht="zalen.beheren">
@@ -856,10 +857,10 @@
           trainingen het gaat en wie bericht krijgt.
         </p>
         <form>
-          <select id="sluitingzaal"></select>
+          <select id="sluitingzaal" aria-label="Zaal"></select>
           <label class="veld">Van <input type="date" id="sluitingvan"></label>
           <label class="veld">Tot <input type="date" id="sluitingtot"></label>
-          <input type="text" id="sluitingreden" placeholder="reden (optioneel)">
+          <input type="text" id="sluitingreden" placeholder="reden (optioneel)" aria-label="Reden">
           <button type="button" id="sluitingmaken">Nakijken en melden</button>
         </form>
         <div id="sluitingmelding" class="melding" role="status" hidden></div>
@@ -891,7 +892,7 @@
           <button type="button" class="stil" id="zaalsjabloondownload">Sjabloon downloaden</button>
         </form>
         <form>
-          <input type="file" id="zaalsjabloonbestand" accept=".csv,text/csv">
+          <input type="file" id="zaalsjabloonbestand" aria-label="Bestand met zaalblokken" accept=".csv,text/csv">
           <button type="button" id="zaalsjabloonupload">Inlezen</button>
         </form>
         <div id="zaalsjabloonplan" class="melding" hidden></div>
@@ -908,7 +909,7 @@
           <button type="button" class="stil" id="reeksensjabloondownload">Sjabloon downloaden</button>
         </form>
         <form>
-          <input type="file" id="reeksensjabloonbestand" accept=".csv,text/csv">
+          <input type="file" id="reeksensjabloonbestand" aria-label="Bestand met trainingsreeksen" accept=".csv,text/csv">
           <button type="button" id="reeksensjabloonupload">Inlezen</button>
         </form>
         <div id="reeksensjabloonplan" class="melding" hidden></div>
@@ -953,17 +954,17 @@
           automatisch binnen via de knop hierboven; examens moet je hier zelf ingeven.
         </p>
         <form>
-          <input type="text" id="periodenaam" placeholder="naam, bv. Examens januari">
+          <input type="text" id="periodenaam" placeholder="naam, bv. Examens januari" aria-label="Naam van de periode">
           <label class="veld">Van <input type="date" id="periodevan"></label>
           <label class="veld">Tot <input type="date" id="periodetot"></label>
         </form>
         <form>
-          <select id="periodesoort">
+          <select id="periodesoort" aria-label="Soort periode">
             <option value="vakantie">vakantie</option>
             <option value="examens">examens</option>
             <option value="feestdag">feestdag</option>
           </select>
-          <select id="periodedoelgroep">
+          <select id="periodedoelgroep" aria-label="Voor wie">
             <option value="iedereen">iedereen</option>
             <option value="secundair">secundair</option>
             <option value="hoger">hoger onderwijs</option>
@@ -994,12 +995,12 @@
         <label class="veld"><span>Zichtbaar tot</span>
           <input type="datetime-local" id="mededelingtot"></label>
         <form>
-          <select id="mededelingdoelgroep">
+          <select id="mededelingdoelgroep" aria-label="Voor wie">
             <option value="iedereen">Iedereen</option>
             <option value="begeleiding">De begeleiding (COORD, COACH, PLOEGV)</option>
             <option value="ploeg">Eén ploeg (spelers, ouders, begeleiding)</option>
           </select>
-          <select id="mededelingploeg" hidden></select>
+          <select id="mededelingploeg" aria-label="Ploeg" hidden></select>
         </form>
         <label class="vinkje"><input type="checkbox" id="mededelingbericht" checked>
           Ook als bericht: mail en Mijn berichten</label>
@@ -1060,7 +1061,7 @@
         namen en geboortedata; het wordt apart gelogd.
       </p>
       <form>
-        <input type="text" id="diagnoseteam" placeholder="ploeg-GUID (optioneel)">
+        <input type="text" id="diagnoseteam" placeholder="ploeg-GUID (optioneel)" aria-label="Ploeg-GUID">
         <button type="button" id="diagnoseknop">Ophalen</button>
         <button type="button" class="stil" id="diagnoseruw">Volledig antwoord</button>
       </form>
@@ -1148,8 +1149,8 @@
         Zolang het duurt, staat bovenaan een balk met de weg terug.
       </p>
       <form>
-        <select id="testrolrol"></select>
-        <span id="testrolteamveld" hidden><select id="testrolteam"></select></span>
+        <select id="testrolrol" aria-label="Rol"></select>
+        <span id="testrolteamveld" hidden><select id="testrolteam" aria-label="Ploeg"></select></span>
         <button type="button" id="testrolstart">Zo kijken</button>
         <button type="button" class="stil" id="testrolsluiten">Sluiten</button>
       </form>

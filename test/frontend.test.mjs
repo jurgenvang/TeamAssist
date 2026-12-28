@@ -215,7 +215,7 @@ test('het accent in de appnaam volgt de tekstkleur van een clubkleur, niet het v
 });
 
 test('de kopstrook staat buiten <main> en blijft bovenaan bij het scrollen', () => {
-  assert.ok(html.indexOf('<header class="topbalk">') < html.indexOf('<main>'));
+  assert.ok(html.indexOf('<header class="topbalk">') < html.indexOf('<main id="inhoud"'));
   const css = lees('../public/stijl.css');
   // 0.71.0: het stuk naast het uur en de batterij krijgt de kleur van de pagina, niet die van de balk.
   assert.match(css, /\.topbalk::before \{[^}]*inset: env\(safe-area-inset-top\) 0 0;[^}]*var\(--topbalk-achtergrond/);

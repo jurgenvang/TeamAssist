@@ -6,7 +6,7 @@
   :root {
     --inkt: #17191c;
     --achtergrond: #ffffff;
-    --gedempt: #6b7076;
+    --gedempt: #5f646a;
     --lijn: #e3e5e8;
     --accent: #a4232b;
     --vlak: #f6f7f8;
@@ -24,7 +24,7 @@
   [data-modus="donker"] {
     --inkt: #eceef0;
     --achtergrond: #17191c;
-    --gedempt: #9a9fa5;
+    --gedempt: #a3a8ae;
     --lijn: #33363a;
     --vlak: #202226;
     --fout-vlak: #3a2020;
@@ -33,7 +33,7 @@
     [data-modus="systeem"] {
       --inkt: #eceef0;
       --achtergrond: #17191c;
-      --gedempt: #9a9fa5;
+      --gedempt: #a3a8ae;
       --lijn: #33363a;
       --vlak: #202226;
       --fout-vlak: #3a2020;
@@ -522,9 +522,9 @@ details.deel > summary { padding: .5rem 0; }
   position: absolute;
   top: -4px;
   right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
   border: 0;
   border-radius: 999px;
   background: #b4231f;
@@ -641,7 +641,9 @@ textarea {
 .wed[data-status="ja"], .wed[data-toestand="open"] { border-left-color: var(--amber); }
 .wed[data-status="nee"], .wed[data-toestand="nee"] { border-left-color: var(--rood); }
 .wed[data-toegewezen="1"], .wed[data-toestand="ja"] { border-left-color: var(--groen); }
-.wed[data-toestand="weg"] { opacity: .65; }
+/* Geen doorschijnendheid: dan zijn de letters te flets om te lezen (C22, 0.88.0). */
+.wed[data-toestand="weg"] { border-style: dashed; box-shadow: none; }
+.wed[data-toestand="weg"] .wed-ploegen, .wed[data-toestand="weg"] .wed-datum { color: var(--gedempt); }
 .wed-datum { text-align: center; font-variant-numeric: tabular-nums; padding-top: .1rem; }
 .wed-datum .dag { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gedempt); }
 .wed-datum .nr { display: block; font-size: 1.5rem; font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
@@ -714,9 +716,10 @@ ul.lijst li.fout b { color: var(--accent); }
 .ref-plaats.gevuld.ik { background: var(--groen); }
 .ref-plaats.gevuld a { color: #fff; }
 .ref-plaats .contact { margin-left: auto; display: flex; gap: .5rem; }
+.ref-plaats.gevuld .contact { color: inherit; }
 .ref-plaats.leeg { border: 1px dashed var(--lijn); color: var(--gedempt); font-style: italic; }
 .ref-nr { font-size: .6rem; font-weight: 700; letter-spacing: .06em; border-radius: 3px; padding: .1rem .25rem; font-style: normal; }
-.ref-plaats.gevuld .ref-nr { background: rgba(255,255,255,.2); }
+.ref-plaats.gevuld .ref-nr { background: rgba(0,0,0,.2); }
 .ref-plaats.leeg .ref-nr { background: var(--vlak); color: var(--inkt); }
 /* Het kruisje om vrij te geven, zoals in YOAssist: geen knop met een rand,
    maar een gedempt teken in de balk zelf. */
@@ -758,7 +761,6 @@ ul.lijst li.fout b { color: var(--accent); }
 .vinkregel { display: flex; align-items: center; gap: .5rem; }
 .vinkregel input { width: auto; margin: 0; }
 /* Een training afgelasten of verplaatsen, onder haar eigen kaart (0.56.0). */
-.wed[data-toestand="weg"]:has(.wijzigvak:not([hidden])) { opacity: 1; }
 .wed[data-toestand="weg"] .gaat-niet-door { color: var(--inkt); font-weight: 600; }
 .wijzigvak { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .88rem; }
 .wijzigvak .velden { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -795,7 +797,7 @@ ul.lijst li.fout b { color: var(--accent); }
 .sectie-kop.aandacht { border-bottom-color: var(--rood); }
 .ov.probleem { border-left-color: var(--rood); }
 .ov.compleet { border-left-color: var(--groen); }
-.ov.buiten { opacity: .7; }
+.ov.buiten { border-style: dashed; box-shadow: none; }
 .ov.voorbij { background: var(--vlak); }
 .ov-kop { overflow-wrap: anywhere; }
 .ov-regel { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: .3rem 0; }
@@ -1162,4 +1164,12 @@ body.website main { max-width: none; padding: .5rem; margin: 0; }
 #rondleidinginhoud { min-height: 9rem; }
 #rondleidinginhoud li { margin: .4rem 0; }
 #rondleidingkop:focus { outline: none; }
-#overscherm a { color: inherit; }
+main a { color: var(--inkt); }
+
+/* Wie met het toetsenbord werkt, ziet altijd waar hij is; wie last heeft van beweging, krijgt er geen (C22, 0.88.0). */
+:focus-visible { outline: 3px solid var(--blauw-tekst); outline-offset: 2px; }
+.topbalk :focus-visible { outline-color: #fff; }
+.paneel-kop h2:focus { outline: none; }
+.naar-inhoud { position: absolute; left: -999rem; }
+.naar-inhoud:focus { left: .5rem; top: .5rem; z-index: 99; background: #fff; color: #17181c; padding: .6rem .9rem; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

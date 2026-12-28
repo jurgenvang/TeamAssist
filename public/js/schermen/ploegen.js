@@ -40,7 +40,7 @@ export async function laadPloegen() {
   el('ploegenlijf').innerHTML = ploegen
     .map(
       (p) => `<tr>
-        <td class="enkel-beheer"><input type="checkbox" data-guid="${veilig(p.guid)}" ${p.gevolgd ? 'checked' : ''}></td>
+        <td class="enkel-beheer"><input type="checkbox" aria-label="${veilig(p.naam)} volgen" data-guid="${veilig(p.guid)}" ${p.gevolgd ? 'checked' : ''}></td>
         <td>${veilig(p.categorie ?? '?')}</td>
         <td><button type="button" class="alslink" data-toon="${veilig(p.guid)}">${veilig(p.naam)}</button></td>
         <td class="ploegen">${p.bij_bond ? '' : 'niet meer bij de bond'}</td>

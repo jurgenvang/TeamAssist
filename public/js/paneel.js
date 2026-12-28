@@ -9,17 +9,38 @@
 import { el } from './hulp.js';
 
 let open = null;
+let vandaan = null; // waar je was, om er weer naartoe te gaan
 const bijSluiten = new Map();
 
 /** Opent het paneel met dit id en sluit wat er openstond. */
 export function openPaneel(id) {
   if (open && open !== id) sluitPaneel();
+  if (!open) vandaan = document.activeElement ?? null;
   const paneel = el(id);
   paneel.hidden = false;
   paneel.scrollTop = 0;
   el('paneelachtergrond').hidden = false;
   document.body.classList.add('paneel-open');
   open = id;
+  // Wie niet met de muis werkt, begint in het paneel en niet erachter (C22, 0.88.0).
+  const kop = paneel.querySelector?.('.paneel-kop h2');
+  if (kop) {
+    kop.tabIndex = -1;
+    kop.focus({ preventScroll: true });
+  }
+}
+
+/** Tab blijft in het paneel: wat erachter staat, is niet te bedienen. */
+function houBinnen(e) {
+  if (!open || e.key !== 'Tab') return;
+  const kan = [...el(open).querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
+  if (!kan.length) return;
+  const [eerste, laatste] = [kan[0], kan.at(-1)];
+  const nu = document.activeElement;
+  const terug = e.shiftKey && (nu === eerste || !kan.includes(nu));
+  if (!terug && (e.shiftKey || nu !== laatste)) return;
+  e.preventDefault();
+  (terug ? laatste : eerste).focus();
 }
 
 export function sluitPaneel() {
@@ -29,6 +50,9 @@ export function sluitPaneel() {
   el('paneelachtergrond').hidden = true;
   document.body.classList.remove('paneel-open');
   open = null;
+  // Uit het naammenu is die knop intussen verborgen: dan naar de knop van het menu.
+  if (vandaan && vandaan !== document.body) (vandaan.offsetParent ? vandaan : el('naammenuknop'))?.focus?.({ preventScroll: true });
+  vandaan = null;
   bijSluiten.get(id)?.();
 }
 
@@ -49,5 +73,6 @@ export function koppelPanelen() {
   el('paneelachtergrond').addEventListener('click', sluitPaneel);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') sluitPaneel();
+    else houBinnen(e);
   });
 }

@@ -472,6 +472,14 @@ el('naammenuknop').addEventListener('click', () => {
   menu.hidden = !open;
   el('naammenuknop').setAttribute('aria-expanded', String(open));
 });
+// Een menu bedien je met de pijltjes (C22, 0.88.0).
+el('topbalkik').addEventListener('keydown', (e) => {
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key) || el('naammenu').hidden) return;
+  const items = [...el('naammenu').querySelectorAll('[role="menuitem"]')].filter((x) => !x.hidden);
+  const i = items.indexOf(document.activeElement);
+  items[e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length : i) - 1].focus();
+  e.preventDefault();
+});
 // Escape sluit het menu, zoals het een paneel sluit.
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !el('naammenu').hidden) sluitNaammenu();

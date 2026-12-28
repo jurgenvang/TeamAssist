@@ -254,6 +254,6 @@ test('het tabblad Ploegen haalt zijn lijst bij /api/ploegen, en biedt een coach 
   // Wat systeem.beheren vraagt, draagt de klasse: volgen, reeksen aanmaken,
   // ophalen bij de bond.
   assert.match(html, /<div class="enkel-beheer">\s*<h3>Wedstrijden van deze ploeg<\/h3>\s*<form><button type="button" class="stil" id="wedstrijdensync">/);
-  assert.match(html, /<form class="enkel-beheer">\s*<select id="reeksweekdag">/);
+  assert.match(html, /<form class="enkel-beheer">\s*<select id="reeksweekdag" aria-label="Weekdag">/);
   assert.match(html, /<div data-recht="leden.beheren">\s*<h3>Sjabloon/);
 });

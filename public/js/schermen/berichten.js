@@ -81,7 +81,7 @@ export async function toonBerichten() {
       (b) => `
       <article class="bericht${b.gelezen ? '' : ' ongelezen'}" data-id="${b.id}">
         <div class="bericht-kop">
-          ${b.gelezen ? '' : '<span class="bericht-stip" aria-label="ongelezen"></span>'}
+          ${b.gelezen ? '' : '<span class="bericht-stip" role="img" aria-label="ongelezen"></span>'}
           <strong>${veilig(b.onderwerp)}</strong>
           <span class="klein bericht-tijd">${veilig(datumTekst(b.verzonden))}</span>
           ${
