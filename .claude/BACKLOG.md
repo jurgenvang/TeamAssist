@@ -150,6 +150,8 @@ Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
 is afgesloten, en niet in een druk weekend.
 
 ### Klaar om te bouwen
+- **0.88.0 bundelt alles wat goedgekeurd is** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
+  S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand. Stand per punt: onderaan dit blok.
 - **Doorloop van de online backlog met Jurgen**, begonnen op 28 december 2026. Per punt zijn keuze; de nummers zijn die van de online backlog.
   - **M16** nieuw adres `leuvenbears.clubassist.org`: nu, als eerste. Gebouwd in 0.78.0, samen met S29.
   - **M13** wedstrijd verplaatst door de bond: spelers en ouders krijgen altijd bericht. Andere dag: de antwoorden vervallen en de app vraagt
