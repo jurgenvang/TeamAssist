@@ -1730,4 +1730,14 @@ Wie op de mail antwoordt, schrijft naar jou: {}. De ploeg ziet dat adres dus.|Un
 Verstuurd dit seizoen|Envoyés cette saison|Sent this season
 Opnieuw gebruiken|Réutiliser|Use again
 Verstuurd met TeamAssist aan {}. Een antwoord op deze mail gaat naar {}.|Envoyé avec TeamAssist à {}. Une réponse à cet e-mail parvient à {}.|Sent with TeamAssist to {}. A reply to this email goes to {}.
+Wie is er wanneer weg?|Qui est absent et quand ?|Who is away and when?
+Er|Là|Here
+Laat|Tard|Late
+Tegelijk met|En même temps que|At the same time as
+Alle wedstrijden van dit seizoen|Tous les matchs de cette saison|All games of this season
+Er zijn nog geen wedstrijden bekend.|Aucun match n'est encore connu.|No games are known yet.
+Al enkele keren niet gezien, zonder bericht:|Pas vu depuis plusieurs fois, sans nouvelles :|Not seen for several sessions, without word:
+{}. Vraag eens hoe het gaat.|{}. Demandez comment ça va.|{}. Ask how things are going.
+{} ({} keer na elkaar)|{} ({} fois de suite)|{} ({} times in a row)
+Niemand meldde zich af voor de komende weken.|Personne ne s'est désinscrit pour les prochaines semaines.|Nobody has reported an absence for the coming weeks.
 `;

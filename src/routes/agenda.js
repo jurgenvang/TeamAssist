@@ -73,6 +73,34 @@ export function markeerBotsingen(items) {
   return items;
 }
 
+/** Hoe lang iets duurt als er geen einduur bekend is: een wedstrijd, met wat erbij komt. */
+const DUUR = 105;
+const minuten = (uur) => { const [u, m] = String(uur).split(':').map(Number); return u * 60 + m; };
+const eindeVan = (it) => (it.einde && it.einde > it.uur ? minuten(it.einde) : minuten(it.uur) + DUUR);
+/** Moet iemand hier zijn? Wie afwezig is, uitgesloten of niet geselecteerd, niet. */
+const moetErZijn = (it) => !GAAT_NIET_DOOR.includes(it.status) && !it.forfait && !it.uitgesloten && it.geselecteerd !== false && it.opgave_status !== 'afwezig' && Boolean(it.uur);
+
+/**
+ * Twee kinderen op hetzelfde moment ergens anders (S53, 0.93.0): dan moet een ouder iets
+ * regelen. Enkel tussen kinderen, en niet als het in dezelfde zaal is. Een stage van
+ * enkele dagen telt niet mee: die zou bij elke training die week staan.
+ */
+export function markeerTegelijk(items) {
+  const kinderen = items.filter((it) => !it.voor.ik && !it.tot && moetErZijn(it));
+  for (const it of items) it.tegelijk = [];
+  for (let i = 0; i < kinderen.length; i += 1) {
+    for (let k = i + 1; k < kinderen.length; k += 1) {
+      const [a, b] = [kinderen[i], kinderen[k]];
+      if (a.datum !== b.datum || a.voor.id === b.voor.id) continue;
+      if ((a.acc && a.acc === b.acc) || (a.locatie && a.locatie === b.locatie)) continue;
+      if (minuten(a.uur) >= eindeVan(b) || minuten(b.uur) >= eindeVan(a)) continue;
+      a.tegelijk.push({ wie: b.voor.kort, wat: korteNaam(b), waar: b.locatie ?? null });
+      b.tegelijk.push({ wie: a.voor.kort, wat: korteNaam(a), waar: a.locatie ?? null });
+    }
+  }
+  return items;
+}
+
 function korteNaam(it) {
   const wat = { training: 'training', wedstrijd: 'wedstrijd', fluiten: 'fluiten', activiteit: it.ploeg, taak: it.taak_naam?.toLowerCase() ?? 'taak' }[it.soort];
   return `${wat} om ${it.uur}${it.ploeg && it.soort !== 'activiteit' ? ` (${it.ploeg})` : ''}`;
@@ -351,6 +379,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.voor.naam.localeCompare(b.voor.naam));
 
   markeerBotsingen(items);
+  markeerTegelijk(items);
   const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
   // Wat de begeleiding erbij schreef (S52, 0.93.0).
   if (metPloeg) {

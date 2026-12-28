@@ -47,7 +47,7 @@ export function onthoud(soort, lijst) {
 export const gekendeTraining = (id) => gekend.training.get(id);
 
 const REDENEN = { ziek: 'ziek', gekwetst: 'gekwetst', ander: 'andere reden' };
-const STANDEN = [['aanwezig', 'Aanwezig', 'ja'], ['te_laat', 'Te laat', 'laat'], ['afwezig', 'Afwezig', 'nee']];
+const STANDEN = [['aanwezig', 'Aanwezig', 'ja', 'Er'], ['te_laat', 'Te laat', 'laat', 'Laat'], ['afwezig', 'Afwezig', 'nee', 'Niet']];
 
 /** Wat de speler of ouder zelf liet weten, als tekst. */
 export function antwoordTekst(s) {
@@ -59,19 +59,20 @@ export function antwoordTekst(s) {
 }
 
 /**
- * Eén speler: de naam met zijn antwoord, en drie knoppen om aan te tikken wie er
- * is (0.58.0). Tot dan was dat een keuzelijst per speler: twee tikken en een
- * menu, met vijftien kinderen die binnenlopen.
+ * Eén speler op één regel (S55, 0.93.0): links de naam met zijn antwoord, rechts drie
+ * knoppen om aan te tikken wie er is. Zo past een ploeg van twaalf op één scherm. Uitsluiten
+ * is zeldzaam en ernstig: dat zit achter een tik op de naam.
  */
 export function spelerRij(s, mag) {
   const naam = `${veilig(s.voornaam)} ${veilig(s.achternaam)}`;
   const soort = s.uitgesloten || s.opgave_status === 'afwezig' ? 'nee' : s.opgave_status === 'aanwezig' ? 'ja' : '';
+  const tekst = `<span>${naam}</span><span class="klein" data-kleur="${soort}">${veilig(antwoordTekst(s))}</span>`;
   return `<li class="aanwezig-rij" data-persoon="${veilig(s.id)}">
-    <div class="aanwezig-naam"><span>${naam}</span><span class="klein" data-kleur="${soort}">${veilig(antwoordTekst(s))}</span></div>
+    ${mag.uitsluiten ? `<button type="button" class="aanwezig-naam" data-speler-meer aria-expanded="false">${tekst}</button>` : `<div class="aanwezig-naam">${tekst}</div>`}
     ${mag.vaststellen ? `<div class="aanwezig-knoppen" role="group" aria-label="${naam}">${STANDEN.map(
-      ([waarde, tekst, kleur]) => `<button type="button" class="keuze" data-keuze="${kleur}" data-stand="${waarde}" aria-pressed="${s.vaststelling_status === waarde}">${tekst}</button>`
+      ([waarde, heel, kleur, kort]) => `<button type="button" class="keuze" data-keuze="${kleur}" data-stand="${waarde}" aria-label="${heel}" title="${heel}" aria-pressed="${s.vaststelling_status === waarde}">${kort}</button>`
     ).join('')}</div>` : s.vaststelling_status ? `<p class="klein">Vastgesteld: ${veilig(s.vaststelling_status.replace('_', ' '))}</p>` : ''}
-    ${mag.uitsluiten ? `<button type="button" class="alslink klein" data-uitsluiten="${s.uitgesloten ? 'terug' : 'uit'}">${s.uitgesloten ? 'Uitsluiting terugdraaien' : 'Uitsluiten'}</button>` : ''}
+    ${mag.uitsluiten ? `<div class="aanwezig-meer" hidden><button type="button" class="alslink" data-uitsluiten="${s.uitgesloten ? 'terug' : 'uit'}">${s.uitgesloten ? 'Uitsluiting terugdraaien' : 'Uitsluiten'}</button></div>` : ''}
   </li>`;
 }
 
@@ -213,7 +214,11 @@ export function koppelAanwezigheid() {
     const knop = e.target.closest('button');
     const rij = knop?.closest('[data-persoon]');
     if (!rij) return;
-    if (knop.dataset.stand) tikAan(rij, knop);
+    if ('spelerMeer' in knop.dataset) {
+      const meer = rij.querySelector('.aanwezig-meer');
+      meer.hidden = !meer.hidden;
+      knop.setAttribute('aria-expanded', String(!meer.hidden));
+    } else if (knop.dataset.stand) tikAan(rij, knop);
     else if (knop.dataset.uitsluiten) sluitUit(rij, knop);
   });
   el('iedereenaanwezig').addEventListener('click', iedereen);

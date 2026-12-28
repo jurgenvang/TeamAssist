@@ -209,7 +209,7 @@ test('één speler aan de zaal: ontsmet, met zijn antwoord, en enkel de knoppen 
   const s = { id: 'p', voornaam: '<b>', achternaam: 'X', opgave_status: 'afwezig', opgave_reden: 'ziek', opgave_toelichting: '<i>', vaststelling_status: 'te_laat' };
   const h = spelerRij(s, { vaststellen: true, uitsluiten: true });
   assert.doesNotMatch(h, /<b>|<i>/);
-  assert.match(h, /data-stand="te_laat" aria-pressed="true"/);
+  assert.match(h, /data-stand="te_laat"[^>]* aria-pressed="true"/);
   assert.equal(h.match(/aria-pressed="false"/g).length, 2);
   assert.match(h, /data-uitsluiten="uit"/);
   assert.match(spelerRij({ ...s, uitgesloten: 1 }, { uitsluiten: true }), /data-uitsluiten="terug"/);

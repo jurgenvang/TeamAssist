@@ -907,12 +907,13 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 
 /* Wie is er? Drie knoppen per speler, groot genoeg voor een duim. */
 .aanwezigheden { list-style: none; margin: 1rem 0; padding: 0; }
-.aanwezig-rij { padding: .7rem 0; border-bottom: 1px solid var(--lijn); }
-.aanwezig-naam { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; font-weight: 600; }
-.aanwezig-naam .klein { font-weight: 400; }
-.aanwezig-knoppen { display: flex; gap: .4rem; margin: .45rem 0 .2rem; }
-.aanwezig-knoppen button { min-height: 44px; margin: 0; width: auto; }
-.aanwezig-rij > .alslink { min-height: 32px; font-size: .8rem; color: var(--gedempt); }
+.aanwezig-rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .6rem; padding: .2rem 0; border-bottom: 1px solid var(--lijn); }
+.aanwezig-naam { display: flex; flex-direction: column; justify-content: center; min-height: 40px; padding: 0; margin: 0; width: auto; background: none; border: 0; color: inherit; font: inherit; font-weight: 600; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.aanwezig-naam .klein { font-weight: 400; margin: 0; }
+.aanwezig-knoppen { display: flex; gap: .3rem; }
+.aanwezig-knoppen button { flex: 0 0 auto; min-width: 46px; min-height: 40px; margin: 0; padding: .2rem .3rem; width: auto; }
+.aanwezig-meer { grid-column: 1 / -1; padding-bottom: .3rem; }
+.aanwezig-meer .alslink { min-height: 36px; font-size: .85rem; }
 .keuze[data-keuze='laat'][aria-pressed='true'] { background: var(--amber-zacht); border-color: var(--amber); color: var(--amber-tekst); }
 #selectielijf .vinkregel { min-height: 44px; }
 .lijst-rijen { list-style: none; margin: .5rem 0 1rem; padding: 0; }
@@ -1246,6 +1247,11 @@ button.meldkeuze[aria-pressed="true"] { border-color: var(--accent); box-shadow:
 .dag-dicht { color: var(--inkt); }
 .eerst-label { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .4rem; border-radius: 4px; background: var(--inkt); color: var(--achtergrond); }
 
+/* Twee kinderen tegelijk (S53): een ouder moet kiezen of iets regelen. */
+.tegelijk { margin: .4rem 0 0; padding: .3rem .5rem; border-radius: 6px; background: var(--amber-zacht); color: var(--amber-tekst); font-size: .85rem; }
+[data-modus="donker"] .tegelijk { color: var(--inkt); }
+.ploegseizoen { margin: .6rem 0; }
+.stil-weg { margin: 0 0 1rem; padding: .5rem .8rem; border-left: 3px solid var(--amber); background: var(--vlak); }
 /* Vanuit een bericht naar deze kaart gestuurd (S48). */
 .wed[data-wijs] { outline: 2px solid var(--inkt); outline-offset: 2px; }
 .nota { margin: .4rem 0 0; padding: .35rem .6rem; border-left: 3px solid var(--lijn); white-space: pre-line; overflow-wrap: anywhere; font-size: .92rem; }

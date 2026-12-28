@@ -5,6 +5,7 @@
 // race tussen ploegen om de goede uren. Binnen zijn toegewezen blok verfijnt
 // een coach wel het uur van zijn eigen reeks.
 
+import { stilWeg } from './aanwezigheid-overzicht.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -260,6 +261,8 @@ export async function trainingenTonen(ctx) {
     .first();
 
   return json({
+    // Wie al enkele keren wegbleef zonder iets te zeggen (S56, 0.93.0): voor coach en coördinator.
+    stil: rechten.mag('team.aanwezigheid.vaststellen', team) ? await stilWeg(db, team, seizoen.code) : [],
     trainingen: rijen.results ?? [],
     mag,
     vraagt: { training: vraagt?.training === 1, wedstrijd: vraagt?.wedstrijd === 1 },

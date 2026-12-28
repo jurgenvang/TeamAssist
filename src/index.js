@@ -24,7 +24,7 @@ import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
 import { vervoerTonen, vervoerAuto, vervoerPlaats } from './routes/vervoer.js';
 import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelasten } from './routes/activiteiten.js';
-import { ploeggenoten } from './routes/ploeggenoten.js';
+import { ploeggenoten, ploegSeizoen } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
 import { voorkeurenBewaren } from './routes/voorkeuren.js';
 import { gegevensTonen, gegevensBewaren, toestemmingZetten, emailCode, emailWijzigen, inzage, vraagAanClub } from './routes/mijngegevens.js';
@@ -52,7 +52,7 @@ import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
 import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
 import { ploegInstellingenTonen, ploegInstellingenBewaren } from './routes/admin/ploeginstellingen.js';
 import { herinneren } from './routes/admin/herinneren.js';
-import { aanwezigheidBestand, aanwezigheidOverzicht, ploegenOpkomst } from './routes/admin/aanwezigheid-overzicht.js';
+import { aanwezigheidBestand, aanwezigheidOverzicht, ploegenOpkomst, wieIsWeg } from './routes/admin/aanwezigheid-overzicht.js';
 import { externeAanduidingen, kalender, agendaLink } from './officials/extern.js';
 import { officialsVoorkeurenTonen, officialsVoorkeurenBewaren } from './officials/voorkeuren.js';
 import { clubOverzicht } from './officials/overzicht.js';
@@ -352,6 +352,7 @@ export const ROUTES = [
   // route.recht, de route geeft enkel de ploegen die iemand begeleidt.
   { methode: 'GET', pad: '/api/ploegen', doe: ploegenLijst },
   // De namen van de ploeg voor wie erin zit (T23): speler, ouder, begeleiding.
+  { methode: 'GET', pad: '/api/ploeg/seizoen', recht: 'team.spelers.namen', team: (request) => new URL(request.url).searchParams.get('team'), doe: ploegSeizoen },
   {
     methode: 'GET',
     pad: '/api/ploeg/namen',
@@ -559,8 +560,9 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: aanwezigheidBestand,
   },
+  { methode: 'GET', pad: '/api/admin/aanwezigheid/weg', recht: 'team.aanwezigheid.bekijken', team: (request) => new URL(request.url).searchParams.get('team'), doe: wieIsWeg },
   // Geen route.recht: de route geeft enkel de ploegen die iemand begeleidt.
-  { methode: 'GET', pad: '/api/admin/aanwezigheid/ploegen', doe: ploegenOpkomst },
+  { methode: 'GET', pad: '/api/admin/aanwezigheid/ploegen', doe: ploegenOpkomst, wieIsWeg },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/vaststellen', doe: vaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/iedereen', doe: iedereenVaststellen },
   { methode: 'POST', pad: '/api/admin/aanwezigheid/herinneren', enkelZelf: true, doe: herinneren },

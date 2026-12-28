@@ -14,6 +14,7 @@
 
 import { json, fout } from '../lib/http.js';
 import { isMinderjarig } from '../lib/namens.js';
+import { wedstrijdbladUrl } from '../officials/routes.js';
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 
@@ -87,4 +88,26 @@ export async function ploeggenoten(ctx) {
     })),
     begeleiding: [...begeleiding.values()],
   });
+}
+
+/**
+ * GET /api/ploeg/seizoen?team=… — alle wedstrijden van de ploeg dit seizoen, met de
+ * uitslagen (S54, 0.93.0). Voor wie in de ploeg zit; in Mijn agenda staat enkel wat nog komt.
+ */
+export async function ploegSeizoen(ctx) {
+  const { db, request, seizoen } = ctx;
+  const guid = new URL(request.url).searchParams.get('team');
+  if (!guid) return fout(400, 'team ontbreekt');
+  const { results = [] } = await db
+    .prepare(
+      `SELECT w.wedstrijd_guid, w.datum, w.begin, w.thuis, w.tegenstander, w.locatie_tekst AS locatie, w.uitslag, w.status, o.forfait, coalesce(t.naam_kort, t.naam) AS ploeg
+         FROM wedstrijden w
+         JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
+         LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
+        WHERE w.team_guid = ? AND w.seizoen = ? AND w.bij_bond = 1
+        ORDER BY w.datum, w.begin`
+    )
+    .bind(guid, seizoen.code)
+    .all();
+  return json({ wedstrijden: results.map(({ wedstrijd_guid, thuis, ...w }) => ({ ...w, thuis: thuis === 1, blad: wedstrijdbladUrl(wedstrijd_guid) })) });
 }

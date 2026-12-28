@@ -8,6 +8,7 @@
 import { api } from '../api.js';
 import { belLink } from '../contact.js';
 import { el, veilig } from '../hulp.js';
+import { gaatNietDoor, gegroepeerd, kaart, netteUitslag, statusRegel } from '../kaart.js';
 import { internationaal } from '../officials-hulp.js';
 
 const FUNCTIES = { COACH: 'coach', COORD: 'coördinator', PLOEGV: 'ploegverantwoordelijke' };
@@ -18,6 +19,7 @@ export function toonMijnPloegen(ploegen) {
       (p) => `<details data-ploeg="${veilig(p.guid)}">
         <summary>${p.categorie ? `<span class="cat">${veilig(p.categorie)}</span> ` : ''}${veilig(p.naam)}</summary>
         <div class="ploegnamen"></div>
+        <details class="ploegseizoen" data-seizoen="${veilig(p.guid)}"><summary>Alle wedstrijden van dit seizoen</summary><div class="seizoenlijst"></div></details>
       </details>`
     )
     .join('');
@@ -35,6 +37,38 @@ export function namenHtml({ spelers, begeleiding }) {
   return `<h4>Begeleiding</h4>${staf.length ? lijst(staf) : '<p class="klein">Nog niemand.</p>'}
     <h4>Spelers <span class="klein">${spelers.length}</span></h4>${spelers.length ? lijst(spelers.map(speler)) : '<p class="klein">Nog niemand.</p>'}
     <p class="klein">${gedeeld ? 'Een nummer staat er enkel bij wie dat zelf koos.' : 'Hier staan geen telefoonnummers.'} Je eigen nummer delen kan bij Mijn gegevens.</p>`;
+}
+
+/** 'gewonnen', 'verloren' of 'gelijk' voor de eigen ploeg; de uitslag van de bond staat altijd thuis–uit. */
+export function afloop(w) {
+  const m = /^(\d+)-(\d+)$/.exec(netteUitslag(w.uitslag) ?? '');
+  if (!m || w.forfait) return null;
+  const saldo = (Number(m[1]) - Number(m[2])) * (w.thuis ? 1 : -1);
+  return saldo > 0 ? 'gewonnen' : saldo < 0 ? 'verloren' : 'gelijk';
+}
+
+/** Alle wedstrijden per maand, met bovenaan hoe het seizoen loopt (S54, 0.93.0). */
+export function seizoenHtml(wedstrijden) {
+  if (!wedstrijden.length) return '<p class="klein">Er zijn nog geen wedstrijden bekend.</p>';
+  const tel = (wat) => wedstrijden.filter((w) => afloop(w) === wat).length;
+  const [winst, verlies, gelijk] = [tel('gewonnen'), tel('verloren'), tel('gelijk')];
+  const RAND = { gewonnen: 'ja', verloren: 'nee' };
+  const stand = [[winst, 'gewonnen'], [verlies, 'verloren'], [gelijk, 'gelijk']].filter(([n, w]) => n || w !== 'gelijk').map(([n, w]) => `<b>${n}</b> ${w}`).join(' · ');
+  return `${winst + verlies + gelijk ? `<p>${stand}</p>` : ''}${gegroepeerd(wedstrijden, (w) => {
+    const uit = afloop(w);
+    return kaart({
+      datum: w.datum, uur: w.begin, ploeg: w.ploeg, tegenstander: w.tegenstander, thuis: w.thuis, locatie: w.locatie, blad: w.blad, uitslag: w.uitslag, forfait: w.forfait,
+      toestand: gaatNietDoor(w) || w.forfait ? 'weg' : RAND[uit] ?? null, inhoud: statusRegel(w) + (uit ? `<p class="klein">${uit}</p>` : ''),
+    });
+  }, { per: 'maand' })}`;
+}
+
+async function laadSeizoen(blok) {
+  const vak = blok.querySelector('.seizoenlijst');
+  vak.innerHTML = '<p class="klein">Ophalen…</p>';
+  const uit = await api(`/api/ploeg/seizoen?team=${encodeURIComponent(blok.dataset.seizoen)}`);
+  if (uit.status === 200) blok.dataset.geladen = '1';
+  vak.innerHTML = uit.status === 200 ? seizoenHtml(uit.body.wedstrijden) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`)}</p>`;
 }
 
 async function laadNamen(blok) {
@@ -56,7 +90,7 @@ export function koppelMijnPloegen() {
     'toggle',
     (e) => {
       const blok = e.target;
-      if (blok.open && !blok.dataset.geladen) laadNamen(blok);
+      if (blok.open && !blok.dataset.geladen) (blok.dataset.seizoen ? laadSeizoen : laadNamen)(blok);
     },
     true
   );

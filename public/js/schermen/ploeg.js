@@ -8,7 +8,7 @@
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { stap, stapKlaar } from '../terug.js';
-import { gegroepeerd, afspraakRegel, gaatNietDoor } from '../kaart.js';
+import { gegroepeerd, afspraakRegel, dagTitel, gaatNietDoor } from '../kaart.js';
 import { lijst } from './agenda.js';
 import { activiteitKaart, onthoud, gekendeTraining, toonAanwezigheid } from './aanwezigheid-beheer.js';
 import { openWijzigen } from './training-wijzigen.js';
@@ -46,6 +46,8 @@ export async function openPloeg(ploeg, { terug = true, ploegwerking = true } = {
   el('ploegterug').hidden = !terug;
   for (const id of ['programmamelding', 'instellingenmelding', 'reeksenmelding', 'wedstrijdenplan', 'sjabloonplan']) el(id).hidden = true;
   el('programmalijst').innerHTML = '';
+  el('stilweg').innerHTML = '';
+  el('wieweg').open = false;
   // Pas zichtbaar als het programma zegt dat je het mag.
   el('deelknopbericht').hidden = true;
   el('spelerslijst').innerHTML = '';
@@ -105,10 +107,26 @@ export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten 
     (voorbij.length ? `<details class="voorbij"><summary>Voorbij <span class="aantal">${voorbij.length}</span></summary>${gegroepeerd(voorbij, teken)}</details>` : '');
 }
 
+/** Wie al enkele keren wegbleef zonder iets te zeggen (S56, 0.93.0): een vraag, geen verwijt. */
+export const stilHtml = (stil = []) => (stil.length
+  ? `<p class="stil-weg"><b>Al enkele keren niet gezien, zonder bericht:</b> ${stil.map((s) => `${veilig(s.naam)} (${Number(s.keer)} keer na elkaar)`).join(', ')}. Vraag eens hoe het gaat.</p>` : '');
+
+const eenDag = (iso) => veilig(dagTitel(iso));
+/** Wie er wanneer weg is (C51, 0.93.0). */
+export function wegHtml({ periodes, los }) {
+  if (!periodes.length && !los.length) return '<p class="klein">Niemand meldde zich af voor de komende weken.</p>';
+  const rijen = [
+    ...periodes.map((p) => ({ op: p.van, html: `<b>${veilig(p.naam)}</b> <span class="klein">${p.van === p.tot ? eenDag(p.van) : `van ${eenDag(p.van)} tot en met ${eenDag(p.tot)}`}</span>` })),
+    ...los.map((l) => ({ op: l.datum, html: `<b>${veilig(l.naam)}</b> <span class="klein">${l.soort} van ${eenDag(l.datum)}</span>` })),
+  ].sort((a, b) => a.op.localeCompare(b.op));
+  return `<ul class="lijst-rijen">${rijen.map((r) => `<li>${r.html}</li>`).join('')}</ul>`;
+}
+
 function tekenProgramma() {
   const open = el('programmalijst').querySelector('details.voorbij')?.open;
   el('programmalijst').innerHTML = programmaHtml(staat.programma, { vandaag: new Date().toLocaleDateString('sv-SE'), alles: staat.alles });
   if (open) el('programmalijst').querySelector('details.voorbij').open = true;
+  el('stilweg').innerHTML = stilHtml(staat.programma.stil);
 }
 
 export async function laadProgramma() {
@@ -230,6 +248,14 @@ export function koppelPloeg({ terug }) {
     if (!el('selectieaan').checked || keuze.value === '' || Number(keuze.value) >= 48) return;
     keuze.value = '48';
     toon('instellingenmelding', 'Het antwoorden voor een wedstrijd staat nu op 2 dagen ervoor, zodat je op tijd weet wie kan. Pas het aan als je dat anders wil, en bewaar.');
+  });
+  el('wieweg').addEventListener('toggle', async () => {
+    if (!el('wieweg').open) return;
+    const team = huidigePloeg();
+    el('wieweglijst').innerHTML = '<p class="klein">Ophalen…</p>';
+    const uit = await api(`/api/admin/aanwezigheid/weg?team=${encodeURIComponent(team)}`);
+    if (team !== huidigePloeg()) return;
+    el('wieweglijst').innerHTML = uit.status === 200 ? wegHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
   });
   el('lostraining').addEventListener('click', () => {
     // De melding van een vorige wijziging gaat over iets anders.

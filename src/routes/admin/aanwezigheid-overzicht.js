@@ -17,6 +17,8 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, plusDagen } from '../../lib/klok.js';
 
+const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
+
 const leeg = () => ({ gekend: 0, aanwezig: 0, te_laat: 0, verwittigd: 0, niet_verwittigd: 0, uitgesloten: 0, niet_geselecteerd: 0, onbekend: 0 });
 
 /** Telt één activiteit bij een speler. Zuiver, zodat elke regel apart te testen is. */
@@ -81,6 +83,73 @@ async function ophalen(db, team, seizoen, nu) {
     rij: (a, p) => bij.get(`${a.soort}|${a.id}|${p.id}`),
     geselecteerd: (a, p) => !a.selectie || gekozen.has(`${a.id}|${p.id}`),
   };
+}
+
+/** Zo vaak na elkaar niet geweest zonder iets te laten weten: dan een teken voor de coach (S56, 0.93.0). */
+export const REEKS = 3;
+
+/**
+ * Hoeveel keer na elkaar was iemand er niet, zonder iets te laten weten? Van nu terug in de
+ * tijd. Wie verwittigde (ook met een langere afwezigheid) of er was, breekt de reeks. Waar
+ * niets ingevuld is, of waar iemand niet hoefde te zijn, telt niet mee en breekt niets.
+ */
+export function reeksGemist(voorbij, rijVan, geselecteerd = () => true) {
+  let n = 0;
+  for (const a of [...voorbij].sort((x, y) => `${y.datum} ${y.begin}`.localeCompare(`${x.datum} ${x.begin}`))) {
+    const t = tel(leeg(), rijVan(a), { geselecteerd: geselecteerd(a) });
+    if (t.niet_verwittigd) n += 1;
+    else if (t.gekend) break;
+  }
+  return n;
+}
+
+/** Wie dat nu is in deze ploeg: [{ naam, keer }]. Enkel voor coach en coördinator. */
+export async function stilWeg(db, team, seizoen, nu = new Date()) {
+  const { spelers, voorbij, rij, geselecteerd } = await ophalen(db, team, seizoen, nu);
+  return spelers.map((p) => ({ naam: volledig(p), keer: reeksGemist(voorbij, (a) => rij(a, p), (a) => geselecteerd(a, p)) })).filter((x) => x.keer >= REEKS);
+}
+
+/** Hoever vooruit het overzicht kijkt. */
+export const WEG_DAGEN = 70;
+
+/**
+ * GET /api/admin/aanwezigheid/weg?team= — wie is er wanneer weg (C51, 0.93.0)?
+ *
+ * De langere afwezigheden, en wie zich voor één activiteit afmeldde. Zonder reden: om
+ * een ploeg samen te stellen volstaat dat iemand er niet is.
+ */
+export async function wieIsWeg(ctx, { nu = new Date() } = {}) {
+  const { team, fout: mis } = ploegUit(ctx);
+  if (mis) return mis;
+  const { db, seizoen } = ctx;
+  const vandaag = brusselDatum(nu);
+  const tot = plusDagen(vandaag, WEG_DAGEN);
+  const leden = `JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0`;
+  const periodes = await db
+    .prepare(
+      `SELECT p.voornaam, p.achternaam, a.van, a.tot FROM team_spelers ts ${leden}
+         JOIN afwezigheden a ON a.persoon_id = ts.persoon_id
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND a.tot >= ? AND a.van <= ?
+        ORDER BY a.van, a.tot, lower(p.voornaam)`
+    )
+    .bind(team, seizoen.code, vandaag, tot)
+    .all();
+  const los = await db
+    .prepare(
+      `SELECT p.voornaam, p.achternaam, x.soort, x.datum, x.begin FROM team_spelers ts ${leden}
+         JOIN aanwezigheden a ON a.persoon_id = ts.persoon_id AND a.opgave_status = 'afwezig' AND a.afwezigheid_id IS NULL
+         JOIN (SELECT 'training' AS soort, id, datum, begin, status, team_guid FROM trainingen
+               UNION ALL SELECT 'wedstrijd', id, datum, begin, status, team_guid FROM wedstrijden WHERE bij_bond = 1) x
+           ON x.soort = a.soort AND x.id = a.activiteit_id AND x.team_guid = ts.team_guid
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND x.datum >= ? AND x.datum <= ? AND x.status NOT IN (${NIET_DOOR})
+        ORDER BY x.datum, x.begin, lower(p.voornaam)`
+    )
+    .bind(team, seizoen.code, vandaag, tot)
+    .all();
+  return json({
+    periodes: (periodes.results ?? []).map((r) => ({ naam: volledig(r), van: r.van, tot: r.tot })),
+    los: (los.results ?? []).map((r) => ({ naam: volledig(r), soort: r.soort, datum: r.datum, begin: r.begin })),
+  });
 }
 
 const volledig = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
@@ -149,7 +218,6 @@ export async function aanwezigheidBestand(ctx, { nu = new Date() } = {}) {
   });
 }
 
-const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
 export const WEKEN = 4;
 // Eén keer missen zegt niets. Drie trainingen na elkaar waarvan we iets weten, wel.
 const GENOEG = 3;

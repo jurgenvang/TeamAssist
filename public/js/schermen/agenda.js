@@ -254,6 +254,7 @@ function item(it, gezin) {
   if (it.soort === 'wedstrijd' && it.geselecteerd !== false && !it.uitgesloten && it.opgave_status !== 'afwezig') inhoud.push(afspraakRegel(it));
   inhoud.push(notaRegel(it));
   if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
+  if (it.tegelijk?.length) inhoud.push(it.tegelijk.map((t) => `<p class="tegelijk">Tegelijk met <b translate="no">${veilig(t.wie)}</b>: ${veilig(t.wat)}${t.waar ? `, <span translate="no">${veilig(t.waar)}</span>` : ''}</p>`).join(''));
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({
     soort: it.soort,
