@@ -263,7 +263,13 @@ const server = http.createServer(async (req, res) => {
   res.end(readFileSync(f));
 });
 await new Promise((r) => server.listen(Number(poort), r));
-globalThis.fetch = async () => { throw new TypeError('geen netwerk in het nazicht'); };
+// Enkel de ledenlijst van de bond, met verzonnen leden (S40, 0.90.0); de rest is er niet.
+const BONDSLEDEN = [['Noor', 'Peeters', 'G10'], ['Zoë', 'Van Ackerbroeck-Vandenbroucke', 'G10'], ['Bas', 'Claes', 'G10'], ['Lotte', 'Wouters', 'J12'], ['Rik', 'Lidmans', 'HSE', 'BVBLAL']]
+  .map(([vnaam, naam, cat, soort = 'BVBLSL'], i) => ({ relGuid: `NAZ${i}`, vnaam, naam, lidNr: `90${i}`, gebdat: '03-04-2017', mvo: 'M', cat, orgLMS: `${soort}, 01-07-2026`, teams: i === 2 ? [{ teamGuid: `${C}G12  1`, info: 'Speler' }] : [] }));
+globalThis.fetch = async (url) => {
+  if (String(url).includes('RelatiesByOrgGuid')) return new Response(JSON.stringify(BONDSLEDEN));
+  throw new TypeError('geen netwerk in het nazicht');
+};
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: breedte, height: 800 } });

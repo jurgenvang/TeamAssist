@@ -94,6 +94,7 @@
 <link rel="modulepreload" href="/js/schermen/gezin.js">
 <link rel="modulepreload" href="/js/schermen/zaaltoekennen.js">
 <link rel="modulepreload" href="/js/afspraak.js">
+<link rel="modulepreload" href="/js/schermen/ledentoewijzen.js">
 <!-- modules:einde -->
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
      iPhone is dat de enige weg naar meldingen. -->
@@ -462,6 +463,18 @@
             <div id="maandopkomstlijst"></div>
           </details>
           <div data-recht="leden.beheren">
+          <details class="deel" id="toewijsvak" translate="no">
+            <summary>Toevoegen uit de ledenlijst van de bond</summary>
+            <p class="klein">Voor een ploeg zonder spelerslijst bij Basketbal Vlaanderen, zoals de U8 en de U10. Je ziet de leden van de club met de juiste leeftijd. Iemand van een andere leeftijd, of een ploegverantwoordelijke, vind je op naam. Wie als Lid aangesloten is, kan geen speler zijn.</p>
+            <form id="toewijszoekform" class="knoppenrij" role="search">
+              <label class="veld">Als <select id="toewijsals"><option value="SPELER">Speler</option><option value="PLOEGV">Ploegverantwoordelijke</option></select></label>
+              <label class="veld">Zoek op naam <input type="search" id="toewijszoek" autocomplete="off" placeholder="leeg: de juiste leeftijd"></label>
+              <button type="submit" class="stil">Zoeken</button>
+            </form>
+            <div id="toewijslijst"></div>
+            <div id="toewijsplan"></div>
+            <div id="toewijsmelding" class="melding" role="status" hidden></div>
+          </details>
           <h3>Sjabloon: e-mail, telefoon en adres</h3>
           <p class="klein">
             Download het sjabloon voor deze ploeg — de gegevens die de bond al levert staan

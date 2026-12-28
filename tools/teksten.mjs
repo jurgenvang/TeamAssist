@@ -121,7 +121,8 @@ export function ledenHtml(html) {
     const van = uit.indexOf(`<section id="${id}"`);
     uit = uit.slice(0, van) + uit.slice(uit.indexOf('</section>', van));
   }
-  return uit;
+  // Een beheerdeel midden in een scherm voor leden (S40).
+  return uit.replace(/<details[^>]* translate="no">[\s\S]*?<\/details>/g, '');
 }
 
 /** Waar leden, ouders, coaches en officials hun teksten vandaan krijgen. Het beheer blijft in het Nederlands. */

@@ -10,7 +10,7 @@ import { voerGeplandeTakenUit } from '../src/lib/geplandetaken.js';
 const W = { guid: 'W1', tTGUID: 'a', tTNaam: 'A', tUGUID: 'b', tUNaam: 'B', datumString: '01-11-2026', beginTijd: '10.30', accNaam: 'Zaal', accGUID: 'z', gespeeld: 'N', uitslag: '', wedOff: null, pouleNaam: 'P', wedID: '1' };
 const GOED = () => ({
   OrgDetailByGuid: [{ naam: 'Club', website: 'x', teams: [{ guid: 'BVBL1125J14  1', naam: 'U14' }] }],
-  RelatiesByOrgGuid: [{ relGuid: 'r', lidNr: '1', naam: 'Geheimenaam', vnaam: 'Kim', gebdat: '01-02-2015', teams: [{ teamGuid: 't', info: 'Speler' }] }],
+  RelatiesByOrgGuid: [{ relGuid: 'r', lidNr: '1', naam: 'Geheimenaam', vnaam: 'Kim', gebdat: '01-02-2015', cat: 'J12', orgLMS: 'BVBLSL, 01-07-2026', teams: [{ teamGuid: 't', info: 'Speler' }] }],
   TeamMatchesByGuid: [{ ...W }], OrgMatchesByGuid: [{ ...W }], TeamDetailByGuid: null,
 });
 const PAGINA = `var SA_FIELDS = {"AttributeFields":[{"ID":"signInName"},{"ID":"password"}]};
@@ -59,7 +59,7 @@ test('alles in orde: geen bericht, en enkel namen van velden bewaard', async () 
   assert.equal(mails.length, 0, 'van TeamDetailByGuid is het geweten');
   assert.equal(staat.urls.length, 6);
   assert.ok(staat.urls.some((u) => u.endsWith('TeamMatchesByGuid?teamguid=BVBL1125J14%20%201')), 'een gevolgde ploeg eerst');
-  assert.deepEqual(JSON.parse(rij('RelatiesByOrgGuid').vorm), ['gebdat', 'lidNr', 'naam', 'relGuid', 'teams', 'teams.info', 'teams.teamGuid', 'vnaam']);
+  assert.deepEqual(JSON.parse(rij('RelatiesByOrgGuid').vorm), ['cat', 'gebdat', 'lidNr', 'naam', 'orgLMS', 'relGuid', 'teams', 'teams.info', 'teams.teamGuid', 'vnaam']);
   assert.ok(!JSON.stringify(s.prepare('SELECT * FROM bond_controles').all()).includes('Geheimenaam'));
   await ronde();
   assert.equal(mails.length, 0);

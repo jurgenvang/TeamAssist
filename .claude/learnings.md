@@ -344,3 +344,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een lange keuzelijst duwt een telefoonscherm open**: `min-width: 0` op het vak en `max-width: 100%` op de lijst (0.89.0).
 - **Online backlog**: Must, Should en Could tonen enkel wat open is. Zet een punt op *Live* en verhuis de rij meteen naar *Afgewerkt (live)* onderaan. Werk ook de versie
   bovenaan en *Laatste versies* bij (28 december 2026).
+- **`orgLMS` in de ledenlijst van de bond is de registratie**: `BVBLSL` Speler, `BVBLAL` Lid, `BVBLRS` R-BAB, met de datum erachter (soms na een puntkomma in plaats van een komma).
+  De categorie heet daar `J12` of `M12`, bij een ploeg `G12`: vergelijk op de leeftijd (`leeftijdVan`) (0.90.0).

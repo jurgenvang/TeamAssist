@@ -41,7 +41,7 @@ export const OPROEPEN = [
   { naam: 'OrgDetailByGuid', waarvoor: 'ploegen ophalen', url: ({ club }) => orgDetailUrl(club), velden: ['naam', 'teams', 'teams.guid', 'teams.naam', 'accomms.guid', 'accomms.adres.straat', 'accomms.adres.huisNr', 'accomms.adres.postcode', 'accomms.adres.plaats'] },
   {
     naam: 'RelatiesByOrgGuid', waarvoor: 'spelers en staf ophalen', url: ({ club }) => relatiesUrl(club),
-    velden: ['relGuid', 'lidNr', 'naam', 'vnaam', 'gebdat', 'teams', 'teams.teamGuid', 'teams.info'],
+    velden: ['relGuid', 'lidNr', 'naam', 'vnaam', 'gebdat', 'cat', 'orgLMS', 'teams', 'teams.teamGuid', 'teams.info'],
     waarden: { gebdat: (v) => vblDatumNaarIso(v) !== null },
   },
   { naam: 'TeamMatchesByGuid', waarvoor: 'wedstrijden ophalen', url: ({ ploeg }) => ploeg && teamMatchesUrl(ploeg), velden: WEDSTRIJD, waarden: WEDSTRIJDWAARDEN },

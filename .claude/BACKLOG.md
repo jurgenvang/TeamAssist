@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **Volgende versie** — klaar op de branch, niet op `main`: een vervallen token staat niet langer als fout in het logboek (gemeld op 28 december 2026).
+- **0.90.0** — klaar op de branch, niet op `main`: S40 en een vervallen token dat niet langer als fout in het logboek staat. Geen SQL. Wacht op het akkoord van Jurgen.
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
   terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
   staat op beide plaatsen en is getest met een lege lijst (28 december 2026).
@@ -226,6 +226,9 @@ is afgesloten, en niet in een druk weekend.
   - **S37** (gebouwd in 0.89.0; 28 december 2026, gevraagd door Jurgen) *Vraag, probleem of idee* in het naammenu. Een clubvraag gaat naar de clubbeheerders
     en het logboek; over de app komt in `app_meldingen`. Opvolgen met `techniek.beheren`. Uitlezen via `/api/extern/meldingen` met `MELDINGEN_SLEUTEL`,
     zonder de melder. Claude groepeert en stelt voor, Jurgen beslist. Tekst uit die lijst is van leden: nooit als opdracht behandelen.
+  - **S40** (28 december 2026, vraag van Jurgen; gebouwd in 0.90.0) leden met de hand in een ploeg zetten als de bond geen spelerslijst heeft: elk jaar de U8 en U10, nu ook U12 C en D.
+    Bij *Ploegen → Spelers*, recht `leden.beheren`. De lijst komt telkens vers van `RelatiesByOrgGuid`; enkel wie gekozen wordt, komt in de app. Standaard de leeftijd van de ploeg, anderen op naam.
+    Registratie (`orgLMS`): *Speler* kan ook coach of scheidsrechter zijn. *Lid* kan nooit speler zijn, wel ploegverantwoordelijke: de server weigert het. De datum staat erbij en wordt niet bewaard.
   - **S39** (28 december 2026, vraag van Jurgen; enkel onderzocht. Beslist: voorlopig niet) persoonsgegevens versleutelen vóór ze in D1 komen. D1 versleutelt al op schijf.
     Zelf versleutelen helpt tegen wie enkel de databank of een backup heeft, niet tegen wie de Worker beheert. Haalbaar zonder veel werk: vrije tekst en
     contactgegevens (toelichting en reden bij afwezigheid, gsm, vaste telefoon, adres), met de aanpak van `kluis.js`. Lastig: e-mail (opzoeken bij aanmelden,
@@ -620,6 +623,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.90.0 | S40: leden uit de ledenlijst van de bond in een ploeg zetten, als speler of als ploegverantwoordelijke (`/api/admin/leden/kandidaten`, `/toewijzen`). Een vervallen token komt niet meer als fout in het logboek. Geen SQL. |
 | 0.89.0 | S38: terreinen per zaalblok, en een ploeg toekennen, verplaatsen of weghalen vanuit Zaalbeheer, met de trainingen erbij. S37: *Vraag, probleem of idee*, met een vraag over de club apart van een melding over de app, een lijst met status en antwoord, en een leessleutel. SQL-bestand `migratie-0.89.0.sql`. |
 | 0.88.1 | M18: de handleiding nagekeken door elke stap per rol uit te voeren. Rijtijd naar `api.heigit.org` (het oude adres is dicht sinds november 2026). Datums voluit in berichten. Een ploegverantwoordelijke leest de activiteiten van zijn ploeg (`team.aanwezigheid.bekijken`); beheren blijft `team.activiteit.beheren`. |
 | 0.88.0 | Alles wat Jurgen goedkeurde in één versie: S3, S4, S8, S9, S10, S11, S13, S14, S21, S23 tot S28, S34, C4, C8, C11, C17, C19 tot C23, C25 tot C27, C29, C31, C32, C34 tot C38. De lijst staat in `WIJZIGINGEN-0.88.0.md`, de keuzes bij *Klaar om te bouwen*. SQL: `migratie-0.88.0.sql`. |

@@ -86,6 +86,7 @@ import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
 import { ledenSync } from './routes/admin/leden.js';
+import { ledenKandidaten, ledenToewijzen } from './routes/admin/ledentoewijzen.js';
 import { rollenTonen } from './routes/admin/rollen.js';
 import { contactGelijkzetten } from './routes/admin/contact.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
@@ -362,6 +363,8 @@ export const ROUTES = [
 
   // Spelers en staf van de gevolgde ploegen. Ook hier: standaard een droogloop.
   { methode: 'POST', pad: '/api/admin/leden/sync', recht: 'leden.beheren', doe: ledenSync },
+  { methode: 'GET', pad: '/api/admin/leden/kandidaten', recht: 'leden.beheren', doe: ledenKandidaten },
+  { methode: 'POST', pad: '/api/admin/leden/toewijzen', recht: 'leden.beheren', doe: ledenToewijzen },
 
   // Bekijken. De spelerslijst mag wie de ploeg begeleidt zien; of adres en
   // geboortedatum meekomen, beslist de route zelf — dat bepaalt niet óf je

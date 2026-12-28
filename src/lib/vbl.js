@@ -60,6 +60,33 @@ export function leesLeden(data, guids) {
   return perPloeg;
 }
 
+// Hoe iemand aangesloten is, uit `orgLMS`: 'BVBLSL, 01-07-2026'. Zo toont de site van de bond
+// het ook (nagekeken op 28 december 2026): SL is Speler, RS R-BAB, en AL gewoon Lid. Een Speler
+// kan ook coach of scheidsrechter zijn; een Lid mag nooit als speler in een ploeg staan.
+const REGISTRATIE = { BVBLSL: 'speler', BVBLRS: 'r-bab', BVBLAL: 'lid' };
+
+export function leesRegistratie(orgLMS) {
+  const m = String(orgLMS ?? '').match(/^(\w{6})[^,;]*[,;]\s*(\d{2})-(\d{2})-(\d{4})/);
+  return { soort: REGISTRATIE[m?.[1]] ?? null, sinds: m ? `${m[4]}-${m[3]}-${m[2]}` : null };
+}
+
+/**
+ * Elk lid van de club, met zijn categorie en de ploegen waar het bij de bond in speelt
+ * (S40, 0.90.0). Voor een ploeg zonder spelerslijst; wie niet gekozen wordt, bewaart de app niet.
+ */
+export function leesAlleLeden(data) {
+  const leden = Array.isArray(data) ? data.filter((r) => r?.relGuid) : [];
+  if (!leden.length) throw new Error('de ledenlijst van de bond is leeg');
+  return leden.map((r) => {
+    const voornaam = String(r.vnaam ?? '').trim();
+    const achternaam = String(r.naam ?? '').trim();
+    return {
+      relGuid: r.relGuid, lidNr: r.lidNr, naam: `${voornaam} ${achternaam}`.trim(), voornaam, achternaam, sGebDat: r.gebdat,
+      registratie: leesRegistratie(r.orgLMS), cat: String(r.cat ?? '').trim(), ploegen: (r.teams ?? []).filter((t) => t.info === 'Speler').map((t) => t.teamGuid),
+    };
+  });
+}
+
 /**
  * De wedstrijden van één ploeg, thuis én uit — anders dan YOAssist, dat enkel
  * thuiswedstrijden nodig heeft.

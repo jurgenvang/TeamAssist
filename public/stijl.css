@@ -977,6 +977,12 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 /* Wie raakt niet binnen? (0.68.0) */
 .aanmeldingen { list-style: none; margin: .5rem 0; padding: 0; }
 .aanmeldingen > li { padding: .9rem 0; border-top: 1px solid var(--lijn); overflow-wrap: anywhere; }
+/* Leden kiezen voor een ploeg (S40): twee kolommen als er plaats is. */
+.toewijslijst { columns: 18rem; }
+.toewijslijst li { break-inside: avoid; }
+.toewijslijst .vinkje { margin: 0; }
+.toewijsrij { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+
 .aanmeldingen .lijst-rijen { margin: .3rem 0; }
 .aanmeldingen .lijst-rijen li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 .aanmeldingen .lijst-rijen button { flex: none; }

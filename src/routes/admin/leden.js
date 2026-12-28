@@ -25,7 +25,7 @@ export const NAGEKEKEN = 'leden_bron';
 export const LIJKT_OP_VORIG = 85;
 export const GENOEG_OM_TE_VERGELIJKEN = 20;
 
-function nieuwId(prefix) {
+export function nieuwId(prefix) {
   return `${prefix}-${crypto.randomUUID()}`;
 }
 
@@ -87,7 +87,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
   };
 }
 
-function schrijfPersoon(db, id, lid) {
+export function schrijfPersoon(db, id, lid) {
   return db
     .prepare(
       `INSERT INTO personen (id, voornaam, achternaam, naam_vbl, naam_bron,

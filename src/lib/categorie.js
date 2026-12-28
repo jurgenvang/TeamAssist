@@ -51,6 +51,12 @@ export function onderwijsgroepVoor(categorie) {
   return ONDERWIJSGROEP[categorie] ?? 'geen';
 }
 
+/** De leeftijd in een categoriecode: G08 is 8, J21 is 21, HSE heeft er geen. */
+export function leeftijdVan(categorie) {
+  const cijfers = String(categorie ?? '').match(/^[A-Z](\d{2})$/)?.[1];
+  return cijfers ? Number(cijfers) : null;
+}
+
 export function isBekendeCategorie(categorie) {
   return Object.hasOwn(ONDERWIJSGROEP, categorie ?? '');
 }
