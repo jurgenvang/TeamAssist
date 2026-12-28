@@ -9,6 +9,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { verwittigVelen } from '../../lib/verwittigen.js';
 import { alsTijd } from '../../lib/maildienst.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { modulesUit } from '../../lib/modules.js';
 import { appAdres } from '../../lib/adres.js';
 import { instellingLezen } from './instellingen.js';
 import {
@@ -56,6 +57,7 @@ export async function welkomVersturen(ctx) {
     adres: await appAdres(db, new URL(request.url).origin),
     clubnaam: await instellingLezen(db, 'clubnaam', ''),
     extra,
+    uitgezet: await modulesUit(db),
     privacy: (await privacyVan(db)).gepubliceerd,
   };
   const tellers = { heeft_account: w.heeft_account, al_verwelkomd: w.al_verwelkomd, zonder_mail: w.zonder_mail };

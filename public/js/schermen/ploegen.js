@@ -28,8 +28,8 @@ export async function laadPloegen() {
 
   el('ploegenbeheer').hidden = !magBeheren;
   // Wat enkel een beheerder kan (volgen, reeksen aanmaken, ophalen bij de
-  // bond, het sjabloon), staat er voor een coach niet: de knop zou een 403
-  // geven. De klassen enkel-beheer en enkel-personen volgen deze twee.
+  // bond), staat er voor een coach niet: de knop zou een 403 geven. De klasse
+  // enkel-beheer volgt `beheer`; met `personen` is een naam ook een knop.
   el('tab-ploegen').dataset.beheer = magBeheren ? '1' : '0';
   el('tab-ploegen').dataset.personen = mag.personen === true ? '1' : '0';
   el('ploegenleeg').hidden = uitkomst.status !== 200 || ploegen.length > 0;
@@ -48,7 +48,7 @@ export async function laadPloegen() {
   // Wie maar één ploeg begeleidt, hoeft ze niet eerst aan te tikken, en heeft dan
   // ook geen lijst om naar terug te keren.
   const enige = !magBeheren && ploegen.length === 1;
-  const open = (guid) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige });
+  const open = (guid) => openPloeg(ploegen.find((p) => p.guid === guid), { terug: !enige, ploegwerking: mag.ploegwerking !== false });
   for (const knop of el('ploegenlijf').querySelectorAll('button[data-toon]')) {
     knop.addEventListener('click', async () => {
       await open(knop.dataset.toon);

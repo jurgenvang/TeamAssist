@@ -4,6 +4,7 @@
 // zalen. Is er geen die bericht kan krijgen, dan elke clubbeheerder: net zoals
 // bij de techniek (techniek.js) mag er nooit niemand zijn.
 
+import { modulesUit } from './modules.js';
 import { verwittigBundel } from './verwittigen.js';
 
 const lijst = async (db, rol) =>
@@ -20,6 +21,8 @@ const lijst = async (db, rol) =>
 
 /** @param {Set<string>} [behalve]  wie het al weet: wie het zelf doet, en wie als begeleider al bericht krijgt */
 export async function zaalbeheerders(db, behalve = new Set()) {
+  // Beheert de club haar zalen niet in de app (0.84.0), dan heeft niemand iets aan het bericht.
+  if ((await modulesUit(db)).has('zalen')) return [];
   let wie = await lijst(db, 'ZAALADM');
   if (!wie.length) wie = await lijst(db, 'ADMIN');
   return wie.filter((p) => !behalve.has(p.id));

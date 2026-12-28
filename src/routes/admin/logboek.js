@@ -8,6 +8,7 @@
 // verdringen wat aandacht vraagt. Elke run staat wel in `taak_runs`, en die
 // komen hier apart bovenaan.
 
+import { modulesUit, runHoortStilTeZijn } from '../../lib/modules.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { PING_TAAK } from '../../lib/ping.js';
@@ -189,11 +190,12 @@ export async function takenTonen({ db, rechten, nu = new Date() }) {
     ).bind(`-${PING_STIL_UREN} hours`, PING_TAAK).first(),
   ]);
 
+  const uit = await modulesUit(db);
   const taken = new Map();
   for (const r of runs.results ?? []) {
     if (!taken.has(r.taak)) {
       const oud = nu - Date.parse(`${r.tijdstip.replace(' ', 'T')}Z`) > DAGELIJKS_STIL_UREN * 3600000;
-      taken.set(r.taak, { taak: r.taak, mislukt: null, stil: oud && DAGELIJKS.includes(r.taak), runs: [] });
+      taken.set(r.taak, { taak: r.taak, mislukt: null, stil: oud && DAGELIJKS.includes(r.taak) && !runHoortStilTeZijn(r.taak, uit), runs: [] });
     }
     taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: namen ? r.melding : enkelGetallen(r.melding) });
   }

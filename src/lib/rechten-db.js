@@ -6,6 +6,7 @@
 // hier niemand mag maken.
 
 import { bouwRechten } from './rechten.js';
+import { modulesUit } from './modules.js';
 import { isErItbeheerder } from './techniek.js';
 
 /**
@@ -47,6 +48,7 @@ export async function rechtenVoor(db, persoonId, seizoen) {
     rollen: eigen,
     // Enkel voor een ADMIN maakt het iets uit; de anderen sparen de vraag uit.
     techniekApart: eigen.some((r) => r.rol === 'ADMIN') && (await isErItbeheerder(db)),
+    modulesUit: await modulesUit(db),
     ploegenAlsSpeler: (alsSpeler.results ?? []).map((r) => r.team_guid),
     ploegenViaKind: (viaKind.results ?? []).map((r) => r.team_guid),
   });

@@ -1,6 +1,8 @@
 // Wie heeft welke rol? (0.76.0)
 
 import { json } from '../../lib/http.js';
+import { modulesUit, rechtenWeg } from '../../lib/modules.js';
+import { ROLRECHTEN } from '../../lib/rechten.js';
 
 /**
  * GET /api/admin/rollen — de gegeven rollen van dit seizoen, met wie ze heeft.
@@ -28,5 +30,8 @@ export async function rollenTonen({ db, seizoen }) {
                  JOIN personen k ON k.id = ok.kind_id AND k.actief = 1 AND k.is_testpersoon = 0) AS ouders`
     ).bind(seizoen.code).all(),
   ]);
-  return json({ rollen: gegeven.results ?? [], tellingen: { SPELER: telling.results[0].spelers, OUVO: telling.results[0].ouders } });
+  // Een rol van een module die uit staat, geeft nu niets (0.84.0). Ze blijft wel staan.
+  const weg = rechtenWeg(await modulesUit(db));
+  const zonder_werking = Object.keys(ROLRECHTEN).filter((rol) => ROLRECHTEN[rol].rechten.every((x) => weg.has(x)));
+  return json({ zonder_werking, rollen: gegeven.results ?? [], tellingen: { SPELER: telling.results[0].spelers, OUVO: telling.results[0].ouders } });
 }

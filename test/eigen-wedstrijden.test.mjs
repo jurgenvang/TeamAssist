@@ -372,10 +372,10 @@ test('CSV: het sjabloon zelf inlezen voegt niets toe', async () => {
 test('de routes zijn voor wie de officials beheert; een coach niet', async () => {
   const eigen = ROUTES.filter((r) => r.pad.startsWith('/api/admin/eigen-wedstrijden'));
   assert.equal(eigen.length, 6);
-  assert.ok(eigen.every((r) => r.recht === 'officials.beheren'));
+  assert.ok(eigen.every((r) => r.recht === 'wedstrijden.beheren'));
   const db = zetKlaar();
-  assert.equal((await rechtenVoor(db, 'baas', S)).mag('officials.beheren'), true);
-  assert.equal((await rechtenVoor(db, 'coach', S)).mag('officials.beheren'), false);
+  assert.equal((await rechtenVoor(db, 'baas', S)).mag('wedstrijden.beheren'), true);
+  assert.equal((await rechtenVoor(db, 'coach', S)).mag('wedstrijden.beheren'), false);
 });
 
 test('het scherm: elk veld bestaat, en de kaart zegt wat er met de officials is', async () => {

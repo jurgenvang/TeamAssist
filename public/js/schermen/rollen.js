@@ -23,11 +23,12 @@ function wieHtml(rijen) {
       p.ploegen.length ? `<span class="klein">${veilig(p.ploegen.join(', '))}</span>` : ''}</button></li>`);
 }
 
-export function rollenHtml({ rollen, tellingen }) {
+export function rollenHtml({ rollen, tellingen, zonder_werking: zonder = [] }) {
   // Een rol die dit scherm nog niet kent, mag niet stil wegvallen.
   const alle = [...VOLGORDE, ...new Set(rollen.map((r) => r.rol).filter((r) => !VOLGORDE.includes(r)))];
   const deel = (rol, aantal, uitleg, inhoud) =>
-    `<section class="roldeel"><h3>${veilig(rolNaam(rol))} <span class="klein">${aantal || 'niemand'}</span></h3><p class="klein">${veilig(uitleg)}</p>${inhoud}</section>`;
+    `<section class="roldeel"><h3>${veilig(rolNaam(rol))} <span class="klein">${aantal || 'niemand'}</span></h3><p class="klein">${veilig(uitleg)}</p>${
+      zonder.includes(rol) ? '<p class="klein"><b>Doet nu niets:</b> de module waar deze rol bij hoort, staat uit.</p>' : ''}${inhoud}</section>`;
   return alle.map((rol) => {
     const wie = wieHtml(rollen.filter((r) => r.rol === rol));
     return deel(rol, wie.length, ROLUITLEG[rol] ?? '', wie.length ? `<ul class="personenlijst">${wie.join('')}</ul>` : '');

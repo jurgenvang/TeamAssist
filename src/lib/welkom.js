@@ -100,9 +100,14 @@ export function verdeel(kandidaten) {
   return uit;
 }
 
-/** Wat deze persoon in de app doet, één alinea per hoedanigheid. */
-export function watJeDoet(k) {
+/** Wat deze persoon in de app doet, één alinea per hoedanigheid. Niets over een module die uit staat. */
+export function watJeDoet(rij, uitgezet = new Set()) {
   const uit = [];
+  const k = { ...rij };
+  if (uitgezet.has('ploegwerking')) k.coach = k.ploegv = k.speler = k.ouder_speler = 0;
+  if (uitgezet.has('officials')) k.official = k.ouder_official = k.yoadm = 0;
+  if (uitgezet.has('vergoedingen')) k.finadm = 0;
+  if (uitgezet.has('zalen')) k.zaaladm = 0;
   if (k.speler) {
     uit.push('Als speler: in "Mijn agenda" op het Overzicht staan je trainingen en wedstrijden. Zeg bij elk of je komt, ook als het nee is.');
   }
@@ -144,11 +149,11 @@ export function watJeDoet(k) {
  * nadruk op de code.
  *
  * @param {object} k  een rij uit welkomKandidaten()
- * @param {{adres: string, clubnaam?: string, extra?: string, privacy?: boolean}} info
+ * @param {{adres: string, clubnaam?: string, extra?: string, privacy?: boolean, uitgezet?: Set<string>}} info
  */
-export function welkomTekst(k, { adres, clubnaam = '', extra = '', privacy = false }) {
+export function welkomTekst(k, { adres, clubnaam = '', extra = '', privacy = false, uitgezet }) {
   const club = String(clubnaam || '').trim() || 'de club';
-  const doet = watJeDoet(k);
+  const doet = watJeDoet(k, uitgezet);
   const delen = [
     `Hallo ${k.voornaam || 'daar'},`,
     `Je kan voortaan terecht in TeamAssist, de app van ${club} voor trainingen, wedstrijden en officials.`,

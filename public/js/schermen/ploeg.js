@@ -32,8 +32,9 @@ export function toonPloegenlijst() {
   toonLaag('lijst');
 }
 
-/** @param {{guid, naam}} ploeg  @param {boolean} terug  is er een lijst om naar terug te keren? */
-export async function openPloeg(ploeg, { terug = true } = {}) {
+/** @param {{guid, naam}} ploeg  @param {boolean} terug  is er een lijst om naar terug te keren?
+ *  @param {boolean} ploegwerking  staat die module uit, dan blijft enkel wie erin zit (0.84.0) */
+export async function openPloeg(ploeg, { terug = true, ploegwerking = true } = {}) {
   staat.ploeg = ploeg;
   staat.alles = false;
   staat.programma = null;
@@ -45,7 +46,9 @@ export async function openPloeg(ploeg, { terug = true } = {}) {
   el('deelknopbericht').hidden = true;
   el('spelerslijst').innerHTML = '';
   toonLaag('ploeg');
-  await toonDeel('programma');
+  staat.ploegwerking = ploegwerking;
+  el('ploegdelen').hidden = !ploegwerking;
+  await toonDeel(ploegwerking ? 'programma' : 'spelers');
 }
 
 async function toonDeel(deel) {
@@ -55,7 +58,7 @@ async function toonDeel(deel) {
   const team = staat.ploeg.guid;
   // Elk deel laadt pas als het opengaat, en dan vers.
   if (deel === 'programma') await laadProgramma();
-  if (deel === 'spelers') await laadSpelers(team);
+  if (deel === 'spelers') await laadSpelers(team, { tellen: staat.ploegwerking });
   if (deel === 'bericht') toonBericht(team);
   if (deel === 'instellingen') await Promise.all([laadInstellingen(), toonReeksen(team)]);
 }

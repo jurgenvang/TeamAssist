@@ -49,9 +49,9 @@ async function importeer(db, csv, { team = T1, uitvoeren = false } = {}) {
   return { status: res.status, body: await res.json() };
 }
 
-test('de routes vragen personen.beheren', () => {
+test('de routes vragen leden.beheren', () => {
   for (const route of ROUTES.filter((r) => r.pad === '/api/admin/sjabloon')) {
-    assert.equal(route.recht, 'personen.beheren');
+    assert.equal(route.recht, 'leden.beheren');
     assert.notEqual(route.publiek, true);
   }
 });

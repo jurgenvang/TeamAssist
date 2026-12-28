@@ -54,8 +54,10 @@ function wie(r, magPersonen, extra = '') {
   return `${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}${belRegels(r.nummers)}`;
 }
 
+/** @param {Array|null} tellingen  null: de club houdt geen aanwezigheden bij, dus enkel de namen */
 export function spelersTabel(spelers, tellingen, magPersonen) {
   if (!spelers.length) return '<p class="melding">Deze ploeg heeft geen spelers.</p>';
+  if (!tellingen) return `<ul class="lijst-rijen">${spelers.map((s) => `<li>${wie(s, magPersonen)}</li>`).join('')}</ul>`;
   const per = new Map(tellingen.map((t) => [t.id, t]));
   return `<table class="stapel"><thead><tr><th>Naam</th><th>Trainingen</th><th>Wedstrijden</th></tr></thead><tbody>${spelers
     .map((s) => `<tr><td>${wie(s, magPersonen)}</td><td data-kop="Trainingen">${telling(per.get(s.id)?.training)}</td><td data-kop="Wedstrijden">${telling(per.get(s.id)?.wedstrijd)}</td></tr>`)
@@ -64,10 +66,10 @@ export function spelersTabel(spelers, tellingen, magPersonen) {
 
 let bezig = 0;
 
-export async function laadSpelers(team) {
+export async function laadSpelers(team, { tellen = true } = {}) {
   const beurt = (bezig += 1);
   const vraag = `team=${encodeURIComponent(team)}`;
-  const [leden, overzicht] = await Promise.all([api(`/api/admin/team-leden?${vraag}`), api(`/api/admin/aanwezigheid/overzicht?${vraag}`)]);
+  const [leden, overzicht] = await Promise.all([api(`/api/admin/team-leden?${vraag}`), tellen ? api(`/api/admin/aanwezigheid/overzicht?${vraag}`) : null]);
   if (beurt !== bezig) return; // intussen een andere ploeg gekozen
   if (leden.status !== 200) {
     el('spelerslijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(leden.body?.fout ?? leden.status))}</p>`;
@@ -76,8 +78,9 @@ export async function laadSpelers(team) {
   }
   const { spelers, staf } = leden.body;
   const magPersonen = el('tab-ploegen').dataset.personen === '1';
+  el('spelersuitleg').hidden = !tellen;
   el('spelerskop').textContent = spelers.length === 1 ? '1 speler' : `${spelers.length} spelers`;
-  el('spelerslijst').innerHTML = spelersTabel(spelers, overzicht.body?.spelers ?? [], magPersonen);
+  el('spelerslijst').innerHTML = spelersTabel(spelers, tellen ? overzicht.body?.spelers ?? [] : null, magPersonen);
   el('begeleidinglijst').innerHTML = staf.length
     ? `<ul class="lijst-rijen">${staf.map((r) => `<li>${wie({ ...r, geboortedatum: null }, magPersonen, ROLLEN[r.rol] ?? r.rol.toLowerCase())}</li>`).join('')}</ul>`
     : '<p class="klein">Nog niemand.</p>';

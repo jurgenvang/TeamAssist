@@ -65,7 +65,7 @@ const tel = (db, tabel) => db._sqlite.prepare(`SELECT count(*) AS n FROM ${tabel
 
 test('de route vraagt het recht om personen te beheren', () => {
   const route = ROUTES.find((r) => r.pad === '/api/admin/leden/sync');
-  assert.equal(route.recht, 'personen.beheren');
+  assert.equal(route.recht, 'leden.beheren');
   assert.notEqual(route.publiek, true);
 });
 

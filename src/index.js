@@ -105,6 +105,8 @@ import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelde
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
 import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
+import { modulesTonen, moduleZetten } from './routes/admin/modules.js';
+import { moduleVanPad, modulesUit } from './lib/modules.js';
 import { STANDAARD, appAdres } from './lib/adres.js';
 import { VERSIE } from './versie.js';
 
@@ -300,7 +302,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/teams/gevolgd', recht: 'systeem.beheren', doe: teamGevolgd },
 
   // Spelers en staf van de gevolgde ploegen. Ook hier: standaard een droogloop.
-  { methode: 'POST', pad: '/api/admin/leden/sync', recht: 'personen.beheren', doe: ledenSync },
+  { methode: 'POST', pad: '/api/admin/leden/sync', recht: 'leden.beheren', doe: ledenSync },
 
   // Bekijken. De spelerslijst mag wie de ploeg begeleidt zien; of adres en
   // geboortedatum meekomen, beslist de route zelf — dat bepaalt niet óf je
@@ -312,9 +314,9 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: teamLeden,
   },
-  { methode: 'POST', pad: '/api/admin/personen/gelijkzetten', recht: 'personen.beheren', doe: contactGelijkzetten },
+  { methode: 'POST', pad: '/api/admin/personen/gelijkzetten', recht: 'leden.beheren', doe: contactGelijkzetten },
   { methode: 'GET', pad: '/api/admin/rollen', recht: 'personen.beheren', doe: rollenTonen },
-  { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'personen.beheren', doe: zonderPloeg },
+  { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'leden.beheren', doe: zonderPloeg },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
   { methode: 'POST', pad: '/api/admin/aanmeldingen/koppelen', recht: 'personen.beheren', doe: aanmeldingKoppelen },
@@ -338,6 +340,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/seizoen', recht: 'systeem.beheren', doe: seizoenTonen },
   { methode: 'POST', pad: '/api/admin/seizoen/start', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenStarten },
   { methode: 'POST', pad: '/api/admin/seizoen/terug', recht: 'systeem.beheren', enkelZelf: true, doe: seizoenTerug },
+  { methode: 'GET', pad: '/api/admin/modules', recht: 'techniek.beheren', doe: modulesTonen },
+  { methode: 'POST', pad: '/api/admin/modules', recht: 'techniek.beheren', doe: moduleZetten },
   { methode: 'GET', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingenTonen },
   { methode: 'POST', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingBewaren },
   // Backup (T14, 0.64.0). Zonder persoonsgegevens voor wie de techniek doet; de
@@ -377,8 +381,8 @@ export const ROUTES = [
     team: (request) => new URL(request.url).searchParams.get('team'),
     doe: reeksenTonen,
   },
-  { methode: 'POST', pad: '/api/admin/trainingsreeksen', recht: 'systeem.beheren', doe: reeksAanmaken },
-  { methode: 'POST', pad: '/api/admin/trainingsreeksen/stoppen', recht: 'systeem.beheren', doe: reeksStoppen },
+  { methode: 'POST', pad: '/api/admin/trainingsreeksen', recht: 'trainingen.plannen', doe: reeksAanmaken },
+  { methode: 'POST', pad: '/api/admin/trainingsreeksen/stoppen', recht: 'trainingen.plannen', doe: reeksStoppen },
   {
     methode: 'POST',
     pad: '/api/admin/trainingsreeksen/genereren',
@@ -404,11 +408,11 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/ploeg/bericht', enkelZelf: true, doe: ploegBericht },
   { methode: 'POST', pad: '/api/admin/ploeg/instellingen', doe: ploegInstellingenBewaren },
 
-  { methode: 'GET', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodesTonen },
-  { methode: 'POST', pad: '/api/admin/periodes', recht: 'systeem.beheren', doe: periodeAanmaken },
-  { methode: 'POST', pad: '/api/admin/periodes/verwijderen', recht: 'systeem.beheren', doe: periodeVerwijderen },
-  { methode: 'POST', pad: '/api/admin/periodes/sync', recht: 'systeem.beheren', doe: vakantiesSync },
-  { methode: 'POST', pad: '/api/admin/periodes/feestdagen-sync', recht: 'systeem.beheren', doe: feestdagenSync },
+  { methode: 'GET', pad: '/api/admin/periodes', recht: 'trainingen.plannen', doe: periodesTonen },
+  { methode: 'POST', pad: '/api/admin/periodes', recht: 'trainingen.plannen', doe: periodeAanmaken },
+  { methode: 'POST', pad: '/api/admin/periodes/verwijderen', recht: 'trainingen.plannen', doe: periodeVerwijderen },
+  { methode: 'POST', pad: '/api/admin/periodes/sync', recht: 'trainingen.plannen', doe: vakantiesSync },
+  { methode: 'POST', pad: '/api/admin/periodes/feestdagen-sync', recht: 'trainingen.plannen', doe: feestdagenSync },
 
   // Wedstrijden: bekijken op de eigen ploeg, synchroniseren enkel voor wie het
   // systeem beheert.
@@ -422,29 +426,29 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/wedstrijden/sync', recht: 'systeem.beheren', enkelZelf: true, doe: wedstrijdenSync },
   // Eigen wedstrijden (0.52.0): oefenwedstrijden en toernooien. Zoals in YOAssist
   // voor wie de officials beheert, dus ook een beheerder van de club.
-  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden', recht: 'officials.beheren', doe: eigenTonen },
-  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden', recht: 'officials.beheren', doe: eigenToevoegen },
-  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/wijzigen', recht: 'officials.beheren', enkelZelf: true, doe: eigenWijzigen },
-  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/verwijderen', recht: 'officials.beheren', enkelZelf: true, doe: eigenVerwijderen },
-  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'officials.beheren', doe: eigenSjabloon },
-  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'officials.beheren', doe: eigenInlezen },
+  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden', recht: 'wedstrijden.beheren', doe: eigenTonen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden', recht: 'wedstrijden.beheren', doe: eigenToevoegen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/wijzigen', recht: 'wedstrijden.beheren', enkelZelf: true, doe: eigenWijzigen },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/verwijderen', recht: 'wedstrijden.beheren', enkelZelf: true, doe: eigenVerwijderen },
+  { methode: 'GET', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'wedstrijden.beheren', doe: eigenSjabloon },
+  { methode: 'POST', pad: '/api/admin/eigen-wedstrijden/sjabloon', recht: 'wedstrijden.beheren', doe: eigenInlezen },
 
   // Het sjabloon voor wat de bond niet levert: e-mail, telefoon, adres, ouders.
   // Enkel wie personen mag beheren; het aanmaken van ouders die dit oplevert,
   // hoort bij hetzelfde recht als het aanpassen van een persoon zelf.
   // Het ledenbestand van de hele club (0.77.0), in een rekenblad te bewerken.
-  { methode: 'GET', pad: '/api/admin/ledenbestand', recht: 'personen.beheren', doe: ledenbestandMaken },
-  { methode: 'POST', pad: '/api/admin/ledenbestand', recht: 'personen.beheren', doe: ledenbestandLezen },
-  { methode: 'GET', pad: '/api/admin/sjabloon', recht: 'personen.beheren', doe: sjabloonExporteren },
-  { methode: 'POST', pad: '/api/admin/sjabloon', recht: 'personen.beheren', doe: sjabloonImporteren },
+  { methode: 'GET', pad: '/api/admin/ledenbestand', recht: 'leden.beheren', doe: ledenbestandMaken },
+  { methode: 'POST', pad: '/api/admin/ledenbestand', recht: 'leden.beheren', doe: ledenbestandLezen },
+  { methode: 'GET', pad: '/api/admin/sjabloon', recht: 'leden.beheren', doe: sjabloonExporteren },
+  { methode: 'POST', pad: '/api/admin/sjabloon', recht: 'leden.beheren', doe: sjabloonImporteren },
 
   // Zaaluren-sjabloon: hetzelfde recht als het aanmaken van een zaal.
   { methode: 'GET', pad: '/api/admin/zalen/sjabloon', recht: 'zalen.beheren', doe: zaalsjabloonExporteren },
   { methode: 'POST', pad: '/api/admin/zalen/sjabloon', recht: 'zalen.beheren', doe: zaalsjabloonImporteren },
 
   // Trainingsuren-sjabloon: hetzelfde recht als het aanmaken van een reeks.
-  { methode: 'GET', pad: '/api/admin/trainingsreeksen/sjabloon', recht: 'systeem.beheren', doe: reeksensjabloonExporteren },
-  { methode: 'POST', pad: '/api/admin/trainingsreeksen/sjabloon', recht: 'systeem.beheren', doe: reeksensjabloonImporteren },
+  { methode: 'GET', pad: '/api/admin/trainingsreeksen/sjabloon', recht: 'trainingen.plannen', doe: reeksensjabloonExporteren },
+  { methode: 'POST', pad: '/api/admin/trainingsreeksen/sjabloon', recht: 'trainingen.plannen', doe: reeksensjabloonImporteren },
 
   // Aanwezigheid beheren. Ook hier geen route.recht: het team wordt afgeleid
   // uit de opgevraagde activiteit, wat een databankoproep vraagt vóór de
@@ -587,6 +591,11 @@ export default {
     if (!route) return beveilig(fout(404, 'onbekende route'));
 
     try {
+      // Een module die de club niet gebruikt (0.84.0), ook voor de publieke routes. De
+      // rechten vallen al weg in rechten.js; dit is voor wat er geen vraagt.
+      const module = moduleVanPad(route.pad.replace(/\/$/, ''));
+      if (module && (await modulesUit(env.DB)).has(module)) return beveilig(fout(404, 'dit onderdeel staat uit', { reden: 'module' }));
+
       if (route.publiek) return beveilig(await route.doe({ db: env.DB, env, request }));
 
       const uitkomst = await bouwContext(request, env, route);
@@ -606,6 +615,8 @@ export default {
   // kaatst terug naar de bond of naar Gmail.
   async email(message, env) {
     try {
+      // Zonder de module Youth officials heeft niemand iets aan de lijst.
+      if ((await modulesUit(env.DB)).has('officials')) return;
       const raw = await new Response(message.raw).text();
       await ontvangMail({ db: env.DB, env }, raw, { naar: message.to });
     } catch (e) {

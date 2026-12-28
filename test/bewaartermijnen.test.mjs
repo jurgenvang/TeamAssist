@@ -125,7 +125,7 @@ test('wie nergens meer bij hoort: niemand die nog een band heeft', async () => {
 });
 
 test('het voorstel is enkel voor wie personen beheert, en het scherm ontsmet', () => {
-  assert.equal(ROUTES.find((r) => r.pad === '/api/admin/personen/zonder-ploeg').recht, 'personen.beheren');
+  assert.equal(ROUTES.find((r) => r.pad === '/api/admin/personen/zonder-ploeg').recht, 'leden.beheren');
   const html = zonderPloegHtml({ personen: [{ id: '1', voornaam: '<b>x', achternaam: 'y', laatst: null, vorig_seizoen: null }], meer: true });
   assert.ok(!html.includes('<b>x'));
   assert.match(html, /nooit in een ploeg, nooit aangemeld/);

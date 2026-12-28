@@ -106,8 +106,9 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
   if (!functies.length) return [];
   const guids = JSON.stringify([...new Set(functies.flatMap((f) => f.ploegen))]);
 
+  const metPloeg = rechten.heeftModule('ploegwerking');
   const trainingen = (
-    await db
+    !metPloeg ? { results: [] } : await db
       .prepare(
         `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal,
                 tm.naam AS ploeg_naam, tm.naam_kort
@@ -142,7 +143,7 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
     ...wedstrijden.map((r) => ({
       soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
       tegenstander: r.tegenstander, thuis: r.thuis === 1, locatie: r.locatie_tekst, status: r.status,
-      uitslag: r.uitslag ?? null, forfait: r.forfait ?? null, wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid), afspraak: afspraakVan(r),
+      uitslag: r.uitslag ?? null, forfait: r.forfait ?? null, wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid), afspraak: metPloeg ? afspraakVan(r) : null,
     })),
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.ploeg.localeCompare(b.ploeg));
 
@@ -162,6 +163,11 @@ export async function agenda(ctx) {
  */
 export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAgenda = false } = {}) {
   const vandaag = brusselDatum();
+  // Wat bij een module hoort die uit staat, komt niet in de lijst (0.84.0). De
+  // wedstrijden zelf wel, maar zonder vraag of je komt.
+  const metPloeg = rechten.heeftModule('ploegwerking');
+  const metOfficials = rechten.heeftModule('officials');
+  const geen = { results: [] };
 
   const kinderen = (
     await db
@@ -187,7 +193,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   // Eén rij per activiteit én persoon: twee kinderen in dezelfde ploeg hebben
   // elk hun eigen opgave.
   const trainingen = (
-    await db
+    !metPloeg ? geen : await db
       .prepare(
         `SELECT t.id, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
                 tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
@@ -227,7 +233,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
 
   // Fluiten: enkel wat aangeduid is.
   const fluiten = (
-    await db
+    !metOfficials ? geen : await db
       .prepare(
         `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc,
                 w.uitslag, o.forfait, c.label AS cat_label, tm.naam AS ploeg_naam, tm.naam_kort, a.persoon_id
@@ -243,7 +249,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   ).results ?? [];
 
   const taken = (
-    await db
+    !metPloeg ? geen : await db
       .prepare(
         `SELECT k.id AS taak_id, k.taak, k.probleem_gemeld, k.toegewezen_door, w.id, w.wedstrijd_guid, w.datum, w.begin, w.thuis,
                 w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc, tm.naam AS ploeg_naam, tm.naam_kort, k.persoon_id
@@ -271,7 +277,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     for (const r of rijen) vrijeTaken.set(r.wedstrijd_id, [...(vrijeTaken.get(r.wedstrijd_id) ?? []), { id: r.id, naam: TAAKNAMEN[r.taak] ?? r.taak }]);
   }
 
-  const bond = await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
+  const bond = !metOfficials ? [] : await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 
   const voor = (id) => wie.get(id);
   const items = [
@@ -286,12 +292,14 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: r.thuis === 1,
       locatie: r.locatie_tekst, acc: r.acc ?? null, status: r.status, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
-      opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
-      uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
-      // null: er is (nog) geen selectie bekend (0.58.0).
-      geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
+      ...(metPloeg ? {
+        opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
+        uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
+        // null: er is (nog) geen selectie bekend (0.58.0).
+        geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
+        afspraak: afspraakVan(r),
+      } : { opgave_status: null, uitgesloten: false, antwoord_kan: false, antwoord_tot: null, geselecteerd: null, afspraak: null }),
       vrije_taken: vrijeTaken.get(r.id) ?? [],
-      afspraak: afspraakVan(r),
     })),
     ...fluiten.map((r) => ({
       soort: 'fluiten', sleutel: `fluiten-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
@@ -339,7 +347,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   ).results ?? [];
   // Langere afwezigheden (0.72.0): wat nog loopt of moet komen.
   const afwezigheden = (
-    await db
+    !metPloeg ? geen : await db
       .prepare(`SELECT id, persoon_id, van, tot, reden, toelichting FROM afwezigheden WHERE persoon_id IN (${plek}) AND tot >= ? ORDER BY van, id`)
       .bind(...ids, vandaag)
       .all()
@@ -357,10 +365,12 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     grens,
     agenda: items,
     te_beantwoorden: teBeantwoorden,
-    spelers: personen.filter((p) => spelers.some((s) => s.persoon_id === p.id)),
+    // Wie een langere afwezigheid kan opgeven: niemand als de ploeg niets vraagt.
+    spelers: !metPloeg ? [] : personen.filter((p) => spelers.some((s) => s.persoon_id === p.id)),
     // Een kind in geen enkele ploeg viel stil weg, en dan lijkt de koppeling stuk (0.76.2).
     zonder_ploeg: personen.filter((p) => !p.ik && !spelers.some((s) => s.persoon_id === p.id)),
     kinderen: personen.filter((p) => !p.ik),
+    ploegwerking: metPloeg,
     afwezigheden: afwezigheden.map(({ persoon_id, ...a }) => ({ ...a, voor: voor(persoon_id) })),
     begeleiding,
   };

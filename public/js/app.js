@@ -18,6 +18,7 @@ import { koppelLedenbestand } from './schermen/ledenbestand.js';
 import { koppelRollen, laadRollen } from './schermen/rollen.js';
 import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
 import { laadMails } from './schermen/mails.js';
+import { laadModules, koppelModules } from './schermen/modules.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
 import { koppelPersoonscherm, toonPersoon } from './schermen/persoon.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
@@ -146,7 +147,7 @@ function toonApp(gegevens) {
   zetOfficialsPersonen(gegevens.persoon, isOfficial, kinderen);
   el('naammenu-vergoeding').hidden = !metOfficials;
 
-  navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, verborgen: gegevens.verborgen_tabs ?? [] } };
+  navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, modulesUit: gegevens.modules_uit ?? [], verborgen: gegevens.verborgen_tabs ?? [] } };
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
 
   toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
@@ -204,12 +205,13 @@ function laadScherm(tab, rechten) {
   if (tab === 'ploegen') {
     laadPloegen();
     // De zaalkeuze van het reeksformulier: enkel voor wie reeksen aanmaakt.
-    if (Object.hasOwn(rechten ?? {}, 'systeem.beheren')) laadZalen();
+    if (['trainingen.plannen', 'zalen.beheren'].every((r) => Object.hasOwn(rechten ?? {}, r))) laadZalen();
   }
   // Dagelijks beheer en Configuratie zijn er voor twee soorten beheerders:
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
   const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'configuratie') {
+    if (mag('techniek.beheren')) laadModules();
     if (mag('instellingen.wijzigen')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
     if (mag('systeem.beheren')) laadSeizoen();
@@ -219,15 +221,13 @@ function laadScherm(tab, rechten) {
     if (mag('systeem.beheren')) laadMededelingBeheer();
     if (mag('techniek.beheren')) laadMails();
     if (mag('personen.beheren')) laadWelkom();
-    if (mag('officials.beheren')) {
-      laadDagelijksOfficials();
-      openEigenWedstrijden();
-    }
+    if (mag('officials.beheren')) laadDagelijksOfficials();
+    if (mag('wedstrijden.beheren')) openEigenWedstrijden();
   }
   if (tab === 'zaalbeheer') {
-    laadZalen();
+    if (mag('zalen.beheren')) laadZalen();
     // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
-    if (mag('systeem.beheren')) laadPeriodes();
+    if (mag('trainingen.plannen')) laadPeriodes();
   }
 }
 
@@ -462,6 +462,7 @@ el('testberichtknop').addEventListener('click', stuurTestbericht);
 // service worker om Mijn berichten te openen — sneller dan een herlaadbeurt.
 luisterNaarServiceWorker({ openBerichten: toonBerichten, nieuwBericht: ververTeller });
 koppelMededelingBeheer();
+koppelModules();
 
 el('naammenu-voorkeuren').addEventListener('click', () => {
   sluitNaammenu();
@@ -469,7 +470,9 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
   toonAlsSchakelaar(alsStand);
   toonOfficialsVoorkeuren(metOfficials);
   // Mijn club (T7): dezelfde keuze als de knop in het tabblad.
-  toonKiezer('voorkeurenmijnclub', laadMijnClub);
+  const metKalender = !navigatie?.extra.modulesUit.includes('kalender');
+  el('mijnclubvoorkeur').hidden = !metKalender;
+  if (metKalender) toonKiezer('voorkeurenmijnclub', laadMijnClub);
   if (navigatie) {
     toonTabbladkeuze(verbergbareTabbladen(navigatie.rechten, navigatie.extra), navigatie.extra.verborgen, (verborgen) => {
       navigatie.extra.verborgen = verborgen;

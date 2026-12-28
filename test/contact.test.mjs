@@ -182,5 +182,5 @@ test('Rollen: wie dit seizoen welke rol heeft, met uitleg, en de namen als tekst
 });
 
 test('beide routes zijn enkel voor wie personen beheert', () => {
-  for (const pad of ['/api/admin/rollen', '/api/admin/personen/gelijkzetten']) assert.equal(ROUTES.find((r) => r.pad === pad).recht, 'personen.beheren');
+  for (const [pad, recht] of [['/api/admin/rollen', 'personen.beheren'], ['/api/admin/personen/gelijkzetten', 'leden.beheren']]) assert.equal(ROUTES.find((r) => r.pad === pad).recht, recht);
 });

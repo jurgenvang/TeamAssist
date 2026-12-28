@@ -57,7 +57,10 @@ export async function ploegenLijst(ctx) {
   const alle = await bestaandeTeams(db, seizoen.code);
   return json({
     seizoen: seizoen.code,
-    mag: { beheren: rechten.mag('systeem.beheren'), personen: rechten.mag('personen.beheren') },
+    mag: {
+      beheren: rechten.mag('systeem.beheren'), personen: rechten.mag('personen.beheren'),
+      ploegwerking: rechten.heeftModule('ploegwerking'),
+    },
     teams: van === '*' ? alle : alle.filter((t) => van.includes(t.guid)),
   });
 }

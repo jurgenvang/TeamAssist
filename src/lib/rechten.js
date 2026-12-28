@@ -11,9 +11,16 @@
 // Rollen zijn geen niveaus maar verzamelingen: wie meerdere rollen heeft,
 // krijgt de vereniging van de rechten, nooit de doorsnede.
 
+import { rechtenWeg } from './modules.js';
+
 // Alle rechten die de applicatie kent. Een route vraagt er precies één.
 export const RECHTEN = [
   'systeem.beheren', // de club: ploegen, zalen, seizoen, huisstijl, nieuws
+  // Drie delen van het vroegere systeem-, personen- en officialsrecht (0.84.0), elk
+  // apart omdat een module ze kan wegnemen terwijl de rest blijft.
+  'leden.beheren', // leden van de bond, het ledenbestand, wie nergens meer bij hoort
+  'trainingen.plannen', // vaste trainingsuren, vakanties en examens
+  'wedstrijden.beheren', // eigen wedstrijden: oefenwedstrijden en toernooien
   'zalen.beheren', // zalen, zaaluren, sluitingen en rijtijden (S35, 0.83.0)
   // De techniek (T27, 0.75.0): geplande taken, mails, clubbackup. Van de
   // IT-beheerder, en van ADMIN zolang er geen is (zie bouwRechten).
@@ -52,6 +59,9 @@ export const RECHTEN = [
 // Rechten die clubbreed gelden, los van een ploeg.
 const ADMIN_RECHTEN = [
   'systeem.beheren',
+  'leden.beheren',
+  'trainingen.plannen',
+  'wedstrijden.beheren',
   'zalen.beheren',
   'logboek.bekijken',
   'instellingen.wijzigen',
@@ -103,7 +113,7 @@ export const ROLRECHTEN = {
   FINADM: { bereik: 'globaal', rechten: ['financieel.bekijken', 'officials.vergoedingen'] },
   // De officials (0.30.0). YOADM beheert ze zonder beheerder van de hele club
   // te zijn: geen personen, zalen of aanwezigheden.
-  YOADM: { bereik: 'globaal', rechten: ['officials.beheren', 'officials.vergoedingen'] },
+  YOADM: { bereik: 'globaal', rechten: ['officials.beheren', 'officials.vergoedingen', 'wedstrijden.beheren'] },
   YO: { bereik: 'globaal', rechten: ['officials.opgeven'] },
   YOPLUS: { bereik: 'globaal', rechten: ['officials.opgeven', 'officials.vanaf_u14'] },
 
@@ -246,6 +256,10 @@ export function beperkTot(echteRechten, rol, teamGuid) {
       }
       return uit;
     },
+    heeftModule: (code) => echteRechten.heeftModule(code),
+    get modulesUit() {
+      return echteRechten.modulesUit;
+    },
     testrol: { rol, team: teamGuid ?? null },
     echteBeheerder: echteRechten.mag('systeem.beheren'),
   };
@@ -260,8 +274,10 @@ export function beperkTot(echteRechten, rol, teamGuid) {
  * @param {string[]} bron.ploegenAlsSpeler  ploeg-GUID's waar hij zelf speelt
  * @param {string[]} bron.ploegenViaKind    ploeg-GUID's waar een kind van hem speelt
  * @param {boolean} bron.techniekApart  er is een IT-beheerder: ADMIN doet de techniek dan niet meer zelf
+ * @param {Set<string>} bron.modulesUit  modules die de club niet gebruikt: hun rechten heeft niemand, ook een ADMIN niet
  */
-export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind = [], techniekApart = false } = {}) {
+export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind = [], techniekApart = false, modulesUit = new Set() } = {}) {
+  const weg = rechtenWeg(modulesUit);
   const globaal = new Set();
   // recht -> Set van ploeg-GUID's
   const perTeam = new Map();
@@ -273,6 +289,7 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
   const perRol = new Map();
 
   function geefTeamRecht(recht, teamGuid) {
+    if (weg.has(recht)) return;
     if (!perTeam.has(recht)) perTeam.set(recht, new Set());
     perTeam.get(recht).add(teamGuid);
     teams.add(teamGuid);
@@ -288,8 +305,9 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
     if (rol === 'ADMIN' && !techniekApart) globaal.add('techniek.beheren');
     if (definitie.bereik === 'team' && teamGuid) perRol.set(rol, (perRol.get(rol) ?? new Set()).add(teamGuid));
     for (const recht of definitie.rechten) {
-      if (definitie.bereik === 'globaal') globaal.add(recht);
-      else if (teamGuid) geefTeamRecht(recht, teamGuid);
+      if (definitie.bereik === 'globaal') {
+        if (!weg.has(recht)) globaal.add(recht);
+      } else if (teamGuid) geefTeamRecht(recht, teamGuid);
     }
   }
 
@@ -333,6 +351,14 @@ export function bouwRechten({ rollen = [], ploegenAlsSpeler = [], ploegenViaKind
 
     get teams() {
       return [...teams].sort();
+    },
+
+    /** Gebruikt de club deze module? Voor wat aan geen enkel recht hangt, zoals een lijst in Mijn agenda. */
+    heeftModule(code) {
+      return !modulesUit.has(code);
+    },
+    get modulesUit() {
+      return [...modulesUit];
     },
 
     /** Alles in één object, voor het scherm en voor foutmeldingen. */

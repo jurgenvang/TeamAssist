@@ -306,4 +306,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   `team.configureren` 'zodat een coördinator het ook kan', maar zonder `team` in de routetabel werd die altijd geweigerd (0.83.0).
 - **Een nieuwe rol in de CHECK van `rollen`** moet ook weg in de tests die een ouder schema afleiden (`backup`, `it-beheerder`,
   `zaalbeheerder`) (0.83.0).
+- **Een nieuwe route, recht of geplande taak hoort bij een module** (`src/lib/modules.js`), of met naam bij de basis: `modules.test.mjs`
+  faalt tot je kiest. Iets zonder recht (een lijst in Mijn agenda, een tabblad) moet zelf vragen of de module aan staat (0.84.0).
+- **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).
 - **Een object met een tekst per actie rekent ze allemaal uit**, ook die met een ontbrekende datum. Zet er functies in (0.83.0).

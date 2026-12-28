@@ -85,7 +85,7 @@ export function bijAndereDag(db, w) {
 }
 
 /** Wie bij deze wedstrijden hoort, en als wat: Map van id naar Map van persoon naar Set. */
-async function betrokkenen(db, ids, officials) {
+async function betrokkenen(db, ids, { officials, taken }) {
   const rijen = (
     await db
       .prepare(
@@ -94,13 +94,13 @@ async function betrokkenen(db, ids, officials) {
                     UNION ALL
                     SELECT l.id, r.persoon_id, 'begeleiding' FROM l JOIN rollen r ON r.team_guid = l.team_guid AND r.seizoen = l.seizoen AND r.rol IN ('COACH', 'COORD', 'PLOEGV')
                     UNION ALL
-                    SELECT l.id, t.persoon_id, 'taak' FROM l JOIN wedstrijdtaken t ON t.wedstrijd_id = l.id
+                    SELECT l.id, t.persoon_id, 'taak' FROM l JOIN wedstrijdtaken t ON t.wedstrijd_id = l.id AND ?3 = 1
                     UNION ALL
                     SELECT l.id, a.persoon_id, 'official' FROM l JOIN officials_aanduidingen a ON a.wedstrijd_id = l.id AND a.status = 'toegewezen' AND ?2 = 1)
          SELECT b.wedstrijd, b.persoon_id, b.als FROM b JOIN personen p ON p.id = b.persoon_id
           WHERE p.actief = 1 AND p.is_testpersoon = 0`
       )
-      .bind(JSON.stringify(ids), officials ? 1 : 0)
+      .bind(JSON.stringify(ids), officials ? 1 : 0, taken ? 1 : 0)
       .all()
   ).results ?? [];
   const uit = new Map(ids.map((id) => [id, new Map()]));
@@ -117,13 +117,15 @@ async function betrokkenen(db, ids, officials) {
  *
  * @param {Array} lijst  per wedstrijd het nieuwe moment, met `id`, `was`, `ploeg` ({guid, naam, naam_kort}),
  *   `antwoorden` (mogen spelers opgeven?) en `selectie` (was ze gepubliceerd?)
- * @param {{officials?: boolean}} opties  ook wie aangeduid is
+ * @param {{officials?: boolean, ploegwerking?: boolean}} opties  ook wie aangeduid is; staat de module Ploegwerking aan
  * @returns {{per: Map<number, number>, verstuurd: number}}  per wedstrijd hoeveel mensen erbij horen
  */
-export async function meldWedstrijden(ctx, lijst, { officials = true } = {}) {
+export async function meldWedstrijden(ctx, lijst, { officials = true, ploegwerking = true } = {}) {
   const { db } = ctx;
-  if (lijst.some((w) => andereDag(w))) await werkAfwezighedenBij(db);
-  const wie = await betrokkenen(db, lijst.map((w) => w.id), officials);
+  // Zonder de module Ploegwerking vraagt de app geen antwoorden, en is er geen selectie, taak of afspraak.
+  if (!ploegwerking) lijst = lijst.map((w) => ({ ...w, antwoorden: false, selectie: false }));
+  if (ploegwerking && lijst.some((w) => andereDag(w))) await werkAfwezighedenBij(db);
+  const wie = await betrokkenen(db, lijst.map((w) => w.id), { officials, taken: ploegwerking });
   const per = new Map(lijst.map((w) => [w.id, wie.get(w.id).size]));
   const vanPersoon = new Map();
   for (const w of lijst) {
@@ -136,7 +138,7 @@ export async function meldWedstrijden(ctx, lijst, { officials = true } = {}) {
   if (!vanPersoon.size) return { per, verstuurd: 0 };
   const app = await appAdres(db);
   // Met het nieuwe uur en de nieuwe zaal: alles is al bewaard.
-  const uur = await afspraken(db, lijst.map((w) => w.id));
+  const uur = ploegwerking ? await afspraken(db, lijst.map((w) => w.id)) : new Map();
   for (const w of lijst) w.afspraak = uur.get(w.id) ?? null;
   const berichten = [...vanPersoon].map(([persoon_id, van]) => ({
     persoon_id,

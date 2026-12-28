@@ -43,9 +43,9 @@ async function maakReeks(db, over = {}) {
   return res.json();
 }
 
-test('trainingsreeksen aanmaken vraagt systeem.beheren, bekijken team.configureren', () => {
+test('trainingsreeksen aanmaken vraagt trainingen.plannen, bekijken team.configureren', () => {
   const maken = ROUTES.find((r) => r.pad === '/api/admin/trainingsreeksen' && r.methode === 'POST');
-  assert.equal(maken.recht, 'systeem.beheren');
+  assert.equal(maken.recht, 'trainingen.plannen');
   const tonen = ROUTES.find((r) => r.pad === '/api/admin/trainingsreeksen' && r.methode === 'GET');
   assert.equal(tonen.recht, 'team.configureren');
   assert.equal(typeof tonen.team, 'function');

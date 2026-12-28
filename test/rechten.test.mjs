@@ -21,6 +21,10 @@ const VERWACHT = {
   // Zonder IT-beheerder; met een: it-beheerder.test.mjs.
   ADMIN: [
     'systeem.beheren',
+    // Apart sinds 0.84.0: een module kan ze wegnemen.
+    'leden.beheren',
+    'trainingen.plannen',
+    'wedstrijden.beheren',
     'zalen.beheren',
     'techniek.beheren',
     'logboek.bekijken',
@@ -49,7 +53,7 @@ const VERWACHT = {
   FINADM: ['financieel.bekijken', 'officials.vergoedingen'],
   // De module Officials (0.30.0). YOADM beheert de officials en niets anders:
   // geen personen, geen zalen, geen aanwezigheden.
-  YOADM: ['officials.beheren', 'officials.vergoedingen'],
+  YOADM: ['officials.beheren', 'officials.vergoedingen', 'wedstrijden.beheren'],
   BACKUP: ['persoonsgegevens.backup'],
   YO: ['officials.opgeven'],
   YOPLUS: ['officials.opgeven', 'officials.vanaf_u14'],

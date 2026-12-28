@@ -29,7 +29,7 @@ export const TABBLADEN = [
   { id: 'mij', groep: 'overzicht', naam: 'Overzicht', recht: null },
   // Mijn club (T7, Jurgen, 20 november 2026): voor iedereen, meteen na
   // Overzicht, standaard aan en zoals de andere uit te zetten.
-  { id: 'mijnclub', groep: 'club', naam: 'Mijn club', recht: null, verbergbaar: true },
+  { id: 'mijnclub', groep: 'club', naam: 'Mijn club', recht: null, module: 'kalender', verbergbaar: true },
   // Module Officials (0.38.0). Ook voor een ouder van een official, die zelf
   // geen recht heeft maar namens zijn kind invult (`ouder: true`).
   { id: 'aanduidingen', groep: 'fluiten', naam: 'Aanduidingen', recht: 'officials.opgeven', ouder: true, verbergbaar: true },
@@ -64,9 +64,9 @@ export const TABBLADEN = [
   // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
   // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
   // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren'] },
+  { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
   { id: 'configuratie', groep: 'beheer', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
-  { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: 'zalen.beheren' },
+  { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
 ];
 
 /**
@@ -74,10 +74,11 @@ export const TABBLADEN = [
  * @param {{ouderVanOfficial?: boolean}} [extra]  een ouder van een official
  *   ziet de tabbladen met `ouder: true`, ook zonder het recht zelf
  */
-export function zichtbareTabbladen(rechten, { ouderVanOfficial = false } = {}) {
+export function zichtbareTabbladen(rechten, { ouderVanOfficial = false, modulesUit = [] } = {}) {
   // Een lijst van rechten betekent: één ervan volstaat.
   const heeft = (recht) => [].concat(recht).some((r) => Object.hasOwn(rechten ?? {}, r));
-  return TABBLADEN.filter((t) => !t.recht || heeft(t.recht) || (t.ouder && ouderVanOfficial));
+  // Een tabblad zonder recht zegt zelf bij welke module het hoort (0.84.0).
+  return TABBLADEN.filter((t) => !modulesUit.includes(t.module)).filter((t) => !t.recht || heeft(t.recht) || (t.ouder && ouderVanOfficial));
 }
 
 /**

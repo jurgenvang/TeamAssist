@@ -147,8 +147,8 @@ test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', ()
 
 test('de beheerschermen: Dagelijks beheer en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
   const nav = lees('../public/js/navigatie.js');
-  assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren'] }"));
-  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: 'zalen.beheren' }"));
+  assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] }"));
+  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] }"));
   assert.ok(nav.includes("naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] }"));
   for (const id of ['dagelijksbeheer', 'zaalbeheer', 'configuratie']) assert.ok(html.includes(`id="tab-${id}"`));
 });
@@ -382,8 +382,8 @@ test('de kleine, veelgebruikte secties staan standaard open, de rest dicht', () 
   // Instellingen en Zalen/Schoolvakanties zijn de kern van hun tabblad en
   // staan open; iets als het sjabloon of de testrol staat standaard dicht.
   assert.match(html2, /<details open data-recht="instellingen.wijzigen">\s*<summary>Instellingen<\/summary>/);
-  assert.match(html2, /<details open>\s*<summary>Zalen<\/summary>/);
-  assert.match(html2, /<details>\s*<summary>Zaaluren-sjabloon<\/summary>/);
+  assert.match(html2, /<details open data-recht="zalen.beheren">\s*<summary>Zalen<\/summary>/);
+  assert.match(html2, /<details data-recht="zalen.beheren">\s*<summary>Zaaluren-sjabloon<\/summary>/);
 });
 
 test('het persoonsscherm toont de ploegen van iemand, met een koppel- en ontkoppelmogelijkheid', () => {

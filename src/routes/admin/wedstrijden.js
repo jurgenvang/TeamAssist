@@ -12,6 +12,7 @@
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf, logSchrijfAlle } from '../../lib/logboek.js';
 import { voerBundelUit } from '../../lib/bundel.js';
+import { modulesUit } from '../../lib/modules.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
 import { bijAndereDag, meldWedstrijden, vraagtAandacht } from '../../lib/wedstrijdbericht.js';
 import { brusselDatum } from '../../lib/klok.js';
@@ -174,8 +175,11 @@ async function verwerkMeldbaar(ctx, meldbaar) {
   await voerBundelUit(db, meldbaar.flatMap((m) => [m.opdracht, ...bijAndereDag(db, m.rij)]));
   let uit = { per: new Map() };
   try {
+    const uitgezet = await modulesUit(db);
     // Zolang YOAssist de officials verwittigt, doet TeamAssist dat niet ook.
-    uit = await meldWedstrijden(ctx, rijen, { officials: (await instellingLezen(db, 'officials_automatisch', '0')) === '1' });
+    uit = await meldWedstrijden(ctx, rijen, {
+      officials: !uitgezet.has('officials') && (await instellingLezen(db, 'officials_automatisch', '0')) === '1', ploegwerking: !uitgezet.has('ploegwerking'),
+    });
   } catch (e) {
     await logSchrijf(db, { soort: 'fout', wat: 'gewijzigde wedstrijden melden mislukt', details: String(e?.message ?? e), afgehandeld: 0 });
   }
@@ -266,7 +270,7 @@ export async function wedstrijdenSync(ctx) {
   if (uitvoeren) {
     await verwerkMeldbaar(ctx, teMelden);
     await onthoudZalen(db, gezien);
-    await verwittigVolgers(ctx, ploegen, uitslagen);
+    if (!(await modulesUit(db)).has('kalender')) await verwittigVolgers(ctx, ploegen, uitslagen);
     await logSchrijf(db, {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',
       details: `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.gewijzigd} gewijzigd, ` +

@@ -23,6 +23,7 @@
 <link rel="modulepreload" href="/js/schermen/rollen.js">
 <link rel="modulepreload" href="/js/schermen/personen.js">
 <link rel="modulepreload" href="/js/schermen/mails.js">
+<link rel="modulepreload" href="/js/schermen/modules.js">
 <link rel="modulepreload" href="/js/schermen/aanmeldingen.js">
 <link rel="modulepreload" href="/js/schermen/persoon.js">
 <link rel="modulepreload" href="/js/schermen/meelezen.js">
@@ -306,7 +307,7 @@
           <form>
             <button type="button" id="ploegenladen">Lijst verversen</button>
             <button type="button" class="stil" id="ploegensync">Ploegen ophalen bij de bond</button>
-            <button type="button" class="stil" id="ledensync">Spelers en staf ophalen</button>
+            <button type="button" class="stil" id="ledensync" data-recht="leden.beheren">Spelers en staf ophalen</button>
           </form>
           <div id="ploegenplan" class="melding" hidden></div>
           <div id="ledenplan" class="melding" hidden></div>
@@ -340,11 +341,11 @@
 
         <div id="deel-spelers" hidden>
           <h3 id="spelerskop"></h3>
-          <p class="klein">Hoe vaak iemand dit seizoen al kwam. Wat de begeleiding aantikte, telt; staat er niets, dan het antwoord van de speler of ouder.</p>
+          <p class="klein" id="spelersuitleg">Hoe vaak iemand dit seizoen al kwam. Wat de begeleiding aantikte, telt; staat er niets, dan het antwoord van de speler of ouder.</p>
           <div id="spelerslijst"></div>
           <h3>Begeleiding</h3>
           <div id="begeleidinglijst"></div>
-          <div class="enkel-personen">
+          <div data-recht="leden.beheren">
           <h3>Sjabloon: e-mail, telefoon en adres</h3>
           <p class="klein">
             Download het sjabloon voor deze ploeg — de gegevens die de bond al levert staan
@@ -483,7 +484,7 @@
       </details>
 
       <!-- Alle leden in één bestand (0.77.0) -->
-      <details class="deel" id="ledenbestand">
+      <details class="deel" id="ledenbestand" data-recht="leden.beheren">
         <summary>Ledenbestand: downloaden, aanpassen en opladen</summary>
         <ol class="klein">
           <li>Download het bestand. Het bevat alle actieve leden en ouders, en opent in Excel.</li>
@@ -499,7 +500,7 @@
         <div id="ledenbestandplan"></div>
       </details>
 
-      <details class="deel" id="contactgelijk">
+      <details class="deel" id="contactgelijk" data-recht="leden.beheren">
         <summary>Telefoonnummers en adressen gelijkzetten</summary>
         <p class="klein">Elk nummer als +32 470 12 34 56, en straat en gemeente met hoofdletters. Nieuwe gegevens gaan vanzelf goed; dit is voor wat er al stond.</p>
         <button type="button" class="stil" id="contactgelijkbekijken">Bekijken</button>
@@ -508,7 +509,7 @@
         <div id="contactgelijklijst"></div>
       </details>
 
-      <details class="deel" id="zonderploeg">
+      <details class="deel" id="zonderploeg" data-recht="leden.beheren">
         <summary>Wie hoort nergens meer bij?</summary>
         <p class="klein">Dit seizoen in geen enkele ploeg, zonder rol, en geen ouder van iemand die er wel bij hoort. Vink aan wie weg mag. Die persoon kan zich meteen niet meer aanmelden, en wordt na 180 dagen gewist. Tot dan kan je het terugdraaien op de fiche.</p>
         <div id="zonderploeglijst"></div>
@@ -550,6 +551,14 @@
           <button type="button" class="stil" id="brandingvoorstelknop">Voorstel ophalen bij de bond</button>
         </form>
         <div id="brandingvoorstel" class="melding" hidden></div>
+      </details>
+
+      <!-- Wat gebruikt deze club? (0.84.0); gevuld door modules.js -->
+      <details data-recht="techniek.beheren">
+        <summary>Modules</summary>
+        <p class="klein">Zet uit wat de club niet gebruikt. De schermen verdwijnen dan voor iedereen, en de app stuurt er geen berichten meer over. De gegevens blijven bewaard: zet je een module weer aan, dan staat alles er nog.</p>
+        <div id="moduleslijst"></div>
+        <div id="modulesmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details open data-recht="instellingen.wijzigen">
@@ -639,7 +648,7 @@
     </section>
 
     <section id="tab-zaalbeheer" aria-label="Zaalbeheer" hidden>
-      <details open>
+      <details open data-recht="zalen.beheren">
         <summary>Zalen</summary>
         <label class="veld zaalkiezer"><span>Toon</span> <select id="zaalfilter"></select></label>
         <div id="zalenmelding" class="melding" role="status" hidden></div>
@@ -653,7 +662,7 @@
         </details>
       </details>
 
-      <details>
+      <details data-recht="zalen.beheren">
         <summary>Een zaal tijdelijk sluiten</summary>
         <p class="klein">
           Raakt elke training die in dat venster op die zaal gepland staat — die krijgt de
@@ -673,7 +682,7 @@
         </table>
       </details>
 
-      <details id="reistijddeel">
+      <details id="reistijddeel" data-recht="zalen.beheren">
         <summary>Rijtijd naar uitwedstrijden</summary>
         <p class="klein">
           Vanaf de vertrekplaats van de club, zonder files. De app zoekt de rijtijd zelf op en toont daarmee het
@@ -685,7 +694,7 @@
         <div id="reistijdlijst"></div>
       </details>
 
-      <details>
+      <details data-recht="zalen.beheren">
         <summary>Zaaluren-sjabloon</summary>
         <p class="klein">
           Eén rij per blok: zaal, weekdag, begin, einde, seizoen. Een onbekende zaalnaam wordt
@@ -701,7 +710,7 @@
         <div id="zaalsjabloonplan" class="melding" hidden></div>
       </details>
 
-      <details data-recht="systeem.beheren">
+      <details data-recht="trainingen.plannen">
         <summary>Trainingsuren-sjabloon</summary>
         <p class="klein">
           Eén rij per team per tijdslot: team_naam, zaal, weekdag, begin, einde, seizoen, en
@@ -718,7 +727,7 @@
         <div id="reeksensjabloonplan" class="melding" hidden></div>
       </details>
 
-      <details open data-recht="systeem.beheren">
+      <details open data-recht="trainingen.plannen">
         <summary>Schoolvakanties en examens</summary>
         <table>
           <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th></th></tr></thead>
@@ -731,7 +740,7 @@
         <div id="periodesplan" class="melding" hidden></div>
       </details>
 
-      <details data-recht="systeem.beheren">
+      <details data-recht="trainingen.plannen">
         <summary>Handmatig een periode toevoegen</summary>
         <p class="klein">
           Voor examenperiodes, of een correctie op een opgehaalde vakantie. Vakanties komen
@@ -841,7 +850,7 @@
       </form>
       <pre id="diagnoseuitvoer" hidden></pre>
       </details>
-      <details data-recht="officials.beheren">
+      <details data-recht="wedstrijden.beheren">
         <summary>Eigen wedstrijden</summary>
         <p class="klein">
           Oefenwedstrijden en toernooien die niet bij de bond staan. Ze komen in de agenda van de
@@ -1136,7 +1145,7 @@
         <div id="officialsvoorkeurenmelding" class="melding" hidden></div>
       </details>
 
-      <details class="deel">
+      <details class="deel" id="mijnclubvoorkeur">
         <summary>Mijn club</summary>
         <!-- Mijn club (T7): dezelfde vinkjes als de knop in het tabblad -->
         <div id="voorkeurenmijnclub"></div>

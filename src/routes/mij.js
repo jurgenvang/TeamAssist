@@ -113,6 +113,8 @@ export async function mij(ctx) {
     rechten_tonen: zietRechtentabel(rechten),
     // Aanmelden als (T12): of hij het mag en aanzette, en of het nu bezig is.
     aanmelden_als: { mogelijk: !als && zietRechtentabel(rechten), aan: !als && persoon.aanmelden_als === 1, bezig: Boolean(als) },
-    officials_kinderen: await officialsKinderen(db, persoon.id),
+    officials_kinderen: rechten.heeftModule('officials') ? await officialsKinderen(db, persoon.id) : [],
+    // Voor de tabbladen die geen recht vragen, zoals Mijn club (0.84.0).
+    modules_uit: rechten.modulesUit,
   });
 }

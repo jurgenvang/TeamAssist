@@ -105,7 +105,7 @@ function teken() {
   if (eigen) delen.push(lijst('eigen', mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
   // Een ploeg die je begeleidt, hoort bij jezelf en niet bij een kind.
   for (const b of !wie || personen.find((p) => p.id === wie).ik ? begeleiding : []) {
-    delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, b.agenda, ploegItem, staat.alles.has(b.functie)));
+    delen.push(sectieKop(FUNCTIES[b.functie] ?? b.functie), lijst(b.functie, b.agenda, (it) => ploegItem(it, staat.gegevens.ploegwerking), staat.alles.has(b.functie)));
   }
   el('agendalijst').innerHTML = delen.join('');
 }
@@ -114,7 +114,7 @@ function teken() {
  * Een training of wedstrijd van een ploeg die iemand begeleidt. Geen knoppen
  * aanwezig/afwezig: een coach geeft zijn eigen aanwezigheid niet op.
  */
-export function ploegItem(it) {
+export function ploegItem(it, ploegwerking = true) {
   return kaart({
     soort: it.soort,
     label: true,
@@ -129,7 +129,7 @@ export function ploegItem(it) {
     forfait: it.forfait,
     toestand: gaatNietDoor(it) ? 'weg' : null,
     inhoud: statusRegel(it) + afspraakRegel(it),
-    acties: `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`,
+    acties: !ploegwerking ? '' : `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>`,
   });
 }
 

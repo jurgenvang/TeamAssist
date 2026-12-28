@@ -10,6 +10,7 @@
 // een echt bericht vertrekt zodra bericht_modus dat toelaat, zonder dat een
 // beheerder ernaar hoefde te klikken.
 
+import { modulesUit, taakLoopt } from './modules.js';
 import { logSchrijf } from './logboek.js';
 import { alarmeerBijHerhaling } from './taakalarm.js';
 import { actiefSeizoen } from './seizoen.js';
@@ -136,11 +137,15 @@ async function registreerUitslag(db, env, taaknaam, uitslag) {
 }
 
 /**
- * @param {string[]} taken   uit takenVoorUur() — 'wedstrijden', 'teams', 'leden', 'periodes', 'opkuis'
+ * Wat bij een module hoort die uit staat, loopt niet (0.84.0).
+ *
+ * @param {string[]} gepland uit takenVoorUur() — 'wedstrijden', 'teams', 'leden', 'periodes', 'opkuis'
  *                           ('ping' zit hier bewust niet in, dat blijft voerPingUit())
  */
-export async function voerGeplandeTakenUit(taken, db, env) {
-  if (!taken.length) return;
+export async function voerGeplandeTakenUit(gepland, db, env) {
+  if (!gepland.length) return;
+  const uit = await modulesUit(db);
+  const taken = gepland.filter((t) => taakLoopt(t, uit));
 
   // Opruiming hangt niet af van een actief seizoen — dit loopt ook door
   // vóór een club haar eerste seizoen heeft ingesteld.

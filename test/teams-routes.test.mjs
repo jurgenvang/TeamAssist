@@ -232,13 +232,13 @@ test('een coach krijgt zijn eigen ploeg in /api/ploegen, een speler of ouder gee
   };
   const coach = await vraag('p-coach');
   assert.deepEqual(coach.teams.map((t) => t.guid), ['BVBL1125J16  2']);
-  assert.deepEqual(coach.mag, { beheren: false, personen: false });
+  assert.deepEqual(coach.mag, { beheren: false, personen: false, ploegwerking: true });
   assert.deepEqual((await vraag('p-pv')).teams.map((t) => t.guid), ['BVBL1125G12  1']);
   assert.deepEqual((await vraag('p-speler')).teams, [], 'een speler is geen begeleiding');
   assert.deepEqual((await vraag('p-ouder')).teams, []);
   const admin = await vraag('p-admin');
   assert.equal(admin.teams.length, 2);
-  assert.deepEqual(admin.mag, { beheren: true, personen: true });
+  assert.deepEqual(admin.mag, { beheren: true, personen: true, ploegwerking: true });
 });
 
 test('het tabblad Ploegen haalt zijn lijst bij /api/ploegen, en biedt een coach geen beheerknoppen aan', () => {
@@ -251,10 +251,9 @@ test('het tabblad Ploegen haalt zijn lijst bij /api/ploegen, en biedt een coach 
   const html = lees('../public/index.html');
   const css = lees('../public/stijl.css');
   assert.match(css, /#tab-ploegen\[data-beheer="0"\] \.enkel-beheer/);
-  assert.match(css, /#tab-ploegen\[data-personen="0"\] \.enkel-personen/);
   // Wat systeem.beheren vraagt, draagt de klasse: volgen, reeksen aanmaken,
   // ophalen bij de bond.
   assert.match(html, /<div class="enkel-beheer">\s*<h3>Wedstrijden van deze ploeg<\/h3>\s*<form><button type="button" class="stil" id="wedstrijdensync">/);
   assert.match(html, /<form class="enkel-beheer">\s*<select id="reeksweekdag">/);
-  assert.match(html, /<div class="enkel-personen">\s*<h3>Sjabloon/);
+  assert.match(html, /<div data-recht="leden.beheren">\s*<h3>Sjabloon/);
 });

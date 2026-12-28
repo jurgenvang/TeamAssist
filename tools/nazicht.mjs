@@ -11,6 +11,7 @@
 //
 //   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
 //   VERHUISD=1 node tools/nazicht.mjs …       de app kreeg een ander adres (0.78.0)
+//   UIT=officials,zalen node tools/nazicht.mjs …  deze modules staan uit (0.84.0)
 //
 // Personen: ivo (enkel IT-beheerder), zara (enkel zaalbeheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
 // petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
@@ -33,6 +34,8 @@ const { maakDb } = await import(`${TA}/test/d1.mjs`);
 const { rechtenVoor } = await import(`${TA}/src/lib/rechten-db.js`);
 const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
+const { effectiefUit, leesGekozen, moduleVanPad, modulesUit } = await import(`${TA}/src/lib/modules.js`);
+const uitgezet = effectiefUit(leesGekozen(process.env.UIT));
 const { VERSIE } = await import(`${TA}/src/versie.js`);
 const { KOPREGELS } = await import(`${TA}/src/lib/kopregels.js`);
 const SZ = { code: '2026-27', naam: '2026-2027' };
@@ -44,6 +47,7 @@ const UIT = join(map, `${wie}-${breedte}-${modus}`);
 mkdirSync(UIT, { recursive: true });
 
 const db = maakDb();
+if (process.env.UIT) db._sqlite.prepare(`INSERT INTO instellingen (sleutel, waarde) VALUES ('modules_uit', ?)`).run(process.env.UIT);
 if (process.env.VERHUISD) db._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('app_adres', 'https://leuvenbears.clubassist.org')`);
 db._sqlite.exec(`
   INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
@@ -191,6 +195,7 @@ const server = http.createServer(async (req, res) => {
     try {
       if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
+      else if ((await modulesUit(db)).has(moduleVanPad(route.pad.replace(/\/$/, '')))) a = new Response(JSON.stringify({ fout: 'dit onderdeel staat uit', reden: 'module' }), { status: 404 });
       else if (route.recht && !rechten.mag(route.recht, route.team ? route.team(new Request(url)) : null)) a = new Response(JSON.stringify({ fout: 'geen recht' }), { status: 403 });
       else a = await route.doe({ db, env: { BOND_SLEUTEL: 'A'.repeat(43) }, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
     } catch (e) {
@@ -363,7 +368,8 @@ const trainingWijzigen = async () => {
 // Alle schermen: elk hoofdtabblad open, en dan zijn tweede rij (0.60.0).
 const tabs = [];
 const groepVan = {};
-const groepen = await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.groep));
+// Met één tabblad is er geen tabbalk.
+const groepen = !(await p.isVisible('#navigatie')) ? [] : await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.groep));
 for (const g of groepen) {
   await p.click(`#navigatie [data-groep="${g}"]`); await p.waitForTimeout(150);
   let ids = await p.$$eval('#subnavigatie [data-tab]', (x) => x.map((y) => y.dataset.tab));
@@ -480,9 +486,9 @@ if (await p.$('#agendalijst [data-naar-aanwezigheid]')) {
 }
 for (const t of tabs) {
   await naarTab(t);
-  if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { x.open = true; }));
+  if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { if (!x.hidden) x.open = true; }));
   await foto(`tab-${t}`);
-  if (t === 'zaalbeheer') {
+  if (t === 'zaalbeheer' && !uitgezet.has('zalen')) {
     // De rijtijd zelf invullen (0.82.0).
     const zeg = async (stap) => { await p.waitForTimeout(400); console.log(`  rijtijd ${stap}: ${await p.$eval('#reistijdmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
     await p.waitForSelector('#reistijdlijst form'); console.log(`  rijtijd: ${await p.$eval('#reistijdstand', (x) => x.innerText)} (${await p.$$eval('#reistijdlijst form', (x) => x.length)} zalen)`);
@@ -525,6 +531,7 @@ for (const t of tabs) {
     await p.locator('#aanmeldingen').screenshot({ path: `${UIT}/aanmeldingen.png` }); console.log(`  ${await p.$eval('#aanmeldingentitel', (x) => x.innerText)}`);
     await p.evaluate(() => { window.confirm = (v) => { window.vraagtekst = v; return true; }; }); await p.click('#aanmeldingenlijst [data-koppel="nul"]'); await p.waitForSelector('#aanmeldingenmelding:not([hidden])');
     console.log(`    ${(await p.evaluate(() => window.vraagtekst)).replace(/\n+/g, ' / ')} — ${await p.$eval('#aanmeldingenmelding', (x) => x.innerText)} — ${await p.$eval('#aanmeldingentitel', (x) => x.innerText)}`);
+    if (uitgezet.has('leden')) continue;
     await p.reload(); await p.waitForSelector('#app:not([hidden])'); await naarTab('personen'); await p.$eval('#zonderploeg', (d) => { d.open = true; });
     // Wie nergens meer bij hoort (0.63.0): iemand aanduiden.
     await p.waitForTimeout(300);
@@ -532,6 +539,18 @@ for (const t of tabs) {
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
     await p.check('#zonderploeglijst input'); await p.click('#zonderploegweg'); await p.waitForTimeout(500);
     console.log(`    ${await p.$eval('#zonderploegmelding', (x) => x.innerText)} — nog ${(await p.$$('#zonderploeglijst li')).length}`);
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  }
+  if (t === 'configuratie' && await p.isVisible('#moduleslijst')) {
+    // Een module uit en weer aan (0.84.0), en wat de vraag zegt.
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    const zet = async (code) => { await p.click(`#moduleslijst [data-module=${code}]`); await p.waitForTimeout(300); console.log(`  modules: ${await p.$eval('#modulesmelding', (x) => x.innerText)}`); };
+    if (!uitgezet.has('officials')) {
+      await zet('officials');
+      await p.locator('details:has(> #moduleslijst)').screenshot({ path: `${UIT}/modules.png` });
+      if (await p.isEnabled('#moduleslijst [data-module=vergoedingen]')) fouten.push('Vergoedingen is nog aan te vinken zonder officials');
+      await zet('officials');
+    } else await p.locator('details:has(> #moduleslijst)').screenshot({ path: `${UIT}/modules.png` });
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
   if (t === 'configuratie' && await p.isVisible('#seizoenblok')) {
@@ -599,6 +618,7 @@ for (const t of tabs) {
     }
     await p.waitForTimeout(700);
     await foto('tab-ploegen-ploeg');
+    if (uitgezet.has('ploegwerking')) continue;
     await trainingWijzigen();
     await losseTraining();
     // Een bericht aan de ploeg (0.70.0).
@@ -691,6 +711,7 @@ if (tabs.includes('personen')) {
     await p.selectOption(`#${id}`, '');
   }
   // Gelijkzetten (0.76.0): bekijken, uitvoeren, en vanaf de lijst naar de fiche.
+  if (!uitgezet.has('leden')) {
   await p.$eval('#contactgelijk', (d) => { d.open = true; }); await p.click('#contactgelijkbekijken'); await p.waitForTimeout(400);
   console.log(`  gelijkzetten: ${await tekst('#contactgelijkmelding')} ${await tekst('#contactgelijklijst')}`);
   await foto('gelijkzetten');
@@ -709,6 +730,7 @@ if (tabs.includes('personen')) {
   await p.$$eval('#ledenbestandplan details', (d) => d.forEach((x) => { x.open = true; })); await foto('ledenbestand');
   await p.click('#ledenbestanduitvoeren'); await p.waitForTimeout(600);
   console.log(`    ${await tekst('#ledenbestandmelding')}`);
+  }
   // Rollen (0.76.0): een naam opent de fiche.
   await naarTab('rollen'); await p.waitForTimeout(400); await foto('rollen');
   await p.click('#rollenoverzicht [data-persoon]'); await p.waitForTimeout(400);
@@ -758,7 +780,7 @@ if (tabs.includes('personen')) {
   p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
 }
 // Antwoorden vanuit een mail (0.66.0), zonder aanmelding: afwezig met een reden, en daarna een kapotte link.
-{
+if (!uitgezet.has('ploegwerking')) {
   const t = db._sqlite.prepare(`SELECT t.id, ts.persoon_id AS persoon, p.email FROM trainingen t JOIN team_spelers ts ON ts.team_guid = t.team_guid AND ts.seizoen = t.seizoen
     JOIN personen p ON p.id = ts.persoon_id AND p.email IS NOT NULL AND p.actief = 1 LEFT JOIN aanwezigheden a ON a.soort = 'training' AND a.activiteit_id = t.id AND a.persoon_id = p.id
     WHERE t.datum > date('now', '+2 days') AND t.status = 'gepland' AND coalesce(a.uitgesloten, 0) = 0 LIMIT 1`).get();
