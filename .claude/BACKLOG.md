@@ -202,6 +202,24 @@ per ploeg; **C52** belangrijk nieuws aan enkele ploegen of een leeftijd, en meer
 
 Voorstel voor de volgorde: 0.93.0 = S43 tot en met S47, S49, S50, S61 en C50 (geen SQL, iedereen merkt het); daarna S51, S52, S53, S55 en S57; dan S58 en S59, vóór de uitnodigingen.
 
+### Beslist voor 0.93.0 — 28 december 2026
+Jurgen besliste per punt; alles komt in één versie, met één SQL-bestand.
+- **S43, S44, S45, S46, S47, S49, S50, S61, C50**: volgens de aanbeveling. Op de losse vraag antwoordde Jurgen niet; gemeld, en zonder bezwaar
+  zo aangehouden. S44: filters achter één knop die toont wat gekozen is, tellers op één regel. S45: *Vandaag* en *Morgen*, de eerste kaart krijgt
+  het label *Eerstvolgende*. S46: de belangrijkste rol in gewone woorden, met '+3' als er meer zijn; voluit in het menu.
+- **S48, S52**: van een bericht naar de activiteit; een nota van de coach bij een training of wedstrijd, stil, met een vinkje om ook een bericht te sturen.
+- **S51**: het antwoord op een mail van de coach gaat naar de coach zelf.
+- **S53, S54, S55, S57, S58, S59, S60**: bouwen zoals beschreven.
+- **S56**: na 3 keer zonder uitleg, voor de coach en de coördinator, als teken in het scherm van de ploeg, zonder bericht. Een langere afwezigheid telt niet mee.
+- **S62**: een aparte controle op GitHub die niets tegenhoudt.
+- **S63**: mails via Cloudflare, klaar maar uit; Resend blijft tot het betalende plan er is, en daarna de terugval.
+- **C42**: twee kolommen bij Personen en Ploegen, de andere beheerschermen breder. **C43**, **C49**, **C51**: bouwen zoals beschreven.
+- **C44**: inschrijven met een wachtlijst; wie wegvalt, maakt plaats voor de volgende, met een bericht.
+- **C45**: ploegindeling van volgend seizoen door de clubbeheerder en de coördinatoren (elk voor de eigen ploegen); leden zien ze pas na een knop
+  *Bekendmaken*, met een bericht.
+- **C48**: eerste stappen voor een nieuwe club. **C52**: belangrijk nieuws aan enkele ploegen of een leeftijd, en meer dan één tegelijk.
+- Blijven idee: **C46** (verjaardagen) en **C47** (één keer vragen om aan te vullen).
+
 ### Klaar om te bouwen
 - **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
   S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand.
@@ -296,6 +314,11 @@ Voorstel voor de volgorde: 0.93.0 = S43 tot en met S47, S49, S50, S61 en C50 (ge
   - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, op het einde, als alles gebouwd is (28 december 2026).
     Gemaakt op 28 december 2026 als online slides (link in de online backlog); prijzen van die dag. **Afgewerkt.** Voorstel aan het bestuur, door Jurgen bevestigd: enkel Resend
     betalend, 20 dollar per maand. Het bestuur moet nog beslissen; daarna volgen de uitnodigingen (M14).
+    Later op 28 december 2026 door Jurgen aangepast: het voorstel is nu het betalende plan van **Cloudflare** (5 dollar per maand, 3.000 mails
+    inbegrepen, daarna 0,35 dollar per duizend), met Resend als terugval. Nagekeken bij Cloudflare: naar elk adres versturen kan enkel in het
+    betalende plan, het is nog in bèta, de daggrens van een nieuwe account staat nergens vermeld maar een hogere kan gevraagd worden, en SMTP
+    bestaat ook, dus de aanmeldcodes van Supabase kunnen mee over.
+  - **S63** (nieuw) mails versturen via Cloudflare, met Resend als terugval: `mailer.js` krijgt een tweede weg. Volgt uit het voorstel hierboven.
   - **S33** wie de kosten draagt bij een tweede club: de clubs delen het bedrag (Jurgen, 28 december 2026). De verdeelsleutel staat nog niet vast.
   - Alternatieven voor Resend, bekeken op 28 december 2026: Brevo (300 mails per dag gratis, 9 dollar voor 5.000), Cloudflare Email Sending
     (3.000 mails in het plan van 5 dollar, nog in bèta, daggrens van een nieuwe account onbekend) en Amazon SES (0,10 tot 0,16 dollar per
