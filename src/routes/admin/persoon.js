@@ -268,8 +268,8 @@ export async function teamOntkoppelen(ctx) {
 
 // YOADM, YO en YOPLUS sinds 0.30.0 (de module Officials): clubbreed, zoals
 // ADMIN en FINADM — een official fluit voor de club, niet voor één ploeg.
-const GELDIGE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV'];
-const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const GELDIGE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 /**
  * Koppelt een bestaande persoon handmatig aan een rol, met bron 'club'.
@@ -301,6 +301,8 @@ export async function rolKoppelen(ctx) {
 
   // Zonder adres kan hij niet aanmelden, en telt de rol niet (src/lib/techniek.js).
   if (rol === 'ITADM' && !persoonRij.email) return fout(400, 'een IT-beheerder heeft een e-mailadres nodig');
+
+  if (rol === 'ZAALADM' && !persoonRij.email) return fout(400, 'een zaalbeheerder heeft een e-mailadres nodig');
 
   // Zonder ADMIN doet BACKUP niets; dat hoort niemand achteraf te ontdekken.
   if (rol === 'BACKUP' && !(await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol = 'ADMIN'`).bind(persoon_id).first())) {

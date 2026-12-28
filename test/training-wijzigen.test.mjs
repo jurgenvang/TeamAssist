@@ -80,7 +80,7 @@ test('de droogloop zegt wie bericht krijgt, en verandert of verstuurt niets', as
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.droogloop, true);
   // Niet wie het zelf doet, niet wie weg is, en niet de testpersoon.
-  assert.deepEqual(r.body.ontvangers, { spelers: ['Gus Groot', 'Kim Kind', 'Sam Stil'], begeleiding: ['Hans Hulp', 'Pia Ploeg'], ouders: 1, onbereikbaar: ['Sam Stil'] });
+  assert.deepEqual(r.body.ontvangers, { spelers: ['Gus Groot', 'Kim Kind', 'Sam Stil'], begeleiding: ['Hans Hulp', 'Pia Ploeg'], ouders: 1, onbereikbaar: ['Sam Stil'], zaalbeheer: [] });
   assert.match(r.body.bericht.inhoud, /U14 A op dinsdag \d+ oktober om 18:30 \(Zaal A\) gaat niet door\.\n\nReden: zaal onder water/);
   assert.deepEqual(rij(), voor);
   assert.equal(r.mails.length, 0);

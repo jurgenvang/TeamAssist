@@ -14,6 +14,7 @@
 // Alle rechten die de applicatie kent. Een route vraagt er precies één.
 export const RECHTEN = [
   'systeem.beheren', // de club: ploegen, zalen, seizoen, huisstijl, nieuws
+  'zalen.beheren', // zalen, zaaluren, sluitingen en rijtijden (S35, 0.83.0)
   // De techniek (T27, 0.75.0): geplande taken, mails, clubbackup. Van de
   // IT-beheerder, en van ADMIN zolang er geen is (zie bouwRechten).
   'techniek.beheren',
@@ -51,6 +52,7 @@ export const RECHTEN = [
 // Rechten die clubbreed gelden, los van een ploeg.
 const ADMIN_RECHTEN = [
   'systeem.beheren',
+  'zalen.beheren',
   'logboek.bekijken',
   'instellingen.wijzigen',
   'personen.beheren',
@@ -95,6 +97,9 @@ export const ROLRECHTEN = {
   // De IT-beheerder (T27, 0.75.0): enkel de techniek. Bewust geen
   // personen.beheren: hij ziet geen leden en geeft geen rollen.
   ITADM: { bereik: 'globaal', rechten: ['techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen'] },
+  // De zaalbeheerder (S35, 0.83.0): enkel de zalen. Ziet welke ploeg er traint,
+  // geen leden.
+  ZAALADM: { bereik: 'globaal', rechten: ['zalen.beheren'] },
   FINADM: { bereik: 'globaal', rechten: ['financieel.bekijken', 'officials.vergoedingen'] },
   // De officials (0.30.0). YOADM beheert ze zonder beheerder van de hele club
   // te zijn: geen personen, zalen of aanwezigheden.

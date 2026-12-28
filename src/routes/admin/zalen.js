@@ -1,8 +1,7 @@
 // Zalen en hun blokken.
 //
-// Clubbrede infrastructuur, dus enkel ADMIN. Een blok verplaatsen raakt
-// mogelijk andere ploegen; sluitingen mag ook COORD melden, want die hoort het
-// meestal het eerst.
+// Clubbrede infrastructuur: een blok verplaatsen raakt mogelijk andere ploegen.
+// Dus enkel ADMIN en, sinds 0.83.0, de zaalbeheerder (recht zalen.beheren).
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';

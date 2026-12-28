@@ -66,7 +66,7 @@ export const TABBLADEN = [
   // voor wie is, staat op de sectie zelf (data-recht, app.js).
   { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren'] },
   { id: 'configuratie', groep: 'beheer', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
-  { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: 'systeem.beheren' },
+  { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: 'zalen.beheren' },
 ];
 
 /**

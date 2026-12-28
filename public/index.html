@@ -331,6 +331,10 @@
 
         <div id="deel-programma">
           <div id="programmamelding" class="melding" hidden></div>
+          <div id="losblok" hidden>
+            <button type="button" class="stil" id="lostraining">Training toevoegen</button>
+            <div id="losvak" hidden></div>
+          </div>
           <div id="programmalijst"></div>
         </div>
 
@@ -697,7 +701,7 @@
         <div id="zaalsjabloonplan" class="melding" hidden></div>
       </details>
 
-      <details>
+      <details data-recht="systeem.beheren">
         <summary>Trainingsuren-sjabloon</summary>
         <p class="klein">
           Eén rij per team per tijdslot: team_naam, zaal, weekdag, begin, einde, seizoen, en
@@ -714,7 +718,7 @@
         <div id="reeksensjabloonplan" class="melding" hidden></div>
       </details>
 
-      <details open>
+      <details open data-recht="systeem.beheren">
         <summary>Schoolvakanties en examens</summary>
         <table>
           <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th></th></tr></thead>
@@ -727,7 +731,7 @@
         <div id="periodesplan" class="melding" hidden></div>
       </details>
 
-      <details>
+      <details data-recht="systeem.beheren">
         <summary>Handmatig een periode toevoegen</summary>
         <p class="klein">
           Voor examenperiodes, of een correctie op een opgehaalde vakantie. Vakanties komen
@@ -1206,6 +1210,7 @@
             <option value="YOADM">Beheerder van de officials</option>
             <option value="FINADM">Financieel beheerder</option>
             <option value="ITADM">IT-beheerder</option>
+            <option value="ZAALADM">Zaalbeheerder</option>
             <option value="ADMIN">Clubbeheerder</option>
             <option value="BACKUP">Volledige backup</option>
           </select>

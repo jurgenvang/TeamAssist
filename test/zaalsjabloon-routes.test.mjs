@@ -30,9 +30,9 @@ async function importeer(db, csv, { uitvoeren = false } = {}) {
   return { status: res.status, body: await res.json() };
 }
 
-test('de routes vragen systeem.beheren', () => {
+test('de routes vragen zalen.beheren', () => {
   for (const route of ROUTES.filter((r) => r.pad === '/api/admin/zalen/sjabloon')) {
-    assert.equal(route.recht, 'systeem.beheren');
+    assert.equal(route.recht, 'zalen.beheren');
   }
 });
 

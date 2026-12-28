@@ -21,6 +21,7 @@ const VERWACHT = {
   // Zonder IT-beheerder; met een: it-beheerder.test.mjs.
   ADMIN: [
     'systeem.beheren',
+    'zalen.beheren',
     'techniek.beheren',
     'logboek.bekijken',
     'instellingen.wijzigen',
@@ -43,6 +44,8 @@ const VERWACHT = {
   ],
   // De IT-beheerder (0.75.0): geen personen, geen ploegen, geen rollen.
   ITADM: ['techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen'],
+  // De zaalbeheerder (0.83.0): enkel de zalen, geen leden en geen ploegen.
+  ZAALADM: ['zalen.beheren'],
   FINADM: ['financieel.bekijken', 'officials.vergoedingen'],
   // De module Officials (0.30.0). YOADM beheert de officials en niets anders:
   // geen personen, geen zalen, geen aanwezigheden.
@@ -89,7 +92,7 @@ const VERWACHT = {
   OUVO: ['team.bekijken', 'team.spelers.namen', 'aanwezigheid.opgeven.kind', 'team.taak.opnemen'],
 };
 
-const GLOBALE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const GLOBALE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 function metRol(rol) {
   if (GLOBALE_ROLLEN.includes(rol)) {

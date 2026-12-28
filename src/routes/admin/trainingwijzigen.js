@@ -19,18 +19,23 @@ import { verwittigBundel } from '../../lib/verwittigen.js';
 import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst, isDatum } from '../../lib/klok.js';
+import { isoWeekdag } from '../../lib/trainingsgenerator.js';
+import { meldZaalbeheer, zaalbeheerders } from '../../lib/zaalbeheer.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
 const ACTIES = ['afgelasten', 'verplaatsen', 'herstellen'];
-const REDEN_MAX = 200;
+export const REDEN_MAX = 200;
 // Van een wedstrijd kennen we enkel het beginuur. Twee uur, zoals overal.
 const WEDSTRIJD_DUUR = 120;
 
 const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(3, 5));
 const isUur = (x) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
-const ploegNaam = (t) => t.naam_kort || t.ploeg_naam || 'je ploeg';
-const wanneer = (t) => `${dagTekst(t.datum)} om ${t.begin}`;
-const plaats = (t) => t.zaal || t.locatie_tekst || null;
+export const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+export const ploegNaam = (t) => t.naam_kort || t.ploeg_naam || 'je ploeg';
+export const wanneer = (t) => `${dagTekst(t.datum)} om ${t.begin}`;
+export const plaats = (t) => t.zaal || t.locatie_tekst || null;
+
+const regel = (t) => `${dagTekst(t.datum)} van ${t.begin} tot ${t.einde}${plaats(t) ? `, ${plaats(t)}` : ''}`;
 
 /** Onderwerp, tekst en korte regel. `antwoord`: moet er opnieuw geantwoord worden? */
 export function tekstWijziging({ actie, voor, na, reden, antwoord = false }) {
@@ -44,7 +49,13 @@ export function tekstWijziging({ actie, voor, na, reden, antwoord = false }) {
       kort: `De training van ${wanneer(voor)} gaat niet door`,
     };
   }
-  const regel = (t) => `${dagTekst(t.datum)} van ${t.begin} tot ${t.einde}${plaats(t) ? `, ${plaats(t)}` : ''}`;
+  if (actie === 'toevoegen') {
+    return {
+      onderwerp: `Extra training: ${ploeg}, ${wanneer(na)}`,
+      inhoud: `Er komt een training bij voor ${ploeg}: ${regel(na)}.${waarom}${antwoord ? '\n\nZeg in de app of je komt.' : ''}`,
+      kort: `Extra training op ${wanneer(na)}${plaats(na) ? `, ${plaats(na)}` : ''}`,
+    };
+  }
   if (actie === 'herstellen') {
     return {
       onderwerp: `Training gaat toch door: ${ploeg}, ${wanneer(na)}`,
@@ -60,8 +71,60 @@ export function tekstWijziging({ actie, voor, na, reden, antwoord = false }) {
   };
 }
 
+/**
+ * Ter info voor wie de zalen beheert (S19, 0.83.0): enkel bij een losse training,
+ * want de vaste uren kent hij. Met wat er wringt, want hij kan er iets aan doen.
+ */
+export function tekstZaalbeheer({ actie, voor, na, reden, wie, waarschuwingen = [] }) {
+  const ploeg = ploegNaam(voor);
+  const wat = {
+    toevoegen: () => `${wie} voegde een losse training toe voor ${ploeg}: ${regel(na)}.`,
+    afgelasten: () => `De losse training van ${ploeg} gaat niet door: ${regel(voor)}.`,
+    herstellen: () => `De losse training van ${ploeg} gaat toch door: ${regel(na)}.`,
+    verplaatsen: () => `De losse training van ${ploeg} is verplaatst.\n\nNieuw: ${regel(na)}\nWas: ${regel(voor)}`,
+  }[actie]();
+  const kop = { toevoegen: 'erbij', afgelasten: 'afgelast', herstellen: 'gaat toch door', verplaatsen: 'verplaatst' }[actie];
+  return {
+    onderwerp: `Losse training ${kop}: ${ploeg}, ${wanneer(actie === 'afgelasten' ? voor : na)}`,
+    inhoud: `${wat}${reden ? `\n\nReden: ${reden}` : ''}${waarschuwingen.length ? `\n\nLet op: ${waarschuwingen.join('\nLet op: ')}` : ''}\n\nDit is ter info.`,
+    kort: `Losse training ${kop}: ${ploeg}, ${wanneer(actie === 'afgelasten' ? voor : na)}`,
+  };
+}
+
+/**
+ * Dag, uur en plaats uit een verzoek, nagekeken. Voor een verplaatste en voor een
+ * nieuwe training. Geeft `{ fout }` of `{ na }`.
+ */
+export async function leesMoment(db, body, seizoen, nu) {
+  const { datum, begin, einde } = body;
+  if (!isDatum(datum)) return { fout: 'kies een dag' };
+  if (!isUur(begin) || !isUur(einde)) return { fout: 'geef een begin en een einde op' };
+  if (einde <= begin) return { fout: 'het einde moet na het begin liggen' };
+  const grenzen = grenzenVanSeizoen(seizoen);
+  if (datum < grenzen.van || datum > grenzen.tot) return { fout: 'die dag valt buiten het seizoen' };
+  if (brusselMoment(datum, begin) <= nu) return { fout: 'dat moment is al voorbij' };
+  const zaal = body.zaal_id
+    ? await db.prepare(`SELECT id, naam FROM zalen WHERE id = ? AND actief = 1`).bind(String(body.zaal_id)).first()
+    : null;
+  if (body.zaal_id && !zaal) return { fout: 'die zaal bestaat niet' };
+  const vrij = zaal ? null : String(body.locatie_tekst ?? '').trim().slice(0, 200) || null;
+  if (!zaal && !vrij) return { fout: 'kies een zaal of vul een plaats in' };
+  return { na: { datum, begin, einde, zaal_id: zaal?.id ?? null, zaal: zaal?.naam ?? null, locatie_tekst: vrij } };
+}
+
+/** Heeft de club die zaal dan? Aansluitende blokken tellen als één. */
+async function buitenZaaluren(db, na, seizoen) {
+  if (!na.zaal_id) return null;
+  const blokken = (await db.prepare(`SELECT weekdag, begin, einde FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? ORDER BY begin`).bind(na.zaal_id, seizoen).all()).results ?? [];
+  // Zonder ingevulde zaaluren weet de app het niet, en zegt ze niets.
+  if (!blokken.length) return null;
+  let tot = na.begin;
+  for (const b of blokken) if (b.weekdag === isoWeekdag(na.datum) && b.begin <= tot && b.einde > tot) tot = b.einde;
+  return tot >= na.einde ? null : 'Dat uur valt buiten de zaaluren van de club.';
+}
+
 /** Wat er op dat moment al staat: in de zaal, of bij de ploeg zelf. */
-async function waarschuwingenVoor(db, training, na) {
+export async function waarschuwingenVoor(db, training, na) {
   const uit = [];
   const trainingen = (
     await db
@@ -112,6 +175,8 @@ async function waarschuwingenVoor(db, training, na) {
       : `De zaal is bezet: wedstrijd van ${ploegNaam(w)} om ${w.begin}.`);
   }
 
+  const buiten = await buitenZaaluren(db, na, training.seizoen);
+  if (buiten) uit.push(buiten);
   const dicht = await sluitingOp(db, na);
   if (dicht) uit.push(`De zaal is dan gesloten${dicht.reden ? `: ${dicht.reden}` : ''}.`);
   if (zaal && !zaal.open_op_feestdagen) {
@@ -182,20 +247,9 @@ export async function trainingWijzigen(ctx) {
     if (training.status !== 'afgelast') return fout(400, 'die training is niet afgelast');
   }
   if (actie === 'verplaatsen') {
-    const { datum, begin, einde } = body;
-    if (!isDatum(datum)) return fout(400, 'kies een dag');
-    if (!isUur(begin) || !isUur(einde)) return fout(400, 'geef een begin en een einde op');
-    if (einde <= begin) return fout(400, 'het einde moet na het begin liggen');
-    const grenzen = grenzenVanSeizoen(training.seizoen);
-    if (datum < grenzen.van || datum > grenzen.tot) return fout(400, 'die dag valt buiten het seizoen');
-    if (brusselMoment(datum, begin) <= nu) return fout(400, 'dat moment is al voorbij');
-    const zaal = body.zaal_id
-      ? await db.prepare(`SELECT id, naam FROM zalen WHERE id = ? AND actief = 1`).bind(String(body.zaal_id)).first()
-      : null;
-    if (body.zaal_id && !zaal) return fout(400, 'die zaal bestaat niet');
-    const vrij = zaal ? null : String(body.locatie_tekst ?? '').trim().slice(0, 200) || null;
-    if (!zaal && !vrij) return fout(400, 'kies een zaal of vul een plaats in');
-    Object.assign(na, { datum, begin, einde, zaal_id: zaal?.id ?? null, zaal: zaal?.naam ?? null, locatie_tekst: vrij });
+    const gelezen = await leesMoment(db, body, training.seizoen, nu);
+    if (gelezen.fout) return fout(400, gelezen.fout);
+    Object.assign(na, gelezen.na);
     const zelfde = ['datum', 'begin', 'einde'].every((k) => na[k] === training[k]) &&
       na.zaal_id === (training.zaal_id ?? null) && na.locatie_tekst === (training.zaal_id ? null : training.locatie_tekst ?? null);
     if (zelfde && training.status !== 'afgelast') return fout(400, 'er verandert niets aan die training');
@@ -222,7 +276,7 @@ export async function trainingWijzigen(ctx) {
         .first('n')
     : 0;
   const { rijen, ouders, zonder } = bereik(await ploegOntvangers(db, training, persoon.id));
-  const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
+  const zaal = training.bron === 'handmatig' ? await zaalbeheerders(db, new Set([persoon.id, ...rijen.map((r) => r.id)])) : [];
   const gegevens = { actie, voor: training, na, reden };
   const antwoord = andereDag && training.opgave_toegelaten_training === 1;
   const berichtSpeler = tekstWijziging({ ...gegevens, antwoord });
@@ -238,6 +292,7 @@ export async function trainingWijzigen(ctx) {
       begeleiding: rijen.filter((r) => !r.speler).map(naam),
       ouders,
       onbereikbaar: zonder.map(naam),
+      zaalbeheer: zaal.map(naam),
     },
     bericht: { onderwerp: berichtSpeler.onderwerp, inhoud: berichtSpeler.inhoud },
   };
@@ -274,6 +329,8 @@ export async function trainingWijzigen(ctx) {
   const uit = await verwittigBundel(ctx, rijen.map((r) => ({ persoon_id: r.id, geldigTot, ...(r.speler ? berichtSpeler : berichtBegeleiding) })), { soort: 'training' })
     .catch((e) => ({ verstuurd: 0, uitgesteld: 0, niet: rijen.length, reden: String(e?.message ?? e) }));
   const berichten = { verstuurd: uit.verstuurd, uitgesteld: uit.uitgesteld, omgeleid: uit.omgeleid ?? 0, niet: uit.niet, reden: uit.reden };
+
+  await meldZaalbeheer(ctx, zaal, { ...tekstZaalbeheer({ ...gegevens, waarschuwingen: plan.waarschuwingen }), geldigTot });
 
   await logSchrijf(db, {
     soort: 'beheer',

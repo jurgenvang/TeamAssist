@@ -28,7 +28,7 @@ export function datum(waarde) {
 }
 
 const ROLNAMEN = {
-  ADMIN: 'Clubbeheerder', ITADM: 'IT-beheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14', BACKUP: 'Volledige backup',
+  ADMIN: 'Clubbeheerder', ITADM: 'IT-beheerder', ZAALADM: 'Zaalbeheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14', BACKUP: 'Volledige backup',
   COORD: 'Coördinator', COACH: 'Coach', PLOEGV: 'Ploegverantwoordelijke', SPELER: 'Speler', OUVO: 'Ouder of voogd',
 };
 /** Wat elke rol mag, in één zin: bij het geven van een rol (0.74.0). */
@@ -42,6 +42,7 @@ export const ROLUITLEG = {
   FINADM: 'Ziet de vergoedingen en sluit ze af.',
   ADMIN: 'Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de techniek zolang er geen IT-beheerder is. Geef dit aan zo weinig mogelijk mensen.',
   ITADM: 'Volgt de techniek op: geplande taken, mails, de backup zonder persoonsgegevens en technische instellingen. Ziet geen personen en geeft geen rollen.',
+  ZAALADM: 'Beheert de zalen: zaaluren, sluitingen en rijtijden. Krijgt bericht als een coach een losse training toevoegt. Ziet geen personen.',
   BACKUP: 'Neemt en herstelt een backup met alle persoonsgegevens. Kan enkel bij wie ook beheerder is.',
 };
 /** Een rolcode als gewone tekst; een onbekende code blijft zichtbaar. */

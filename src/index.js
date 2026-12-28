@@ -88,6 +88,7 @@ import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
 import { trainingWijzigen } from './routes/admin/trainingwijzigen.js';
+import { trainingToevoegen } from './routes/admin/trainingtoevoegen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
 import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js';
 import {
@@ -354,19 +355,18 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/logboek/alles-afvinken', recht: 'logboek.bekijken', doe: logboekAllesAfvinken },
   { methode: 'GET', pad: '/api/admin/taken', recht: 'techniek.beheren', doe: takenTonen },
 
-  // Zalen: clubbrede infrastructuur, dus enkel wie het systeem beheert.
-  { methode: 'GET', pad: '/api/admin/reistijden', recht: 'systeem.beheren', doe: reistijdenTonen },
-  { methode: 'POST', pad: '/api/admin/reistijden', recht: 'systeem.beheren', doe: reistijdBewaren },
-  { methode: 'POST', pad: '/api/admin/reistijden/opzoeken', recht: 'systeem.beheren', doe: reistijdenOpzoeken },
-  { methode: 'GET', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zalenTonen },
-  { methode: 'POST', pad: '/api/admin/zalen', recht: 'systeem.beheren', doe: zaalAanmaken },
-  { methode: 'POST', pad: '/api/admin/zalen/blok', recht: 'systeem.beheren', doe: blokAanmaken },
-  { methode: 'POST', pad: '/api/admin/zalen/blok/wijzigen', recht: 'systeem.beheren', doe: blokWijzigen },
-  { methode: 'POST', pad: '/api/admin/zalen/blok/verwijderen', recht: 'systeem.beheren', doe: blokVerwijderen },
-  { methode: 'GET', pad: '/api/admin/zalen/vrij', recht: 'systeem.beheren', doe: vrijeBlokken },
-  // Sluitingen mag ook een coördinator melden.
-  { methode: 'POST', pad: '/api/admin/zalen/sluiting', recht: 'team.configureren', doe: sluitingAanmaken },
-  { methode: 'POST', pad: '/api/admin/zalen/feestdagen', recht: 'systeem.beheren', doe: zetOpenOpFeestdagen },
+  // Zalen: clubbrede infrastructuur, voor de clubbeheerder en de zaalbeheerder (0.83.0).
+  { methode: 'GET', pad: '/api/admin/reistijden', recht: 'zalen.beheren', doe: reistijdenTonen },
+  { methode: 'POST', pad: '/api/admin/reistijden', recht: 'zalen.beheren', doe: reistijdBewaren },
+  { methode: 'POST', pad: '/api/admin/reistijden/opzoeken', recht: 'zalen.beheren', doe: reistijdenOpzoeken },
+  { methode: 'GET', pad: '/api/admin/zalen', recht: 'zalen.beheren', doe: zalenTonen },
+  { methode: 'POST', pad: '/api/admin/zalen', recht: 'zalen.beheren', doe: zaalAanmaken },
+  { methode: 'POST', pad: '/api/admin/zalen/blok', recht: 'zalen.beheren', doe: blokAanmaken },
+  { methode: 'POST', pad: '/api/admin/zalen/blok/wijzigen', recht: 'zalen.beheren', doe: blokWijzigen },
+  { methode: 'POST', pad: '/api/admin/zalen/blok/verwijderen', recht: 'zalen.beheren', doe: blokVerwijderen },
+  { methode: 'GET', pad: '/api/admin/zalen/vrij', recht: 'zalen.beheren', doe: vrijeBlokken },
+  { methode: 'POST', pad: '/api/admin/zalen/sluiting', recht: 'zalen.beheren', doe: sluitingAanmaken },
+  { methode: 'POST', pad: '/api/admin/zalen/feestdagen', recht: 'zalen.beheren', doe: zetOpenOpFeestdagen },
 
   // Trainingsreeksen: bekijken op de eigen ploeg, aanmaken enkel op club- of
   // coördinatieniveau — anders ontstaat er een race om de goede zaaluren.
@@ -391,6 +391,8 @@ export const ROUTES = [
   // Eén training afgelasten of verplaatsen (0.56.0). Zonder uitvoeren: true een
   // droogloop. De rechten hangen van de training af, dus de route kijkt zelf.
   { methode: 'POST', pad: '/api/admin/trainingen/wijzigen', enkelZelf: true, doe: trainingWijzigen },
+  // Een losse training erbij (S19, 0.83.0). De ploeg zit in de body, dus de route kijkt zelf.
+  { methode: 'POST', pad: '/api/admin/trainingen/toevoegen', enkelZelf: true, doe: trainingToevoegen },
   // Hoe een ploeg met aanwezigheden werkt (0.58.0).
   {
     methode: 'GET',
@@ -437,8 +439,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/sjabloon', recht: 'personen.beheren', doe: sjabloonImporteren },
 
   // Zaaluren-sjabloon: hetzelfde recht als het aanmaken van een zaal.
-  { methode: 'GET', pad: '/api/admin/zalen/sjabloon', recht: 'systeem.beheren', doe: zaalsjabloonExporteren },
-  { methode: 'POST', pad: '/api/admin/zalen/sjabloon', recht: 'systeem.beheren', doe: zaalsjabloonImporteren },
+  { methode: 'GET', pad: '/api/admin/zalen/sjabloon', recht: 'zalen.beheren', doe: zaalsjabloonExporteren },
+  { methode: 'POST', pad: '/api/admin/zalen/sjabloon', recht: 'zalen.beheren', doe: zaalsjabloonImporteren },
 
   // Trainingsuren-sjabloon: hetzelfde recht als het aanmaken van een reeks.
   { methode: 'GET', pad: '/api/admin/trainingsreeksen/sjabloon', recht: 'systeem.beheren', doe: reeksensjabloonExporteren },

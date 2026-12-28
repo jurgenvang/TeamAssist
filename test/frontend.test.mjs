@@ -106,7 +106,7 @@ test('de stand van de testrol blijft zichtbaar', () => {
 
 test('de navigatie volgt uit de rechten, niet uit een rollijst', () => {
   const nav = lees('../public/js/navigatie.js');
-  assert.ok(nav.includes("recht: 'systeem.beheren'"));
+  assert.match(nav, /recht: '[a-z]+\.[a-z]+'/);
   assert.ok(!nav.includes("=== 'ADMIN'"), 'geen rolvergelijking in de frontend');
 });
 
@@ -148,7 +148,7 @@ test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', ()
 test('de beheerschermen: Dagelijks beheer en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
   const nav = lees('../public/js/navigatie.js');
   assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren'] }"));
-  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: 'systeem.beheren' }"));
+  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: 'zalen.beheren' }"));
   assert.ok(nav.includes("naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] }"));
   for (const id of ['dagelijksbeheer', 'zaalbeheer', 'configuratie']) assert.ok(html.includes(`id="tab-${id}"`));
 });

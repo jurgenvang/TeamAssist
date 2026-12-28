@@ -531,6 +531,7 @@ Een scherm nakijken zoals een gebruiker het ziet (sinds 0.46.1):
 ```
 node tools/nazicht.mjs carl 390 licht     # een coach die geen beheerder is, op telefoonbreedte
 node tools/nazicht.mjs petra 390 donker   # een ouder, donkere modus
+node tools/nazicht.mjs zara 390 licht     # een zaalbeheerder (0.83.0)
 node tools/nazicht.mjs ivo 390 licht      # een IT-beheerder; IT=1 bij een ander: er is er een
 ```
 

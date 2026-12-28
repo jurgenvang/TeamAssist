@@ -226,7 +226,8 @@ function laadScherm(tab, rechten) {
   }
   if (tab === 'zaalbeheer') {
     laadZalen();
-    laadPeriodes();
+    // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
+    if (mag('systeem.beheren')) laadPeriodes();
   }
 }
 

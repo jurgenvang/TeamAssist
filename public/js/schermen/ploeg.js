@@ -112,7 +112,22 @@ export async function laadProgramma() {
   onthoud('training', staat.programma.trainingen ?? []);
   onthoud('wedstrijd', staat.programma.wedstrijden);
   el('deelknopbericht').hidden = staat.programma.mag?.bericht !== true;
+  // Een open vak hoort bij de vorige ploeg.
+  el('losblok').hidden = staat.programma.mag?.wijzigen !== true;
+  el('losvak').hidden = true;
   tekenProgramma();
+}
+
+/** De eerste vaste training als voorbeeld: meestal is het uur of de zaal hetzelfde. */
+export function voorbeeldTraining({ trainingen = [], zalen = [] }) {
+  const t = trainingen.find((x) => x.zaal_id && zalen.some((z) => z.id === x.zaal_id)) ?? {};
+  return { datum: '', begin: t.begin ?? '', einde: t.einde ?? '', zaal_id: t.zaal_id ?? zalen[0]?.id ?? null, status: 'gepland' };
+}
+
+async function naWijziging(tekst) {
+  await laadProgramma();
+  toon('programmamelding', tekst);
+  el('programmamelding').scrollIntoView({ block: 'center' });
 }
 
 // --- Instellingen --------------------------------------------------------------
@@ -196,6 +211,11 @@ export function koppelPloeg({ terug }) {
     keuze.value = '48';
     toon('instellingenmelding', 'Het antwoorden voor een wedstrijd staat nu op 2 dagen ervoor, zodat je op tijd weet wie kan. Pas het aan als je dat anders wil, en bewaar.');
   });
+  el('lostraining').addEventListener('click', () => {
+    // De melding van een vorige wijziging gaat over iets anders.
+    el('programmamelding').hidden = true;
+    openWijzigen(el('losvak'), voorbeeldTraining(staat.programma), { zalen: staat.programma.zalen ?? [], team: huidigePloeg(), klaar: naWijziging });
+  });
   el('programmalijst').addEventListener('click', (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
@@ -206,11 +226,7 @@ export function koppelPloeg({ terug }) {
     else if (knop.dataset.trainingWijzigen) {
       openWijzigen(knop.closest('article').querySelector('[data-wijzigvak]'), gekendeTraining(Number(knop.dataset.trainingWijzigen)), {
         zalen: staat.programma.zalen ?? [],
-        klaar: async (tekst) => {
-          await laadProgramma();
-          toon('programmamelding', tekst);
-          el('programmamelding').scrollIntoView({ block: 'center' });
-        },
+        klaar: naWijziging,
       });
     }
   });

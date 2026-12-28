@@ -724,6 +724,8 @@ ul.lijst li.fout b { color: var(--accent); }
    duim, en enkel de gekozen knop kleurt. */
 .wed-acties { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
 .wed-acties button { width: auto; margin: 0; }
+#losblok { margin: .6rem 0 1rem; }
+#lostraining { width: auto; margin: 0; }
 /* Hoe laat ter plaatse (0.82.0): valt op, maar is geen vraag en dus geen kleur. */
 .afspraak { margin: .5rem 0 0; font-size: .88rem; font-weight: 600; }
 .reistijden { list-style: none; margin: .8rem 0 0; padding: 0; }

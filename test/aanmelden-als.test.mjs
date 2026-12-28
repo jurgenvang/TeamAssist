@@ -123,7 +123,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/officials/agenda', '/api/mij/agendalink', '/api/berichten/gelezen', '/api/berichten/verwijderen', '/api/mededeling/wegklikken',
     '/api/push/abonneer', '/api/push/afmelden', '/api/mij/testbericht', '/api/admin/mededeling', '/api/admin/welkom',
     '/api/admin/officials/facturatie/afsluiten', '/api/admin/wedstrijden/sync', '/api/admin/officials/sync',
-    '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen', '/api/admin/trainingen/wijzigen',
+    '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen', '/api/admin/trainingen/wijzigen', '/api/admin/trainingen/toevoegen',
     '/api/admin/backup/terugzetten', '/api/admin/backup/volledig/terugzetten',
     '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/email/code', '/api/mij/email', '/api/mij/bond', '/api/mij/bond/test', '/api/mij/bond/wissen',

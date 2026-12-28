@@ -12,7 +12,7 @@
 //   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
 //   VERHUISD=1 node tools/nazicht.mjs …       de app kreeg een ander adres (0.78.0)
 //
-// Personen: ivo (enkel IT-beheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
+// Personen: ivo (enkel IT-beheerder), zara (enkel zaalbeheerder), jurgen (ADMIN, YO+, coach, ouder van max), ann (YO+), max (speler, YO),
 // petra (ouder), carl (enkel coach), cora (coördinator van twee ploegen en
 // ploegverantwoordelijke van één), yara (YOADM), finn (FINADM), nul (geen
 // rol). Draai het minstens als carl en petra op 390: wat een beheerder ziet,
@@ -170,6 +170,7 @@ db._sqlite.exec(`
 // ALS=<persoon> doorloopt aanmelden als (0.51.0): het keuzescherm, en dan alles
 // als die persoon.
 if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
+if (wie === 'zara') db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('zara', 'Zara', 'Zalen', 'zara@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('zara', 'ZAALADM')`);
 const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
@@ -311,6 +312,21 @@ const uitproberen = async () => {
 };
 // Een training verplaatsen en afgelasten, en de herinnering aanzetten (0.56.0).
 const deel = async (naam) => { await p.click(`#ploegdelen [data-deel="${naam}"]`); await p.waitForTimeout(500); };
+// Een losse training (0.83.0): in een zaal, op een uur dat ze niet vrij is.
+const losseTraining = async () => {
+  if (!(await p.isVisible('#lostraining'))) { console.log('  geen losse training mogelijk'); return; }
+  await p.click('#lostraining'); await p.waitForTimeout(200);
+  await foto('losse-training');
+  await p.fill('#losvak [data-veld=datum]', dag(5)); await p.fill('#losvak [data-veld=reden]', 'extra voor het tornooi');
+  await p.fill('#losvak [data-veld=begin]', '06:00'); await p.fill('#losvak [data-veld=einde]', '07:30');
+  await p.click('#losvak [data-bekijk=toevoegen]'); await p.waitForTimeout(500);
+  await foto('losse-training-voorbeeld');
+  console.log(`  losse training: ${(await p.$eval('#losvak', (x) => x.innerText)).replace(/\s+/g, ' ').slice(-420)}`);
+  if (!(await p.isVisible('#losvak [data-voeruit]'))) { fouten.push('losse training: geen voorbeeld'); return; }
+  await p.click('#losvak [data-voeruit]'); await p.waitForTimeout(700);
+  console.log(`    ${await p.$eval('#programmamelding', (x) => x.innerText)}`);
+  await foto('losse-training-klaar');
+};
 const trainingWijzigen = async () => {
   await deel('spelers');
   console.log(`  spelers: ${(await p.$eval('#spelerslijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`);
@@ -584,6 +600,7 @@ for (const t of tabs) {
     await p.waitForTimeout(700);
     await foto('tab-ploegen-ploeg');
     await trainingWijzigen();
+    await losseTraining();
     // Een bericht aan de ploeg (0.70.0).
     if (await p.isVisible('#deelknopbericht')) {
       await p.click('#deelknopbericht');

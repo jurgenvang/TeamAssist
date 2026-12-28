@@ -196,18 +196,19 @@ CREATE TABLE teams (
 --           vergoedingen — zonder beheerder van de hele club te zijn
 -- Een CHECK-wijziging, dus een heropbouw van de tabel (migratie-0.30.0.sql).
 -- Sinds 0.75.0 ook ITADM: de techniek, zonder personen of rollen (T27).
+-- Sinds 0.83.0 ook ZAALADM: de zalen, zonder personen (S35).
 CREATE TABLE rollen (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   persoon_id TEXT NOT NULL,
   rol        TEXT NOT NULL
-             CHECK (rol IN ('ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV')),
+             CHECK (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV')),
   team_guid  TEXT,
   seizoen    TEXT,
   bron       TEXT NOT NULL DEFAULT 'club' CHECK (bron IN ('club', 'vbl')),
   aangemaakt TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (
-    (rol IN ('ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
+    (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
     OR
     (rol IN ('COORD', 'COACH', 'PLOEGV') AND team_guid IS NOT NULL AND seizoen IS NOT NULL)
   )

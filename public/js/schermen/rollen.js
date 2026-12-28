@@ -5,7 +5,7 @@ import { el, rolNaam, ROLUITLEG, veilig } from '../hulp.js';
 import { toonPersoon } from './persoon.js';
 
 // Eerst wie de club beheert, dan de ploegen, dan de officials.
-export const VOLGORDE = ['ADMIN', 'ITADM', 'BACKUP', 'FINADM', 'COORD', 'COACH', 'PLOEGV', 'YOADM', 'YO', 'YOPLUS'];
+export const VOLGORDE = ['ADMIN', 'ITADM', 'BACKUP', 'ZAALADM', 'FINADM', 'COORD', 'COACH', 'PLOEGV', 'YOADM', 'YO', 'YOPLUS'];
 const VANZELF = {
   SPELER: 'Volgt uit de ploeg waarin iemand zit. Geeft zelf op of die er is.',
   OUVO: 'Volgt uit de koppeling met een kind. Ziet de ploegen van dat kind en geeft op in zijn naam.',

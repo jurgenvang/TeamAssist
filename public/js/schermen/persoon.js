@@ -27,7 +27,7 @@ const VELDEN = [
   ['postcode', 'Postcode', 'derde', 'text'],
   ['gemeente', 'Gemeente', 'rest', 'text'],
 ];
-const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
 
 let huidige = null;
 let welkom = null;

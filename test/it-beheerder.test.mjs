@@ -190,7 +190,8 @@ test('de backup met persoonsgegevens blijft op het scherm bij wie de clubbackup 
 });
 
 test('migratie-0.75.0.sql geeft het schema van nu, met alle rollen, en een tweede keer verliest niets', () => {
-  const nieuw = lees('schema.sql');
+  // Zonder ZAALADM, dat pas in 0.83.0 kwam (zaalbeheerder.test.mjs).
+  const nieuw = lees('schema.sql').replaceAll("'ITADM', 'ZAALADM'", "'ITADM'");
   const oud = nieuw.replaceAll("'ADMIN', 'ITADM'", "'ADMIN'");
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };
   const alles = (db, sql) => db._sqlite.prepare(sql).all().map((r) => ({ ...r }));

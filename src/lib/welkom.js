@@ -35,6 +35,7 @@ const kind = (wat) =>
 const HOEDANIGHEDEN = `
   ${rol('p.id', `'ADMIN'`)} AS admin,
   ${rol('p.id', `'ITADM'`)} AS itadm,
+  ${rol('p.id', `'ZAALADM'`)} AS zaaladm,
   ${rol('p.id', `'YOADM'`)} AS yoadm,
   ${rol('p.id', `'FINADM'`)} AS finadm,
   ${rol('p.id', OFFICIAL)} AS official,
@@ -44,7 +45,7 @@ const HOEDANIGHEDEN = `
   ${kind(speelt)} AS ouder_speler,
   ${kind((id) => rol(id, OFFICIAL))} AS ouder_official`;
 
-const NAMEN = ['admin', 'itadm', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
+const NAMEN = ['admin', 'itadm', 'zaaladm', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
 
 const VELDEN = `
   p.id, p.voornaam, p.achternaam, p.email,
@@ -127,6 +128,7 @@ export function watJeDoet(k) {
   if (k.admin) {
     uit.push('Als beheerder: onder je naam rechtsboven staat "Beheer".');
   } else {
+    if (k.zaaladm) uit.push('Als zaalbeheerder: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.');
     if (k.yoadm) uit.push('Als beheerder van de officials: in het tabblad "Cluboverzicht" duid je aan wie welke wedstrijd fluit.');
     if (k.finadm) uit.push('Voor de vergoedingen: onder je naam rechtsboven staat "Vergoedingen club".');
   }

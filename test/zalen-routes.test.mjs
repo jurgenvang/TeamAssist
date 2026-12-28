@@ -20,16 +20,16 @@ function verzoek(pad, body) {
   return new Request(`https://x${pad}`, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined });
 }
 
-test('de beheerroutes voor zalen vragen het recht om het systeem te beheren', () => {
+test('de beheerroutes voor zalen vragen zalen.beheren', () => {
   for (const pad of ['/api/admin/zalen', '/api/admin/zalen/blok', '/api/admin/zalen/blok/wijzigen']) {
     const route = ROUTES.find((r) => r.pad === pad && r.methode === 'POST');
-    assert.equal(route.recht, 'systeem.beheren');
+    assert.equal(route.recht, 'zalen.beheren');
   }
 });
 
-test('een sluiting melden mag met team.configureren, ruimer dan enkel ADMIN', () => {
+test('een sluiting melden vraagt zalen.beheren: een recht per ploeg heeft hier geen ploeg', () => {
   const route = ROUTES.find((r) => r.pad === '/api/admin/zalen/sluiting');
-  assert.equal(route.recht, 'team.configureren');
+  assert.equal(route.recht, 'zalen.beheren');
 });
 
 test('een zaal aanmaken en tonen', async () => {

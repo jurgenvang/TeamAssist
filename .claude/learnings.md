@@ -302,3 +302,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   scherm of bericht wacht nooit op de dienst. Zoek hoogstens een vast aantal per keer op, en onthoud ook wat niet gevonden is, anders vraagt
   de app het elke ronde opnieuw.
 - **`OrgDetailByGuid` geeft de sporthallen van een club met hun adres** (`accomms`), en het huisnummer kan `null` zijn (0.82.0).
+- **Een recht per ploeg op een route zonder ploeg laat niemand toe behalve een beheerder.** Een zaalsluiting melden stond op
+  `team.configureren` 'zodat een coördinator het ook kan', maar zonder `team` in de routetabel werd die altijd geweigerd (0.83.0).
+- **Een nieuwe rol in de CHECK van `rollen`** moet ook weg in de tests die een ouder schema afleiden (`backup`, `it-beheerder`,
+  `zaalbeheerder`) (0.83.0).
+- **Een object met een tekst per actie rekent ze allemaal uit**, ook die met een ontbrekende datum. Zet er functies in (0.83.0).
