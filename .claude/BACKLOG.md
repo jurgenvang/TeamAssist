@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.93.0** (op `main` sinds 28 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.94.0** (op `main` sinds 28 december 2026)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.94.0 (het wedstrijdverloop)** — klaar voor `main`. Geen SQL. Daarna: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
+- **0.94.0 (het wedstrijdverloop)** — staat op `main`. Geen SQL. Nog: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
 - **0.93.0 (doorloop van de backlog: S43 tot S64, C42 tot C45, C48 tot C52)** — SQL uitgevoerd, staat op `main`. Naar keuze: mails via Cloudflare (README).
 - **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
 - **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
