@@ -12,6 +12,7 @@ import { belLink } from '../contact.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel, paneelOpen } from '../paneel.js';
 import { koppelWelkom } from './welkom.js';
+import { koppelSamenvoegen } from './samenvoegen.js';
 
 // [veld, naam, breedte, invoer]
 const VELDEN = [
@@ -59,7 +60,7 @@ export function overzichtHtml(body) {
     ['Telefoon', p.tel_vast && bel(p.tel_vast)],
     ['Geboren', p.geboortedatum && veilig(dagTekst(p.geboortedatum))],
     ['Adres', adres && veilig(adres)],
-    ['Lidnummer', p.lid_nr && veilig(p.lid_nr)],
+    ['Lidnummer', p.lid_nr && `${veilig(p.lid_nr)}${p.lid_club ? ` bij ${veilig(p.lid_club)}` : ''}${p.lid_club_bewezen_op ? ' <span class="klein">(bevestigd door aan te melden bij de bond)</span>' : ''}`],
     ['Bij de bond', p.naam_vbl && p.naam_vbl !== naamVan(p) && veilig(p.naam_vbl)],
     ['Aangemeld', account && `laatst op ${veilig(momentTekst(account.laatste_aanmelding))}`],
   ].filter(([, waarde]) => waarde);
@@ -69,10 +70,10 @@ export function overzichtHtml(body) {
 
 const leeg = (tekst) => `<li class="klein">${tekst}</li>`;
 
-export function ploegenHtml({ ploegen }) {
+export function ploegenHtml({ ploegen, persoon }) {
   if (!ploegen.length) return leeg('Speelt dit seizoen in geen enkele ploeg.');
   return ploegen.map((pl) => {
-    const herkomst = pl.bron === 'club' ? 'zelf toegevoegd' : pl.bij_bond ? 'via de bond' : 'niet meer bij de bond';
+    const herkomst = pl.bron === 'club' ? 'zelf toegevoegd' : pl.bij_bond ? 'via de bond' : persoon?.lid_club ? `lid bij ${veilig(persoon.lid_club)}` : 'niet meer bij de bond';
     return `<li><span>${veilig(pl.naam)}<br><span class="klein">${herkomst}</span></span>${
       pl.bron === 'club' ? `<button type="button" class="stil" data-team-ontkoppelen="${veilig(pl.guid)}">Weghalen</button>` : ''}</li>`;
   }).join('');
@@ -126,6 +127,10 @@ export async function toonPersoon(id) {
   el('persoonnieuweouder').hidden = body.kinderen.length > 0;
   el('persoonverwijderen').textContent = huidige.actief ? 'Op te verwijderen zetten' : 'Toch niet verwijderen';
   el('persoonmelding').hidden = true;
+  el('andereclubnaam').value = huidige.lid_club ?? '';
+  el('andereclubnr').value = huidige.lid_nr ?? '';
+  el('samenvoegvak').innerHTML = '';
+  el('samenvoegzoek').value = '';
 
   // Na een wijziging blijft de fiche staan waar ze stond.
   if (zelfde) return;
@@ -239,6 +244,17 @@ export function koppelPersoonscherm(nieuweOuder) {
     if (als) doe((id) => api('/api/admin/persoon/ouder-koppelen', 'POST', als === 'ouder' ? { ouder_id: ander, kind_id: id } : { ouder_id: id, kind_id: ander }), 'Gekoppeld.');
   });
   el('persoonnieuweouder').addEventListener('click', () => nieuweOuder({ id: huidige.id, naam: naamVan(huidige) }));
+
+  el('andereclubform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const club = el('andereclubnaam').value.trim();
+    doe((id) => api('/api/admin/persoon/andere-club', 'POST', { id, lid_club: club, lid_nr: el('andereclubnr').value.trim() }), club ? `Bewaard: lid bij ${club}.` : 'Bewaard: weer lid bij onze club.');
+  });
+  koppelSamenvoegen(() => huidige, async (id, tekst) => {
+    gewijzigd = true;
+    await toonPersoon(id);
+    toon('persoonmelding', tekst);
+  });
 
   el('persoonverwijderen').addEventListener('click', () => {
     const actief = !huidige.actief;

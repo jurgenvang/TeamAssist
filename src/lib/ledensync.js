@@ -85,7 +85,8 @@ function wijzigingenVoor(persoon, nieuw) {
     if ((persoon.geboortedatum ?? null) !== nieuw.geboortedatum) uit.push('geboortedatum');
   }
   if (!persoon.rel_guid && nieuw.rel_guid) uit.push('relatie-GUID');
-  if ((persoon.lid_nr ?? null) !== (nieuw.lid_nr ?? null) && nieuw.lid_nr) uit.push('lidnummer');
+  // Lid bij een andere club (S23, 0.88.0): dat nummer vulde iemand zelf in, en onze lijst kent het niet.
+  if (!persoon.lid_club && (persoon.lid_nr ?? null) !== (nieuw.lid_nr ?? null) && nieuw.lid_nr) uit.push('lidnummer');
   return uit;
 }
 

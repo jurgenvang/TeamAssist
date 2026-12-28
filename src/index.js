@@ -43,6 +43,9 @@ import {
   facturatiePerOfficial, tarievenTonen, tariefZetten, mijnVergoeding,
 } from './officials/facturatie.js';
 import {
+  coachAfsluiten, coachBewaren, coachHeropenen, coachMaand, coachOntvangers, coachOverzicht, coachTarieven, mijnCoachvergoeding,
+} from './routes/admin/coachvergoeding.js';
+import {
   volgClubsTonen, volgClubToevoegen, volgClubWeg, regioTonen, regioSync, regioLeegmaken,
 } from './officials/regio.js';
 import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
@@ -58,7 +61,7 @@ import {
   berichtenTonen, berichtenOngelezen, berichtGelezen, berichtVerwijderen, mededelingTonen, mededelingWegklikken,
 } from './routes/berichten.js';
 import { welkomVersturen } from './routes/admin/welkom.js';
-import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken } from './routes/admin/mededeling.js';
+import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken, mededelingPush } from './routes/admin/mededeling.js';
 import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht } from './routes/push.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
@@ -66,6 +69,11 @@ import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-
 import { aanmeldlink } from './routes/aanmeldlink.js';
 import { ploegBericht } from './routes/admin/ploegbericht.js';
 import { mailsTonen } from './routes/admin/mails.js';
+import { mailGebeurtenis } from './routes/mailgebeurtenis.js';
+import { bereikTonen } from './routes/admin/bereik.js';
+import { samenvoegen, samenvoegenBekijken } from './routes/admin/samenvoegen.js';
+import { cijfersTonen } from './routes/admin/cijfers.js';
+import { vrijgevenPeriode } from './officials/vrijgeven-periode.js';
 import { aanmeldhulp } from './routes/aanmeldhulp.js';
 import { ouderVraagBeslissen, ouderVragen, ouderVragenTonen } from './routes/oudervraag.js';
 import { rugnummersZetten } from './routes/admin/rugnummers.js';
@@ -78,7 +86,7 @@ import { rollenTonen } from './routes/admin/rollen.js';
 import { contactGelijkzetten } from './routes/admin/contact.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
 import {
-  persoonTonen, persoonBewaren, persoonActief, persoonNieuw, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
+  persoonTonen, persoonBewaren, persoonActief, persoonNieuw, persoonAndereClub, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
   ouderKoppelen, ouderOntkoppelen,
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
@@ -99,7 +107,7 @@ import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js
 import {
   eigenTonen, eigenToevoegen, eigenWijzigen, eigenVerwijderen, eigenSjabloon, eigenInlezen,
 } from './routes/admin/eigen-wedstrijden.js';
-import { ledenbestandLezen, ledenbestandMaken } from './routes/admin/ledenbestand.js';
+import { ledenbestandLaatste, ledenbestandLezen, ledenbestandMaken, ledenbestandTerug } from './routes/admin/ledenbestand.js';
 import { sjabloonExporteren, sjabloonImporteren } from './routes/admin/sjabloon.js';
 import { zaalsjabloonExporteren, zaalsjabloonImporteren } from './routes/admin/zaalsjabloon.js';
 import { reeksensjabloonExporteren, reeksensjabloonImporteren } from './routes/admin/reeksensjabloon.js';
@@ -159,6 +167,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/aanmeldlink', publiek: true, doe: aanmeldlink },
   // Wie niet binnenraakt (0.68.0): ook altijd hetzelfde antwoord, en begrensd per dag.
   { methode: 'POST', pad: '/api/aanmeldhulp', publiek: true, doe: aanmeldhulp },
+  // Resend meldt een mail die niet aankwam (S26, 0.88.0): de handtekening is de toegang.
+  { methode: 'POST', pad: '/api/mailgebeurtenis', publiek: true, doe: mailGebeurtenis },
   // De sessie (T20): publiek, want ze zijn de aanmelding zelf. Het
   // verversingstoken zit in een HttpOnly-cookie die enkel deze paden zien.
   { methode: 'POST', pad: '/api/sessie/start', publiek: true, doe: sessieStarten },
@@ -212,6 +222,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/officials/kandidaten', recht: 'officials.beheren', doe: kandidatenTonen },
   { methode: 'POST', pad: '/api/admin/officials/aanduiden', recht: 'officials.beheren', doe: aanduiden },
   { methode: 'POST', pad: '/api/admin/officials/vrijgeven', recht: 'officials.beheren', doe: vrijgeven },
+  { methode: 'POST', pad: '/api/admin/officials/vrijgeven-periode', recht: 'officials.beheren', enkelZelf: true, doe: vrijgevenPeriode },
   { methode: 'POST', pad: '/api/admin/officials/scope', recht: 'officials.beheren', doe: scopeZetten },
   { methode: 'POST', pad: '/api/admin/officials/refs-bevestigd', recht: 'officials.beheren', doe: refsBevestigen },
   { methode: 'GET', pad: '/api/admin/officials/problemen', recht: 'officials.beheren', doe: problemenTonen },
@@ -234,6 +245,17 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/officials/tarieven', recht: 'officials.vergoedingen', doe: tariefZetten },
   // Mijn vergoeding: wie iets verdiende, ook als hij intussen geen rol meer heeft.
   { methode: 'GET', pad: '/api/officials/vergoeding', doe: mijnVergoeding },
+  // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen.
+  { methode: 'GET', pad: '/api/admin/cijfers', recht: 'financieel.bekijken', doe: cijfersTonen },
+  // De vergoeding van de coaches (S34, 0.88.0): ADMIN en FINADM; een coach ziet de zijne.
+  { methode: 'GET', pad: '/api/admin/coachvergoeding', recht: 'coaches.vergoedingen', doe: coachOverzicht },
+  { methode: 'GET', pad: '/api/admin/coachvergoeding/maand', recht: 'coaches.vergoedingen', doe: coachMaand },
+  { methode: 'POST', pad: '/api/admin/coachvergoeding/afsluiten', recht: 'coaches.vergoedingen', enkelZelf: true, doe: coachAfsluiten },
+  { methode: 'POST', pad: '/api/admin/coachvergoeding/heropenen', recht: 'coaches.vergoedingen', enkelZelf: true, doe: coachHeropenen },
+  { methode: 'POST', pad: '/api/admin/coachvergoeding/coach', recht: 'coaches.vergoedingen', doe: coachBewaren },
+  { methode: 'POST', pad: '/api/admin/coachvergoeding/tarieven', recht: 'coaches.vergoedingen', doe: coachTarieven },
+  { methode: 'POST', pad: '/api/admin/coachvergoeding/ontvangers', recht: 'coaches.vergoedingen', doe: coachOntvangers },
+  { methode: 'GET', pad: '/api/coachvergoeding', doe: mijnCoachvergoeding },
   // Regio (0.37.0).
   { methode: 'GET', pad: '/api/admin/officials/volg-clubs', recht: 'officials.beheren', doe: volgClubsTonen },
   { methode: 'POST', pad: '/api/admin/officials/volg-clubs', recht: 'officials.beheren', doe: volgClubToevoegen },
@@ -271,6 +293,7 @@ export const ROUTES = [
   // Een mededeling plaatsen: enkel wie het systeem beheert.
   { methode: 'GET', pad: '/api/admin/mededeling', recht: 'systeem.beheren', doe: mededelingHuidige },
   { methode: 'POST', pad: '/api/admin/mededeling', recht: 'systeem.beheren', enkelZelf: true, doe: mededelingPlaatsen },
+  { methode: 'POST', pad: '/api/admin/mededeling/push', recht: 'systeem.beheren', enkelZelf: true, doe: mededelingPush },
   { methode: 'POST', pad: '/api/admin/mededeling/intrekken', recht: 'systeem.beheren', doe: mededelingIntrekken },
   // De welkomstmail (0.53.0): naar een groep of één persoon.
   { methode: 'POST', pad: '/api/admin/welkom', recht: 'personen.beheren', enkelZelf: true, doe: welkomVersturen },
@@ -338,6 +361,7 @@ export const ROUTES = [
   },
   { methode: 'POST', pad: '/api/admin/personen/gelijkzetten', recht: 'leden.beheren', doe: contactGelijkzetten },
   { methode: 'GET', pad: '/api/admin/rollen', recht: 'personen.beheren', doe: rollenTonen },
+  { methode: 'GET', pad: '/api/admin/personen/bereik', recht: 'personen.beheren', doe: bereikTonen },
   { methode: 'GET', pad: '/api/admin/personen/zonder-ploeg', recht: 'leden.beheren', doe: zonderPloeg },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
   { methode: 'GET', pad: '/api/admin/oudervragen', recht: 'personen.beheren', doe: ouderVragenTonen },
@@ -352,6 +376,9 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/persoon', recht: 'personen.beheren', doe: persoonTonen },
   { methode: 'POST', pad: '/api/admin/persoon', recht: 'personen.beheren', doe: persoonBewaren },
   { methode: 'POST', pad: '/api/admin/persoon/nieuw', recht: 'personen.beheren', doe: persoonNieuw },
+  { methode: 'GET', pad: '/api/admin/persoon/samenvoegen', recht: 'leden.beheren', doe: samenvoegenBekijken },
+  { methode: 'POST', pad: '/api/admin/persoon/samenvoegen', recht: 'leden.beheren', doe: samenvoegen },
+  { methode: 'POST', pad: '/api/admin/persoon/andere-club', recht: 'personen.beheren', doe: persoonAndereClub },
   { methode: 'POST', pad: '/api/admin/persoon/actief', recht: 'personen.beheren', doe: persoonActief },
   { methode: 'POST', pad: '/api/admin/persoon/team-koppelen', recht: 'personen.beheren', doe: teamKoppelen },
   { methode: 'POST', pad: '/api/admin/persoon/team-ontkoppelen', recht: 'personen.beheren', doe: teamOntkoppelen },
@@ -468,6 +495,8 @@ export const ROUTES = [
   // Enkel wie personen mag beheren; het aanmaken van ouders die dit oplevert,
   // hoort bij hetzelfde recht als het aanpassen van een persoon zelf.
   // Het ledenbestand van de hele club (0.77.0), in een rekenblad te bewerken.
+  { methode: 'GET', pad: '/api/admin/ledenbestand/laatste', recht: 'leden.beheren', doe: ledenbestandLaatste },
+  { methode: 'POST', pad: '/api/admin/ledenbestand/terug', recht: 'leden.beheren', doe: ledenbestandTerug },
   { methode: 'GET', pad: '/api/admin/ledenbestand', recht: 'leden.beheren', doe: ledenbestandMaken },
   { methode: 'POST', pad: '/api/admin/ledenbestand', recht: 'leden.beheren', doe: ledenbestandLezen },
   { methode: 'GET', pad: '/api/admin/sjabloon', recht: 'leden.beheren', doe: sjabloonExporteren },

@@ -7,10 +7,11 @@
 // is hier duurder dan elders.
 
 import { json, fout, leesJson } from '../../lib/http.js';
-import { DOELGROEPEN, ontvangers } from '../../lib/doelgroep.js';
-import { verwittigVelen } from '../../lib/verwittigen.js';
+import { DOELGROEPEN, inDoelgroep, ontvangers } from '../../lib/doelgroep.js';
+import { pushNaarToestellen, verwittigVelen } from '../../lib/verwittigen.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { korteRegel } from '../berichten.js';
+import { instellingLezen } from './instellingen.js';
 
 /** GET /api/admin/mededeling — de huidige, met hoeveel mensen ze wegklikten. */
 export async function mededelingHuidige(ctx) {
@@ -123,6 +124,46 @@ export async function mededelingPlaatsen(ctx) {
   });
 
   return json({ uitgevoerd: true, id: res.meta?.last_row_id ?? null, ontvangers: lijst.length, ...uitkomst });
+}
+
+/** Zoveel mensen per ronde: elk toestel is een aparte oproep, en een Worker mag er per verzoek maar vijftig doen. */
+export const PUSH_PER_RONDE = 15;
+
+/**
+ * POST /api/admin/mededeling/push  { id, na? } (S28, 0.88.0)
+ *
+ * De mededeling ook als melding, bij wie meldingen aanzette. Het scherm vraagt dit in
+ * rondes, telkens vanaf de laatste persoon van de vorige. Breekt dat af, dan heeft
+ * iedereen nog altijd zijn mail.
+ */
+export async function mededelingPush(ctx) {
+  const { db, request } = ctx;
+  const { id, na = '' } = (await leesJson(request)) ?? {};
+  const m = await db
+    .prepare(`SELECT id, tekst, doelgroep, team_guid, seizoen FROM mededelingen WHERE id = ? AND actief = 1`)
+    .bind(Number(id) || 0)
+    .first();
+  if (!m) return fout(404, 'die mededeling staat er niet meer');
+  // Zoals bij elk bericht: een melding kan niet omgeleid worden, dus enkel als berichten echt vertrekken.
+  if ((await instellingLezen(db, 'bericht_modus', 'omleiden')) !== 'normaal') return json({ bereikt: 0, na: null });
+  const wie = (
+    await db
+      .prepare(
+        `SELECT p.id FROM personen p, (SELECT ?1 AS doelgroep, ?2 AS team_guid, ?3 AS seizoen) m
+          WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.kanaal_voorkeur IN ('push', 'beide') AND p.id > ?4
+            AND EXISTS (SELECT 1 FROM push_abonnementen a WHERE a.persoon_id = p.id)
+            AND ${inDoelgroep('p.id', 'm')}
+          ORDER BY p.id LIMIT ${PUSH_PER_RONDE}`
+      )
+      .bind(m.doelgroep, m.team_guid, m.seizoen, String(na ?? ''))
+      .all()
+  ).results ?? [];
+  let bereikt = 0;
+  for (const p of wie) {
+    const uit = await pushNaarToestellen(ctx, p.id, { titel: 'Bericht van de club', tekst: korteRegel(null, m.tekst) });
+    if (uit.verstuurd) bereikt += 1;
+  }
+  return json({ bereikt, na: wie.length === PUSH_PER_RONDE ? wie.at(-1).id : null });
 }
 
 /** POST /api/admin/mededeling/intrekken — de banner weghalen; berichten blijven. */

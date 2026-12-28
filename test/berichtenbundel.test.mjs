@@ -95,7 +95,8 @@ test('een slecht adres tussen veel andere: in weinig oproepen gevonden, de rest 
 
 test('op de daggrens: elk zijn eigen termijn en opmaak, en te laat is te laat', async () => {
   const z = zetKlaar({ gebruikt: 100 });
-  const over = (uren) => alsTijd(new Date(Date.now() + uren * 3600000));
+  const nu = Date.now(); // één keer: anders valt de test op de grens van twee seconden
+  const over = (uren) => alsTijd(new Date(nu + uren * 3600000));
   const uit = await z.bundel([
     b('gus', 'a', { geldigTot: over(5), mailInhoud: async () => 'Aanwezig: https://teamassist.clubassist.org/antwoord.html#j.x' }),
     b('coach', 'c', { geldigTot: over(-1) }),

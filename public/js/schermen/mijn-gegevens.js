@@ -34,8 +34,8 @@ export function veldenHtml(velden, vast = []) {
   ).join('');
 }
 
-export const lidnrTekst = (nr) =>
-  nr ? `Lidnummer bij Basketbal Vlaanderen: ${nr}` : 'Nog geen lidnummer bij Basketbal Vlaanderen.';
+export const lidnrTekst = (nr, club = null) =>
+  nr ? `Lidnummer bij Basketbal Vlaanderen: ${nr}${club ? ` (${club})` : ''}` : 'Nog geen lidnummer bij Basketbal Vlaanderen.';
 
 /** Tijden staan in UTC in de databank ('jjjj-mm-dd uu:mm:ss'); wedstrijden en trainingen niet. */
 function waardeTekst(waarde) {
@@ -69,7 +69,7 @@ async function laad(voor) {
   gegevens = uit.body;
   if (!voor) ik = gegevens.id;
   opgevraagd = null;
-  el('gegevenslidnr').textContent = lidnrTekst(gegevens.lid_nr);
+  el('gegevenslidnr').textContent = lidnrTekst(gegevens.lid_nr, gegevens.lid_club);
   el('gegevensvelden').innerHTML = veldenHtml(gegevens.velden, gegevens.vast);
   toonToestemming(gegevens, voor, () => laad(voor));
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;

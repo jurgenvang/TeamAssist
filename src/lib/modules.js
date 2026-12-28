@@ -18,7 +18,7 @@ export const MODULES = [
     naam: 'Ledenbeheer',
     uitleg: 'Spelers en staf ophalen bij Basketbal Vlaanderen, het ledenbestand, en nakijken wie nergens meer bij hoort.',
     rechten: ['leden.beheren'],
-    paden: ['/api/admin/leden', '/api/admin/ledenbestand', '/api/admin/sjabloon', '/api/admin/personen/gelijkzetten', '/api/admin/personen/zonder-ploeg'],
+    paden: ['/api/admin/leden', '/api/admin/ledenbestand', '/api/admin/sjabloon', '/api/admin/personen/gelijkzetten', '/api/admin/personen/zonder-ploeg', '/api/admin/persoon/samenvoegen'],
     taken: ['leden'],
   },
   {
@@ -67,11 +67,20 @@ export const MODULES = [
   },
   {
     code: 'vergoedingen',
-    naam: 'Vergoedingen',
+    naam: 'Vergoeding officials',
     uitleg: 'De vergoeding per wedstrijd van de officials: tarieven, maand afsluiten en de staat voor de penningmeester.',
     vraagt: ['officials'],
     rechten: ['officials.vergoedingen'],
     paden: ['/api/officials/vergoeding', '/api/admin/officials/facturatie', '/api/admin/officials/tarieven'],
+    taken: [],
+  },
+  // Apart van de officials: een club zonder youth officials heeft wel coaches.
+  {
+    code: 'coaches',
+    naam: 'Vergoeding coaches',
+    uitleg: 'Wat een coach per maand krijgt: een vast bedrag, of een tarief volgens functie en diploma.',
+    rechten: ['coaches.vergoedingen'],
+    paden: ['/api/coachvergoeding', '/api/admin/coachvergoeding'],
     taken: [],
   },
 ];
@@ -79,12 +88,12 @@ export const MODULES = [
 // Wat bij geen enkele module hoort, met naam: een nieuwe route, recht of taak hoort
 // ofwel hier, ofwel hierboven.
 export const PADEN_BASIS = [
-  '/api/versie', '/api/config', '/api/privacy', '/api/branding', '/api/aanmeldlink', '/api/aanmeldhulp', '/api/sessie', '/api/mij', '/api/meelezen',
+  '/api/versie', '/api/config', '/api/privacy', '/api/branding', '/api/aanmeldlink', '/api/aanmeldhulp', '/api/mailgebeurtenis', '/api/sessie', '/api/mij', '/api/meelezen',
   '/api/kalender/alles', '/api/berichten', '/api/mededeling', '/api/push', '/api/ploegen', '/api/ploeg',
   '/api/admin/privacy', '/api/admin/mededeling', '/api/admin/welkom', '/api/admin/vbl-diagnose', '/api/admin/teams', '/api/admin/team-leden', '/api/admin/oudervragen',
   '/api/admin/personen', '/api/admin/persoon', '/api/admin/rollen', '/api/admin/mails', '/api/admin/aanmeldingen', '/api/admin/seizoen',
   '/api/admin/instellingen', '/api/admin/modules', '/api/admin/meekijken', '/api/admin/backup', '/api/admin/logboek', '/api/admin/taken', '/api/admin/wedstrijden',
-  '/api/admin/eigen-wedstrijden', '/api/admin/branding-voorstel',
+  '/api/admin/eigen-wedstrijden', '/api/admin/cijfers', '/api/admin/branding-voorstel',
 ];
 export const RECHTEN_BASIS = [
   'systeem.beheren', 'techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen', 'personen.beheren', 'persoonsgegevens.bekijken',

@@ -6,27 +6,29 @@
 
 import { csvLezen, csvSchrijven } from '../../lib/csv.js';
 import { voerBundelUit } from '../../lib/bundel.js';
-import { fout, json } from '../../lib/http.js';
+import { fout, json, leesJson } from '../../lib/http.js';
 import { brusselDatum } from '../../lib/klok.js';
 import { KOLOMMEN, MAX_RIJEN, herkenKolommen, maakLedenplan, maakRijen } from '../../lib/ledenbestand.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { berekenWijziging, enigeBeheerder } from '../../lib/persoonwijzigen.js';
+import { AANPASBAAR, berekenWijziging, enigeBeheerder } from '../../lib/persoonwijzigen.js';
 
 const MAX_TEKENS = 2_000_000;
 
 async function stand(db, seizoen) {
   const alle = (sql, ...w) => db.prepare(sql).bind(...w).all().then((r) => r.results ?? []);
-  const [personen, ouders, teams, spelers, enige] = await Promise.all([
+  const [personen, ouders, teams, spelers, oudSpelers, enige] = await Promise.all([
     alle(
       `SELECT id, voornaam, achternaam, naam_vbl, lid_nr, geboortedatum, email, tel_vast, tel_gsm, straat, nummer, bus,
-              postcode, gemeente, actief, is_testpersoon FROM personen ORDER BY achternaam, voornaam, id`
+              postcode, gemeente, actief, is_testpersoon, naam_bron, geboortedatum_bron FROM personen ORDER BY achternaam, voornaam, id`
     ),
     alle(`SELECT ouder_id, kind_id FROM ouder_kind`),
     alle(`SELECT guid, naam, naam_kort FROM teams WHERE seizoen = ? ORDER BY naam`, seizoen),
     alle(`SELECT persoon_id, team_guid FROM team_spelers WHERE seizoen = ? AND (bij_bond = 1 OR bron = 'club')`, seizoen),
+    // Wie er al een rij heeft, maar niet meer in de ploeg zit: enkel voor het terugdraaien.
+    alle(`SELECT persoon_id, team_guid FROM team_spelers WHERE seizoen = ? AND bij_bond = 0 AND bron <> 'club'`, seizoen),
     enigeBeheerder(db),
   ]);
-  return { personen, ouders, teams, spelers, enigeBeheerder: enige };
+  return { personen, ouders, teams, spelers, oudSpelers, enigeBeheerder: enige };
 }
 
 /** GET /api/admin/ledenbestand */
@@ -70,8 +72,14 @@ export async function ledenbestandLezen({ db, persoon, request, seizoen }) {
   };
   if (!uitvoeren) return json(antwoord);
 
+  const terug = JSON.stringify(vorigeStand(plan, nu, seizoen.code));
+  // Een rij in D1 is hoogstens 2 MB. Zo'n groot bestand is er niet; anders is het enkel niet terug te draaien.
+  const terugTeDraaien = terug.length < 1_500_000;
   try {
-    await voerBundelUit(db, opdrachten(db, plan, nu, seizoen.code));
+    await voerBundelUit(db, [
+      ...(terugTeDraaien ? [db.prepare(`INSERT INTO ledenbestand_invoer (door, wijziging) VALUES (?, ?)`).bind(persoon.id, terug)] : []),
+      ...opdrachten(db, plan, nu, seizoen.code),
+    ]);
   } catch (e) {
     if (!String(e.message).toLowerCase().includes('constraint')) throw e;
     return fout(409, 'intussen is er iets veranderd bij de leden. Kijk het bestand opnieuw na');
@@ -83,6 +91,71 @@ export async function ledenbestandLezen({ db, persoon, request, seizoen }) {
     details: `${plan.nieuw.length} nieuw, ${plan.wijzigen.length} aangepast, ${plan.ouders.length} ouderkoppelingen, ${plan.ploegen.length} in een ploeg, ${plan.overgeslagen.length} overgeslagen`,
   });
   return json(antwoord);
+}
+
+// --- Terugdraaien (C38, 0.88.0) ----------------------------------------------
+
+const BRON = Object.fromEntries(Object.entries(AANPASBAAR).filter(([, v]) => v.bron).map(([k, v]) => [k, v.bron]));
+
+/** Wat er stond en wat ervoor in de plaats komt: genoeg om het terug te zetten. */
+function vorigeStand(plan, nu, seizoen) {
+  const opId = new Map(nu.personen.map((p) => [p.id, p]));
+  const inPloeg = new Set(nu.oudSpelers.map((s) => `${s.persoon_id}|${s.team_guid}`));
+  return {
+    seizoen,
+    nieuw: [...plan.nieuw.map((p) => p.id), ...plan.ouders.filter((o) => o.nieuw).map((o) => o.ouder_id)],
+    gewijzigd: plan.wijzigen.map((w) => ({
+      id: w.id,
+      velden: berekenWijziging(opId.get(w.id), w.velden).gewijzigd.map(([veld, werd]) => ({
+        veld, was: opId.get(w.id)[veld] ?? null, werd: veld === 'voornaam' ? werd ?? '' : werd, bron: BRON[veld] ? opId.get(w.id)[BRON[veld]] : undefined,
+      })),
+    })),
+    ouders: plan.ouders.map(({ ouder_id, kind_id }) => [ouder_id, kind_id]),
+    ploegen: plan.ploegen.map(({ persoon_id, team_guid }) => [persoon_id, team_guid, inPloeg.has(`${persoon_id}|${team_guid}`) ? 1 : 0]),
+  };
+}
+
+const laatsteInvoer = (db) =>
+  db.prepare(
+    `SELECT i.id, i.tijdstip, i.wijziging, i.terug_op, trim(coalesce(p.voornaam, '') || ' ' || coalesce(p.achternaam, '')) AS door
+       FROM ledenbestand_invoer i LEFT JOIN personen p ON p.id = i.door WHERE i.terug_op IS NULL ORDER BY i.id DESC LIMIT 1`
+  ).first();
+
+/** GET /api/admin/ledenbestand/laatste: het laatste opgeladen bestand dat nog terug kan. */
+export async function ledenbestandLaatste({ db }) {
+  const i = await laatsteInvoer(db);
+  if (!i) return json({ laatste: null });
+  const w = JSON.parse(i.wijziging);
+  return json({ laatste: { id: i.id, tijdstip: i.tijdstip, door: i.door, nieuw: w.nieuw.length, gewijzigd: w.gewijzigd.length, ouders: w.ouders.length, ploegen: w.ploegen.length } });
+}
+
+/**
+ * POST /api/admin/ledenbestand/terug  { id }
+ *
+ * Een veld gaat enkel terug als er nog staat wat het bestand invulde: wat iemand daarna
+ * zelf verbeterde, blijft. Nieuwe personen worden niet gewist maar op te verwijderen gezet.
+ */
+export async function ledenbestandTerug({ db, persoon, request }) {
+  const i = await laatsteInvoer(db);
+  if (!i || i.id !== Number((await leesJson(request))?.id)) return fout(409, 'enkel het laatste opgeladen bestand kan terug, en hoogstens dertig dagen lang');
+  const w = JSON.parse(i.wijziging);
+  const uit = [];
+  for (const p of w.gewijzigd) {
+    for (const v of p.velden) {
+      const bron = v.bron ? `, ${BRON[v.veld]} = '${v.bron === 'club' ? 'club' : v.bron === 'vbl' ? 'vbl' : 'afgeleid'}'` : '';
+      if (!Object.hasOwn(AANPASBAAR, v.veld)) continue;
+      uit.push(db.prepare(`UPDATE OR IGNORE personen SET ${v.veld} = ?1${bron}, gewijzigd = datetime('now') WHERE id = ?2 AND ${v.veld} IS ?3`).bind(v.was ?? (v.veld === 'voornaam' ? '' : null), p.id, v.werd));
+    }
+  }
+  const metJson = (rijen, sql, ...rest) => rijen.length && uit.push(db.prepare(sql).bind(JSON.stringify(rijen), ...rest));
+  metJson(w.ouders, `DELETE FROM ouder_kind WHERE EXISTS (SELECT 1 FROM json_each(?1) j WHERE j.value ->> 0 = ouder_id AND j.value ->> 1 = kind_id)`);
+  metJson(w.ploegen.filter((p) => !p[2]), `DELETE FROM team_spelers WHERE seizoen = ?2 AND bron = 'club' AND EXISTS (SELECT 1 FROM json_each(?1) j WHERE j.value ->> 0 = persoon_id AND j.value ->> 1 = team_guid)`, w.seizoen);
+  metJson(w.ploegen.filter((p) => p[2]), `UPDATE team_spelers SET bron = 'vbl' WHERE seizoen = ?2 AND bij_bond = 0 AND EXISTS (SELECT 1 FROM json_each(?1) j WHERE j.value ->> 0 = persoon_id AND j.value ->> 1 = team_guid)`, w.seizoen);
+  metJson(w.nieuw.filter((id) => id !== persoon.id), `UPDATE personen SET actief = 0, inactief_sinds = datetime('now'), gewijzigd = datetime('now') WHERE actief = 1 AND id IN (SELECT value FROM json_each(?1))`);
+  uit.push(db.prepare(`UPDATE ledenbestand_invoer SET terug_op = datetime('now'), wijziging = '{}' WHERE id = ?`).bind(i.id));
+  await voerBundelUit(db, uit);
+  await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'opgeladen ledenbestand teruggedraaid', details: `${w.gewijzigd.length} aangepast, ${w.nieuw.length} nieuw, ${w.ouders.length} ouderkoppelingen, ${w.ploegen.length} in een ploeg` });
+  return json({ ok: true });
 }
 
 /** Nieuwe rijen gaan als JSON in één opdracht; een wijziging raakt enkel de velden die veranderen. */

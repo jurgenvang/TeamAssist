@@ -6,6 +6,7 @@ import { api } from '../api.js';
 import { openPaneel } from '../paneel.js';
 import { el, veilig } from '../hulp.js';
 import { maandLabel, wedstrijdTekst } from '../officials-hulp.js';
+import { mijnCoachHtml } from './vergoeding-coaches.js';
 import { huidigNamens, namensKeuzeHtml } from './aanduidingen.js';
 
 function regelTekst(r) {
@@ -21,6 +22,14 @@ export async function toonMijnVergoeding(namens = huidigNamens()) {
 
   const uit = await api(`/api/officials/vergoeding${namens ? `?namens=${encodeURIComponent(namens)}` : ''}`);
   const doel = el('vergoedinglijst');
+  // Als coach (S34): enkel van jezelf, niet van een kind. Staat de module uit, dan antwoordt de route met een fout.
+  const coach = namens ? null : await api('/api/coachvergoeding').catch(() => null);
+  const coachDeel = coach?.status === 200 ? mijnCoachHtml(coach.body) : '';
+  // Een coach die niet fluit: enkel zijn eigen deel.
+  if (coachDeel && (uit.status !== 200 || !uit.body.maanden.length)) {
+    doel.innerHTML = coachDeel;
+    return;
+  }
   if (uit.status !== 200) {
     doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
     return;
@@ -31,6 +40,7 @@ export async function toonMijnVergoeding(namens = huidigNamens()) {
     return;
   }
   doel.innerHTML =
+    (coachDeel ? `${coachDeel}<h3>Als official</h3>` : '') +
     `<p>Dit seizoen afgesloten: <b>${veilig(b.seizoen_totaal)}</b></p>` +
     b.maanden
       .map(

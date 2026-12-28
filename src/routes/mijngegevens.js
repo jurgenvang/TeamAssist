@@ -60,6 +60,7 @@ export async function gegevensTonen({ db, persoon, request }) {
     email: doel.email ?? null,
     email_aanpasbaar: !wie.namens,
     lid_nr: doel.lid_nr ?? null,
+    lid_club: doel.lid_club ?? null,
     foto: { ja: doel.foto_toestemming === null || doel.foto_toestemming === undefined ? null : doel.foto_toestemming === 1, op: doel.foto_op ?? null, zelf: magFotoZetten(wie, ouders) },
     // null: niet te kiezen, want het nummer van een minderjarige delen we nooit.
     contactlijst: !wie.namens && magOpContactlijst(doel, ouders) ? doel.gsm_delen === 'team' : null,

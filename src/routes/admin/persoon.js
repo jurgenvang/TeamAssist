@@ -78,8 +78,8 @@ export async function persoonTonen(ctx) {
  *
  * Voor wie de bond niet kent: een ouder, een vrijwilliger, een nieuw lid. Kent de
  * bond hem later wel, dan herkent ledensync.js hem aan naam en geboortedatum.
- * Staat die naam er al, dan eerst een vraag: twee fiches van één persoon zijn
- * achteraf niet samen te voegen.
+ * Staat die naam er al, dan eerst een vraag: twee fiches van één persoon samenvoegen
+ * kan (samenvoegen.js), maar ze vermijden is beter.
  */
 export async function persoonNieuw(ctx) {
   const { db, persoon: beheerder, request } = ctx;
@@ -144,6 +144,30 @@ export async function persoonBewaren(ctx) {
   }
 
   return json({ id, gewijzigd: uitkomst.gewijzigd, bron_gezet: uitkomst.bronnen ?? [] });
+}
+
+/**
+ * POST /api/admin/persoon/andere-club  { id, lid_nr, lid_club } (S23, 0.88.0)
+ *
+ * Wie bij een andere club aangesloten is maar hier meedoet (een coach, een ouder). Het
+ * nummer vult iemand met de hand in: de ledenlijst van een andere club halen we nooit op.
+ * `lid_club` leeg: weer gewoon van onze club, en dan volgt de app de bond opnieuw.
+ */
+export async function persoonAndereClub({ db, persoon: beheerder, request }) {
+  const body = (await leesJson(request)) ?? {};
+  const lid_club = schoon(body.lid_club);
+  const lid_nr = schoon(body.lid_nr);
+  if ((lid_club?.length ?? 0) > 100 || (lid_nr?.length ?? 0) > 30) return fout(400, 'dat is te lang');
+  if (lid_club && !/^[\dA-Za-z./ -]+$/.test(lid_nr ?? '')) return fout(400, 'vul ook het lidnummer in');
+  const oud = await db.prepare(`SELECT lid_nr FROM personen WHERE id = ?`).bind(body.id ?? '').first();
+  if (!oud) return fout(404, 'die persoon bestaat niet');
+  const nummer = lid_club ? lid_nr : oud.lid_nr;
+  await db
+    .prepare(`UPDATE personen SET lid_club = ?1, lid_nr = ?2, lid_club_bewezen_op = CASE WHEN ?1 IS NOT NULL AND lid_nr IS ?2 THEN lid_club_bewezen_op END, gewijzigd = datetime('now') WHERE id = ?3`)
+    .bind(lid_club, nummer, body.id)
+    .run();
+  await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: lid_club ? 'lid bij een andere club' : 'niet meer lid bij een andere club', details: `${body.id}${lid_club ? `: ${lid_club}` : ''}` });
+  return json({ ok: true });
 }
 
 /**

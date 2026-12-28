@@ -3,7 +3,7 @@
 // Uitvoeren kan pas nadat het bestand nagekeken is, en enkel met diezelfde tekst:
 // wie intussen een ander bestand kiest, moet opnieuw nakijken.
 
-import { apiRuw } from '../api.js';
+import { api, apiRuw } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { zoekPersonen } from './personen.js';
 import { downloadCsv, leesBestand } from './trainingen.js';
@@ -94,9 +94,37 @@ async function uitvoeren() {
   nagekeken = null;
   el('ledenbestanduitvoeren').hidden = true;
   zoekPersonen();
+  toonLaatste();
+}
+
+// --- Terugdraaien (C38, 0.88.0) ----------------------------------------------
+
+export function laatsteHtml(l) {
+  const wat = [l.nieuw && aantal(l.nieuw, 'nieuwe persoon', 'nieuwe personen'), l.gewijzigd && `${l.gewijzigd} aangepast`, l.ouders && aantal(l.ouders, 'ouder gekoppeld', 'ouders gekoppeld'), l.ploegen && `${l.ploegen} in een ploeg gezet`].filter(Boolean);
+  const dag = new Date(`${l.tijdstip.replace(' ', 'T')}Z`).toLocaleString('nl-BE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return `<h3>Laatste opgeladen bestand</h3><p>Op ${dag}, door ${veilig(l.door || 'onbekend')}: ${wat.join(', ')}.</p>
+    <p class="klein">Terugdraaien kan dertig dagen lang. Wat daarna nog met de hand gewijzigd werd, blijft staan. Nieuwe personen komen op te verwijderen.</p>
+    <button type="button" class="stil" data-terug="${l.id}">Terugdraaien</button>`;
+}
+
+async function toonLaatste() {
+  const uit = await api(`${PAD}/laatste`);
+  const l = uit.status === 200 ? uit.body.laatste : null;
+  el('ledenbestandterug').hidden = !l;
+  el('ledenbestandterug').innerHTML = l ? laatsteHtml(l) : '';
+}
+
+async function draaiTerug(id) {
+  if (!confirm('Dit opgeladen bestand terugdraaien?')) return;
+  const uit = await api(`${PAD}/terug`, 'POST', { id: Number(id) }).catch(() => ({ status: 0 }));
+  toon('ledenbestandmelding', uit.status === 200 ? 'Teruggedraaid.' : `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, uit.status !== 200);
+  if (uit.status === 200) { opnieuw(); zoekPersonen(); }
+  toonLaatste();
 }
 
 export function koppelLedenbestand() {
+  el('ledenbestand').addEventListener('toggle', () => { if (el('ledenbestand').open) toonLaatste(); });
+  el('ledenbestandterug').addEventListener('click', (e) => { const id = e.target.closest('[data-terug]')?.dataset.terug; if (id) draaiTerug(id); });
   el('ledenbestanddownload').addEventListener('click', () => downloadCsv(PAD, 'ledenbestand.csv', 'ledenbestandmelding'));
   el('ledenbestandkeuze').addEventListener('change', () => {
     opnieuw();

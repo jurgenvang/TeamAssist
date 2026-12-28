@@ -9,8 +9,8 @@
 // bevestigen (iemand die 'nee' zei, een botsing), dan beslist de beheerder.
 
 import { api } from '../api.js';
-import { el, veilig } from '../hulp.js';
-import { forfaitTekst } from '../officials-hulp.js';
+import { el, toon, veilig } from '../hulp.js';
+import { forfaitTekst, maandLabel } from '../officials-hulp.js';
 import { sectieKop, gegroepeerd, dagTitel, netteUitslag } from '../kaart.js';
 
 const staat = { o: null, filter: null, alles: false, voorbij: false };
@@ -241,7 +241,41 @@ async function vulNogIn() {
     : fout(uit));
 }
 
+// --- Een hele maand vrijgeven (C19, 0.88.0) ------------------------------------
+
+export function periodeHtml(b) {
+  if (!b.aanduidingen) return '<p class="klein">Er staan geen aanduidingen in die periode.</p>';
+  return `<ul class="lijst-rijen">${b.lijst.map((r) => `<li>${veilig(dagTitel(r.datum))} ${veilig(r.begin ?? '')} ${veilig(r.wedstrijd)}<br><span class="klein">${veilig(r.naam)}</span></li>`).join('')}</ul>`;
+}
+
+const periodeTekst = (b) => `${b.aanduidingen === 1 ? '1 aanduiding' : `${b.aanduidingen} aanduidingen`} van ${b.officials === 1 ? '1 official' : `${b.officials} officials`}`;
+
+async function periode(uitvoeren) {
+  const maand = el('periodevrijmaand').value;
+  if (uitvoeren && !confirm(`${periodeTekst(staat.periode)} vrijgeven?`)) return;
+  const knoppen = [el('periodevrijbekijk'), el('periodevrijdoe')];
+  for (const k of knoppen) k.disabled = true;
+  const uit = await api('/api/admin/officials/vrijgeven-periode', 'POST', { maand: maand || null, uitvoeren, verwittigen: el('periodevrijbericht').checked }).catch(() => ({ status: 0 }));
+  for (const k of knoppen) k.disabled = false;
+  if (uit.status !== 200) { toon('periodevrijmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true); return; }
+  staat.periode = uit.body;
+  el('periodevrijdoe').hidden = uitvoeren || !uit.body.aanduidingen;
+  el('periodevrijlijst').innerHTML = uitvoeren ? '' : periodeHtml(uit.body);
+  toon('periodevrijmelding', uitvoeren ? `${periodeTekst(uit.body)} vrijgegeven.${uit.body.verwittigd ? ' Ze krijgen elk één bericht.' : ''}` : `Er is nog niets gewijzigd. Het gaat om ${periodeTekst(uit.body)}.`);
+  if (uitvoeren) laadCluboverzicht();
+}
+
+function vulPeriodes() {
+  const nu = new Date();
+  const maanden = Array.from({ length: 10 }, (_, i) => new Date(Date.UTC(nu.getFullYear(), nu.getMonth() + i, 1)).toISOString().slice(0, 7));
+  el('periodevrijmaand').innerHTML = maanden.map((m) => `<option value="${m}">${veilig(maandLabel(m))}</option>`).join('') + '<option value="">De rest van het seizoen</option>';
+}
+
 export function koppelCluboverzicht() {
+  vulPeriodes();
+  el('periodevrijmaand').addEventListener('change', () => { el('periodevrijdoe').hidden = true; el('periodevrijlijst').innerHTML = ''; });
+  el('periodevrijbekijk').addEventListener('click', () => periode(false));
+  el('periodevrijdoe').addEventListener('click', () => periode(true));
   el('cluboverzichtauto').addEventListener('click', automatisch);
   el('cluboverzichtvulnogin').addEventListener('click', vulNogIn);
   el('cluboverzichtvoorstel').addEventListener('click', async (e) => {

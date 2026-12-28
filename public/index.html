@@ -56,6 +56,9 @@
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
 <link rel="modulepreload" href="/js/schermen/cluboverzicht.js">
 <link rel="modulepreload" href="/js/schermen/vergoedingen-club.js">
+<link rel="modulepreload" href="/js/schermen/cijfers.js">
+<link rel="modulepreload" href="/js/schermen/bereik.js">
+<link rel="modulepreload" href="/js/schermen/vergoeding-coaches.js">
 <link rel="modulepreload" href="/js/schermen/regio.js">
 <link rel="modulepreload" href="/js/schermen/logboek.js">
 <link rel="modulepreload" href="/js/schermen/officials-beheer.js">
@@ -73,6 +76,7 @@
 <link rel="modulepreload" href="/js/privacy-tekst.js">
 <link rel="modulepreload" href="/js/backup.js">
 <link rel="modulepreload" href="/js/contact.js">
+<link rel="modulepreload" href="/js/schermen/samenvoegen.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
@@ -242,6 +246,17 @@
       <div id="cluboverzichtvoorstel"></div>
       <div id="cluboverzichtproblemen"></div>
       <div id="cluboverzichtlijst"></div>
+      <!-- Een hele maand vrijgeven (C19, 0.88.0) -->
+      <details id="periodevrij">
+        <summary>Aanduidingen van een hele maand vrijgeven</summary>
+        <p class="klein">Enkel wedstrijden die nog moeten komen. Je ziet eerst om welke het gaat.</p>
+        <label class="veld"><span>Periode</span><select id="periodevrijmaand"></select></label>
+        <label class="vinkje"><input type="checkbox" id="periodevrijbericht" checked> De officials verwittigen</label>
+        <div class="knoppenrij"><button type="button" class="stil" id="periodevrijbekijk">Bekijk welke</button>
+        <button type="button" id="periodevrijdoe" hidden>Vrijgeven</button></div>
+        <div id="periodevrijmelding" class="melding" role="status" hidden></div>
+        <div id="periodevrijlijst"></div>
+      </details>
     </section>
 
     <!-- Regio (0.41.0): krappe wedstrijden bij gevolgde clubs, zoals in YOAssist -->
@@ -251,6 +266,8 @@
 
     <!-- Vergoedingen club (0.40.0), bij Beheer -->
     <section id="tab-vergoedingen" aria-label="Vergoedingen club" hidden>
+      <div data-recht="officials.vergoedingen">
+      <h2>Officials</h2>
       <p class="klein">
         Een maand afsluiten kan vanaf de eerste dag van de volgende maand. Eerst zie je wat er betaald
         wordt; daarna liggen de bedragen vast, en wat nog verandert komt als correctie in de volgende maand.
@@ -274,6 +291,43 @@
         <form><button type="button" id="vergoedingenontvangersbewaar">Bewaren</button></form>
         <div id="vergoedingenontvangersmelding"></div>
       </details>
+      </div>
+
+      <!-- De coaches (S34, 0.88.0) -->
+      <div data-recht="coaches.vergoedingen">
+        <h2>Coaches</h2>
+        <p class="klein">
+          Per maand, met een vast bedrag of volgens functie en diploma. De app rekent uit en verstuurt
+          het overzicht; betalen doet de penningmeester.
+        </p>
+        <div id="coachmelding" class="melding" role="status" hidden></div>
+        <h3>Per maand</h3>
+        <div id="coachmaanden"></div>
+        <div id="coachmaand" hidden></div>
+        <h3>Per coach</h3>
+        <p id="coachtotaal" class="klein"></p>
+        <ul id="coachlijst" class="lijst-kaarten"></ul>
+        <details>
+          <summary>Tarieven volgens diploma</summary>
+          <p class="klein">In euro per maand en per ploeg. Een nieuw tarief geldt vanaf de maand die je kiest; afgesloten maanden wijzigen niet.</p>
+          <div id="coachtarieven"></div>
+          <label class="veld"><span>Geldt vanaf</span><select id="coachtariefvanaf"></select></label>
+          <form><button type="button" id="coachtarievenbewaar">Tarieven bewaren</button></form>
+        </details>
+        <details>
+          <summary>Wie krijgt het totaaloverzicht</summary>
+          <label class="veld"><span>Adressen, gescheiden door een komma</span><textarea id="coachontvangers" rows="2"></textarea></label>
+          <form><button type="button" id="coachontvangersbewaar">Ontvangers bewaren</button></form>
+        </details>
+      </div>
+    </section>
+
+    <!-- Cijfers voor het bestuur (C31, 0.88.0) -->
+    <section id="tab-cijfers" aria-label="Cijfers" hidden>
+      <h2>Cijfers</h2>
+      <p class="klein">Enkel aantallen, zonder namen. Je kan ze afdrukken voor het bestuur.</p>
+      <div id="cijferslijf"></div>
+      <button type="button" class="stil" id="cijfersdruk" hidden>Afdrukken</button>
     </section>
 
     <!-- Mijn club (T7): de wedstrijden van de gevolgde ploegen, vorig en komend weekend -->
@@ -533,6 +587,16 @@
         <div id="aanmeldingenmelding" class="melding" role="status" hidden></div>
       </details>
 
+      <!-- Wie mist zijn berichten? (S11 en S26, 0.88.0) -->
+      <details class="deel" id="bereik">
+        <summary id="bereiktitel">Wie mist zijn berichten?</summary>
+        <p class="klein">Wie geen adres of toestel heeft, van wie de mail geweigerd werd, of bij wie meldingen niet meer aankomen. Of iemand een bericht ook leest, weet de app niet.</p>
+        <input type="search" id="bereikzoek" placeholder="naam" aria-label="Zoeken op naam">
+        <label class="vinkje"><input type="checkbox" id="bereikalles"> Ook wie alles krijgt</label>
+        <div id="bereiklijst"></div>
+        <div id="bereikmelding" class="melding" role="status" hidden></div>
+      </details>
+
       <!-- Alle leden in één bestand (0.77.0) -->
       <details class="deel" id="ledenbestand" data-recht="leden.beheren">
         <summary>Ledenbestand: downloaden, aanpassen en opladen</summary>
@@ -548,6 +612,7 @@
         <button type="button" id="ledenbestanduitvoeren" hidden>Wijzigingen uitvoeren</button>
         <div id="ledenbestandmelding" class="melding" role="status" hidden></div>
         <div id="ledenbestandplan"></div>
+        <div id="ledenbestandterug" hidden></div>
       </details>
 
       <details class="deel" id="contactgelijk" data-recht="leden.beheren">
@@ -1376,6 +1441,29 @@
           <button type="button" id="persoonwelkomversturen" hidden>Versturen</button>
         </form>
         <div id="persoonwelkomplan" class="melding" hidden></div>
+      </details>
+
+      <!-- Lid bij een andere club (S23, 0.88.0) -->
+      <details class="deel">
+        <summary>Lid bij een andere club</summary>
+        <p class="klein">Voor een coach of ouder die elders aangesloten is. De app haalt dan geen lidnummer meer op bij de bond voor deze persoon.</p>
+        <form id="andereclubform">
+          <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100"></label>
+          <label class="veld"><span>Lidnummer</span><input type="text" id="andereclubnr" maxlength="30" autocomplete="off"></label>
+          <button type="submit">Lidnummer bewaren</button>
+        </form>
+        <p class="klein">Maak de naam van de club leeg als deze persoon weer lid is bij jullie.</p>
+      </details>
+
+      <!-- Twee fiches van dezelfde persoon (S24, 0.88.0) -->
+      <details class="deel" data-recht="leden.beheren">
+        <summary>Deze persoon staat er dubbel in</summary>
+        <p class="klein">Zoek de andere fiche. Alles wat daaraan hangt, verhuist naar deze.</p>
+        <form id="samenvoegform">
+          <input type="search" id="samenvoegzoek" placeholder="naam of e-mailadres" aria-label="Zoek de dubbele fiche">
+          <button type="submit" class="stil">Zoek de dubbele</button>
+        </form>
+        <div id="samenvoegvak"></div>
       </details>
 
       <details class="deel">

@@ -101,6 +101,12 @@ export async function mijnBondBewaren(ctx) {
     soort: 'beheer', wie: persoon.id, wat: `account van Basketbal Vlaanderen ${nieuw ? 'ingesteld' : 'gewijzigd'}`,
     details: `aanmelden gelukt, toegangsbewijs ${uit.toegang ? 'gekregen' : 'niet gekregen'}`,
   });
+  // Aanmelden met het account bewijst het nummer (S23, 0.88.0): bij een lid van een andere
+  // club, en bij wie nog geen nummer had. Een ander nummer overschrijven doen we niet.
+  const zelfde = cijfers(persoon.lid_nr) === cijfers(uit.lid_nr);
+  if (cijfers(uit.lid_nr) && (zelfde || !persoon.lid_nr)) {
+    await db.prepare(`UPDATE personen SET lid_nr = coalesce(lid_nr, ?), lid_club_bewezen_op = datetime('now') WHERE id = ?`).bind(String(uit.lid_nr), persoon.id).run();
+  }
   // Zo merkt iemand het ook als een ander dit in zijn naam deed. Mislukt het
   // bericht, dan is het account wel bewaard.
   await verwittig(ctx, {

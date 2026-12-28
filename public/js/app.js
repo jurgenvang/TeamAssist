@@ -56,6 +56,9 @@ import { koppelAllesAgenda } from './schermen/agendalink.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
 import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
+import { koppelCijfers, laadCijfers } from './schermen/cijfers.js';
+import { koppelBereik } from './schermen/bereik.js';
+import { koppelCoaches, laadCoaches } from './schermen/vergoeding-coaches.js';
 import { laadRegio } from './schermen/regio.js';
 import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
 import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
@@ -154,7 +157,8 @@ function toonApp(gegevens) {
   const kinderen = gegevens.officials_kinderen ?? [];
   metOfficials = isOfficial || kinderen.length > 0;
   zetOfficialsPersonen(gegevens.persoon, isOfficial, kinderen);
-  el('naammenu-vergoeding').hidden = !metOfficials;
+  const isCoach = rollen.includes('COACH') && !(gegevens.modules_uit ?? []).includes('coaches');
+  el('naammenu-vergoeding').hidden = !metOfficials && !isCoach;
 
   navigatie = { rechten, extra: { ouderVanOfficial: kinderen.length > 0, modulesUit: gegevens.modules_uit ?? [], verborgen: gegevens.verborgen_tabs ?? [] } };
   gaNaar = bouwNavigatie(rechten, (tab) => laadScherm(tab, rechten), navigatie.extra);
@@ -186,6 +190,7 @@ function toonApp(gegevens) {
  * schermen die iemand nooit bekijkt.
  */
 function laadScherm(tab, rechten) {
+  const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'mijnclub') {
     laadMijnClub();
   }
@@ -196,7 +201,11 @@ function laadScherm(tab, rechten) {
     laadCluboverzicht();
   }
   if (tab === 'vergoedingen') {
-    laadVergoedingen(rechten);
+    if (mag('officials.vergoedingen')) laadVergoedingen(rechten);
+    if (mag('coaches.vergoedingen')) laadCoaches();
+  }
+  if (tab === 'cijfers') {
+    laadCijfers();
   }
   if (tab === 'regio') {
     laadRegio();
@@ -219,7 +228,6 @@ function laadScherm(tab, rechten) {
   }
   // Dagelijks beheer en Configuratie zijn er voor twee soorten beheerders:
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
-  const mag = (recht) => Object.hasOwn(rechten ?? {}, recht);
   if (tab === 'configuratie') {
     if (mag('techniek.beheren')) laadModules();
     if (mag('personen.beheren')) laadMeekijken();
@@ -520,6 +528,9 @@ koppelMijnGegevens();
 koppelAfdruk();
 koppelOpkomst();
 koppelOudervragen();
+koppelCoaches();
+koppelCijfers();
+koppelBereik();
 el('vergoedingsluiten').addEventListener('click', () => {
   sluitPaneel();
 });

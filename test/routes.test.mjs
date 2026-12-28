@@ -43,9 +43,10 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // (T20) geeft enkel een toegangstoken, en enkel tegen een geldig
   // verversingstoken (sessie.test.mjs). Antwoorden vanuit een mail (0.66.0) geeft
   // de voornaam en de activiteit, enkel tegen een ondertekende link (antwoordlink.test.mjs).
+  // Resend meldt een mail die niet aankwam, met een handtekening (personen-beheer.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/privacy',
+    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
     '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie',
   ]);
 });
@@ -74,6 +75,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/toestemming',
       '/api/mij/oudervraag',
       '/api/mij/gegevens/vraag',
+      // De vergoeding als coach (S34, 0.88.0): enkel van jezelf.
+      '/api/coachvergoeding',
       '/api/mij/inzage',
       '/api/mij/email/code',
       '/api/mij/email',

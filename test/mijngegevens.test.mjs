@@ -289,6 +289,7 @@ test('het scherm: velden en inzage ontsmet, het lidnummer enkel als tekst', () =
   assert.equal((velden.match(/ disabled/g) ?? []).length, 1);
   assert.deepEqual([...velden.matchAll(/data-gegeven="(\w+)"/g)].map((m) => m[1]).sort(), [...ZELF_AANPASBAAR].sort());
   assert.match(lidnrTekst('123'), /123$/);
+  assert.match(lidnrTekst('123', 'BBC Diest'), /123 \(BBC Diest\)$/);
   assert.match(lidnrTekst(null), /^Nog geen/);
   const inzage = inzageHtml([{ naam: 'A', wie: 'w', hoelang: 'h', rijen: [{ k: '<i>v' }] }, { naam: 'B', wie: 'w', hoelang: 'h', rijen: [] }, { naam: 'C', wie: 'w', hoelang: 'h', rijen: [], afgeschermd: true }]);
   assert.ok(!inzage.includes('<i>v'));

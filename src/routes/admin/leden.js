@@ -54,7 +54,7 @@ async function contextVoorPloeg(db, guid, seizoen) {
   // grens van honderd gebonden parameters snel raken.
   const personen = await db
     .prepare(
-      `SELECT id, voornaam, achternaam, naam_vbl, naam_bron, rel_guid, lid_nr,
+      `SELECT id, voornaam, achternaam, naam_vbl, naam_bron, rel_guid, lid_nr, lid_club,
               geboortedatum, geboortedatum_bron
          FROM personen WHERE actief = 1 AND is_testpersoon = 0`
     )
@@ -155,7 +155,7 @@ async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
   for (const lid of plan.koppelen) {
     opdrachten.push(db
       .prepare(
-        `UPDATE personen SET rel_guid = ?, lid_nr = coalesce(?, lid_nr),
+        `UPDATE personen SET rel_guid = ?, lid_nr = CASE WHEN lid_club IS NULL THEN coalesce(?, lid_nr) ELSE lid_nr END,
                              naam_vbl = ?, gewijzigd = datetime('now')
           WHERE id = ?`
       )
@@ -185,7 +185,7 @@ async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
     }
     if (lid.verschillen.includes('lidnummer')) {
       opdrachten.push(db
-        .prepare(`UPDATE personen SET lid_nr = ?, gewijzigd = datetime('now') WHERE id = ?`)
+        .prepare(`UPDATE personen SET lid_nr = ?, gewijzigd = datetime('now') WHERE id = ? AND lid_club IS NULL`)
         .bind(lid.lid_nr, lid.persoon_id));
     }
     if (lid.soort === 'speler') opdrachten.push(zetInPloeg(db, lid.persoon_id, ploeg.guid, seizoen));

@@ -166,7 +166,7 @@ test('een module die op een andere wacht, kan niet eerst aan, en onthoudt haar e
   const zet = async (code, aan) => vraag('/api/admin/modules', { body: { code, aan } });
   const stand = async () => Object.fromEntries((await vraag('/api/admin/modules')).body.modules.map((m) => [m.code, m]));
   assert.deepEqual((await stand()).leden.neemt_mee, ['Ploegwerking']);
-  assert.deepEqual((await stand()).officials.neemt_mee, ['Vergoedingen']);
+  assert.deepEqual((await stand()).officials.neemt_mee, ['Vergoeding officials']);
   await zet('leden', false);
   let nu = await stand();
   assert.deepEqual([nu.ploegwerking.aan, nu.ploegwerking.wacht_op], [false, ['Ledenbeheer']]);

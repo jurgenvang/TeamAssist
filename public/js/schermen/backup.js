@@ -28,6 +28,7 @@ const INSTELLINGNAMEN = {
   clubnaam: 'naam van de club', club_guid: 'clubnummer bij de bond', opkuis_vorig_seizoen: 'vorig seizoen opruimen', clubkleur_accent: 'kleur van knoppen',
   clubkleur_topbalk: 'kleur bovenaan', clublogo_url: 'logo', stille_periodes: 'stille periodes', forfait_aanduiding: 'aanduiding bij forfait',
   extern_namen: 'namen naar buiten', mail_afzender: 'afzender van de mails', bericht_omleidadres: 'testadres', facturatie_ontvangers: 'wie de verzamelstaat krijgt',
+  coachvergoeding_ontvangers: 'wie het overzicht van de coaches krijgt',
 };
 
 async function haal(pad) {

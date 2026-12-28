@@ -60,7 +60,9 @@ export const TABBLADEN = [
   // checken (de bond bekijken), Configuratie voor wat zelden wijzigt.
   // Vergoedingen club (0.40.0): onder Beheer, zoals in YOAssist — het werk
   // van één keer per maand. Ook voor FINADM, die verder niets beheert.
-  { id: 'vergoedingen', groep: 'beheer', naam: 'Vergoedingen club', recht: 'officials.vergoedingen' },
+  { id: 'vergoedingen', groep: 'beheer', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
+  // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
+  { id: 'cijfers', groep: 'beheer', naam: 'Cijfers', recht: 'financieel.bekijken' },
   // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
   // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
   // voor wie is, staat op de sectie zelf (data-recht, app.js).

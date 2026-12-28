@@ -86,9 +86,22 @@ export async function plaatsMededeling() {
       : `Geplaatst. ${b.verstuurd} verstuurd${b.uitgesteld ? `, ${b.uitgesteld} ${b.uitgesteld === 1 ? 'vertrekt' : 'vertrekken'} later (daggrens van de mails)` : ''}${b.mislukt ? `, ${b.mislukt} mislukt (zie logboek)` : ''}.`,
     Boolean(b.mislukt)
   );
+  if (invoer().bericht) stuurMeldingen(b.id);
   el('mededelingplaatsen').hidden = true;
   el('mededelinginvoer').value = '';
   laadMededelingBeheer();
+}
+
+/** Ook als melding (S28): in rondes, want per verzoek kan de app maar een beperkt aantal toestellen aanspreken. */
+async function stuurMeldingen(id) {
+  let bereikt = 0;
+  for (let na = ''; na !== null; ) {
+    const uit = await api('/api/admin/mededeling/push', 'POST', { id, na }).catch(() => ({ status: 0 }));
+    if (uit.status !== 200) break;
+    bereikt += uit.body.bereikt;
+    na = uit.body.na;
+  }
+  if (bereikt) el('mededelingplan').append(` Ook als melding bij ${bereikt} ${bereikt === 1 ? 'persoon' : 'personen'}.`);
 }
 
 export async function trekMededelingIn() {
