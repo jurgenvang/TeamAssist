@@ -19,9 +19,9 @@ const GEHEIM = 'geheim-voor-de-test-minstens-32-tekens-lang';
 const T1 = 'BVBL1125J16  2';
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
 
-function token(email, sub, exp = 9e9) {
+function token(email, sub, exp = Math.floor(Date.now() / 1000) + 3600) {
   const deel = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${deel({ alg: 'HS256' })}.${deel({ sub, email, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+  const kop = `${deel({ alg: 'HS256' })}.${deel({ sub, email, exp })}`;
   return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
 }
 
