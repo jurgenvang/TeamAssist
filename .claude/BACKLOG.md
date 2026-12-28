@@ -177,6 +177,10 @@ is afgesloten, en niet in een druk weekend.
     ouder vragen, contactlijst van de ploeg.
   - **C1, C2, C3, C5, C24** voorlopig niet gekozen.
   - **C39** (nieuw) een aparte module Communicatie, later; inhoud te bepalen. C6, C7, C9, C10 en C28 wachten daarop.
+  - **C8** contactlijst: standaard uit; de ploeg ziet enkel wie zelf aanzette, bij een minderjarige enkel de nummers van de ouders.
+  - **C31, C17, C36, C32, C11** goedgekeurd: cijfers voor het bestuur, kalender op de website, lijsten afdrukken, digitale lidkaart, Engels en Frans.
+  - **Aparte modules, later**: Attesten (C16), Werving (C30, C13), Financiën (C12, C14, C15, C33; inhoud te bepalen). Nu enkel de vergoedingen van
+    coaches en officials berekenen en versturen. Het diploma van een coach is een veld van S34, niet van Attesten.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
