@@ -102,13 +102,13 @@ test('enkel de spelers, of enkel de begeleiding', async () => {
   assert.equal(r.body.ontvangers.ouders, 0);
 });
 
-test('enkel de coach, de coördinator en de beheerder, voor hun ploeg van dit seizoen', async () => {
+test('enkel de begeleiding en de beheerder, voor hun ploeg van dit seizoen', async () => {
   const z = zetKlaar();
-  for (const wie of ['pv', 'groot', 'mama', 'ander']) assert.equal((await z.stuur({}, wie)).status, 403, wie);
+  for (const wie of ['groot', 'mama', 'ander']) assert.equal((await z.stuur({}, wie)).status, 403, wie);
   assert.equal((await z.stuur({}, 'ander', { seizoen: 'oud' })).status, 404, 'een coach van vorig jaar');
   assert.equal((await z.stuur({ team: 'T9' }, 'baas')).status, 404);
   assert.equal(z.oproepen.length, 0);
-  for (const wie of ['hulp', 'baas']) assert.equal((await z.stuur({}, wie)).status, 200, wie);
+  for (const wie of ['hulp', 'pv', 'baas']) assert.equal((await z.stuur({}, wie)).status, 200, wie);
   assert.match(z.mails()[0].text, /Hans Hulp/, 'de naam komt van wie aangemeld is');
 });
 

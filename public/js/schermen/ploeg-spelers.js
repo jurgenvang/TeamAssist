@@ -3,7 +3,9 @@
 // dezelfde namen, ver uit elkaar op dezelfde pagina.
 
 import { api } from '../api.js';
+import { belLink } from '../contact.js';
 import { el, veilig } from '../hulp.js';
+import { internationaal } from '../officials-hulp.js';
 import { toonPersoon } from './persoon.js';
 
 const ROLLEN = { COACH: 'coach', COORD: 'coördinator', PLOEGV: 'ploegverantwoordelijke' };
@@ -25,6 +27,16 @@ export function telling(t) {
 
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 
+/** Wie je kan bellen: de speler zelf, en bij een minderjarige zijn ouders. */
+export function belRegels(nummers) {
+  if (!nummers) return ''; // geen recht, of een vorig seizoen
+  if (!nummers.length) return '<span class="klein overzicht-extra">geen gsm-nummer</span>';
+  return nummers
+    .map((n) => `<span class="belrij">${n.ouder ? `<span>${veilig(n.ouder)} (ouder)</span>` : ''}<span class="nummer">${veilig(n.gsm)}</span>
+      <a href="${veilig(belLink(n.gsm))}">bellen</a><a href="https://wa.me/${internationaal(n.gsm)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></span>`)
+    .join('');
+}
+
 /**
  * Eén lid. Het persoonsscherm vraagt personen.beheren: voor een coach is de naam
  * gewone tekst, geen knop die een 403 geeft. De naam van de bond staat er enkel
@@ -39,7 +51,7 @@ function wie(r, magPersonen, extra = '') {
     // Wie de club zelf toevoegde, stond er bij de bond nooit bij (0.77.1).
     r.bij_bond !== 0 ? '' : r.bron === 'club' ? 'zelf toegevoegd' : 'niet meer bij de bond',
   ].filter(Boolean).join(' · ');
-  return `${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}`;
+  return `${magPersonen ? `<button type="button" class="alslink" data-persoon="${veilig(r.id)}">${veilig(n)}</button>` : veilig(n)}${klein ? `<span class="klein overzicht-extra">${veilig(klein)}</span>` : ''}${belRegels(r.nummers)}`;
 }
 
 export function spelersTabel(spelers, tellingen, magPersonen) {

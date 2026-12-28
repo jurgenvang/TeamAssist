@@ -180,7 +180,8 @@ test('herinneren: één keer per dag per activiteit', async () => {
 
 test('herinneren: enkel de begeleiding van die ploeg, en enkel als antwoorden nog kan', async () => {
   const z = zetKlaar();
-  for (const wie of ['pv', 'ander', 'gus', 'mama']) assert.equal((await z.herinner({}, wie)).status, 403, wie);
+  for (const wie of ['ander', 'gus', 'mama']) assert.equal((await z.herinner({}, wie)).status, 403, wie);
+  assert.equal((await z.herinner({ uitvoeren: false }, 'pv')).status, 200, 'ook een ploegverantwoordelijke (0.80.0)');
   assert.equal((await z.herinner({ soort: 'feest' })).status, 400);
   assert.equal((await z.herinner({ activiteit_id: null })).status, 400);
   assert.equal((await z.herinner({ activiteit_id: 9 })).status, 404);
@@ -210,10 +211,10 @@ test('herinneren: met een gepubliceerde selectie enkel wie erbij is', async () =
   assert.deepEqual((await z.herinner({ soort: 'wedstrijd', uitvoeren: false })).body.namen, ['Gus Groot']);
 });
 
-test('het scherm van de coach weet hoeveel er nog moeten antwoorden, een ploegverantwoordelijke krijgt geen knop', async () => {
+test('het scherm van de coach weet hoeveel er nog moeten antwoorden, ook bij een ploegverantwoordelijke', async () => {
   const z = zetKlaar();
   const toon = async (wie) => (await z.roep(aanwezigheidTonen, wie, { url: 'https://x/?soort=training&activiteit=1' })).body.herinneren;
-  assert.deepEqual([await toon('coach'), await toon('pv')], [3, 0]);
+  assert.deepEqual([await toon('coach'), await toon('pv')], [3, 3]);
   z.s.exec(`UPDATE trainingen SET status = 'afgelast'`);
   assert.equal(await toon('coach'), 0);
   assert.match(knop(1), /1 speler antwoordde nog niet/);

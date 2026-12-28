@@ -154,10 +154,11 @@ test('bewaren: eerst getest, dan versleuteld, met een bericht', async () => {
   assert.deepEqual([mails[0].to].flat(), ['mama@x.be']);
   const toon = await vraag('/api/mij/bond');
   assert.equal(toon.body.account.gebruiker, 'mia');
+  // Drie letters zoeken kan niet: ze komen bij toeval ook in versleutelde tekst voor.
   // Nergens leesbaar: niet in de databank, een mail of een antwoord.
   const alles = JSON.stringify([s.prepare('SELECT * FROM logboek').all(), s.prepare('SELECT * FROM berichten').all(), rij(), mails, toon.body]);
-  assert.ok(!alles.includes('Geh') && !alles.includes(WACHTWOORD.trim()));
-  assert.ok(!JSON.stringify([s.prepare('SELECT * FROM logboek').all(), rij(), mails]).includes('mia'), 'de gebruikersnaam ook niet');
+  assert.ok(!alles.includes('Gehéim') && !alles.includes(WACHTWOORD.trim()));
+  assert.ok(!/\bmia\b/.test(JSON.stringify([s.prepare('SELECT * FROM logboek').all(), rij(), mails])), 'de gebruikersnaam ook niet');
 });
 
 test('een fout wachtwoord bewaart niets en laat het vorige staan', async () => {

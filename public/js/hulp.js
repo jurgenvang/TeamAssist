@@ -35,7 +35,7 @@ const ROLNAMEN = {
 export const ROLUITLEG = {
   COACH: 'Begeleidt één ploeg: aanwezigheden, selectie, trainingen wijzigen en berichten aan de ploeg.',
   COORD: 'Mag voor één ploeg hetzelfde als een coach.',
-  PLOEGV: 'Kijkt mee bij één ploeg en regelt haar instellingen. Geen selectie en geen aanwezigheden vaststellen.',
+  PLOEGV: 'Kijkt mee bij één ploeg, regelt haar instellingen en stuurt berichten. Geen selectie en geen aanwezigheden vaststellen.',
   YO: 'Fluit wedstrijden van de club tot en met U12.',
   YOPLUS: 'Fluit ook wedstrijden vanaf U14.',
   YOADM: 'Beheert de officials: aanduiden, wedstrijden en vergoedingen. Geen personen of zalen.',

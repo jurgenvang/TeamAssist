@@ -878,6 +878,10 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 
 /* De telling per speler, met eronder wat er bijzonder aan is (0.57.0). */
 .overzicht-extra { display: block; font-weight: 400; }
+.belrij { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9rem; font-size: .85rem; font-weight: 400; color: var(--gedempt); }
+.belrij > span:first-child:not(.nummer) { flex-basis: 100%; }
+.belrij .nummer { white-space: nowrap; }
+.belrij a { color: var(--inkt); min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 560px) {
   #spelerslijst td[data-kop] { flex: 1 1 40%; align-self: flex-start; }
   #spelerslijst td[data-kop]::before { content: attr(data-kop); display: block; color: var(--gedempt); font-size: .8rem; }

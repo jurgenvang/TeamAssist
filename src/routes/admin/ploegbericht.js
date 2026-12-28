@@ -1,7 +1,7 @@
 // Een bericht van de coach aan zijn eigen ploeg (0.70.0).
 //
 // Tot nu kon enkel een beheerder iets rondsturen, en greep een coach naar WhatsApp.
-// Wie mag dit: team.bericht.sturen, dus coach, coördinator en beheerder.
+// Wie mag dit: team.bericht.sturen, dus de hele begeleiding en een beheerder.
 //
 // Standaard een droogloop: ze zegt wie het krijgt en hoe het eruitziet. Pas met
 // `uitvoeren: true` vertrekt er iets.

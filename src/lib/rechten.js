@@ -26,6 +26,7 @@ export const RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.telefoon.bekijken', // gsm van spelers, ouders en begeleiding (S17, 0.80.0)
   'team.configureren',
   'team.trainingen.wijzigen', // één training afgelasten of verplaatsen (0.56.0)
   'team.bericht.sturen', // een bericht aan de hele ploeg (0.70.0)
@@ -57,6 +58,7 @@ const ADMIN_RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.telefoon.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',
   'team.bericht.sturen',
@@ -76,6 +78,7 @@ const BEGELEIDING_RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.telefoon.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',
   'team.bericht.sturen',
@@ -111,7 +114,9 @@ export const ROLRECHTEN = {
       'team.bekijken',
       'team.spelers.namen',
       'team.spelers.bekijken',
+      'team.telefoon.bekijken',
       'team.configureren',
+      'team.bericht.sturen', // beslist door Jurgen, 28 december 2026 (S22)
       'team.aanwezigheid.bekijken',
     ],
   },

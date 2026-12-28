@@ -295,3 +295,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   wijziging nog, en mist niemand zijn bericht. Eén bericht per ploeg of per persoon in een lus kan niet: de ophaling gebruikt al één oproep per
   ploeg (0.79.0).
 - **Een test met een datum van vandaag kan in een stille periode vallen** (28 december tot 3 januari): dan is niets 'meldbaar' (0.79.0).
+- **Zoek in een test nooit een paar letters in versleutelde tekst**: base64 bevat ze af en toe bij toeval (`bondaccount.test.mjs`, 0.80.0).
+- **Rechten van een vorig seizoen blijven bestaan, voor het inkijken.** Wat van vandaag is (een gsm-nummer, een bericht sturen), vraagt ook dat het
+  seizoen actief is (0.80.0).

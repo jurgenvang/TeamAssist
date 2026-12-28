@@ -5,11 +5,13 @@
 // dat enkel in de databankconsole te zien.
 //
 // Het rechtenmodel doet hier echt werk. Wie de ploeg begeleidt, mag de
-// spelerslijst zien; adres en geboortedatum blijven voor ADMIN. Die tweede
+// spelerslijst zien, sinds 0.80.0 met de gsm-nummers; adres en geboortedatum
+// blijven voor ADMIN. Die tweede
 // controle staat niet in de routetabel maar hier, want ze bepaalt niet óf je
 // binnen mag maar hoeveel je te zien krijgt.
 
 import { json, fout } from '../../lib/http.js';
+import { isMinderjarig } from '../../lib/namens.js';
 
 const ZOEK_MAXIMUM = 50;
 
@@ -32,16 +34,48 @@ function ledenVeilig(rij, magPersoonsgegevens) {
   return uit;
 }
 
+/**
+ * De nummers bij een ploeg (S17, 0.80.0): per persoon wie je kan bellen. Bij een
+ * minderjarige ook zijn ouders; een volwassene spreekt voor zichzelf. Wie de
+ * bond uit de ploeg haalde, hoort er niet meer bij.
+ */
+async function nummersVan(db, spelers, staf, team, seizoen) {
+  const uit = new Map();
+  const erbij = (id, nummer) => uit.set(id, [...(uit.get(id) ?? []), nummer]);
+  for (const p of spelers) if (p.tel_gsm && (p.bij_bond === 1 || p.bron === 'club')) erbij(p.id, { gsm: p.tel_gsm });
+  for (const p of staf) if (p.tel_gsm && !uit.has(p.id)) erbij(p.id, { gsm: p.tel_gsm });
+  const ouders = await db
+    .prepare(
+      `SELECT ok.kind_id, k.geboortedatum, o.voornaam, o.achternaam, o.tel_gsm
+         FROM team_spelers ts
+         JOIN personen k ON k.id = ts.persoon_id AND k.actief = 1 AND k.is_testpersoon = 0
+         JOIN ouder_kind ok ON ok.kind_id = k.id
+         JOIN personen o ON o.id = ok.ouder_id AND o.actief = 1 AND o.is_testpersoon = 0
+        WHERE ts.team_guid = ? AND ts.seizoen = ? AND (ts.bij_bond = 1 OR ts.bron = 'club') AND o.tel_gsm IS NOT NULL AND o.tel_gsm <> ''
+        ORDER BY lower(o.voornaam), o.id`
+    )
+    .bind(team, seizoen)
+    .all();
+  for (const o of ouders.results ?? []) {
+    if (isMinderjarig(o.geboortedatum)) erbij(o.kind_id, { ouder: `${o.voornaam} ${o.achternaam}`.trim(), gsm: o.tel_gsm });
+  }
+  return uit;
+}
+
 export async function teamLeden(ctx) {
   const { db, rechten, request, seizoen } = ctx;
   const guid = new URL(request.url).searchParams.get('team');
   if (!guid) return fout(400, 'team ontbreekt');
 
-  const ploeg = await db
-    .prepare(`SELECT guid, naam, categorie, gevolgd, bij_bond FROM teams WHERE guid = ? AND seizoen = ?`)
+  const gevonden = await db
+    .prepare(
+      `SELECT t.guid, t.naam, t.categorie, t.gevolgd, t.bij_bond, s.actief AS nu
+         FROM teams t JOIN seizoenen s ON s.code = t.seizoen WHERE t.guid = ? AND t.seizoen = ?`
+    )
     .bind(guid, seizoen.code)
     .first();
-  if (!ploeg) return fout(404, 'die ploeg bestaat niet in dit seizoen');
+  if (!gevonden) return fout(404, 'die ploeg bestaat niet in dit seizoen');
+  const { nu, ...ploeg } = gevonden;
 
   const magPersoonsgegevens = rechten.mag('persoonsgegevens.bekijken', guid);
 
@@ -69,12 +103,19 @@ export async function teamLeden(ctx) {
     .bind(guid, seizoen.code)
     .all();
 
+  // Wie vorig jaar coach was, mag zijn ploeg van toen nog inkijken, maar niet meer
+  // bellen: een nummer is van vandaag.
+  const nummers = nu === 1 && rechten.mag('team.telefoon.bekijken', guid)
+    ? await nummersVan(db, spelers.results ?? [], staf.results ?? [], guid, seizoen.code)
+    : null;
+  const metNummers = (r) => ({ ...ledenVeilig(r, magPersoonsgegevens), ...(nummers ? { nummers: nummers.get(r.id) ?? [] } : {}) });
+
   return json({
     ploeg,
     toont_persoonsgegevens: magPersoonsgegevens,
-    spelers: (spelers.results ?? []).map((r) => ledenVeilig(r, magPersoonsgegevens)),
+    spelers: (spelers.results ?? []).map(metNummers),
     staf: (staf.results ?? []).map((r) => ({
-      ...ledenVeilig(r, magPersoonsgegevens),
+      ...metNummers(r),
       rol: r.rol,
       bron: r.bron,
     })),

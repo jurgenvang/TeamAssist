@@ -28,7 +28,7 @@ export const NIET_GETOOND = {
 export const GROEPEN = [
   {
     naam: 'Wie je bent', tabellen: ['personen'],
-    wie: 'Jij en de beheerders. Je naam en lidnummer ook de begeleiding van je ploeg; je naam ook je ploeggenoten en hun ouders.',
+    wie: 'Jij en de beheerders. Je naam, lidnummer en gsm ook de begeleiding van je ploeg; ben je ouder van een minderjarige speler, dan ziet zijn begeleiding je naam en gsm. Je naam ook je ploeggenoten en hun ouders.',
     hoelang: TOT_VERTREK,
     sql: `SELECT voornaam, achternaam, naam_vbl AS 'naam bij de bond', lid_nr AS lidnummer, geboortedatum,
                  CASE naam_bron WHEN 'club' THEN 'de club of jezelf' ELSE 'de bond' END AS 'naam komt van',

@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.80.0 (gsm-nummers en berichten)** — nakijken bij *Ploegen → Spelers*. Staat de privacyverklaring al gepubliceerd, zeg de leden dan dat ze
+  wijzigde: de begeleiding ziet nu gsm-nummers. Geen SQL.
 - **0.79.0 (verplaatste wedstrijd)** — niets te doen; pas te zien als de bond een wedstrijd wijzigt. Geen SQL.
 - **0.78.0 (nieuw adres)** — `leuvenbears.clubassist.org` toevoegen bij Cloudflare en Supabase, daar aanmelden en bij *Configuratie →
   Instellingen → Adres van de app* de knop kiezen (stappen in `README.md`, *De app naar een ander adres*). Geen SQL.
@@ -39,7 +41,6 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   testbericht als melding aankomt; dat kijkt `VAPID_PRIVE` en `VAPID_CONTACT` na.
 - **0.71.0 (bundelen en herinneren)** — op een iPhone nakijken of de balk bovenaan nu onder het uur en de batterij begint
   (vanaf het beginscherm: de app zo nodig één keer verwijderen en opnieuw toevoegen). Geen SQL.
-- **0.70.0 (bericht aan de ploeg)** — beslissen of een ploegverantwoordelijke (PLOEGV) dit ook mag. Nu niet. Geen SQL.
 - **0.69.0 (daggrens van de mails)** — SQL uitgevoerd, staat op `main`. Bij een betalend plan van Resend: *Hoogstens
   zoveel mails per dag* hoger zetten.
 - **0.67.0 (nieuw seizoen)** — *Configuratie → Nieuw seizoen* bekijken: klopt de stand van 2026-2027? Starten
@@ -146,8 +147,8 @@ is afgesloten, en niet in een druk weekend.
   - **M8** Supabase: nu gratis; het betalende plan komt in de presentatie voor het bestuur (S30).
   - **M14** uitnodigen: alle leden op één dag. Vraagt een betalend plan van Resend en een hogere grens voor de aanmeldmails bij Supabase; ook dat
     komt in de presentatie.
-  - **S17** gsm-nummer: de hele begeleiding (COACH, COORD, PLOEGV), enkel voor de eigen ploeg, en het moet in de privacyverklaring staan.
-  - **S22** bericht aan de ploeg: ook PLOEGV, bij elke ploeg.
+  - **S17** gsm-nummer: de hele begeleiding (COACH, COORD, PLOEGV), enkel voor de eigen ploeg, en het moet in de privacyverklaring staan. Gebouwd in 0.80.0.
+  - **S22** bericht aan de ploeg: ook PLOEGV, bij elke ploeg. Gebouwd in 0.80.0.
   - **S18** afspraak bij een wedstrijd: standaard 45 minuten vooraf ter plaatse, aan te passen per ploeg. Bij een uitwedstrijd komt de reistijd
     erbij, via een dienst van buitenaf; Jurgen voegt de sleutel toe (als *Secret*).
   - **S19** losse training: de coach voegt ze zelf toe; zaalbeheer en coördinatoren krijgen bericht.
@@ -577,6 +578,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.80.0 | S17 — de begeleiding ziet de gsm-nummers van haar ploeg, met bellen en WhatsApp (recht `team.telefoon.bekijken`: COACH, COORD, PLOEGV, ADMIN). Besluiten bij het bouwen: bij een minderjarige ook de ouders, bij een volwassene niet; niet van een vorig seizoen; ook van de begeleiding onderling. In de privacyverklaring. S22 — PLOEGV mag berichten sturen en herinneren. Geen SQL |
 | 0.79.0 | M13 — verplaatst de bond een wedstrijd, dan krijgen ook spelers, ouders en wie een taak heeft bericht (`src/lib/wedstrijdbericht.js`). Andere dag: antwoorden vervallen. Besluiten bij het bouwen: een gepubliceerde selectie wordt dan weer een klad; binnen veertien dagen geldt de stille periode niet; één bericht per persoon per ophaling; officials pas na de overstap. Geen SQL |
 | 0.78.0 | M16 — het adres van de app staat in de databank (`app_adres`, `src/lib/adres.js`) en niet meer in de code. Besluit: niemand typt het in; het is het adres waarop de beheerder de app open heeft, dus het werkt er bewezen. Het oude adres stuurt niet door maar zegt waar de app nu is: een agendalink blijft werken en een beheerder raakt altijd binnen. S29 — de tests lopen op GitHub bij elke push. Geen SQL |
 | 0.77.1 | Gemeld door Jurgen: het testbericht leek na één keer niet meer te werken. Alle meldingen droegen hetzelfde label (`tag`), dus een nieuwe kon de vorige stil vervangen, ook bij echte berichten; dat label is weg. Het scherm toont het uur van elke test. Uitzetten zegt dat het bezig is en of het lukte, en werkt ook als de server niet antwoordt. Toestellen krijgen hun melding tegelijk, met een grens van tien seconden. Wie zelf aan een ploeg toegevoegd is, heet niet meer *niet meer bij de bond*, en staat nu ook bij de ploeggenoten. Geen SQL |

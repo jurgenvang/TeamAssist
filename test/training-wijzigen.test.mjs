@@ -257,7 +257,7 @@ test('Mijn agenda toont wat er gebeurde, bij de speler en bij de begeleiding', a
   assert.deepEqual(kort(lijst.trainingen), verwacht);
   assert.deepEqual([lijst.mag, lijst.zalen], [{ wijzigen: true, configureren: true, bericht: true }, [{ id: 'A', naam: 'Zaal A' }, { id: 'B', naam: 'Zaal B' }]]);
   const pv = (await doe(trainingenTonen, 'pv', null, { pad: '/x?team=T1' })).body;
-  assert.deepEqual([pv.mag, pv.zalen], [{ wijzigen: false, configureren: true, bericht: false }, []]);
+  assert.deepEqual([pv.mag, pv.zalen], [{ wijzigen: false, configureren: true, bericht: true }, []]);
 });
 
 test('een afgelaste training botst niet meer met fluiten', () => {
