@@ -308,5 +308,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   `zaalbeheerder`) (0.83.0).
 - **Een nieuwe route, recht of geplande taak hoort bij een module** (`src/lib/modules.js`), of met naam bij de basis: `modules.test.mjs`
   faalt tot je kiest. Iets zonder recht (een lijst in Mijn agenda, een tabblad) moet zelf vragen of de module aan staat (0.84.0).
+- **De eerste minuut na een push naar `main` geeft Cloudflare nog 404 op een nieuw bestand of een nieuwe route**, ook als `/api/config` de
+  nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).
 - **Een object met een tekst per actie rekent ze allemaal uit**, ook die met een ontbrekende datum. Zet er functies in (0.83.0).

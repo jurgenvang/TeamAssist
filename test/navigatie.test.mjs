@@ -81,7 +81,7 @@ test('het overzicht heeft geen recht nodig', () => {
 // --- 0.60.0: hoogstens vijf hoofdtabbladen -------------------------------------------
 
 test('hoogstens vijf hoofdtabbladen, en elk scherm hoort bij een ervan', () => {
-  assert.deepEqual(GROEPEN.map((g) => g.naam), ['Overzicht', 'Club', 'Fluiten', 'Ploegen', 'Beheer']);
+  assert.deepEqual(GROEPEN.map((g) => g.naam), ['Overzicht', 'Club', 'YO', 'Ploegen', 'Beheer']);
   for (const t of TABBLADEN) assert.ok(GROEPEN.some((g) => g.id === t.groep), t.id);
   for (const g of GROEPEN) assert.match(g.pad, /^M[\d .\-a-zA-Z]+$/, `${g.id} heeft een tekening`);
   const alles = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }, { rol: 'YOPLUS', team_guid: null }] }).overzicht();
@@ -97,7 +97,7 @@ test('een hoofdtabblad zonder schermen staat er niet', () => {
   assert.deepEqual(indeling(coach, { verborgen: ['mijnclub'] }), { overzicht: ['mij'], ploegen: ['ploegen'] });
 });
 
-test('wie de officials beheert, krijgt Fluiten en zijn deel van Beheer', () => {
+test('wie de officials beheert, krijgt YO en zijn deel van Beheer', () => {
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
   // Dagelijks beheer en Configuratie, maar enkel met de secties van de
   // officials (data-recht); Zaalbeheer niet (0.41.0).

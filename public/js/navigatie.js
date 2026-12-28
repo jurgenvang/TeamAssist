@@ -16,7 +16,7 @@ import { el } from './hulp.js';
 export const GROEPEN = [
   { id: 'overzicht', naam: 'Overzicht', pad: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
   { id: 'club', naam: 'Club', pad: 'M12 3l8 3v6c0 4.5-3.3 7.7-8 9-4.7-1.3-8-4.5-8-9V6z' },
-  { id: 'fluiten', naam: 'Fluiten', pad: 'M3 9h11l7-2v4l-3.5 1A6 6 0 1 1 7 10M9 15h.01M10 6V3' },
+  { id: 'fluiten', naam: 'YO', pad: 'M3 9h11l7-2v4l-3.5 1A6 6 0 1 1 7 10M9 15h.01M10 6V3' },
   { id: 'ploegen', naam: 'Ploegen', pad: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.8 3.5 5.5' },
   { id: 'beheer', naam: 'Beheer', pad: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
 ];
