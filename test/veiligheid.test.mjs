@@ -186,7 +186,8 @@ test('een vervallen token: 401 zodat de app vernieuwt, en geen fout in het logbo
   assert.equal((await vraag(oud)).status, 401);
   assert.deepEqual(fouten(), []);
   // Vervallen én vervalst blijft wel een fout: de handtekening gaat voor.
-  assert.equal((await vraag(`${oud.slice(0, -4)}AAAA`)).status, 401);
+  const plek = oud.lastIndexOf('.') + 1;
+  assert.equal((await vraag(`${oud.slice(0, plek)}${oud[plek] === 'A' ? 'B' : 'A'}${oud.slice(plek + 1)}`)).status, 401);
   assert.deepEqual(fouten(), ['handtekening klopt niet']);
 });
 

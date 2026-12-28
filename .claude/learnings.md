@@ -348,3 +348,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   De categorie heet daar `J12` of `M12`, bij een ploeg `G12`: vergelijk op de leeftijd (`leeftijdVan`) (0.90.0).
 - **Wie de agenda filtert, filtert ook het samen beantwoorden**: haal wat openstaat enkel uit `teAntwoorden()`. Anders bevestigt een ouder iets wat niet op het
   scherm staat (0.91.0).
+- **Knoei in een test nooit met een vaste tekst** ('AAA' op het einde): die is soms gelijk aan het origineel, en dan faalt de test op GitHub zonder dat er iets
+  mis is. Vervang één teken door een ander (0.91.0).

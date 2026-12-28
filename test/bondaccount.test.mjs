@@ -138,7 +138,9 @@ test('de kluis: elke keer anders, enkel open met de juiste sleutel en voor de ju
   assert.deepEqual(await ontgrendel(env, 'mama', a), { w: 'é' });
   assert.equal(await ontgrendel(env, 'baas', a), null);
   assert.equal(await ontgrendel({ BOND_SLEUTEL: Buffer.alloc(32, 8).toString('base64') }, 'mama', a), null);
-  assert.equal(await ontgrendel(env, 'mama', `${a.slice(0, -3)}AAA`), null);
+  // Eén teken wijzigen in het begin van de inhoud, altijd in een ander: vast 'AAA' op het einde was in één op 65.536 keer gewoon het origineel (0.91.0).
+  const plek = a.lastIndexOf('.') + 1;
+  assert.equal(await ontgrendel(env, 'mama', `${a.slice(0, plek)}${a[plek] === 'A' ? 'B' : 'A'}${a.slice(plek + 1)}`), null);
   for (const v of [null, '', 'v2.a.b', 'v1.%.%']) assert.equal(await ontgrendel(env, 'mama', v), null);
   assert.ok(kluisKlaar({ BOND_SLEUTEL: ` ${Buffer.alloc(32, 255).toString('base64')}\n` }), 'gewone base64 met een enter erachter mag ook');
   for (const v of [undefined, '', 'kort', Buffer.alloc(31).toString('base64'), '%%%']) assert.equal(kluisKlaar({ BOND_SLEUTEL: v }), false);
