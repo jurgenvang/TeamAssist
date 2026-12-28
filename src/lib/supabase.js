@@ -145,7 +145,9 @@ export async function verifieerToken(token, env, fetcher = fetch) {
 
   const nu = Math.floor(Date.now() / 1000);
   const p = ontleed.payload;
-  if (typeof p.exp === 'number' && p.exp <= nu) throw new Error('token is vervallen');
+  // De handtekening klopte al: dit was een echt token, enkel te oud. Dat overkomt
+  // elke pagina die langer dan een uur openstaat; ze haalt dan zelf een nieuw.
+  if (typeof p.exp === 'number' && p.exp <= nu) throw Object.assign(new Error('token is vervallen'), { vervallen: true });
   if (typeof p.nbf === 'number' && p.nbf > nu) throw new Error('token is nog niet geldig');
   if (!p.sub) throw new Error('token heeft geen sub');
   if (!p.email) throw new Error('token heeft geen e-mailadres');

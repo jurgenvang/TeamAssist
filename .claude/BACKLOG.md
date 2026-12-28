@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **Volgende versie** — klaar op de branch, niet op `main`: een vervallen token staat niet langer als fout in het logboek (gemeld op 28 december 2026).
 - **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
   terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
   staat op beide plaatsen en is getest met een lege lijst (28 december 2026).

@@ -597,7 +597,9 @@ async function bouwContext(request, env, route) {
   } catch (e) {
     // Waarom het token niet deugt, hoort niet naar buiten: dat helpt enkel wie
     // aan het proberen is. Het staat wel in het logboek.
-    await logBegrensd(env.DB, { soort: 'fout', wat: 'token geweigerd', details: String(e.message) });
+    // Een vervallen token is geen fout (0.89.0 toonde het nog zo): de app vernieuwt het
+    // zelf. In het logboek zou het de plaats innemen van een token dat echt niet deugt.
+    if (!e.vervallen) await logBegrensd(env.DB, { soort: 'fout', wat: 'token geweigerd', details: String(e.message) });
     // Kon de handtekening niet nagekeken worden, dan deugt het token
     // misschien wel. Een 401 zou de app laten afmelden bij elke hapering van
     // Supabase (T20).

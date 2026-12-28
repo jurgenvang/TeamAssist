@@ -19,7 +19,7 @@ const GEHEIM = 'geheim-voor-de-test-minstens-32-tekens-lang';
 const T1 = 'BVBL1125J16  2';
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
 
-function token(email, sub) {
+function token(email, sub, exp = 9e9) {
   const deel = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const kop = `${deel({ alg: 'HS256' })}.${deel({ sub, email, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
   return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
@@ -176,6 +176,18 @@ test('wie niet aangemeld is, kan het logboek niet vullen', async () => {
   const per = db._sqlite.prepare(`SELECT wat, count(*) AS n FROM logboek GROUP BY wat ORDER BY wat`).all();
   assert.deepEqual(per.map((r) => r.wat), ['aanvraag voor een onbekend adres', 'token geweigerd', 'woensdaglijst: mail genegeerd']);
   assert.ok(per.every((r) => r.n === HOOGSTENS_PER_UUR), JSON.stringify(per));
+});
+
+test('een vervallen token: 401 zodat de app vernieuwt, en geen fout in het logboek', async () => {
+  const db = zetKlaar();
+  const vraag = (t) => worker.fetch(new Request('https://x/api/mij', { headers: { authorization: `Bearer ${t}` } }), envVan(db), {});
+  const oud = token('baas@x.be', 'sub-baas', Math.floor(Date.now() / 1000) - 60);
+  const fouten = () => db._sqlite.prepare(`SELECT details FROM logboek WHERE wat = 'token geweigerd'`).all().map((r) => r.details);
+  assert.equal((await vraag(oud)).status, 401);
+  assert.deepEqual(fouten(), []);
+  // Vervallen én vervalst blijft wel een fout: de handtekening gaat voor.
+  assert.equal((await vraag(`${oud.slice(0, -4)}AAAA`)).status, 401);
+  assert.deepEqual(fouten(), ['handtekening klopt niet']);
 });
 
 test('de grens geldt per soort regel en per uur, en de laatste zegt het', async () => {
