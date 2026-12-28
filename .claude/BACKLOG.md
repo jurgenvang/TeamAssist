@@ -236,6 +236,7 @@ is afgesloten, en niet in een druk weekend.
     per rol. Ná het bouwen, vóór de uitnodigingen.
   - **M10** 1.0.0 (de overstap van YOAssist): pas als alles klaar is wat in deze doorloop goedgekeurd is, ook de Could-punten.
   - **S30** (T35) presentatie voor het bestuur: online slides, een tiental, op het einde, als alles gebouwd is (28 december 2026).
+    Gemaakt op 28 december 2026 als online slides (link in de online backlog); prijzen van die dag. Voorstel: enkel Resend betalend, 20 dollar per maand. Wacht op Jurgen.
   - **S33** wie de kosten draagt bij een tweede club: later te beslissen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
