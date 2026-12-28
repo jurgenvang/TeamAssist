@@ -181,6 +181,11 @@ is afgesloten, en niet in een druk weekend.
   - **C31, C17, C36, C32, C11** goedgekeurd: cijfers voor het bestuur, kalender op de website, lijsten afdrukken, digitale lidkaart, Engels en Frans.
   - **Aparte modules, later**: Attesten (C16), Werving (C30, C13), Financiën (C12, C14, C15, C33; inhoud te bepalen). Nu enkel de vergoedingen van
     coaches en officials berekenen en versturen. Het diploma van een coach is een veld van S34, niet van Attesten.
+  - **C11** talen: standaard Nederlands; de gebruiker zelf of een beheerder kiest Frans of Engels (kolom op `personen`). Elk bericht vertrekt in één
+    taal, die van de ontvanger. Wat een coach zelf typt, wordt niet vertaald (voorstel).
+  - **C19, C20, C21, C22, C23, C34, C35, C37, C38** goedgekeurd: maand vrijgeven, rondleiding, Over TeamAssist, toegankelijkheid, agenda en aanduiden
+    zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
+  - **C18** evaluatie van officials: voorlopig niet gekozen.
 - **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
