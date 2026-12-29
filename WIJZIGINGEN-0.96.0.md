@@ -5,7 +5,7 @@
    afzender op een domein dat bij Resend *Verified* is. Zonder keuze gebruikt de app `noreply@clubassist.org`. Daarna *Mijn voorkeuren → Testbericht sturen* en kijken of de mail aankomt.
 2. `migratie-0.96.0.sql` in de D1-console, dan `schema-controle.sql`: bovenaan hoort `ALLES OK`. De vorige versie werkt gewoon door met dit schema.
 3. De nieuwe versie live zetten, je op één toestel afmelden en weer aanmelden.
-4. In Supabase nieuwe accounts uitzetten (README, *Overstappen van Supabase*). Het project mag na een maand weg.
+4. In Supabase nieuwe accounts en de eigen mailserver uitzetten (README, *Overstappen van Supabase*). Het project mag na een maand weg.
 
 ## Aanmelden zonder Supabase (M19)
 - De app maakt de code en de link zelf. Pauzeert Supabase, dan merkt niemand daar nog iets van.

@@ -171,8 +171,9 @@ omgezet (`src/lib/overzetten.js`). Daarvoor moet het project nog even blijven be
 1. **Eerst** stap 1 tot 3 hierboven. Bij Supabase stond een eigen afzender; de app gebruikt die niet. Nakijken kan al in
    de oude versie: *Mijn voorkeuren → Testbericht sturen* vertrekt langs dezelfde weg als straks de code.
 2. De SQL en de nieuwe versie.
-3. **Meteen daarna**, in Supabase: *Authentication → Sign In / Providers*: *Allow new users to sign up* uit.
-   De bestaande aanmeldingen blijven werken.
+3. **Meteen daarna**, in Supabase: *Authentication → Sign In / Providers*: *Allow new users to sign up* uit, en
+   bij *Authentication → Emails → SMTP Settings* de eigen mailserver (*Custom SMTP*) uit. Anders kan iemand daar nog
+   aanmeldmails laten vertrekken, op jullie tegoed bij Resend. De bestaande aanmeldingen blijven werken.
 4. **Na een maand**, als iedereen de app eens opende: het project verwijderen (*Project Settings → General →
    Delete project*), en bij de Worker de secrets `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
    `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` en `SUPABASE_JWT_SECRET`, voor zover ze er staan. Wie de app
