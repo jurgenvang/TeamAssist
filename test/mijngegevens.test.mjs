@@ -166,6 +166,13 @@ test('codes zijn begrensd, en zonder logregel vertrekt er niets', async () => {
   assert.equal(verstuurd.length, CODES_PER_DAG);
 });
 
+test('twee tikken op hetzelfde moment geven één mail met een code (0.95.1)', async () => {
+  const { vraag, verstuurd } = zetKlaar();
+  const uit = await Promise.all([1, 2].map(() => vraag('/api/mij/email/code', { body: { email: 'nieuw@x.be' } })));
+  assert.deepEqual(uit.map((u) => u.status).sort(), [200, 429]);
+  assert.equal(verstuurd.length, 1);
+});
+
 test('lukt de mail niet, dan zegt het scherm dat', async () => {
   const { vraag, log } = zetKlaar();
   assert.equal((await vraag('/api/mij/email/code', { body: { email: 'nieuw@x.be' }, supabase: 500 })).status, 502);

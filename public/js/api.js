@@ -39,6 +39,7 @@ let lopend = null;
 // --- zonder internet (C23 en C34, 0.88.0; zie offline.js) --------------------
 
 let net = true;
+let traag = 0; // hoeveel verzoeken er al te lang op antwoord wachten
 let getoondVan = null; // van wanneer is wat er nu uit het geheugen getoond wordt
 let sturen = null;
 
@@ -53,7 +54,40 @@ function verbinding(is) {
 }
 
 /** Wat de balk toont (schermen/offline.js). */
-export const netstand = () => ({ net, getoondVan, wacht: wachtrij().length, mislukt: mislukt() });
+export const netstand = () => ({ net, traag: traag > 0, getoondVan, wacht: wachtrij().length, mislukt: mislukt() });
+
+/**
+ * Het toestel meldt dat het net wegviel of terug is (0.95.1). Weg is zeker. Terug niet: wifi
+ * zonder internet heet ook 'online'. Dan vragen we eerst iets kleins.
+ */
+export async function kijkNet() {
+  if (globalThis.navigator?.onLine === false) return verbinding(false);
+  try {
+    await fetch('/api/config', { cache: 'no-store', ...hoogstens(10) });
+    verbinding(true);
+  } catch {
+    verbinding(false);
+  }
+}
+
+/**
+ * Wifi zonder internet geeft geen fout maar stilte: een verzoek hangt dan tot een minuut. Na acht
+ * seconden zegt de balk dat er nog iets loopt. Afbreken doen we niet: een ophaling bij de bond mag lang duren.
+ */
+export const GEDULD = 8000;
+async function metGeduld(oproep) {
+  let telt = 0;
+  const klok = setTimeout(() => { telt = 1; traag += 1; meldNet(); }, GEDULD);
+  try {
+    return await oproep();
+  } finally {
+    clearTimeout(klok);
+    if (telt) {
+      traag -= 1;
+      meldNet();
+    }
+  }
+}
 
 /** Als wie kijkt iemand? Van een ander onthoudt dit toestel niets, en wacht er ook niets. */
 const alsZichzelf = () => !alsKeuze()?.id && !testrol();
@@ -274,7 +308,7 @@ export async function api(pad, methode = 'GET', body = null) {
 
   let antwoord;
   try {
-    antwoord = await voerUit(pad, opties);
+    antwoord = await metGeduld(() => voerUit(pad, opties));
   } catch {
     return zonderNet(pad, methode, body);
   }
@@ -302,9 +336,16 @@ export async function apiRuw(pad, methode, lichaam, contentType) {
     ...(lichaam !== undefined ? { body: lichaam } : {}),
   });
 
-  const antwoord = await voerUit(pad, opties);
+  let antwoord;
+  try {
+    antwoord = await metGeduld(() => voerUit(pad, opties));
+  } catch {
+    // Tot 0.95.0 een fout die niemand opving: het scherm bleef op 'Bezig …' staan.
+    verbinding(false);
+    return { status: 503, tekst: '{"fout":"geen internet"}' };
+  }
   if (antwoord === 'weg') return { status: 401, tekst: '' };
-  if (antwoord === 'storing') return { status: STORING.status, tekst: STORING.fout };
+  if (antwoord === 'storing') return { status: STORING.status, tekst: `{"fout":"${net ? STORING.fout : 'geen internet'}"}` };
   return { status: antwoord.status, tekst: await antwoord.text().catch(() => '') };
 }
 
@@ -317,16 +358,20 @@ export async function apiBytes(pad) {
   return new Uint8Array(await antwoord.arrayBuffer());
 }
 
+// Op het aanmeldscherm wacht iemand op een knop. Komt er geen antwoord, dan hoort hij dat te
+// zien in plaats van te blijven kijken (0.95.1). Een oude browser kent de grens niet.
+const hoogstens = (seconden) => (AbortSignal.timeout ? { signal: AbortSignal.timeout(seconden * 1000) } : {});
+const metStatus = (tekst, status) => Object.assign(new Error(tekst), { status });
+
 /** Vraagt een aanmeldlink via de eigen route, niet rechtstreeks bij Supabase. */
 export async function vraagAanmeldlink(email) {
   const antwoord = await fetch('/api/aanmeldlink', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email }),
+    ...hoogstens(20),
   });
-  const body = await antwoord.json().catch(() => null);
-  if (!antwoord.ok) throw new Error(`status ${antwoord.status}`);
-  return body?.boodschap ?? '';
+  if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
 }
 
 /** Laat de club weten dat je niet binnenraakt (0.68.0). Geeft null, of wat er misging. */
@@ -365,10 +410,11 @@ export async function verifieerCode(email, code) {
     method: 'POST',
     headers: { 'content-type': 'application/json', apikey: config.supabase_publishable_key },
     body: JSON.stringify({ email, token: code, type: 'email' }),
+    ...hoogstens(20),
   });
   const body = await antwoord.json().catch(() => null);
   if (!antwoord.ok || !body?.access_token) {
-    throw new Error(body?.error_description || body?.msg || `status ${antwoord.status}`);
+    throw metStatus(body?.error_description || body?.msg || `status ${antwoord.status}`, antwoord.status);
   }
   return { access_token: body.access_token, refresh_token: body.refresh_token };
 }
@@ -392,10 +438,11 @@ export function leesTokensUitUrl() {
   if (!location.hash) return null;
   const p = new URLSearchParams(location.hash.slice(1));
 
-  const fout = p.get('error_description') || p.get('error');
+  // Enkel de code, nooit de tekst erbij: die is Engels, en iedereen kan ze in een link zetten (0.95.1).
+  const fout = p.get('error_code') || p.get('error');
   if (fout) {
     history.replaceState(null, '', location.pathname + location.search);
-    return { fout: decodeURIComponent(fout.replace(/\+/g, ' ')) };
+    return { fout };
   }
 
   if (!p.get('access_token')) return null;

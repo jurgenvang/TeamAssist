@@ -45,7 +45,7 @@ const MAG_ZONDER = {
   'officials/routes.js': [5, `${AANGEDUID}; en ${EEN}`],
   'officials/voorkeuren.js': [1, EEN],
   'officials/vrijgeven-periode.js': [1, AANGEDUID],
-  'routes/aanmeldlink.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
+  'routes/aanmeldlink.js': [1, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'routes/aanwezigheid-opgave.js': [2, ZELF],
   'routes/activiteiten.js': [1, ZELF],
   'routes/admin/aanmeldingen.js': [2, 'de testpersoon wordt apart geweigerd; en een adres is uniek over iedereen'],
@@ -63,7 +63,7 @@ const MAG_ZONDER = {
   'routes/lidkaart.js': [1, ZELF],
   'routes/meelezen.js': [2, EEN],
   'routes/mij.js': [1, ZELF],
-  'routes/mijngegevens.js': [4, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
+  'routes/mijngegevens.js': [3, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/push.js': [2, EEN],
   'routes/vervoer.js': [1, ZELF],
 };
@@ -144,7 +144,7 @@ test('hij kan niet aangeduid worden en geen taak krijgen', async () => {
 
 test('de backup: niets van hem, wel wat hij bij een ander wijzigde', async () => {
   const { db } = await zetKlaar();
-  const lees = async (tabel) => (await (await volledigBlad({ db, rechten: { mag: () => true }, request: new Request(`https://x/?tabel=${tabel}`) })).json()).rijen;
+  const lees = async (tabel) => (await (await volledigBlad({ db, persoon: { id: 'baas' }, rechten: { mag: () => true }, request: new Request(`https://x/?tabel=${tabel}`) })).json()).rijen;
   assert.deepEqual((await lees('aanwezigheden')).map((a) => [a.persoon_id, a.opgave_door]), [['echt', null]]);
   assert.deepEqual((await lees('ouder_kind')).map((o) => o.ouder_id), ['echt']);
   const personen = await lees('personen');

@@ -18,7 +18,8 @@ export async function actiefSeizoen(db) {
  */
 export const isHuidigSeizoen = async (db, seizoen) => Boolean(seizoen?.code) && (await actiefSeizoen(db))?.code === seizoen.code;
 
-// Een verzoek mag een ander seizoen vragen, maar enkel een bestaand. Een
+// Een verzoek mag een ander seizoen vragen, maar enkel een bestaand, en enkel van een
+// beheerder (dat laatste kijkt src/index.js na, want daar zijn de rechten bekend). Een
 // onbekende code stil laten doorgaan zou lege lijsten opleveren die eruitzien
 // als 'er is niets', terwijl er een tikfout in de URL staat.
 export async function seizoenUitVerzoek(db, url) {

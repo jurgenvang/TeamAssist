@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
-import { aanmeldlink, vraagLinkAan, normaliseerEmail } from '../src/routes/aanmeldlink.js';
+import { aanmeldlink, vraagLinkAan, normaliseerEmail, LINKS_PER_DAG, LINKS_PER_UUR } from '../src/routes/aanmeldlink.js';
 
 const ENV = {
   SUPABASE_URL: 'https://project.supabase.co',
@@ -100,6 +100,40 @@ test('een tweede aanvraag binnen de minuut stuurt niets extra', async () => {
   await doe(db, 'jurgen@example.org', nep.fetcher);
   await doe(db, 'jurgen@example.org', nep.fetcher);
   assert.equal(nep.opgeroepen.length, 1, 'de tweede link zou de eerste ongeldig maken');
+});
+
+test('twee tikken op hetzelfde moment geven één mail (gemeld door Jurgen, 0.95.1)', async () => {
+  // Twee mails in dezelfde seconde, elk met een andere code: enkel de laatste werkte.
+  const db = zetKlaar();
+  const nep = nepSupabase();
+  const traag = async (...a) => { await new Promise((r) => setTimeout(r, 5)); return nep.fetcher(...a); };
+  const oud = globalThis.fetch;
+  globalThis.fetch = traag;
+  try {
+    await Promise.all([1, 2, 3].map(() => aanmeldlink({ db, env: ENV, request: verzoek('jurgen@example.org') })));
+  } finally { globalThis.fetch = oud; }
+  assert.equal(nep.opgeroepen.length, 1);
+});
+
+test('hoogstens vijf mails per uur en twaalf per dag voor één adres, en het antwoord zegt dat niet', async () => {
+  const db = zetKlaar();
+  const nep = nepSupabase();
+  const s = db._sqlite;
+  const vraag = () => { s.exec(`UPDATE personen SET laatste_aanmeldlink = NULL`); return doe(db, 'jurgen@example.org', nep.fetcher); };
+  let laatste;
+  for (let i = 0; i < LINKS_PER_UUR + 2; i += 1) laatste = await vraag();
+  assert.equal(nep.opgeroepen.length, LINKS_PER_UUR);
+  assert.deepEqual(laatste, await doe(db, 'vreemde@example.org', nep.fetcher));
+  assert.equal(s.prepare(`SELECT count(*) AS n FROM logboek WHERE wat LIKE 'te veel aanmeldmails%' AND wie = 'p-jurgen'`).get().n, 2, 'een beheerder ziet het');
+  // De rest van de dag: telkens twee uur later.
+  for (let ronde = 0; ronde < 3; ronde += 1) {
+    s.exec(`UPDATE logboek SET tijdstip = datetime(tijdstip, '-2 hours')`);
+    for (let i = 0; i < LINKS_PER_UUR; i += 1) await vraag();
+  }
+  assert.equal(nep.opgeroepen.length, LINKS_PER_DAG);
+  s.exec(`UPDATE logboek SET tijdstip = datetime(tijdstip, '-25 hours')`);
+  await vraag();
+  assert.equal(nep.opgeroepen.length, LINKS_PER_DAG + 1, 'een dag later kan het weer');
 });
 
 test('na de wachttijd kan er opnieuw een link gevraagd worden', async () => {

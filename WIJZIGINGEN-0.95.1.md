@@ -1,0 +1,37 @@
+# TeamAssist 0.95.1 — aanmelden hersteld, en 'geen internet' meteen op het scherm
+
+**Geen SQL.** Enkel live zetten.
+
+## Aanmelden (gemeld door Jurgen)
+- **De app op je beginscherm vraagt om de code.** Op een iPhone opent de link uit de mail Safari en niet de app, en daarna werkt de code uit die
+  mail ook niet meer: link en code zijn hetzelfde bewijs. Het scherm zegt dat nu, en vraagt enkel nog om de code. In een gewone browser werkt de link nog.
+- **Eén mail, hoe vaak je ook tikt.** Twee tikken na elkaar gaven twee mails in dezelfde seconde, elk met een andere code, en maar één werkte.
+  Nu beslist de databank wie eerst was. De knop zegt dat hij bezig is en laat geen tweede tik toe.
+- **Grens per adres**: één mail per minuut, vijf per uur, twaalf per dag. Het scherm telt af tot je een nieuwe mag vragen.
+- **Opnieuw proberen maakt het scherm leeg**: de oude melding en de oude code verdwijnen meteen.
+- **Sluit je de app om de mail te lezen**, dan sta je bij het openen terug bij de code.
+- **Eerder gebruikte adressen** staan als suggestie onder het veld, enkel op dat toestel en enkel wat hier echt binnenraakte. Een tik vult in;
+  het kruisje haalt weg. Ook de suggesties van de browser zelf werken nu.
+- **Afmelden** meldt enkel dit toestel af. Tot nu gingen alle andere toestellen mee.
+
+## Geen internet
+- De balk *Geen internet* komt zodra het net wegvalt, ook als je enkel kijkt en ook op het aanmeldscherm, en verdwijnt vanzelf.
+- Duurt een antwoord langer dan acht seconden, dan staat er dat de app nog bezig is.
+- Een bestand downloaden of opladen zonder internet bleef op *Bezig …* staan. Nu komt er een melding.
+
+## Beveiliging: drie gaten gedicht
+- **Rechten van een vorig seizoen.** Een coach van vorig jaar kon met een aangepast adres nog een activiteit maken en de ploeg mailen. Een ander
+  seizoen openen kan nu enkel een beheerder; dat geldt voor elke route tegelijk.
+- **Gsm-nummers.** Wie niet meer bij een ploeg hoort, kon langs dezelfde weg de nummers van nu zien.
+- **Volledige backup.** Wie de rol *Backup* heeft, kon de gegevens per tabel opvragen zonder dat het in het logboek kwam. Nu staat elke lezing er.
+- Een activiteit die voorbij is, kan je niet meer afgelasten.
+
+## Nagekeken
+- 1825 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
+- Het aanmeldscherm en de balk zitten nu ook in de controle in de browser (`tools/nazicht-aanmelden.mjs`), op telefoon en computer, licht en
+  donker. Tot nu begon die altijd aangemeld, en zag niemand dit scherm na.
+- **Niet geprobeerd op een echte iPhone.**
+
+## Naar keuze
+Zet in Supabase de code in het **onderwerp** van de twee sjablonen (*Magic Link* en *Confirm signup*): `{{ .Token }} is je code voor TeamAssist`.
+Dan staat ze al in de melding op je telefoon. De tekst staat in `README.md`, *De code in de mail*.

@@ -23,6 +23,7 @@
 // Vraagt Playwright met Chromium; geen deel van `npm test`. Staat Playwright
 // niet naast het project, zet dan PLAYWRIGHT_MAP op de map met node_modules.
 import { maakLink, antwoordSleutel } from '../src/lib/antwoordlink.js';
+import { aanmelden } from './nazicht-aanmelden.mjs';
 import http from 'node:http';
 import { createHmac } from 'node:crypto';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -653,7 +654,8 @@ for (const t of tabs) {
     await q.route('**/api/aanmeldlink', (r) => r.fulfill({ json: { boodschap: 'Is dat adres bij ons bekend, dan is er een link onderweg. Ze blijft een uur geldig.' } }));
     await q.goto(`http://localhost:${poort}/`); await q.waitForSelector('#aanmelden:not([hidden])');
     for (const [adres, naam] of [['niels.nieuw@voorbeeld.be', 'Niemand Niels'], ['iemand.met.een.heel.lang.adres@sportclub-voorbeeld.be', 'Oma Van Lena'], ['cora@x.be', 'Cora']]) {
-      await q.fill('#email', adres); await q.click('#aanmeldform button'); await q.waitForSelector('#hulpsectie:not([hidden])');
+      if (await q.isVisible('#anderadres')) await q.click('#anderadres');
+      await q.fill('#email', adres); await q.click('#aanmeldknop'); await q.waitForSelector('#aanmeldstap2:not([hidden])');
       await q.$eval('#hulpsectie', (d) => { d.open = true; }); await q.fill('#hulpnaam', naam); await q.click('#hulpknop'); await q.waitForSelector('#hulpmelding:not([hidden])'); await q.waitForTimeout(150);
     }
     await q.screenshot({ path: `${UIT}/hulp.png` }); console.log(`  hulp: ${await q.$eval('#hulpmelding', (x) => x.innerText)}`); await c.close();
@@ -958,6 +960,8 @@ if (!uitgezet.has('ploegwerking')) {
     await q.close();
   }
 }
+// Het aanmeldscherm, en de balk zonder internet (0.95.1).
+await aanmelden({ b, poort, uit: UIT, mis: (tekst) => fouten.push(tekst), opties: { viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' } });
 // De handleiding, vanuit het naammenu.
 if (await p.$('#naammenuknop')) {
   await p.click('#naammenuknop'); await p.click('#naammenu-handleiding');

@@ -5,6 +5,7 @@ import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum, brusselMoment, dagTekst, isDatum } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { totActiviteit } from '../lib/maildienst.js';
+import { isHuidigSeizoen } from '../lib/seizoen.js';
 import { verwittigBundel } from '../lib/verwittigen.js';
 import { DOELGROEPEN, hoortBij, ingeschreven, inschrijvenKan, metInschrijving, verschoven, wieHoortBij } from '../lib/activiteiten.js';
 
@@ -61,6 +62,8 @@ async function lees(db, id) {
 
 /** Mag deze persoon hieraan werken? Voor een ploeg enkel als elke ploeg van hem is. */
 const mag = (ctx, a) => (clubbreed(ctx) ? true : a.seizoen === ctx.seizoen.code && a.doelgroep === 'ploegen' && a.ploegen.length > 0 && a.ploegen.every((g) => ctx.rechten.mag(RECHT, g)));
+/** Wijzigen vraagt ook een recht van nu: wie vorig seizoen coach was, mailt de ploeg niet meer. */
+const vanNu = async (ctx) => clubbreed(ctx) || (await isHuidigSeizoen(ctx.db, ctx.seizoen));
 
 /** GET /api/admin/activiteiten?team=… — van één ploeg, of zonder ploeg alles (enkel clubbreed). */
 export async function activiteitenTonen(ctx) {
@@ -121,6 +124,7 @@ export async function activiteitWie(ctx) {
  */
 export async function activiteitBewaren(ctx) {
   const { db, persoon, seizoen } = ctx;
+  if (!(await vanNu(ctx))) return fout(403, 'dat kan enkel in het huidige seizoen');
   const body = (await leesJson(ctx.request)) ?? {};
   const oud = body.id ? await lees(db, body.id) : null;
   if (body.id && !oud) return fout(404, 'die activiteit bestaat niet meer');
@@ -205,8 +209,10 @@ export async function activiteitAfgelasten(ctx) {
   const body = (await leesJson(ctx.request)) ?? {};
   const a = await lees(db, body.id);
   if (!a) return fout(404, 'die activiteit bestaat niet');
-  if (!mag(ctx, a)) return fout(403, 'geen recht op deze activiteit');
+  if (!mag(ctx, a) || !(await vanNu(ctx))) return fout(403, 'geen recht op deze activiteit');
   if (a.status === 'afgelast') return fout(409, 'die activiteit is al afgelast');
+  // Een scherm dat nog openstond: 'gaat niet door' sturen over iets van gisteren brengt enkel verwarring.
+  if ((a.tot ?? a.datum) < brusselDatum()) return fout(409, 'die activiteit is al voorbij');
   const wie = (await wieHoortBij(db, a.id)).filter((p) => p.id !== persoon.id);
   const bericht = tekstActiviteit(a, 'afgelast');
   if (body.uitvoeren !== true) return json({ droogloop: true, mensen: wie.length, bericht });

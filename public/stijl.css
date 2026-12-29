@@ -524,6 +524,8 @@ details.deel > summary { padding: .5rem 0; }
   font-size: .9rem;
 }
 .testbalk a { color: inherit; font-weight: 600; }
+/* Blijft in beeld onder de topbalk: wie naar beneden scrolde, moet ook zien dat er geen internet is (0.95.1). */
+#offlinebalk { position: sticky; top: calc(5rem + env(safe-area-inset-top)); z-index: 20; }
 .testbalk button {
   background: #fff;
   color: var(--accent);
@@ -1229,9 +1231,25 @@ main a { color: var(--inkt); }
 .naar-inhoud:focus { left: .5rem; top: .5rem; z-index: 99; background: #fff; color: #17181c; padding: .6rem .9rem; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
+/* Het aanmeldscherm (0.95.1): de code groot, want je tikt ze over van een ander scherm. */
+.codevak { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 12rem; font-weight: 600; }
+.codevak input { flex: none; font-size: 1.5rem; letter-spacing: .15em; font-variant-numeric: tabular-nums; padding: .45rem .7rem; width: 100%; border: 1px solid var(--lijn); border-radius: var(--radius); }
+#codeform button, #aanmeldform button { min-height: 48px; }
+#eerder { margin-top: 1rem; }
+#eerder > .klein { margin: 0 0 .4rem; }
+#eerderlijst { display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
+.eerderadres { display: inline-flex; align-items: center; max-width: 100%; }
+.eerderadres .filterknop { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eerderadres .alslink { flex: none; min-width: 44px; min-height: 44px; margin: 0; text-align: center; text-decoration: none; font-size: 1.2rem; }
+/* Bezig is niet hetzelfde als uit: de tekst moet leesbaar blijven. */
+#aanmelden button[aria-busy="true"] { opacity: .8; cursor: progress; }
+#codeform + .klein { margin-top: .6rem; }
+.aanmeldacties { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; margin: .4rem 0 0; }
+.aanmeldacties .alslink { min-height: 44px; }
 /* De taal kiezen op het aanmeldscherm (C11, 0.88.0) */
 .taalkeuze { display: flex; gap: 1rem; margin-top: 1.5rem; }
-.taalkeuze button { min-height: 44px; }
+.taalkeuze .alslink { min-height: 44px; }
+#hulpsectie > summary { min-height: 44px; align-content: center; }
 .taalkeuze [aria-pressed="true"] { font-weight: 600; text-decoration: none; }
 
 /* Klein, maar groot genoeg om te raken (C22, 0.88.0) */

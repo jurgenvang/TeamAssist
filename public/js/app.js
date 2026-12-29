@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesTokensUitUrl, vraagAanmeldlink, vraagAanmeldhulp, verifieerCode, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls, netstand, config,
+  api, haalConfig, leesTokensUitUrl, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls, netstand, config,
 } from './api.js';
 import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
@@ -30,6 +30,7 @@ import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceW
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
+import { koppelAanmelden, onthoudAdres, toonAanmeldscherm, toonHulp, vergeetPoging } from './schermen/aanmelden.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 
 /** Weg met 'Bezig met laden': er staat iets op het scherm (0.76.1). */
@@ -39,6 +40,7 @@ function toonAanmelden() {
   klaarMetLaden();
   el('aanmelden').hidden = false;
   el('app').hidden = true;
+  toonAanmeldscherm();
 }
 
 let huidigePersoon = null;
@@ -272,27 +274,30 @@ async function start() {
 
   if (uitUrl?.fout) {
     toonAanmelden();
-    toon('aanmeldmelding', `Aanmelden lukte niet: ${uitUrl.fout}`, true);
+    toon('aanmeldmelding', uitUrl.fout === 'otp_expired' ? LINK_OP : 'Aanmelden lukte niet. Vraag een nieuwe mail en probeer het opnieuw.', true);
     return;
   }
   if (uitUrl) {
     const start = await startSessie(uitUrl.refresh_token);
     if (start === 'weg') {
       toonAanmelden();
-      toon('aanmeldmelding', 'Deze link is niet meer geldig. Vraag een nieuwe aan.', true);
+      toon('aanmeldmelding', LINK_OP, true);
       return;
     }
+    // Link en code zijn samen één keer geldig: de code van daarnet dient nergens meer voor.
+    vergeetPoging();
     return voltooiAanmelding(start);
   }
   await voltooiAanmelding(await sessie);
 }
 
+const LINK_OP = 'Deze link werkt niet meer. Een link werkt één keer, en een uur lang. Vraag een nieuwe mail.';
 const STORING_TEKST =
   'Het aanmeldsysteem is even niet bereikbaar. Je blijft aangemeld; probeer het straks opnieuw.';
 
 /**
  * Alles ná het binnenkrijgen van tokens — of ze nu uit het URL-fragment komen
- * (na een klik op de link) of uit verifieerCode() (na een ingetypte code).
+ * (na een klik op de link) of uit de ingetypte code (schermen/aanmelden.js).
  * Beide wegen komen hier samen, zodat er geen tweede kopie van deze logica
  * kan gaan afwijken.
  */
@@ -317,6 +322,7 @@ async function voltooiAanmelding(start) {
     uitkomst = await api('/api/mij');
   }
   if (uitkomst.status === 200) klaarMetLaden();
+  if (uitkomst.status === 200) onthoudAdres(uitkomst.body);
   if (uitkomst.status === 200) return moetKiezen(uitkomst.body) ? toonAlsKeuze() : toonApp(uitkomst.body);
 
   toonAanmelden();
@@ -349,7 +355,7 @@ async function voltooiAanmelding(start) {
     // Enkel hier de sessie weggooien: het token deugt niet meer. Bij een 409
     // zou opnieuw aanmelden niets oplossen.
     await afmelden();
-    toon('aanmeldmelding', 'Je aanmelding is verlopen. Vraag een nieuwe link aan.', true);
+    toon('aanmeldmelding', 'Je aanmelding is verlopen. Meld je opnieuw aan.', true);
     return;
   }
   if (uitkomst.status === 503) {
@@ -367,54 +373,7 @@ async function voltooiAanmelding(start) {
 
 // --- knoppen ---------------------------------------------------------------
 
-el('aanmeldform').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = el('email').value.trim();
-  try {
-    toon('aanmeldmelding', await vraagAanmeldlink(email));
-    // De code hoort bij hetzelfde adres — bewaren tot het codeformulier het
-    // nodig heeft, nooit in de URL of iets dat langer blijft hangen dan dit
-    // tabblad.
-    el('codesectie').dataset.email = email;
-    el('codesectie').hidden = false;
-    toonHulp(email);
-  } catch (fout) {
-    toon('aanmeldmelding', `Versturen lukte niet: ${fout.message}`, true);
-  }
-});
-
-/** Hulp vragen (0.68.0): pas na een poging, en voor het adres van die poging. */
-function toonHulp(email) {
-  if (!email) return;
-  el('hulpsectie').dataset.email = email;
-  el('hulpadres').textContent = email;
-  el('hulpsectie').hidden = false;
-}
-
-el('hulpform').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  el('hulpknop').disabled = true;
-  try {
-    const mis = await vraagAanmeldhulp(el('hulpsectie').dataset.email, el('hulpnaam').value);
-    toon('hulpmelding', mis ? `Versturen lukte niet: ${mis}` : 'De club weet het. Je hoort het zodra je je kan aanmelden.', Boolean(mis));
-  } catch (fout) {
-    toon('hulpmelding', `Versturen lukte niet: ${fout.message}`, true);
-  }
-  el('hulpknop').disabled = false;
-});
-
-el('codeform').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = el('codesectie').dataset.email || el('email').value.trim();
-  const code = el('code').value.trim();
-  if (!email || !code) return;
-  try {
-    const tokens = await verifieerCode(email, code);
-    await voltooiAanmelding(await startSessie(tokens.refresh_token));
-  } catch (fout) {
-    toon('aanmeldmelding', `De code klopt niet (meer): ${fout.message}`, true);
-  }
-});
+koppelAanmelden(voltooiAanmelding);
 
 el('naammenuknop').addEventListener('click', () => {
   const menu = el('naammenu');

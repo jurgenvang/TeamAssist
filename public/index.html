@@ -35,6 +35,7 @@
 <link rel="modulepreload" href="/js/schermen/aanduidingen.js">
 <link rel="modulepreload" href="/js/schermen/mijn-vergoeding.js">
 <link rel="modulepreload" href="/js/schermen/agendalink.js">
+<link rel="modulepreload" href="/js/schermen/aanmelden.js">
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
@@ -129,24 +130,35 @@
   <!-- Aanmelden -->
   <section id="aanmelden" hidden>
     <h2>Aanmelden</h2>
-    <p>Vul je e-mailadres in. Je krijgt een link én een cijfercode; een wachtwoord is er niet.</p>
-    <form id="aanmeldform">
-      <input type="email" id="email" placeholder="jouw@adres.be" aria-label="Je e-mailadres" required autocomplete="email">
-      <button type="submit">Stuur me een link en een code</button>
-    </form>
-    <div id="aanmeldmelding" class="melding" hidden></div>
-
-    <details id="codesectie" hidden>
-      <summary>Liever de code intypen dan op de link klikken?</summary>
-      <p class="klein">
-        Nodig als de app op je beginscherm staat: de link opent dan in Safari,
-        niet in de app zelf. Typ de zescijferige code uit de mail hier in.
-      </p>
-      <form id="codeform">
-        <input type="text" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="123456" aria-label="Code uit de mail" autocomplete="one-time-code">
-        <button type="submit">Bevestigen</button>
+    <!-- Twee stappen (0.95.1): je adres, en dan de code. Zie schermen/aanmelden.js. -->
+    <div id="aanmeldstap1">
+      <p>Vul je e-mailadres in. Je krijgt een mail met een code. Een wachtwoord is er niet.</p>
+      <form id="aanmeldform">
+        <input type="email" id="email" name="email" placeholder="jouw@adres.be" aria-label="Je e-mailadres" required autocomplete="email">
+        <button type="submit" id="aanmeldknop">Stuur me een code</button>
       </form>
-    </details>
+      <div id="eerder" hidden>
+        <p class="klein">Eerder gebruikt op dit toestel</p>
+        <div id="eerderlijst"></div>
+      </div>
+    </div>
+    <div id="aanmeldmelding" class="melding" role="status" hidden></div>
+    <div id="aanmeldstap2" hidden>
+      <p>Kent de club <strong id="codeadres" translate="no"></strong>, dan is er een mail met een code onderweg. Dat kan een minuut duren.</p>
+      <p id="codeinapp" class="melding" hidden><strong>Tik niet op de link in die mail.</strong> Die opent Safari in plaats van deze app, en daarna werkt de code niet meer. Typ de code hieronder.</p>
+      <p id="codeinbrowser">Typ de code hieronder, of klik op de link in de mail.</p>
+      <form id="codeform">
+        <label class="codevak">Code uit de mail
+          <input type="text" id="code" inputmode="numeric" maxlength="20" placeholder="123456" required autocomplete="one-time-code">
+        </label>
+        <button type="submit" id="codeknop">Aanmelden</button>
+      </form>
+      <p class="klein">Kreeg je meer dan één mail? Enkel de code uit de laatste werkt. Een code blijft een uur geldig.</p>
+      <p class="aanmeldacties">
+        <button type="button" class="alslink" id="mailopnieuw">Nieuwe mail vragen</button> <span id="mailwacht" class="klein"></span>
+      </p>
+      <p class="aanmeldacties"><button type="button" class="alslink" id="anderadres">Een ander e-mailadres gebruiken</button></p>
+    </div>
 
     <!-- Hulp vragen (0.68.0): pas zichtbaar na een poging -->
     <details id="hulpsectie" hidden>

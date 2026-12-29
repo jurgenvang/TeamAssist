@@ -120,7 +120,8 @@ test('stop: de cookie gaat weg, ook als Supabase niet antwoordt', async () => {
     return antwoord(204);
   };
   const res = await sessieStoppen({ env, request: verzoek('/api/sessie/stop', { token: 'a1' }) }, nep);
-  assert.deepEqual(afgemeld, { url: 'https://x.supabase.co/auth/v1/logout', auth: 'Bearer a1' });
+  // `local`: zonder dat woord meldt Supabase iemand op al zijn toestellen af (0.95.1).
+  assert.deepEqual(afgemeld, { url: 'https://x.supabase.co/auth/v1/logout?scope=local', auth: 'Bearer a1' });
   assert.match(res.headers.get('set-cookie'), /Max-Age=0/);
   const zonder = await sessieStoppen({ env, request: verzoek('/api/sessie/stop', { token: 'a1' }) },
     async () => { throw new TypeError('netwerk'); });

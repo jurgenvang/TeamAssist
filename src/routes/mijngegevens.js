@@ -12,7 +12,7 @@ import { inzageVan } from '../lib/inzage.js';
 import { verifieerToken } from '../lib/supabase.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { clubbeheerders } from '../officials/ontvangers.js';
-import { normaliseerEmail, vraagLinkAan, WACHTTIJD_SECONDEN } from './aanmeldlink.js';
+import { normaliseerEmail, vraagLinkAan, neemBeurt } from './aanmeldlink.js';
 
 // Het lidnummer en de naam bij de bond horen hier bewust niet bij: die zijn van
 // Basketbal Vlaanderen. Het e-mailadres heeft een eigen weg, met een code.
@@ -168,16 +168,10 @@ export async function emailCode({ db, env, persoon, request }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > MAX_LENGTE) return fout(400, 'dat is geen e-mailadres');
   if (email === String(persoon.email ?? '').toLowerCase()) return fout(400, 'dat is al je adres');
 
-  const [wacht, vandaag] = await Promise.all([
-    db.prepare(`SELECT 1 AS ja FROM personen WHERE id = ? AND laatste_aanmeldlink > datetime('now', ?)`).bind(persoon.id, `-${WACHTTIJD_SECONDEN} seconds`).first(),
-    vandaagAl(db, persoon.id, CODE_LOGREGEL),
-  ]);
-  if (wacht) return fout(429, 'er vertrok net al een mail; wacht een minuut');
-  if (vandaag >= CODES_PER_DAG) return fout(429, 'dat was de laatste poging voor vandaag; vraag de club om je adres te wijzigen');
-
+  if ((await vandaagAl(db, persoon.id, CODE_LOGREGEL)) >= CODES_PER_DAG) return fout(429, 'dat was de laatste poging voor vandaag; vraag de club om je adres te wijzigen');
+  if (!(await neemBeurt(db, persoon.id))) return fout(429, 'er vertrok net al een mail; wacht een minuut');
   // Eerst noteren: zonder regel telt de grens niet, en dan vertrekt er niets.
   if (!(await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: CODE_LOGREGEL }))) return fout(503, 'dat lukt nu even niet');
-  await db.prepare(`UPDATE personen SET laatste_aanmeldlink = datetime('now') WHERE id = ?`).bind(persoon.id).run();
 
   // Staat het adres al bij iemand, dan vertrekt er niets, en is het antwoord
   // hetzelfde: anders kan elk lid uitzoeken wie er nog lid is.

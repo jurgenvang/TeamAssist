@@ -14,7 +14,7 @@ import { beperkTot, magTestrolGebruiken } from './lib/rechten.js';
 import { neemAan } from './lib/aanmeldenals.js';
 import { profielenTonen, alsKiezen, alsSchakelen, testpersoonMaken } from './routes/aanmelden-als.js';
 import { seizoenTonen, seizoenStarten, seizoenTerug } from './routes/admin/seizoen.js';
-import { seizoenUitVerzoek } from './lib/seizoen.js';
+import { isHuidigSeizoen, seizoenUitVerzoek } from './lib/seizoen.js';
 import { voerPingUit } from './lib/ping.js';
 import { brusselUur, brusselWeekdag } from './lib/klok.js';
 import { takenVoorUur } from './lib/planner.js';
@@ -648,6 +648,12 @@ async function bouwContext(request, env, route) {
   if (!seizoen) return { fout: fout(409, 'er is geen actief seizoen ingesteld') };
 
   let rechten = await rechtenVoor(env.DB, gevonden.persoon.id, seizoen.code);
+
+  // Een ander seizoen vragen kan enkel een beheerder (0.95.1). De app zelf doet het nergens. Wie vorig
+  // jaar coach was, houdt zijn rechten van toen, en kwam met `?seizoen=` bij de ploeg van nu.
+  if (new URL(request.url).searchParams.has('seizoen') && !rechten.mag('systeem.beheren') && !(await isHuidigSeizoen(env.DB, seizoen))) {
+    return { fout: fout(403, 'een ander seizoen kan enkel een beheerder openen') };
+  }
 
   // De platformbeheerder die mag meekijken (S32): met de ogen van wie het toestond, en
   // enkel kijken. De koppen hieronder tellen voor hem niet.

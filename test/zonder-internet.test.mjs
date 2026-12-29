@@ -19,7 +19,7 @@ const maakOpslag = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) =
 globalThis.localStorage = maakOpslag(opslag);
 globalThis.sessionStorage = maakOpslag(new Map());
 
-const { api, herneemSessie, afmelden, netstand, stuurDoor, bewaarAls } = await import('../public/js/api.js');
+const { api, apiRuw, herneemSessie, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, GEDULD } = await import('../public/js/api.js');
 const offline = await import('../public/js/offline.js');
 const { balkHtml } = await import('../public/js/schermen/offline.js');
 const { voorStraks } = await import('../public/js/schermen/agenda.js');
@@ -27,8 +27,9 @@ const { stappenVoor, beginschermStap, toestel } = await import('../public/js/sch
 const { kaartenHtml } = await import('../public/js/schermen/lidkaart.js');
 
 const LIJST = '/api/admin/aanwezigheid?soort=training&activiteit=5';
-const wereld = { plat: false, verstuurd: [], antwoord: {} };
+const wereld = { plat: false, wacht: null, verstuurd: [], antwoord: {} };
 globalThis.fetch = async (pad, o = {}) => {
+  if (wereld.wacht) await wereld.wacht;
   if (wereld.plat) throw new TypeError('Failed to fetch');
   if (pad.startsWith('/api/sessie/')) return Response.json({ access_token: 't' });
   if (o.method === 'POST') wereld.verstuurd.push([pad, JSON.parse(o.body)]);
@@ -126,6 +127,59 @@ test('de balk zegt van wanneer het is en wat er wacht', () => {
   assert.equal(balkHtml({ net: true, wacht: 0, mislukt: [] }), '');
   assert.match(balkHtml({ net: false, getoondVan: Date.now(), wacht: 2, mislukt: [] }), /Geen internet\. Dit is wat er .* stond\. 2 aanduidingen wachten/);
   assert.match(balkHtml({ net: true, wacht: 1, mislukt: [] }), /1 aanduiding wacht/);
+  assert.match(balkHtml({ net: true, traag: true, wacht: 1, mislukt: [] }), /Nog bezig\. Is je internet traag/);
+  assert.match(balkHtml({ net: false, traag: true, wacht: 0, mislukt: [] }), /^<span>Geen internet\.<\/span>$/);
+});
+
+test('de balk komt zodra het net wegvalt, en niet pas bij de volgende tik (vraag van Jurgen, 0.95.1)', async () => {
+  begin();
+  const toestel = { onLine: true };
+  Object.defineProperty(globalThis, 'navigator', { value: toestel, configurable: true, writable: true });
+  await api('/api/mij');
+  assert.equal(netstand().net, true);
+  toestel.onLine = false;
+  await kijkNet();
+  assert.equal(netstand().net, false);
+  // 'Weer online' zegt een toestel ook bij wifi zonder internet: eerst iets vragen, dan pas geloven.
+  toestel.onLine = true;
+  wereld.plat = true;
+  await kijkNet();
+  assert.equal(netstand().net, false);
+  wereld.plat = false;
+  await kijkNet();
+  assert.equal(netstand().net, true);
+  // En het scherm luistert er ook naar.
+  const bron = readFileSync(new URL('../public/js/schermen/offline.js', import.meta.url), 'utf8');
+  assert.match(bron, /addEventListener\('offline', kijkNet\)/);
+});
+
+test('duurt een antwoord lang, dan zegt de balk dat er nog iets loopt', async (t) => {
+  begin();
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let laatDoor;
+  await api('/api/mij');
+  wereld.wacht = new Promise((r) => { laatDoor = r; });
+  const lopend = [api('/api/mij/agenda'), apiRuw('/api/admin/sjabloon?team=T', 'GET')];
+  t.mock.timers.tick(GEDULD - 1);
+  assert.equal(netstand().traag, false);
+  t.mock.timers.tick(1);
+  assert.equal(netstand().traag, true);
+  laatDoor();
+  wereld.wacht = null;
+  await Promise.all(lopend);
+  assert.equal(netstand().traag, false, 'weg zodra alles er is');
+});
+
+test('een bestand downloaden zonder internet: een antwoord, en geen fout die niemand opvangt', async () => {
+  begin();
+  await api('/api/mij');
+  wereld.plat = true;
+  const uit = await apiRuw('/api/admin/sjabloon?team=T', 'GET');
+  assert.deepEqual([uit.status, JSON.parse(uit.tekst), netstand().net], [503, { fout: 'geen internet' }, false]);
+  // Ook als er eerst een token nodig is: de reden is het net, en niet het aanmeldsysteem.
+  await afmelden();
+  const zonderToken = await apiRuw('/api/admin/sjabloon?team=T', 'GET');
+  assert.deepEqual([zonderToken.status, JSON.parse(zonderToken.tekst)], [503, { fout: 'geen internet' }]);
 });
 
 test('de service worker: eerst het net, de cache enkel als dat niet antwoordt', async () => {

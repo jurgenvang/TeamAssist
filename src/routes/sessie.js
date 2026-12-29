@@ -102,7 +102,9 @@ export async function sessieStoppen({ request, env }, fetcher = fetch) {
   if (kop?.startsWith('Bearer ')) {
     const basis = String(env.SUPABASE_URL || '').replace(/\/+$/, '');
     try {
-      await fetcher(`${basis}/auth/v1/logout`, {
+      // `local`: enkel deze sessie. Zonder dat woord meldt Supabase iemand op al zijn toestellen
+      // af, en moest je na afmelden op de computer ook op je telefoon opnieuw beginnen (0.95.1).
+      await fetcher(`${basis}/auth/v1/logout?scope=local`, {
         method: 'POST',
         headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: kop },
       });

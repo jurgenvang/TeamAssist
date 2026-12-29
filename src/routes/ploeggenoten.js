@@ -14,6 +14,7 @@
 
 import { json, fout } from '../lib/http.js';
 import { isMinderjarig } from '../lib/namens.js';
+import { isHuidigSeizoen } from '../lib/seizoen.js';
 import { wedstrijdbladUrl } from '../officials/routes.js';
 import { kanVerloop, verloopStand } from './verloop.js';
 
@@ -32,6 +33,9 @@ export async function ploeggenoten(ctx) {
     .bind(guid, seizoen.code)
     .first();
   if (!ploeg) return fout(404, 'die ploeg bestaat niet in dit seizoen');
+  // Een nummer is van nu: wie vorig jaar in de ploeg zat, ziet het niet meer (0.95.1).
+  const nu = await isHuidigSeizoen(db, seizoen);
+  const metNummers = (lijst) => (nu ? lijst : []);
 
   // Wie de bond niet meer in de ploeg heeft, is geen ploeggenoot meer. De
   // begeleiding ziet hem nog wel, met die melding erbij (bekijken.js). Wie de club zelf
@@ -63,7 +67,7 @@ export async function ploeggenoten(ctx) {
   for (const r of staf.results ?? []) {
     // Een coach zonder geboortedatum is volwassen: enkel een gekende minderjarige valt weg.
     const nummers = r.gsm && !(r.geboortedatum && isMinderjarig(r.geboortedatum)) ? [{ gsm: r.gsm }] : [];
-    if (!begeleiding.has(r.id)) begeleiding.set(r.id, { naam: naam(r), functies: [], nummers });
+    if (!begeleiding.has(r.id)) begeleiding.set(r.id, { naam: naam(r), functies: [], nummers: metNummers(nummers) });
     begeleiding.get(r.id).functies.push(r.rol);
   }
 
@@ -85,7 +89,7 @@ export async function ploeggenoten(ctx) {
     spelers: (spelers.results ?? []).map((p) => ({
       naam: naam(p),
       rugnummer: p.rugnummer ?? null,
-      nummers: isMinderjarig(p.geboortedatum) ? vanOuders(p.id) : p.gsm ? [{ gsm: p.gsm }] : [],
+      nummers: metNummers(isMinderjarig(p.geboortedatum) ? vanOuders(p.id) : p.gsm ? [{ gsm: p.gsm }] : []),
     })),
     begeleiding: [...begeleiding.values()],
   });

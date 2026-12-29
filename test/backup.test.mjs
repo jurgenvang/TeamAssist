@@ -132,6 +132,22 @@ test('elke backup laat een spoor na, en zonder spoor geen persoonsgegevens', asy
   assert.equal(alles(db, `SELECT * FROM zalen WHERE id = 'Q'`).length, 0);
 });
 
+test('ook wie een blad rechtstreeks vraagt, laat een spoor na: één regel per kwartier (0.95.1)', async () => {
+  const db = zetKlaar();
+  const regels = () => alles(db, 'SELECT wat FROM logboek ORDER BY id').map((r) => r.wat);
+  for (const tabel of ['personen', 'berichten']) assert.equal((await doe(backup.volledigBlad, maakCtx(db, null, `?tabel=${tabel}`))).status, 200);
+  assert.deepEqual(regels(), ['volledige backup, met persoonsgegevens: gelezen']);
+  db._sqlite.exec(`UPDATE logboek SET tijdstip = datetime('now', '-16 minutes')`);
+  await doe(backup.volledigInhoud, maakCtx(db));
+  await doe(backup.volledigBlad, maakCtx(db, null, '?tabel=personen'));
+  assert.deepEqual(regels().slice(1), ['volledige backup, met persoonsgegevens: gedownload'], 'langs de app staat het er al');
+  await doe(backup.clubBlad, maakCtx(db, null, '?tabel=zalen'));
+  assert.equal(regels().length, 2, 'zonder persoonsgegevens volstaat de regel van de inhoud');
+  db._sqlite.exec(`DELETE FROM logboek; CREATE TRIGGER stuk BEFORE INSERT ON logboek BEGIN SELECT RAISE(ABORT, 'stuk'); END`);
+  const zonder = await doe(backup.volledigBlad, maakCtx(db, null, '?tabel=personen'));
+  assert.deepEqual([zonder.status, zonder.body?.rijen], [503, undefined]);
+});
+
 test('een nieuwe tabel zit vanzelf in de volledige backup, en niet in de andere', async () => {
   const db = zetKlaar();
   db._sqlite.exec(`CREATE TABLE later (id INTEGER PRIMARY KEY, x TEXT); INSERT INTO later (x) VALUES ('y')`);

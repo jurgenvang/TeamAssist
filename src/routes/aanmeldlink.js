@@ -21,6 +21,26 @@ import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 // maakt.
 export const WACHTTIJD_SECONDEN = 60;
 
+// En hoogstens zoveel per uur en per dag (0.95.1). Zonder grens kan iedereen die een adres
+// kent, die mailbox laten vollopen en de daggrens van de mails opgebruiken.
+// Het aanmeldscherm telt met hetzelfde getal per uur (schermen/aanmelden.js).
+export const LINKS_PER_UUR = 5;
+export const LINKS_PER_DAG = 12;
+const LOGREGEL = 'aanmeldlink verstuurd';
+
+/**
+ * Neemt de beurt van deze persoon: waar als er nu een mail mag vertrekken. In één opdracht, en
+ * vóór het versturen. Tot 0.95.0 werd er pas na het versturen genoteerd: twee tikken na elkaar
+ * gaven dan twee mails in dezelfde seconde, elk met een andere code, en maar één ervan werkte.
+ */
+export async function neemBeurt(db, id) {
+  const uit = await db
+    .prepare(`UPDATE personen SET laatste_aanmeldlink = datetime('now') WHERE id = ? AND coalesce(laatste_aanmeldlink, '') <= datetime('now', ?)`)
+    .bind(id, `-${WACHTTIJD_SECONDEN} seconds`)
+    .run();
+  return uit.meta.changes > 0;
+}
+
 const ANTWOORD = {
   boodschap:
     'Is dat adres bij ons bekend, dan is er een link onderweg. ' +
@@ -99,30 +119,27 @@ async function verstuur({ db, env, request }, email) {
     return;
   }
 
-  const teVroeg = await db
+  const al = await db
     .prepare(
-      `SELECT 1 AS ja FROM personen
-        WHERE id = ?
-          AND laatste_aanmeldlink IS NOT NULL
-          AND laatste_aanmeldlink > datetime('now', ?)`
+      `SELECT count(*) AS dag, coalesce(sum(tijdstip > datetime('now', '-1 hour')), 0) AS uur FROM logboek
+        WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 day')`
     )
-    .bind(persoon.id, `-${WACHTTIJD_SECONDEN} seconds`)
+    .bind(persoon.id, LOGREGEL)
     .first();
-
-  if (teVroeg) {
-    // Hetzelfde antwoord als anders. Zeggen dat er net al een link vertrok,
-    // verklapt dat het adres bestaat.
+  if (al.uur >= LINKS_PER_UUR || al.dag >= LINKS_PER_DAG) {
+    await logBegrensd(db, { soort: 'aanmelding', wie: persoon.id, wat: 'te veel aanmeldmails gevraagd voor hetzelfde adres' });
     return;
   }
 
+  // Geen beurt: naar buiten hetzelfde antwoord als anders. Zeggen dat er net al een
+  // link vertrok, verklapt dat het adres bestaat.
+  if (!(await neemBeurt(db, persoon.id))) return;
+
   try {
     await vraagLinkAan(env, email, new URL(request.url).origin);
-    await db
-      .prepare(`UPDATE personen SET laatste_aanmeldlink = datetime('now') WHERE id = ?`)
-      .bind(persoon.id)
-      .run();
-    await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: 'aanmeldlink verstuurd' });
   } catch (e) {
+    // Er vertrok niets, dus moet iemand het meteen opnieuw kunnen proberen.
+    await db.prepare(`UPDATE personen SET laatste_aanmeldlink = ? WHERE id = ?`).bind(persoon.laatste_aanmeldlink, persoon.id).run();
     // Naar buiten blijft het antwoord gelijk: dat er iets misging bij Supabase,
     // zegt niets over dit adres en hoort niet als hint te dienen.
     await logSchrijf(db, {
@@ -132,5 +149,7 @@ async function verstuur({ db, env, request }, email) {
       details: String(e.message || e),
       afgehandeld: 0,
     });
+    return;
   }
+  await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: LOGREGEL });
 }

@@ -61,8 +61,17 @@ function zonderTestpersoon(rijen, test) {
     .map((r) => Object.fromEntries(Object.entries(r).map(([k, w]) => [k, k.endsWith('_door') && test.has(w) ? null : w])));
 }
 
+/** Een spoor per kwartier, want een backup gaat in veel stukken. Onwaar: het lukte niet. */
+async function spoor(db, persoon, wat, zelfde = wat) {
+  const al = await db.prepare(`SELECT 1 AS ja FROM logboek WHERE wie = ? AND wat LIKE ? AND tijdstip > datetime('now', '-15 minutes') LIMIT 1`).bind(persoon.id, zelfde).first();
+  return Boolean(al) || logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat });
+}
+
 /** GET ?tabel=&na= — één blad van één tabel. */
-async function blad({ db, request }, soort) {
+async function blad({ db, persoon, request }, soort) {
+  // De app vraagt eerst de inhoud op, en dat staat in het logboek. Wie de bladen rechtstreeks
+  // opvroeg, las tot 0.95.0 alle personen zonder spoor.
+  if (soort === 'volledig' && !(await spoor(db, persoon, 'volledige backup, met persoonsgegevens: gelezen', 'volledige backup, met persoonsgegevens: %'))) return fout(503, 'dat lukt nu even niet');
   const vraag = new URL(request.url).searchParams;
   const naam = vraag.get('tabel');
   if (!(await alleTabellen(db)).includes(naam)) return fout(404, 'die tabel bestaat niet');
@@ -113,11 +122,8 @@ async function terugzetten({ db, persoon, request }, soort) {
     if (alle.some((r) => weg.has(r.id))) return fout(409, 'iemand in deze backup is intussen gewist');
   }
 
-  // Een spoor vóór er iets verandert. Eén regel per kwartier: een herstel komt
-  // in veel stukken binnen.
-  const wat = soort === 'volledig' ? 'volledige backup teruggezet' : 'backup zonder persoonsgegevens teruggezet';
-  const al = await db.prepare(`SELECT 1 AS ja FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-15 minutes') LIMIT 1`).bind(persoon.id, wat).first();
-  if (!al && !(await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat }))) return fout(503, 'dat lukt nu even niet');
+  // Een spoor vóór er iets verandert.
+  if (!(await spoor(db, persoon, soort === 'volledig' ? 'volledige backup teruggezet' : 'backup zonder persoonsgegevens teruggezet'))) return fout(503, 'dat lukt nu even niet');
 
   const opdrachten = nieuw.map((rij) => {
     // Wie een club volgde, staat niet in een clubbackup, maar de kolom is

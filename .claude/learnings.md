@@ -352,7 +352,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Knoei in een test nooit met een vaste tekst** ('AAA' op het einde): die is soms gelijk aan het origineel, en dan faalt de test op GitHub zonder dat er iets
   mis is. Vervang één teken door een ander (0.91.0).
 - **Een recht van vorig seizoen bestaat nog**, en `?seizoen=` zet het aan. Een route die iets van nu of straks toont of wijzigt, vraagt eerst `isHuidigSeizoen()` of `magBijActiviteit()`; `rechten.mag()`
-  alleen volstaat niet. Twee nieuwe routes vergaten het (0.93.0).
+  alleen volstaat niet. Twee nieuwe routes vergaten het (0.93.0), en daarna bleken er nog twee. Sinds 0.95.1 mag enkel een beheerder een ander seizoen vragen, in `bouwContext`; `test/vorig-seizoen.test.mjs` probeert elke route.
 - **Wacht in het nazicht op wat er moet staan, nooit op de klok**: GitHub is trager dan hier, en dan faalt een stap die lokaal altijd lukt (0.93.0).
 - **Meet voor je zegt waarom iets traag is**: 'iedereen laadt de vertalingen' stond in de backlog en klopte niet (S61, 0.93.0).
 - **Wie een plaats heeft bij het inschrijven, staat nergens opgeslagen**: het volgt uit de volgorde (`ingeschreven`, `verschoven`). Zet er geen kolom voor (0.93.0).
@@ -362,3 +362,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een `null` van de bond kan een verkeerde versiecode zijn** (`WQVer`), niet 'er is niets'. Neem de code van de pagina die het op hun site toont (0.94.0).
 - **Iets één keer vragen kan zonder kolom**: hou het op het toestel bij, per persoon. Kan het toestel niets onthouden, vraag het dan niet, anders komt het elke keer terug. Zet zo'n paneel na de rondleiding (`startRondleiding(…, na)`), nooit ernaast (0.95.0).
 - **`isMinderjarig()` zegt ja als de geboortedatum ontbreekt.** Een ouder zonder geboortedatum telt dus als minderjarig: kijk ook of er ouders in de app staan (`magFotoZetten`) (0.95.0).
+- **De link en de code in de aanmeldmail zijn hetzelfde bewijs, één keer te gebruiken.** Wie op de link tikt, kan de code niet meer gebruiken, en een nieuwe mail maakt de vorige waardeloos. Op een iPhone opent de link
+  Safari en nooit de app op het beginscherm (0.95.1).
+- **Eerst kijken en later noteren is geen slot**: twee tikken op hetzelfde moment kwamen allebei door de wachttijd van een minuut. Neem de beurt in één `UPDATE … WHERE`, vóór het versturen, en kijk naar `meta.changes` (0.95.1).
+- **`/auth/v1/logout` zonder `scope=local` meldt iemand overal af** (0.95.1).
+- **Dat een toestel 'online' zegt, is geen bewijs van internet** (wifi zonder verbinding). Vraag iets kleins op voor je het gelooft (`kijkNet`). 'Offline' klopt wel altijd (0.95.1).
+- **Het nazicht begint altijd aangemeld**, dus het aanmeldscherm zag tot 0.95.0 niemand na. Sinds 0.95.1 staat het in `tools/nazicht-aanmelden.mjs` (0.95.1).
+- **`min-height` op `.vak button` verliest van `button.alslink`** verderop in de stijl: zelfde gewicht, en de laatste wint. Meet de hoogte in de browser (0.95.1).

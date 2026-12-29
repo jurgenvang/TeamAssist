@@ -413,8 +413,10 @@ test('de teamkeuze bij een persoon gebruikt de verkorte naam wanneer die er is',
 });
 
 test('een cijfercode intypen is een alternatief voor de aanmeldlink, tegen misbruik van iOS/PWA', () => {
-  assert.ok(html.includes('id="codesectie"'));
-  assert.ok(html.includes('id="codeform"'));
+  // Niet meer dichtgeklapt (0.95.1): in de app op een iPhone is de code de enige weg.
+  const sectie = html.slice(html.indexOf('id="aanmelden"'), html.indexOf('</section>', html.indexOf('id="aanmelden"')));
+  const stap2 = sectie.slice(sectie.indexOf('id="aanmeldstap2"'), sectie.indexOf('<details id="hulpsectie"'));
+  assert.ok(stap2.includes('id="codeform"') && !stap2.includes('<details'), 'het veld voor de code staat open');
   assert.ok(html.includes('id="code"'));
   const bron = lees('../public/js/api.js');
   assert.ok(bron.includes('export async function verifieerCode'));

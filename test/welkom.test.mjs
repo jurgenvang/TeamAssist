@@ -113,7 +113,7 @@ test('de tekst: de club, het adres van de app, de code, de telefoon en de handle
   assert.match(tekst, /de app van Testclub/);
   assert.match(tekst, /officials\.\n\nTeamAssist vervangt YOAssist\.\n\nWAT JE ER DOET\nAls official:/);
   assert.match(tekst, /Ga naar https:\/\/app\.example en/);
-  assert.match(tekst, /een link en een code/);
+  assert.match(tekst, /Je krijgt een mail met een code\. Typ ze in de app\./);
   assert.match(tekst, /iPhone[\s\S]*Safari[\s\S]*Android[\s\S]*Chrome/);
   assert.match(tekst, /https:\/\/app\.example\/handleiding\.html/);
   await stuur(db, { groep: 'officials', extra: 'x'.repeat(501) }, { status: 400 });

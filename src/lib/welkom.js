@@ -162,7 +162,7 @@ export function welkomTekst(k, { adres, clubnaam = '', extra = '', privacy = fal
   if (doet.length) delen.push(`WAT JE ER DOET\n${doet.join('\n\n')}`);
   delen.push(
     `AANMELDEN\nGa naar ${adres} en vul dit e-mailadres in: ${k.email}\n` +
-      'Je krijgt een mail met een link en een code. Tik op de link of typ de code in de app. Een wachtwoord is er niet.',
+      'Je krijgt een mail met een code. Typ ze in de app. Een wachtwoord is er niet.',
     'ZET DE APP OP JE TELEFOON\n' +
       `iPhone of iPad: open ${adres} in Safari, tik op het deelicoon (het vierkantje met de pijl omhoog) en kies "Zet op beginscherm".\n` +
       `Android: open ${adres} in Chrome, tik op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm".\n\n` +

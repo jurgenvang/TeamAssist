@@ -202,23 +202,38 @@ Zet daarna bij Providers e-mail aan en wachtwoorden uit.
 waar de app op het beginscherm staat, helpt die link niet: hij opent in
 Safari, en de app ziet daar niets van. Ook de ingebouwde browser van de
 Gmail-app is een andere browser dan die waarin de app openstaat. Daarvoor is
-er de code, maar die staat pas in de mail als je ze in de sjabloon zet. Bij
-Authentication, dan Email Templates, in **twee** sjablonen:
+er de code, maar die staat pas in de mail als je ze in de sjabloon zet. Het
+aanmeldscherm vraagt sinds 0.95.1 enkel nog om de code, dus zonder deze stap
+raakt niemand binnen op een iPhone. Bij Authentication, dan Email Templates, in
+**twee** sjablonen:
 
 - **Magic Link** — voor wie zich al eens aanmeldde;
 - **Confirm signup** — voor de allereerste aanmelding met een adres. Wie
   enkel *Magic Link* aanpast, ziet bij de eerste aanmelding nog altijd geen
   code.
 
-Zet in beide bijvoorbeeld:
+Zet in beide als onderwerp (*Subject*):
 
 ```
-Je kan aanmelden via de link hieronder, of deze code intypen in de app:
+{{ .Token }} is je code voor TeamAssist
+```
+
+Dan staat de code al in de melding van de mail, en hoeft niemand de mail te
+openen. En als tekst, de code eerst:
+
+```
+Je code voor TeamAssist:
 
 {{ .Token }}
 
-{{ .ConfirmationURL }}
+Typ ze in de app. Ze werkt één keer, en een uur lang.
+
+Meld je je aan in een gewone browser op dit toestel? Dan kan je ook hier
+klikken: {{ .ConfirmationURL }}
 ```
+
+De code en de link zijn hetzelfde bewijs: wie op de link tikt, kan de code
+daarna niet meer gebruiken. En een nieuwe mail maakt de vorige waardeloos.
 
 Het codeveld in de app neemt 6 tot 10 cijfers: de lengte is instelbaar bij
 Providers, dan Email (*Email OTP Length*).
@@ -693,7 +708,14 @@ niet.
 **Je moet toch opnieuw aanmelden.** Kijk of je de app in dezelfde browser
 opent als waar je je aanmeldde. Een link in de Gmail-app opent in de browser
 van Gmail, een iPhone-app op het beginscherm is een eigen browser. Gebruik
-daar de code.
+daar de code. Tot 0.95.0 meldde *Afmelden* op één toestel ook alle andere af;
+sinds 0.95.1 enkel het toestel zelf.
+
+**De code werkt niet.** Meestal kwam er een tweede mail, of tikte iemand al op
+de link: dan is de code uit de eerste mail weg. Neem de code uit de laatste
+mail. Per persoon vertrekt er hoogstens één mail per minuut, vijf per uur en
+twaalf per dag; wat daarboven gevraagd wordt, staat in het logboek als *te veel
+aanmeldmails gevraagd voor hetzelfde adres*.
 
 **De link komt uit op `localhost:3000`.** Het adres van de app staat niet bij
 Redirect URLs in Supabase. Zie stap 3 hierboven. Let op de misleiding: Supabase
@@ -713,8 +735,8 @@ document.
 
 Dat verschil is opzettelijk, en het hoort zo te blijven.
 
-**Het aanmeldformulier blijft vaag.** Wie een link vraagt, krijgt altijd
-hetzelfde te lezen: *is dat adres bij ons bekend, dan is er een link onderweg*.
+**Het aanmeldformulier blijft vaag.** Wie een code vraagt, krijgt altijd
+hetzelfde te lezen: *kent de club dat adres, dan is er een mail met een code onderweg*.
 Ook wanneer er niets vertrok. Die route is publiek — iedereen kan er elk adres
 invullen — en een verschillend antwoord zou ze bruikbaar maken om af te tasten
 wie er lid is van de club. Daar hangen namen van minderjarigen achter.
@@ -749,8 +771,9 @@ logboek: `aanvraag voor een onbekend adres` betekent dat het adres niet in
 `personen` staat.
 
 Er geldt ook een wachttijd van een minuut per persoon. Twee keer op de knop
-tikken levert dus één mail op — bewust, want een tweede link maakt de eerste
-ongeldig.
+tikken levert dus één mail op — bewust, want een tweede mail maakt de code en de
+link uit de eerste ongeldig. Tot 0.95.0 glipten twee tikken op hetzelfde moment
+er toch door; sinds 0.95.1 beslist de databank wie eerst was.
 
 **Een link die niet meer werkt.** Elke link is eenmalig en vervalt na een uur.
 Een fout daarover verschijnt nu op het aanmeldscherm in plaats van stilzwijgend

@@ -191,7 +191,7 @@ Aangemeld met {}|Connecté avec {}|Signed in with {}
 Aangetikt: {} aanwezig, {} afwezig, {} nog niet.|Cochés : {} présents, {} absents, {} pas encore.|Ticked: {} present, {} absent, {} not yet.
 Aanmelden als …|Se connecter comme …|Sign in as …
 Aanmelden als iemand anders|Se connecter comme quelqu'un d'autre|Sign in as someone else
-Aanmelden lukte niet: {}|La connexion a échoué : {}|Signing in failed: {}
+Aanmelden lukte niet. Vraag een nieuwe mail en probeer het opnieuw.|La connexion a échoué. Demande un nouvel e-mail et réessaie.|Signing in failed. Ask for a new email and try again.
 aanmelden vereist|connexion requise|sign-in required
 Aanmelden|Se connecter|Sign in
 Aanwezig op het terrein om {}.|Présent sur le terrain à {}.|Be on the court at {}.
@@ -411,7 +411,7 @@ de app klaarzetten|préparer l'app|preparing the app
 De app kon niet laden. Kijk je verbinding na en probeer opnieuw.|L'app n'a pas pu se charger. Vérifie ta connexion et réessaie.|The app could not load. Check your connection and try again.
 De app laten werken zoals jij kiest.|Faire fonctionner l'app comme tu le choisis.|Making the app work the way you choose.
 De app verbeteren en je laten weten wat ermee gebeurt.|Améliorer l'app et te dire ce qu'il en advient.|Improving the app and letting you know what happens with it.
-De app zet één cookie, om je aangemeld te houden. Je keuzes, zoals de donkere modus, blijven op je toestel. Ook je agenda en, als coach, de aanwezigheden van je ploeg blijven daar hoogstens zeven dagen staan, zodat de app zonder internet werkt. Afmelden wist dat. Er zijn geen cookies voor reclame of statistieken, en dus ook geen melding daarover. Het logo van de club haalt je toestel op bij Basketbal Vlaanderen.|L'app place un seul cookie, pour te garder connecté. Tes choix, comme le mode foncé, restent sur ton appareil. Ton agenda aussi et, si tu es coach, les présences de ton équipe y restent au maximum sept jours, pour que l'app fonctionne sans internet. La déconnexion les efface. Il n'y a pas de cookies publicitaires ou statistiques, donc pas d'avertissement non plus. Ton appareil récupère le logo du club chez Basketbal Vlaanderen.|The app sets one cookie, to keep you signed in. Your choices, such as dark mode, stay on your device. Your calendar too and, if you are a coach, your team's attendance stay there for at most seven days, so the app works without internet. Signing out erases that. There are no cookies for advertising or statistics, so there is no notice about them either. Your device fetches the club's logo from Basketbal Vlaanderen.
+De app zet één cookie, om je aangemeld te houden. Je keuzes, zoals de donkere modus, blijven op je toestel. Ook je agenda en, als coach, de aanwezigheden van je ploeg blijven daar hoogstens zeven dagen staan, zodat de app zonder internet werkt. Afmelden wist dat. Het e-mailadres waarmee je je aanmeldt, blijft op dat toestel als suggestie tot je het op het aanmeldscherm weghaalt. Er zijn geen cookies voor reclame of statistieken, en dus ook geen melding daarover. Het logo van de club haalt je toestel op bij Basketbal Vlaanderen.|L'app place un seul cookie, pour te garder connecté. Tes choix, comme le mode foncé, restent sur ton appareil. Ton agenda aussi et, si tu es coach, les présences de ton équipe y restent au maximum sept jours, pour que l'app fonctionne sans internet. La déconnexion les efface. L'adresse e-mail avec laquelle tu te connectes reste sur cet appareil comme suggestion, jusqu'à ce que tu l'enlèves sur l'écran de connexion. Il n'y a pas de cookies publicitaires ou statistiques, donc pas d'avertissement non plus. Ton appareil récupère le logo du club chez Basketbal Vlaanderen.|The app sets one cookie, to keep you signed in. Your choices, such as dark mode, stay on your device. Your calendar too and, if you are a coach, your team's attendance stay there for at most seven days, so the app works without internet. Signing out erases that. The email address you sign in with stays on that device as a suggestion, until you remove it on the sign-in screen. There are no cookies for advertising or statistics, so there is no notice about them either. Your device fetches the club's logo from Basketbal Vlaanderen.
 De begeleiding duidde iemand anders aan.|Le staff a désigné quelqu'un d'autre.|The staff assigned someone else.
 De begeleiding maakte de taak weer vrij.|Le staff a libéré la tâche.|The staff freed up the duty.
 De begeleiding van alle ploegen|Le staff de toutes les équipes|The staff of all teams
@@ -515,7 +515,8 @@ deze agendalink is niet (meer) geldig|ce lien d'agenda n'est pas (ou plus) valab
 Deze bedrijven verwerken gegevens in onze opdracht:|Ces entreprises traitent des données pour notre compte :|These companies process data on our behalf:
 Deze browser kan geen meldingen ontvangen. Je krijgt alles per mail.|Ce navigateur ne peut pas recevoir de notifications. Tu reçois tout par e-mail.|This browser cannot receive notifications. You get everything by email.
 Deze en volgende maand staat er niets gepland.|Rien n'est prévu ce mois-ci ni le mois prochain.|Nothing is planned this month or next.
-Deze link is niet meer geldig. Vraag een nieuwe aan.|Ce lien n'est plus valable. Demandes-en un nouveau.|This link is no longer valid. Request a new one.
+Deze link werkt niet meer. Een link werkt één keer, en een uur lang. Vraag een nieuwe mail.|Ce lien ne fonctionne plus. Un lien fonctionne une seule fois, pendant une heure. Demande un nouvel e-mail.|This link no longer works. A link works once, for one hour. Ask for a new email.
+Nog bezig. Is je internet traag, dan kan dit even duren.|Encore en cours. Si ta connexion est lente, cela peut prendre un moment.|Still working. If your internet is slow, this can take a while.
 Deze link werkt niet meer. Antwoord in de app.|Ce lien ne fonctionne plus. Réponds dans l'app.|This link no longer works. Answer in the app.
 Deze periode verwijderen?|Supprimer cette période ?|Delete this period?
 deze persoon speelt in geen enkele ploeg|cette personne ne joue dans aucune équipe|this person does not play in any team
@@ -875,7 +876,7 @@ ja|oui|yes
 Ja|Oui|Yes
 Je aanduiding is daarom vervallen. Je hoeft niets te doen.|Ta désignation est donc annulée. Tu n'as rien à faire.|Your assignment has therefore lapsed. You do not need to do anything.
 Je aanduiding voor {} is ingetrokken.|Ta désignation pour {} a été retirée.|Your assignment to {} has been withdrawn.
-Je aanmelding is verlopen. Vraag een nieuwe link aan.|Ta connexion a expiré. Demande un nouveau lien.|Your sign-in has expired. Request a new link.
+Je aanmelding is verlopen. Meld je opnieuw aan.|Ta connexion a expiré. Connecte-toi à nouveau.|Your sign-in has expired. Sign in again.
 Je account daar wissen we apart, met de hand.|Nous y effaçons ton compte séparément, à la main.|We erase your account there separately, by hand.
 Je account van Basketbal Vlaanderen is getest en bewaard.|Ton compte Basketbal Vlaanderen est testé et enregistré.|Your Basketbal Vlaanderen account has been tested and saved.
 Je account van Basketbal Vlaanderen is ingesteld|Ton compte Basketbal Vlaanderen est configuré|Your Basketbal Vlaanderen account is set up
@@ -928,7 +929,7 @@ Je kan je nu aanmelden|Tu peux maintenant te connecter|You can now sign in
 Je kan voortaan terecht in TeamAssist, de app van {} voor trainingen, wedstrijden en officials.|Tu peux désormais utiliser TeamAssist, l'app de {} pour les entraînements, les matchs et les officiels.|You can now use TeamAssist, the app of {} for practices, games and officials.
 je kijkt mee: dat kan je niet openen of wijzigen|tu regardes seulement : tu ne peux pas ouvrir ou modifier ceci|you are viewing only: you cannot open or change this
 Je koos nog niet. Zolang je niets zegt, geldt dat niet als ja.|Tu n'as pas encore choisi. Tant que tu ne dis rien, ça ne vaut pas un oui.|You have not chosen yet. As long as you say nothing, it does not count as a yes.
-Je krijgt een mail met een link en een code. Tik op de link of typ de code in de app. Een wachtwoord is er niet.|Tu reçois un e-mail avec un lien et un code. Touche le lien ou tape le code dans l'app. Il n'y a pas de mot de passe.|You get an email with a link and a code. Tap the link or type the code in the app. There is no password.
+Je krijgt een mail met een code. Typ ze in de app. Een wachtwoord is er niet.|Tu reçois un e-mail avec un code. Tape-le dans l'app. Il n'y a pas de mot de passe.|You will get an email with a code. Type it in the app. There is no password.
 Je mag de code gebruiken, aanpassen en doorgeven, onder de voorwaarden van de Europese licentie EUPL-1.2.|Tu peux utiliser, adapter et transmettre le code, aux conditions de la licence européenne EUPL-1.2.|You may use, adapt and share the code, under the terms of the European licence EUPL-1.2.
 Je mag je gegevens inkijken, verbeteren, laten wissen en meenemen. Je mag ook vragen om ze minder te gebruiken, je verzetten tegen het gebruik, en een toestemming weer intrekken.|Tu peux consulter, corriger, faire effacer et emporter tes données. Tu peux aussi demander de les utiliser moins, t'opposer à leur utilisation et retirer une autorisation.|You may view, correct, have erased and take along your data. You may also ask us to use it less, object to its use, and withdraw a permission.
 je mag niet namens deze persoon handelen|tu ne peux pas agir au nom de cette personne|you may not act on behalf of this person
@@ -1826,4 +1827,26 @@ Je gsm-nummer|Ton numéro de GSM|Your mobile number
 Van jezelf|De toi-même|Of yourself
 Voor de begeleiding van je ploeg (of die van je kind) en de beheerders, als er dringend iets is. Andere leden zien het niet, tenzij je dat zelf aanzet.|Pour l'encadrement de ton équipe (ou de celle de ton enfant) et les administrateurs, en cas d'urgence. Les autres membres ne le voient pas, sauf si tu l'actives toi-même.|For the staff of your team (or your child's team) and the administrators, if something is urgent. Other members do not see it unless you turn that on yourself.
 Gelukt: de meldingen staan aan op dit toestel.|Réussi : les notifications sont activées sur cet appareil.|Done: notifications are on for this device.
+Vul je e-mailadres in. Je krijgt een mail met een code. Een wachtwoord is er niet.|Indique ton adresse e-mail. Tu reçois un e-mail avec un code. Il n'y a pas de mot de passe.|Enter your email address. You will get an email with a code. There is no password.
+Stuur me een code|Envoie-moi un code|Send me a code
+Kent de club|Si le club connaît|If the club knows
+, dan is er een mail met een code onderweg. Dat kan een minuut duren.|, un e-mail avec un code est en route. Cela peut prendre une minute.|, an email with a code is on its way. That can take a minute.
+Tik niet op de link in die mail.|Ne touche pas le lien dans cet e-mail.|Do not tap the link in that email.
+Die opent Safari in plaats van deze app, en daarna werkt de code niet meer. Typ de code hieronder.|Il ouvre Safari au lieu de cette app, et le code ne fonctionne plus ensuite. Tape le code ci-dessous.|It opens Safari instead of this app, and after that the code no longer works. Type the code below.
+Typ de code hieronder, of klik op de link in de mail.|Tape le code ci-dessous, ou clique sur le lien dans l'e-mail.|Type the code below, or click the link in the email.
+Kreeg je meer dan één mail? Enkel de code uit de laatste werkt. Een code blijft een uur geldig.|Tu as reçu plusieurs e-mails ? Seul le code du dernier fonctionne. Un code reste valable une heure.|Did you get more than one email? Only the code from the last one works. A code stays valid for an hour.
+Nieuwe mail vragen|Demander un nouvel e-mail|Ask for a new email
+Een ander e-mailadres gebruiken|Utiliser une autre adresse e-mail|Use another email address
+kan over {} seconden|possible dans {} secondes|possible in {} seconds
+Je vroeg er al veel. Een nieuwe kan over {} minuten.|Tu en as déjà demandé beaucoup. Un nouveau dans {} minutes.|You already asked for a lot of them. A new one in {} minutes.
+Dat waren te veel pogingen na elkaar. Wacht een minuut en probeer het dan opnieuw.|Trop d'essais à la suite. Attends une minute et réessaie.|Too many attempts in a row. Wait a minute and try again.
+Er kwam geen antwoord. Kijk of je internet hebt en probeer het opnieuw.|Pas de réponse. Vérifie ta connexion internet et réessaie.|There was no answer. Check your internet connection and try again.
+Bezig met versturen …|Envoi en cours …|Sending …
+Bezig met aanmelden …|Connexion en cours …|Signing in …
+Versturen lukte niet. Probeer het straks opnieuw.|L'envoi n'a pas fonctionné. Réessaie plus tard.|Sending did not work. Try again later.
+Nieuwe mail gevraagd. De code uit een vorige mail werkt niet meer.|Nouvel e-mail demandé. Le code d'un e-mail précédent ne fonctionne plus.|New email requested. The code from an earlier email no longer works.
+Die code klopt niet, of ze is niet meer geldig. Neem de code uit de laatste mail, of vraag een nieuwe mail.|Ce code n'est pas correct, ou il n'est plus valable. Prends le code du dernier e-mail, ou demande un nouvel e-mail.|That code is not correct, or it is no longer valid. Use the code from the last email, or ask for a new one.
+die activiteit is al voorbij|cette activité est déjà passée|that activity is already over
+Eerder gebruikt op dit toestel|Déjà utilisé sur cet appareil|Used before on this device
+Vergeet {}|Oublier {}|Forget {}
 `;

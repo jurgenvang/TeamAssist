@@ -412,7 +412,8 @@ zonder code
 {}/Home/login
 {}/SelfAsserted?{}
 {}/api/{}/confirmed?rememberMe=false&csrf_token={}&{}
-{}/auth/v1/logout
+{}/auth/v1/logout?scope=local
+aanmeldlink verstuurd
 {}/auth/v1/otp?redirect_to={}
 {}/auth/v1/token?grant_type=refresh_token
 {}/auth/v1/verify
@@ -506,3 +507,7 @@ verloop-{}-{}-{}-{}
 wedstrijdverloop gevraagd met het account van Basketbal Vlaanderen
 input, textarea, select
 teamassist.aangevuld.{}
+{"fout":"geen internet"}
+{"fout":"{}"}
+een ander seizoen kan enkel een beheerder openen
+dat kan enkel in het huidige seizoen
