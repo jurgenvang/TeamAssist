@@ -27,7 +27,7 @@
 - Een activiteit die voorbij is, kan je niet meer afgelasten.
 
 ## Nagekeken
-- 1825 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
+- 1826 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
 - Het aanmeldscherm en de balk zitten nu ook in de controle in de browser (`tools/nazicht-aanmelden.mjs`), op telefoon en computer, licht en
   donker. Tot nu begon die altijd aangemeld, en zag niemand dit scherm na.
 - **Niet geprobeerd op een echte iPhone.**
