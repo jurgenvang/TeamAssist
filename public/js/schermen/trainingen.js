@@ -26,7 +26,7 @@ export async function laadPeriodes() {
         }</td>
       </tr>`
     )
-    .join('');
+    .join('') || '<tr><td colspan="6" class="klein">Nog geen vakanties of examens.</td></tr>';
 
   for (const knop of el('periodeslijf').querySelectorAll('[data-periode-verwijderen]')) {
     knop.addEventListener('click', async () => {

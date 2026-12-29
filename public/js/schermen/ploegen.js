@@ -45,7 +45,10 @@ export async function laadPloegen() {
   el('tab-ploegen').dataset.beheer = magBeheren ? '1' : '0';
   el('tab-ploegen').dataset.personen = mag.personen === true ? '1' : '0';
   toonOpkomst(ploegen.length > 1 && mag.ploegwerking !== false);
-  el('ploegenleeg').hidden = uitkomst.status !== 200 || ploegen.length > 0;
+  // Bij een storing zegt het scherm dat: tot 0.95.0 stond er enkel een lege tabel (0.95.1).
+  const mis = uitkomst.status !== 200;
+  toon('ploegenleeg', mis ? `Ophalen lukte niet: ${uitkomst.body?.fout ?? 'probeer het straks opnieuw'}` : 'Je begeleidt dit seizoen geen enkele ploeg.', mis);
+  el('ploegenleeg').hidden = !mis && ploegen.length > 0;
 
   el('ploegenlijf').innerHTML = ploegen
     .map(

@@ -46,7 +46,7 @@ export async function laadThuisdagen() {
   const dagen = uit.body?.dagen ?? [];
   el('thuisdagkeuze').innerHTML = dagen.length
     ? dagen.map((d) => `<option value="${veilig(d.datum)}">${veilig(dagTitel(d.datum))} (${Number(d.aantal)})</option>`).join('')
-    : '<option value="">Geen thuiswedstrijden in de komende weken</option>';
+    : `<option value="">${uit.status === 200 ? 'Geen thuiswedstrijden in de komende weken' : 'Ophalen lukte niet'}</option>`;
   if (el('thuisdag').open) toonDag();
 }
 

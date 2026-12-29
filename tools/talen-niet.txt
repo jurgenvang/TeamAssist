@@ -511,3 +511,4 @@ teamassist.aangevuld.{}
 {"fout":"{}"}
 een ander seizoen kan enkel een beheerder openen
 dat kan enkel in het huidige seizoen
+Nog geen vakanties of examens.

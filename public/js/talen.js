@@ -1849,4 +1849,5 @@ Die code klopt niet, of ze is niet meer geldig. Neem de code uit de laatste mail
 die activiteit is al voorbij|cette activité est déjà passée|that activity is already over
 Eerder gebruikt op dit toestel|Déjà utilisé sur cet appareil|Used before on this device
 Vergeet {}|Oublier {}|Forget {}
+probeer het straks opnieuw|réessaie plus tard|try again later
 `;

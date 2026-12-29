@@ -875,7 +875,7 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .handleiding p, .handleiding ul, .handleiding ol { margin: .5rem 0; }
 .handleiding li { margin: .25rem 0; }
 .handleiding main a { color: var(--inkt); }
-.handleiding td, .handleiding th { vertical-align: top; }
+.handleiding td, .handleiding th { vertical-align: top; overflow-wrap: anywhere; }
 /* Het platformbeheer (0.86.0). */
 .platformclub { padding: .9rem 1rem; margin: .6rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); }
 .platformclub h3 { margin: 0; color: var(--inkt); }
@@ -1309,6 +1309,13 @@ body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
   button.alslink { min-height: 32px; }
   .teller button.alslink { min-height: 36px; }
   .bericht-weg { min-width: 40px; min-height: 40px; }
+  /* Bellen, WhatsApp, vrijgeven en aanduiden stonden er nog als letters van 12 tot 25 pixels (0.95.1). */
+  .ref-plaats .contact { gap: 0; }
+  .ref-plaats .contact a, .ref-plaats button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 36px; margin: -.14rem 0; }
+  .chip.klik, button.mini { display: inline-flex; align-items: center; min-height: 36px; }
+  .sluit-klein { min-width: 40px; min-height: 40px; margin: -.6rem -.7rem -.6rem auto; }
+  .vinkregel { min-height: 36px; }
+  input[type=checkbox], input[type=radio] { width: 1.2rem; height: 1.2rem; flex: none; }
 }
 
 /* Een vraag of een melding (vraag.js, 0.93.0) */

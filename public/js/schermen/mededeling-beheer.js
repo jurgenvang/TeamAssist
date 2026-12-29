@@ -38,11 +38,18 @@ let teams = [];
 const naamVan = (guid) => { const t = teams.find((x) => x.guid === guid); return t ? t.naam_kort ?? t.naam : guid; };
 const VOOR = { iedereen: 'iedereen', begeleiding: 'de begeleiding' };
 
+/** Een dag en een uur zoals overal in de app; het jaar enkel als het niet dit jaar is. */
+export function totWanneer(iso, nu = new Date()) {
+  const d = new Date(iso);
+  const jaar = d.getFullYear() !== nu.getFullYear() ? { year: 'numeric' } : {};
+  return d.toLocaleString('nl-BE', { weekday: 'short', day: 'numeric', month: 'long', ...jaar, hour: '2-digit', minute: '2-digit' });
+}
+
 /** Wat er nu staat, elk met zijn eigen knop om het weg te halen (C52, 0.93.0). */
 export function huidigHtml(lijst, naam = naamVan) {
   if (!lijst.length) return '<p class="klein">Er staat nu geen nieuws.</p>';
   return lijst.map((m) => `<div class="nieuwsregel"><p><strong>Nu zichtbaar:</strong> ${veilig(m.tekst)}</p>
-    <p class="klein">Tot ${veilig(new Date(m.geldig_tot).toLocaleString('nl-BE'))}, voor ${veilig(VOOR[m.doelgroep] ?? m.ploegen.map(naam).join(', '))}. ${m.weggeklikt} keer weggeklikt.
+    <p class="klein">Tot ${veilig(totWanneer(m.geldig_tot))}, voor ${veilig(VOOR[m.doelgroep] ?? m.ploegen.map(naam).join(', '))}. ${m.weggeklikt} keer weggeklikt.
     <button type="button" class="alslink" data-nieuwsweg="${Number(m.id)}">Weghalen</button></p></div>`).join('');
 }
 
@@ -66,7 +73,9 @@ export async function laadMededelingBeheer() {
 
   const [huidig, ploegen] = await Promise.all([api('/api/admin/mededeling'), api('/api/admin/teams')]);
   teams = (ploegen.body?.teams ?? []).filter((p) => p.gevolgd);
-  el('mededelinghuidig').innerHTML = huidigHtml(huidig.body?.mededelingen ?? []);
+  // Een storing is geen 'er staat nu geen nieuws': dan plaatst iemand het een tweede keer (0.95.1).
+  el('mededelinghuidig').innerHTML = huidig.status === 200 ? huidigHtml(huidig.body.mededelingen)
+    : `<p class="melding fout">Ophalen lukte niet: ${veilig(huidig.body?.fout ?? 'probeer het straks opnieuw')}</p>`;
   el('mededelingploeg').innerHTML = ploegenHtml(teams);
   werkPloegkeuzeBij();
 }
