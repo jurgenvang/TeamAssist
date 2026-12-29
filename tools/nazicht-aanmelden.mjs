@@ -28,7 +28,7 @@ export async function aanmelden({ b, poort, opties, uit, mis }) {
     await q.screenshot({ path: `${uit}/${naam}.png`, fullPage: true });
   };
   const tekst = (id) => q.$eval(id, (x) => (x.hidden ? null : x.innerText.trim()));
-  const balk = (hoort) => q.waitForFunction((t) => { const x = document.getElementById('offlinebalk'); return (x.hidden ? '' : x.innerText.trim()) === t; }, hoort, { timeout: 5000 }).catch(() => mis(`balk: geen "${hoort}"`));
+  const balk = (hoort) => q.waitForFunction((t) => { const x = document.getElementById('offlinebalk'); const s = x.hidden ? '' : x.innerText.trim(); return t ? s.startsWith(t) : !s; }, hoort, { timeout: 5000 }).catch(async () => mis(`balk: geen "${hoort}" maar ${JSON.stringify([await tekst('#offlinebalk'), await q.evaluate(() => navigator.onLine), await q.isVisible('#app')])}`));
 
   await q.goto(`http://localhost:${poort}/`); await q.waitForSelector('#aanmelden:not([hidden])');
   await q.evaluate(() => localStorage.setItem('teamassist.adressen', JSON.stringify([{ id: 'a', email: 'petra@x.be' }, { id: 'b', email: 'iemand.met.een.heel.lang.adres@sportclub-voorbeeld.be' }])));

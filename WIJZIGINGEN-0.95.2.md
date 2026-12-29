@@ -18,8 +18,11 @@
 ## Icoon
 - Het icoon staat vooraan in de pagina en ook op de vaste plaats waar een iPhone zoekt. Zonder icoon tekent iOS zelf een letter.
 
+## Kleine fout
+- De balk *Geen internet* kon meteen weer verdwijnen als er nog een antwoord onderweg was toen het net wegviel.
+
 ## Nagekeken
-- 1838 tests groen. Zestien ingespoten fouten, allemaal gezien.
+- 1838 tests groen. Zeventien ingespoten fouten, allemaal gezien.
 - Nieuw: `tools/nazicht-schil.mjs` speelt in een echte browser een net na dat niet antwoordt, een nieuwe versie en een onvolledige versie. Loopt ook op GitHub.
 - Ook de overgang vanaf 0.95.1 is nagespeeld.
 - **Niet geprobeerd op een echte iPhone.** Dat het zwarte scherm daar dezelfde oorzaak had, is waarschijnlijk, niet bewezen.

@@ -140,6 +140,9 @@ test('de balk komt zodra het net wegvalt, en niet pas bij de volgende tik (vraag
   toestel.onLine = false;
   await kijkNet();
   assert.equal(netstand().net, false);
+  // Een antwoord dat nog onderweg was, zet de balk niet weer af (0.95.2).
+  assert.equal((await api('/api/mij')).status, 200);
+  assert.equal(netstand().net, false);
   // 'Weer online' zegt een toestel ook bij wifi zonder internet: eerst iets vragen, dan pas geloven.
   toestel.onLine = true;
   wereld.plat = true;

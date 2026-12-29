@@ -46,6 +46,8 @@ let sturen = null;
 const meldNet = () => globalThis.dispatchEvent?.(new Event('teamassist-net'));
 
 function verbinding(is) {
+  // Een antwoord dat nog onderweg was toen het net wegviel, is geen bewijs dat het er weer is (0.95.2).
+  if (is && globalThis.navigator?.onLine === false) return;
   const was = net;
   net = is;
   if (is) getoondVan = null;
