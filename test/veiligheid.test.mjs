@@ -29,6 +29,18 @@ test('een token zonder einde, van een anonieme aanmelding of voor iets anders, t
   await assert.rejects(async () => verifieerToken(await token({ ...goed, aud: 'anon' }), ENV), /niet voor een aangemelde/);
 });
 
+test('een aanmelding met een wachtwoord telt niet, ook niet na het verversen (0.95.1)', async () => {
+  const goed = { sub: 's', email: 'a@x.be', exp: 9e9, aud: 'authenticated' };
+  // Zo zet Supabase het in het token: `otp` na de link of de code, en het blijft staan bij elke verversing.
+  const via = (...namen) => ({ ...goed, amr: namen.map((method) => ({ method, timestamp: 1 })) });
+  for (const mag of [via('otp'), via('magiclink'), via('otp', 'token_refresh'), { ...goed, amr: ['otp'] }, { ...goed, amr: null }]) {
+    assert.equal((await verifieerToken(await token(mag), ENV)).email, 'a@x.be', JSON.stringify(mag.amr));
+  }
+  for (const mis of [via('password'), via('otp', 'password'), { ...goed, amr: ['password'] }]) {
+    await assert.rejects(async () => verifieerToken(await token(mis), ENV), /wachtwoord/, JSON.stringify(mis.amr));
+  }
+});
+
 test('een bestand voert in Excel geen formule uit; een nummer blijft een nummer', () => {
   const kolommen = [{ sleutel: 'x', label: 'x' }];
   const gevaar = ['=HYPERLINK("https://x")', '@SUM(1)', '+cmd|x', '-2+cmd|x'];

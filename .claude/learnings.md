@@ -369,3 +369,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Dat een toestel 'online' zegt, is geen bewijs van internet** (wifi zonder verbinding). Vraag iets kleins op voor je het gelooft (`kijkNet`). 'Offline' klopt wel altijd (0.95.1).
 - **Het nazicht begint altijd aangemeld**, dus het aanmeldscherm zag tot 0.95.0 niemand na. Sinds 0.95.1 staat het in `tools/nazicht-aanmelden.mjs` (0.95.1).
 - **`min-height` op `.vak button` verliest van `button.alslink`** verderop in de stijl: zelfde gewicht, en de laatste wint. Meet de hoogte in de browser (0.95.1).
+- **Supabase is ook zonder de app te bereiken**, met de publieke sleutel uit de browser: iedereen kan er een account met wachtwoord maken op het adres van een lid dat nog nooit aanmeldde. Tikt dat lid daarna op *Confirm signup*, dan blijft
+  dat wachtwoord geldig. De app weigert daarom een token met `password` in `amr`. Reken nooit op een grens die enkel in onze eigen route zit (0.95.1).

@@ -19,15 +19,18 @@
 - Duurt een antwoord langer dan acht seconden, dan staat er dat de app nog bezig is.
 - Een bestand downloaden of opladen zonder internet bleef op *Bezig …* staan. Nu komt er een melding.
 
-## Beveiliging: drie gaten gedicht
+## Beveiliging: vier gaten gedicht
 - **Rechten van een vorig seizoen.** Een coach van vorig jaar kon met een aangepast adres nog een activiteit maken en de ploeg mailen. Een ander
   seizoen openen kan nu enkel een beheerder; dat geldt voor elke route tegelijk.
 - **Gsm-nummers.** Wie niet meer bij een ploeg hoort, kon langs dezelfde weg de nummers van nu zien.
 - **Volledige backup.** Wie de rol *Backup* heeft, kon de gegevens per tabel opvragen zonder dat het in het logboek kwam. Nu staat elke lezing er.
+- **Een wachtwoord dat een ander zette.** De app werkt zonder wachtwoorden, maar bij Supabase kan iedereen rechtstreeks een account met wachtwoord
+  maken op het adres van een ander. Tikte dat lid daarna op de mail die dan komt, dan kon die ander mee binnen. Dat kon enkel bij wie zich nog
+  nooit aanmeldde. De app weigert nu elke aanmelding met een wachtwoord. Gelezen in de code van Supabase, niet geprobeerd op het echte project.
 - Een activiteit die voorbij is, kan je niet meer afgelasten.
 
 ## Nagekeken
-- 1826 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
+- 1827 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
 - Het aanmeldscherm en de balk zitten nu ook in de controle in de browser (`tools/nazicht-aanmelden.mjs`), op telefoon en computer, licht en
   donker. Tot nu begon die altijd aangemeld, en zag niemand dit scherm na.
 - **Niet geprobeerd op een echte iPhone.**
@@ -35,3 +38,6 @@
 ## Naar keuze
 Zet in Supabase de code in het **onderwerp** van de twee sjablonen (*Magic Link* en *Confirm signup*): `{{ .Token }} is je code voor TeamAssist`.
 Dan staat ze al in de melding op je telefoon. De tekst staat in `README.md`, *De code in de mail*.
+
+Haal bij Supabase ook de link en de code uit de sjablonen *Change Email Address* en *Reset Password*. De app gebruikt ze niet, maar een ander kan er wel
+een mail in naam van de club mee laten vertrekken. De tekst staat in `README.md`, *Sjablonen die de app niet gebruikt*.

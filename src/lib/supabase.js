@@ -154,6 +154,10 @@ export async function verifieerToken(token, env, fetcher = fetch) {
   // Met dezelfde sleutel ondertekent Supabase ook tokens die geen aangemelde persoon zijn.
   if (p.aud !== undefined && ![p.aud].flat().includes('authenticated')) throw new Error('token is niet voor een aangemelde persoon');
   if (p.is_anonymous === true) throw new Error('token is van een anonieme aanmelding');
+  // De app werkt zonder wachtwoorden. Bestaat er toch een, dan zette iemand het rechtstreeks bij Supabase,
+  // en bij een adres dat nog nooit aanmeldde kan dat ook een ander zijn: zodra het lid de mail aantikt die
+  // dan vertrekt, zou die ander met zijn wachtwoord binnen zijn (0.95.1).
+  if ([p.amr].flat().some((m) => (m?.method ?? m) === 'password')) throw new Error('token komt van een aanmelding met een wachtwoord');
   if (!p.sub) throw new Error('token heeft geen sub');
   if (!p.email) throw new Error('token heeft geen e-mailadres');
 
