@@ -22,7 +22,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 
 ### Wacht op een actie van Jurgen
 - **0.96.0 (aanmelden zonder Supabase, minder lezen)** — SQL uitgevoerd, staat op `main`. Een testbericht van de app kwam aan (29 december 2026; de sleutel van
-  Resend was ongeldig en is vernieuwd). Nog: aanmelden proberen op een ander toestel; in Supabase nieuwe accounts en de eigen mailserver uitzetten, en na een maand het project en de vijf secrets weg (README, *Overstappen van Supabase*).
+  Resend was ongeldig en is vernieuwd). Aanmelden op een ander toestel lukt op de live site (Jurgen, zelfde dag). Nog: in Supabase nieuwe accounts en de eigen mailserver uitzetten, en na een maand het project en de vijf secrets weg (README, *Overstappen van Supabase*).
 - **0.95.2 (zwart scherm, meldingen aanzetten)** — staat op `main`. Geen SQL. Nog: de app van het beginscherm halen, in Safari openen, wachten tot ze er staat en opnieuw
   toevoegen; dan aanmelden met de code en meldingen aanzetten. Lukt dat niet, dan staat de stap in het logboek (*meldingen aanzetten mislukt*).
 - **0.95.1 (aanmelden, geen internet, vier gaten)** — staat op `main`. Geen SQL. Nog: op een echte iPhone aanmelden in
