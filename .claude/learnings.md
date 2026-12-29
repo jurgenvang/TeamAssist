@@ -368,6 +368,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`/auth/v1/logout` zonder `scope=local` meldt iemand overal af** (0.95.1).
 - **Dat een toestel 'online' zegt, is geen bewijs van internet** (wifi zonder verbinding). Vraag iets kleins op voor je het gelooft (`kijkNet`). 'Offline' klopt wel altijd (0.95.1).
 - **Het nazicht begint altijd aangemeld**, dus het aanmeldscherm zag tot 0.95.0 niemand na. Sinds 0.95.1 staat het in `tools/nazicht-aanmelden.mjs` (0.95.1).
+- **Een fout van de server is geen lege lijst.** `body?.ploegen ?? []` maakt van een 502 'je hebt geen ploegen'. Kijk eerst naar `status`, en zeg dat het ophalen niet lukte (0.95.1).
+- **De repository is publiek.** Een gat dat nog openstaat, beschrijf je in de online backlog, niet hier of in de README. Een gat dat dicht is, mag er wel in (0.95.1).
 - **`min-height` op `.vak button` verliest van `button.alslink`** verderop in de stijl: zelfde gewicht, en de laatste wint. Meet de hoogte in de browser (0.95.1).
 - **Supabase is ook zonder de app te bereiken**, met de publieke sleutel uit de browser: iedereen kan er een account met wachtwoord maken op het adres van een lid dat nog nooit aanmeldde. Tikt dat lid daarna op *Confirm signup*, dan blijft
   dat wachtwoord geldig. De app weigert daarom een token met `password` in `amr`. Reken nooit op een grens die enkel in onze eigen route zit (0.95.1).

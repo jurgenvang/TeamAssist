@@ -29,8 +29,17 @@
   nooit aanmeldde. De app weigert nu elke aanmelding met een wachtwoord. Gelezen in de code van Supabase, niet geprobeerd op het echte project.
 - Een activiteit die voorbij is, kan je niet meer afgelasten.
 
+## Kleine schermfouten
+Gevonden bij het nazicht van alle schermen, per rol, op telefoon en computer.
+- **Een storing is geen 'er is niets'.** Lukte het ophalen niet, dan stond er *Je begeleidt dit seizoen geen enkele ploeg*, of *Er staat nu geen
+  nieuws*. Nu staat er dat het ophalen niet lukte. Ook bij het blad voor een thuisdag.
+- **Grotere knoppen op een telefoon**: bellen en WhatsApp bij een ploeggenoot van de official, vinkjes, filters en het kruisje van een melding.
+- Belangrijk nieuws toont de einddatum voluit in plaats van als code, en een lege lijst met schoolvakanties zegt dat ze leeg is.
+- De tabel met rollen in de handleiding past nu ook op een smalle telefoon.
+
 ## Nagekeken
-- 1827 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een veertigtal ingespoten fouten.
+- 1832 tests groen. Elke nieuwe test is gezien falen tegen de fout die hij moet vangen: een vijftigtal ingespoten fouten.
+- Alle schermen als ouder, coach, official en beheerder, op telefoon en computer, licht en donker: geen fouten, niets schuift opzij.
 - Het aanmeldscherm en de balk zitten nu ook in de controle in de browser (`tools/nazicht-aanmelden.mjs`), op telefoon en computer, licht en
   donker. Tot nu begon die altijd aangemeld, en zag niemand dit scherm na.
 - **Niet geprobeerd op een echte iPhone.**
@@ -39,5 +48,5 @@
 Zet in Supabase de code in het **onderwerp** van de twee sjablonen (*Magic Link* en *Confirm signup*): `{{ .Token }} is je code voor TeamAssist`.
 Dan staat ze al in de melding op je telefoon. De tekst staat in `README.md`, *De code in de mail*.
 
-Haal bij Supabase ook de link en de code uit de sjablonen *Change Email Address* en *Reset Password*. De app gebruikt ze niet, maar een ander kan er wel
-een mail in naam van de club mee laten vertrekken. De tekst staat in `README.md`, *Sjablonen die de app niet gebruikt*.
+Haal bij Supabase ook de link en de code uit de sjablonen *Change Email Address* en *Reset Password*: de app gebruikt die twee niet. De tekst staat in
+`README.md`, *Sjablonen die de app niet gebruikt*.

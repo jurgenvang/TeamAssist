@@ -235,11 +235,9 @@ klikken: {{ .ConfirmationURL }}
 De code en de link zijn hetzelfde bewijs: wie op de link tikt, kan de code
 daarna niet meer gebruiken. En een nieuwe mail maakt de vorige waardeloos.
 
-**Sjablonen die de app niet gebruikt.** Iedereen kan rechtstreeks bij Supabase
-een mail *Change Email Address* of *Reset Password* laten vertrekken, naar om
-het even welk adres en in naam van de club. De app gebruikt die twee nooit.
-Wie in zo'n mail op de link tikt, kan zijn adres aan het account van een
-ander geven. Haal daarom in beide `{{ .ConfirmationURL }}`, `{{ .Token }}` en
+**Sjablonen die de app niet gebruikt.** *Change Email Address* en *Reset
+Password* gebruikt de app nooit, dus een link of een code hoort er niet in te
+staan. Haal in beide `{{ .ConfirmationURL }}`, `{{ .Token }}` en
 `{{ .TokenHash }}` weg, en zet er enkel:
 
 ```
