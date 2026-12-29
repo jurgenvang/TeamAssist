@@ -62,7 +62,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een taak die niets noteert, is geen taak die lukt.** Een alarm op mislukkingen ziet ze niet; het
   logboek vergelijkt daarom ook hoe lang de laatste run geleden is (0.60.1).
 
-## Supabase
+## Supabase (tot 0.95.2; daarna enkel nog om wie aangemeld was om te zetten)
 
 - **Twee verversingen met hetzelfde token kunnen de sessie intrekken.**
   Supabase draait het verversingstoken bij elk gebruik; een oud token dat
@@ -379,3 +379,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`navigator.serviceWorker.ready` wacht op alles in `install`.** Laad daar de eerste keer niets, anders wacht wie meldingen aanzet mee (0.95.2).
 - **Een inschrijving voor meldingen kan dood zijn zonder dat het toestel het weet.** Zet iemand meldingen opnieuw aan, schrijf dan altijd opnieuw in (0.95.2).
 - **`page.waitForFunction` neemt een belofte al voor waar.** Vraag een async voorwaarde zelf telkens opnieuw (0.95.2).
+- **SQLite kiest zijn index zelf, en soms de verkeerde.** `CROSS JOIN` legt de volgorde van de tabellen vast, `+kolom` haalt een kolom uit de keuze. Meet `rows_read` met een volle databank, niet met een lege (0.96.0).
+- **Een oproep per scherm telt mee bij elke opening.** Het gratis plan rekent gelezen rijen, geen oproepen: één query zonder index op een grote tabel kost meer dan al de rest samen (0.96.0).
+- **Haal je code weg, lees dan eerst welke controles erin zaten.** Met `supabase.js` was ook het weigeren van een wachtwoord (`amr`) verdwenen, terwijl het omzetten van oude aanmeldingen dat nog nodig had (0.96.0).
+- **Het nazicht van het aanmelden draait op de echte Worker** (`nazicht-aanmelden.mjs`), en `nazicht.mjs` op een proefserver waar iedereen aangemeld is. Een scherm voor een bezoeker vraagt daar 401 op elke route (0.96.0).
+- **`.melding` heeft `white-space: pre-line`**: regeleinden in de HTML worden zichtbare witruimte. Een kader met alinea's en een lijst krijgt `.melding.tip` (0.96.0).
+- **Een mailprogramma opent links vooraf.** Een link die meteen aanmeldt, is dan al op of meldt een ander aan. Vraag een klik als de link niet in dezelfde browser gevraagd werd (0.96.0).
+- **De afzender van een mail bewijst niets.** Cloudflare zet zijn oordeel in `Authentication-Results`; enkel de bovenste daarvan is van Cloudflare zelf (0.96.0).

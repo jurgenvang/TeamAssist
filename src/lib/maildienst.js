@@ -1,7 +1,7 @@
 // De daggrens van de mails (0.69.0).
 //
 // Het gratis plan van Resend laat honderd mails per dag toe, voor alles samen:
-// ook de aanmeldcodes, die Supabase langs dezelfde weg verstuurt. Zonder grens in
+// ook de aanmeldcodes. Zonder grens in
 // de app kan één avond herinneringen de afgelasting van morgen tegenhouden, en
 // iedereen buitensluiten die zich wil aanmelden.
 //

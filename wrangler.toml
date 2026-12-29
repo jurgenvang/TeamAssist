@@ -23,10 +23,8 @@ binding = "DB"
 database_name = "teamassist"
 database_id = "0180e02c-f331-4f75-9e29-3f8f004ca1b5"
 
-# SUPABASE_URL en SUPABASE_ANON_SLEUTEL staan hier bewust niet: ze horen als
-# secret bij de Worker, samen met SUPABASE_JWT_SECRET indien het project met een
-# gedeeld geheim ondertekent. Wat in wrangler.toml staat, wordt bij elke deploy
-# overschreven.
+# Sleutels (RESEND_API_KEY, VAPID_PRIVE, …) staan hier bewust niet: ze horen als secret bij de
+# Worker. Wat in wrangler.toml staat, wordt bij elke deploy overschreven, en is publiek.
 
 # De nachtelijke backup (0.88.0). Pas aanzetten als de opslagruimte bestaat: anders
 # mislukt elke deploy. De stappen staan in de README, "Elke nacht een backup".

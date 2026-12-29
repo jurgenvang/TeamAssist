@@ -12,13 +12,13 @@ Broncode: https://github.com/jurgenvang/TeamAssist — uitgebracht onder de EUPL
 
 - Het schema voor personen, accounts, rollen, ploegen, spelers,
   ouder-kindkoppelingen, logboek, instellingen en taken.
-- Aanmelden via Supabase Auth met een magic link, geverifieerd in de Worker. De
-  link wordt aangevraagd via `/api/aanmeldlink`, die eerst nakijkt of het adres
-  bij een actieve persoon hoort — anders kan iedereen via de app mails laten
-  sturen naar willekeurige adressen, op ons quota.
+- Aanmelden met een code of een link uit een mail, sinds 0.96.0 in eigen beheer: de code en de
+  aanmelding staan in de eigen databank, als afdruk. `/api/aanmeldlink` kijkt eerst na of het adres
+  bij een actieve persoon hoort — anders kan iedereen via de app mails laten sturen naar
+  willekeurige adressen, op ons quota.
 - De rechtenlaag: één functie die zegt wat iemand mag, met een testreeks die
   voor elke rol en elk recht zowel bewijst dat het mag als dat het niet mag.
-- De uurplanner, met daarin de `supabase-ping`, elk uur.
+- De uurplanner, met elke dag een hartslag: zo valt het op als de planner zelf stilvalt.
 - Ploegen ophalen bij Basketbal Vlaanderen en aanvinken welke de club beheert.
 - Spelers en staf van elke gevolgde ploeg ophalen, met matching op de
   relatie-GUID en een lijst twijfelgevallen die niemand automatisch samenvoegt.
@@ -75,11 +75,9 @@ een ploeg bij staat. `p-jurgen` is enkel een interne sleutel; die mag alles zijn
 zolang hij uniek is.
 
 Waar het bij het adres op aankomt: het moet **letterlijk** overeenkomen met wat
-je bij Supabase gebruikt, in kleine letters. Daarop wordt gematcht bij je eerste
-aanmelding, en daarop kijkt `/api/aanmeldlink` of er iets mag vertrekken. Bij
-Gmail is dat een valkuil: punten vóór het apenstaartje negeert Gmail, maar wij
-niet. Meld je je aan als `jurgen.vang@gmail.com`, dan komt de mail wel aan maar
-vindt TeamAssist geen persoon en beland je in de wachtrij.
+je bij het aanmelden intypt, in kleine letters. Bij Gmail is dat een valkuil: punten
+vóór het apenstaartje negeert Gmail, maar wij niet. Is het adres anders, dan vertrekt
+er geen mail; in het logboek staat dan `aanvraag voor een onbekend adres`.
 
 ### Controleren of het klopt
 
@@ -139,210 +137,49 @@ geschiedenis. Enkel wat hij mag verandert.
 
 ### Waar de toegang in de databank staat
 
-Drie tabellen, elk met een eigen taak. `personen` zegt wie je bent, met het
-e-mailadres als sleutel. `rollen` zegt wat je mag. `accounts` zegt hoe je
-binnenkomt: die rij ontstaat pas bij je eerste geslaagde aanmelding en legt de
-Supabase-identiteit (`sub`) vast bij je persoon.
+Vier tabellen, elk met een eigen taak. `personen` zegt wie je bent, met het
+e-mailadres als sleutel. `rollen` zegt wat je mag. `accounts` zegt dat je je ooit
+aanmeldde en wanneer het laatst. `sessies` zegt op welke toestellen je nu aangemeld
+bent: van de sleutel in de cookie staat er enkel een afdruk (SHA-256).
 
-Raak je niet binnen, kijk dan in `aanmeldingen_wachtrij`. Daar staat het adres
-waarmee je binnenkwam; het verschil met `personen.email` is meestal een
-hoofdletter of een plusadres.
+Iedereen overal afmelden, bijvoorbeeld na het terugzetten van een backup: `DELETE FROM sessies;`
 
-## Supabase opzetten
+## Aanmelden: enkel de mail telt
 
-Drie dingen, in deze volgorde.
+De app maakt de code en de link zelf, en stuurt ze via Resend. Zonder werkende mail raakt niemand
+nieuw binnen; wie al aangemeld is, blijft dat. Dit moet dus in orde zijn vóór je iemand uitnodigt:
 
-**1. Het project aanmaken, met regio EU.** Dat kies je bij het aanmaken en het
-verhuist niet zomaar; er komen e-mailadressen van ouders en spelers in. Zet het
-op een clubadres en niet op een persoonlijke mailbox, en voeg meteen een tweede
-persoon toe als organisatielid.
+1. **Resend**: *Domains → Add domain*, de DNS-records laten zetten, en wachten tot *Verified*.
+2. **Cloudflare** → *Workers & Pages* → de Worker → *Settings → Variables and Secrets → Add*: type
+   *Secret*, naam `RESEND_API_KEY`.
+3. **De app** → *Configuratie → Instellingen*: de afzender, als `Naam van de club <adres@domein>`, op dat
+   domein. Leeg gebruikt ze `noreply@clubassist.org`.
+4. **Nakijken**: meld je af en weer aan, of vraag een code in een venster dat niets onthoudt.
 
-**2. De ping-tabel.** Een gratis project dat een week lang te weinig
-databankactiviteit krijgt, wordt gepauzeerd, en dan raakt niemand meer binnen.
-De uurcron schrijft daarom elk uur een tijdstip weg. Voer daarvoor
-`supabase-ping.sql` uit in Supabase (SQL Editor, niet in de D1-console); een
-tweede keer uitvoeren kan geen kwaad. Ontbreekt de schrijffunctie, dan leest de
-ping enkel, en staat dat in `taak_runs`.
+De aanmeldmail trekt zich niets aan van `bericht_modus`: anders kwam niemand binnen om die te wijzigen.
+Vertrekt ze niet, dan staat dat in het logboek en krijgen de IT-beheerders een melding op hun toestel.
 
-Een garantie is het niet: Supabase zegt niet hoeveel activiteit volstaat, en
-enkel een betalend plan wordt nooit gepauzeerd. Bij twee mislukkingen na elkaar
-krijgen de beheerders een mail, ook als `bericht_modus` op *uit* staat.
+Een code werkt een half uur, één keer, en enkel in de browser waar ze gevraagd werd. Na vijf foute
+pogingen is ze op. De link in dezelfde mail werkt in elke browser, maar vraagt elders eerst een klik:
+een mailprogramma dat links vooraf opent, meldt zo niemand aan.
 
-De ping stuurt de sleutel enkel in de `apikey`-kop en niet in een
-`Authorization`-kop: een publishable-sleutel daarin levert een 401 op.
+### Overstappen van Supabase (0.95.2 of ouder)
 
-**3. De aanmeldmethode.** Authentication, dan URL Configuration. Twee velden, en
-allebei zijn ze nodig:
+Tot 0.95.2 liep het aanmelden via Supabase. Wie aangemeld was, wordt bij het openen van de app vanzelf
+omgezet (`src/lib/overzetten.js`). Daarvoor moet het project nog even blijven bestaan.
 
-- **Site URL** — het adres waarop de app draait, bijvoorbeeld
-  `https://teamassist.jurgenvang.workers.dev`. Standaard staat hier
-  `http://localhost:3000`.
-- **Redirect URLs** — hetzelfde adres, plus een regel met `/**` eronder
-  (`https://teamassist.jurgenvang.workers.dev/**`) zodat ook paden werken.
+1. **Eerst** stap 1 tot 3 hierboven. Bij Supabase stond een eigen afzender; de app gebruikt die niet. Nakijken kan al in
+   de oude versie: *Mijn voorkeuren → Testbericht sturen* vertrekt langs dezelfde weg als straks de code.
+2. De SQL en de nieuwe versie.
+3. **Meteen daarna**, in Supabase: *Authentication → Sign In / Providers*: *Allow new users to sign up* uit.
+   De bestaande aanmeldingen blijven werken.
+4. **Na een maand**, als iedereen de app eens opende: het project verwijderen (*Project Settings → General →
+   Delete project*), en bij de Worker de secrets `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+   `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` en `SUPABASE_JWT_SECRET`, voor zover ze er staan. Wie de app
+   intussen niet opende, meldt zich één keer opnieuw aan. De privacyverklaring noemt Supabase vanzelf
+   niet meer zodra `SUPABASE_URL` weg is.
 
-**Dit is de meest verwarrende stap van de hele opzet, dus expliciet:** Supabase
-honoreert enkel redirect-adressen die op die tweede lijst staan. Staat een adres
-er niet op, dan wordt het **stil vervangen** door de Site URL — geen foutmelding
-bij het versturen, geen spoor in het logboek. De link komt dan uit op localhost
-en het lijkt alsof de applicatie het adres niet meegeeft, terwijl Supabase het
-weigert.
-
-Draait de app op meerdere adressen — het workers.dev-adres én een eigen domein —
-dan moeten ze allebei in de lijst. De applicatie stuurt namelijk het adres mee
-van de pagina waar de link gevraagd werd, en dat kan van keer tot keer
-verschillen.
-
-**Nakijken zonder in te loggen.** Vraag een link aan en bekijk in de mail de
-parameter `redirect_to` in de URL. Staat daar jouw adres, dan is het rond. Staat
-er `localhost`, dan ontbreekt het adres in Redirect URLs.
-
-Zet daarna bij Providers e-mail aan en wachtwoorden uit.
-
-**De code in de mail.** De mail bevat standaard enkel een link. Op een iPhone
-waar de app op het beginscherm staat, helpt die link niet: hij opent in
-Safari, en de app ziet daar niets van. Ook de ingebouwde browser van de
-Gmail-app is een andere browser dan die waarin de app openstaat. Daarvoor is
-er de code, maar die staat pas in de mail als je ze in de sjabloon zet. Het
-aanmeldscherm vraagt sinds 0.95.1 enkel nog om de code, dus zonder deze stap
-raakt niemand binnen op een iPhone. Bij Authentication, dan Email Templates, in
-**twee** sjablonen:
-
-- **Magic Link** — voor wie zich al eens aanmeldde;
-- **Confirm signup** — voor de allereerste aanmelding met een adres. Wie
-  enkel *Magic Link* aanpast, ziet bij de eerste aanmelding nog altijd geen
-  code.
-
-Zet in beide als onderwerp (*Subject*):
-
-```
-{{ .Token }} is je code voor TeamAssist
-```
-
-Dan staat de code al in de melding van de mail, en hoeft niemand de mail te
-openen. En als tekst, de code eerst:
-
-```
-Je code voor TeamAssist:
-
-{{ .Token }}
-
-Typ ze in de app. Ze werkt één keer, en een uur lang.
-
-Meld je je aan in een gewone browser op dit toestel? Dan kan je ook hier
-klikken: {{ .ConfirmationURL }}
-```
-
-De code en de link zijn hetzelfde bewijs: wie op de link tikt, kan de code
-daarna niet meer gebruiken. En een nieuwe mail maakt de vorige waardeloos.
-
-**Sjablonen die de app niet gebruikt.** *Change Email Address* en *Reset
-Password* gebruikt de app nooit, dus een link of een code hoort er niet in te
-staan. Haal in beide `{{ .ConfirmationURL }}`, `{{ .Token }}` en
-`{{ .TokenHash }}` weg, en zet er enkel:
-
-```
-Deze mail heb je niet nodig. Je mag ze weggooien.
-```
-
-Het codeveld in de app neemt 6 tot 10 cijfers: de lengte is instelbaar bij
-Providers, dan Email (*Email OTP Length*).
-
-**4. Resend als SMTP-server.** Dit is geen verfijning maar een voorwaarde. De
-ingebouwde mailservice van Supabase stuurt **twee berichten per uur** en is
-uitdrukkelijk enkel voor testen bedoeld — er is geen garantie op levering en het
-aantal kan zonder aankondiging wijzigen. Met een paar honderd leden komt daar
-niets van terecht, en zelfs tijdens het opzetten loop je er binnen het halfuur
-tegenaan.
-
-Authentication, dan SMTP Settings, en Enable Custom SMTP aanzetten:
-
-| Veld | Waarde |
-|---|---|
-| Host | `smtp.resend.com` |
-| Port | `465` |
-| Username | `resend` (letterlijk dat woord) |
-| Password | een API-sleutel uit het Resend-dashboard |
-| Sender email | een adres op een domein dat in Resend geverifieerd is |
-| Sender name | TeamAssist |
-
-Het afzenderadres moet op een geverifieerd domein staan, anders weigert Resend
-het bericht. Controleer de exacte host en poort in het Resend-dashboard onder
-SMTP; die kunnen wijzigen.
-
-**Verhoog daarna de limiet.** Zodra er een eigen SMTP-server staat, legt Supabase
-zelf een voorzichtige grens van dertig berichten per uur op, om de reputatie van
-een nieuw domein te beschermen. Dat is te weinig voor het moment waarop je een
-ploeg in één keer uitnodigt. De instelling staat bij Authentication, dan Rate
-Limits.
-
-**Bent u al geblokkeerd?** De limiet loopt per uur; een uur wachten volstaat.
-Wat er precies misging, staat in Logs, dan Auth: daar verschijnt de melding over
-de overschreden limiet. In TeamAssist zelf zie je dat niet — daar staat enkel
-`aanmeldlink niet verstuurd` in het logboek, want de reden van Supabase hoort niet
-op het scherm van wie een link vroeg.
-
-## Waar je de sleutels vindt
-
-**Het adres van het project.** Settings, dan API Keys — of de knop Connect
-bovenaan. Het heeft de vorm `https://<project-ref>.supabase.co`.
-
-**De publieke sleutel.** Settings, dan API Keys, tabblad met de publishable en
-secret keys. Kopieer de publishable sleutel; ze begint met `sb_publishable_`.
-Toont dat tabblad enkel een knop om nieuwe sleutels aan te maken, dan staat het
-project nog op de oude sleutels — die knop is veilig en laat de bestaande
-sleutels ongemoeid. Een ouder project kan ook de `anon`-sleutel uit het tabblad
-Legacy gebruiken; die werkt nog, maar wordt eind 2026 afgevoerd.
-
-**De secret key heb je niet nodig om te starten.** De Worker verifieert tokens en
-doet een publieke leesoproep. Enkel om accounts vanzelf te wissen vraagt de app ze:
-zie *Accounts bij Supabase vanzelf wissen*.
-
-**Het JWT-geheim, enkel indien nodig.** Settings, dan JWT Keys. Staat het project
-nog op het oude gedeelde geheim, dan heb je het nodig; ben je overgestapt op JWT
-signing keys, dan niet. Dat laatste is het advies: dan verifieert de Worker de
-handtekening zelf, zonder bij elke oproep de Auth-server te bevragen.
-
-## Secrets bij de Worker
-
-```
-npx wrangler secret put SUPABASE_URL                # https://xxx.supabase.co
-npx wrangler secret put SUPABASE_PUBLISHABLE_KEY    # sb_publishable_...
-npx wrangler secret put SUPABASE_JWKS_URL           # de JWKS-URL uit het dashboard
-```
-
-Met die drie is het rond. `SUPABASE_JWKS_URL` is strikt genomen optioneel — zonder
-die instelling leidt de Worker het adres af uit `SUPABASE_URL` en probeert hij de
-twee paden die Supabase gebruikt. Ze invullen is beter: geen giswerk, en geen
-mislukte oproep bij elke koude start.
-
-**`SUPABASE_SECRET_KEY` is iets anders dan het JWT-geheim**, ook al klinken de namen
-gelijk: het eerste geeft toegang tot alles, het tweede controleert handtekeningen.
-Ze is niet verplicht: zie *Accounts bij Supabase vanzelf wissen*.
-
-**`SUPABASE_JWT_SECRET`** bestaat nog als terugval, voor een project dat nog met
-een gedeeld geheim ondertekent (Settings, dan JWT Keys). Ben je overgestapt op JWT
-signing keys — en dat is het geval zodra het dashboard je een JWKS-URL toont — dan
-heb je hem niet nodig en laat je hem leeg. Staat er per ongeluk een `sb_secret_`
-in, dan weigert de Worker elk token met een duidelijke melding in plaats van
-stilzwijgend iets anders te doen.
-
-De `alg` uit het token bepaalt nooit welke weg gekozen wordt; dat is precies het
-lek dat je niet wil.
-
-### Accounts bij Supabase vanzelf wissen (sinds 0.88.0)
-
-Wie in de app gewist wordt, heeft bij Supabase nog een account met zijn e-mailadres.
-Met de secret key wist de app dat elke dag om 14 uur mee. Zonder moet je het zelf
-doen, bij Supabase onder *Authentication → Users*. De privacyverklaring zegt vanzelf
-welke van de twee het is.
-
-1. Supabase → *Project Settings → API Keys → Secret keys*. Maak een nieuwe, met de naam
-   `teamassist`, en kopieer ze (`sb_secret_…`).
-2. Cloudflare → *Workers & Pages* → de Worker → *Settings → Variables and Secrets →
-   Add*: type *Secret*, naam `SUPABASE_SECRET_KEY`.
-
-Deze sleutel omzeilt alle beveiliging van het Supabase-project. Stuur ze nooit door. De
-code gebruikt ze op één plaats: `src/lib/accountswissen.js`.
+Zolang `SUPABASE_SECRET_KEY` er staat, wist de app daar elke dag de accounts van wie in de app gewist werd.
 
 ### Weten welke mails niet aankomen (sinds 0.88.0)
 
@@ -521,8 +358,7 @@ overigens niet: een binding wordt bij het deployen opgelost, vóór er iets van
 
 ## De app achter clubassist.org
 
-Er verandert niets aan de code: alles gebeurt in Cloudflare, Supabase en
-Resend. Het workers.dev-adres blijft werken, dus overstappen kan in stappen.
+Er verandert niets aan de code: alles gebeurt in Cloudflare en Resend. Het workers.dev-adres blijft werken, dus overstappen kan in stappen.
 
 1. **Het domein in Cloudflare.** Gekocht bij Cloudflare: het staat er al.
    Elders gekocht: *Add a domain*, en bij de registrar de nameservers op die
@@ -540,19 +376,13 @@ Resend. Het workers.dev-adres blijft werken, dus overstappen kan in stappen.
      `www.clubassist.org`) → *Dynamic*,
      `concat("https://teamassist.clubassist.org", http.request.uri.path)`,
      301, *Preserve query string* aan.
-4. **Supabase** (Authentication → URL Configuration): *Site URL* op
-   `https://teamassist.clubassist.org`, en bij *Redirect URLs*
-   `https://teamassist.clubassist.org/**` erbij. De workers.dev-regel mag
-   blijven staan. Vergeten: de aanmeldlink gaat stil naar het oude adres
-   (zie *Supabase opzetten*).
-5. **Resend**: Domains → Add domain → `clubassist.org`, de DNS-records laten
+4. **Resend**: Domains → Add domain → `clubassist.org`, de DNS-records laten
    zetten (*Auto configure* met Cloudflare) of zelf toevoegen, en wachten tot
    *Verified*. Tot dan weigert Resend mail vanaf `noreply@clubassist.org`.
-6. **Pushmeldingen** hangen aan het adres: op het nieuwe adres zet iedereen
+5. **Pushmeldingen** hangen aan het adres: op het nieuwe adres zet iedereen
    ze één keer opnieuw aan; op een iPhone ook de app opnieuw op het
    beginscherm zetten, vanaf het nieuwe adres.
-7. **Controleren**: `https://teamassist.clubassist.org` openen en een
-   aanmeldlink vragen — wijst de link naar het nieuwe adres, dan klopt stap 4.
+6. **Controleren**: `https://teamassist.clubassist.org` openen en je aanmelden.
    `https://clubassist.org` moet doorsturen.
 
 **Nog niet:** `yoassist.org` aan deze Worker hangen. Vanaf dan stuurt
@@ -573,16 +403,13 @@ Voorbeeld: `leuvenbears.clubassist.org`. Het oude adres blijft werken.
 1. **Cloudflare**: Workers & Pages → `teamassist` → Settings → Domains & Routes →
    Add → *Custom domain* → `leuvenbears.clubassist.org`. Wachten tot het
    certificaat *Active* is.
-2. **Supabase**: Authentication → URL Configuration → *Redirect URLs* →
-   `https://leuvenbears.clubassist.org/**` erbij, en *Site URL* op
-   `https://leuvenbears.clubassist.org`.
-3. **De app** openen op het nieuwe adres en aanmelden.
-4. **Beheer → Configuratie → Instellingen → Adres van de app**: de knop met het
+2. **De app** openen op het nieuwe adres en aanmelden.
+3. **Beheer → Configuratie → Instellingen → Adres van de app**: de knop met het
    nieuwe adres. Vanaf dan staat het in elke mail, en toont het oude adres waar
    de app nu is.
-5. Op elk toestel: meldingen uitzetten op het oude adres, de app van het
+4. Op elk toestel: meldingen uitzetten op het oude adres, de app van het
    beginscherm halen, en alles opnieuw doen op het nieuwe.
-6. Bestaat er een doorverwijzing van `clubassist.org` naar de app, pas ze aan.
+5. Bestaat er een doorverwijzing van `clubassist.org` naar de app, pas ze aan.
 
 ## YOAssist overzetten (I1)
 
@@ -622,7 +449,9 @@ de overstap (fase 5), want tot dan komt ze bij YOAssist binnen:
    die door naar de beheerders: het adres zelf is geen mailbox. Enkel van
    `forwarding-noreply@google.com` en `info@basketbal.vlaanderen` (0.55.0): van een
    ander zou het phishing in naam van de app zijn. Komt er niets door, kijk dan in
-   het logboek bij *mail genegeerd* welk adres het stuurde.
+   het logboek bij *mail genegeerd* welk adres het stuurde. Sinds 0.96.0 moet Cloudflare
+   bovendien bevestigen dat de mail echt van dat domein komt (DMARC of DKIM). Lukt dat niet, dan
+   staat *afzender niet bewezen* in het logboek, met het oordeel van Cloudflare erbij.
 3. Beheer → Configuratie: *Automatische taken voor de officials* aanzetten
    (`officials_automatisch`). Zonder lopen de
    woensdagregel om 14 uur, de terugval om 20 uur en de avondcontrole niet.
@@ -632,8 +461,8 @@ Of de lijst binnenkomt: `GET /api/admin/officials/woensdaglijst`.
 ## Mensen uitnodigen (sinds 0.53.0)
 
 *Dagelijks beheer → Welkomstmail*, of onderaan de fiche van één persoon. Eerst
-*Voorbereiden*, dan *Versturen*. Vooraf nodig: het afzenderdomein bij Resend,
-`{{ .Token }}` in de twee sjablonen van Supabase, en `bericht_modus` op `normaal`.
+*Voorbereiden*, dan *Versturen*. Vooraf nodig: het afzenderdomein bij Resend, en
+`bericht_modus` op `normaal`.
 Op `omleiden` gaat er één voorbeeld naar het omleidadres, en telt het niet mee.
 
 Het gratis plan van Resend laat honderd mails per dag toe, voor alles samen.
@@ -680,21 +509,17 @@ bijkwam, precies omdat zo'n test er niet was.
 
 ## Hoe lang je aangemeld blijft (sinds 0.39.2)
 
-Tot je afmeldt. Het verversingstoken van Supabase staat in een cookie die de
-Worker zelf zet (`ta_sessie`: HttpOnly, Secure, SameSite=Strict, enkel voor
-`/api/sessie/`, 400 dagen). Die termijn begint opnieuw bij elke verversing,
-dus elke keer dat je de app opent. Supabase laat de sessie op het gratis plan
-zelf niet vervallen. Opnieuw aanmelden hoeft dus enkel na afmelden, op een
-nieuw toestel, in een andere browser, of na 400 dagen zonder de app te
-openen.
+Tot je afmeldt. De Worker zet een cookie (`__Host-ta`: HttpOnly, Secure, SameSite=Strict, 400 dagen), en die
+termijn begint opnieuw telkens je de app opent. Opnieuw aanmelden hoeft dus enkel na afmelden, op een nieuw
+toestel, in een andere browser, na een ander e-mailadres, of na 400 dagen zonder de app te openen.
 
-Een storing bij Supabase meldt niemand meer af: de app zegt dan dat het
-aanmeldsysteem even niet bereikbaar is, en de sessie blijft.
+Iedereen ziet bij *Mijn gegevens → Waar ben je aangemeld?* zijn toestellen, en kan er een op afstand
+afmelden. De meldingen op dat toestel stoppen dan ook.
 
 ## Beveiliging (sinds 0.55.0)
 
 - **Een ander e-mailadres** bij een persoon sluit het oude meteen af; wie nog
-  aangemeld was, meldt zich opnieuw aan met het nieuwe. Het adres van de enige
+  aangemeld was, meldt zich opnieuw aan met het nieuwe, en het oude adres krijgt een bericht (0.96.0). Het adres van de enige
   beheerder kan niet wijzigen in de app: een tikfout zou iedereen buitensluiten.
 - **De headers** staan in `src/lib/kopregels.js` en, voor de bestanden in `public/`,
   in `public/_headers`. Een test legt ze naast elkaar. Geen `<script>`, `style=` of
@@ -706,13 +531,10 @@ aanmeldsysteem even niet bereikbaar is, en de sessie blijft.
 
 - **De agendalinks** (`/api/kalender/…`) werken zonder aanmelden: de sleutel in de link is
   het bewijs. Gaf iemand hem door, dan maakt die persoon zelf een nieuwe bij *Mijn
-  voorkeuren*. Is de persoon niet meer actief, dan stopt zijn link vanzelf.
+  voorkeuren*, of zet hij de link uit. Is de persoon niet meer actief, dan stopt zijn link vanzelf.
+- **Een rol waarmee iemand iets beheert** geven, meldt de app aan elke beheerder (0.96.0).
 
 ## Als er iets misgaat bij het aanmelden
-
-**Er staat geen code in de mail.** De sjablonen in Supabase missen
-`{{ .Token }}`; zie *De code in de mail* hierboven. Vergeet *Confirm signup*
-niet.
 
 **Je moet toch opnieuw aanmelden.** Kijk of je de app in dezelfde browser
 opent als waar je je aanmeldde. Een link in de Gmail-app opent in de browser
@@ -720,21 +542,9 @@ van Gmail, een iPhone-app op het beginscherm is een eigen browser. Gebruik
 daar de code. Tot 0.95.0 meldde *Afmelden* op één toestel ook alle andere af;
 sinds 0.95.1 enkel het toestel zelf.
 
-**De code werkt niet.** Meestal kwam er een tweede mail, of tikte iemand al op
-de link: dan is de code uit de eerste mail weg. Neem de code uit de laatste
-mail. Per persoon vertrekt er hoogstens één mail per minuut, vijf per uur en
-twaalf per dag; wat daarboven gevraagd wordt, staat in het logboek als *te veel
-aanmeldmails gevraagd voor hetzelfde adres*.
-
-**De link komt uit op `localhost:3000`.** Het adres van de app staat niet bij
-Redirect URLs in Supabase. Zie stap 3 hierboven. Let op de misleiding: Supabase
-vervangt een niet-toegelaten adres zonder iets te melden, dus het lijkt op een
-fout in de applicatie.
-
-**"Nog geen toegang" na een geslaagde aanmelding.** Het adres uit het token staat
-niet bij een actieve persoon. Kijk in de app bij *Personen → Wie raakt niet
-binnen?*, of in `aanmeldingen_wachtrij`: daar staat het adres waarmee je binnenkwam. Het verschil met `personen.email` is meestal een
-hoofdletter, een plusadres, of bij Gmail een punt.
+**De code werkt niet.** Ze werkt een half uur, één keer, en enkel op het toestel waar ze gevraagd werd.
+Per persoon vertrekt er hoogstens één mail per minuut, vijf per uur en twaalf per dag; wat daarboven
+gevraagd wordt, staat in het logboek als *te veel aanmeldmails gevraagd voor hetzelfde adres*.
 
 **"Er is nog geen actief seizoen ingesteld."** Elke route weigert met een 409
 zolang er geen rij met `actief = 1` in `seizoenen` staat. Zie het begin van dit
@@ -760,17 +570,10 @@ moet je op een link geklikt hebben die naar dat adres ging, dus moet je die
 mailbox beheren. Je leert er enkel iets over je eigen adres. Vaag blijven zou
 daar niets beschermen en wel iemand laten zoeken naar een fout die er niet is.
 
-Eén ding blijft over: het duurt iets langer voor het antwoord komt wanneer het
-adres bekend is, want dan wordt Supabase aangesproken. Wie meet, ziet dat
-verschil. Dat is bewust aanvaard — het wegwerken vraagt een kunstmatige
-vertraging in een pad dat elke gebruiker doorloopt, en dat weegt hier niet op
-tegen wat het beschermt.
-
-**Er komt geen mail, terwijl het adres wel klopt.** Kijk eerst naar de
-maillimiet. Zonder eigen SMTP-server stuurt Supabase er twee per uur; met Resend
-ingesteld dertig, tot je die grens verhoogt. In Logs, dan Auth staat de melding.
-In het logboek van TeamAssist verschijnt dan `aanmeldlink niet verstuurd`, als
-onafgehandelde regel.
+**Er komt geen mail, terwijl het adres wel klopt.** Kijk in het logboek. Staat er `aanmeldlink niet
+verstuurd`, dan staat de reden erbij: meestal een afzender op een domein dat bij Resend niet
+geverifieerd is, of een sleutel die ontbreekt. Staat er `aanmeldlink verstuurd`, kijk dan in de spam, en bij
+Resend onder *Emails*.
 
 **Er komt geen mail en het adres is misschien onbekend.** `/api/aanmeldlink`
 verstuurt enkel naar een adres dat bij een actieve persoon hoort, en het antwoord op het scherm is altijd hetzelfde —
@@ -780,18 +583,13 @@ logboek: `aanvraag voor een onbekend adres` betekent dat het adres niet in
 `personen` staat.
 
 Er geldt ook een wachttijd van een minuut per persoon. Twee keer op de knop
-tikken levert dus één mail op — bewust, want een tweede mail maakt de code en de
-link uit de eerste ongeldig. Tot 0.95.0 glipten twee tikken op hetzelfde moment
-er toch door; sinds 0.95.1 beslist de databank wie eerst was.
+tikken levert dus één mail op.
 
-**Een link die niet meer werkt.** Elke link is eenmalig en vervalt na een uur.
-Een fout daarover verschijnt nu op het aanmeldscherm in plaats van stilzwijgend
-het formulier opnieuw te tonen.
+**Een link die niet meer werkt.** Elke link is eenmalig en vervalt na een half uur.
 
 ## Nakijken of alles loopt (sinds 0.48.0)
 
-Het tabblad *Logboek* toont bovenaan elke geplande taak met haar laatste run, ook
-de ping die Supabase wakker houdt, en daaronder wat er gebeurde. Wat aandacht
+Het tabblad *Logboek* toont bovenaan elke geplande taak met haar laatste run, en daaronder wat er gebeurde. Wat aandacht
 vraagt, blijft staan onder *Enkel open* tot iemand het afvinkt.
 
 ## Gekende fouten
@@ -816,13 +614,12 @@ Voorbeeld: `gent`, op `gent.clubassist.org`. De code is één woord, kleine lett
    - Vanaf de tweede club moet **elk** adres in `src/clubs.js` staan, ook elk adres van de eerste club: een onbekend
      adres toont niets meer.
 4. **Cloudflare**: Workers & Pages → `teamassist` → Settings → Domains & Routes → *Custom domain* → `gent.clubassist.org`.
-5. **Supabase**: Authentication → URL Configuration → *Redirect URLs* → `https://gent.clubassist.org/**`.
-6. De beheerder van de club meldt zich aan op `https://gent.clubassist.org`. De berichten gaan bij een nieuwe club
+5. De beheerder van de club meldt zich aan op `https://gent.clubassist.org`. De berichten gaan bij een nieuwe club
    naar het testadres tot die beheerder ze openzet.
-7. Enkel als de club de woensdaglijst wil: Email Routing → `vbl-gent@clubassist.org` → *Send to a Worker*.
-8. Enkel als ze de externe API wil: een secret `EXTERN_API_SLEUTEL_GENT`.
+6. Enkel als de club de woensdaglijst wil: Email Routing → `vbl-gent@clubassist.org` → *Send to a Worker*.
+7. Enkel als ze de externe API wil: een secret `EXTERN_API_SLEUTEL_GENT`.
 
-**Gedeeld door alle clubs**: de aanmeldmails van Supabase, de honderd mails per dag van Resend, de grenzen van
+**Gedeeld door alle clubs**: de honderd mails per dag van Resend, de grenzen van
 Cloudflare, en de secrets voor meldingen, bondaccounts en rijtijden. Het gratis plan van Cloudflare kent vijf
 uurwerken per account en tien databanken.
 

@@ -423,12 +423,12 @@ test('hoogstens tien toestellen met meldingen: het oudste gaat weg, en nooit dat
 // --- wie bij Supabase aangemeld was ------------------------------------------------------
 
 const SUPA = { env: { SUPABASE_URL: 'https://p.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'pk' } };
-const claims = (sub, email) => async () => new Response(JSON.stringify({ access_token: `a.${b64({ sub, email })}.c`, refresh_token: 'r2' }));
+const claims = (sub, email, amr) => async () => new Response(JSON.stringify({ access_token: `a.${b64({ sub, email, amr })}.c`, refresh_token: 'r2' }));
 
 test('wie aangemeld was, blijft dat: de oude cookie wordt één keer omgeruild', async () => {
   const z = zetKlaar(SUPA);
   z.s.exec(`INSERT INTO accounts (sub, persoon_id, email, eerste_aanmelding) VALUES ('supa-1', 'mia', 'mia@x.be', '2026-09-01 10:00:00')`);
-  z.stand.supa = claims('supa-1', 'Mia@x.be');
+  z.stand.supa = claims('supa-1', 'Mia@x.be', [{ method: 'otp', timestamp: 1 }]);
   const b = z.browser();
   b.potje.set('ta_sessie', encodeURIComponent('a/b=c'));
   const uit = await b.vraag('/api/sessie/vernieuw', {});
@@ -447,11 +447,12 @@ test('omruilen kan enkel voor een account dat hier al bestond, met het adres van
     'ander account': ['supa-2', 'mia@x.be'],
     'vorig adres': ['supa-3', 'oud@x.be'],
     leeg: [undefined, undefined],
+    'met een wachtwoord': ['supa-1', 'mia@x.be', [{ method: 'otp' }, { method: 'password', timestamp: 1 }]],
   };
-  for (const [wat, [sub, email]] of Object.entries(gevallen)) {
+  for (const [wat, [sub, email, amr]] of Object.entries(gevallen)) {
     const z = zetKlaar(SUPA);
     z.s.exec(`INSERT INTO accounts (sub, persoon_id, email) VALUES ('supa-1', 'mia', 'mia@x.be'), ('supa-2', 'fay', 'fay@x.be'), ('supa-3', 'baas', 'oud@x.be')`);
-    z.stand.supa = claims(sub, email);
+    z.stand.supa = claims(sub, email, amr);
     const b = z.browser();
     b.potje.set('ta_sessie', 'r1');
     assert.equal((await b.vraag('/api/sessie/vernieuw', {})).status, 401, wat);

@@ -40,6 +40,9 @@ export async function zetOver({ db, env, request }, fetcher = fetch) {
   } catch {
     return { soort: 'storing' };
   }
+  // De app werkte zonder wachtwoorden. Bestaat er toch een, dan zette iemand het rechtstreeks bij
+  // Supabase, en dat kan een ander zijn dan wie de mails van dat adres leest (0.95.1).
+  if ([claims.amr].flat().some((m) => (m?.method ?? m) === 'password')) return { soort: 'ongeldig' };
   const persoon = await db
     .prepare(
       `SELECT p.id, lower(p.email) AS email FROM accounts a JOIN personen p ON p.id = a.persoon_id

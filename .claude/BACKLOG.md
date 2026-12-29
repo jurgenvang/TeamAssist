@@ -21,11 +21,12 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.96.0 (aanmelden zonder Supabase, minder lezen)** — klaar, nog niet op `main`. Eerst: de afzender nakijken en een testbericht laten aankomen, want de app stuurt de aanmeldcode nu zelf; dan
+  `migratie-0.96.0.sql` en `schema-controle.sql`. Daarna: in Supabase nieuwe accounts uitzetten, en na een maand het project en de vijf secrets weg (README, *Overstappen van Supabase*).
 - **0.95.2 (zwart scherm, meldingen aanzetten)** — staat op `main`. Geen SQL. Nog: de app van het beginscherm halen, in Safari openen, wachten tot ze er staat en opnieuw
   toevoegen; dan aanmelden met de code en meldingen aanzetten. Lukt dat niet, dan staat de stap in het logboek (*meldingen aanzetten mislukt*).
 - **0.95.1 (aanmelden, geen internet, vier gaten)** — staat op `main`. Geen SQL. Nog: op een echte iPhone aanmelden in
-  de app op het beginscherm, met de code. In Supabase: de link en de code uit *Change Email Address* en *Reset Password* halen (README, *Sjablonen die de app niet
-  gebruikt*), en naar keuze de code in het onderwerp zetten (*De code in de mail*).
+  de app op het beginscherm, met de code. De sjablonen bij Supabase hoeven niet meer: vervalt met 0.96.0.
 - **0.95.0 (senioren zonder account, één keer vragen wat ontbreekt)** — staat op `main`. Geen SQL. Nog: op een eigen iPhone kijken of *Meldingen aanzetten* ook vanuit *Nog even aanvullen* lukt.
 - **0.94.0 (het wedstrijdverloop)** — staat op `main`. Geen SQL. Nog: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
 - **0.93.0 (doorloop van de backlog: S43 tot S64, C42 tot C45, C48 tot C52)** — SQL uitgevoerd, staat op `main`. Naar keuze: mails via Cloudflare (README).
@@ -36,7 +37,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
   staat op beide plaatsen en is getest met een lege lijst (28 december 2026).
 - **0.88.1 (handleiding, nieuw adres van openrouteservice)** — staat op `main`. Geen SQL.
 - **0.88.0 (alles in één versie)** — SQL uitgevoerd, staat op `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
-  Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, `SUPABASE_SECRET_KEY`, de webhook van
+  Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, de webhook van
   Resend met `RESEND_WEBHOOK_SECRET`, een dienst die `/api/gezond` opvraagt, de kalender op de clubwebsite.
 - **0.87.0** — SQL uitgevoerd, staat op `main`. Nog: de eerste dag per ploeg nakijken bij *Zaalbeheer → Begin van de trainingen*.
 - **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
@@ -51,7 +52,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 - **0.80.0 (gsm-nummers en berichten)** — nakijken bij *Ploegen → Spelers*. Staat de privacyverklaring al gepubliceerd, zeg de leden dan dat ze
   wijzigde: de begeleiding ziet nu gsm-nummers. Geen SQL.
 - **0.79.0 (verplaatste wedstrijd)** — niets te doen; pas te zien als de bond een wedstrijd wijzigt. Geen SQL.
-- **0.78.0 (nieuw adres)** — `leuvenbears.clubassist.org` toevoegen bij Cloudflare en Supabase, daar aanmelden en bij *Configuratie →
+- **0.78.0 (nieuw adres)** — `leuvenbears.clubassist.org` toevoegen bij Cloudflare, daar aanmelden en bij *Configuratie →
   Instellingen → Adres van de app* de knop kiezen (stappen in `README.md`, *De app naar een ander adres*). Geen SQL.
 - **0.77.1 (testbericht)** — twee keer na elkaar *Testbericht sturen*: komen er twee meldingen? Daarna *Uitzetten* en weer aan. Geen SQL.
 - **0.77.0 (ledenbestand)** — na het live zetten: *Personen → Ledenbestand* downloaden, één rij aanpassen in Excel, bewaren als CSV en
@@ -240,27 +241,27 @@ de online backlog. Wat bewezen stuk was en klein, zit al in 0.95.1: S65, S66, S6
 oproep per rol, contrast, het toetsenbord in het naammenu en de panelen.
 
 Vóór er leden uitgenodigd worden (M14):
-- **M19 Aanmelden in eigen beheer, zonder Supabase.** Must, M tot L, met SQL (`sessies`, `aanmeldcodes`). Gevonden: onze grenzen (hoeveel mails, wie mag aanmelden) gelden enkel in de eigen
-  route, niet bij Supabase zelf. De uitleg staat onderaan in de online backlog (*Beveiliging in detail*), want deze repository is publiek. De Worker kan zelf een code en een link maken: de bouwstenen
-  bestaan (`emailCode`, `antwoordlink.js`, `neemBeurt`, de mailteller). Dan vervalt ook M8 (pauzeren, 25 dollar per maand), staat de code in het onderwerp en in de taal van het lid, is er één verwerker
-  minder (GDPR), en vraagt een tweede club geen instellingen bij Supabase. Sessie: cookie met 32 willekeurige bytes, in de databank enkel de SHA-256; wie aangemeld is, blijft dat. Nadeel: aanmelden is
-  dan onze eigen verantwoordelijkheid. Lichter alternatief: Supabase houden, maar nieuwe accounts en de mails enkel nog via de Worker. **Aanbeveling: eigen beheer.**
-- **M20 De databank minder laten lezen.** Must, M, met SQL (indexen). Gemeten met een volle club (1.093 personen, 2.212 trainingen, 16.128 aanwezigheden, 27.325 berichten): de app openen leest 2.870 rijen
-  voor een ouder; de geplande taken samen 576.662 per dag. Gratis mag 5 miljoen per dag. Daarboven werkt geen enkele query meer tot middernacht UTC, ook aanmelden niet. Dat is na ongeveer 1.500 keer openen,
-  en op de dag dat iedereen uitgenodigd wordt kan dat. Zwaar: `aanwezigheden` per ploeg zonder index (16.128 rijen telkens een coach zijn ploeg opent), vrije taken in de agenda (2.198), *Aandacht* (43.462),
-  *Logboek* (58.461), en elk uur de langere afwezigheden (alles, ook zonder periode). Voorstel: indexen op `aanwezigheden (team_guid, seizoen)`, `wedstrijdtaken` en `logboek`; de uurtaak enkel als er periodes
-  zijn; `laatste_aanmelding` hoogstens één keer per uur; één startoproep in plaats van zeven. Het betalende plan van Cloudflare (voorstel aan het bestuur) neemt de grens ook weg.
+- **M19 Aanmelden in eigen beheer, zonder Supabase. Gebouwd in 0.96.0.** `sessies` en `aanmeldcodes`, enkel afdrukken (SHA-256), nooit in een backup. Een code hoort bij de browser die ze vroeg
+  (`poging`), een half uur, één keer, vijf pogingen; de link vraagt in een andere browser een klik. Cookie `__Host-ta`, 400 dagen. Wie bij Supabase aangemeld was, wordt één keer omgezet
+  (`overzetten.js`), enkel voor een gekend account en nooit na een wachtwoord. Vertrekt de mail niet, dan een melding op het toestel van de IT-beheerders. Eraf na het sluiten van Supabase:
+  `overzetten.js`, `accountswissen.js` en `supabase_url` in `/api/config`. M8 (Supabase pauzeert) vervalt.
+- **M20 De databank minder laten lezen. Gebouwd in 0.96.0.** Volle club, voor en na: openen als ouder 2.918 → 472, coach 691 → 263, official 1.438 → 1.010; *Aandacht* 43.462 → 5.347; *Logboek* 58.461 → 22.176;
+  een ploeg bij *Trainingen* 17.571 → 3.135; de geplande taken 576.662 → 136.683 per dag. Vier indexen. Een ouder kan zo een 10.500 keer per dag openen voor de gratis grens, tegen 1.500 vroeger.
 
 Beveiliging, niet dringend:
-- **S68 Tweede bundel.** M, geen SQL. Vijftien punten, geen ervan dringend: bericht bij een gewijzigd adres, een nieuwe beheerrol of een nieuwe backupsleutel, strenger nakijken wat binnenkomt,
-  grenzen op grootte en aantal, een agendalink uitzetten (nu enkel vernieuwen), `brusselDatum()` in vijf bestanden. De lijst staat onderaan in de online backlog, bij *Beveiliging in detail*.
-- **S69 Waar ben je aangemeld?** S, samen met M19. Een lijst van toestellen bij *Mijn gegevens*, met afmelden op een ander toestel (gsm kwijt).
-- **S83 Acties van Jurgen.** S. `main` beschermen op GitHub (enkel met groene tests), de twee sjablonen bij Supabase (tot M19 er is), nakijken of een mail bij Gmail SPF, DKIM en DMARC haalt.
+- **S68 Tweede bundel. Gebouwd in 0.96.0.** Bericht op het oude adres bij een wijziging door de club; bericht aan elke clubbeheerder bij een beheerrol of een nieuwe backupsleutel; *Wie raakt niet binnen?* vervangt nooit
+  het adres van iemand met zo'n rol; de woensdaglijst enkel met een bewezen afzender (DMARC of DKIM, `isEcht`); grenzen op grootte (`leesJson`, Excel, ophalen) en aantal (hulp, meelezen, problemen, wachtlijst);
+  geen adres of tekst in het logboek als berichten uit staan; instellingen met een vorm (`VORMEN`); de Belgische dag overal; de lidkaart enkel voor wie in de ploeg zit; *Link uitzetten*; GitHub-acties vastgezet op
+  een commit; een fiche geeft enkel door wat ze toont. Bewust niet: HSTS voor alle subdomeinen, want dat raakt ook wat niet van de app is.
+- **S69 Waar ben je aangemeld? Gebouwd in 0.96.0.** Bij *Mijn gegevens*: de toestellen, met afmelden op afstand. De meldingen op dat toestel stoppen mee.
+- **Tip op het aanmeldscherm. Gebouwd in 0.96.0** (gevraagd door Jurgen, 29 december 2026): op een iPhone in Safari eerst op het beginscherm zetten, in een andere browser of in het venster van een andere app verdergaan in
+  Safari of Chrome. Enkel waar het telt, met `plaats()` in `aanmelden.js`.
+- **S83 Acties van Jurgen.** S. `main` beschermen op GitHub (enkel met groene tests), nakijken of een mail bij Gmail SPF, DKIM en DMARC haalt.
 - Te beslissen, laag: een ouder blijft namens een kind handelen, ook na zijn 18 jaar (`magNamens()`). Voorstel: zo laten, met een knop voor het meerderjarige kind.
 
 Gebruiksgemak:
 - **S70 Een gezin ziet elke activiteit één keer.** M, geen SQL. Nu staat dezelfde activiteit er per gezinslid; een ouder met twee kinderen schuift 6.420 px (acht schermen) voor elf dagen. Eén kaart met een regel per persoon, en compact zodra iedereen antwoordde.
-- **S71 Fouten in gewone woorden, met *Opnieuw proberen*.** S, geen SQL. Nu staat er *interne fout* of *Dat lukte niet (502)* op een 45-tal plaatsen, en nergens een knop. Een app op het beginscherm heeft geen herlaadknop. Eén plaats: `api.js`.
+- **S71 Fouten in gewone woorden, met *Opnieuw proberen*. Gebouwd in 0.96.0.** `api()` geeft altijd `body.fout` in gewone woorden; de balk van *Geen internet* zegt ook dat iets niet opgehaald kon worden, met de knop.
 - **S72 De app opent meteen.** Gebouwd in 0.95.2, vroeger dan gepland. M, geen SQL. `sw.js` vraagt elk bestand eerst aan het net: op 3G duurt het 11 seconden, en op wifi zonder internet blijft het hangen. Per versie één volledige set op het toestel, meteen openen, en de nieuwe versie klaarzetten voor de volgende keer.
 - **S73 Beheer vindt sneller zijn weg.** M, geen SQL. Negen knoppen over drie rijen op een telefoon: één keuzelijst, in groepen. Op een computer springt alles opzij tussen *Personen* (74rem) en de andere schermen (58rem). *Configuratie* opent met twee lange delen open.
 - **S74 Het scherm van de coach.** S, geen SQL. De eerste activiteit staat onder een stapel knoppen, met drie links per kaart. De knoppen op één rij, de rest achter *Meer*.
@@ -285,7 +286,7 @@ Nieuwe functies. Vergeleken met Spond, TeamSnap en Twizzit, en met wat Basketbal
 - **C60 Vrije zaaluren tonen** bij een losse of verplaatste training. S, geen SQL. Nu kiest de coach eerst, en waarschuwt de app achteraf.
 - **C61 Aanmelden met Face ID of vingerafdruk.** M, met SQL, pas na M19.
 
-Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96.0** = M19, M20, S68, S69 en S71 (S72 kwam al in 0.95.2), vóór de uitnodigingen, met één SQL-bestand. **0.97.0** = S70, S73 tot en met S76, S78 tot en met S80, S82, C54 en C55, zonder SQL. S77 en S81 tegen april 2027. De rest naar keuze.
+Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96.0** = M19, M20, S68, S69 en S71 (S72 kwam al in 0.95.2), vóór de uitnodigingen, met één SQL-bestand: gebouwd. **0.97.0** = S70, S73 tot en met S76, S78 tot en met S80, S82, C54 en C55, zonder SQL. S77 en S81 tegen april 2027. De rest naar keuze.
 
 ### Klaar om te bouwen
 - **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
@@ -778,6 +779,7 @@ YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.96.0 | M19: aanmelden in eigen beheer, zonder Supabase, met één keer omzetten van wie aangemeld was. S69: waar ben je aangemeld. M20: de databank leest minder (ouder 2.918 → 472 rijen per keer openen, de taken 576.662 → 136.683 per dag). S68: vijftien punten beveiliging. S71: fouten in gewone woorden met *Opnieuw proberen*. Op het aanmeldscherm een tip voor iPhone en ingebouwde browsers. Migratie: `migratie-0.96.0.sql`. 1821 tests. |
 | 0.95.2 | Gemeld door Jurgen (29 december 2026): de app bleef volledig zwart en meldingen aanzetten lukte niet. S72: `sw.js` houdt per versie één volledige set op het toestel, nagekeken met controlegetallen, en opent de app daarvan; tot dan ging elk bestand eerst naar het net, zonder grens in tijd. Een nieuwe versie neemt over bij de volgende start (`public/js/schil.js`). De service worker is meteen klaar in plaats van na vijftig bestanden, en aanzetten begint altijd met een nieuwe inschrijving. Het icoon staat vooraan en op de vaste plaats. Nagespeeld in `tools/nazicht-schil.mjs`. Geen SQL. |
 | 0.95.1 | Gemeld door Jurgen (29 december 2026): opnieuw aanmelden in de app op zijn iPhone lukte niet goed. S65: het aanmeldscherm in twee stappen, de code eerst, één mail per minuut, vijf per uur en twaalf per dag, met een atomische beurt (`neemBeurt`); eerder gebruikte adressen als suggestie (`teamassist.adressen`, enkel op het toestel); afmelden enkel op dit toestel. S66: *Geen internet* zodra het net wegvalt. S67: `?seizoen=` enkel nog voor een beheerder, aan de voordeur (`bouwContext`); gsm-nummers enkel in het huidige seizoen; elke lezing van de volledige backup in het logboek; een aanmelding met een wachtwoord wordt geweigerd (`amr` in het token). Een storing staat er niet meer als 'er is niets' (`ploegen.js`, `mededeling-beheer.js`, `thuisdag.js`), en knoppen, vinkjes en filters zijn groter op een telefoon. Geen SQL. 1832 tests. |
 | 0.95.0 | Het verloop van de senioren zonder eigen account (T25, C53), en *Nog even aanvullen* (C47): één keer per toestel vragen naar het gsm-nummer, de keuze over foto's en meldingen, enkel wat ontbreekt. Bijgehouden op het toestel, niet in de databank. Geen SQL. 1804 tests. |

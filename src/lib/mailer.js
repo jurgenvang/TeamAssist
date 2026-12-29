@@ -12,8 +12,8 @@
 // daar niet, dan vertrekt dezelfde mail via Resend, zolang die sleutel er is.
 
 /**
- * Het antwoord van Resend. `gebruikt`: hoeveel mails er vandaag al weg zijn, ook die
- * van Supabase. Dat staat er enkel bij op het gratis plan.
+ * Het antwoord van Resend. `gebruikt`: hoeveel mails er vandaag al weg zijn, ook wat
+ * buiten de app om vertrok. Dat staat er enkel bij op het gratis plan.
  */
 async function lees(antwoord) {
   if (!antwoord.ok) {

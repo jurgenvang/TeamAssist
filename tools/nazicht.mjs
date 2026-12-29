@@ -647,7 +647,8 @@ for (const t of tabs) {
     // Wie raakt niet binnen (0.68.0): hulp vragen op het aanmeldscherm, en dan koppelen.
     const c = await b.newContext({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' }); const q = await c.newPage();
     q.on('pageerror', (e) => fouten.push(`aanmelden: ${e.message}`));
-    await q.route('**/api/sessie/vernieuw', (r) => r.fulfill({ status: 401, json: { fout: 'aanmelden vereist' } }));
+    // De proefserver kent iedereen als aangemeld. Hier niet: enkel wat ook zonder aanmelding antwoordt, gaat door.
+    await q.route('**/api/**', (r) => (/\/api\/(config|aanmeldhulp)/.test(r.request().url()) ? r.continue() : r.fulfill({ status: 401, json: { fout: 'aanmelden vereist' } })));
     await q.route('**/api/aanmeldlink', (r) => r.fulfill({ json: { boodschap: 'Is dat adres bij ons bekend, dan is er een link onderweg. Ze blijft een uur geldig.' } }));
     await q.goto(`http://localhost:${poort}/`); await q.waitForSelector('#aanmelden:not([hidden])');
     for (const [adres, naam] of [['niels.nieuw@voorbeeld.be', 'Niemand Niels'], ['iemand.met.een.heel.lang.adres@sportclub-voorbeeld.be', 'Oma Van Lena'], ['cora@x.be', 'Cora']]) {
