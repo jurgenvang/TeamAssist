@@ -760,6 +760,17 @@ ul.lijst li.fout b { color: var(--accent); }
    duim, en enkel de gekozen knop kleurt. */
 .wed-acties { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
 .wed-acties button { width: auto; margin: 0; }
+/* Eén kaart voor het gezin (S70, 0.97.0): een regel per persoon */
+.gezinsrijen { margin-top: .5rem; border-top: 1px solid var(--lijn); }
+.gezinsrij { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid var(--lijn); }
+.gezinsrij > .voor-label { flex: 0 0 auto; max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gezinsrij > div { flex: 1; min-width: 0; }
+.gezinsrij:has(.afwezig-vorm) { flex-wrap: wrap; }
+.gezinsrij:has(.afwezig-vorm) > div { flex-basis: 100%; }
+.gezinsrij .afwezig-vorm > * { max-width: 100%; }
+.gezinsrij .wed-acties, .gezinsrij .antwoordregel, .gezinsrij .vast, .gezinsrij .klein { margin: 0; }
+.antwoordregel { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; margin: .5rem 0 0; font-size: .85rem; color: var(--gedempt); }
+.antwoordregel button { min-height: 40px; margin: 0; }
 #losblok { margin: .6rem 0 1rem; }
 :is(#lostraining, #actnieuw, #clubactnieuw) { width: auto; margin: 0; }
 /* Hoe laat ter plaatse (0.82.0): valt op, maar is geen vraag en dus geen kleur. */
@@ -780,6 +791,16 @@ ul.lijst li.fout b { color: var(--accent); }
 .keuze:disabled { opacity: .5; }
 .vast { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin-top: .5rem; font-size: .82rem; color: var(--gedempt); }
 .vast-knoppen { display: flex; flex-wrap: wrap; gap: .8rem; }
+/* Wat zelden nodig is, achter Meer (S74): open staat het op een eigen regel eronder. */
+.kaartmeer > summary { cursor: pointer; font-size: .8rem; text-decoration: underline; text-underline-offset: 2px; }
+.kaartmeer[open] { flex-basis: 100%; }
+/* Boven het programma van een ploeg: twee knoppen op één rij, wat opengaat krijgt de volle breedte. */
+.programmaknoppen { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin: 0 0 1rem; }
+.programmaknoppen > details > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--inkt); border-radius: 6px; font-weight: 500; cursor: pointer; list-style: none; }
+.programmaknoppen > details > summary::-webkit-details-marker { display: none; }
+.programmaknoppen > details > summary::after { content: '▾'; margin-left: .4rem; color: var(--gedempt); }
+.programmaknoppen > details[open] { flex-basis: 100%; }
+#selectietelling[data-teveel='1'] { color: var(--amber-tekst); font-weight: 600; }
 .vast-knoppen a, .vast-knoppen button { font-size: .8rem; color: var(--gedempt); background: none; border: 0; padding: 0;
   margin: 0; width: auto; text-decoration: none; }
 .aangeduid-merk { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
@@ -1317,6 +1338,7 @@ body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
   .wed-meta a { display: inline-flex; align-items: center; min-height: 36px; }
   .wed-meta .blad { border: 0; text-decoration: underline; text-underline-offset: 2px; }
   .vast-knoppen { gap: 0 1.1rem; }
+  .kaartmeer > summary { display: inline-flex; align-items: center; min-height: 40px; }
   .vast-knoppen button, .vast-knoppen a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: underline; text-underline-offset: 2px; }
   button.alslink { min-height: 32px; }
   .teller button.alslink { min-height: 36px; }

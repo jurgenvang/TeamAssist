@@ -443,6 +443,7 @@ const uitproberen = async () => {
 const deel = async (naam) => { await p.click(`#ploegdelen [data-deel="${naam}"]`); await p.waitForTimeout(500); };
 // Een losse training (0.83.0): in een zaal, op een uur dat ze niet vrij is.
 const losseTraining = async () => {
+  if (await p.isVisible('#losblok > summary') && !(await p.isVisible('#lostraining'))) await p.click('#losblok > summary');
   if (!(await p.isVisible('#lostraining'))) { console.log('  geen losse training mogelijk'); return; }
   await p.click('#lostraining'); await p.waitForTimeout(200);
   await foto('losse-training');
@@ -467,6 +468,8 @@ const trainingWijzigen = async () => {
   await p.click('#ploeginstellingenbewaren'); await p.waitForTimeout(400);
   console.log(`    instellingen: ${await p.$eval('#instellingenmelding', (x) => x.innerText)}`);
   await deel('programma');
+  // Achter Meer (0.97.0).
+  await p.$$eval('#programmalijst .kaartmeer', (x) => x.forEach((d) => { d.open = true; }));
   const knoppen = await p.$$('#programmalijst [data-training-wijzigen]');
   console.log(`  trainingen te wijzigen: ${knoppen.length}`);
   if (!knoppen.length) return;

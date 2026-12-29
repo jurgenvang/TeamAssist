@@ -32,8 +32,9 @@ export function activiteitKaart(soort, a, { knop = true, wijzigen = false, nota 
     uitslag: a.uitslag,
     toestand: gaatNietDoor(a) || a.bij_bond === 0 ? 'weg' : null,
     inhoud: statusRegel(a) + bond + eigen + (gaatNietDoor(a) || a.bij_bond === 0 ? '' : extra) + notaRegel(a),
+    // Eén knop op de kaart, de rest achter Meer (S74, 0.97.0): drie links per kaart lazen als een lijst.
     acties: knop
-      ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${wijzigen ? `<button type="button" data-training-wijzigen="${a.id}">Afgelasten of verplaatsen</button>` : ''}${nota ? `<button type="button" data-nota="${soort}" data-id="${a.id}">${a.nota ? 'Nota wijzigen' : 'Nota toevoegen'}</button>` : ''}</span></div>${nota ? '<div data-notavak hidden></div>' : ''}${wijzigen ? '<div data-wijzigvak hidden></div>' : ''}${onder}`
+      ? `<div class="vast"><span class="vast-knoppen"><button type="button" data-aanwezigheid="${soort}" data-id="${a.id}">Aanwezigheid${soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${wijzigen || nota ? `<details class="kaartmeer"><summary>Meer</summary><span class="vast-knoppen">${wijzigen ? `<button type="button" data-training-wijzigen="${a.id}">Afgelasten of verplaatsen</button>` : ''}${nota ? `<button type="button" data-nota="${soort}" data-id="${a.id}">${a.nota ? 'Nota wijzigen' : 'Nota toevoegen'}</button>` : ''}</span></details>` : ''}</span></div>${nota ? '<div data-notavak hidden></div>' : ''}${wijzigen ? '<div data-wijzigvak hidden></div>' : ''}${onder}`
       : '',
   });
 }
@@ -88,6 +89,28 @@ export function samenvatting(spelers) {
 }
 
 let spelers = [];
+let selectie = null;
+
+/** Zoveel spelers laat de bond toe op het wedstrijdblad. */
+export const HOOGSTENS_OP_BLAD = 12;
+
+/** 'al 3 van de 5 keer erbij' (S79, 0.97.0): de coach verdeelt zelf, de app telt. */
+export const beurtTekst = (id, { van = 0, keer = {} } = {}) => (van ? `al ${keer[id] ?? 0} van de ${van} keer erbij` : '');
+
+/** Wat verandert er tegenover wat bewaard is? */
+export function selectieVerschil(had, nu) {
+  return { bij: nu.filter((id) => !had.includes(id)), weg: had.filter((id) => !nu.includes(id)) };
+}
+
+/** Hoeveel er aangevinkt zijn, met een waarschuwing boven twaalf. Tegenhouden doet de app niet: een oefenwedstrijd kan met meer. */
+export const telTekst = (n) => `${n === 1 ? '1 speler' : `${n} spelers`} gekozen.${n > HOOGSTENS_OP_BLAD ? ` Op het wedstrijdblad van de bond mogen er hoogstens ${HOOGSTENS_OP_BLAD}.` : ''}`;
+
+const gekozen = () => [...el('selectielijf').querySelectorAll('input:checked')].map((i) => i.value);
+const tekenTelling = () => {
+  const n = gekozen().length;
+  el('selectietelling').textContent = telTekst(n);
+  el('selectietelling').dataset.teveel = n > HOOGSTENS_OP_BLAD ? '1' : '0';
+};
 
 const melding = (uit) => toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
 
@@ -126,17 +149,22 @@ export async function toonAanwezigheid(soort, activiteitId) {
   // Selectie: enkel bij een wedstrijd waar de ploeg selecteert.
   if (soort === 'wedstrijd' && b.selectie?.aan && b.mag.selectie) {
     el('selectieblok').hidden = false;
-    el('selectiestatus').textContent = b.selectie.gepubliceerd
-      ? 'Gepubliceerd: elke speler kreeg bericht en ziet het in Mijn agenda. Wijzig je nog iets, publiceer dan opnieuw.'
+    selectie = b.selectie;
+    // Eens gepubliceerd geldt elke wijziging meteen (S80, 0.97.0): dan is er nog één knop.
+    el('selectiepubliceren').hidden = selectie.gepubliceerd;
+    el('selectiebewaren').classList.toggle('stil', !selectie.gepubliceerd);
+    el('selectiestatus').textContent = selectie.gepubliceerd
+      ? 'Gepubliceerd: elke speler kreeg bericht en ziet het in Mijn agenda. Wijzig je nog iets, dan krijgt enkel wie erbij komt of wegvalt bericht.'
       : 'Klad: enkel de begeleiding ziet dit tot je publiceert.';
     el('selectielijf').innerHTML = b.spelers
       .map(
         (s) => `<label class="vinkregel">
           <input type="checkbox" value="${veilig(s.id)}" ${b.selectie.geselecteerd.includes(s.id) ? 'checked' : ''}>
-          <span>${veilig(s.voornaam)} ${veilig(s.achternaam)} <span class="klein">${veilig(antwoordTekst(s))}</span></span>
+          <span>${veilig(s.voornaam)} ${veilig(s.achternaam)} <span class="klein">${veilig([antwoordTekst(s), beurtTekst(s.id, b.selectie)].filter(Boolean).join(' · '))}</span></span>
         </label>`
       )
       .join('');
+    tekenTelling();
   }
 
   // Taken (T1): enkel bij een wedstrijd, en enkel als er taakslots bestaan.
@@ -222,6 +250,16 @@ export function koppelAanwezigheid() {
     else if (knop.dataset.uitsluiten) sluitUit(rij, knop);
   });
   el('iedereenaanwezig').addEventListener('click', iedereen);
+  el('selectielijf').addEventListener('change', tekenTelling);
+}
+
+/** De keuzelijst bij een taak: de ouders van de ploeg eerst, met hoe vaak iemand dit seizoen al een taak had. */
+export function kandidaatOpties(kandidaten) {
+  const optie = (p) => `<option value="${veilig(p.id)}">${veilig(p.voornaam)} ${veilig(p.achternaam)}${p.keer ? ` (al ${p.keer} keer)` : ''}</option>`;
+  const groep = (naam, lijst) => (lijst.length ? `<optgroup label="${naam}">${lijst.map(optie).join('')}</optgroup>` : '');
+  const ouders = kandidaten.filter((p) => p.ouder);
+  if (!ouders.length) return kandidaten.map(optie).join('');
+  return groep('Ouders van deze ploeg', ouders) + groep('Andere leden', kandidaten.filter((p) => !p.ouder));
 }
 
 async function toonTaken(soort, activiteitId) {
@@ -261,11 +299,10 @@ async function toonTaken(soort, activiteitId) {
     .join('');
 
   // De kandidatenlijst is elk actief clublid — zo is T1 uitgeklaard, geen
-  // beperking tot ouders van spelers in dat team.
+  // beperking tot ouders van spelers in dat team. Zij staan wel bovenaan, wie het
+  // minst deed eerst (S79, 0.97.0).
   const personen = await api(`/api/admin/wedstrijdtaken/kandidaten?wedstrijd_id=${activiteitId}`);
-  const opties = (personen.body?.kandidaten ?? [])
-    .map((p) => `<option value="${veilig(p.id)}">${veilig(p.voornaam)} ${veilig(p.achternaam)}</option>`)
-    .join('');
+  const opties = kandidaatOpties(personen.body?.kandidaten ?? []);
 
   for (const keuze of el('taaklijf').querySelectorAll('[data-taak-keuze]')) {
     const taakId = Number(keuze.dataset.taakKeuze);
@@ -293,19 +330,33 @@ async function toonTaken(soort, activiteitId) {
 
 export async function bewaarSelectie() {
   if (!huidigeActiviteit || huidigeActiviteit.soort !== 'wedstrijd') return;
-  const ids = [...el('selectielijf').querySelectorAll('input:checked')].map((i) => i.value);
+  const ids = gekozen();
+  if (selectie?.gepubliceerd) {
+    const { bij, weg } = selectieVerschil(selectie.geselecteerd, ids);
+    if (!bij.length && !weg.length) return toon('selectiemelding', 'Er is niets veranderd.');
+    const namen = (lijst) => lijst.map((id) => spelers.find((s) => s.id === id)).filter(Boolean).map((s) => `${s.voornaam} ${s.achternaam}`).join(', ');
+    const zinnen = [bij.length && `Komt erbij: ${namen(bij)}.`, weg.length && `Valt weg: ${namen(weg)}.`].filter(Boolean).join(' ');
+    if (!(await bevestig(`${zinnen} Enkel zij krijgen bericht.`, { ja: 'Wijzigen' }))) return;
+  }
   const uit = await api('/api/admin/selectie', 'POST', { wedstrijd_id: huidigeActiviteit.id, persoon_ids: ids });
   if (uit.status !== 200) {
     melding(uit);
     return;
   }
   await toonAanwezigheid('wedstrijd', huidigeActiviteit.id);
-  toon('selectiemelding', `Bewaard: ${ids.length === 1 ? '1 speler' : `${ids.length} spelers`}.${uit.body.gepubliceerd ? ' De selectie was al gepubliceerd: publiceer opnieuw om iedereen te verwittigen.' : ''}`);
+  toon('selectiemelding', `Bewaard: ${ids.length === 1 ? '1 speler' : `${ids.length} spelers`}.${uit.body.verwittigd ? ` ${uit.body.verwittigd === 1 ? 'Eén speler krijgt' : `${uit.body.verwittigd} spelers krijgen`} bericht.` : ''}`);
 }
 
 export async function publiceerSelectie() {
   if (!huidigeActiviteit || huidigeActiviteit.soort !== 'wedstrijd') return;
-  if (!(await bevestig('Deze selectie publiceren? Elke speler krijgt bericht of hij erbij is.', { ja: 'Publiceren' }))) return;
+  // Publiceren gaat over wat bewaard is: wat je net aanvinkte, hoort daarbij.
+  const ids = gekozen();
+  if (!(await bevestig(`Deze selectie van ${ids.length === 1 ? '1 speler' : `${ids.length} spelers`} publiceren? Elke speler krijgt bericht of hij erbij is.${ids.length > HOOGSTENS_OP_BLAD ? ` Let op: op het wedstrijdblad mogen er hoogstens ${HOOGSTENS_OP_BLAD}.` : ''}`, { ja: 'Publiceren' }))) return;
+  const { bij, weg } = selectieVerschil(selectie?.geselecteerd ?? [], ids);
+  if (bij.length || weg.length) {
+    const eerst = await api('/api/admin/selectie', 'POST', { wedstrijd_id: huidigeActiviteit.id, persoon_ids: ids });
+    if (eerst.status !== 200) return melding(eerst);
+  }
   const uit = await api('/api/admin/selectie/publiceren', 'POST', { wedstrijd_id: huidigeActiviteit.id });
   if (uit.status !== 200) {
     melding(uit);

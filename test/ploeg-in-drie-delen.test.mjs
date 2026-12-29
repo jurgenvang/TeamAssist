@@ -122,7 +122,7 @@ test('het programma krijgt per activiteit de antwoorden, zonder inactieve leden 
     UPDATE teams SET opgave_toegelaten_wedstrijd = 0`);
   const b = (await k.doe(trainingenTonen, 'coach', null, '/x?team=T1')).body;
   assert.equal(b.spelers, 5);
-  assert.deepEqual(b.antwoorden, [{ soort: 'training', id: 1, ja: 1, nee: 2 }, { soort: 'wedstrijd', id: 1, ja: 1, nee: 0 }]);
+  assert.deepEqual(b.antwoorden, [{ soort: 'training', id: 1, ja: 1, nee: 2, vast: 1 }, { soort: 'wedstrijd', id: 1, ja: 1, nee: 0, vast: 0 }]);
   assert.deepEqual(b.vraagt, { training: true, wedstrijd: false });
 });
 
@@ -229,7 +229,7 @@ test('Mijn agenda: geen knoppen die niet meer werken, en geen geel waar niets te
   assert.equal(toestandVan(it), 'open');
   const dicht = { ...it, antwoord_kan: false };
   assert.match(acties(dicht), /kan niet meer\. Laat het de coach weten/);
-  assert.match(acties({ ...dicht, opgave_status: 'aanwezig' }), /Antwoord: aanwezig\.[\s\S]*Is er iets veranderd\?/);
+  assert.match(acties({ ...dicht, opgave_status: 'aanwezig' }), />Komt<[\s\S]*Is er iets veranderd\?/);
   assert.doesNotMatch(acties(dicht), /<button/);
   assert.equal(acties({ ...dicht, antwoord_tot: null }), '', 'een ploeg die niets vraagt');
   assert.equal(toestandVan(dicht), null);

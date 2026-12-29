@@ -19,7 +19,7 @@ export function vervoerKnop(it) {
 }
 
 /** Zuiver, zodat het zonder browser te testen is. */
-export function vervoerHtml({ autos, eigen, zonder, wijzigen }) {
+export function vervoerHtml({ autos, eigen, zonder, reed, wijzigen }) {
   const mee = eigen.filter((p) => p.komt || p.auto_id);
   const knoppen = (a) => (!wijzigen ? '' : mee.map((p) => (p.auto_id === a.id
     ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="">${p.ik ? 'Ik rijd niet mee' : `${veilig(p.naam)} rijdt niet mee`}</button>`
@@ -40,6 +40,7 @@ export function vervoerHtml({ autos, eigen, zonder, wijzigen }) {
   return `${lijst ? `<ul class="autos">${lijst}</ul>` : '<p class="klein">Er rijdt nog niemand.</p>'}
     ${zonder?.length ? `<p class="klein"><b>Nog geen vervoer:</b> ${zonder.map(veilig).join(', ')}</p>` : ''}
     ${zonder && !zonder.length ? '<p class="klein">Iedereen die komt, heeft vervoer.</p>' : ''}
+    ${reed?.length ? `<p class="klein"><b>Reden dit seizoen al:</b> ${reed.map((r) => `${veilig(r.naam)} (${Number(r.keer)} keer)`).join(', ')}</p>` : ''}
     ${vorm}<p class="melding fout" data-vervoerfout role="alert" hidden></p>`;
 }
 

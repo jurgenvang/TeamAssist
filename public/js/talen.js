@@ -1914,4 +1914,33 @@ je meldde vandaag al genoeg; spreek de begeleiding rechtstreeks aan|tu as déjà
 je vroeg het vandaag al genoeg; probeer het morgen opnieuw|tu l'as déjà assez demandé aujourd'hui ; réessaie demain|you have asked enough today; try again tomorrow
 er ging iets mis aan onze kant; probeer het zo meteen opnieuw|quelque chose s'est mal passé de notre côté ; réessaie dans un instant|something went wrong on our side; try again in a moment
 Niet alles kon opgehaald worden. Dat ligt aan de app, niet aan jou.|Tout n'a pas pu être chargé. Cela vient de l'appli, pas de toi.|Not everything could be loaded. That is the app, not you.
+Selectie gewijzigd — {}|Sélection modifiée — {}|Selection changed — {}
+Je staat nu wel op de selectie voor de wedstrijd van {}.{}|Tu es maintenant dans la sélection pour le match de {}.{}|You are now in the selection for the game of {}.{}
+Je staat niet meer op de selectie voor de wedstrijd van {}.|Tu n'es plus dans la sélection pour le match de {}.|You are no longer in the selection for the game of {}.
+Toevoegen|Ajouter|Add
+Meer|Plus|More
+al {} van de {} keer erbij|déjà {} fois sur {} dans la sélection|selected {} of {} times so far
+{} gekozen.{}|{} choisi(s).{}|{} chosen.{}
+Op het wedstrijdblad van de bond mogen er hoogstens {}.|Sur la feuille de match de la fédération, il en faut au maximum {}.|The federation's game sheet allows {} at most.
+Gepubliceerd: elke speler kreeg bericht en ziet het in Mijn agenda. Wijzig je nog iets, dan krijgt enkel wie erbij komt of wegvalt bericht.|Publiée : chaque joueur a reçu un message et le voit dans Mon agenda. Si tu modifies encore quelque chose, seuls ceux qui s'ajoutent ou qui n'en sont plus reçoivent un message.|Published: every player got a message and sees it in My calendar. If you change something, only those added or dropped get a message.
+(al {} keer)|(déjà {} fois)|({} times so far)
+Andere leden|Autres membres|Other members
+Er is niets veranderd.|Rien n'a changé.|Nothing has changed.
+Valt weg: {}.|N'en est plus : {}.|Dropped: {}.
+Komt erbij: {}.|S'ajoute : {}.|Added: {}.
+{} Enkel zij krijgen bericht.|{} Seuls eux reçoivent un message.|{} Only they get a message.
+{} bericht.|{} un message.|{} a message.
+Eén speler krijgt|Un joueur reçoit|One player gets
+{} spelers krijgen|{} joueurs reçoivent|{} players get
+Deze selectie van {} publiceren? Elke speler krijgt bericht of hij erbij is.{}|Publier cette sélection de {} ? Chaque joueur reçoit un message disant s'il en fait partie.{}|Publish this selection of {}? Every player gets a message saying whether they are in it.{}
+Let op: op het wedstrijdblad mogen er hoogstens {}.|Attention : sur la feuille de match, il en faut au maximum {}.|Note: the game sheet allows {} at most.
+Wie was er?|Qui était là ?|Who was there?
+Nog niet ingevuld: {}.|Pas encore rempli : {}.|Not filled in yet: {}.
+Reden dit seizoen al:|Ont déjà conduit cette saison :|Already drove this season:
+{} ({} keer)|{} ({} fois)|{} ({} times)
+Je ploeg is gewijzigd: {}|Ton équipe a changé : {}|Your team has changed: {}
+Nieuw bij {}: {}.|Nouveau dans {} : {}.|New in {}: {}.
+Niet meer bij {} volgens Basketbal Vlaanderen: {}. In de app blijft die naam staan.|Plus dans {} selon Basketbal Vlaanderen : {}. Dans l'app, ce nom reste affiché.|No longer in {} according to Basketbal Vlaanderen: {}. The name stays in the app.
+Niet meer bij {}: {}.|Plus dans {} : {}.|No longer in {}: {}.
+Klopt dat niet? Laat het weten aan een beheerder van de club.|Ce n'est pas correct ? Préviens un administrateur du club.|Is that not right? Tell a club administrator.
 `;

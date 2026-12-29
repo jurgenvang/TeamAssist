@@ -15,6 +15,7 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { voerBundelUit } from '../../lib/bundel.js';
 import { haalVbl, relatiesUrl, leesLeden } from '../../lib/vbl.js';
 import { maakLedenplan } from '../../lib/ledensync.js';
+import { meldPloegwijziging } from '../../lib/ploegwijziging.js';
 import { instellingLezen } from './instellingen.js';
 
 // Staat op 'club' zodra een beheerder de nieuwe lijst nakeek en uitvoerde. Geen
@@ -214,7 +215,22 @@ async function verwerkPloeg(db, ploeg, seizoen, uitvoeren, { spelers, staf }) {
   }
 
   await voerBundelUit(db, opdrachten);
-  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan };
+  return { ploeg: ploeg.guid, naam: ploeg.naam, ...plan, anders: watVeranderde(plan, context) };
+}
+
+/** Wie kwam er bij en wie viel weg (S78, 0.97.0)? Een ploeg die nog leeg was, telt niet: dan is iedereen nieuw. */
+function watVeranderde(plan, { personen, inPloeg }) {
+  const erin = new Set(inPloeg.filter((x) => x.bij_bond === 1 || x.bron === 'club').map((x) => x.persoon_id));
+  if (!erin.size) return { bij: [], weg: [] };
+  const naam = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
+  const speler = (l) => l.soort === 'speler';
+  return {
+    bij: [
+      ...plan.nieuw.filter(speler).map(naam),
+      ...[...plan.koppelen, ...plan.bijwerken, ...plan.ongewijzigd].filter((l) => speler(l) && !erin.has(l.persoon_id)).map((l) => naam(personen.find((p) => p.id === l.persoon_id) ?? l)),
+    ],
+    weg: plan.uit_ploeg.map((x) => x.naam),
+  };
 }
 
 /**
@@ -320,6 +336,11 @@ export async function ledenSync(ctx) {
       soort: 'sync', wie: persoon.id, wat, details,
       afgehandeld: problemen.length && vorige?.details !== details ? 0 : 1,
     });
+  }
+
+  if (uitvoeren) {
+    await meldPloegwijziging(ctx, uitslagen.filter((u) => u.anders).map((u) => ({ guid: u.ploeg, naam: u.naam, ...u.anders })), { vanBond: true });
+    for (const u of uitslagen) delete u.anders;
   }
 
   const zelfde = uitvoeren || alleen ? null : await zelfdeAlsVorig(db, seizoen.code, perPloeg);

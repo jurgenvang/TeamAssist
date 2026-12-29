@@ -18,6 +18,7 @@ import { voerBundelUit } from '../../lib/bundel.js';
 import { haalVbl, relatiesUrl, leesAlleLeden } from '../../lib/vbl.js';
 import { velden, zoekPersoon } from '../../lib/ledensync.js';
 import { leeftijdVan } from '../../lib/categorie.js';
+import { meldPloegwijziging } from '../../lib/ploegwijziging.js';
 import { nieuwId, schrijfPersoon } from './leden.js';
 
 export const HOOGSTENS_TEGELIJK = 60;
@@ -119,7 +120,8 @@ export async function ledenKandidaten({ db, request, seizoen }) {
 }
 
 /** POST /api/admin/leden/toewijzen {team_guid, leden: [rel_guid], als?, uitvoeren?} — eerst een voorstel. */
-export async function ledenToewijzen({ db, persoon: beheerder, request, seizoen }) {
+export async function ledenToewijzen(ctx) {
+  const { db, persoon: beheerder, request, seizoen } = ctx;
   const body = (await leesJson(request)) ?? {};
   const gekozen = Array.isArray(body.leden) ? [...new Set(body.leden.filter((g) => typeof g === 'string' && g))] : [];
   if (!gekozen.length) return fout(400, 'kies minstens één lid');
@@ -199,5 +201,6 @@ export async function ledenToewijzen({ db, persoon: beheerder, request, seizoen 
     soort: 'beheer', wie: beheerder.id, wat: 'leden in een ploeg gezet',
     details: `${ploeg.naam}${als === 'PLOEGV' ? ', als ploegverantwoordelijke' : ''}: ${uit.nieuw.length + uit.gekend.length} toegevoegd, waarvan ${uit.nieuw.length} nieuw in de app`,
   });
+  if (als === 'SPELER' && erin.size) await meldPloegwijziging(ctx, [{ guid: ploeg.guid, naam: ploeg.naam, bij: [...uit.nieuw, ...uit.gekend], weg: [] }]);
   return json({ droogloop: false, ...antwoord });
 }

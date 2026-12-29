@@ -25,6 +25,7 @@ export const TERUG_TOT_DAGEN = 2;
 
 const wanneer = (t) => `de wedstrijd van ${dagTekst(t.datum)} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
 
+const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
 const PROBLEEM = 'probleem gemeld bij wedstrijdtaak';
 const PROBLEMEN_PER_DAG = 5;
 
@@ -143,6 +144,10 @@ export async function wedstrijdtaakToewijzen(ctx) {
  * aanmerking komt — maar dan zonder de gevoelige velden die personenZoeken
  * wél meegeeft (e-mail, geboortedatum, lidnummer, rel_guid). Enkel wat een
  * keuzelijst nodig heeft.
+ *
+ * `ouder`: van een speler van deze ploeg; die staan bovenaan, wie het minst deed eerst.
+ * `keer`: bij hoeveel andere wedstrijden iemand dit seizoen al een taak had (S79, 0.97.0).
+ * De app verdeelt niets zelf: dat besliste Jurgen bij S7.
  */
 export async function taakKandidaten(ctx) {
   const { db, request } = ctx;
@@ -155,13 +160,21 @@ export async function taakKandidaten(ctx) {
 
   const rijen = await db
     .prepare(
-      `SELECT id, voornaam, achternaam FROM personen
-        WHERE actief = 1 AND is_testpersoon = 0
-        ORDER BY lower(achternaam), lower(voornaam)`
+      `WITH beurten AS (
+         SELECT t.persoon_id, count(DISTINCT t.wedstrijd_id) AS keer FROM wedstrijden w JOIN wedstrijdtaken t ON t.wedstrijd_id = w.id
+          WHERE w.seizoen = ?2 AND w.id <> ?3 AND w.bij_bond = 1 AND w.status NOT IN (${NIET_DOOR}) AND t.persoon_id IS NOT NULL GROUP BY t.persoon_id)
+       , ouders AS (
+         SELECT DISTINCT ok.ouder_id AS id FROM team_spelers ts JOIN personen k ON k.id = ts.persoon_id AND k.actief = 1 AND k.is_testpersoon = 0
+           JOIN ouder_kind ok ON ok.kind_id = ts.persoon_id WHERE ts.team_guid = ?1 AND ts.seizoen = ?2)
+       SELECT p.id, p.voornaam, p.achternaam, p.id IN (SELECT id FROM ouders) AS ouder, coalesce(b.keer, 0) AS keer
+         FROM personen p LEFT JOIN beurten b ON b.persoon_id = p.id
+        WHERE p.actief = 1 AND p.is_testpersoon = 0
+        ORDER BY ouder DESC, CASE WHEN p.id IN (SELECT id FROM ouders) THEN coalesce(b.keer, 0) ELSE 0 END, lower(p.achternaam), lower(p.voornaam)`
     )
+    .bind(wed.team_guid, wed.seizoen, Number(wedstrijdId))
     .all();
 
-  return json({ kandidaten: rijen.results ?? [] });
+  return json({ kandidaten: (rijen.results ?? []).map((p) => ({ ...p, ouder: p.ouder === 1 })) });
 }
 
 /**

@@ -10,13 +10,12 @@ import { verwittigBundel } from '../../lib/verwittigen.js';
 import { teHerinneren } from './herinneren.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { GAAT_NIET_DOOR, intussenNieuwer } from '../../lib/aanwezigheidregels.js';
-import { brusselDatum } from '../../lib/klok.js';
+import { brusselDatum, brusselMoment, dagTekst } from '../../lib/klok.js';
 
-const DAGNAMEN = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+const ANDERE = `w.id <> ?3 AND w.selectie_gepubliceerd = 1 AND w.bij_bond = 1 AND w.status NOT IN (${GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ')})`;
 
 function wedstrijdBeschrijving(w) {
-  const dag = new Date(`${w.datum}T00:00:00Z`).getUTCDay();
-  return `${DAGNAMEN[dag === 0 ? 7 : dag]} ${w.datum} om ${w.begin}${w.tegenstander ? ` tegen ${w.tegenstander}` : ''}`;
+  return `${dagTekst(w.datum)} om ${w.begin}${w.tegenstander ? ` tegen ${w.tegenstander}` : ''}`;
 }
 
 /**
@@ -53,6 +52,18 @@ async function meldSelectiePublicatie(ctx, wed) {
   return berichten.length;
 }
 
+/** Na het publiceren (S80, 0.97.0): enkel wie erbij komt of wegvalt hoort iets, de rest van de ploeg niet. */
+async function meldSelectieWijziging(ctx, wed, { bij, weg }) {
+  const beschrijving = wedstrijdBeschrijving(wed);
+  const afspraak = bij.length ? afspraakTekst((await afspraken(ctx.db, [wed.id])).get(wed.id)) : null;
+  const maak = (inhoud) => (persoon_id) => ({ persoon_id, onderwerp: `Selectie gewijzigd — ${beschrijving}`, activiteit: `wedstrijd:${wed.id}`, inhoud });
+  const berichten = [
+    ...bij.map(maak(`Je staat nu wel op de selectie voor de wedstrijd van ${beschrijving}.${afspraak ? `\n\n${afspraak}` : ''}`)),
+    ...weg.map(maak(`Je staat niet meer op de selectie voor de wedstrijd van ${beschrijving}.`)),
+  ];
+  if (berichten.length) await verwittigBundel(ctx, berichten, { soort: 'selectie' });
+}
+
 async function haalActiviteit(db, soort, id) {
   const tabel = soort === 'training' ? 'trainingen' : 'wedstrijden';
   return db.prepare(`SELECT id, team_guid, seizoen, datum, status FROM ${tabel} WHERE id = ?`).bind(id).first();
@@ -68,6 +79,22 @@ async function speeltMee(db, activiteit, persoonId) {
     .bind(persoonId, activiteit.team_guid, activiteit.seizoen)
     .first();
   return Boolean(rij);
+}
+
+/**
+ * Hoe vaak was iedereen er dit seizoen al bij (S79, 0.97.0)? Van de andere wedstrijden
+ * waarvan de selectie bekend is. De coach beslist; de app telt enkel.
+ */
+async function selectieBeurten(db, { id, team_guid, seizoen }) {
+  const { results = [] } = await db
+    .prepare(
+      `SELECT s.persoon_id, count(*) AS keer, (SELECT count(*) FROM wedstrijden w WHERE w.team_guid = ?1 AND w.seizoen = ?2 AND ${ANDERE}) AS van
+         FROM wedstrijden w LEFT JOIN wedstrijdselecties s ON s.wedstrijd_id = w.id
+        WHERE w.team_guid = ?1 AND w.seizoen = ?2 AND ${ANDERE} GROUP BY s.persoon_id`
+    )
+    .bind(team_guid, seizoen, id)
+    .all();
+  return { van: results[0]?.van ?? 0, keer: Object.fromEntries(results.filter((x) => x.persoon_id).map((x) => [x.persoon_id, x.keer])) };
 }
 
 /**
@@ -125,6 +152,7 @@ export async function aanwezigheidTonen(ctx) {
         aan: true,
         gepubliceerd: Boolean(wed?.selectie_gepubliceerd),
         geselecteerd: (rijen.results ?? []).map((r) => r.persoon_id),
+        ...(await selectieBeurten(db, activiteit)),
       };
     }
   }
@@ -325,7 +353,11 @@ export async function uitsluiten(ctx) {
   return json({ soort, activiteit_id, persoon_id, uitgesloten: Boolean(waarde) });
 }
 
-/** Een klad-selectie samenstellen: wie de coach voorlopig meeneemt. */
+/**
+ * De selectie bewaren. Vóór het publiceren is dat een klad; erna geldt ze meteen, en krijgt
+ * enkel wie erbij komt of wegvalt bericht (S80, 0.97.0). Tot dan moest de coach opnieuw
+ * publiceren, en kreeg de hele ploeg nog eens een mail, of vergat hij het en wist niemand iets.
+ */
 export async function selectieZetten(ctx) {
   const { db, persoon: beheerder, request } = ctx;
   const body = await leesJson(request);
@@ -335,7 +367,7 @@ export async function selectieZetten(ctx) {
   }
 
   const wed = await db
-    .prepare(`SELECT team_guid, seizoen, selectie_gepubliceerd FROM wedstrijden WHERE id = ?`)
+    .prepare(`SELECT id, team_guid, seizoen, datum, begin, tegenstander, selectie_gepubliceerd FROM wedstrijden WHERE id = ?`)
     .bind(wedstrijd_id)
     .first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
@@ -356,6 +388,9 @@ export async function selectieZetten(ctx) {
   const ongeldig = persoon_ids.filter((id) => !geldigeIds.has(id));
   if (ongeldig.length) return fout(400, `niet elke opgegeven speler speelt in deze ploeg: ${ongeldig.join(', ')}`);
 
+  const had = new Set(((await db.prepare(`SELECT persoon_id FROM wedstrijdselecties WHERE wedstrijd_id = ?`).bind(wedstrijd_id).all()).results ?? []).map((x) => x.persoon_id));
+  const gepubliceerd = Boolean(wed.selectie_gepubliceerd);
+
   // In één keer: lukt het invoegen niet, dan blijft de vorige selectie staan (0.96.0).
   await db.batch([
     db.prepare(`DELETE FROM wedstrijdselecties WHERE wedstrijd_id = ?`).bind(wedstrijd_id),
@@ -366,10 +401,16 @@ export async function selectieZetten(ctx) {
     soort: 'beheer',
     wie: beheerder.id,
     wat: 'selectie bijgewerkt',
-    details: `wedstrijd ${wedstrijd_id}: ${persoon_ids.length} spelers (klad)`,
+    details: `wedstrijd ${wedstrijd_id}: ${persoon_ids.length} spelers${gepubliceerd ? ', al gepubliceerd' : ' (klad)'}`,
   });
 
-  return json({ wedstrijd_id, aantal: persoon_ids.length, gepubliceerd: Boolean(wed.selectie_gepubliceerd) });
+  const bij = [...geldigeIds].filter((id) => !had.has(id));
+  const weg = [...had].filter((id) => !geldigeIds.has(id));
+  // Na de wedstrijd is het enkel nog een rechtzetting.
+  const melden = gepubliceerd && brusselMoment(wed.datum, wed.begin) > new Date();
+  if (melden) await meldSelectieWijziging(ctx, wed, { bij, weg });
+
+  return json({ wedstrijd_id, aantal: persoon_ids.length, gepubliceerd, verwittigd: melden ? bij.length + weg.length : 0 });
 }
 
 /**
@@ -389,10 +430,13 @@ export async function selectiePubliceren(ctx) {
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
   if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
-  await db
-    .prepare(`UPDATE wedstrijden SET selectie_gepubliceerd = 1 WHERE id = ?`)
+  // Was ze al gepubliceerd (twee keer getikt, of een scherm van vóór 0.97.0), dan vertrekt er
+  // niets meer: wat er intussen veranderde, is bij het bewaren al gemeld.
+  const eerste = await db
+    .prepare(`UPDATE wedstrijden SET selectie_gepubliceerd = 1 WHERE id = ? AND selectie_gepubliceerd = 0`)
     .bind(wedstrijdId)
     .run();
+  if (!eerste.meta?.changes) return json({ wedstrijd_id: wedstrijdId, gepubliceerd: true, al: true });
 
   const aantal = await meldSelectiePublicatie(ctx, wed);
 

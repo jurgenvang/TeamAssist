@@ -12,8 +12,8 @@ import { opgavenZetten, MAX_SAMEN } from '../src/routes/aanwezigheid-opgave.js';
 import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
-import { filterHtml, personenIn, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
-import { eerstvolgende, openstaand } from '../public/js/schermen/agenda.js';
+import { filterHtml, personenIn, perActiviteit, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
+import { acties, eerstvolgende, gezinsrijen, item, openstaand, toestandSamen } from '../public/js/schermen/agenda.js';
 import { dagKop } from '../public/js/kaart.js';
 import { rolNaam } from '../public/js/hulp.js';
 
@@ -240,4 +240,50 @@ test('boven een groep staat Vandaag of Morgen, en verder enkel de dag', () => {
   assert.match(dagKop('2026-02-28', '2026-02-28'), /Vandaag<\/span> <span>za 28 februari/);
   assert.match(dagKop('2026-03-01', '2026-02-28'), /Morgen<\/span> <span>zo 1 maart/);
   assert.equal(dagKop('2026-03-02', '2026-02-28'), '<span>ma 2 maart</span>');
+});
+
+// --- Eén kaart per activiteit (S70, 0.97.0) ------------------------------------------
+
+const LENA = { id: 'lena', naam: 'Lena P', kort: 'Lena', ik: false };
+const MAX = { id: 'max', naam: 'Max P', kort: 'Max', ik: false };
+const training = (voor, extra = {}) => ({ soort: 'training', id: 7, sleutel: `training-7-${voor.id}`, voor, datum: '2099-05-04', uur: '18:00', ploeg: 'U12 A', antwoord_kan: true, opgave_status: null, ...extra });
+
+test('dezelfde activiteit voor twee kinderen is één kaart, fluiten en een taak niet', () => {
+  const fluit = (voor) => ({ soort: 'fluiten', id: 9, sleutel: `fluiten-9-${voor.id}`, voor });
+  const uit = perActiviteit([training(LENA), { ...training(LENA), soort: 'wedstrijd', sleutel: 'wedstrijd-7-lena' }, training(MAX), fluit(LENA), fluit(MAX)]);
+  assert.deepEqual(uit.map((it) => [it.sleutel, it.leden?.map((l) => l.voor.id) ?? null]), [
+    ['training-7-lena', ['lena', 'max']], ['wedstrijd-7-lena', null], ['fluiten-9-lena', null], ['fluiten-9-max', null],
+  ]);
+});
+
+test('de kaart van het gezin: een regel per persoon, en wie antwoordde zonder grote knoppen', () => {
+  const [samen] = perActiviteit([training(LENA, { opgave_status: 'afwezig', opgave_reden: 'ziek' }), training(MAX, { tegelijk: [{ wie: 'Lena', wat: 'Match', waar: null }] })]);
+  const html = item(samen, true);
+  assert.equal(html.match(/<article/g).length, 1);
+  assert.match(html, /data-toestand="open"/, 'Max moet nog antwoorden');
+  const rijen = html.split('class="gezinsrij"').slice(1);
+  assert.match(rijen[0], />Lena<[\s\S]*>Komt niet<[\s\S]*ziek[\s\S]*data-wijzig="training-7-lena"/);
+  assert.doesNotMatch(rijen[0], /data-opgave/);
+  assert.match(rijen[1], />Max<[\s\S]*data-opgave="training-7-max"/);
+  assert.match(html, /class="tegelijk"><b translate="no">Max<\/b>/, 'bij wie het samenvalt');
+});
+
+test('de rand van een kaart voor meer dan één', () => {
+  const komt = training(LENA, { opgave_status: 'aanwezig' });
+  const niet = training(MAX, { opgave_status: 'afwezig' });
+  assert.deepEqual([[komt, niet], [niet, niet], [niet, training(LENA)], [training(LENA, { status: 'afgelast' }), training(MAX, { status: 'afgelast' })]].map(toestandSamen), ['ja', 'nee', 'open', 'weg']);
+});
+
+test('de termijn staat er één keer onder, ook als er niemand meer kan antwoorden', () => {
+  const dicht = { antwoord_kan: false, antwoord_tot: '2099-05-03 20:00' };
+  const html = gezinsrijen([training(LENA, { ...dicht, opgave_status: 'aanwezig' }), training(MAX, dicht)]);
+  assert.equal(html.match(/kan niet meer/g).length, 1);
+  assert.match(html, />Komt<[\s\S]*>geen antwoord</);
+  assert.doesNotMatch(html, /data-opgave|data-wijzig/);
+  assert.equal(gezinsrijen([training(LENA, { status: 'afgelast' }), training(MAX, { status: 'afgelast' })]), '');
+});
+
+test('alleen: de knoppen blijven staan zoals ze waren', () => {
+  assert.match(acties(training(LENA, { opgave_status: 'aanwezig' })), /data-opgave="training-7-lena" aria-pressed="true"/);
+  assert.doesNotMatch(acties(training(LENA, { opgave_status: 'aanwezig' }), { kort: true }), /data-opgave/);
 });

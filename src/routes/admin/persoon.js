@@ -5,6 +5,7 @@
 // eromheen: uitpakken van het verzoek, valideren wat er binnenkomt, en
 // loggen.
 
+import { meldPloegwijziging } from '../../lib/ploegwijziging.js';
 import { meldOudAdres } from '../../lib/verwittigen.js';
 import { meldClubbeheerders } from '../../officials/ontvangers.js';
 import { json, fout, leesJson } from '../../lib/http.js';
@@ -15,6 +16,8 @@ import { isMinderjarig, koppelOuder, meelezen, oudersVan, kinderenVan } from '..
 import { rondAfAlsIedereenJa } from '../meelezen.js';
 
 export { AANPASBAAR, controleer };
+
+const volledigeNaam = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
 
 const OP_DE_FICHE = [
   'id', 'voornaam', 'achternaam', 'naam_vbl', 'email', 'tel_gsm', 'tel_vast', 'geboortedatum', 'straat', 'nummer', 'bus', 'postcode', 'gemeente',
@@ -236,7 +239,7 @@ export async function teamKoppelen(ctx) {
   const { persoon_id, team_guid } = body ?? {};
   if (!persoon_id || !team_guid) return fout(400, 'persoon_id en team_guid zijn verplicht');
 
-  const persoon = await db.prepare(`SELECT id FROM personen WHERE id = ?`).bind(persoon_id).first();
+  const persoon = await db.prepare(`SELECT id, voornaam, achternaam, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
   if (!persoon) return fout(404, 'die persoon bestaat niet');
 
   const team = await db
@@ -245,7 +248,7 @@ export async function teamKoppelen(ctx) {
     .first();
   if (!team) return fout(404, 'dat team bestaat niet in dit seizoen');
 
-  await db
+  const zet = await db
     .prepare(
       `INSERT INTO team_spelers (persoon_id, team_guid, seizoen, bron, bij_bond)
             VALUES (?, ?, ?, 'club', 0)
@@ -260,6 +263,7 @@ export async function teamKoppelen(ctx) {
     wat: 'persoon handmatig aan team gekoppeld',
     details: `${persoon_id} → ${team.naam}`,
   });
+  if (zet.meta?.changes && !persoon.is_testpersoon) await meldPloegwijziging(ctx, [{ guid: team_guid, naam: team.naam, bij: [volledigeNaam(persoon)], weg: [] }]);
 
   return json({ persoon_id, team_guid, seizoen: seizoen.code });
 }
@@ -276,7 +280,11 @@ export async function teamOntkoppelen(ctx) {
   if (!persoon_id || !team_guid) return fout(400, 'persoon_id en team_guid zijn verplicht');
 
   const rij = await db
-    .prepare(`SELECT bron FROM team_spelers WHERE persoon_id = ? AND team_guid = ? AND seizoen = ?`)
+    .prepare(
+      `SELECT ts.bron, p.voornaam, p.achternaam, p.is_testpersoon, t.naam FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id
+         LEFT JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen
+        WHERE ts.persoon_id = ? AND ts.team_guid = ? AND ts.seizoen = ?`
+    )
     .bind(persoon_id, team_guid, seizoen.code)
     .first();
   if (!rij) return fout(404, 'die koppeling bestaat niet');
@@ -295,6 +303,7 @@ export async function teamOntkoppelen(ctx) {
     wat: 'handmatige teamkoppeling verwijderd',
     details: `${persoon_id} van team ${team_guid}`,
   });
+  if (!rij.is_testpersoon) await meldPloegwijziging(ctx, [{ guid: team_guid, naam: rij.naam ?? 'je ploeg', bij: [], weg: [volledigeNaam(rij)] }]);
 
   return json({ persoon_id, team_guid });
 }

@@ -17,6 +17,7 @@ import { verwittigBundel } from '../lib/verwittigen.js';
 
 export const PLAATSEN_MAX = 8;
 export const NOTA_MAX = 120;
+const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
 const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 
 // Wie intussen niet meer komt, houdt geen plaats bezet. Op één plek, want een antwoord
@@ -90,6 +91,21 @@ function bezwaar(ctx, w) {
   if (w.thuis === 1) return fout(400, 'vervoer is er enkel bij een uitwedstrijd');
   return null;
 }
+/** Wie van deze ploeg reed dit seizoen al, zonder deze wedstrijd (S79, 0.97.0)? Wie het vaakst reed eerst. */
+async function reedAl(db, w) {
+  return (
+    await db
+      .prepare(
+        `SELECT p.voornaam, p.achternaam, count(*) AS keer FROM vervoer_autos v
+           JOIN wedstrijden x ON x.id = v.wedstrijd_id AND x.team_guid = ?1 AND x.seizoen = ?2 AND x.id <> ?3 AND x.datum <= ?4 AND x.bij_bond = 1 AND x.status NOT IN (${NIET_DOOR})
+           JOIN personen p ON p.id = v.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+          GROUP BY p.id ORDER BY keer DESC, lower(p.voornaam), lower(p.achternaam)`
+      )
+      .bind(w.team_guid, w.seizoen, w.id, w.datum)
+      .all()
+  ).results ?? [];
+}
+
 const teLaat = (w) => (w.bij_bond !== 1 || GAAT_NIET_DOOR.includes(w.status) ? fout(409, 'deze wedstrijd gaat niet door')
   : brusselMoment(w.datum, w.begin) <= new Date() ? fout(409, 'deze wedstrijd is al begonnen of voorbij') : null);
 
@@ -98,6 +114,7 @@ async function antwoord(ctx, w) {
   const { autos, spelers, zonder } = await vervoerVan(db, w);
   const eigen = await eigenSpelers(db, persoon.id, w);
   const mijn = new Set(eigen.map((p) => p.id));
+  const begeleiding = magBijActiviteit(ctx, 'team.spelers.bekijken', w);
   const plaatsVan = (id) => autos.find((a) => a.mee.some((m) => m.persoon_id === id))?.id ?? null;
   return json({
     wedstrijd: { id: w.id, ploeg: w.ploeg, tegenstander: w.tegenstander, datum: w.datum, uur: w.begin, locatie: w.locatie_tekst },
@@ -108,7 +125,8 @@ async function antwoord(ctx, w) {
     })),
     eigen: eigen.map((p) => ({ id: p.id, naam: p.id === persoon.id ? 'jij' : p.voornaam || naam(p), ik: p.id === persoon.id, auto_id: plaatsVan(p.id), komt: spelers.some((s) => s.id === p.id) })),
     // Enkel voor de begeleiding: een ouder hoeft niet te zien bij wie het nog niet rond is.
-    zonder: magBijActiviteit(ctx, 'team.spelers.bekijken', w) ? zonder.map(naam) : null,
+    zonder: begeleiding ? zonder.map(naam) : null,
+    reed: begeleiding ? (await reedAl(db, w)).map((r) => ({ naam: naam(r), keer: r.keer })) : null,
   });
 }
 

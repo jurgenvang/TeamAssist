@@ -291,7 +291,7 @@ test('de kandidatenlijst geeft geen gevoelige velden mee', async () => {
   const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   const body = await res.json();
   const velden = Object.keys(body.kandidaten[0]).sort();
-  assert.deepEqual(velden, ['achternaam', 'id', 'voornaam'], 'geen e-mail, geboortedatum, lidnummer of rel_guid');
+  assert.deepEqual(velden, ['achternaam', 'id', 'keer', 'ouder', 'voornaam'], 'geen e-mail, geboortedatum, lidnummer of rel_guid');
 });
 
 test('een coach van een ander team krijgt de kandidatenlijst niet', async () => {

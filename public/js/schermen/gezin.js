@@ -24,6 +24,20 @@ export function personenIn(agenda, teBeantwoorden = [], kinderen = []) {
   return [...per.values()].sort((a, b) => Number(b.ik) - Number(a.ik) || wieTekst(a).localeCompare(wieTekst(b)));
 }
 
+/**
+ * Dezelfde training, wedstrijd of activiteit voor twee van het gezin is één kaart, met `leden`
+ * (S70, 0.97.0). Fluiten en een taak zijn altijd van één persoon. De volgorde blijft.
+ */
+export function perActiviteit(items) {
+  const per = new Map();
+  for (const it of items) {
+    const sleutel = ['training', 'wedstrijd', 'activiteit'].includes(it.soort) ? `${it.soort}-${it.id}` : it.sleutel;
+    if (per.has(sleutel)) per.get(sleutel).push(it);
+    else per.set(sleutel, [it]);
+  }
+  return [...per.values()].map((leden) => (leden.length > 1 ? { ...leden[0], leden } : leden[0]));
+}
+
 /** De keuze bovenaan. Met één naam valt er niets te kiezen. */
 export function kiezerHtml(personen, gekozen) {
   if (personen.length < 2) return '';

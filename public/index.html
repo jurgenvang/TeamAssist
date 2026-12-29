@@ -457,15 +457,17 @@
 
         <div id="deel-programma">
           <div id="programmamelding" class="melding" hidden></div>
-          <div id="losblok" hidden>
-            <div class="knoppenrij">
-              <button type="button" class="stil" id="lostraining">Training toevoegen</button>
-              <button type="button" class="stil" id="actnieuw">Activiteit toevoegen</button>
-            </div>
-            <div id="losvak" hidden></div>
+          <div class="programmaknoppen">
+            <details id="losblok" hidden><summary>Toevoegen</summary>
+              <div class="knoppenrij">
+                <button type="button" class="stil" id="lostraining">Training toevoegen</button>
+                <button type="button" class="stil" id="actnieuw">Activiteit toevoegen</button>
+              </div>
+              <div id="losvak" hidden></div>
+            </details>
+            <details id="wieweg"><summary>Wie is er wanneer weg?</summary><div id="wieweglijst"></div></details>
           </div>
           <div id="stilweg"></div>
-          <details class="deel" id="wieweg"><summary>Wie is er wanneer weg?</summary><div id="wieweglijst"></div></details>
           <div id="programmalijst"></div>
         </div>
 
@@ -600,6 +602,7 @@
           <h3>Selectie</h3>
           <p class="klein" id="selectiestatus"></p>
           <div id="selectielijf"></div>
+          <p class="klein" id="selectietelling" aria-live="polite"></p>
           <form>
             <button type="button" class="stil" id="selectiebewaren">Bewaren</button>
             <button type="button" id="selectiepubliceren">Publiceren</button>

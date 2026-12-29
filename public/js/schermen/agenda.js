@@ -14,6 +14,9 @@
 //    opgeven blijft in Aanduidingen; bovenaan staat hoeveel er nog wacht.
 // Daaronder, voor wie een ploeg begeleidt, een lijst per functie (T23): de
 // trainingen en wedstrijden van die ploeg, met een link naar de aanwezigheid.
+// Een gezin ziet elke activiteit één keer (S70, 0.97.0), met een regel per persoon. Wie al
+// antwoordde, staat er op één regel, met *Wijzigen*.
+//
 // Een botsing tussen spelen en fluiten berekent de backend (routes/agenda.js);
 // hier staat ze enkel bij beide kaarten.
 
@@ -25,7 +28,7 @@ import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
-import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst } from './gezin.js';
+import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, perActiviteit } from './gezin.js';
 import { bevestig, vraagTekst, zeg } from '../vraag.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
@@ -34,7 +37,7 @@ import { bevestig, vraagTekst, zeg } from '../vraag.js';
 // meerdere tegelijk te beantwoorden, of null als het dicht is.
 // `soort` (S41): trainingen, wedstrijden, … (null = alles); niet onthouden, zodat niemand morgen iets mist.
 // `weergave` (S21): lijst, week of maand, met waar je in de week of maand staat.
-const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set(), wijs: null };
+const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set(), wijs: null, wijzig: null };
 /** De kaart waar iemand vanuit een bericht naartoe kwam (S48), krijgt een rand. */
 const merk = (sleutel) => ({ sleutel, wijs: staat.wijs === sleutel ? 'ja' : null });
 
@@ -52,6 +55,12 @@ export function toestandVan(it) {
   // Geel vraagt om een antwoord, en dat kan hier niet meer (0.58.0).
   // Inschrijven is een aanbod (C44): wie niets zegt, komt niet, en daar hoeft niemand op te wachten.
   return it.antwoord_kan === false || it.inschrijving ? null : 'open';
+}
+
+/** De rand van een kaart voor meer dan één: geel zolang er iemand niet antwoordde, rood als niemand komt. */
+export function toestandSamen(leden) {
+  const alle = leden.map(toestandVan);
+  return ['weg', 'open', 'ja', 'nee'].find((x) => alle.includes(x)) ?? null;
 }
 
 /** Bij welke ploeg volgend seizoen (C45), eens de club het bekendmaakte. */
@@ -161,11 +170,11 @@ function teken() {
   staat.eerste = eerstvolgende(mijne)?.sleutel ?? null;
 
   if (staat.weergave !== 'lijst') {
-    el('agendalijst').innerHTML = delen.join('') + kalender(mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
+    el('agendalijst').innerHTML = delen.join('') + kalender(gezin && !wie ? perActiviteit(mijne) : mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
     return;
   }
   // Met een soort gekozen valt een deel zonder die soort weg, in plaats van 'niets gepland' te zeggen.
-  if (eigen && (!staat.soort || mijne.length)) delen.push(lijst('eigen', mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
+  if (eigen && (!staat.soort || mijne.length)) delen.push(lijst('eigen', gezin && !wie ? perActiviteit(mijne) : mijne, (it) => item(it, gezin && !wie), staat.alles.has('eigen')));
   for (const b of ploegen) {
     const items = b.agenda.filter(past);
     if (staat.soort && !items.length) continue;
@@ -226,7 +235,7 @@ function kalender(mijne, begeleiding, metNaam) {
   const tekenItem = (it) => (it.begeleid ? ploegItem(it, staat.gegevens.ploegwerking) : item(it, metNaam));
   if (staat.weergave === 'week') {
     staat.maandag ??= maandagVan(vandaag);
-    return weekHtml(items, { maandag: staat.maandag, vandaag, teken: tekenItem, open: staat.open, wie: (it) => (metNaam && it.voor ? wieTekst(it.voor) : null) });
+    return weekHtml(items, { maandag: staat.maandag, vandaag, teken: tekenItem, open: staat.open, wie: (it) => (metNaam && it.voor ? (it.leden ?? [it]).map((l) => wieTekst(l.voor)).join(', ') : null) });
   }
   staat.maand ??= vandaag.slice(0, 7);
   return maandHtml(items, { maand: staat.maand, vandaag, dag: staat.dag, teken: tekenItem });
@@ -256,16 +265,25 @@ export function ploegItem(it, ploegwerking = true) {
   });
 }
 
-function item(it, gezin) {
+/** Wat enkel deze persoon aangaat: valt er iets samen? Met een naam als de kaart voor meer dan één is. */
+function samenloop(it, metNaam) {
+  const naam = metNaam ? `<b translate="no">${veilig(wieTekst(it.voor))}</b> ` : '';
+  return (it.botsingen?.length ? `<p class="botsing">${naam}<span>Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</span></p>` : '')
+    + (it.tegelijk ?? []).map((t) => `<p class="tegelijk">${naam}<span>Tegelijk met <b translate="no">${veilig(t.wie)}</b>: ${veilig(t.wat)}${t.waar ? `, <span translate="no">${veilig(t.waar)}</span>` : ''}</span></p>`).join('');
+}
+
+const isErbij = (it) => it.geselecteerd !== false && !it.uitgesloten;
+
+export function item(it, gezin) {
+  const leden = it.leden ?? [it];
   const inhoud = [];
   if (it.soort === 'taak') inhoud.push(`<div class="wed-refs"><span class="ref-plaats gevuld${it.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${veilig(it.taak_naam)}</span></div>`);
   if (it.soort === 'activiteit') inhoud.push(activiteitTekst(it));
   inhoud.push(statusRegel(it));
   // Wie er niet bij is, hoeft geen uur te onthouden.
-  if (it.soort === 'wedstrijd' && it.geselecteerd !== false && !it.uitgesloten && it.opgave_status !== 'afwezig') inhoud.push(afspraakRegel(it));
+  if (it.soort === 'wedstrijd' && leden.some((l) => isErbij(l) && l.opgave_status !== 'afwezig')) inhoud.push(afspraakRegel(it));
   inhoud.push(notaRegel(it));
-  if (it.botsingen?.length) inhoud.push(`<p class="botsing">Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</p>`);
-  if (it.tegelijk?.length) inhoud.push(it.tegelijk.map((t) => `<p class="tegelijk">Tegelijk met <b translate="no">${veilig(t.wie)}</b>: ${veilig(t.wat)}${t.waar ? `, <span translate="no">${veilig(t.waar)}</span>` : ''}</p>`).join(''));
+  inhoud.push(...leden.map((l) => samenloop(l, leden.length > 1)));
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({
     soort: it.soort,
@@ -280,12 +298,12 @@ function item(it, gezin) {
     blad: it.wedstrijdblad,
     uitslag: it.uitslag,
     forfait: it.forfait,
-    voor: gezin ? wieTekst(it.voor) : null,
-    eerst: staat.weergave === 'lijst' && it.sleutel === staat.eerste,
-    toestand: toestandVan(it),
+    voor: gezin && !it.leden ? wieTekst(it.voor) : null,
+    eerst: staat.weergave === 'lijst' && leden.some((l) => l.sleutel === staat.eerste),
+    toestand: toestandSamen(leden),
     data: merk(it.sleutel),
     inhoud: inhoud.join(''),
-    acties: acties(it) + vrijeTakenHtml(it) + (it.geselecteerd === false || it.uitgesloten ? '' : vervoerKnop(it)),
+    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + vrijeTakenHtml(it) + (leden.some(isErbij) ? vervoerKnop(it) : ''),
   });
 }
 
@@ -336,7 +354,32 @@ export function vrijeTakenHtml(it) {
     ${it.vrije_taken.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
 }
 
-export function acties(it) {
+/** Een regel per persoon. De termijn is voor iedereen dezelfde, en staat er dus één keer onder. */
+export function gezinsrijen(leden) {
+  if (gaatNietDoor(leden[0])) return '';
+  const vraagt = leden.filter((l) => isErbij(l) && !l.inschrijving);
+  const uitleg = vraagt.map(termijn).find(Boolean) ?? '';
+  return `<div class="gezinsrijen">${leden.map((l) => {
+    const wat = acties(l, { kort: true, uitleg: false });
+    return `<div class="gezinsrij"><span class="voor-label"${l.voor.ik ? '' : ' translate="no"'}>${veilig(wieTekst(l.voor))}</span><div>${wat || (l.antwoord_tot ? '<p class="klein">geen antwoord</p>' : '')}</div></div>`;
+  }).join('')}</div>${uitleg}`;
+}
+
+/** Tot wanneer antwoorden kan, of dat het niet meer kan. Leeg als er niets te vragen valt. */
+function termijn(it) {
+  const s = it.opgave_status;
+  if (it.antwoord_kan === false) {
+    // Een ploeg die niets vraagt, krijgt ook geen uitleg over een termijn.
+    if (!it.antwoord_tot) return '';
+    return `<p class="klein">In de app antwoorden kan niet meer. ${s ? 'Is er iets veranderd? ' : ''}Laat het de coach weten.</p>`;
+  }
+  // Enkel als het vroeger sluit dan de dag zelf: anders is het geen nieuws.
+  const [totDag, totUur] = (it.antwoord_tot ?? '').split(' ');
+  return totDag && totDag < it.datum ? `<p class="klein">Antwoorden kan tot ${veilig(dagTitel(totDag))} om ${veilig(totUur)}.</p>` : '';
+}
+
+/** @param {boolean} [o.kort]  wie al antwoordde, op één regel  @param {boolean} [o.uitleg]  de termijn erbij */
+export function acties(it, { kort = false, uitleg = true } = {}) {
   if (it.soort === 'fluiten') {
     return `<div class="vast"><span><span class="aangeduid-merk">Aangeduid</span></span>
       <span>Aanwezig op het terrein om ${veilig(it.opkomst ?? it.uur)}.</span>
@@ -364,15 +407,16 @@ export function acties(it) {
   }
   const selectie = it.geselecteerd ? '<div class="vast"><span><span class="aangeduid-merk">Geselecteerd</span></span></div>' : '';
   const s = it.opgave_status;
-  const reden = s === 'afwezig' && it.opgave_reden ? `<p class="klein">Afwezig: ${veilig(REDENEN[it.opgave_reden] ?? it.opgave_reden)}</p>` : '';
-  if (it.antwoord_kan === false) {
-    // Een ploeg die niets vraagt, krijgt ook geen uitleg over een termijn.
-    if (!it.antwoord_tot) return selectie;
-    return `${selectie}<p class="klein">${s ? `Antwoord: ${s}. ` : ''}In de app antwoorden kan niet meer. ${s ? 'Is er iets veranderd? ' : ''}Laat het de coach weten.</p>`;
+  const tot = uitleg ? termijn(it) : '';
+  const waarom = s === 'afwezig' && it.opgave_reden ? veilig(REDENEN[it.opgave_reden] ?? it.opgave_reden) : '';
+  const regel = s ? `<span class="aangeduid-merk${s === 'afwezig' ? ' merk-afwezig' : ''}">${s === 'aanwezig' ? 'Komt' : 'Komt niet'}</span>${waarom ? ` <span>${waarom}</span>` : ''}` : '';
+  // Een ploeg die niets vraagt, zegt hier ook niets.
+  if (it.antwoord_kan === false && !it.antwoord_tot) return selectie;
+  if (it.antwoord_kan === false) return `${selectie}${regel ? `<p class="antwoordregel">${regel}</p>` : ''}${tot}`;
+  if (kort && s && staat.wijzig !== it.sleutel && staat.afwezig !== it.sleutel) {
+    return `${selectie}<p class="antwoordregel">${regel} <button type="button" class="alslink" data-wijzig="${veilig(it.sleutel)}">Wijzigen</button></p>${tot}`;
   }
-  // Enkel als het vroeger sluit dan de dag zelf: anders is het geen nieuws.
-  const [totDag, totUur] = (it.antwoord_tot ?? '').split(' ');
-  const tot = totDag && totDag < it.datum ? `<p class="klein">Antwoorden kan tot ${veilig(dagTitel(totDag))} om ${veilig(totUur)}.</p>` : '';
+  const reden = waarom ? `<p class="klein">Afwezig: ${waarom}</p>` : '';
   const vorm = staat.afwezig === it.sleutel
     ? `<div class="afwezig-vorm">
         <select data-reden aria-label="Reden">${redenKeuzes()}</select>
@@ -400,7 +444,15 @@ async function geefOp(it, status, reden = null, toelichting = null) {
   it.opgave_status = status;
   it.opgave_reden = reden;
   staat.afwezig = null;
+  staat.wijzig = null;
   teken();
+  naarKnop(it.sleutel);
+}
+
+/** De knoppen zijn hertekend: de focus blijft bij dezelfde persoon. */
+function naarKnop(sleutel) {
+  const s = CSS.escape(sleutel);
+  (el('agendalijst').querySelector(`[data-wijzig="${s}"]`) ?? el('agendalijst').querySelector(`[data-opgave="${s}"][aria-pressed="true"]`) ?? el('agendalijst').querySelector(`[data-opgave="${s}"]`))?.focus({ preventScroll: true });
 }
 
 async function geefSamenOp(status, reden = null, toelichting = null) {
@@ -524,6 +576,10 @@ export function koppelAgenda(opties = {}) {
       const it = zoek(knop.dataset.schrijfIn ?? knop.dataset.schrijfUit);
       knop.disabled = true;
       if (it) schrijf(it, Boolean(knop.dataset.schrijfIn)).finally(() => { knop.disabled = false; });
+    } else if (d.wijzig) {
+      staat.wijzig = d.wijzig;
+      teken();
+      naarKnop(d.wijzig);
     } else if (knop.dataset.opgave) {
       const it = zoek(knop.dataset.opgave);
       if (!it) return;

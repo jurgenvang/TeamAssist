@@ -118,6 +118,18 @@ export function programmaHtml({ trainingen = [], wedstrijden = [], activiteiten 
 export const stilHtml = (stil = []) => (stil.length
   ? `<p class="stil-weg"><b>Al enkele keren niet gezien, zonder bericht:</b> ${stil.map((s) => `${veilig(s.naam)} (${Number(s.keer)} keer na elkaar)`).join(', ')}. Vraag eens hoe het gaat.</p>` : '');
 
+/**
+ * Een training van de laatste week waar niemand iets aantikte (S78, 0.97.0). De opkomst en
+ * het teken na drie afwezigheden rekenen daarop.
+ */
+export function nietIngevuld({ trainingen = [], mag = {}, spelers = 0, antwoorden = [] }, nu = new Date()) {
+  if (mag.vaststellen !== true || !spelers) return [];
+  const vast = new Set(antwoorden.filter((a) => a.soort === 'training' && a.vast).map((a) => a.id));
+  return trainingen.filter((t) => !gaatNietDoor(t) && !vast.has(t.id) && new Date(`${t.datum}T${t.einde || t.begin}:00`) < nu);
+}
+export const nietIngevuldHtml = (lijst) => (lijst.length
+  ? `<p class="stil-weg"><b>Wie was er?</b> Nog niet ingevuld: ${lijst.map((t) => `<button type="button" class="alslink" data-aanwezigheid="training" data-id="${Number(t.id)}">training van ${eenDag(t.datum)}</button>`).join(', ')}.</p>` : '');
+
 const eenDag = (iso) => veilig(dagTitel(iso));
 /** Wie er wanneer weg is (C51, 0.93.0). */
 export function wegHtml({ periodes, los }) {
@@ -133,7 +145,7 @@ function tekenProgramma() {
   const open = el('programmalijst').querySelector('details.voorbij')?.open;
   el('programmalijst').innerHTML = programmaHtml(staat.programma, { vandaag: new Date().toLocaleDateString('sv-SE'), alles: staat.alles });
   if (open) el('programmalijst').querySelector('details.voorbij').open = true;
-  el('stilweg').innerHTML = stilHtml(staat.programma.stil);
+  el('stilweg').innerHTML = nietIngevuldHtml(nietIngevuld(staat.programma)) + stilHtml(staat.programma.stil);
 }
 
 export async function laadProgramma() {
@@ -158,6 +170,7 @@ export async function laadProgramma() {
   el('losblok').hidden = staat.programma.mag?.wijzigen !== true && x.body?.maken !== true;
   el('lostraining').hidden = staat.programma.mag?.wijzigen !== true;
   el('losvak').hidden = true;
+  el('losblok').open = false;
   tekenProgramma();
 }
 
@@ -272,6 +285,10 @@ export function koppelPloeg({ terug }) {
   el('actnieuw').addEventListener('click', () => {
     el('programmamelding').hidden = true;
     openVorm(el('losvak'), {}, { team: huidigePloeg(), klaar: naWijziging });
+  });
+  el('stilweg').addEventListener('click', (e) => {
+    const knop = e.target.closest('button[data-aanwezigheid]');
+    if (knop) openAanwezigheid('training', Number(knop.dataset.id));
   });
   el('programmalijst').addEventListener('click', async (e) => {
     const knop = e.target.closest('button');
