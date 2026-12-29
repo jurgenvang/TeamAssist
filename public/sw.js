@@ -13,9 +13,9 @@
 // Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.97.0-93d8b3e2';
+const SET = 'schil-0.98.0-f9c518c9';
 const BESTANDEN = {
- "/": "735c062bb4f7e85b",
+ "/": "5d2eb723a2d459e7",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -141,7 +141,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "d04c0ed730df04c5",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "d5eb98236ce5a1a3"
+ "/stijl.css": "e175c816f9bd959a"
 };
 // bestanden:einde
 

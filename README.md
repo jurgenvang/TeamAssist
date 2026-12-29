@@ -15,7 +15,7 @@ Broncode: https://github.com/jurgenvang/TeamAssist — uitgebracht onder de EUPL
 - Aanmelden met een code of een link uit een mail, sinds 0.96.0 in eigen beheer: de code en de
   aanmelding staan in de eigen databank, als afdruk. `/api/aanmeldlink` kijkt eerst na of het adres
   bij een actieve persoon hoort — anders kan iedereen via de app mails laten sturen naar
-  willekeurige adressen, op ons quota.
+  willekeurige adressen, op ons quota. Sinds 0.98.0 ook met Face ID of een vingerafdruk.
 - De rechtenlaag: één functie die zegt wat iemand mag, met een testreeks die
   voor elke rol en elk recht zowel bewijst dat het mag als dat het niet mag.
 - De uurplanner, met elke dag een hartslag: zo valt het op als de planner zelf stilvalt.
@@ -162,6 +162,15 @@ Vertrekt ze niet, dan staat dat in het logboek en krijgen de IT-beheerders een m
 Een code werkt een half uur, één keer, en enkel in de browser waar ze gevraagd werd. Na vijf foute
 pogingen is ze op. De link in dezelfde mail werkt in elke browser, maar vraagt elders eerst een klik:
 een mailprogramma dat links vooraf opent, meldt zo niemand aan.
+
+### Face ID of vingerafdruk (0.98.0)
+
+Een lid stelt dat zelf in bij *Mijn gegevens*. Er is niets te configureren. De databank bewaart enkel de
+publieke sleutel van het toestel, en die gaat nooit mee in een backup.
+
+**Zo'n sleutel hoort bij één adres van de app.** Verhuist de app naar een ander adres, dan werken de oude niet
+meer: iedereen meldt zich één keer aan met een code en stelt het opnieuw in. Kies het definitieve adres dus
+best voor je alle leden uitnodigt.
 
 ### Overstappen van Supabase (0.95.2 of ouder)
 

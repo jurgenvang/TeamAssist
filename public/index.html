@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.97.0">
+<meta name="versie" content="0.98.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -624,14 +624,14 @@
         <details id="slangblok" hidden>
           <summary>Wisselschema U10</summary>
           <p class="klein">Volgens het slangensysteem van de bond: vier op het veld, en één vervanging per quarter. Tik op wie je vervangt, dan schuift de rest mee. Het schema blijft op dit toestel en werkt ook zonder internet.</p>
-          <div id="slangschema"></div>
-          <p class="klein" id="slangbeurten"></p>
           <details>
             <summary>Volgorde en wie meespeelt</summary>
             <p class="klein">Neem dezelfde volgorde als op het wedstrijdblad.</p>
             <ol class="slanglijst" id="slanglijst"></ol>
             <button type="button" class="stil" id="slangopnieuw">Opnieuw beginnen</button>
           </details>
+          <div id="slangschema"></div>
+          <p class="klein" id="slangbeurten"></p>
           <button type="button" class="stil" id="slangafdrukken">Afdrukken</button>
           <div id="slangmelding" class="melding" role="status" hidden></div>
         </details>

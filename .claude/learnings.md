@@ -391,3 +391,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een service worker heeft geen `localStorage`.** Het aantal ongelezen berichten staat in de cache `teller`, zodat een melding het cijfer op het icoon kan verhogen als de app dicht is (0.97.0).
 - **`nazicht.mjs` haalt `HTMLDialogElement` weg** en weigert browservragen. Wil een stap bevestigen, zet dan `VENSTER=1` of vang `dialog` zelf op (0.97.0).
 - **Knoppen met `white-space: nowrap` in een rij zonder `flex-wrap` duwen de pagina breder** zodra iemand zijn tekst vergroot. Meet op 200 % (0.97.0).
+- **Een sleutel voor Face ID hoort bij het adres van de app** (`rpId`). Een ander adres maakt alle sleutels waardeloos, zonder fout in onze code (0.98.0).
+- **WebAuthn geeft een ES256-handtekening als DER**, en `crypto.subtle` wil de twee getallen naast elkaar: zie `uitDer` (0.98.0).
+- **Chromium heeft een nagemaakt toestel voor passkeys** (`WebAuthn.addVirtualAuthenticator`, via CDP). Zo loopt de hele weg in `tools/nazicht-aanmelden.mjs` (0.98.0).
+- **Een lijst van bestanden in een test veroudert stil.** Het aanmeldscherm stond niet in `LEDEN` (`tools/teksten.mjs`), dus niemand zag dat er vertalingen ontbraken. Een nieuw scherm hoort nu in `LEDEN` of in de lijst met beheerschermen, anders faalt `talen.test.mjs` (0.98.0).
+- **Uren optellen doe je in minuten**, en afronden pas op het einde: drie keer twintig minuten is een uur, drie keer 0,33 niet (0.98.0).
+- **Neem het voorbeeld uit het reglement als test.** De uitleg van het slangensysteem is op twee manieren te lezen, het schema eronder niet (0.98.0).
