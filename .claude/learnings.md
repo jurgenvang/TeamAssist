@@ -386,3 +386,4 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`.melding` heeft `white-space: pre-line`**: regeleinden in de HTML worden zichtbare witruimte. Een kader met alinea's en een lijst krijgt `.melding.tip` (0.96.0).
 - **Een mailprogramma opent links vooraf.** Een link die meteen aanmeldt, is dan al op of meldt een ander aan. Vraag een klik als de link niet in dezelfde browser gevraagd werd (0.96.0).
 - **De afzender van een mail bewijst niets.** Cloudflare zet zijn oordeel in `Authentication-Results`; enkel de bovenste daarvan is van Cloudflare zelf (0.96.0).
+- **GitHub draait de tests vanuit `test/`**, met `npm test`. Een test die `src` of `.github` zoekt vanaf de huidige map, slaagt hier en faalt daar. Vertrek van `import.meta.url` (0.96.0).

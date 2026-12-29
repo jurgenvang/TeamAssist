@@ -192,14 +192,17 @@ test('een selectie die niet te bewaren is, laat de vorige staan', async () => {
   assert.equal(z.rijen('SELECT * FROM wedstrijdselecties').length, 1);
 });
 
+// Vanaf dit bestand, niet vanaf de map waarin je start: GitHub draait de tests vanuit test/.
+const TOP = new URL('..', import.meta.url).pathname;
+
 test('vandaag is de Belgische dag, niet die van Londen', () => {
   const alle = (map) => readdirSync(map, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? alle(`${map}/${d.name}`) : [`${map}/${d.name}`]));
-  const fout = alle('src').filter((f) => /(?:new Date\(\)|\bnu)\.toISOString\(\)\.slice\(0, 10\)/.test(readFileSync(f, 'utf8')));
+  const fout = alle(`${TOP}src`).filter((f) => /(?:new Date\(\)|\bnu)\.toISOString\(\)\.slice\(0, 10\)/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(fout, [], 'gebruik brusselDatum() uit klok.js');
 });
 
 test('de hulpstukken van GitHub staan vast op één versie', () => {
-  for (const f of readdirSync('.github/workflows')) {
-    for (const [regel, versie] of readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(/uses: [^@\s]+@(\S+)/g)) assert.match(versie, /^[0-9a-f]{40}$/, `${f}: ${regel}`);
+  for (const f of readdirSync(`${TOP}.github/workflows`)) {
+    for (const [regel, versie] of readFileSync(`${TOP}.github/workflows/${f}`, 'utf8').matchAll(/uses: [^@\s]+@(\S+)/g)) assert.match(versie, /^[0-9a-f]{40}$/, `${f}: ${regel}`);
   }
 });
