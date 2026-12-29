@@ -46,6 +46,11 @@ export const GROEPEN = [
             FROM accounts a JOIN personen p ON p.id = a.persoon_id WHERE a.persoon_id = ?1`,
   },
   {
+    naam: 'Waar je aangemeld bent', tabellen: ['sessies', 'aanmeldcodes'], wie: 'Niemand anders.',
+    hoelang: 'Tot je afmeldt, of tot je er meer dan een jaar niet langskomt. Een code een half uur.',
+    sql: `SELECT coalesce(toestel, 'onbekend toestel') AS toestel, gemaakt AS 'aangemeld op', laatst_gezien AS 'laatst gebruikt' FROM sessies WHERE persoon_id = ?1 ORDER BY laatst_gezien DESC`,
+  },
+  {
     naam: 'Voorkeuren', tabellen: ['officials_voorkeuren'], wie: 'Jij en de beheerders.', hoelang: TOT_VERTREK,
     sql: `SELECT p.donkere_modus AS uitzicht, p.kanaal_voorkeur AS 'berichten via', nullif(p.verborgen_tabs, '[]') AS 'verborgen schermen',
                  p.agenda_weergave AS 'agenda als', CASE p.gsm_delen WHEN 'team' THEN 'ja' ELSE 'nee' END AS 'op de contactlijst van de ploeg',

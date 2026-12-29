@@ -131,6 +131,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/taak/opnemen',
     '/api/mij/taak/teruggeven',
     '/api/mij/testbericht',
+    '/api/mij/toestellen',
+    '/api/mij/toestellen/afmelden',
       '/api/aanwezigheid/opgave',
       '/api/aanwezigheid/opgaven',
       '/api/aanwezigheid/afwezigheid',

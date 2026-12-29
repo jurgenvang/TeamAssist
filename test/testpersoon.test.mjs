@@ -29,12 +29,13 @@ const AANGEDUID = 'enkel wie aangeduid is, en de testpersoon kan niet aangeduid 
 const MAG_ZONDER = {
   'lib/aanmeldenals.js': [1, EEN],
   'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
-  'lib/identiteit.js': [2, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/inzage.js': [5, `${EEN}; en ${ZELF}`],
   'lib/maildienst.js': [1, 'het adres bij een mail die al voor die persoon klaarstond'],
   'lib/namens.js': [1, ZELF],
-  'lib/opkuis.js': [1, 'wissen wat op te verwijderen staat'],
+  'lib/opkuis.js': [2, 'wissen wat op te verwijderen staat; en of een sessie nog bij een actieve persoon hoort'],
+  'lib/overzetten.js': [1, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/persoonwijzigen.js': [1, EEN],
+  'lib/sessies.js': [1, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'lib/verwittigen.js': [4, `${EEN}; ${ZELF}; en twee keer enkel de taal`],
   'officials/bond.js': [1, 'filtert op IS_OFFICIAL, dat hem uitsluit'],
   'officials/extern.js': [3, `${AANGEDUID}; en twee keer ${EEN}`],
@@ -65,6 +66,7 @@ const MAG_ZONDER = {
   'routes/mij.js': [1, ZELF],
   'routes/mijngegevens.js': [3, `${EEN}; en of een adres nog vrij is, uniek over iedereen`],
   'routes/push.js': [2, EEN],
+  'routes/sessie.js': [1, 'aanmelden: de testpersoon mag een eigen adres hebben'],
   'routes/vervoer.js': [1, ZELF],
 };
 

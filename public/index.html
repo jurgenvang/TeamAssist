@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.95.2">
+<meta name="versie" content="0.96.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -17,7 +17,6 @@
 <link rel="modulepreload" href="/js/terug.js">
 <link rel="modulepreload" href="/js/taal.js">
 <link rel="modulepreload" href="/js/afdruk.js">
-<link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/schermen/offline.js">
 <link rel="modulepreload" href="/js/schermen/rondleiding.js">
 <link rel="modulepreload" href="/js/schermen/lidkaart.js">
@@ -41,9 +40,11 @@
 <link rel="modulepreload" href="/js/schermen/agendalink.js">
 <link rel="modulepreload" href="/js/schermen/aanmelden.js">
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
+<link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
+<link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
@@ -137,7 +138,28 @@
   <section id="aanmelden" hidden>
     <h2>Aanmelden</h2>
     <!-- Twee stappen (0.95.1): je adres, en dan de code. Zie schermen/aanmelden.js. -->
+    <!-- Een link die in een andere browser gevraagd werd (0.96.0) -->
+    <div id="linkvraag" hidden>
+      <p>Wil je je hier aanmelden als <strong id="linkadres" translate="no"></strong>?</p>
+      <p class="klein">Vroeg je deze mail in de app op je beginscherm? Typ dan daar de code uit de mail. Vroeg je hem niet zelf, meld je dan niet aan.</p>
+      <p class="aanmeldacties"><button type="button" id="linkja">Hier aanmelden</button> <button type="button" class="stil" id="linknee">Niet aanmelden</button></p>
+    </div>
     <div id="aanmeldstap1">
+      <!-- Enkel waar het telt: zie plaats() in schermen/aanmelden.js (0.96.0) -->
+      <div id="tipsafari" class="melding" hidden>
+        <p><strong>Zet de app eerst op je beginscherm.</strong> Enkel zo krijg je op een iPhone of iPad meldingen. Meld je daarna in de app zelf aan, want die deelt niets met Safari.</p>
+        <ol>
+          <li>Tik op het deelicoon: het vierkantje met de pijl omhoog.</li>
+          <li>Kies <strong>Zet op beginscherm</strong>. Staat dat er niet, open deze pagina dan eerst in Safari zelf.</li>
+          <li>Open TeamAssist via het icoon en meld je daar aan.</li>
+        </ol>
+        <p class="klein">Staat ze er al, open ze dan via het icoon. Liever gewoon hier? Dat kan ook.</p>
+      </div>
+      <div id="tipbrowser" class="melding" hidden>
+        <p id="tipandereiphone" hidden><strong>Open deze pagina liever in Safari.</strong> Daar zet je de app op je beginscherm, en enkel zo krijg je op een iPhone of iPad meldingen.</p>
+        <p id="tipandereandroid" hidden><strong>Open deze pagina liever in Chrome.</strong> In dit venster blijf je misschien niet aangemeld.</p>
+        <p><span id="tipadres" translate="no"></span> <button type="button" class="alslink" id="tipkopieer">Adres kopiëren</button></p>
+      </div>
       <p>Vul je e-mailadres in. Je krijgt een mail met een code. Een wachtwoord is er niet.</p>
       <form id="aanmeldform">
         <input type="email" id="email" name="email" placeholder="jouw@adres.be" aria-label="Je e-mailadres" required autocomplete="email">
@@ -151,7 +173,7 @@
     <div id="aanmeldmelding" class="melding" role="status" hidden></div>
     <div id="aanmeldstap2" hidden>
       <p>Kent de club <strong id="codeadres" translate="no"></strong>, dan is er een mail met een code onderweg. Dat kan een minuut duren.</p>
-      <p id="codeinapp" class="melding" hidden><strong>Tik niet op de link in die mail.</strong> Die opent Safari in plaats van deze app, en daarna werkt de code niet meer. Typ de code hieronder.</p>
+      <p id="codeinapp" class="melding" hidden><strong>Typ de code hieronder.</strong> De link in die mail opent Safari, en niet deze app.</p>
       <p id="codeinbrowser">Typ de code hieronder, of klik op de link in de mail.</p>
       <form id="codeform">
         <label class="codevak">Code uit de mail
@@ -159,7 +181,7 @@
         </label>
         <button type="submit" id="codeknop">Aanmelden</button>
       </form>
-      <p class="klein">Kreeg je meer dan één mail? Enkel de code uit de laatste werkt. Een code blijft een uur geldig.</p>
+      <p class="klein">Een code werkt een half uur, en enkel op het toestel waar je ze vroeg.</p>
       <p class="aanmeldacties">
         <button type="button" class="alslink" id="mailopnieuw">Nieuwe mail vragen</button> <span id="mailwacht" class="klein"></span>
       </p>
@@ -1264,7 +1286,7 @@
 
       <details class="deel" id="emaildeel">
         <summary>E-mailadres wijzigen</summary>
-        <p class="klein">Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets.</p>
+        <p class="klein">Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets. Op je andere toestellen meld je je daarna opnieuw aan.</p>
         <form id="emailform">
           <input type="email" id="nieuwemail" placeholder="nieuw e-mailadres" aria-label="Nieuw e-mailadres" autocomplete="email" required>
           <button type="submit">Stuur een code</button>
@@ -1274,6 +1296,14 @@
           <button type="submit">Bevestigen</button>
         </form>
         <div id="emailmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <!-- Gevuld door toestellen.js (0.96.0) -->
+      <details class="deel" id="toestellendeel">
+        <summary>Waar ben je aangemeld?</summary>
+        <p class="klein">Ben je een toestel kwijt, of was het niet van jou? Meld het hier af. Zie je iets wat je niet kent, meld het dan ook af en laat het weten aan de club.</p>
+        <div id="toestellenlijst"></div>
+        <div id="toestellenmelding" class="melding" role="status" hidden></div>
       </details>
 
       <!-- Het eigen account bij de bond (0.73.0); gevuld door bondaccount.js -->

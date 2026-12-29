@@ -19,7 +19,7 @@ const maakOpslag = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) =
 globalThis.localStorage = maakOpslag(opslag);
 globalThis.sessionStorage = maakOpslag(new Map());
 
-const { api, apiRuw, herneemSessie, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, GEDULD } = await import('../public/js/api.js');
+const { api, apiRuw, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, GEDULD } = await import('../public/js/api.js');
 const offline = await import('../public/js/offline.js');
 const { balkHtml } = await import('../public/js/schermen/offline.js');
 const { voorStraks } = await import('../public/js/schermen/agenda.js');
@@ -100,7 +100,6 @@ test('niets blijft staan na afmelden, voor een ander, na een week, of als je als
   await afmelden();
   assert.equal(offline.uitGeheugen('/api/mij'), null);
 
-  await herneemSessie();
   bewaarAls({ id: 'kind' });
   await api('/api/mij');
   assert.equal(offline.uitGeheugen('/api/mij'), null);
@@ -270,7 +269,7 @@ test('een nieuwe versie: overnemen bij de start, nooit met een aanmeldlink, en e
   const even = (p) => Promise.race([p, new Promise((k) => setTimeout(k, 30))]);
   try {
     let s = await laad(); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, ['neem-over', 'herladen']);
-    for (const o of [{ hash: '#access_token=x' }, { wachtend: false }, { controller: false }]) { s = await laad(o); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, [], JSON.stringify(o)); }
+    for (const o of [{ hash: '#aanmelden=x' }, { wachtend: false }, { controller: false }]) { s = await laad(o); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, [], JSON.stringify(o)); }
     s = await laad();
     for (let i = 0; i < 2; i += 1) await s.m.vergelijkVersie('1.1.0');
     assert.deepEqual(s.gezien, []);

@@ -1,20 +1,23 @@
-// Een aanmeldlink aanvragen.
+// Een code en een link vragen om je aan te melden.
 //
-// De frontend vraagt de link niet meer rechtstreeks bij Supabase. Zou hij dat
-// doen, dan kan iedereen via onze app mails laten sturen naar willekeurige
-// adressen, op ons quota, en loopt de wachtrij vol met mensen die niets met de
-// club te maken hebben.
+// Sinds 0.96.0 maakt de app ze zelf (lib/aanmeldcodes.js) en vertrekt de mail langs onze eigen
+// mailer. Tot dan deed Supabase dat, en lag het aanmelden stil als dat project stilviel.
 //
 // Deze route kijkt eerst of het adres bij een actieve persoon hoort. Alleen dan
 // wordt er iets verstuurd.
 //
 // Het antwoord is altijd hetzelfde, of het adres nu bekend is of niet. Anders
 // wordt dit een manier om uit te zoeken wie er lid is van de club — met namen
-// van minderjarigen erachter.
+// van minderjarigen erachter. Ook `poging` staat er altijd in: het geheim waarmee de code
+// straks enkel in deze browser werkt.
 
-import { json, leesJson } from '../lib/http.js';
+import { fout, json, leesJson } from '../lib/http.js';
 import { isPlatformbeheerder } from '../platform/platform.js';
 import { logSchrijf, logBegrensd } from '../lib/logboek.js';
+import { maakCode } from '../lib/aanmeldcodes.js';
+import { eigenHerkomst, nieuwGeheim } from '../lib/sessies.js';
+import { techniekbeheerders } from '../lib/techniek.js';
+import { pushNaarToestellen, verstuurCode } from '../lib/verwittigen.js';
 
 // Eén link per minuut per persoon. Wie de knop twee keer aantikt omdat de mail
 // niet meteen aankomt, hoort geen tweede mail te krijgen die de eerste ongeldig
@@ -41,56 +44,55 @@ export async function neemBeurt(db, id) {
   return uit.meta.changes > 0;
 }
 
-const ANTWOORD = {
-  boodschap:
-    'Is dat adres bij ons bekend, dan is er een link onderweg. ' +
-    'Ze blijft een uur geldig.',
-};
-
 export function normaliseerEmail(waarde) {
   return String(waarde ?? '').trim().toLowerCase();
 }
 
-/** Vraagt de link aan bij Supabase. Faalt luid; de route vangt dat op. */
-export async function vraagLinkAan(env, email, herkomst, fetcher = fetch) {
-  const basis = String(env.SUPABASE_URL || '').replace(/\/+$/, '');
-  // redirect_to hoort als queryparameter mee; in de body wordt het genegeerd en
-  // valt Supabase terug op de Site URL van het project.
-  const url = `${basis}/auth/v1/otp?redirect_to=${encodeURIComponent(herkomst)}`;
-  const antwoord = await fetcher(url, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      apikey: env.SUPABASE_PUBLISHABLE_KEY,
-    },
-    body: JSON.stringify({ email, create_user: true }),
-  });
-  if (!antwoord.ok) {
-    throw new Error(`supabase gaf status ${antwoord.status}`);
+/** Maakt een code en stuurt ze. Faalt luid; de route vangt dat op. */
+export async function stuurCode(ctx, { email, taal = null, doel, persoonId = null, poging }) {
+  const { code, link } = await maakCode(ctx.db, { email, doel, persoonId, poging });
+  await verstuurCode(ctx, { naar: email, taal, code, link: link && `${new URL(ctx.request.url).origin}/#aanmelden=${link}` });
+}
+
+const STUK = 'aanmeldlink niet verstuurd';
+const ALARM = 'aanmeldmail stuk: beheerders verwittigd';
+
+/**
+ * De mail vertrok niet. Dan raakt niemand nog binnen, en een mail daarover vertrekt ook niet: dus
+ * een melding op het toestel van de IT-beheerders, hoogstens één keer per dag.
+ */
+async function meldStuk(ctx, wie, e) {
+  const { db } = ctx;
+  await logSchrijf(db, { soort: 'fout', wie, wat: STUK, details: String(e?.message ?? e), afgehandeld: 0 });
+  if (await db.prepare(`SELECT 1 AS ja FROM logboek WHERE wat = ? AND tijdstip > datetime('now', '-1 day')`).bind(ALARM).first()) return;
+  await logSchrijf(db, { soort: 'taak', wat: ALARM });
+  for (const id of await techniekbeheerders(db)) {
+    await pushNaarToestellen(ctx, id, { titel: 'TeamAssist: aanmelden lukt niet', tekst: 'Een mail met een aanmeldcode vertrok niet. Kijk in het logboek wat er misging.' });
   }
 }
 
 export async function aanmeldlink(ctx) {
   const { request, later } = ctx;
+  if (!eigenHerkomst(request)) return fout(403, 'dat kan enkel vanuit de app zelf');
   const body = await leesJson(request);
   const email = normaliseerEmail(body?.email);
-
-  // Een adres zonder apenstaartje is geen adres. Hier stoppen scheelt een
-  // nutteloze oproep naar Supabase.
-  if (!email || !email.includes('@')) return json(ANTWOORD);
+  const poging = nieuwGeheim(16);
+  const antwoord = json({ boodschap: 'Is dat adres bij ons bekend, dan is er een code onderweg.', poging });
+  if (!email.includes('@')) return antwoord;
 
   // Het antwoord wacht nergens op (0.93.0). Voor een gekend adres duurt het versturen even,
   // en aan die halve seconde was te zien wie lid is, ook al is de tekst dezelfde.
-  const werk = () => verstuur(ctx, email);
-  if (later) later(werk().catch((e) => logBegrensd(ctx.db, { soort: 'fout', wat: 'aanmeldlink niet verstuurd', details: String(e?.message ?? e) })));
+  const werk = () => verstuur(ctx, email, poging);
+  if (later) later(werk().catch((e) => logBegrensd(ctx.db, { soort: 'fout', wat: STUK, details: String(e?.message ?? e) })));
   else await werk();
-  return json(ANTWOORD);
+  return antwoord;
 }
 
-async function verstuur({ db, env, request }, email) {
+async function verstuur(ctx, email, poging) {
+  const { db, env } = ctx;
   const persoon = await db
     .prepare(
-      `SELECT id, laatste_aanmeldlink FROM personen
+      `SELECT id, taal, laatste_aanmeldlink FROM personen
         WHERE email = ? AND actief = 1`
     )
     .bind(email)
@@ -104,9 +106,9 @@ async function verstuur({ db, env, request }, email) {
       .run();
     if (mag.meta.changes) {
       try {
-        await vraagLinkAan(env, email, new URL(request.url).origin);
+        await stuurCode(ctx, { email, doel: 'aanmelden', poging });
       } catch (e) {
-        await logSchrijf(db, { soort: 'fout', wat: 'aanmeldlink niet verstuurd', details: String(e.message || e), afgehandeld: 0 });
+        await meldStuk(ctx, null, e);
       }
     }
     return;
@@ -136,19 +138,12 @@ async function verstuur({ db, env, request }, email) {
   if (!(await neemBeurt(db, persoon.id))) return;
 
   try {
-    await vraagLinkAan(env, email, new URL(request.url).origin);
+    await stuurCode(ctx, { email, taal: persoon.taal, doel: 'aanmelden', poging });
   } catch (e) {
     // Er vertrok niets, dus moet iemand het meteen opnieuw kunnen proberen.
     await db.prepare(`UPDATE personen SET laatste_aanmeldlink = ? WHERE id = ?`).bind(persoon.laatste_aanmeldlink, persoon.id).run();
-    // Naar buiten blijft het antwoord gelijk: dat er iets misging bij Supabase,
-    // zegt niets over dit adres en hoort niet als hint te dienen.
-    await logSchrijf(db, {
-      soort: 'fout',
-      wie: persoon.id,
-      wat: 'aanmeldlink niet verstuurd',
-      details: String(e.message || e),
-      afgehandeld: 0,
-    });
+    // Naar buiten blijft het antwoord gelijk: dat er iets misging, hoort niet als hint te dienen.
+    await meldStuk(ctx, persoon.id, e);
     return;
   }
   await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: LOGREGEL });

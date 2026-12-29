@@ -100,7 +100,7 @@ export const RECHTEN_BASIS = [
   'persoonsgegevens.backup', 'financieel.bekijken', 'wedstrijden.beheren', 'team.bekijken', 'team.spelers.namen', 'team.spelers.bekijken',
   'team.telefoon.bekijken',
 ];
-export const TAKEN_BASIS = ['ping', 'opkuis', 'nachtbackup', 'accounts', 'mails', 'teams', 'seizoen', 'bondcontrole', 'wedstrijden'];
+export const TAKEN_BASIS = ['opkuis', 'nachtbackup', 'accounts', 'mails', 'teams', 'seizoen', 'bondcontrole', 'wedstrijden'];
 
 // De naam in taak_runs is soms een andere dan die van de planner.
 const TAAKRUNS = { leden: ['leden-sync'], officials: ['officials-sync', 'regio-sync', 'bond-sync'] };

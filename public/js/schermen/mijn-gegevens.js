@@ -1,11 +1,12 @@
 // Mijn gegevens (0.62.0): aanpassen, inkijken en downloaden, ook voor je
 // minderjarig kind. Wat er mag, beslist src/routes/mijngegevens.js.
 
-import { api, verifieerCode, startSessie } from '../api.js';
+import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { bewaarAlsBestand } from '../bestand.js';
 import { koppelToestemming, toonToestemming } from './toestemming.js';
 import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
+import { koppelToestellen, sluitToestellen } from './toestellen.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
 
@@ -74,6 +75,7 @@ async function laad(voor) {
   toonToestemming(gegevens, voor, () => laad(voor));
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
   // Enkel voor jezelf, nooit voor je kind.
+  sluitToestellen(!voor);
   if (voor) el('mijnbonddeel').hidden = true;
   else toonBondaccount();
   el('inzagedeel').open = false;
@@ -104,30 +106,26 @@ async function bewaar(e) {
   if (!voor) el('topbalknaam').textContent = `${gegevens.velden.voornaam} ${gegevens.velden.achternaam}`;
 }
 
+// Hiermee werkt de code uit de mail enkel hier.
+let codeGeheim = null;
+
 async function vraagCode(e) {
   e.preventDefault();
   const email = el('nieuwemail').value.trim().toLowerCase();
   const uit = await api('/api/mij/email/code', 'POST', { email });
   if (uit.status !== 200) return toon('emailmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
   el('emailcodeform').hidden = false;
-  el('emailcodeform').dataset.email = email;
+  codeGeheim = uit.body.poging;
   el('emailcode').value = '';
   el('emailcode').focus();
-  toon('emailmelding', `Er is een mail met een code onderweg naar ${email}. Typ de code hierboven; de link in die mail gebruik je nu niet.\nKwam er niets aan, kijk dan na of het adres juist is. Misschien staat het al bij iemand anders in de club.`);
+  toon('emailmelding', `Er is een mail met een code onderweg naar ${email}. Typ de code hierboven.\nKwam er niets aan, kijk dan na of het adres juist is. Misschien staat het al bij iemand anders in de club.`);
 }
 
 async function bevestig(e) {
   e.preventDefault();
-  let tokens;
-  try {
-    tokens = await verifieerCode(el('emailcodeform').dataset.email, el('emailcode').value.trim());
-  } catch {
-    return toon('emailmelding', 'Die code klopt niet (meer).', true);
-  }
-  const uit = await api('/api/mij/email', 'POST', { bewijs: tokens.access_token });
+  const code = el('emailcode').value.replace(/\D/g, '');
+  const uit = await api('/api/mij/email', 'POST', { code, pogingen: [codeGeheim] });
   if (uit.status !== 200) return toon('emailmelding', `Niet gewijzigd: ${uit.body?.fout ?? uit.status}`, true);
-  // De oude sessie hoort bij het oude adres en geeft geen toegang meer.
-  await startSessie(tokens.refresh_token);
   location.reload();
 }
 
@@ -162,6 +160,7 @@ async function verstuurVraag(e) {
 export function koppelMijnGegevens() {
   koppelToestemming();
   koppelBondaccount();
+  koppelToestellen();
   el('gegevenswie').addEventListener('change', () => {
     el('gegevensmelding').hidden = true;
     el('vraagmelding').hidden = true;

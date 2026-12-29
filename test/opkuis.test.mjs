@@ -74,18 +74,18 @@ test('de laatste geslaagde run van een taak blijft staan, hoe oud ook', async ()
   // voor het laatst lukte: alles van vóór de maand mislukkingen was gewist.
   const db = zetKlaar();
   db._sqlite.exec(`
-    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('supabase-ping', ${dagenGeleden(60)}, 'ok');
-    INSERT INTO taak_runs (taak, geeindigd, status, melding) VALUES ('supabase-ping', ${dagenGeleden(59)}, 'ok', 'laatste ok');
-    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('supabase-ping', ${dagenGeleden(40)}, 'fout');
-    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('supabase-ping', ${dagenGeleden(1)}, 'fout');
+    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('ploegen', ${dagenGeleden(60)}, 'ok');
+    INSERT INTO taak_runs (taak, geeindigd, status, melding) VALUES ('ploegen', ${dagenGeleden(59)}, 'ok', 'laatste ok');
+    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('ploegen', ${dagenGeleden(40)}, 'fout');
+    INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('ploegen', ${dagenGeleden(1)}, 'fout');
     INSERT INTO taak_runs (taak, geeindigd, status) VALUES ('teams-sync', ${dagenGeleden(45)}, 'ok');
   `);
   const aantal = await kuisTaakRunsOp(db);
-  assert.equal(aantal, 2, 'enkel de oudere ok en de oude fout van de ping');
+  assert.equal(aantal, 2, 'enkel de oudere ok en de oude fout');
   const over = db._sqlite.prepare(`SELECT taak, status, melding FROM taak_runs ORDER BY id`).all().map((r) => ({ ...r }));
   assert.deepEqual(over, [
-    { taak: 'supabase-ping', status: 'ok', melding: 'laatste ok' },
-    { taak: 'supabase-ping', status: 'fout', melding: null },
+    { taak: 'ploegen', status: 'ok', melding: 'laatste ok' },
+    { taak: 'ploegen', status: 'fout', melding: null },
     { taak: 'teams-sync', status: 'ok', melding: null },
   ]);
 });

@@ -1,6 +1,7 @@
 // Gegenereerd uit schema.sql: node tools/genereer-controle.mjs. Niet met de hand aanpassen.
 export const STRUCTUUR = {
   tabellen: {
+    aanmeldcodes: ["id","email","doel","persoon_id","poging_hash","code_hash","link_hash","pogingen","gemaakt","geldig_tot"],
     aanmeldingen_wachtrij: ["sub","email","eerste_poging","laatste_poging","pogingen","naam"],
     aanwezigheden: ["id","soort","activiteit_id","team_guid","seizoen","persoon_id","hoedanigheid","opgave_status","opgave_reden","opgave_toelichting","opgave_door","opgave_tijdstip","uitgesloten","uitgesloten_reden","uitgesloten_door","uitgesloten_tijdstip","vaststelling_status","vaststelling_door","vaststelling_tijdstip","aangemaakt","afwezigheid_id"],
     accounts: ["sub","persoon_id","email","eerste_aanmelding","laatste_aanmelding"],
@@ -53,6 +54,7 @@ export const STRUCTUUR = {
     reistijden: ["acc_guid","naam","club_guid","adres","lon","lat","minuten","bron","vanaf","gezocht","melding"],
     rollen: ["id","persoon_id","rol","team_guid","seizoen","bron","aangemaakt","functie"],
     seizoenen: ["code","naam","actief","aangemaakt"],
+    sessies: ["id","sleutel_hash","email","persoon_id","toestel","push_endpoint","gemaakt","laatst_gezien","geldig_tot"],
     standen: ["poule_guid","seizoen","naam","rijen","opgehaald"],
     taak_runs: ["id","taak","gestart","geeindigd","status","melding"],
     te_wissen_accounts: ["sub","sinds","pogingen"],
@@ -70,5 +72,5 @@ export const STRUCTUUR = {
     zaal_sluitingen: ["id","zaal_id","van","tot","reden"],
     zalen: ["id","naam","adres","vbl_acc_guid","actief","open_op_feestdagen","aangemaakt"],
   },
-  andere: ["idx_aanwezigheden_activiteit","idx_aanwezigheden_afwezigheid","idx_aanwezigheden_persoon","idx_aanwezigheden_uniek","idx_activiteit_antwoorden_persoon","idx_activiteiten_datum","idx_afwezigheden_persoon","idx_app_meldingen_persoon","idx_app_meldingen_status","idx_berichten_persoon","idx_coach_vergoeding_maand","idx_coach_vergoeding_persoon","idx_indeling_spelers_ploeg","idx_logboek_tijdstip","idx_mail_problemen_email","idx_mijnclub_op_de_hoogte","idx_officials_aanduidingen_persoon","idx_officials_beschikbaarheid_wedstrijd","idx_officials_problemen_open","idx_officials_vbl_aanduidingen_persoon","idx_officials_vbl_lijsten_weekend","idx_officials_vergoeding_maand","idx_officials_vergoeding_persoon","idx_officials_verwerkt_persoon","idx_officials_volg_club","idx_officials_volg_datum","idx_officials_wedstrijd_scope","idx_ouder_kind_kind","idx_periodes_seizoen","idx_personen_agenda","idx_personen_agenda_alles","idx_personen_email","idx_personen_relguid","idx_ploegberichten_team","idx_push_persoon","idx_rollen_persoon","idx_rollen_uniek","idx_taak_runs_taak","idx_team_spelers_team","idx_trainingen_reeks","idx_trainingen_team","idx_trainingsreeksen_team","idx_vervoer_passagiers_auto","idx_wedstrijden_team","idx_wedstrijdtaken_persoon","idx_wedstrijdtaken_uniek","idx_zaal_blokken_zaal","idx_zaal_sluitingen_zaal"],
+  andere: ["idx_aanmeldcodes_poging","idx_aanwezigheden_activiteit","idx_aanwezigheden_afwezigheid","idx_aanwezigheden_persoon","idx_aanwezigheden_team","idx_aanwezigheden_uniek","idx_activiteit_antwoorden_persoon","idx_activiteiten_datum","idx_afwezigheden_persoon","idx_app_meldingen_persoon","idx_app_meldingen_status","idx_berichten_persoon","idx_coach_vergoeding_maand","idx_coach_vergoeding_persoon","idx_indeling_spelers_ploeg","idx_logboek_open","idx_logboek_tijdstip","idx_logboek_wat","idx_mail_problemen_email","idx_mijnclub_op_de_hoogte","idx_officials_aanduidingen_persoon","idx_officials_beschikbaarheid_wedstrijd","idx_officials_problemen_open","idx_officials_vbl_aanduidingen_persoon","idx_officials_vbl_lijsten_weekend","idx_officials_vergoeding_maand","idx_officials_vergoeding_persoon","idx_officials_verwerkt_persoon","idx_officials_volg_club","idx_officials_volg_datum","idx_officials_wedstrijd_scope","idx_ouder_kind_kind","idx_periodes_seizoen","idx_personen_agenda","idx_personen_agenda_alles","idx_personen_email","idx_personen_relguid","idx_ploegberichten_team","idx_push_persoon","idx_rollen_persoon","idx_rollen_uniek","idx_sessies_persoon","idx_taak_runs_taak","idx_team_spelers_team","idx_trainingen_reeks","idx_trainingen_team","idx_trainingsreeksen_team","idx_vervoer_passagiers_auto","idx_wedstrijden_team","idx_wedstrijdtaken_persoon","idx_wedstrijdtaken_uniek","idx_wedstrijdtaken_wedstrijd","idx_zaal_blokken_zaal","idx_zaal_sluitingen_zaal"],
 };

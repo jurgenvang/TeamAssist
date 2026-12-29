@@ -63,6 +63,8 @@ DROP TABLE IF EXISTS team_spelers;
 DROP TABLE IF EXISTS rollen;
 DROP TABLE IF EXISTS teams;
 DROP TABLE IF EXISTS aanmeldingen_wachtrij;
+DROP TABLE IF EXISTS aanmeldcodes;
+DROP TABLE IF EXISTS sessies;
 DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS personen;
 DROP TABLE IF EXISTS seizoenen;
@@ -135,6 +137,37 @@ CREATE TABLE accounts (
   laatste_aanmelding TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
+
+CREATE TABLE sessies (
+  id            TEXT PRIMARY KEY,
+  sleutel_hash  TEXT NOT NULL UNIQUE,
+  email         TEXT NOT NULL,
+  persoon_id    TEXT,
+  toestel       TEXT,
+  push_endpoint TEXT,
+  gemaakt       TEXT NOT NULL DEFAULT (datetime('now')),
+  laatst_gezien TEXT NOT NULL DEFAULT (datetime('now')),
+  geldig_tot    TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_sessies_persoon ON sessies (persoon_id);
+
+CREATE TABLE aanmeldcodes (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  email       TEXT NOT NULL,
+  doel        TEXT NOT NULL CHECK (doel IN ('aanmelden', 'adres')),
+  persoon_id  TEXT,
+  poging_hash TEXT NOT NULL,
+  code_hash   TEXT NOT NULL,
+  link_hash   TEXT UNIQUE,
+  pogingen    INTEGER NOT NULL DEFAULT 0,
+  gemaakt     TEXT NOT NULL DEFAULT (datetime('now')),
+  geldig_tot  TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_aanmeldcodes_poging ON aanmeldcodes (poging_hash);
 
 CREATE TABLE aanmeldingen_wachtrij (
   sub            TEXT PRIMARY KEY,
@@ -240,6 +273,8 @@ CREATE TABLE logboek (
 );
 
 CREATE INDEX idx_logboek_tijdstip ON logboek (tijdstip);
+CREATE INDEX idx_logboek_wat ON logboek (wat, tijdstip);
+CREATE INDEX idx_logboek_open ON logboek (soort) WHERE afgehandeld = 0;
 
 CREATE TABLE berichten (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -499,6 +534,7 @@ CREATE TABLE aanwezigheden (
 CREATE UNIQUE INDEX idx_aanwezigheden_uniek ON aanwezigheden (soort, activiteit_id, persoon_id);
 CREATE INDEX idx_aanwezigheden_activiteit ON aanwezigheden (soort, activiteit_id);
 CREATE INDEX idx_aanwezigheden_persoon ON aanwezigheden (persoon_id, seizoen);
+CREATE INDEX idx_aanwezigheden_team ON aanwezigheden (team_guid, seizoen);
 CREATE INDEX idx_aanwezigheden_afwezigheid ON aanwezigheden (afwezigheid_id) WHERE afwezigheid_id IS NOT NULL;
 
 CREATE TABLE afwezigheden (
@@ -560,6 +596,7 @@ CREATE TABLE wedstrijdtaken (
 
 CREATE UNIQUE INDEX idx_wedstrijdtaken_uniek ON wedstrijdtaken (wedstrijd_id, taak);
 CREATE INDEX idx_wedstrijdtaken_persoon ON wedstrijdtaken (persoon_id);
+CREATE INDEX idx_wedstrijdtaken_wedstrijd ON wedstrijdtaken (wedstrijd_id, persoon_id);
 
 CREATE TABLE taak_runs (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,

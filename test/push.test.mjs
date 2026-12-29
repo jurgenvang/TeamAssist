@@ -295,7 +295,7 @@ test('testbericht: het scherm zegt per kanaal wat er gebeurde', () => {
 // --- toestellen inschrijven -------------------------------------------------------
 
 const verzoek = (body) => new Request('https://x', { method: 'POST', body: JSON.stringify(body) });
-const geldig = { endpoint: 'https://push.example/nieuw', p256dh: 'BP', auth: 'au' };
+const geldig = { endpoint: 'https://fcm.googleapis.com/nieuw', p256dh: 'BP', auth: 'au' };
 
 test('inschrijven zet mail op beide; hetzelfde endpoint twee keer geeft één rij', async () => {
   const { db } = await zetKlaar('mail', { toestellen: 0 });
@@ -309,10 +309,10 @@ test('opnieuw inschrijven ruimt de vorige inschrijving van dit toestel op, en no
   const { db } = await zetKlaar('mail', { toestellen: 0 });
   db._sqlite.exec(`
     INSERT INTO personen (id, email) VALUES ('p2', 'b@x.be');
-    INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p2', 'https://push.example/van-p2', 'x', 'y'), ('p1', 'https://push.example/oud', 'x', 'y');
+    INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p2', 'https://fcm.googleapis.com/van-p2', 'x', 'y'), ('p1', 'https://fcm.googleapis.com/oud', 'x', 'y');
   `);
   const over = () => db._sqlite.prepare(`SELECT endpoint FROM push_abonnementen ORDER BY endpoint`).all().map((r) => r.endpoint.split('/').at(-1));
-  for (const vorige of ['https://push.example/oud', 'https://push.example/van-p2', geldig.endpoint]) {
+  for (const vorige of ['https://fcm.googleapis.com/oud', 'https://fcm.googleapis.com/van-p2', geldig.endpoint]) {
     assert.equal((await pushAbonneer({ db, persoon: { id: 'p1' }, request: verzoek({ ...geldig, vorige }) })).status, 200);
     assert.deepEqual(over(), ['nieuw', 'van-p2'], vorige);
   }
@@ -321,7 +321,7 @@ test('opnieuw inschrijven ruimt de vorige inschrijving van dit toestel op, en no
 test('enkel https-endpoints, en alle drie de velden', async () => {
   const { db } = await zetKlaar('mail', { toestellen: 0 });
   const ctx = (b) => ({ db, persoon: { id: 'p1' }, request: verzoek(b) });
-  assert.equal((await pushAbonneer(ctx({ ...geldig, endpoint: 'http://push.example/x' }))).status, 400);
+  assert.equal((await pushAbonneer(ctx({ ...geldig, endpoint: 'http://fcm.googleapis.com/x' }))).status, 400);
   assert.equal((await pushAbonneer(ctx({ ...geldig, auth: '' }))).status, 400);
 });
 
@@ -329,11 +329,11 @@ test('afmelden raakt enkel mijn eigen toestel; het laatste weg zet push terug op
   const { db } = await zetKlaar('push', { toestellen: 0 });
   db._sqlite.exec(`
     INSERT INTO personen (id, email) VALUES ('p2', 'b@x.be');
-    INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p2', 'https://push.example/van-p2', 'x', 'y'), ('p1', 'https://push.example/van-p1', 'x', 'y');
+    INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p2', 'https://fcm.googleapis.com/van-p2', 'x', 'y'), ('p1', 'https://fcm.googleapis.com/van-p1', 'x', 'y');
   `);
   const ctx = (endpoint) => ({ db, persoon: { id: 'p1' }, request: verzoek({ endpoint }) });
-  assert.equal((await (await pushAfmelden(ctx('https://push.example/van-p2'))).json()).verwijderd, 0);
-  const uit = await (await pushAfmelden(ctx('https://push.example/van-p1'))).json();
+  assert.equal((await (await pushAfmelden(ctx('https://fcm.googleapis.com/van-p2'))).json()).verwijderd, 0);
+  const uit = await (await pushAfmelden(ctx('https://fcm.googleapis.com/van-p1'))).json();
   assert.equal(uit.verwijderd, 1);
   assert.equal(uit.kanaal_voorkeur, 'mail');
   const lijst = await (await pushToestellen({ db, persoon: { id: 'p2' } })).json();

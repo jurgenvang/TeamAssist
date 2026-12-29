@@ -6,8 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import { ROUTES, maakWorker } from '../src/index.js';
 import { PLATFORMROUTES, watOntbreekt } from '../src/platform/routes.js';
 import { STRUCTUUR } from '../src/platform/structuur.js';
@@ -19,12 +19,6 @@ import { meekijkHtml } from '../public/js/schermen/meekijken.js';
 import { modulesHtml } from '../public/js/schermen/modules.js';
 
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-const token = (email) => {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-};
 const CLUBS = [
   { code: 'leuvenbears', binding: 'DB', cron: '0 * * * *', adressen: ['leuven.clubassist.org'] },
   { code: 'gent', binding: 'DB_GENT', cron: '1 * * * *', adressen: ['gent.clubassist.org'] },
@@ -44,7 +38,7 @@ function zetKlaar({ platform = true } = {}) {
   const leuven = club('Leuven', 'Ann');
   const gent = club('Gent', 'Bob');
   gent._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('app_adres', 'https://gent.clubassist.org')`);
-  const env = { DB: leuven, DB_GENT: gent, SUPABASE_JWT_SECRET: GEHEIM, SUPABASE_URL: 'https://s.example', RESEND_API_KEY: 'x' };
+  const env = { DB: leuven, DB_GENT: gent, RESEND_API_KEY: 'x' };
   let centraal = null;
   if (platform) {
     centraal = maakDb({ metSchema: false });
@@ -55,7 +49,7 @@ function zetKlaar({ platform = true } = {}) {
   const vraag = async (pad, wie, { host = 'gent.clubassist.org', methode = null, body = null, kop = {} } = {}) => {
     const r = await worker.fetch(new Request(`https://${host}${pad}`, {
       method: methode ?? (body ? 'POST' : 'GET'),
-      headers: { ...(wie ? { authorization: `Bearer ${token(`${wie}@x.be`)}` } : {}), ...kop },
+      headers: { ...(wie ? { cookie: koekje(host.startsWith('gent') ? gent : leuven, `${wie}@x.be`) } : {}), ...kop },
       ...(body ? { body: JSON.stringify(body) } : {}),
     }), env, {});
     const tekst = await r.text();
@@ -141,9 +135,8 @@ test('in een club is hij niemand, tot een clubbeheerder hem laat meekijken', asy
   const { vraag, gent, centraal } = zetKlaar();
   const dicht = await vraag('/api/mij', 'plat');
   assert.deepEqual([dicht.status, dicht.body.platform], [403, true]);
-  assert.equal((await vraag('/api/mij', 'vreemd')).body.platform, undefined);
-  const wachtrij = () => gent._sqlite.prepare('SELECT email FROM aanmeldingen_wachtrij').all().map((r) => r.email);
-  assert.deepEqual(wachtrij(), ['vreemd@x.be'], 'geen lid dat wacht op toegang');
+  assert.deepEqual((await vraag('/api/mij', 'vreemd')).status, 401);
+  assert.equal(gent._sqlite.prepare('SELECT count(*) AS n FROM aanmeldingen_wachtrij').get().n, 0, 'geen lid dat wacht op toegang');
 
   // Een IT-beheerder ziet zelf geen leden, en kan er dus ook niemand bij laten.
   assert.equal((await vraag('/api/admin/meekijken', 'ivo', { body: { dagen: 1 } })).status, 403);
@@ -199,7 +192,7 @@ test('meekijken vervalt vanzelf: na de termijn, en met wie het toestond', async 
   const { vraag, centraal } = zetKlaar();
   await vraag('/api/admin/meekijken', 'bob', { body: { dagen: 3 } });
   centraal._sqlite.exec(`DELETE FROM beheerders`);
-  assert.equal((await vraag('/api/mij', 'plat')).status, 403, 'geen platformbeheerder meer');
+  assert.equal((await vraag('/api/mij', 'plat')).status, 401, 'geen platformbeheerder meer');
 });
 
 test('zonder platform is er niets van te zien, en de grens van de mails blijft bij de club', async () => {
@@ -252,18 +245,27 @@ test('platformbeheerders: toevoegen, wegnemen, en nooit jezelf', async () => {
 });
 
 test('hij krijgt een aanmeldlink zonder ergens lid te zijn, hoogstens één per minuut', async () => {
-  const { vraag } = zetKlaar();
-  let mails = 0;
+  const { vraag, gent, leuven, centraal } = zetKlaar();
+  const mails = [];
   const echt = globalThis.fetch;
-  globalThis.fetch = async () => { mails += 1; return new Response('{}'); };
+  globalThis.fetch = async (u, o) => { mails.push(JSON.parse(o.body)); return new Response('{"id":"1"}'); };
   try {
     const link = (email) => vraag('/api/aanmeldlink', null, { body: { email } });
     const a = await link('plat@x.be');
-    assert.equal(mails, 1);
-    const b = await link('plat@x.be');
-    const c = await link('onbekend@x.be');
-    assert.equal(mails, 1);
-    assert.deepEqual([a.tekst, b.tekst], [c.tekst, c.tekst], 'het antwoord verklapt niets');
+    assert.equal(mails.length, 1);
+    const [b, c] = [await link('plat@x.be'), await link('onbekend@x.be')];
+    assert.equal(mails.length, 1);
+    assert.equal(new Set([a, b, c].map((r) => `${r.status} ${r.body.boodschap} ${r.body.poging.length}`)).size, 1, 'het antwoord verklapt niets');
+    // Met zijn code raakt hij op het platform, en enkel op het adres waar hij ze vroeg.
+    const code = { code: mails[0].text.match(/^\d{6}$/m)[0], pogingen: [a.body.poging] };
+    assert.equal((await vraag('/api/sessie/start', null, { body: code, host: 'leuven.clubassist.org' })).status, 401);
+    assert.equal((await vraag('/api/sessie/start', null, { body: code })).status, 200);
+    assert.deepEqual([gent, leuven].map((d) => d._sqlite.prepare(`SELECT count(*) AS n FROM sessies WHERE persoon_id IS NULL AND email = 'plat@x.be'`).get().n), [1, 0]);
+    assert.equal((await vraag('/api/platform', 'plat')).status, 200);
+    // Van een andere pagina, ook van een andere club, wijzigt er niets.
+    assert.equal((await vraag('/api/platform/daggrens', 'plat', { body: { aantal: 50 }, kop: { 'sec-fetch-site': 'same-site' } })).status, 403);
+    centraal._sqlite.exec('DELETE FROM beheerders');
+    assert.equal((await vraag('/api/platform', 'plat')).status, 404);
   } finally {
     globalThis.fetch = echt;
   }
@@ -283,7 +285,7 @@ test('de schermen: wat aandacht vraagt staat bovenaan, en niets komt ongefilterd
   assert.match(html, /Zette de club zelf uit/);
   assert.match(html, /data-module="zalen">/);
   assert.deepEqual(aandacht(c), []);
-  assert.equal(aandacht({ ...c, stil: true, adres_onbekend: true, mislukt: ['ping'] }).length, 3);
+  assert.equal(aandacht({ ...c, stil: true, adres_onbekend: true, mislukt: ['ploegen'] }).length, 3);
   assert.match(meekijkHtml({ termijnen: [1, 3], tot: null }).knoppen, /1 dag toelaten.*3 dagen toelaten/);
   assert.match(meekijkHtml({ tot: '2026-12-29 10:00:00', door: 'Bob' }).stand, /dinsdag 29 december.*11:00.*Bob/);
 });

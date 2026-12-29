@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.95.2)
+-- TeamAssist — controle op de databankstructuur (versie 0.96.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -12,9 +12,11 @@
 -- draai 'node tools/genereer-controle.mjs' en er staat een test op.
 
 WITH verwacht_object(soort, naam) AS (VALUES
+  ('index', 'idx_aanmeldcodes_poging'),
   ('index', 'idx_aanwezigheden_activiteit'),
   ('index', 'idx_aanwezigheden_afwezigheid'),
   ('index', 'idx_aanwezigheden_persoon'),
+  ('index', 'idx_aanwezigheden_team'),
   ('index', 'idx_aanwezigheden_uniek'),
   ('index', 'idx_activiteit_antwoorden_persoon'),
   ('index', 'idx_activiteiten_datum'),
@@ -25,7 +27,9 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_coach_vergoeding_maand'),
   ('index', 'idx_coach_vergoeding_persoon'),
   ('index', 'idx_indeling_spelers_ploeg'),
+  ('index', 'idx_logboek_open'),
   ('index', 'idx_logboek_tijdstip'),
+  ('index', 'idx_logboek_wat'),
   ('index', 'idx_mail_problemen_email'),
   ('index', 'idx_mijnclub_op_de_hoogte'),
   ('index', 'idx_officials_aanduidingen_persoon'),
@@ -49,6 +53,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_push_persoon'),
   ('index', 'idx_rollen_persoon'),
   ('index', 'idx_rollen_uniek'),
+  ('index', 'idx_sessies_persoon'),
   ('index', 'idx_taak_runs_taak'),
   ('index', 'idx_team_spelers_team'),
   ('index', 'idx_trainingen_reeks'),
@@ -58,8 +63,10 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_wedstrijden_team'),
   ('index', 'idx_wedstrijdtaken_persoon'),
   ('index', 'idx_wedstrijdtaken_uniek'),
+  ('index', 'idx_wedstrijdtaken_wedstrijd'),
   ('index', 'idx_zaal_blokken_zaal'),
   ('index', 'idx_zaal_sluitingen_zaal'),
+  ('table', 'aanmeldcodes'),
   ('table', 'aanmeldingen_wachtrij'),
   ('table', 'aanwezigheden'),
   ('table', 'accounts'),
@@ -112,6 +119,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'reistijden'),
   ('table', 'rollen'),
   ('table', 'seizoenen'),
+  ('table', 'sessies'),
   ('table', 'standen'),
   ('table', 'taak_runs'),
   ('table', 'te_wissen_accounts'),
@@ -130,6 +138,16 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'zalen')
 ),
 verwacht_kolom(tabel, kolom) AS (VALUES
+  ('aanmeldcodes', 'id'),
+  ('aanmeldcodes', 'email'),
+  ('aanmeldcodes', 'doel'),
+  ('aanmeldcodes', 'persoon_id'),
+  ('aanmeldcodes', 'poging_hash'),
+  ('aanmeldcodes', 'code_hash'),
+  ('aanmeldcodes', 'link_hash'),
+  ('aanmeldcodes', 'pogingen'),
+  ('aanmeldcodes', 'gemaakt'),
+  ('aanmeldcodes', 'geldig_tot'),
   ('aanmeldingen_wachtrij', 'sub'),
   ('aanmeldingen_wachtrij', 'email'),
   ('aanmeldingen_wachtrij', 'eerste_poging'),
@@ -540,6 +558,15 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('seizoenen', 'naam'),
   ('seizoenen', 'actief'),
   ('seizoenen', 'aangemaakt'),
+  ('sessies', 'id'),
+  ('sessies', 'sleutel_hash'),
+  ('sessies', 'email'),
+  ('sessies', 'persoon_id'),
+  ('sessies', 'toestel'),
+  ('sessies', 'push_endpoint'),
+  ('sessies', 'gemaakt'),
+  ('sessies', 'laatst_gezien'),
+  ('sessies', 'geldig_tot'),
   ('standen', 'poule_guid'),
   ('standen', 'seizoen'),
   ('standen', 'naam'),
@@ -695,7 +722,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.95.2' AS naam
+       'structuur versie 0.96.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

@@ -9,7 +9,7 @@
 // IT-beheerder (is er geen: elke actieve ADMIN), en zolang het blijft mislukken één keer per week opnieuw — vaker
 // zou bij de wedstrijdsync (vier keer per dag) een stroom mails geven over
 // één en hetzelfde probleem. Via verwittigen.js, zoals elk bericht; de mail
-// gaat via Resend en komt dus ook aan als Supabase zelf stilligt.
+// gaat via onze eigen mailer.
 
 import { logSchrijf } from './logboek.js';
 import { techniekbeheerders } from './techniek.js';
@@ -17,7 +17,7 @@ import { verwittig } from './verwittigen.js';
 
 export const HERHAAL_DAGEN = 7;
 // Kwam het alarm bij niemand aan, dan sneller opnieuw — maar niet bij elke run
-// van de ping, elk uur.
+// van een taak die elk uur loopt.
 export const OPNIEUW_DAGEN = 1;
 
 /** Hoeveel keer na elkaar deze taak nu mislukt is, de laatste run inbegrepen. */

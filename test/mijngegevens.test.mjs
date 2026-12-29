@@ -1,11 +1,11 @@
 // Mijn gegevens (0.62.0): zelf aanpassen, een nieuw adres met een code, en alles
-// inkijken wat er bewaard is. Door de Worker, met een echt ondertekend token.
+// inkijken wat er bewaard is. Door de Worker.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import { aanvulHtml, vraagAanvullen } from '../public/js/schermen/aanvullen.js';
 import { openPaneel, sluitPaneel } from '../public/js/paneel.js';
 import worker from '../src/index.js';
@@ -13,12 +13,6 @@ import { ZELF_AANPASBAAR, CODES_PER_DAG, VRAGEN_PER_DAG } from '../src/routes/mi
 import { GROEPEN, NIET_GETOOND } from '../src/lib/inzage.js';
 import { veldenHtml, inzageHtml, lidnrTekst } from '../public/js/schermen/mijn-gegevens.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-function token(email, exp = 9e9) {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 function zetKlaar() {
   const db = maakDb();
@@ -39,18 +33,18 @@ function zetKlaar() {
     INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud) VALUES ('kind', 'mail', 'Voor Kim', 'geheimpje'), ('ander', 'mail', 'Voor An', 'van een ander');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, SUPABASE_URL: 'https://supa', SUPABASE_PUBLISHABLE_KEY: 'p', RESEND_API_KEY: 'x' };
+  const env = { DB: db, RESEND_API_KEY: 'x' };
   const verstuurd = [];
-  const vraag = async (pad, { wie = 'mama', body = null, email = `${wie}@x.be`, supabase = 200, als = null } = {}) => {
+  const vraag = async (pad, { wie = 'mama', body = null, email = `${wie}@x.be`, resend = 200, als = null } = {}) => {
     const oud = globalThis.fetch;
     globalThis.fetch = async (url, o) => {
       verstuurd.push({ url: String(url), ...JSON.parse(o.body) });
-      return new Response('{"id":"1"}', { status: String(url).includes('supa') ? supabase : 200 });
+      return new Response('{"id":"1"}', { status: String(url).includes('resend') ? resend : 200 });
     };
     try {
       const r = await worker.fetch(new Request(`https://x${pad}`, {
         method: body ? 'POST' : 'GET',
-        headers: { authorization: `Bearer ${token(email)}`, ...(als ? { 'x-teamassist-als': als } : {}) },
+        headers: { cookie: koekje(db, email), ...(als ? { 'x-teamassist-als': als } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
       }), env, {});
       return { status: r.status, body: await r.json() };
@@ -58,7 +52,9 @@ function zetKlaar() {
   };
   const rij = (id) => ({ ...s.prepare('SELECT * FROM personen WHERE id = ?').get(id) });
   const log = (wat) => s.prepare('SELECT wie, wat, details, afgehandeld FROM logboek WHERE wat LIKE ? ORDER BY id').all(wat).map((r) => ({ ...r }));
-  return { db, s, vraag, rij, log, verstuurd };
+  /** De code uit de laatste mail, met wat het toestel erbij moet geven. */
+  const code = () => verstuurd.at(-1).text.match(/^\d{6}$/m)[0];
+  return { db, s, vraag, rij, log, verstuurd, code };
 }
 
 test('je past je eigen gegevens aan, en het logboek zegt welke velden, niet wat erin staat', async () => {
@@ -119,34 +115,42 @@ test('een minderjarige maakt zichzelf niet meerderjarig: dan lezen zijn ouders n
   assert.equal((await vraag('/api/mij/gegevens', { wie: 'ander', body: { geboortedatum: '2015-05-05' } })).status, 200, 'zonder ouders in de app is er niets te omzeilen');
 });
 
-test('een nieuw adres: eerst een code, en het adres komt uit het bewijs', async () => {
-  const { s, vraag, rij, log, verstuurd } = zetKlaar();
-  assert.equal((await vraag('/api/mij/email/code', { body: { email: ' Nieuw@X.be ' } })).status, 200);
-  assert.deepEqual(verstuurd.map((v) => v.email), ['nieuw@x.be']);
+test('een nieuw adres: eerst een code, en het adres komt uit de databank en niet uit het verzoek', async () => {
+  const { db, s, vraag, rij, log, verstuurd, code } = zetKlaar();
+  const gevraagd = await vraag('/api/mij/email/code', { body: { email: ' Nieuw@X.be ' } });
+  assert.equal(gevraagd.status, 200);
+  assert.deepEqual(verstuurd.map((v) => [v.to].flat()[0]), ['nieuw@x.be']);
+  assert.doesNotMatch(verstuurd[0].text, /#aanmelden/, 'een link zou iemand aanmelden');
   assert.equal(rij('mama').email, 'mama@x.be', 'een code vragen wijzigt niets');
-  for (const bewijs of [undefined, 'onzin', token('nieuw@x.be', 1)]) {
-    assert.equal((await vraag('/api/mij/email', { body: { bewijs, email: 'nieuw@x.be' } })).status, 400);
-  }
+  const goed = { code: code(), pogingen: [gevraagd.body.poging] };
+  const mis = goed.code === '111111' ? '222222' : '111111';
+  for (const body of [{}, { ...goed, code: mis }, { ...goed, pogingen: ['x'] }]) assert.equal((await vraag('/api/mij/email', { body: { ...body, email: 'nieuw@x.be' } })).status, 400);
+  assert.equal((await vraag('/api/mij/email', { wie: 'groot', body: goed })).status, 400, 'de code is van mama');
+  assert.equal((await vraag('/api/sessie/start', { body: goed })).status, 401, 'met deze code meld je je niet aan');
   assert.equal(rij('mama').email, 'mama@x.be');
 
   verstuurd.length = 0;
-  assert.deepEqual((await vraag('/api/mij/email', { body: { bewijs: token('nieuw@x.be'), email: 'dief@x.be' } })).body, { email: 'nieuw@x.be' });
+  const anderToestel = koekje(db, 'mama@x.be', { toestel: 'Windows, Edge' });
+  assert.deepEqual((await vraag('/api/mij/email', { body: { ...goed, email: 'dief@x.be' } })).body, { email: 'nieuw@x.be' });
   assert.equal(rij('mama').email, 'nieuw@x.be');
   assert.deepEqual(verstuurd.map((v) => [v.to].flat()), [['mama@x.be']], 'de waarschuwing gaat naar het oude adres');
   assert.equal(log('eigen e-mailadres gewijzigd').length, 1);
-  assert.equal((await vraag('/api/mij')).status, 403, 'het oude adres opent niets meer');
+  assert.deepEqual(s.prepare(`SELECT email FROM sessies WHERE persoon_id = 'mama'`).all().map((r) => r.email), ['nieuw@x.be'], 'dit toestel blijft aangemeld, de andere niet');
+  assert.equal((await worker.fetch(new Request('https://x/api/mij', { headers: { cookie: anderToestel } }), { DB: db }, {})).status, 401);
   assert.equal((await vraag('/api/mij', { email: 'nieuw@x.be' })).body.persoon.id, 'mama');
-  assert.equal(s.prepare(`SELECT count(*) AS n FROM accounts WHERE persoon_id = 'mama'`).get().n, 1);
+  assert.equal((await vraag('/api/mij/email', { email: 'nieuw@x.be', body: goed })).status, 400, 'één keer');
 });
 
 test('een adres van iemand anders: geen mail, geen verklikker, en geen wijziging', async () => {
-  const { vraag, rij, verstuurd } = zetKlaar();
+  const { s, vraag, rij, verstuurd, code } = zetKlaar();
   const bezet = await vraag('/api/mij/email/code', { body: { email: 'ander@x.be' } });
   const vrij = await vraag('/api/mij/email/code', { wie: 'groot', body: { email: 'vrij@x.be' } });
-  assert.deepEqual(bezet, vrij);
-  assert.deepEqual(verstuurd.map((v) => v.email), ['vrij@x.be']);
-  assert.equal((await vraag('/api/mij/email', { body: { bewijs: token('ander@x.be') } })).status, 409);
-  assert.equal(rij('mama').email, 'mama@x.be');
+  assert.deepEqual([bezet.status, Object.keys(bezet.body), bezet.body.poging.length], [vrij.status, Object.keys(vrij.body), vrij.body.poging.length]);
+  assert.deepEqual(verstuurd.map((v) => [v.to].flat()[0]), ['vrij@x.be']);
+  // Intussen kreeg een ander dat adres.
+  s.exec(`UPDATE personen SET email = 'vrij@x.be' WHERE id = 'ander'`);
+  assert.equal((await vraag('/api/mij/email', { wie: 'groot', body: { code: code(), pogingen: [vrij.body.poging] } })).status, 409);
+  assert.equal(rij('groot').email, 'groot@x.be');
   assert.equal(verstuurd.length, 1, 'geen waarschuwing over iets wat niet gebeurde');
 });
 
@@ -175,13 +179,14 @@ test('twee tikken op hetzelfde moment geven één mail met een code (0.95.1)', a
 
 test('lukt de mail niet, dan zegt het scherm dat', async () => {
   const { vraag, log } = zetKlaar();
-  assert.equal((await vraag('/api/mij/email/code', { body: { email: 'nieuw@x.be' }, supabase: 500 })).status, 502);
+  assert.equal((await vraag('/api/mij/email/code', { body: { email: 'nieuw@x.be' }, resend: 500 })).status, 502);
   assert.equal(log('code voor een nieuw e-mailadres niet%')[0].afgehandeld, 0);
 });
 
 test('de enige beheerder mag zijn adres wijzigen, want het is bewezen', async () => {
-  const { vraag, rij } = zetKlaar();
-  assert.equal((await vraag('/api/mij/email', { wie: 'baas', body: { bewijs: token('bea@x.be') } })).status, 200);
+  const { vraag, rij, code } = zetKlaar();
+  const { poging } = (await vraag('/api/mij/email/code', { wie: 'baas', body: { email: 'bea@x.be' } })).body;
+  assert.equal((await vraag('/api/mij/email', { wie: 'baas', body: { code: code(), pogingen: [poging] } })).status, 200);
   assert.equal(rij('baas').email, 'bea@x.be');
 });
 
@@ -234,6 +239,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO indeling_spelers (seizoen, persoon_id, ploeg_id) SELECT '2027-28', '${p}', id FROM indeling_ploegen WHERE naam = 'volgend ${p}';
       INSERT INTO mail_problemen (gebeurtenis, email, soort, onderwerp) SELECT 'g-${p}', lower(email), 'geweigerd', 'mail ${p}' FROM personen WHERE id = '${p}' AND email IS NOT NULL;
       INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('${p}', 'T1', 'S');
+      INSERT INTO accounts (sub, persoon_id, email) VALUES ('sub-${p}', '${p}', '${p}@x.be');
       INSERT INTO logboek (soort, wie, wat) VALUES ('beheer', '${p}', 'actie ${p}');`);
   }
   await vraag('/api/mij');

@@ -101,7 +101,7 @@ test('een eerste mislukking komt als fout in taak_runs, gelogd maar wél afgehan
   const rij = db._sqlite.prepare(`SELECT * FROM taak_runs WHERE taak = 'wedstrijden-sync'`).get();
   assert.equal(rij.status, 'fout');
   const logregel = db._sqlite.prepare(`SELECT * FROM logboek WHERE soort = 'taak'`).get();
-  assert.ok(logregel, 'wel gelogd, net als bij de bestaande ping');
+  assert.ok(logregel, 'wel gelogd, net als elke andere taak');
   assert.equal(logregel.afgehandeld, 1, 'één mislukking op zich hoeft nog niemand te alarmeren');
   assert.match(logregel.wat, /wedstrijden-sync mislukt/);
 });
@@ -265,7 +265,7 @@ test('opkuis logt elk onderdeel apart in taak_runs', async () => {
   const db = zetKlaarMetPloeg();
   await voerGeplandeTakenUit(['opkuis'], db, env);
   const namen = db._sqlite.prepare(`SELECT taak FROM taak_runs ORDER BY taak`).all().map((r) => r.taak);
-  assert.deepEqual(namen, ['opkuis-berichten', 'opkuis-bondaccounts', 'opkuis-invoer', 'opkuis-logboek', 'opkuis-personen', 'opkuis-redenen', 'opkuis-taak_runs', 'opkuis-wachtrij']);
+  assert.deepEqual(namen, ['opkuis-berichten', 'opkuis-bondaccounts', 'opkuis-invoer', 'opkuis-logboek', 'opkuis-personen', 'opkuis-redenen', 'opkuis-sessies', 'opkuis-taak_runs', 'opkuis-wachtrij']);
 });
 
 test('opkuis verwijdert echt oude, afgehandelde logboekregels bij het echt draaien', async () => {

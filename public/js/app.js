@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesTokensUitUrl, testrol, startSessie, herneemSessie, afmelden, alsKeuze, bewaarAls, netstand, config,
+  api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config,
 } from './api.js';
 import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
@@ -9,7 +9,6 @@ import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { koppelTerug } from './terug.js';
 import { gekozenBijAanmelden, koppelTaalknoppen, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
-import { uitGeheugen } from './offline.js';
 import { koppelOffline } from './schermen/offline.js';
 import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
 import { toonLidkaart } from './schermen/lidkaart.js';
@@ -26,12 +25,12 @@ import { pasHuisstijlToe } from './huisstijl.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededelingen, koppelMededelingen, koppelBerichten } from './schermen/berichten.js';
-import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
+import { hervatMeldingen, zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { EIGEN_VERSIE, koppelSchil, neemOverBijStart, vergelijkVersie } from './schil.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
-import { koppelAanmelden, onthoudAdres, toonAanmeldscherm, toonHulp, vergeetPoging } from './schermen/aanmelden.js';
+import { koppelAanmelden, metLink, onthoudAdres, toonAanmeldscherm } from './schermen/aanmelden.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 
 /** Weg met 'Bezig met laden': er staat iets op het scherm (0.76.1). */
@@ -149,6 +148,7 @@ function toonApp(gegevens) {
   // ook als de zaal straks geen internet heeft (C34).
   if (tabbalkTabbladen(rechten, navigatie.extra).some((t) => !ZONDER_WERK.includes(t.id))) setTimeout(() => haalWerk().then((m) => m.werkTeller(rechten)).catch(() => {}), 1500);
 
+  if (gegevens.meldingen_gekoppeld === false) hervatMeldingen().catch(() => {});
   toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
 
@@ -261,9 +261,9 @@ async function start() {
   await startTaal();
   koppelTaalknoppen(el('taalknoppen'));
 
-  // De sessie meteen mee vragen: na elkaar wachten kost op een gsm merkbaar tijd.
-  const uitUrl = leesTokensUitUrl();
-  const sessie = uitUrl ? null : herneemSessie();
+  // Meteen mee vragen wie er is: na elkaar wachten kost op een gsm merkbaar tijd.
+  const link = leesLink();
+  const ik = link ? null : api('/api/mij');
   const config = await haalConfig();
   // De versie die hier draait. Die op de server kan nieuwer zijn.
   const versie = EIGEN_VERSIE || config.versie;
@@ -271,57 +271,29 @@ async function start() {
   el('topbalkversie').textContent = versie ? `v${versie}` : '';
   vergelijkVersie(config.versie);
 
-  if (!config.supabase_url) {
+  if (config.fout) {
     toonAanmelden();
     // Op een adres zonder club zegt de server dat (src/clubs.js).
-    toon('aanmeldmelding', config.fout || 'Het aanmeldsysteem is nog niet ingesteld op deze installatie.', true);
+    toon('aanmeldmelding', config.fout, true);
     return;
   }
-
-  if (uitUrl?.fout) {
+  if (link) {
     toonAanmelden();
-    toon('aanmeldmelding', uitUrl.fout === 'otp_expired' ? LINK_OP : 'Aanmelden lukte niet. Vraag een nieuwe mail en probeer het opnieuw.', true);
+    if (link.oud) toon('aanmeldmelding', 'Deze link werkt niet meer. Vraag een nieuwe mail.', true);
+    else await metLink(link.link);
     return;
   }
-  if (uitUrl) {
-    const start = await startSessie(uitUrl.refresh_token);
-    if (start === 'weg') {
-      toonAanmelden();
-      toon('aanmeldmelding', LINK_OP, true);
-      return;
-    }
-    // Link en code zijn samen één keer geldig: de code van daarnet dient nergens meer voor.
-    vergeetPoging();
-    return voltooiAanmelding(start);
-  }
-  await voltooiAanmelding(await sessie);
+  await voltooiAanmelding(await ik);
 }
 
-const LINK_OP = 'Deze link werkt niet meer. Een link werkt één keer, en een uur lang. Vraag een nieuwe mail.';
-const STORING_TEKST =
-  'Het aanmeldsysteem is even niet bereikbaar. Je blijft aangemeld; probeer het straks opnieuw.';
+const STORING_TEKST = 'De app antwoordt even niet. Je blijft aangemeld; probeer het straks opnieuw.';
 
 /**
- * Alles ná het binnenkrijgen van tokens — of ze nu uit het URL-fragment komen
- * (na een klik op de link) of uit de ingetypte code (schermen/aanmelden.js).
- * Beide wegen komen hier samen, zodat er geen tweede kopie van deze logica
- * kan gaan afwijken.
+ * Wat er gebeurt met het antwoord op 'wie ben ik': bij het openen, en na een code of een link
+ * (schermen/aanmelden.js). Eén plaats, zodat er geen tweede kopie kan gaan afwijken.
  */
-async function voltooiAanmelding(start) {
-  if (start === 'weg') return toonAanmelden();
-  if (start === 'storing') {
-    // Geen internet: wat er de vorige keer stond, is beter dan een aanmeldscherm (C23).
-    const vorige = netstand().net || alsKeuze()?.id ? null : uitGeheugen('/api/mij');
-    if (vorige) {
-      klaarMetLaden();
-      return toonApp(vorige.body);
-    }
-    toonAanmelden();
-    toon('aanmeldmelding', STORING_TEKST, true);
-    return;
-  }
-
-  let uitkomst = await api('/api/mij');
+async function voltooiAanmelding(eerste = null) {
+  let uitkomst = eerste ?? (await api('/api/mij'));
   // De keuze geldt niet meer (te oud, uitgezet, persoon weg): opnieuw kiezen.
   if (uitkomst.status === 403 && uitkomst.body?.reden === 'als') {
     bewaarAls(null);
@@ -338,16 +310,6 @@ async function voltooiAanmelding(start) {
     location.href = '/platform.html';
     return;
   }
-  if (uitkomst.status === 403) {
-    toon(
-      'aanmeldmelding',
-      'Je bent aangemeld, maar dit adres is nog niet gekoppeld aan iemand in TeamAssist. ' +
-        'Vraag hieronder hulp aan de club.',
-      true
-    );
-    toonHulp(uitkomst.body?.email);
-    return;
-  }
   if (uitkomst.status === 409) {
     toon(
       'aanmeldmelding',
@@ -358,15 +320,11 @@ async function voltooiAanmelding(start) {
     return;
   }
   if (uitkomst.status === 401) {
-    // Enkel hier de sessie weggooien: het token deugt niet meer. Bij een 409
-    // zou opnieuw aanmelden niets oplossen.
-    await afmelden();
-    toon('aanmeldmelding', 'Je aanmelding is verlopen. Meld je opnieuw aan.', true);
+    // Zonder reden was hier nog niemand aangemeld: dan volstaat het scherm.
+    if (uitkomst.body?.reden === 'verlopen') toon('aanmeldmelding', 'Je aanmelding is verlopen. Meld je opnieuw aan.', true);
     return;
   }
   if (uitkomst.status === 503) {
-    // Geen reden om af te melden: het token deugt misschien, Supabase
-    // antwoordde enkel niet (T20).
     toon('aanmeldmelding', STORING_TEKST, true);
     return;
   }

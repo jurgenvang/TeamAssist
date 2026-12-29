@@ -3,11 +3,14 @@
 // Tot 0.95.0 stond alles onder elkaar. Wie tikte, zag niets gebeuren en tikte opnieuw; een oude
 // melding bleef staan; en het veld voor de code zat dichtgeklapt, ook in de app op het
 // beginscherm van een iPhone. Daar is de code de enige weg: een link uit een mail opent er altijd
-// Safari, en die deelt niets met de app. Link en code zijn bovendien samen één keer geldig.
+// Safari, en die deelt niets met de app.
+//
+// Sinds 0.96.0 werkt een code enkel waar ze gevraagd werd: het toestel bewaart daarvoor een geheim
+// per mail (`pogingen`). Zo werkt ook de code uit een vorige mail nog, zolang ze niet te oud is.
 //
 // Alles hier is voor elk adres hetzelfde. Of een adres bij de club hoort, zegt dit scherm nooit.
 
-import { herneemSessie, startSessie, verifieerCode, vraagAanmeldhulp, vraagAanmeldlink } from '../api.js';
+import { kijkSessie, meldAan, vraagAanmeldhulp, vraagAanmeldlink } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 
 const OPSLAG = 'teamassist.aanmelden';
@@ -19,7 +22,7 @@ export const WACHT = 60 * 1000;
 export const HOOGSTENS = 5;
 
 /**
- * De vorige poging op dit toestel, zolang haar code nog kan gelden: { email, keren }, of null.
+ * De vorige poging op dit toestel, zolang haar code nog kan gelden: { email, keren, pogingen }, of null.
  * In localStorage, want een iPhone sluit de app zodra je naar je mail gaat kijken. Stond het
  * enkel in het geheugen, dan kwam je terug op een leeg scherm, vroeg je een nieuwe mail, en
  * werkte de code die je net gelezen had niet meer.
@@ -28,7 +31,7 @@ export function leesPoging(nu = Date.now()) {
   try {
     const p = JSON.parse(localStorage.getItem(OPSLAG) || 'null');
     const keren = (p?.keren ?? []).filter((t) => t <= nu && nu - t < UUR);
-    return p?.email && keren.length ? { email: p.email, keren } : null;
+    return p?.email && keren.length ? { email: p.email, keren, pogingen: p.pogingen ?? [] } : null;
   } catch {
     return null;
   }
@@ -44,7 +47,7 @@ function bewaarPoging(poging) {
 }
 
 /** De code is gebruikt, of ze dient nergens meer voor. */
-export const vergeetPoging = () => bewaarPoging(null);
+const vergeetPoging = () => bewaarPoging(null);
 
 // --- eerder gebruikte adressen (gevraagd door Jurgen, 0.95.1) -------------------
 //
@@ -110,6 +113,35 @@ export function foutTekst(fout, anders) {
 
 const opIphoneAlsApp = () => navigator.standalone === true;
 
+// --- waar zit je nu? (gevraagd door Jurgen, 0.96.0) -----------------------------
+//
+// Op een iPhone deelt de app op het beginscherm niets met Safari. Wie zich eerst in Safari aanmeldt
+// en de app daarna op zijn beginscherm zet, begint daar opnieuw. Dus zeggen we het vooraf, en enkel
+// aan wie er iets aan heeft.
+
+/**
+ * 'safari': een iPhone of iPad in Safari. 'iphone': idem, maar in een andere browser of in het
+ * venster van een mailprogramma of Facebook. 'android': zo'n venster op Android. Anders null: in de
+ * app zelf, op een computer, of in een browser op Android, die zijn aanmelding met de app deelt.
+ */
+export function plaats(nav = navigator, venster = window) {
+  if (nav.standalone === true || venster.matchMedia('(display-mode: standalone)').matches) return null;
+  const ua = nav.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) {
+    return /Version\/.*Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|GSA|OPT\/|DuckDuckGo|FBA[NV]|Instagram|LinkedInApp/.test(ua) ? 'safari' : 'iphone';
+  }
+  return /Android/.test(ua) && /; wv\)|FBA[NV]|Instagram/.test(ua) ? 'android' : null;
+}
+
+function toonPlaats() {
+  const waar = plaats();
+  el('tipsafari').hidden = waar !== 'safari';
+  el('tipbrowser').hidden = waar !== 'iphone' && waar !== 'android';
+  el('tipandereiphone').hidden = waar !== 'iphone';
+  el('tipandereandroid').hidden = waar !== 'android';
+  el('tipadres').textContent = location.origin;
+}
+
 let poging = null; // de poging die nu op het scherm staat
 let bezig = false;
 let klok = null;
@@ -164,7 +196,7 @@ function toonStap(nieuw) {
 }
 
 /** Hulp vragen (0.68.0): pas na een poging, en voor het adres van die poging. */
-export function toonHulp(email) {
+function toonHulp(email) {
   if (!email) return;
   el('hulpsectie').dataset.email = email;
   el('hulpadres').textContent = email;
@@ -173,6 +205,7 @@ export function toonHulp(email) {
 
 /** Het scherm zoals het hoort te staan als iemand het opent: een lopende poging gaat verder. */
 export function toonAanmeldscherm() {
+  toonPlaats();
   if (!poging) toonStap(leesPoging());
 }
 
@@ -180,22 +213,65 @@ async function vraagMail(email, knop) {
   maakLeeg();
   const terug = zetBezig(knop, 'Bezig met versturen …');
   let mis = null;
+  let geheim = null;
   try {
-    await vraagAanmeldlink(email);
+    geheim = await vraagAanmeldlink(email);
   } catch (fout) {
     mis = foutTekst(fout, 'Versturen lukte niet. Probeer het straks opnieuw.');
   }
   terug();
   if (mis) return toon('aanmeldmelding', mis, true);
   const vorige = leesPoging();
-  const nieuw = { email, keren: [...(vorige?.email === email ? vorige.keren : []), Date.now()] };
+  const eerder = vorige?.email === email ? vorige : { keren: [], pogingen: [] };
+  const nieuw = { email, keren: [...eerder.keren, Date.now()], pogingen: [...eerder.pogingen, geheim].slice(-HOOGSTENS) };
   bewaarPoging(nieuw);
   toonStap(nieuw);
-  if (nieuw.keren.length > 1) toon('aanmeldmelding', 'Nieuwe mail gevraagd. De code uit een vorige mail werkt niet meer.');
+  if (nieuw.keren.length > 1) toon('aanmeldmelding', 'Nieuwe mail gevraagd.');
   el('code').focus();
 }
 
-/** @param {(uitkomst: string) => Promise<void>} na  gaat verder zodra er een sessie is (app.js) */
+/** Aangemeld: alles van het scherm, en verder in de app. */
+async function binnen() {
+  vergeetPoging();
+  toonStap(null);
+  maakLeeg();
+  await klaar();
+}
+
+const LINK_OP = 'Deze link werkt niet meer. Een link werkt één keer, en een half uur lang. Vraag een nieuwe mail.';
+
+/**
+ * De link uit de mail. Vroeg deze browser erom, dan ben je binnen. Anders eerst een klik, met het
+ * adres erbij: een mailprogramma dat links vooraf opent, meldt zo niemand aan, en met de link van
+ * een ander zie je dat het jouw adres niet is.
+ */
+export async function metLink(link) {
+  const probeer = async (bevestigd) => {
+    try {
+      const uit = await meldAan({ link, pogingen: leesPoging()?.pogingen ?? [], bevestigd });
+      if (!uit) return await binnen();
+      el('linkadres').textContent = uit.bevestig;
+      el('linkvraag').hidden = false;
+      el('aanmeldstap1').hidden = true;
+      el('aanmeldstap2').hidden = true;
+      el('linkja').focus();
+    } catch (fout) {
+      toon('aanmeldmelding', foutTekst(fout, LINK_OP), true);
+    }
+  };
+  const dicht = () => {
+    el('linkvraag').hidden = true;
+    toonStap(leesPoging());
+  };
+  el('linkja').onclick = () => {
+    dicht();
+    return probeer(true);
+  };
+  el('linknee').onclick = dicht;
+  await probeer(false);
+}
+
+/** @param {() => Promise<void>} na  gaat verder zodra er iemand aangemeld is (app.js) */
 export function koppelAanmelden(na) {
   klaar = na;
 
@@ -248,15 +324,10 @@ export function koppelAanmelden(na) {
     el('aanmeldmelding').hidden = true;
     const terug = zetBezig('codeknop', 'Bezig met aanmelden …');
     try {
-      const tokens = await verifieerCode(poging.email, code);
-      // De code is op: lukt er hierna iets niet, dan is er een nieuwe nodig.
-      vergeetPoging();
-      const uitkomst = await startSessie(tokens.refresh_token);
-      toonStap(null);
-      maakLeeg();
-      await klaar(uitkomst);
+      await meldAan({ code, pogingen: poging.pogingen });
+      await binnen();
     } catch (fout) {
-      toon('aanmeldmelding', foutTekst(fout, 'Die code klopt niet, of ze is niet meer geldig. Neem de code uit de laatste mail, of vraag een nieuwe mail.'), true);
+      toon('aanmeldmelding', foutTekst(fout, 'Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe mail. Na vijf foute pogingen werkt een code niet meer.'), true);
       el('code').select();
     }
     terug();
@@ -265,11 +336,17 @@ export function koppelAanmelden(na) {
   // Op de link getikt in dezelfde browser: dan is er nu een sessie, en hoeft de code niet meer.
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible' || el('aanmelden').hidden || !poging || bezig) return;
-    if ((await herneemSessie()) !== 'ok' || bezig) return;
-    vergeetPoging();
-    toonStap(null);
-    maakLeeg();
-    await klaar('ok');
+    if ((await kijkSessie()) !== 'ok' || bezig) return;
+    await binnen();
+  });
+
+  el('tipkopieer').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.origin);
+      el('tipkopieer').textContent = 'Gekopieerd';
+    } catch {
+      // Dan blijft het adres er staan, om zelf over te nemen.
+    }
   });
 
   el('hulpform').addEventListener('submit', async (e) => {

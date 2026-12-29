@@ -7,6 +7,7 @@
 // al vastligt (zie de backlog), geen actie die telkens bevestigd moet worden.
 
 import { instellingLezen } from '../routes/admin/instellingen.js';
+import { sluitSessies } from './sessies.js';
 import { grensVorigSeizoen, OPKUIS_STANDAARD } from './seizoensgrens.js';
 
 const LOGBOEK_DAGEN = 365;
@@ -33,7 +34,7 @@ export async function kuisLogboekOp(db) {
  *
  * De laatste geslaagde run van elke taak blijft altijd staan, hoe oud ook
  * (0.30.1). Zonder die regel was na een maand stilte niet meer te zien
- * wanneer de supabase-ping voor het laatst lukte — en dus niet of hij ooit
+ * wanneer een taak voor het laatst lukte — en dus niet of hij ooit
  * gewerkt had. Dezelfde regel als YOAssist voor de laatste syncronde (V33).
  */
 export async function kuisTaakRunsOp(db) {
@@ -111,6 +112,17 @@ export async function kuisWachtrijOp(db) {
 }
 
 /**
+ * Aanmeldcodes die op zijn, en sessies die niet meer gelden (0.96.0): te lang niet gebruikt, of de
+ * persoon is geen lid meer of kreeg een ander adres. Ze openen niets meer; dit ruimt enkel op.
+ */
+export async function kuisSessiesOp(db) {
+  const a = await db.prepare(`DELETE FROM aanmeldcodes WHERE geldig_tot < datetime('now')`).run();
+  const b = await sluitSessies(db, `geldig_tot < datetime('now')
+    OR (persoon_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = sessies.persoon_id AND p.actief = 1 AND lower(p.email) = sessies.email))`);
+  return (a.meta?.changes ?? 0) + b;
+}
+
+/**
  * Een opgeladen ledenbestand (0.88.0): wat ervoor stond, is na dertig dagen niet meer
  * terug te zetten. Een mail die niet aankwam, blijft even lang als de berichten.
  */
@@ -161,9 +173,11 @@ export async function verwijderInactievePersonenOp(db) {
   let aantal = 0;
   for (const { id } of inactief.results ?? []) {
     // Ook bij het aanmeldsysteem weg (S14, 0.88.0): eerst onthouden, want na het wissen is het nummer weg.
-    await db.prepare(`INSERT INTO te_wissen_accounts (sub) SELECT sub FROM accounts WHERE persoon_id = ? ON CONFLICT DO NOTHING`).bind(id).run();
+    await db.prepare(`INSERT INTO te_wissen_accounts (sub) SELECT sub FROM accounts WHERE persoon_id = ? AND sub NOT LIKE 'eigen:%' ON CONFLICT DO NOTHING`).bind(id).run();
     await db.prepare(`DELETE FROM mail_problemen WHERE email = (SELECT lower(email) FROM personen WHERE id = ?)`).bind(id).run();
     await db.prepare(`DELETE FROM accounts WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM sessies WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM aanmeldcodes WHERE persoon_id = ? OR email = (SELECT email FROM personen WHERE id = ?)`).bind(id, id).run();
     await db.prepare(`DELETE FROM team_spelers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM rollen WHERE persoon_id = ?`).bind(id).run();
     // Sinds 0.32.0: een openstaande vraag om toestemming, als kind of als ouder.

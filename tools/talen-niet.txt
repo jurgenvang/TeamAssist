@@ -512,3 +512,9 @@ teamassist.aangevuld.{}
 een ander seizoen kan enkel een beheerder openen
 dat kan enkel in het huidige seizoen
 Nog geen vakanties of examens.
+{}/#aanmelden={}
+aanmeldlink niet verstuurd
+TeamAssist: aanmelden lukt niet
+Een mail met een aanmeldcode vertrok niet. Kijk in het logboek wat er misging.
+persoon_id = ? AND id <> ?
+foute of te oude code of link

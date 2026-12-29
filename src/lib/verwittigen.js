@@ -800,3 +800,23 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
   }
   return modus === 'omleiden' ? { ...uitkomst, omgeleid: true } : uitkomst;
 }
+
+/**
+ * Een code om aan te melden, of om een nieuw adres te bewijzen (0.96.0). Naar het adres zelf en
+ * niet naar een persoon, en los van bericht_modus: ook wie nog alles omleidt, moet binnen kunnen.
+ *
+ * De code staat vooraan in het onderwerp, dan is ze te lezen zonder de mail te openen. Ze komt
+ * nooit in `berichten` of in het logboek. Gooit als de mail niet vertrekt.
+ */
+export async function verstuurCode({ db, env }, { naar, taal, code, link }) {
+  const regels = link
+    ? ['Dit is je code om je aan te melden bij TeamAssist:', '', code, '', 'Typ ze in de app of op de pagina waar je ze vroeg. Of tik hier:', `Aanmelden: ${link}`]
+    : ['Met deze code bevestig je je nieuwe e-mailadres bij TeamAssist:', '', code];
+  regels.push('', 'Ze werkt een half uur, en één keer.', '', 'Vroeg je dit niet zelf? Dan hoef je niets te doen. Geef de code aan niemand door, ook niet aan iemand van de club.');
+  const tekst = regels.join('\n');
+  await mailOfWacht(
+    { db, env },
+    { van: await mailAfzender(db), naar, onderwerp: `${code} ${vertaal('is je code voor TeamAssist', taal)}`, tekst: vertaalBericht(tekst, taal), html: mailHtml(tekst, taal ?? 'nl') },
+    { altijd: true }
+  );
+}

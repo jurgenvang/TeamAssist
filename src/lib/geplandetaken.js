@@ -1,6 +1,6 @@
 // Voert de taken uit die takenVoorUur() aanwijst.
 //
-// Dezelfde bescherming als bij de bestaande supabase-ping: elke run komt in
+// Elke run komt in
 // taak_runs, en twee opeenvolgende mislukkingen geven een onafgehandelde
 // logboekregel. Een automatische synchronisatie is bewust dezelfde functie
 // als een handmatige (wedstrijdenSync, teamsSync, ledenSync, vakantiesSync,
@@ -36,7 +36,7 @@ import { zoekReistijden } from './reistijd.js';
 import { haalStanden } from './standen.js';
 import { meldBotsingen } from './zaalgebruik.js';
 import { werkAfwezighedenBij } from './afwezigheid.js';
-import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisBondaccountsOp, kuisInvoerOp, verwijderInactievePersonenOp } from './opkuis.js';
+import { kuisLogboekOp, kuisTaakRunsOp, kuisBerichtenOp, kuisRedenenOp, kuisWachtrijOp, kuisSessiesOp, kuisBondaccountsOp, kuisInvoerOp, verwijderInactievePersonenOp } from './opkuis.js';
 
 const OFFICIALS_AUTOMATISCH = [
   'woensdagregel', 'woensdag-terugval', 'avondcontrole', 'herinnering-avond', 'herinnering-ochtend', 'weekoverzicht',
@@ -144,7 +144,7 @@ async function registreerUitslag(db, env, taaknaam, uitslag) {
  * Wat bij een module hoort die uit staat, loopt niet (0.84.0).
  *
  * @param {string[]} gepland uit takenVoorUur() — 'wedstrijden', 'teams', 'leden', 'periodes', 'opkuis'
- *                           ('ping' zit hier bewust niet in, dat blijft voerPingUit())
+ *
  */
 export async function voerGeplandeTakenUit(gepland, db, env) {
   if (!gepland.length) return;
@@ -159,6 +159,7 @@ export async function voerGeplandeTakenUit(gepland, db, env) {
     await voerOpkuisFunctieUit(db, env, 'opkuis-berichten', kuisBerichtenOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-redenen', (d) => kuisRedenenOp(d));
     await voerOpkuisFunctieUit(db, env, 'opkuis-wachtrij', kuisWachtrijOp);
+    await voerOpkuisFunctieUit(db, env, 'opkuis-sessies', kuisSessiesOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-invoer', kuisInvoerOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-bondaccounts', kuisBondaccountsOp);
     await voerOpkuisFunctieUit(db, env, 'opkuis-personen', verwijderInactievePersonenOp);

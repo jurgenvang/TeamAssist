@@ -1,21 +1,15 @@
 // Aanmelden als iemand anders (T12, 0.51.0).
 //
-// Alles loopt door de Worker zelf, met een echt ondertekend token: de grens zit
+// Alles loopt door de Worker zelf: de grens zit
 // in de contextopbouw, en een route los testen zou ze net overslaan.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import worker, { ROUTES } from '../src/index.js';
 import { verwittig, verwittigVelen, verwittigExtern } from '../src/lib/verwittigen.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-function token(email) {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 function zetKlaar({ aan = 1 } = {}) {
   const db = maakDb();
@@ -32,11 +26,11 @@ function zetKlaar({ aan = 1 } = {}) {
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('mama', 'kind');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, RESEND_API_KEY: 'x' };
+  const env = { DB: db, RESEND_API_KEY: 'x' };
   const vraag = async (pad, { wie = 'baas', als = null, body = null, kop = {} } = {}) => {
     const r = await worker.fetch(new Request(`https://x${pad}`, {
       method: body ? 'POST' : 'GET',
-      headers: { authorization: `Bearer ${token(`${wie}@x.be`)}`, ...(als ? { 'x-teamassist-als': als } : {}), ...kop },
+      headers: { cookie: koekje(db, `${wie}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}), ...kop },
       ...(body ? { body: JSON.stringify(body) } : {}),
     }), env, {});
     return { status: r.status, body: await r.json() };
@@ -121,7 +115,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
   const verwacht = [
     '/api/mij/als', '/api/mij/als/schakelaar', '/api/mij/als/testpersoon', '/api/meelezen', '/api/meelezen/antwoord',
     '/api/officials/agenda', '/api/mij/agendalink', '/api/berichten/gelezen', '/api/berichten/verwijderen', '/api/mededeling/wegklikken',
-    '/api/push/abonneer', '/api/push/afmelden', '/api/mij/testbericht', '/api/admin/mededeling', '/api/admin/mededeling/push', '/api/admin/officials/vrijgeven-periode', '/api/admin/welkom',
+    '/api/push/abonneer', '/api/push/afmelden', '/api/mij/testbericht', '/api/mij/toestellen/afmelden', '/api/admin/mededeling', '/api/admin/mededeling/push', '/api/admin/officials/vrijgeven-periode', '/api/admin/welkom',
     '/api/admin/officials/facturatie/afsluiten', '/api/admin/coachvergoeding/afsluiten', '/api/admin/coachvergoeding/heropenen', '/api/admin/wedstrijden/sync', '/api/admin/officials/sync',
     '/api/admin/eigen-wedstrijden/wijzigen', '/api/admin/eigen-wedstrijden/verwijderen', '/api/admin/trainingen/wijzigen', '/api/admin/trainingen/toevoegen',
     '/api/admin/backup/terugzetten', '/api/admin/backup/nacht/nu', '/api/admin/backup/nacht/sleutel', '/api/admin/backup/volledig/terugzetten',

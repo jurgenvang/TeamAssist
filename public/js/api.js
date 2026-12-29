@@ -1,16 +1,11 @@
-// Praten met de eigen API, en met Supabase Auth.
+// Praten met de eigen API.
 //
-// Alles loopt hier langs, zodat het vernieuwen van een verlopen token op één
-// plaats staat. Een kale fetch elders levert stille 401's op: een token is maar
-// enkele minuten tot een uur geldig, en dan lijkt een knop het niet te doen.
+// Alles loopt hier langs, zodat wat er bij een verlopen aanmelding of een weggevallen net moet
+// gebeuren, op één plaats staat.
 //
-// Sinds 0.39.2 (T20) staat het verversingstoken in een HttpOnly-cookie die de
-// Worker zet, en het toegangstoken enkel in het geheugen van deze pagina. Bij
-// het openen haalt de pagina een nieuw toegangstoken bij /api/sessie/vernieuw.
+// Sinds 0.96.0 zit de aanmelding in een HttpOnly-cookie van de Worker, en stuurt de browser die
+// vanzelf mee. Deze pagina kent dus geen enkel geheim: een script kan er ook geen meenemen.
 
-// Waar de sessie tot 0.39.1 stond. Enkel nog gelezen om ze één keer naar de
-// cookie over te zetten, zodat niemand door de overstap opnieuw moet aanmelden.
-const OUDE_OPSLAG = 'teamassist.sessie';
 const TESTROL = 'teamassist.testrol';
 const ALS = 'teamassist.als';
 
@@ -33,7 +28,6 @@ export async function haalConfig() {
   return config;
 }
 
-let toegang = null;
 let lopend = null;
 
 // --- zonder internet (C23 en C34, 0.88.0; zie offline.js) --------------------
@@ -121,7 +115,7 @@ export function stuurDoor() {
         const leeftijd = Math.max(1, Math.round((Date.now() - w.sinds) / 1000));
         let antwoord;
         try {
-          antwoord = await voerUit(w.pad, (token) => ({ method: 'POST', headers: kopHeaders(token, { 'content-type': 'application/json' }), body: JSON.stringify({ ...w.body, leeftijd }) }));
+          antwoord = await voerUit(w.pad, { method: 'POST', headers: kopHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ ...w.body, leeftijd }) });
         } catch {
           return;
         }
@@ -137,96 +131,43 @@ export function stuurDoor() {
   return sturen ?? Promise.resolve();
 }
 
-async function sessieOproep(stap, body) {
-  return fetch(`/api/sessie/${stap}`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(toegang ? { authorization: `Bearer ${toegang}` } : {}),
-    },
-    body: JSON.stringify(body ?? {}),
-  });
-}
-
-/** 'ok', 'weg' (opnieuw aanmelden) of 'storing' (de sessie blijft). */
-async function alsUitkomst(antwoord) {
-  if (antwoord.ok) {
-    toegang = (await antwoord.json()).access_token;
-    return 'ok';
-  }
-  if (antwoord.status === 401) {
-    toegang = null;
-    return 'weg';
-  }
-  return 'storing';
-}
+const sessieOproep = (stap, body) =>
+  fetch(`/api/sessie/${stap}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}), ...hoogstens(20) });
 
 /**
- * Een nieuw toegangstoken uit de cookie. Nooit twee tegelijk: twee
- * verversingen met hetzelfde token kunnen de sessie bij Supabase laten
- * intrekken (T20). Wie vraagt terwijl er een loopt, wacht op die.
+ * Ben ik aangemeld? 'ok', 'weg' of 'storing'. Zet ook een aanmelding van voor 0.96.0 om naar de
+ * nieuwe. Nooit twee tegelijk: die van vroeger is maar één keer in te ruilen.
  */
-export function vernieuw() {
-  if (!lopend) {
-    lopend = (async () => {
-      try {
-        return await alsUitkomst(await sessieOproep('vernieuw'));
-      } catch {
-        verbinding(false);
-        return 'storing';
-      } finally {
-        lopend = null;
-      }
-    })();
-  }
+export function kijkSessie() {
+  lopend ??= sessieOproep('vernieuw')
+    .then((r) => (r.ok ? 'ok' : r.status === 401 ? 'weg' : 'storing'))
+    .catch(() => {
+      verbinding(false);
+      return 'storing';
+    })
+    .finally(() => {
+      lopend = null;
+    });
   return lopend;
 }
 
-/** Na de link of de code: de Worker zet de cookie. */
-export async function startSessie(verversToken) {
-  try {
-    return await alsUitkomst(await sessieOproep('start', { refresh_token: verversToken }));
-  } catch {
-    return 'storing';
-  }
-}
-
-function oudeSessie() {
-  try {
-    return JSON.parse(localStorage.getItem(OUDE_OPSLAG) || 'null');
-  } catch {
-    return null;
-  }
-}
-
-function wisOudeSessie() {
-  try {
-    localStorage.removeItem(OUDE_OPSLAG);
-  } catch {
-    // Geen opslag, dan valt er ook niets te wissen.
-  }
-}
-
-/** Bij het openen van de app: de cookie, en anders eenmalig de oude opslag. */
-export async function herneemSessie() {
-  const uitkomst = await vernieuw();
-  if (uitkomst !== 'weg') return uitkomst;
-  const oud = oudeSessie();
-  if (!oud?.refresh_token) return 'weg';
-  const overgezet = await startSessie(oud.refresh_token);
-  // Bij een storing blijft ze staan, voor een volgende poging.
-  if (overgezet !== 'storing') wisOudeSessie();
-  return overgezet;
+/**
+ * Aanmelden met een code of een link. Geeft null, of { bevestig: adres } als er nog een klik
+ * nodig is: de link werd dan in een andere browser gevraagd. Gooit met `status` als het niet lukt.
+ */
+export async function meldAan(bewijs) {
+  const antwoord = await sessieOproep('start', bewijs);
+  if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
+  const uit = await antwoord.json().catch(() => null);
+  return uit?.bevestig ? uit : null;
 }
 
 export async function afmelden() {
   try {
     await sessieOproep('stop');
   } catch {
-    // De cookie gaat dan bij de volgende 401 weg; het toegangstoken nu al.
+    // Zonder net blijft de aanmelding staan; het scherm hieronder gaat wel dicht.
   }
-  toegang = null;
-  wisOudeSessie();
   wisOffline();
   bewaarAls(null);
 }
@@ -267,11 +208,10 @@ export function bewaarTestrol(keuze) {
   else localStorage.removeItem(TESTROL);
 }
 
-function kopHeaders(token, extra = {}) {
+function kopHeaders(extra = {}) {
   const als = alsKeuze()?.id;
   const rol = als ? null : testrol();
   return {
-    authorization: `Bearer ${token}`,
     // De gekozen rol gaat in een kop mee. De backend versmalt daarmee de
     // rechten; verbreden kan ze niet.
     ...(als ? { 'x-teamassist-als': als } : {}),
@@ -284,29 +224,22 @@ function kopHeaders(token, extra = {}) {
 const STORING = { status: 503, fout: 'het aanmeldsysteem is even niet bereikbaar' };
 
 /**
- * Voert het verzoek uit en vernieuwt eenmalig het token bij een 401. Geeft
- * het antwoord, of 'weg' / 'storing' als er geen bruikbaar token kwam.
+ * Voert het verzoek uit. Zegt de server dat er niemand aangemeld is, dan één keer kijken of er nog
+ * een aanmelding van vroeger is. Geeft het antwoord, of 'storing'.
  */
-async function voerUit(pad, optiesVoorToken) {
-  if (!toegang) {
-    const uitkomst = await vernieuw();
-    if (uitkomst !== 'ok') return uitkomst;
-  }
-  let antwoord = await fetch(pad, optiesVoorToken(toegang));
-  if (antwoord.status === 401) {
-    const uitkomst = await vernieuw();
-    if (uitkomst !== 'ok') return uitkomst;
-    antwoord = await fetch(pad, optiesVoorToken(toegang));
-  }
-  return antwoord;
+async function voerUit(pad, opties) {
+  const antwoord = await fetch(pad, opties);
+  if (antwoord.status !== 401) return antwoord;
+  const uitkomst = await kijkSessie();
+  return uitkomst === 'ok' ? fetch(pad, opties) : uitkomst === 'storing' ? 'storing' : antwoord;
 }
 
 export async function api(pad, methode = 'GET', body = null) {
-  const opties = (token) => ({
+  const opties = {
     method: methode,
-    headers: kopHeaders(token, body ? { 'content-type': 'application/json' } : {}),
+    headers: kopHeaders(body ? { 'content-type': 'application/json' } : {}),
     ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  };
 
   let antwoord;
   try {
@@ -314,7 +247,6 @@ export async function api(pad, methode = 'GET', body = null) {
   } catch {
     return zonderNet(pad, methode, body);
   }
-  if (antwoord === 'weg') return { status: 401 };
   if (antwoord === 'storing') return net ? { status: STORING.status, body: { fout: STORING.fout } } : zonderNet(pad, methode, body);
   verbinding(true);
   const uit = { status: antwoord.status, body: await antwoord.json().catch(() => null) };
@@ -332,11 +264,11 @@ export async function api(pad, methode = 'GET', body = null) {
  * onbruikbaar maken.
  */
 export async function apiRuw(pad, methode, lichaam, contentType) {
-  const opties = (token) => ({
+  const opties = {
     method: methode,
-    headers: kopHeaders(token, lichaam !== undefined ? { 'content-type': contentType } : {}),
+    headers: kopHeaders(lichaam !== undefined ? { 'content-type': contentType } : {}),
     ...(lichaam !== undefined ? { body: lichaam } : {}),
-  });
+  };
 
   let antwoord;
   try {
@@ -346,15 +278,14 @@ export async function apiRuw(pad, methode, lichaam, contentType) {
     verbinding(false);
     return { status: 503, tekst: '{"fout":"geen internet"}' };
   }
-  if (antwoord === 'weg') return { status: 401, tekst: '' };
   if (antwoord === 'storing') return { status: STORING.status, tekst: `{"fout":"${net ? STORING.fout : 'geen internet'}"}` };
   return { status: antwoord.status, tekst: await antwoord.text().catch(() => '') };
 }
 
 /** Bytes in plaats van tekst: een versleuteld stuk van de nachtelijke backup (0.88.0). */
 export async function apiBytes(pad) {
-  const antwoord = await voerUit(pad, (token) => ({ method: 'GET', headers: kopHeaders(token, {}) }));
-  if (antwoord === 'weg') throw new Error('je bent niet meer aangemeld');
+  const antwoord = await voerUit(pad, { method: 'GET', headers: kopHeaders() });
+  if (antwoord.status === 401) throw new Error('je bent niet meer aangemeld');
   if (antwoord === 'storing') throw new Error(STORING.fout);
   if (!antwoord.ok) throw new Error(`fout ${antwoord.status}`);
   return new Uint8Array(await antwoord.arrayBuffer());
@@ -365,7 +296,7 @@ export async function apiBytes(pad) {
 const hoogstens = (seconden) => (AbortSignal.timeout ? { signal: AbortSignal.timeout(seconden * 1000) } : {});
 const metStatus = (tekst, status) => Object.assign(new Error(tekst), { status });
 
-/** Vraagt een aanmeldlink via de eigen route, niet rechtstreeks bij Supabase. */
+/** Vraagt een mail met een code. Geeft het geheim terug waarmee die code enkel hier werkt. */
 export async function vraagAanmeldlink(email) {
   const antwoord = await fetch('/api/aanmeldlink', {
     method: 'POST',
@@ -374,6 +305,7 @@ export async function vraagAanmeldlink(email) {
     ...hoogstens(20),
   });
   if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
+  return (await antwoord.json()).poging;
 }
 
 /** Laat de club weten dat je niet binnenraakt (0.68.0). Geeft null, of wat er misging. */
@@ -388,40 +320,6 @@ export async function vraagAanmeldhulp(email, naam) {
 }
 
 /**
- * Bevestigt de zescijferige code uit de mail rechtstreeks bij Supabase, in
- * plaats van op de link te klikken.
- *
- * Nodig op een iPhone waar de app op het beginscherm staat: die 'app' is een
- * eigen browseromgeving die geen opslag deelt met Safari. Klik je op de link,
- * dan meldt Safari zich aan — de app op het beginscherm ziet daar niets van
- * en blijft op het aanmeldscherm staan. Een code intypen blijft wél volledig
- * binnen diezelfde omgeving: geen tweede browser, dus geen probleem.
- *
- * Dit gaat wél rechtstreeks naar Supabase, niet via de eigen route zoals
- * vraagAanmeldlink — de reden om die laatste af te schermen (misbruik om mails
- * te laten versturen naar willekeurige adressen) speelt hier niet: er wordt
- * niets meer verstuurd, enkel een code geverifieerd die al vertrokken is, en
- * Supabase begrenst zelf hoe vaak een code fout geraden mag worden.
- */
-export async function verifieerCode(email, code) {
-  if (!config?.supabase_url || !config?.supabase_publishable_key) {
-    throw new Error('het aanmeldsysteem is niet ingesteld');
-  }
-  const basis = String(config.supabase_url).replace(/\/+$/, '');
-  const antwoord = await fetch(`${basis}/auth/v1/verify`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', apikey: config.supabase_publishable_key },
-    body: JSON.stringify({ email, token: code, type: 'email' }),
-    ...hoogstens(20),
-  });
-  const body = await antwoord.json().catch(() => null);
-  if (!antwoord.ok || !body?.access_token) {
-    throw metStatus(body?.error_description || body?.msg || `status ${antwoord.status}`, antwoord.status);
-  }
-  return { access_token: body.access_token, refresh_token: body.refresh_token };
-}
-
-/**
  * De huisstijl van de club: publiek, want het aanmeldscherm mag de clubkleur
  * en het logo al tonen vóór iemand een token heeft. Staat hier en niet in
  * huisstijl.js, om dezelfde reden als vraagAanmeldlink: elke publieke
@@ -433,24 +331,16 @@ export async function haalBranding() {
 }
 
 /**
- * Leest de tokens uit het fragment na het klikken op een aanmeldlink, en haalt
- * ze daar meteen weg zodat ze niet in de geschiedenis blijven staan.
+ * De link uit een aanmeldmail, of null. Haalt ze meteen uit het adres, zodat ze niet in de
+ * geschiedenis blijft staan. 'oud' is een link van voor 0.96.0: die werkt niet meer.
  */
-export function leesTokensUitUrl() {
-  if (!location.hash) return null;
+export function leesLink() {
   const p = new URLSearchParams(location.hash.slice(1));
-
-  // Enkel de code, nooit de tekst erbij: die is Engels, en iedereen kan ze in een link zetten (0.95.1).
-  const fout = p.get('error_code') || p.get('error');
-  if (fout) {
-    history.replaceState(null, '', location.pathname + location.search);
-    return { fout };
-  }
-
-  if (!p.get('access_token')) return null;
-  const uit = { access_token: p.get('access_token'), refresh_token: p.get('refresh_token') };
+  const link = p.get('aanmelden');
+  const oud = p.has('access_token') || p.has('error') || p.has('error_code');
+  if (!link && !oud) return null;
   history.replaceState(null, '', location.pathname + location.search);
-  return uit;
+  return link ? { link } : { oud: true };
 }
 
 /** De privacyverklaring (0.65.0), publiek zoals de huisstijl. */

@@ -16,6 +16,7 @@ import { dagMaandTekst, OPKUIS_STANDAARD } from './seizoensgrens.js';
 export const WAT_EN_WAAROM = {
   'Wie je bent': ['Naam, geboortedatum, lidnummer, e-mailadres, telefoon, adres en taal, of we foto\'s mogen gebruiken, en van een coach het trainersdiploma.', 'Weten wie lid is en je kunnen bereiken.'],
   Aanmelden: ['Je e-mailadres, en wanneer je je aanmeldde.', 'Je veilig laten aanmelden zonder wachtwoord.'],
+  'Waar je aangemeld bent': ['Op welke toestellen je aangemeld bent, en wanneer je de app daar laatst gebruikte.', 'Je aangemeld houden, en je laten nakijken of het jouw toestellen zijn.'],
   Voorkeuren: ['Hoe je de app en je berichten wil.', 'De app laten werken zoals jij kiest.'],
   'Toestellen voor meldingen': ['Het soort toestel en het adres waar meldingen heen gaan.', 'Meldingen sturen, als je dat aanzet.'],
   Ploegen: ['In welke ploeg je speelt, per seizoen.', 'Trainingen en wedstrijden regelen.'],
@@ -41,7 +42,7 @@ export const WAT_EN_WAAROM = {
 };
 
 /** De hele verklaring, als titels en tekst. `gegevens` is de tabel. */
-export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, wist = false, nacht = false }) {
+export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, supabase = false, nacht = false }) {
   const naam = club || 'De club';
   const adres = contact || '(nog in te vullen)';
   return {
@@ -106,8 +107,8 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
         tekst: ['Deze bedrijven verwerken gegevens in onze opdracht:'],
         lijst: [
           'Cloudflare: de app en de databank.',
-          `Supabase: het aanmelden. Het kent je e-mailadres en wanneer je je aanmeldde, niet je naam. ${wist ? 'Wissen we je in de app, dan wist ze ook dat account.' : 'Je account daar wissen we apart, met de hand.'}`,
-          'Resend: het versturen van mails.',
+          ...(supabase ? ['Supabase: daar liep het aanmelden vroeger. Er staat enkel nog je e-mailadres en wanneer je je aanmeldde, tot we dat project sluiten.'] : []),
+          'Resend: het versturen van mails, ook die met je aanmeldcode.',
           ...(platform ? ['De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.'] : []),
         ],
         slot: ['Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.', 'Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.'],
@@ -143,5 +144,5 @@ export async function privacyVan(db, env = null) {
   const sinds = aan === '1'
     ? await db.prepare(`SELECT date(gewijzigd) AS dag FROM instellingen WHERE sleutel = 'privacy_gepubliceerd'`).first('dag')
     : null;
-  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), wist: Boolean(env?.SUPABASE_SECRET_KEY), nacht: Boolean(env?.NACHTBACKUP) }) };
+  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), supabase: Boolean(env?.SUPABASE_URL), nacht: Boolean(env?.NACHTBACKUP) }) };
 }

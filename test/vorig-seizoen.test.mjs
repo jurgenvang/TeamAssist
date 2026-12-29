@@ -5,22 +5,16 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import worker, { ROUTES } from '../src/index.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import { activiteitAfgelasten, activiteitBewaren } from '../src/routes/activiteiten.js';
 import { ploeggenoten } from '../src/routes/ploeggenoten.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
 const dag = (n) => plusDagen(brusselDatum(), n);
 
-function token(email) {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 /** Oscar was coach en Zoe speelde mee, vorig seizoen. Kim (van Mia) speelt er nog. */
 function zetKlaar() {
@@ -50,8 +44,8 @@ function zetKlaar() {
     } finally { globalThis.fetch = echt; }
   };
   const vraag = (wie, pad, body = null, methode = body ? 'POST' : 'GET') => metMail(() => worker.fetch(new Request(`https://x${pad}`, {
-    method: methode, headers: { authorization: `Bearer ${token(`${wie}@x.be`)}` }, ...(body ? { body: JSON.stringify(body) } : {}),
-  }), { DB: db, SUPABASE_JWT_SECRET: GEHEIM, RESEND_API_KEY: 'x' }, {}));
+    method: methode, headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}),
+  }), { DB: db, RESEND_API_KEY: 'x' }, {}));
   // Rechtstreeks, zonder de controle aan de voordeur: de route zelf moet het ook weigeren.
   const route = (fn, wie, seizoen, body = null, zoek = '') => metMail(async () => fn({
     db, env: { RESEND_API_KEY: 'x' }, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) },

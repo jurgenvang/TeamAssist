@@ -158,9 +158,8 @@ test('een account bij Supabase wissen: niet als het nog van iemand is, en een st
 test('de privacyverklaring zegt wat er werkelijk gebeurt', async () => {
   const { db } = zetKlaar();
   const tekst = async (env) => JSON.stringify(await privacyVan(db, env));
-  assert.match(await tekst({}), /wissen we apart, met de hand/);
   assert.doesNotMatch(await tekst({}), /Elke nacht/);
-  assert.match(await tekst({ SUPABASE_SECRET_KEY: 'x', NACHTBACKUP: {} }), /Elke nacht maakt de app een versleutelde reservekopie.*dan wist ze ook dat account/);
+  assert.match(await tekst({ SUPABASE_SECRET_KEY: 'x', NACHTBACKUP: {} }), /Elke nacht maakt de app een versleutelde reservekopie/);
 });
 
 // --- Gezondheid en website -------------------------------------------------------
@@ -169,10 +168,10 @@ test('het gezondheidsadres: 503 als de databank of de geplande taken stilliggen'
   const { db, s } = zetKlaar();
   const status = async (d = db) => (await gezond({ db: d })).status;
   assert.equal(await status(), 200, 'een verse installatie');
-  s.exec(`INSERT INTO taak_runs (taak, gestart, status) VALUES ('supabase-ping', datetime('now', '-3 hours'), 'ok')`);
+  s.exec(`INSERT INTO taak_runs (taak, gestart, status) VALUES ('hartslag', datetime('now', '-3 hours'), 'ok')`);
   assert.equal(await status(), 503);
-  s.exec(`INSERT INTO taak_runs (taak, gestart, status) VALUES ('supabase-ping', datetime('now', '-70 minutes'), 'fout')`);
-  assert.equal(await status(), 200, 'de taak liep; dat Supabase niet antwoordt, is iets anders');
+  s.exec(`INSERT INTO taak_runs (taak, gestart, status) VALUES ('hartslag', datetime('now', '-70 minutes'), 'fout')`);
+  assert.equal(await status(), 200, 'de taak liep');
   assert.equal(await status({ prepare: () => { throw new Error('plat'); } }), 503);
 });
 

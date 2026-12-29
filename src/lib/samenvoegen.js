@@ -4,6 +4,8 @@
 // dubbels. Alles wat naar de fiche verwijst die verdwijnt, verhuist. Staat het bij beide
 // (dezelfde ploeg, hetzelfde antwoord), dan wint wat er bij de blijvende fiche stond.
 
+import { EIGEN } from './sessies.js';
+
 /**
  * Elke kolom die naar een persoon verwijst: [tabel, kolom]. Een nieuwe tabel hoort hier
  * ook in; test/personen-beheer.test.mjs vergelijkt met de foreign keys van het schema.
@@ -11,7 +13,7 @@
 export const VERWIJZINGEN = [
   ['personen', 'foto_door'],
   ['rollen', 'persoon_id'], ['team_spelers', 'persoon_id'], ['ouder_kind', 'ouder_id'], ['ouder_kind', 'kind_id'],
-  ['ouder_toestemming', 'ouder_id'], ['ouder_toestemming', 'kind_id'], ['ouder_vragen', 'kind_id'], ['ouder_vragen', 'aanvrager_id'],
+  ['ouder_toestemming', 'ouder_id'], ['ouder_toestemming', 'kind_id'], ['ouder_vragen', 'kind_id'], ['sessies', 'persoon_id'], ['aanmeldcodes', 'persoon_id'], ['ouder_vragen', 'aanvrager_id'],
   ['berichten', 'persoon_id'], ['mail_wachtrij', 'persoon_id'], ['push_abonnementen', 'persoon_id'],
   ['mededelingen', 'gezet_door'], ['mededeling_gezien', 'persoon_id'],
   ['afwezigheden', 'persoon_id'], ['afwezigheden', 'door'],
@@ -83,7 +85,7 @@ export function opdrachtenSamenvoegen(db, houd, weg, uitWeg, accounts) {
   const blijft = past(accounts.weg) && !past(accounts.houd) ? accounts.weg : accounts.houd ?? (past(accounts.weg) ? accounts.weg : null);
   for (const a of [accounts.houd, accounts.weg]) {
     if (!a || a === blijft) continue;
-    doe(`INSERT INTO te_wissen_accounts (sub) VALUES (?) ON CONFLICT DO NOTHING`, a.sub);
+    if (!a.sub.startsWith(EIGEN)) doe(`INSERT INTO te_wissen_accounts (sub) VALUES (?) ON CONFLICT DO NOTHING`, a.sub);
     doe(`DELETE FROM accounts WHERE sub = ?`, a.sub);
   }
   if (blijft) doe(`UPDATE accounts SET persoon_id = ? WHERE sub = ?`, houd.id, blijft.sub);

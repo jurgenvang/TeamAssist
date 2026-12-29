@@ -75,7 +75,9 @@ test('wat de verklaring belooft, doet de app ook', async () => {
   const tekst = JSON.stringify(await privacyVan(maakDb()));
   assert.ok(tekst.includes(`„${REDENEN.ander}”`));
   // De ondersteuners: elke externe dienst waar de app gegevens heen stuurt.
-  for (const naam of ['Cloudflare', 'Supabase', 'Resend', 'Apple', 'Google', 'Mozilla', 'Gegevensbeschermingsautoriteit']) assert.ok(tekst.includes(naam), naam);
+  for (const naam of ['Cloudflare', 'Resend', 'Apple', 'Google', 'Mozilla', 'Gegevensbeschermingsautoriteit']) assert.ok(tekst.includes(naam), naam);
+  assert.doesNotMatch(tekst, /Supabase/);
+  assert.match(JSON.stringify(await privacyVan(maakDb(), { SUPABASE_URL: 'https://x' })), /Supabase: daar liep het aanmelden vroeger/);
   assert.ok(lees('public/index.html').includes('Mijn gegevens'));
 });
 

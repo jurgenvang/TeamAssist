@@ -111,29 +111,30 @@ function run(db, taak, uren, status, melding = '') {
 }
 const taken = async (db) => (await takenTonen({ rechten: ADMINRECHTEN, db })).json();
 
-test('geplande taken: mislukt eerst, dan de ping, met de laatste 24 runs', async () => {
+test('geplande taken: mislukt eerst, dan het uurwerk, met de laatste 24 runs', async () => {
   const db = maakDb();
   assert.deepEqual(await taken(db), { stil: false, taken: [] }, 'een verse installatie is geen storing');
-  for (let u = 30; u >= 0; u -= 1) run(db, 'supabase-ping', u, 'ok', 'wakker, geschreven');
+  for (let u = 30; u >= 0; u -= 1) run(db, 'hartslag', u, 'ok', 'tik');
+  run(db, 'supabase-ping', 40, 'fout', 'uit een vorige versie');
   run(db, 'leden-sync', 9, 'ok');
   run(db, 'teams-sync', 60, 'fout', 'eerste reeks');
   run(db, 'teams-sync', 50, 'ok');
   run(db, 'teams-sync', 40, 'fout', 'weer mis');
   run(db, 'teams-sync', 20, 'fout', 'nog altijd');
   const uit = await taken(db);
-  assert.deepEqual(uit.taken.map((t) => t.taak), ['teams-sync', 'supabase-ping', 'leden-sync']);
-  const [teams, ping] = uit.taken;
+  assert.deepEqual(uit.taken.map((t) => t.taak), ['teams-sync', 'hartslag', 'leden-sync']);
+  const [teams, uurwerk] = uit.taken;
   assert.equal(teams.mislukt.aantal, 2);
   assert.equal(teams.mislukt.sinds, teams.runs[1].tijdstip, 'sinds de eerste mislukking van deze reeks');
-  assert.equal(ping.runs.length, 24);
-  assert.equal(ping.runs[0].melding, 'wakker, geschreven');
-  assert.equal(ping.mislukt, null);
+  assert.equal(uurwerk.runs.length, 24);
+  assert.equal(uurwerk.runs[0].melding, 'tik');
+  assert.equal(uurwerk.mislukt, null);
   assert.equal(uit.stil, false);
 });
 
-test('blijft de ping uit, dan staat de cron stil', async () => {
+test('blijft het uurwerk uit, dan staat de cron stil', async () => {
   const db = maakDb();
-  run(db, 'supabase-ping', 5, 'ok');
+  run(db, 'hartslag', 5, 'ok');
   const uit = await taken(db);
   assert.equal(uit.stil, true);
   assert.match(takenHtml(uit), /lopen niet meer/);
@@ -142,7 +143,7 @@ test('blijft de ping uit, dan staat de cron stil', async () => {
 
 test('een dagelijkse taak die geen spoor meer nalaat, valt op, ook als haar laatste run lukte', async () => {
   const db = maakDb();
-  run(db, 'supabase-ping', 0, 'ok');
+  run(db, 'hartslag', 0, 'ok');
   run(db, 'officials-sync', 300, 'ok');
   run(db, 'wedstrijden-sync', 7, 'ok');
   run(db, 'herinnering-avond', 300, 'ok'); // heeft een schakelaar
@@ -156,7 +157,7 @@ test('een dagelijkse taak die geen spoor meer nalaat, valt op, ook als haar laat
 });
 
 test('een sync-antwoord wordt leesbaar, ook als het ingekort is', () => {
-  assert.equal(leesbareMelding('wakker, geschreven'), 'wakker, geschreven');
+  assert.equal(leesbareMelding('tik'), 'tik');
   assert.equal(leesbareMelding('{"seizoen":"2026-27","nieuw_lid":2,"weg":0,"ploegen":[{"naam":"U12","n":7},{"na'), 'nieuw lid: 2');
   assert.equal(leesbareMelding('{"toegevoegd":3}'), 'toegevoegd: 3');
   assert.equal(leesbareMelding(null), '');

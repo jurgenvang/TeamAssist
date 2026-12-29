@@ -136,6 +136,23 @@ async function schrijfIn(registratie) {
   }
 }
 
+/** Wat de server nodig heeft om dit toestel te bereiken. */
+const alsAdres = (abonnement) => ({
+  endpoint: abonnement.endpoint,
+  p256dh: alsB64url(abonnement.getKey('p256dh')),
+  auth: alsB64url(abonnement.getKey('auth')),
+  toestel: navigator.userAgent.slice(0, 100),
+});
+
+/**
+ * Na het aanmelden (0.96.0): stonden de meldingen hier aan, dan blijven ze aan. Afmelden stopt ze
+ * op de server, maar het toestel zelf houdt zijn inschrijving.
+ */
+export async function hervatMeldingen() {
+  const abonnement = await abonnementVanDitToestel();
+  if (abonnement && juisteSleutel(abonnement)) await api('/api/push/abonneer', 'POST', { ...alsAdres(abonnement), stil: true });
+}
+
 /** Heeft het zin om het te vragen? Enkel als het kan, en als er op dit toestel nog nooit ja of nee gezegd is. */
 export async function kanMeldingenVragen() {
   return Boolean(pushMogelijk() && config?.vapid_publiek && Notification.permission === 'default' && !(await abonnementVanDitToestel()));
@@ -169,11 +186,8 @@ export async function zetMeldingenAan(knop = el('meldingenaan'), zeg = (tekst, f
     bezig(zeg, 3, 'bewaren');
     stap = 'bewaren';
     const uit = await metGrens(api('/api/push/abonneer', 'POST', {
-      endpoint: abonnement.endpoint,
+      ...alsAdres(abonnement),
       vorige: vorige && vorige !== abonnement.endpoint ? vorige : undefined,
-      p256dh: alsB64url(abonnement.getKey('p256dh')),
-      auth: alsB64url(abonnement.getKey('auth')),
-      toestel: navigator.userAgent.slice(0, 100),
     }));
     if (uit.status !== 200) throw new Error(uit.body?.fout ?? `status ${uit.status}`);
     volgVoorkeur(uit.body.kanaal_voorkeur);

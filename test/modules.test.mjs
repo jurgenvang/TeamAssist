@@ -7,8 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import worker, { ROUTES } from '../src/index.js';
 import { MODULES, PADEN_BASIS, RECHTEN_BASIS, TAKEN_BASIS, effectiefUit, leesGekozen, moduleVanPad, rechtenWeg, taakLoopt } from '../src/lib/modules.js';
 import { RECHTEN, ROLRECHTEN, beperkTot, bouwRechten } from '../src/lib/rechten.js';
@@ -25,12 +25,6 @@ import { rollenHtml } from '../public/js/schermen/rollen.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-function token(email) {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 const dag = (n) => plusDagen(brusselDatum(), n);
 
 function zetKlaar(uit = '') {
@@ -51,11 +45,11 @@ function zetKlaar(uit = '') {
     INSERT INTO wedstrijdtaken (wedstrijd_id, taak, persoon_id) SELECT id, 'klok', 'mama' FROM wedstrijden;
     INSERT INTO instellingen (sleutel, waarde) VALUES ('modules_uit', '${uit}');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';`);
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, RESEND_API_KEY: 'x' };
+  const env = { DB: db, RESEND_API_KEY: 'x' };
   const vraag = async (pad, { wie = 'baas', body = null, kop = {} } = {}) => {
     const r = await worker.fetch(new Request(`https://x${pad}`, {
       method: body ? 'POST' : 'GET',
-      headers: { authorization: `Bearer ${token(`${wie}@x.be`)}`, ...kop },
+      headers: { cookie: koekje(db, `${wie}@x.be`), ...kop },
       ...(body ? { body: JSON.stringify(body) } : {}),
     }), env, {});
     return { status: r.status, body: await r.json().catch(() => null) };

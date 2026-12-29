@@ -7,15 +7,14 @@
 
 import { fout, json } from './lib/http.js';
 import { beveilig } from './lib/kopregels.js';
-import { tokenUitVerzoek, verifieerToken } from './lib/supabase.js';
-import { ONBEKEND, identiteitVoor } from './lib/identiteit.js';
+import { eigenHerkomst, leesCookie, leesSessie } from './lib/sessies.js';
 import { rechtenVoor } from './lib/rechten-db.js';
 import { beperkTot, magTestrolGebruiken } from './lib/rechten.js';
 import { neemAan } from './lib/aanmeldenals.js';
 import { profielenTonen, alsKiezen, alsSchakelen, testpersoonMaken } from './routes/aanmelden-als.js';
 import { seizoenTonen, seizoenStarten, seizoenTerug } from './routes/admin/seizoen.js';
 import { isHuidigSeizoen, seizoenUitVerzoek } from './lib/seizoen.js';
-import { voerPingUit } from './lib/ping.js';
+import { voerHartslagUit } from './lib/hartslag.js';
 import { brusselUur, brusselWeekdag } from './lib/klok.js';
 import { takenVoorUur } from './lib/planner.js';
 import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
@@ -86,6 +85,7 @@ import { ouderVraagBeslissen, ouderVragen, ouderVragenTonen } from './routes/oud
 import { rugnummersZetten } from './routes/admin/rugnummers.js';
 import { aanmeldingenTonen, aanmeldingKoppelen, aanmeldingWeg } from './routes/admin/aanmeldingen.js';
 import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
+import { toestelAfmelden, toestellenTonen } from './routes/toestellen.js';
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
 import { ledenSync } from './routes/admin/leden.js';
@@ -142,18 +142,15 @@ import { VERSIE } from './versie.js';
 export const ROUTES = [
   { methode: 'GET', pad: '/api/versie', publiek: true, doe: () => json({ versie: VERSIE }) },
 
-  // De frontend moet weten waar hij zich moet aanmelden. Het adres van het
-  // project en de anon-sleutel zijn publieke gegevens — de anon-sleutel geeft op
-  // zichzelf geen toegang tot iets, hij benoemt enkel het project. Ze hier
-  // opvragen in plaats van in de HTML zetten, houdt de configuratie op één plek.
   {
     methode: 'GET',
     pad: '/api/config',
     publiek: true,
-    doe: ({ env }) =>
+    doe: ({ env, request }) =>
       json({
-        supabase_url: env.SUPABASE_URL ?? '',
-        supabase_publishable_key: env.SUPABASE_PUBLISHABLE_KEY ?? '',
+        // Voor een app die nog in 0.95.2 of ouder openstaat: zonder dit zegt ze dat er geen
+        // aanmeldsysteem is. De nieuwe versie leest het niet.
+        supabase_url: new URL(request.url).origin,
         // De publieke VAPID-sleutel: de browser heeft ze nodig om zich in te
         // schrijven. Publiek van aard; de private sleutel blijft een secret.
         vapid_publiek: env.VAPID_PUBLIEK ?? '',
@@ -184,11 +181,10 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/gezond', publiek: true, doe: gezond },
   { methode: 'GET', pad: '/api/website/wedstrijden', publiek: true, doe: websiteWedstrijden },
   { methode: 'POST', pad: '/api/mailgebeurtenis', publiek: true, doe: mailGebeurtenis },
-  // De sessie (T20): publiek, want ze zijn de aanmelding zelf. Het
-  // verversingstoken zit in een HttpOnly-cookie die enkel deze paden zien.
+  // De sessie: publiek, want ze zijn de aanmelding zelf.
   { methode: 'POST', pad: '/api/sessie/start', publiek: true, doe: sessieStarten },
   { methode: 'POST', pad: '/api/sessie/vernieuw', publiek: true, doe: sessieVernieuwen },
-  { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: (c) => sessieStoppen(c) },
+  { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: sessieStoppen },
 
   { methode: 'GET', pad: '/api/mij', doe: mij },
   { methode: 'GET', pad: '/api/mij/lidkaart', doe: lidkaart },
@@ -206,6 +202,9 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
   { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
   // Het eigen account bij Basketbal Vlaanderen (0.73.0): enkel door de persoon zelf.
+  // Waar ben je aangemeld? (0.96.0)
+  { methode: 'GET', pad: '/api/mij/toestellen', enkelZelf: true, doe: toestellenTonen },
+  { methode: 'POST', pad: '/api/mij/toestellen/afmelden', enkelZelf: true, doe: toestelAfmelden },
   { methode: 'GET', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondTonen },
   { methode: 'POST', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondBewaren },
   { methode: 'POST', pad: '/api/mij/bond/test', enkelZelf: true, doe: mijnBondTesten },
@@ -613,35 +612,24 @@ function zoekRoute(methode, pad) {
 const geenClub = (url, tekst, status) =>
   url.pathname.startsWith('/api/') ? fout(status, tekst) : new Response(tekst, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
+/** Wie vraagt dit, en mag het? Geeft `ctx` voor de route, of `fout`; `koekje` hoort bij allebei. */
 async function bouwContext(request, env, route) {
-  const token = tokenUitVerzoek(request);
-  if (!token) return { fout: fout(401, 'aanmelden vereist') };
+  const gevonden = await leesSessie(env.DB, request);
+  // `verlopen`: er was een sessie. Dan zegt de app dat, en anders toont ze gewoon het aanmeldscherm.
+  if (!gevonden) return { fout: fout(401, 'aanmelden vereist', leesCookie(request) ? { reden: 'verlopen' } : {}) };
+  if (request.method !== 'GET' && !eigenHerkomst(request)) return { fout: fout(403, 'dat kan enkel vanuit de app zelf') };
+  return { koekje: gevonden.koekje, ...(await contextVan(request, env, route, gevonden)) };
+}
 
-  let identiteit;
-  try {
-    identiteit = await verifieerToken(token, env);
-  } catch (e) {
-    // Waarom het token niet deugt, hoort niet naar buiten: dat helpt enkel wie
-    // aan het proberen is. Het staat wel in het logboek.
-    // Een vervallen token is geen fout (0.89.0 toonde het nog zo): de app vernieuwt het
-    // zelf. In het logboek zou het de plaats innemen van een token dat echt niet deugt.
-    if (!e.vervallen) await logBegrensd(env.DB, { soort: 'fout', wat: 'token geweigerd', details: String(e.message) });
-    // Kon de handtekening niet nagekeken worden, dan deugt het token
-    // misschien wel. Een 401 zou de app laten afmelden bij elke hapering van
-    // Supabase (T20).
-    if (e.storing) return { fout: fout(503, 'het aanmeldsysteem is even niet bereikbaar') };
-    return { fout: fout(401, 'aanmelden vereist') };
-  }
-
-  const gevonden = await identiteitVoor(env.DB, identiteit, { meekijker: (email) => kijktMee(env, email) });
-  if (gevonden.status === ONBEKEND) {
-    return {
-      fout: fout(403, 'nog geen toegang', {
-        reden: 'onbekend',
-        email: gevonden.email,
-        ...(gevonden.platform ? { platform: true } : {}),
-      }),
-    };
+async function contextVan(request, env, route, gevonden) {
+  // Geen lid van deze club: dan enkel de platformbeheerder, als de club hem laat meekijken (S32).
+  let meekijker = null;
+  if (!gevonden.persoon) {
+    const mee = await kijktMee(env, gevonden.email);
+    if (!mee.platform) return { fout: fout(401, 'aanmelden vereist', { reden: 'verlopen' }) };
+    if (!mee.persoon) return { fout: fout(403, 'nog geen toegang', { reden: 'onbekend', email: gevonden.email, platform: true }) };
+    meekijker = gevonden.email;
+    gevonden.persoon = mee.persoon;
   }
 
   const seizoen = await seizoenUitVerzoek(env.DB, new URL(request.url));
@@ -657,11 +645,11 @@ async function bouwContext(request, env, route) {
 
   // De platformbeheerder die mag meekijken (S32): met de ogen van wie het toestond, en
   // enkel kijken. De koppen hieronder tellen voor hem niet.
-  if (gevonden.status === 'meekijken') {
+  if (meekijker) {
     if (route.enkelZelf || !magMeekijken(request.method, new URL(request.url).pathname)) return { fout: fout(403, 'je kijkt mee: dat kan je niet openen of wijzigen') };
     if (route.recht && !rechten.mag(route.recht, route.team ? route.team(request) : null)) return { fout: fout(403, 'geen recht op deze actie') };
-    if (route.pad === '/api/mij') await logMeekijken(env, gevonden.email);
-    return { ctx: { db: env.DB, env, request, persoon: gevonden.persoon, rechten, seizoen, als: { meekijker: gevonden.email, tot: gevonden.persoon.meekijken_tot } } };
+    if (route.pad === '/api/mij') await logMeekijken(env, meekijker);
+    return { ctx: { db: env.DB, env, request, persoon: gevonden.persoon, rechten, seizoen, als: { meekijker, tot: gevonden.persoon.meekijken_tot } } };
   }
 
   // Aanmelden als iemand anders (T12): vanaf hier is de gekozen persoon de
@@ -695,7 +683,7 @@ async function bouwContext(request, env, route) {
     return { fout: fout(403, 'geen recht op deze actie') };
   }
 
-  if (!als) return { ctx: { db: env.DB, env, request, persoon, rechten, seizoen, als } };
+  if (!als) return { ctx: { db: env.DB, env, request, persoon, rechten, seizoen, als, sessie: gevonden.id, meldt: gevonden.meldt } };
 
   if (route.enkelZelf) return { fout: fout(403, 'dat kan enkel als je onder je eigen naam werkt') };
   // Wat hij wijzigt, staat elders op naam van de gekozen persoon. Deze regel
@@ -762,7 +750,10 @@ export const maakWorker = (clubs = CLUBS) => ({
       }
 
       const uitkomst = await bouwContext(request, env, route);
-      return beveilig(uitkomst.fout ?? (await route.doe(uitkomst.ctx)));
+      const antwoord = beveilig(uitkomst.fout ?? (await route.doe(uitkomst.ctx)));
+      // De termijn schuift op zolang iemand langskomt.
+      if (uitkomst.koekje) antwoord.headers.append('set-cookie', uitkomst.koekje);
+      return antwoord;
     } catch (e) {
       await logBegrensd(env.DB, {
         soort: 'fout',
@@ -803,13 +794,8 @@ export const maakWorker = (clubs = CLUBS) => ({
     const dag = brusselWeekdag(nu);
     const taken = takenVoorUur(uur, dag);
 
-    if (taken.includes('ping')) {
-      ctx.waitUntil(voerPingUit(env.DB, env, fetch, nu));
-    }
-    const overige = taken.filter((t) => t !== 'ping');
-    if (overige.length) {
-      ctx.waitUntil(voerGeplandeTakenUit(overige, env.DB, env));
-    }
+    ctx.waitUntil(voerHartslagUit(env.DB));
+    if (taken.length) ctx.waitUntil(voerGeplandeTakenUit(taken, env.DB, env));
   },
 });
 

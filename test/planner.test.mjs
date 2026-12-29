@@ -38,17 +38,9 @@ test('periodes lopen niet om een ander uur, ook niet op maandag', () => {
   assert.ok(!takenVoorUur(4, 1).includes('periodes'));
 });
 
-test('de ping loopt elk uur, precies één keer (0.47.1)', () => {
-  for (let dag = 1; dag <= 7; dag++) {
-    for (let uur = 0; uur < 24; uur++) {
-      assert.equal(takenVoorUur(uur, dag).filter((t) => t === 'ping').length, 1, `dag ${dag}, uur ${uur}`);
-    }
-  }
-});
-
-test('een rustig uur heeft enkel de ping en de afwezigheden', () => {
-  assert.deepEqual(takenVoorUur(4, 3).filter((t) => !['bond', 'nachtbackup'].includes(t)), ['afwezigheden', 'ping']);
-  assert.deepEqual(takenVoorUur(12, 3).filter((t) => !['wedstrijden', 'officials'].includes(t)), ['afwezigheden', 'mails', 'ping']);
+test('een rustig uur heeft enkel de afwezigheden', () => {
+  assert.deepEqual(takenVoorUur(4, 3).filter((t) => !['bond', 'nachtbackup'].includes(t)), ['afwezigheden']);
+  assert.deepEqual(takenVoorUur(12, 3).filter((t) => !['wedstrijden', 'officials'].includes(t)), ['afwezigheden', 'mails']);
 });
 
 test('de nachtelijke backup viermaal per nacht, de accounts één keer overdag (0.88.0)', () => {

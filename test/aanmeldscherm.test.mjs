@@ -33,15 +33,19 @@ globalThis.localStorage = maakOpslag(opslag);
 globalThis.sessionStorage = maakOpslag(new Map());
 Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true, writable: true });
 
-const wereld = { oproepen: [], config: { supabase_url: 'https://v', supabase_publishable_key: 'p' } };
+globalThis.window = globalThis;
+globalThis.matchMedia = () => ({ matches: false });
+globalThis.location = { origin: 'https://app.example', pathname: '/', search: '', hash: '' };
+
+const wereld = { oproepen: [], config: {} };
 globalThis.fetch = async (pad, o = {}) => {
   if (pad === '/api/config') return Response.json(wereld.config);
   wereld.oproepen.push([pad, JSON.parse(o.body ?? '{}')]);
   if (wereld.wacht) await wereld.wacht;
   if (wereld.plat) throw new TypeError('Load failed');
-  if (pad === 'https://v/auth/v1/verify') return Response.json(wereld.code === 200 ? { access_token: 'a', refresh_token: 'r' } : { msg: 'Token has expired or is invalid' }, { status: wereld.code });
-  if (pad.startsWith('/api/sessie/')) return Response.json({ access_token: 't' }, { status: wereld.sessie ?? 200 });
-  return Response.json({ boodschap: 'x' }, { status: wereld.status ?? 200 });
+  if (pad === '/api/sessie/start') return Response.json(wereld.start ?? { ok: true }, { status: wereld.code });
+  if (pad.startsWith('/api/sessie/')) return Response.json({ ok: true }, { status: wereld.sessie ?? 200 });
+  return Response.json({ boodschap: 'x', poging: `g${wereld.oproepen.length}` }, { status: wereld.status ?? 200 });
 };
 const { haalConfig } = await import('../public/js/api.js');
 await haalConfig();
@@ -52,7 +56,7 @@ async function open({ schoon = true, inApp = false } = {}) {
   if (schoon) opslag.clear();
   vakken.clear();
   gericht = null;
-  Object.assign(wereld, { oproepen: [], plat: false, wacht: null, code: 200, status: 200, sessie: 200 });
+  Object.assign(wereld, { oproepen: [], plat: false, wacht: null, start: null, code: 200, status: 200, sessie: 200 });
   navigator.standalone = inApp;
   nummer += 1;
   const scherm = await import(`../public/js/schermen/aanmelden.js?${nummer}`);
@@ -97,11 +101,11 @@ test('een nieuwe mail: de code en de melding van daarnet gaan weg', async (t) =>
   klokStil(t);
   const s = await open();
   await s.vraag('petra@x.be');
-  wereld.code = 403;
+  wereld.code = 401;
   vak('code').value = '111111';
   s.stuur('codeform');
   await s.klaar();
-  assert.match(s.melding(), /^Die code klopt niet, of ze is niet meer geldig/, 'in het Nederlands, en niet wat Supabase zegt');
+  assert.match(s.melding(), /^Die code klopt niet, of ze is niet meer geldig/, 'in gewone woorden');
   assert.equal(vak('aanmeldmelding').klassen.fout, true);
   t.mock.timers.tick(30_000);
   assert.deepEqual([vak('mailopnieuw').disabled, vak('mailwacht').textContent], [true, 'kan over 30 seconden']);
@@ -115,7 +119,12 @@ test('een nieuwe mail: de code en de melding van daarnet gaan weg', async (t) =>
   laatDoor();
   await s.klaar();
   assert.deepEqual([s.mails().length, vak('aanmeldmelding').klassen.fout], [2, false]);
-  assert.match(s.melding(), /^Nieuwe mail gevraagd\. De code uit een vorige mail werkt niet meer/);
+  assert.equal(s.melding(), 'Nieuwe mail gevraagd.');
+  // De code uit de eerste mail werkt nog: dit toestel geeft het geheim van allebei mee.
+  vak('code').value = '222222';
+  s.stuur('codeform');
+  await s.klaar();
+  assert.deepEqual(wereld.oproepen.at(-1), ['/api/sessie/start', { code: '222222', pogingen: ['g1', 'g3'] }]);
 });
 
 test('de code mag met een spatie of een punt geplakt worden, en werkt één keer', async (t) => {
@@ -127,8 +136,8 @@ test('de code mag met een spatie of een punt geplakt worden, en werkt één keer
   s.stuur('codeform');
   await s.klaar();
   const na = wereld.oproepen.filter(([p]) => p !== '/api/aanmeldlink');
-  assert.deepEqual(na, [['https://v/auth/v1/verify', { email: 'petra@x.be', token: '123456', type: 'email' }], ['/api/sessie/start', { refresh_token: 'r' }]]);
-  assert.deepEqual([s.binnen, opslag.has('teamassist.aanmelden'), vak('code').value], [['ok'], false, '']);
+  assert.deepEqual(na, [['/api/sessie/start', { code: '123456', pogingen: ['g1'] }]]);
+  assert.deepEqual([s.binnen.length, opslag.has('teamassist.aanmelden'), vak('code').value], [1, false, '']);
 });
 
 test('wie de app sluit om de mail te lezen, komt terug bij de code', async (t) => {
@@ -173,7 +182,7 @@ test('in de app op een iPhone staat er dat de link niet werkt, in een browser ni
     await (await open({ inApp })).vraag('petra@x.be');
     assert.deepEqual([vak('codeinapp').hidden, vak('codeinbrowser').hidden], [!inApp, inApp]);
   }
-  assert.match(html, /id="codeinapp"[^>]*><strong>Tik niet op de link in die mail\.<\/strong>/);
+  assert.match(html, /id="codeinapp"[^>]*><strong>Typ de code hieronder\.<\/strong> De link in die mail opent Safari/);
 });
 
 test('op de link getikt in dezelfde browser: bij het terugkomen ben je binnen', async (t) => {
@@ -188,7 +197,7 @@ test('op de link getikt in dezelfde browser: bij het terugkomen ben je binnen', 
   assert.deepEqual([s.binnen, s.stap()], [[], [2]]);
   wereld.sessie = 200;
   await luister.visibilitychange();
-  assert.deepEqual([s.binnen, opslag.has('teamassist.aanmelden')], [['ok'], false]);
+  assert.deepEqual([s.binnen.length, opslag.has('teamassist.aanmelden')], [1, false]);
 });
 
 test('eerder gebruikte adressen staan er als suggestie, en je haalt ze zelf weg (gevraagd door Jurgen)', async (t) => {
@@ -236,15 +245,76 @@ test('hoogstens vijf mails per uur, en het scherm zegt hoe lang het nog duurt', 
   assert.equal(wachtTekst(0), '');
 });
 
-test('een fout in de link: enkel de code ervan, nooit de tekst die iemand erin zette', async () => {
-  const { leesTokensUitUrl } = await import('../public/js/api.js');
+test('de link uit de mail: het geheim gaat meteen uit de adresbalk, en een link van vroeger is op', async () => {
+  const { leesLink } = await import('../public/js/api.js');
   const vervangen = [];
   globalThis.history = { replaceState: (a, b, pad) => vervangen.push(pad) };
-  globalThis.location = { pathname: '/', search: '', hash: '#error=access_denied&error_code=otp_expired&error_description=Bel+0900+voor+hulp%' };
-  assert.deepEqual(leesTokensUitUrl(), { fout: 'otp_expired' });
+  const lees = (hash) => { location.hash = hash; return leesLink(); };
+  assert.deepEqual(lees('#aanmelden=abc123'), { link: 'abc123' });
   assert.deepEqual(vervangen, ['/']);
-  location.hash = '#access_token=a&refresh_token=r';
-  assert.equal(leesTokensUitUrl().refresh_token, 'r');
-  location.hash = '';
-  assert.equal(leesTokensUitUrl(), null);
+  for (const oud of ['#access_token=a&refresh_token=r', '#error=access_denied&error_description=Bel+0900+voor+hulp%']) assert.deepEqual(lees(oud), { oud: true });
+  assert.equal(vervangen.length, 3);
+  for (const anders of ['', '#beheer', '#aanmelden=']) assert.equal(lees(anders), null, anders);
+  assert.equal(vervangen.length, 3);
+});
+
+test('de link: gevraagd in deze browser is binnen, anders eerst een klik met het adres erbij', async (t) => {
+  klokStil(t);
+  const s = await open();
+  await s.vraag('petra@x.be');
+  await s.scherm.metLink('L');
+  assert.deepEqual(wereld.oproepen.at(-1), ['/api/sessie/start', { link: 'L', pogingen: ['g1'], bevestigd: false }]);
+  assert.deepEqual([s.binnen.length, vak('linkvraag').hidden], [1, true]);
+
+  const b = await open();
+  wereld.start = { bevestig: 'ander@x.be' };
+  await b.scherm.metLink('L');
+  assert.deepEqual([b.binnen.length, vak('linkvraag').hidden, vak('linkadres').textContent, b.stap()], [0, false, 'ander@x.be', []]);
+  vak('linknee').onclick();
+  assert.deepEqual([b.binnen.length, vak('linkvraag').hidden, b.stap(), wereld.oproepen.length], [0, true, [1], 1], 'Neen meldt niemand aan');
+  await b.scherm.metLink('L');
+  wereld.start = null;
+  await vak('linkja').onclick();
+  assert.deepEqual([b.binnen.length, vak('linkvraag').hidden, wereld.oproepen.at(-1)[1].bevestigd], [1, true, true]);
+
+  const c = await open();
+  wereld.code = 401;
+  await c.scherm.metLink('L');
+  assert.match(c.melding(), /^Deze link werkt niet meer/);
+  wereld.plat = true;
+  await c.scherm.metLink('L');
+  assert.match(c.melding(), /^Er kwam geen antwoord/);
+  assert.equal(c.binnen.length, 0);
+});
+
+test('waar zit je? de tip staat er enkel voor wie er iets aan heeft (gevraagd door Jurgen, 0.96.0)', async () => {
+  const { plaats } = (await open()).scherm;
+  const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
+  const android = (extra, op = '') => `Mozilla/5.0 (Linux; Android 14; Pixel 8${op}) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36${extra}`;
+  for (const [nav, app, waar] of [
+    [{ userAgent: `${ios} Version/18.1 Mobile/15E148 Safari/604.1` }, false, 'safari'],
+    [{ userAgent: `${ios} Version/18.1 Mobile/15E148 Safari/604.1`, standalone: true }, false, null],
+    [{ userAgent: `${ios} Version/18.1 Mobile/15E148 Safari/604.1` }, true, null],
+    [{ userAgent: `${ios} CriOS/140.0 Mobile/15E148 Safari/604.1` }, false, 'iphone'],
+    [{ userAgent: `${ios} Mobile/15E148 [FBAN/FBIOS;FBAV/500.0]` }, false, 'iphone'],
+    [{ userAgent: `${ios} Mobile/15E148` }, false, 'iphone'], // het venster van een mailprogramma
+    [{ userAgent: mac, platform: 'MacIntel', maxTouchPoints: 5 }, false, 'safari'], // een iPad zegt dat hij een Mac is
+    [{ userAgent: mac, platform: 'MacIntel', maxTouchPoints: 0 }, false, null],
+    [{ userAgent: android('') }, false, null],
+    [{ userAgent: android('', '; wv') }, false, 'android'],
+    [{ userAgent: android(' [FB_IAB/FB4A;FBAV/500.0]') }, false, 'android'],
+    [{ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0' }, false, null],
+  ]) assert.equal(plaats(nav, { matchMedia: () => ({ matches: app }) }), waar, `${nav.userAgent} ${app}`);
+
+  const tips = async (userAgent) => {
+    navigator.userAgent = userAgent;
+    await open();
+    return ['tipsafari', 'tipbrowser', 'tipandereiphone', 'tipandereandroid'].filter((id) => !vak(id).hidden);
+  };
+  assert.deepEqual(await tips(`${ios} Version/18.1 Mobile/15E148 Safari/604.1`), ['tipsafari']);
+  assert.deepEqual(await tips(`${ios} CriOS/140.0 Mobile/15E148 Safari/604.1`), ['tipbrowser', 'tipandereiphone']);
+  assert.equal(vak('tipadres').textContent, 'https://app.example');
+  assert.deepEqual(await tips(android('', '; wv')), ['tipbrowser', 'tipandereandroid']);
+  assert.deepEqual(await tips(''), []);
 });

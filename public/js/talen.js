@@ -1853,4 +1853,56 @@ Er is een nieuwe versie van de app.|Il y a une nouvelle version de l'app.|There 
 Nu openen|Ouvrir maintenant|Open now
 Je hebt meldingen voor TeamAssist geblokkeerd. Zet ze terug aan op je iPhone bij Instellingen, Meldingen, TeamAssist, en kom dan hier terug.|Tu as bloqué les notifications de TeamAssist. Réactive-les sur ton iPhone dans Réglages, Notifications, TeamAssist, puis reviens ici.|You blocked notifications for TeamAssist. Turn them back on on your iPhone in Settings, Notifications, TeamAssist, and then come back here.
 Niet gelukt: de meldingen staan nog uit. Het liep mis bij {}: {}. Sluit de app helemaal, open ze opnieuw en probeer het nog eens. De beheerder ziet dit in het logboek.|Échec : les notifications sont toujours désactivées. Problème lors de : {} : {}. Ferme complètement l'app, rouvre-la et réessaie. Le gestionnaire voit ceci dans le journal.|Failed: notifications are still off. It went wrong at {}: {}. Close the app completely, open it again and try once more. The admin sees this in the log.
+is je code voor TeamAssist|est ton code pour TeamAssist|is your code for TeamAssist
+Dit is je code om je aan te melden bij TeamAssist:|Voici ton code pour te connecter à TeamAssist :|This is your code to sign in to TeamAssist:
+Typ ze in de app of op de pagina waar je ze vroeg. Of tik hier:|Tape-le dans l'app ou sur la page où tu l'as demandé. Ou touche ici :|Type it in the app or on the page where you asked for it. Or tap here:
+Met deze code bevestig je je nieuwe e-mailadres bij TeamAssist:|Avec ce code, tu confirmes ta nouvelle adresse e-mail chez TeamAssist :|Use this code to confirm your new email address with TeamAssist:
+Ze werkt een half uur, en één keer.|Il fonctionne pendant une demi-heure, et une seule fois.|It works for half an hour, and only once.
+Vroeg je dit niet zelf? Dan hoef je niets te doen. Geef de code aan niemand door, ook niet aan iemand van de club.|Tu n'as rien demandé ? Alors tu n'as rien à faire. Ne donne le code à personne, même pas à quelqu'un du club.|Did you not ask for this? Then you do not need to do anything. Do not share the code with anyone, not even someone from the club.
+Aanmelden: {}|Se connecter : {}|Sign in: {}
+Wil je je hier aanmelden als|Veux-tu te connecter ici en tant que|Do you want to sign in here as
+Vroeg je deze mail in de app op je beginscherm? Typ dan daar de code uit de mail. Vroeg je hem niet zelf, meld je dan niet aan.|Tu as demandé ce mail dans l'app sur ton écran d'accueil ? Tape alors le code du mail dans l'app. Tu ne l'as pas demandé toi-même ? Alors ne te connecte pas.|Did you ask for this email in the app on your home screen? Then type the code from the email there. If you did not ask for it yourself, do not sign in.
+Hier aanmelden|Se connecter ici|Sign in here
+Niet aanmelden|Ne pas se connecter|Do not sign in
+Zet de app eerst op je beginscherm.|Ajoute d'abord l'app à ton écran d'accueil.|Add the app to your home screen first.
+Enkel zo krijg je op een iPhone of iPad meldingen. Meld je daarna in de app zelf aan, want die deelt niets met Safari.|Sur un iPhone ou un iPad, c'est la seule façon de recevoir des notifications. Connecte-toi ensuite dans l'app même, car elle ne partage rien avec Safari.|On an iPhone or iPad this is the only way to get notifications. Then sign in inside the app itself, because it shares nothing with Safari.
+. Staat dat er niet, open deze pagina dan eerst in Safari zelf.|. Tu ne le vois pas ? Ouvre d'abord cette page dans Safari même.|. If it is not there, open this page in Safari itself first.
+Open TeamAssist via het icoon en meld je daar aan.|Ouvre TeamAssist via l'icône et connecte-toi là.|Open TeamAssist from its icon and sign in there.
+Staat ze er al, open ze dan via het icoon. Liever gewoon hier? Dat kan ook.|Elle y est déjà ? Ouvre-la via l'icône. Tu préfères rester ici ? C'est possible aussi.|Already there? Open it from its icon. Prefer to stay here? That works too.
+Open deze pagina liever in Safari.|Ouvre plutôt cette page dans Safari.|Better open this page in Safari.
+Daar zet je de app op je beginscherm, en enkel zo krijg je op een iPhone of iPad meldingen.|Là, tu peux ajouter l'app à ton écran d'accueil. Sur un iPhone ou un iPad, c'est la seule façon de recevoir des notifications.|There you can add the app to your home screen. On an iPhone or iPad that is the only way to get notifications.
+Open deze pagina liever in Chrome.|Ouvre plutôt cette page dans Chrome.|Better open this page in Chrome.
+In dit venster blijf je misschien niet aangemeld.|Dans cette fenêtre, tu ne resteras peut-être pas connecté.|In this window you may not stay signed in.
+Adres kopiëren|Copier l'adresse|Copy address
+Typ de code hieronder.|Tape le code ci-dessous.|Type the code below.
+De link in die mail opent Safari, en niet deze app.|Le lien dans ce mail ouvre Safari, et pas cette app.|The link in that email opens Safari, not this app.
+Een code werkt een half uur, en enkel op het toestel waar je ze vroeg.|Un code fonctionne pendant une demi-heure, et seulement sur l'appareil où tu l'as demandé.|A code works for half an hour, and only on the device where you asked for it.
+Deze link werkt niet meer. Vraag een nieuwe mail.|Ce lien ne fonctionne plus. Demande un nouveau mail.|This link no longer works. Ask for a new email.
+De app antwoordt even niet. Je blijft aangemeld; probeer het straks opnieuw.|L'app ne répond pas pour le moment. Tu restes connecté ; réessaie plus tard.|The app is not responding right now. You stay signed in; try again later.
+Er is een mail met een code onderweg naar {}. Typ de code hierboven.|Un mail avec un code est en route vers {}. Tape le code ci-dessus.|An email with a code is on its way to {}. Type the code above.
+dat kan enkel vanuit de app zelf|c'est seulement possible depuis l'app même|that is only possible from the app itself
+Waar je aangemeld bent|Où tu es connecté|Where you are signed in
+Tot je afmeldt, of tot je er meer dan een jaar niet langskomt. Een code een half uur.|Jusqu'à ce que tu te déconnectes, ou si tu n'y passes pas pendant plus d'un an. Un code, une demi-heure.|Until you sign out, or until you do not come by for more than a year. A code for half an hour.
+Op welke toestellen je aangemeld bent, en wanneer je de app daar laatst gebruikte.|Sur quels appareils tu es connecté, et quand tu y as utilisé l'app pour la dernière fois.|On which devices you are signed in, and when you last used the app there.
+Je aangemeld houden, en je laten nakijken of het jouw toestellen zijn.|Te garder connecté, et te laisser vérifier que ce sont bien tes appareils.|Keeping you signed in, and letting you check that these are your devices.
+Supabase: daar liep het aanmelden vroeger. Er staat enkel nog je e-mailadres en wanneer je je aanmeldde, tot we dat project sluiten.|Supabase : la connexion passait par là avant. Il n'y reste que ton adresse e-mail et quand tu t'es connecté, jusqu'à ce que nous fermions ce projet.|Supabase: signing in used to go through there. Only your email address and when you signed in are still there, until we close that project.
+Resend: het versturen van mails, ook die met je aanmeldcode.|Resend : l'envoi des mails, y compris celui avec ton code de connexion.|Resend: sending emails, including the one with your sign-in code.
+Is dat adres bij ons bekend, dan is er een code onderweg.|Si nous connaissons cette adresse, un code est en route.|If we know that address, a code is on its way.
+die code klopt niet, of ze is niet meer geldig|ce code n'est pas correct, ou il n'est plus valable|that code is not right, or it is no longer valid
+die code of link is niet meer geldig|ce code ou ce lien n'est plus valable|that code or link is no longer valid
+Waar ben je aangemeld?|Où es-tu connecté ?|Where are you signed in?
+Ben je een toestel kwijt, of was het niet van jou? Meld het hier af. Zie je iets wat je niet kent, meld het dan ook af en laat het weten aan de club.|Tu as perdu un appareil, ou il n'était pas à toi ? Déconnecte-le ici. Tu vois quelque chose que tu ne connais pas ? Déconnecte-le aussi et préviens le club.|Lost a device, or was it not yours? Sign it out here. If you see something you do not recognise, sign it out as well and let the club know.
+Onbekend toestel|Appareil inconnu|Unknown device
+onbekend toestel|appareil inconnu|unknown device
+(dit toestel)|(cet appareil)|(this device)
+Aangemeld op {}|Connecté le {}|Signed in on {}
+Laatst gebruikt op {}|Dernière utilisation : {}|Last used on {}
+Krijgt meldingen|Reçoit des notifications|Gets notifications
+Overal elders afmelden|Déconnecter partout ailleurs|Sign out everywhere else
+Dit toestel afmelden? Wie de app daar opent, moet zich opnieuw aanmelden. De meldingen stoppen er ook.|Déconnecter cet appareil ? Pour y ouvrir l'app, il faudra se reconnecter. Les notifications s'y arrêtent aussi.|Sign out this device? Whoever opens the app there has to sign in again. Notifications stop there too.
+Overal afmelden, behalve op dit toestel? De meldingen stoppen daar ook.|Déconnecter partout, sauf sur cet appareil ? Les notifications s'y arrêtent aussi.|Sign out everywhere except on this device? Notifications stop there too.
+Afgemeld.|Déconnecté.|Signed out.
+welk toestel?|quel appareil ?|which device?
+meldingen via {} kennen we niet|nous ne connaissons pas les notifications via {}|we do not know notifications via {}
+Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets. Op je andere toestellen meld je je daarna opnieuw aan.|Tu te connectes avec cette adresse. Nous envoyons d'abord un code à la nouvelle adresse ; rien ne change tant que tu ne l'as pas tapé. Sur tes autres appareils, tu te reconnectes ensuite.|You sign in with this address. We first send a code to the new address; nothing changes until you type it. On your other devices you then sign in again.
 `;

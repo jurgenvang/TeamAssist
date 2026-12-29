@@ -3,8 +3,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import worker from '../src/index.js';
 import { vergrendel } from '../src/lib/kluis.js';
 import { VERLOOP_PER_DAG } from '../src/routes/bondaccount.js';
@@ -15,17 +15,12 @@ import { programmaHtml } from '../public/js/schermen/ploeg.js';
 import { seizoenHtml } from '../public/js/schermen/mijn-ploegen.js';
 import { verloopHtml, verloopKnop } from '../public/js/schermen/verloop.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
 const SLEUTEL = Buffer.alloc(32, 7).toString('base64url');
 const SITE = 'sleutel-van-de-site';
 const CLUB = 'BVBL1125';
 const JEUGD = `${CLUB}J16  1`;
 const HEREN = `${CLUB}HSE  1`;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-function token(email) {
-  const kop = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 let index = 0;
 const g = (type, periode, kant, nr, tekst, o = {}) => ({ GebType: type, Index: (index += 1), GebStatus: 10, Periode: periode, Minuut: 3, TofU: kant, RelGUID: `REL-${kant}-${nr}`, RugNr: nr, Text: tekst, FoutCategorie: '', Omcirkeld: '0', ...o });
@@ -80,7 +75,7 @@ async function zetKlaar({ wie = 'iedereen' } = {}) {
     INSERT INTO instellingen (sleutel, waarde) VALUES ('bond_account', '${wie}');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, RESEND_API_KEY: 'x', BOND_SLEUTEL: SLEUTEL };
+  const env = { DB: db, RESEND_API_KEY: 'x', BOND_SLEUTEL: SLEUTEL };
   const account = async (p = 'coach') => s.prepare(`INSERT OR REPLACE INTO bond_accounts (persoon_id, versleuteld) VALUES (?, ?)`).run(p, await vergrendel(env, p, { gebruiker: 'mía', wachtwoord: 'zeer-geheim' }));
   const mails = [];
   const gezien = [];
@@ -93,7 +88,7 @@ async function zetKlaar({ wie = 'iedereen' } = {}) {
       return new Response('{"id":"1"}');
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), headers: { authorization: `Bearer ${token(`${p}@x.be`)}`, ...(als ? { 'x-teamassist-als': als } : {}) } }), env, {});
+      const r = await worker.fetch(new Request(`https://x${pad}`, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), headers: { cookie: koekje(db, `${p}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}) } }), env, {});
       return { status: r.status, body: await r.json() };
     } finally { globalThis.fetch = oud; }
   };

@@ -39,7 +39,7 @@ export async function thuisdag(ctx, { nu = new Date() } = {}) {
               o.off_namen, o.off_aantal, o.bond_officials, o.forfait,
               (SELECT json_group_array(trim(p.voornaam || ' ' || p.achternaam)) FROM officials_aanduidingen a JOIN personen p ON p.id = a.persoon_id AND p.is_testpersoon = 0
                 WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS aangeduid,
-              (SELECT json_group_array(json_object('taak', k.taak, 'naam', trim(p.voornaam || ' ' || p.achternaam))) FROM wedstrijdtaken k LEFT JOIN personen p ON p.id = k.persoon_id AND p.is_testpersoon = 0
+              (SELECT json_group_array(json_object('taak', k.taak, 'naam', trim(p.voornaam || ' ' || p.achternaam)) ORDER BY k.id) FROM wedstrijdtaken k LEFT JOIN personen p ON p.id = k.persoon_id AND p.is_testpersoon = 0
                 WHERE k.wedstrijd_id = w.id) AS taken
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen

@@ -5,7 +5,8 @@
 // persoon, geen adres van een lid, geen tekst van een foutmelding: die noemt er soms een.
 
 import { json, fout, leesJson } from '../lib/http.js';
-import { tokenUitVerzoek, verifieerToken } from '../lib/supabase.js';
+import { eigenHerkomst, leesSessie } from '../lib/sessies.js';
+import { clubVoorAdres } from '../clubs.js';
 import { MODULES, GEBLOKKEERD, leesGekozen } from '../lib/modules.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { mailstand } from '../lib/maildienst.js';
@@ -157,14 +158,12 @@ export async function platformVerzoek(request, omgeving, clubs) {
   const pad = new URL(request.url).pathname;
   const route = PLATFORMROUTES.find((r) => r.methode === request.method && r.pad === pad);
   if (!route || !omgeving.PLATFORM) return niets();
-  const token = tokenUitVerzoek(request);
-  if (!token) return fout(401, 'aanmelden vereist');
-  let email;
-  try {
-    ({ email } = await verifieerToken(token, omgeving));
-  } catch (e) {
-    return e.storing ? fout(503, 'het aanmeldsysteem is even niet bereikbaar') : fout(401, 'aanmelden vereist');
-  }
+  // Aanmelden doe je bij een club: die van het adres waarop deze pagina openstaat.
+  const club = clubVoorAdres(new URL(request.url).hostname, clubs);
+  const sessie = club && omgeving[club.binding] ? await leesSessie(omgeving[club.binding], request) : null;
+  if (!sessie) return fout(401, 'aanmelden vereist');
+  if (request.method !== 'GET' && !eigenHerkomst(request)) return fout(403, 'dat kan enkel vanuit de app zelf');
+  const { email } = sessie;
   if (!(await isPlatformbeheerder(omgeving, email))) return niets();
   return route.doe({ omgeving, clubs, email, body: request.method === 'POST' ? ((await leesJson(request)) ?? {}) : {} });
 }

@@ -6,14 +6,14 @@
 //
 // De CSP laat enkel eigen code toe. Mocht er ooit tekst van een gebruiker
 // onontsmet in een scherm raken, dan voert de browser ze nog altijd niet uit.
-// - connect-src: Supabase, voor het nakijken van de code (api.js, verifieerCode).
 // - img-src https: het clublogo is een vrij in te stellen adres.
 export const KOPREGELS = {
   'content-security-policy':
-    "default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' https: data:; " +
+    "default-src 'self'; connect-src 'self'; img-src 'self' https: data:; " +
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'strict-transport-security': 'max-age=31536000',
   'x-content-type-options': 'nosniff',
+  'cross-origin-opener-policy': 'same-origin',
   'x-frame-options': 'DENY',
   'referrer-policy': 'same-origin',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',

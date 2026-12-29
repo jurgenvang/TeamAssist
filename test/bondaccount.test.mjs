@@ -4,8 +4,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import worker from '../src/index.js';
 import { POGINGEN_PER_DAG } from '../src/routes/bondaccount.js';
 import { BondFout, bondPagina, meldAanBijBond } from '../src/lib/bondlogin.js';
@@ -14,14 +14,9 @@ import { kuisBondaccountsOp, verwijderInactievePersonenOp } from '../src/lib/opk
 import { alleTabellen, structuur } from '../src/lib/backup.js';
 import { standHtml } from '../public/js/schermen/bondaccount.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
 const SLEUTEL = Buffer.alloc(32, 7).toString('base64url');
 const WACHTWOORD = ' Gehéim & 100% + ';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-function token(email) {
-  const kop = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 const PAGINA = (o = {}) => `<html><script>var SA_FIELDS = {"AttributeFields":[{"ID":"signInName"},{"ID":"password"}]};
 var SETTINGS = ${JSON.stringify({ csrf: 'cs+rf=', transId: 'StateProperties=ab', api: 'Combined', hosts: { tenant: '/huurder.be/B2C_1A_X', policy: 'B2C_1A_X' }, ...o })};</script></html>`;
@@ -62,7 +57,7 @@ function zetKlaar({ wie = 'iedereen', sleutel = SLEUTEL } = {}) {
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
   if (wie) s.prepare(`INSERT INTO instellingen (sleutel, waarde) VALUES ('bond_account', ?)`).run(wie);
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, RESEND_API_KEY: 'x', ...(sleutel ? { BOND_SLEUTEL: sleutel } : {}) };
+  const env = { DB: db, RESEND_API_KEY: 'x', ...(sleutel ? { BOND_SLEUTEL: sleutel } : {}) };
   const mails = [];
   const gezien = [];
   const vraag = async (pad, body, { wie: p = 'mama', o = {}, als } = {}) => {
@@ -75,7 +70,7 @@ function zetKlaar({ wie = 'iedereen', sleutel = SLEUTEL } = {}) {
     };
     try {
       const r = await worker.fetch(new Request(`https://x${pad}`, {
-        method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${token(`${p}@x.be`)}`, ...(als ? { 'x-teamassist-als': als } : {}) },
+        method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${p}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
       }), env, {});
       return { status: r.status, body: await r.json() };

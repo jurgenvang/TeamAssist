@@ -7,8 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { createHmac } from 'node:crypto';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
 import standaard, { maakWorker } from '../src/index.js';
 import { CLUBS, agendakenmerk, clubVoorAdres, clubVoorCron, clubVoorMail, omgevingVan } from '../src/clubs.js';
 import { clubGuid, mailAfzender } from '../src/lib/club.js';
@@ -18,12 +18,6 @@ import { brandingVoorstel } from '../src/routes/admin/branding.js';
 import { keur, maakSql } from '../tools/nieuwe-club.mjs';
 
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-const token = (email) => {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-};
 
 const TWEE = [
   { code: 'leuvenbears', binding: 'DB', cron: '0 * * * *', adressen: ['leuvenbears.clubassist.org', 'teamassist.clubassist.org'], uid: 'teamassist.clubassist.org' },
@@ -42,12 +36,12 @@ function zetKlaar() {
   const gent = club('Gent', `INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('p1', 'Bob', 'Baas', 'bob@x.be'), ('p2', 'Ann', 'Aerts', 'ann@x.be');
     INSERT INTO rollen (persoon_id, rol) VALUES ('p1', 'ADMIN');`);
   const env = {
-    DB: leuven, DB_GENT: gent, SUPABASE_JWT_SECRET: GEHEIM, EXTERN_API_SLEUTEL: 'van-leuven',
+    DB: leuven, DB_GENT: gent, EXTERN_API_SLEUTEL: 'van-leuven',
     ASSETS: { fetch: async () => new Response('de app') },
   };
   const worker = maakWorker(TWEE);
   const vraag = async (host, pad, wie = null, kop = {}) => {
-    const r = await worker.fetch(new Request(`https://${host}${pad}`, { headers: { ...(wie ? { authorization: `Bearer ${token(`${wie}@x.be`)}` } : {}), ...kop } }), env, {});
+    const r = await worker.fetch(new Request(`https://${host}${pad}`, { headers: { ...(wie ? { cookie: koekje(host.startsWith('gent') ? gent : leuven, `${wie}@x.be`) } : {}), ...kop } }), env, {});
     const tekst = await r.text();
     let body = null;
     try { body = JSON.parse(tekst); } catch { /* geen JSON */ }
@@ -100,7 +94,7 @@ test('elke club ziet enkel haar eigen personen en rechten', async () => {
   };
   assert.match(await zoek('Aerts'), /"Ann"/);
   assert.doesNotMatch(await zoek('Leuven'), /Lea/);
-  assert.equal((await mij('teamassist.clubassist.org', 'bob')).status, 403);
+  assert.equal((await mij('teamassist.clubassist.org', 'bob')).status, 401);
   assert.equal((await vraag('gent.clubassist.org', '/api/branding')).body.clubnaam, 'Gent');
   assert.equal((await vraag('leuvenbears.clubassist.org', '/api/branding')).body.clubnaam, 'Leuven');
 });
@@ -118,7 +112,7 @@ test('een adres zonder club, of een club zonder databank, toont niets', async ()
 });
 
 test('de pagina zegt dat er geen club is: Cloudflare geeft de bestanden zelf, zonder de Worker', () => {
-  assert.match(lees('public/js/app.js'), /toon\('aanmeldmelding', config\.fout \|\|/);
+  assert.match(lees('public/js/app.js'), /toon\('aanmeldmelding', config\.fout, true\)/);
 });
 
 test('de omgeving van een club bevat geen databank of sleutel van een andere', async () => {
@@ -233,8 +227,8 @@ test('de SQL voor een nieuwe club: volledig, en ongevaarlijk in een bestaande da
   db._sqlite.exec(sql);
   assert.equal(db._sqlite.prepare(lees('schema-controle.sql')).all()[0].soort, 'ALLES OK');
 
-  const env = { DB: maakDb(), DB_GENT: db, SUPABASE_JWT_SECRET: GEHEIM };
-  const r = await maakWorker(TWEE).fetch(new Request('https://gent.clubassist.org/api/mij', { headers: { authorization: `Bearer ${token('eva@x.be')}` } }), env, {});
+  const env = { DB: maakDb(), DB_GENT: db };
+  const r = await maakWorker(TWEE).fetch(new Request('https://gent.clubassist.org/api/mij', { headers: { cookie: koekje(db, 'eva@x.be') } }), env, {});
   assert.equal(r.status, 200, 'de eerste beheerder kan meteen binnen');
   assert.match(await r.text(), /systeem\.beheren/);
   assert.equal(await clubGuid(db), 'BVBL1234');

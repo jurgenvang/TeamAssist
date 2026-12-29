@@ -62,12 +62,9 @@ test('elke uitkomst van /api/mij wordt uitgelegd', () => {
 });
 
 test('de sessie wordt enkel bij een 401 weggegooid, niet bij een storing', () => {
-  const begin = app.indexOf("let uitkomst = await api('/api/mij')");
-  const eind = app.indexOf('// --- knoppen');
-  const inStart = app.slice(begin, eind);
-  assert.equal((inStart.match(/afmelden\(\)/g) ?? []).length, 1);
+  const inStart = app.slice(app.indexOf('async function voltooiAanmelding'), app.indexOf('// --- knoppen'));
   assert.ok(inStart.includes('uitkomst.status === 401'));
-  // Een 503 (Supabase even weg) toont iets, maar meldt niet af (T20).
+  // Bij een storing blijft de aanmelding staan (T20): de cookie gaat enkel weg op de server.
   const storing = inStart.slice(inStart.indexOf('uitkomst.status === 503'));
   assert.ok(storing.length > 0 && !storing.slice(0, 300).includes('afmelden'));
 });
@@ -418,27 +415,14 @@ test('een cijfercode intypen is een alternatief voor de aanmeldlink, tegen misbr
   const stap2 = sectie.slice(sectie.indexOf('id="aanmeldstap2"'), sectie.indexOf('<details id="hulpsectie"'));
   assert.ok(stap2.includes('id="codeform"') && !stap2.includes('<details'), 'het veld voor de code staat open');
   assert.ok(html.includes('id="code"'));
-  const bron = lees('../public/js/api.js');
-  assert.ok(bron.includes('export async function verifieerCode'));
-  assert.ok(bron.includes("type: 'email'"), "Supabase verwacht type 'email' voor een cijfercode, 'magiclink' is verouderd");
 });
 
-test('verifieerCode gaat rechtstreeks naar Supabase, niet via de eigen route', () => {
-  const bron = lees('../public/js/api.js');
-  const start = bron.indexOf('export async function verifieerCode');
-  const eind = bron.indexOf('\nexport ', start + 10);
-  const functie = bron.slice(start, eind === -1 ? undefined : eind);
-  assert.match(functie, /\/auth\/v1\/verify/);
-  assert.ok(!functie.includes("fetch('/api/"), 'geen omweg via de eigen backend voor het verifiëren');
-});
-
-test('de link- en de codeflow komen samen in dezelfde afrondingslogica', () => {
+test('de link en de code komen samen in dezelfde afronding, en geen script kent een geheim', () => {
   const bron = lees('../public/js/app.js');
   assert.ok(bron.includes('async function voltooiAanmelding'));
-  // Beide plekken die tokens binnenkrijgen, roepen dezelfde functie aan —
-  // geen tweede kopie van de /api/mij-afhandeling die uit de pas kan lopen.
-  const aantalAanroepen = (bron.match(/voltooiAanmelding\(/g) || []).length - 1;
-  assert.ok(aantalAanroepen >= 2, 'zowel de URL-tokenflow als de codeflow roepen voltooiAanmelding aan');
+  assert.ok(bron.includes('koppelAanmelden(voltooiAanmelding)'));
+  // De sessie zit in een cookie die een script niet kan lezen (0.96.0).
+  for (const m of modules) assert.doesNotMatch(m, /access_token['"]?\s*[:\]]|refresh_token['"]?\s*[:\]]|authorization/i);
 });
 
 test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wat van jezelf is', () => {

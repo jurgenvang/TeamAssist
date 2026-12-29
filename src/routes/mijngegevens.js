@@ -9,10 +9,11 @@ import { logSchrijf } from '../lib/logboek.js';
 import { schoon, pasPersoonAan } from '../lib/persoonwijzigen.js';
 import { isMinderjarig, kinderenVan, magOpContactlijst, oudersVan } from '../lib/namens.js';
 import { inzageVan } from '../lib/inzage.js';
-import { verifieerToken } from '../lib/supabase.js';
+import { gebruikCode } from '../lib/aanmeldcodes.js';
+import { nieuwGeheim, sluitSessies } from '../lib/sessies.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { clubbeheerders } from '../officials/ontvangers.js';
-import { normaliseerEmail, vraagLinkAan, neemBeurt } from './aanmeldlink.js';
+import { normaliseerEmail, neemBeurt, stuurCode } from './aanmeldlink.js';
 
 // Het lidnummer en de naam bij de bond horen hier bewust niet bij: die zijn van
 // Basketbal Vlaanderen. Het e-mailadres heeft een eigen weg, met een code.
@@ -160,10 +161,11 @@ export async function gegevensBewaren({ db, persoon, request }) {
  * POST /api/mij/email/code  { email } — stap 1 van een nieuw adres.
  *
  * Het adres is de sleutel om binnen te raken. Een tikfout sluit iemand buiten,
- * en met andermans adres kan die binnen. Daarom stuurt Supabase eerst een code
+ * en met andermans adres kan die binnen. Daarom vertrekt er eerst een code
  * naar het nieuwe adres, zoals bij het aanmelden.
  */
-export async function emailCode({ db, env, persoon, request }) {
+export async function emailCode(ctx) {
+  const { db, persoon, request } = ctx;
   const email = normaliseerEmail((await leesJson(request))?.email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > MAX_LENGTE) return fout(400, 'dat is geen e-mailadres');
   if (email === String(persoon.email ?? '').toLowerCase()) return fout(400, 'dat is al je adres');
@@ -175,32 +177,29 @@ export async function emailCode({ db, env, persoon, request }) {
 
   // Staat het adres al bij iemand, dan vertrekt er niets, en is het antwoord
   // hetzelfde: anders kan elk lid uitzoeken wie er nog lid is.
+  const poging = nieuwGeheim(16);
   const bezet = await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ?`).bind(email).first();
   if (!bezet) {
     try {
-      await vraagLinkAan(env, email, new URL(request.url).origin);
+      await stuurCode(ctx, { email, taal: persoon.taal, doel: 'adres', persoonId: persoon.id, poging });
     } catch (e) {
       await logSchrijf(db, { soort: 'fout', wie: persoon.id, wat: 'code voor een nieuw e-mailadres niet verstuurd', details: String(e.message || e), afgehandeld: 0 });
       return fout(502, 'de mail kon niet vertrekken; probeer het straks opnieuw');
     }
   }
-  return json({ ok: true });
+  return json({ ok: true, poging });
 }
 
 /**
- * POST /api/mij/email  { bewijs } — stap 2. `bewijs` is het token dat Supabase gaf
- * voor de code: het adres komt daaruit, nooit uit het verzoek zelf.
+ * POST /api/mij/email  { code, pogingen } — stap 2. Het adres komt uit de code, nooit uit het
+ * verzoek zelf.
  */
 export async function emailWijzigen(ctx) {
-  const { db, env, persoon, request } = ctx;
-  const bewijs = (await leesJson(request))?.bewijs;
-  if (typeof bewijs !== 'string' || !bewijs) return fout(400, 'het bewijs ontbreekt');
-  let email;
-  try {
-    ({ email } = await verifieerToken(bewijs, env));
-  } catch (e) {
-    return e.storing ? fout(503, 'het aanmeldsysteem is even niet bereikbaar') : fout(400, 'die code is niet meer geldig');
-  }
+  const { db, persoon, sessie, request } = ctx;
+  const body = (await leesJson(request)) ?? {};
+  const bewijs = await gebruikCode(db, { code: body.code, pogingen: body.pogingen, doel: 'adres', persoonId: persoon.id });
+  if (!bewijs) return fout(400, 'die code klopt niet, of ze is niet meer geldig');
+  const { email } = bewijs;
   if (await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ? AND id <> ?`).bind(email, persoon.id).first()) {
     return fout(409, 'dat e-mailadres staat al bij iemand anders');
   }
@@ -213,6 +212,12 @@ export async function emailWijzigen(ctx) {
   }
   const uit = await pasPersoonAan(db, persoon.id, { email }, { bewezen: true });
   if (uit.fout) return fout(uit.fout.includes('iemand anders') ? 409 : 400, uit.fout);
+  // Hier blijft hij aangemeld. Elders bewees hij enkel het oude adres: daar meldt hij zich opnieuw aan.
+  await db.batch([
+    db.prepare(`UPDATE sessies SET email = ? WHERE id = ? AND persoon_id = ?`).bind(email, sessie ?? '', persoon.id),
+    db.prepare(`UPDATE accounts SET email = ? WHERE persoon_id = ?`).bind(email, persoon.id),
+  ]);
+  await sluitSessies(db, 'persoon_id = ? AND id <> ?', persoon.id, sessie ?? '');
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'eigen e-mailadres gewijzigd' });
   return json({ email });
 }

@@ -11,15 +11,15 @@
 import { modulesUit, runHoortStilTeZijn } from '../../lib/modules.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { PING_TAAK } from '../../lib/ping.js';
+import { HARTSLAG, OUDE_PING } from '../../lib/hartslag.js';
 import { zonderAdressen } from '../../lib/techniek.js';
 
 export const SOORTEN = ['beheer', 'sync', 'officials', 'taak', 'fout', 'aanmelding'];
 const LIMIET = 200;
 const RUNS_PER_TAAK = 24;
-// De ping loopt elk uur. Blijft hij uren weg, dan draait de cron zelf niet, en
+// De hartslag loopt elk uur. Blijft die uren weg, dan draait de cron zelf niet, en
 // dus geen enkele taak: dat geeft nergens een mislukte run.
-const PING_STIL_UREN = 3;
+const STIL_UREN = 3;
 // Deze lopen elke dag, met of zonder resultaat. Staat er langer niets, dan is
 // de taak onderweg afgebroken voor ze zelf iets kon noteren: de wedstrijden
 // voor de officials lagen zo in december 2026 stil zonder dat het ergens
@@ -34,7 +34,7 @@ const TECHNISCH = ['sync', 'taak', 'fout'];
 // Een foutregel kan een naam of een persoonlijk onderwerp noemen. Enkel van deze
 // weten we dat ze dat niet doen; een nieuwe soort fout blijft dus dicht tot
 // iemand ze hier bijzet.
-const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|gewijzigde wedstrijden melden mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$|supabase)/;
+const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|gewijzigde wedstrijden melden mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$)/;
 
 const zietNamen = (rechten) => rechten.mag('personen.beheren');
 /** Welke soorten iemand mag zien; ook voor de teller bij Beheer (S58). */
@@ -176,20 +176,20 @@ export async function takenTonen({ db, rechten, nu = new Date() }) {
       `SELECT taak, tijdstip, status, melding FROM (
          SELECT id, taak, coalesce(geeindigd, gestart) AS tijdstip, status, melding,
                 row_number() OVER (PARTITION BY taak ORDER BY id DESC) AS nr
-           FROM taak_runs)
+           FROM taak_runs WHERE taak <> '${OUDE_PING}')
         WHERE nr <= ${RUNS_PER_TAAK} ORDER BY taak, id DESC`
     ).all(),
     // De eerste mislukking na de laatste geslaagde run, niet de laatste.
     db.prepare(
       `SELECT r.taak, min(coalesce(r.geeindigd, r.gestart)) AS sinds, count(*) AS aantal
          FROM taak_runs r
-        WHERE r.status = 'fout'
+        WHERE r.status = 'fout' AND r.taak <> '${OUDE_PING}'
           AND r.id > coalesce((SELECT max(o.id) FROM taak_runs o WHERE o.taak = r.taak AND o.status = 'ok'), 0)
         GROUP BY r.taak`
     ).all(),
     db.prepare(
       `SELECT count(*) AS runs, sum(coalesce(geeindigd, gestart) >= datetime('now', ?)) AS recent FROM taak_runs WHERE taak = ?`
-    ).bind(`-${PING_STIL_UREN} hours`, PING_TAAK).first(),
+    ).bind(`-${STIL_UREN} hours`, HARTSLAG).first(),
   ]);
 
   const uit = await modulesUit(db);
@@ -202,8 +202,8 @@ export async function takenTonen({ db, rechten, nu = new Date() }) {
     taken.get(r.taak).runs.push({ tijdstip: r.tijdstip, status: r.status, melding: namen ? r.melding : enkelGetallen(r.melding) });
   }
   for (const m of sinds.results ?? []) taken.get(m.taak).mislukt = { sinds: m.sinds, aantal: m.aantal };
-  // Wat mislukt of stilligt eerst, dan de ping (daar hangt het aanmelden van af), dan op naam.
-  const rang = (t) => (t.mislukt || t.stil ? 0 : t.taak === PING_TAAK ? 1 : 2);
+  // Wat mislukt of stilligt eerst, dan de hartslag, dan op naam.
+  const rang = (t) => (t.mislukt || t.stil ? 0 : t.taak === HARTSLAG ? 1 : 2);
   return json({
     stil: stil.runs > 0 && !stil.recent,
     taken: [...taken.values()].sort((a, b) => rang(a) - rang(b) || a.taak.localeCompare(b.taak)),

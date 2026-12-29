@@ -3,7 +3,7 @@
 // Aanmelden gebeurt in de app zelf; deze pagina gebruikt dezelfde sessie. Of iemand hier
 // mag zijn, beslist de server: voor een ander bestaat /api/platform niet.
 
-import { api, haalConfig, herneemSessie } from './api.js';
+import { api } from './api.js';
 import { el, toon } from './hulp.js';
 import { beheerderHtml, clubHtml, logHtml } from './platform-tekst.js';
 import { pasDonkereModusToe } from './schermen/voorkeuren.js';
@@ -34,11 +34,9 @@ async function doe(pad, body, gelukt) {
 }
 
 async function laad() {
-  await haalConfig();
-  const sessie = await herneemSessie();
-  if (sessie === 'weg') return 'Meld je eerst aan in de app, en kom dan terug.';
-  if (sessie === 'storing') return 'Het aanmeldsysteem is even niet bereikbaar. Probeer het straks opnieuw.';
   const uit = await api('/api/platform');
+  if (uit.status === 401) return 'Meld je eerst aan in de app, en kom dan terug.';
+  if (uit.status === 503) return 'De app antwoordt even niet. Probeer het straks opnieuw.';
   if (uit.status === 404) return 'Deze pagina is enkel voor wie het platform beheert.';
   if (uit.status !== 200) return `De app antwoordde met ${uit.status}: ${uit.body?.fout ?? 'geen uitleg'}.`;
   teken(uit.body);

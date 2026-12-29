@@ -7,15 +7,23 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittigTest } from '../lib/verwittigen.js';
+import { koppelMeldingen } from '../lib/sessies.js';
+
+// Wie een melding bij een toestel kan bezorgen: Google (ook Samsung, Brave en Opera), Apple,
+// Mozilla en Microsoft. De server stuurt naar dit adres, dus nergens anders heen (0.96.0).
+const BEZORGERS = /^((fcm|android)\.googleapis\.com|jmt17\.google\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+export const TOESTELLEN = 10;
 
 /**
- * POST /api/push/abonneer  { endpoint, p256dh, auth, toestel?, vorige? }
+ * POST /api/push/abonneer  { endpoint, p256dh, auth, toestel?, vorige?, stil? }
  *
  * Eén rij per toestel; hetzelfde endpoint opnieuw inschrijven vervangt de
  * rij (ook als het toestel intussen van iemand anders is: dan hoort het nu
  * bij wie zich aanmeldde). Wie enkel mail had, krijgt 'beide': een toestel
  * inschrijven zonder dat er ooit iets naartoe gaat, heeft geen zin — en de
  * mail blijft, want push is niet op elk toestel betrouwbaar.
+ * `stil`: dit toestel was al ingeschreven en meldt zich na het aanmelden opnieuw. Dan blijft de
+ * voorkeur zoals ze is.
  * `vorige`: de inschrijving die dit toestel net wegdeed, anders krijgt ze nog berichten.
  */
 export async function pushAbonneer(ctx) {
@@ -25,8 +33,6 @@ export async function pushAbonneer(ctx) {
   const p256dh = String(body.p256dh ?? '').trim();
   const auth = String(body.auth ?? '').trim();
   if (!endpoint || !p256dh || !auth) return fout(400, 'endpoint, p256dh en auth zijn alle drie nodig');
-  // De server stuurt naar dit adres. Dus enkel een gewone naam op het internet: geen IP-adres,
-  // geen naam van een intern toestel, en niet de app zelf (0.93.0).
   let adres;
   try {
     adres = new URL(endpoint);
@@ -34,9 +40,7 @@ export async function pushAbonneer(ctx) {
     return fout(400, 'ongeldig endpoint');
   }
   if (adres.protocol !== 'https:') return fout(400, 'een push-endpoint moet https zijn');
-  if (adres.port || !/\.[a-z]{2,}$/i.test(adres.hostname) || /\.(local|internal|localhost)$/i.test(adres.hostname) || adres.hostname === new URL(request.url).hostname) {
-    return fout(400, 'ongeldig endpoint');
-  }
+  if (adres.port || adres.username || !BEZORGERS.test(adres.hostname)) return fout(400, `meldingen via ${adres.hostname} kennen we niet`);
   if (endpoint.length > 1000 || p256dh.length > 200 || auth.length > 100) return fout(400, 'ongeldig endpoint');
 
   await db
@@ -49,11 +53,17 @@ export async function pushAbonneer(ctx) {
     )
     .bind(persoon.id, endpoint, p256dh, auth, String(body.toestel ?? '').slice(0, 100) || null)
     .run();
+  await koppelMeldingen(db, ctx.sessie, endpoint);
+  // Een oud toestel blijft soms staan. Meer dan tien heeft niemand, en elk bericht gaat naar allemaal.
+  await db
+    .prepare(`DELETE FROM push_abonnementen WHERE persoon_id = ?1 AND id NOT IN (SELECT id FROM push_abonnementen WHERE persoon_id = ?1 ORDER BY endpoint = ?2 DESC, coalesce(laatst_ok, aangemaakt) DESC, id DESC LIMIT ${TOESTELLEN})`)
+    .bind(persoon.id, endpoint)
+    .run();
   if (typeof body.vorige === 'string' && body.vorige !== endpoint) {
     await db.prepare(`DELETE FROM push_abonnementen WHERE endpoint = ? AND persoon_id = ?`).bind(body.vorige, persoon.id).run();
   }
 
-  await db
+  if (!body.stil) await db
     .prepare(`UPDATE personen SET kanaal_voorkeur = 'beide', gewijzigd = datetime('now') WHERE id = ? AND kanaal_voorkeur = 'mail'`)
     .bind(persoon.id)
     .run();
@@ -76,6 +86,7 @@ export async function pushAfmelden(ctx) {
     .prepare(`DELETE FROM push_abonnementen WHERE endpoint = ? AND persoon_id = ?`)
     .bind(endpoint, persoon.id)
     .run();
+  await db.prepare(`UPDATE sessies SET push_endpoint = NULL WHERE push_endpoint = ? AND persoon_id = ?`).bind(endpoint, persoon.id).run();
 
   const over = await db.prepare(`SELECT count(*) AS n FROM push_abonnementen WHERE persoon_id = ?`).bind(persoon.id).first('n');
   if (!over) {

@@ -1,22 +1,17 @@
 // Wie raakt niet binnen? (0.68.0) Hulp vragen zonder aanmelding, en een beheerder
-// die het adres koppelt. Door de Worker, met een echt ondertekend token.
+// die het adres koppelt. Door de Worker.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
+import { koekje } from './aanmelden.mjs';
+import { maakSessie } from '../src/lib/sessies.js';
 import worker from '../src/index.js';
 import { VRAGEN_PER_DAG } from '../src/routes/aanmeldhulp.js';
 import { zelfdeNaam } from '../src/routes/admin/aanmeldingen.js';
 import { aanmeldingenHtml } from '../public/js/schermen/aanmeldingen.js';
 
-const GEHEIM = 'een-geheim-voor-de-tests-van-lengte-32';
-function token(email) {
-  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const kop = `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: `sub-${email}`, email, exp: 9e9 })}`;
-  return `${kop}.${createHmac('sha256', GEHEIM).update(kop).digest('base64url')}`;
-}
 
 function zetKlaar(modus = 'normaal') {
   const db = maakDb();
@@ -30,14 +25,14 @@ function zetKlaar(modus = 'normaal') {
     INSERT INTO instellingen (sleutel, waarde) VALUES ('bericht_modus', '${modus}') ON CONFLICT (sleutel) DO UPDATE SET waarde = excluded.waarde;
   `);
   const mails = [];
-  const env = { DB: db, SUPABASE_JWT_SECRET: GEHEIM, SUPABASE_URL: 'https://p.supabase.co', RESEND_API_KEY: 'x' };
+  const env = { DB: db, RESEND_API_KEY: 'x' };
   const vraag = async (pad, body, als = null) => {
     const echt = globalThis.fetch;
     globalThis.fetch = async (url, opties) => { mails.push(JSON.parse(opties.body)); return Response.json({ id: 'm' }); };
     try {
       const r = await worker.fetch(new Request(`https://app.test${pad}`, {
         method: body ? 'POST' : 'GET',
-        headers: { ...(als ? { authorization: `Bearer ${token(als)}` } : {}), 'content-type': 'application/json' },
+        headers: { ...(als ? { cookie: koekje(db, als) } : {}), 'content-type': 'application/json' },
         ...(body ? { body: JSON.stringify(body) } : {}),
       }), env, { waitUntil() {} });
       return { status: r.status, body: await r.json() };
@@ -87,15 +82,15 @@ test('een grens per dag, ook als de lijst intussen leeg is', async () => {
 test('de lijst: één rij per adres, met een voorstel op naam', async () => {
   const z = zetKlaar();
   await z.hulp('nieuw@x.be', 'de smet EVA');
-  await z.vraag('/api/mij', null, 'nieuw@x.be'); // ook via Supabase geprobeerd
+  await z.hulp('nieuw@x.be', 'de smet EVA');
   await z.hulp('bob@x.be', 'Bob Zonder');
   await z.hulp('lid@x.be', 'Lin Lid');
-  await z.vraag('/api/mij', null, 'stil@x.be');
+  z.db._sqlite.exec(`INSERT INTO aanmeldingen_wachtrij (sub, email) VALUES ('van-voor-0.96', 'stil@x.be')`);
   const l = Object.fromEntries((await lijst(z)).map((a) => [a.email, a]));
   assert.equal(Object.keys(l).length, 4);
   assert.deepEqual(l['nieuw@x.be'].voorstellen, [{ id: 'eva', naam: 'Éva De Smet', email: 'oud@x.be' }]);
   assert.equal(l['nieuw@x.be'].pogingen, 2);
-  assert.equal(l['nieuw@x.be'].bevestigd, true);
+  assert.equal(l['stil@x.be'].bevestigd, true, 'die had zijn adres bij Supabase bewezen');
   assert.equal(l['bob@x.be'].bevestigd, false);
   assert.deepEqual(l['bob@x.be'].voorstellen.map((p) => p.id), ['bob'], 'niet wie weg is, en niet de testpersoon');
   assert.equal(l['lid@x.be'].gekend.naam, 'Lin Lid', 'ook met een hoofdletter op de fiche');
@@ -117,7 +112,7 @@ test('koppelen: aanmelden lukt, het oude adres niet meer, en beide krijgen beric
   assert.equal((await lijst(z)).length, 0);
   const mij = await z.vraag('/api/mij', null, 'nieuw@x.be');
   assert.equal(mij.body.persoon.id, 'eva');
-  assert.equal((await z.vraag('/api/mij', null, 'oud@x.be')).status, 403);
+  assert.equal((await z.vraag('/api/mij', null, 'oud@x.be')).status, 401);
   assert.equal(z.rijen(`SELECT wie FROM logboek WHERE wat = 'adres gekoppeld na een mislukte aanmelding'`)[0].wie, 'baas');
 });
 
@@ -157,7 +152,7 @@ test('uit de lijst: met de hand, of vanzelf zodra iemand binnen is', async () =>
   assert.equal((await z.vraag('/api/admin/aanmeldingen/weg', { email: 'nieuw@x.be' }, 'baas@x.be')).status, 404);
   await z.hulp('oud@x.be', 'Eva');
   await z.hulp('blijft@x.be', 'Blijft');
-  await z.vraag('/api/mij', null, 'oud@x.be');
+  await maakSessie(z.db, { email: 'oud@x.be', persoon: { id: 'eva' }, request: new Request('https://x') });
   assert.deepEqual((await lijst(z)).map((a) => a.email), ['blijft@x.be']);
 });
 

@@ -114,6 +114,8 @@ export async function mij(ctx) {
     ploegen,
     rechten: rechten.overzicht(),
     testrol_mogelijk: testrolMogelijk,
+    // Kent de server de meldingen van dit toestel? (schermen/meldingen.js)
+    meldingen_gekoppeld: ctx.meldt === true || Boolean(als),
     rechten_tonen: zietRechtentabel(rechten),
     // Aanmelden als (T12): of hij het mag en aanzette, en of het nu bezig is.
     aanmelden_als: { mogelijk: !als && zietRechtentabel(rechten), aan: !als && persoon.aanmelden_als === 1, bezig: Boolean(als) },

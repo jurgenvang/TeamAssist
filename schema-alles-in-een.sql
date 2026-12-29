@@ -71,6 +71,8 @@ DROP TABLE IF EXISTS team_spelers;
 DROP TABLE IF EXISTS rollen;
 DROP TABLE IF EXISTS teams;
 DROP TABLE IF EXISTS aanmeldingen_wachtrij;
+DROP TABLE IF EXISTS aanmeldcodes;
+DROP TABLE IF EXISTS sessies;
 DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS personen;
 DROP TABLE IF EXISTS seizoenen;
@@ -203,11 +205,9 @@ CREATE UNIQUE INDEX idx_personen_agenda_alles ON personen (agenda_sleutel_alles)
 -- ---------------------------------------------------------------------------
 -- Accounts
 -- ---------------------------------------------------------------------------
--- De koppeling tussen een Supabase-identiteit en een persoon. Wie zich aanmeldt
--- zonder dat zijn adres bij een persoon staat, komt in de wachtrij hieronder en
--- ziet niets tot een beheerder hem koppelt.
+-- Wie zich ooit aanmeldde, en wanneer. Waarmee iemand nu aangemeld is, staat in `sessies`.
 CREATE TABLE accounts (
-  sub                TEXT PRIMARY KEY,              -- 'sub' uit het Supabase-token
+  sub                TEXT PRIMARY KEY,              -- 'eigen:' en een nummer; van voor 0.96.0 het nummer bij Supabase
   persoon_id         TEXT NOT NULL UNIQUE,
   email              TEXT NOT NULL,
   eerste_aanmelding  TEXT NOT NULL DEFAULT (datetime('now')),
@@ -215,6 +215,41 @@ CREATE TABLE accounts (
   FOREIGN KEY (persoon_id) REFERENCES personen (id)
 );
 
+-- Elke aanmelding, per toestel (M19, 0.96.0). `sleutel_hash` is de afdruk van wat er in de cookie
+-- staat. Geldt enkel zolang het adres nog dat van de persoon is (src/lib/sessies.js).
+CREATE TABLE sessies (
+  id            TEXT PRIMARY KEY,                   -- om ze in een lijst aan te wijzen; opent niets
+  sleutel_hash  TEXT NOT NULL UNIQUE,
+  email         TEXT NOT NULL,                      -- het adres dat iemand bewees
+  persoon_id    TEXT,                               -- leeg bij een platformbeheerder die geen lid is
+  toestel       TEXT,
+  push_endpoint TEXT,                               -- de meldingen die hier aanstaan: ze stoppen met de sessie
+  gemaakt       TEXT NOT NULL DEFAULT (datetime('now')),
+  laatst_gezien TEXT NOT NULL DEFAULT (datetime('now')),
+  geldig_tot    TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_sessies_persoon ON sessies (persoon_id);
+
+-- De codes en links uit de aanmeldmails, enkel als afdruk (src/lib/aanmeldcodes.js).
+CREATE TABLE aanmeldcodes (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  email       TEXT NOT NULL,
+  doel        TEXT NOT NULL CHECK (doel IN ('aanmelden', 'adres')),
+  persoon_id  TEXT,                                 -- enkel bij 'adres': wie zijn adres wijzigt
+  poging_hash TEXT NOT NULL,
+  code_hash   TEXT NOT NULL,
+  link_hash   TEXT UNIQUE,
+  pogingen    INTEGER NOT NULL DEFAULT 0,
+  gemaakt     TEXT NOT NULL DEFAULT (datetime('now')),
+  geldig_tot  TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_aanmeldcodes_poging ON aanmeldcodes (poging_hash);
+
+-- Wie vroeg om hulp bij het aanmelden, tot een beheerder hem koppelt (0.68.0).
 CREATE TABLE aanmeldingen_wachtrij (
   sub            TEXT PRIMARY KEY,
   email          TEXT NOT NULL,
@@ -391,6 +426,9 @@ CREATE TABLE logboek (
 );
 
 CREATE INDEX idx_logboek_tijdstip ON logboek (tijdstip);
+-- Hoeveel keer iets vandaag al gebeurde, en wat er nog openstaat (M20, 0.96.0).
+CREATE INDEX idx_logboek_wat ON logboek (wat, tijdstip);
+CREATE INDEX idx_logboek_open ON logboek (soort) WHERE afgehandeld = 0;
 
 -- ---------------------------------------------------------------------------
 -- Berichten
@@ -843,6 +881,7 @@ CREATE TABLE aanwezigheden (
 CREATE UNIQUE INDEX idx_aanwezigheden_uniek ON aanwezigheden (soort, activiteit_id, persoon_id);
 CREATE INDEX idx_aanwezigheden_activiteit ON aanwezigheden (soort, activiteit_id);
 CREATE INDEX idx_aanwezigheden_persoon ON aanwezigheden (persoon_id, seizoen);
+CREATE INDEX idx_aanwezigheden_team ON aanwezigheden (team_guid, seizoen);
 CREATE INDEX idx_aanwezigheden_afwezigheid ON aanwezigheden (afwezigheid_id) WHERE afwezigheid_id IS NOT NULL;
 
 -- Een langere afwezigheid (0.72.0): vakantie of blessure, van en tot en met.
@@ -941,6 +980,7 @@ CREATE TABLE wedstrijdtaken (
 -- wedstrijd.
 CREATE UNIQUE INDEX idx_wedstrijdtaken_uniek ON wedstrijdtaken (wedstrijd_id, taak);
 CREATE INDEX idx_wedstrijdtaken_persoon ON wedstrijdtaken (persoon_id);
+CREATE INDEX idx_wedstrijdtaken_wedstrijd ON wedstrijdtaken (wedstrijd_id, persoon_id);
 
 -- ---------------------------------------------------------------------------
 -- Taken

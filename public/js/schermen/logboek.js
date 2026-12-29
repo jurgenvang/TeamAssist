@@ -1,5 +1,5 @@
 // Logboek (0.48.0, uit YOAssist): wat er gebeurde, en wat nog openstaat.
-// Bovenaan de geplande taken, met de supabase-ping: die staan niet als regels
+// Bovenaan de geplande taken, met de hartslag: die staan niet als regels
 // in het logboek, omdat een geslaagde run elk uur de rest zou verdringen.
 
 import { api } from '../api.js';
@@ -11,7 +11,7 @@ const SOORT = {
   beheer: 'Beheer', sync: 'Synchronisatie', officials: 'Officials', taak: 'Taken', fout: 'Fouten', aanmelding: 'Aanmelden',
 };
 const TAAK = {
-  'supabase-ping': 'Supabase wakker houden (ping)',
+  hartslag: 'Het uurwerk van de geplande taken',
   'wedstrijden-sync': 'Wedstrijden ophalen', 'officials-sync': 'Wedstrijden voor de officials ophalen',
   'teams-sync': 'Ploegen ophalen', 'leden-sync': 'Leden ophalen', 'regio-sync': 'Regio ophalen',
   bondcontrole: 'Nakijken of de bond iets wijzigde',
@@ -20,7 +20,7 @@ const TAAK = {
   'opkuis-logboek': 'Logboek opkuisen', 'opkuis-taak_runs': 'Oude taakruns opkuisen',
   'opkuis-berichten': 'Berichten opkuisen', 'opkuis-personen': 'Inactieve personen opkuisen',
   mails: 'Wachtende mails versturen', reistijden: 'Rijtijd naar uitwedstrijden opzoeken',
-  'opkuis-redenen': 'Redenen van afwezigheid opkuisen', afwezigheden: 'Langere afwezigheden aanvullen', 'opkuis-bondaccounts': 'Accounts van de bond opkuisen', 'opkuis-wachtrij': 'Onbekende aanmeldingen opkuisen',
+  'opkuis-redenen': 'Redenen van afwezigheid opkuisen', afwezigheden: 'Langere afwezigheden aanvullen', 'opkuis-bondaccounts': 'Accounts van de bond opkuisen', 'opkuis-wachtrij': 'Onbekende aanmeldingen opkuisen', 'opkuis-sessies': 'Oude aanmeldingen opkuisen',
   woensdagregel: 'Woensdagregel', 'woensdag-terugval': 'Woensdag: terugval', avondcontrole: 'Avondcontrole',
   'herinnering-avond': 'Herinnering avond', 'herinnering-ochtend': 'Herinnering ochtend', weekoverzicht: 'Weekoverzicht',
   'ploegen-woensdag': 'Ploegen verwittigen (woensdag)', 'ploegen-donderdag': 'Ploegen verwittigen (donderdag)',
@@ -69,7 +69,7 @@ export function taakHtml(t) {
 export function takenHtml({ stil, taken }) {
   if (!taken.length) return '<p class="klein">Nog geen enkele geplande taak gelopen.</p>';
   const fout = taken.filter((t) => t.mislukt || t.stil).length;
-  return `${stil ? '<p class="melding fout">De geplande taken lopen niet meer: de ping, die elk uur hoort te gaan, bleef al meer dan drie uur uit. Kijk bij Cloudflare na of de cron van de Worker nog aanstaat.</p>' : ''}
+  return `${stil ? '<p class="melding fout">De geplande taken lopen niet meer: al meer dan drie uur is er niets gebeurd. Kijk bij Cloudflare na of de cron van de Worker nog aanstaat.</p>' : ''}
     <details class="log-taken"${fout || stil ? ' open' : ''}><summary>Geplande taken
       <span class="aantal">${fout ? `${fout} mislukt of stilgevallen` : `alle ${taken.length} gelukt`}</span></summary>
       ${taken.map(taakHtml).join('')}</details>`;
