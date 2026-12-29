@@ -1367,7 +1367,7 @@ Spelers en staf ophalen|Récupérer joueurs et staff|Fetch players and staff
 Spelers|Joueurs|Players
 Spelerslijst afdrukken|Imprimer la liste des joueurs|Print player list
 Spelerslijst van {}. {}|Liste des joueurs de {}. {}|Player list of {}. {}
-Spelregels minibasketbal 2026-2027|Règles du jeu mini-basket 2026-2027 (en néerlandais)|Mini-basketball rules 2026-2027 (in Dutch)
+Spelregels minibasketbal|Règles du jeu mini-basket (en néerlandais)|Mini-basketball rules (in Dutch)
 Spelregels U10|Règles du jeu U10|Rules U10
 Spelregels U12|Règles du jeu U12|Rules U12
 Spelregels U14|Règles du jeu U14|Rules U14
@@ -1611,7 +1611,7 @@ Wat je als coach krijgt, volgens je functie en je diploma.|Ce que tu reçois com
 Wat je als scheidsrechter kreeg.|Ce que tu as reçu comme arbitre.|What you received as a referee.
 WAT JE ER DOET|CE QUE TU Y FAIS|WHAT YOU DO THERE
 Wat je in de app wijzigde, en wanneer.|Ce que tu as modifié dans l'app, et quand.|What you changed in the app, and when.
-Wat je in de club doet, zoals coach of beheerder.|Ce que tu fais au club, comme coach ou gestionnaire.|What you do in the club, such as coach or admin.
+Wat je in de club doet, zoals coach of beheerder. Ben je een aanspreekpunt van de club, dan ook hoe leden je bereiken.|Ce que tu fais au club, comme coach ou gestionnaire. Si tu es une personne de contact du club, aussi comment les membres peuvent te joindre.|What you do in the club, such as coach or admin. If you are a contact person for the club, also how members can reach you.
 Wat je kiest, wordt meteen bewaard, behalve waar een knop Bewaren staat.|Ce que tu choisis est enregistré tout de suite, sauf là où il y a un bouton Enregistrer.|What you choose is saved right away, except where there is a Save button.
 Wat je over de app doorgaf|Ce que tu as signalé sur l'app|What you reported about the app
 Wat je uitvinkt, verdwijnt uit je tabbalk. Je mag er wel nog bij; Overzicht blijft altijd staan.|Ce que tu décoches disparaît de ta barre d'onglets. Tu y as toujours accès ; Aperçu reste toujours affiché.|What you untick disappears from your tab bar. You can still access it; Overview always stays.
@@ -1928,7 +1928,7 @@ Andere leden|Autres membres|Other members
 Er is niets veranderd.|Rien n'a changé.|Nothing has changed.
 Valt weg: {}.|N'en est plus : {}.|Dropped: {}.
 Komt erbij: {}.|S'ajoute : {}.|Added: {}.
-{} Enkel zij krijgen bericht.|{} Seuls eux reçoivent un message.|{} Only they get a message.
+{} De rest van de ploeg krijgt geen bericht.|{} Le reste de l'équipe ne reçoit pas de message.|{} The rest of the team gets no message.
 {} bericht.|{} un message.|{} a message.
 Eén speler krijgt|Un joueur reçoit|One player gets
 {} spelers krijgen|{} joueurs reçoivent|{} players get
@@ -1943,4 +1943,13 @@ Nieuw bij {}: {}.|Nouveau dans {} : {}.|New in {}: {}.
 Niet meer bij {} volgens Basketbal Vlaanderen: {}. In de app blijft die naam staan.|Plus dans {} selon Basketbal Vlaanderen : {}. Dans l'app, ce nom reste affiché.|No longer in {} according to Basketbal Vlaanderen: {}. The name stays in the app.
 Niet meer bij {}: {}.|Plus dans {} : {}.|No longer in {}: {}.
 Klopt dat niet? Laat het weten aan een beheerder van de club.|Ce n'est pas correct ? Préviens un administrateur du club.|Is that not right? Tell a club administrator.
+Elke dag|Tous les jours|Every day
+Leden|Membres|Members
+Geld|Argent|Money
+Instellen|Réglages|Set up
+Scherm|Écran|Screen
+Van de club|Du club|From the club
+Voor coaches en ploegverantwoordelijken|Pour les coachs et les responsables d'équipe|For coaches and team managers
+Vertrouwelijk: je belt of mailt rechtstreeks. De beheerders zien dit niet.|Confidentiel : tu appelles ou écris directement. Les gestionnaires ne voient rien.|Confidential: you call or email directly. The admins do not see this.
+Bij wie kan je terecht?|À qui peux-tu t'adresser ?|Who can you turn to?
 `;

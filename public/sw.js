@@ -13,9 +13,9 @@
 // Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.96.0-16c5fe7a';
+const SET = 'schil-0.96.0-f4e79e1d';
 const BESTANDEN = {
- "/": "72ecdf796f2c89cb",
+ "/": "b5d6425fec9e982e",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -36,7 +36,7 @@ const BESTANDEN = {
  "/js/hulp.js": "4a1b97633b9d9d60",
  "/js/kaart.js": "8bf55da41f807dd9",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
- "/js/navigatie.js": "bebacf641d36a343",
+ "/js/navigatie.js": "eeeeb1087566f19d",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
  "/js/offline.js": "1b72a8c8df2404c5",
  "/js/paneel.js": "8fa51edd5a22bfef",
@@ -50,7 +50,7 @@ const BESTANDEN = {
  "/js/schermen/aanmelden.js": "e1c509d173144b39",
  "/js/schermen/aanmeldingen.js": "a92297e3feeccd78",
  "/js/schermen/aanvullen.js": "0127d968bd02a798",
- "/js/schermen/aanwezigheid-beheer.js": "f71d4cc3205df92e",
+ "/js/schermen/aanwezigheid-beheer.js": "04f2d432689fd36c",
  "/js/schermen/activiteiten.js": "7d16a01c11649d6a",
  "/js/schermen/afwezig.js": "3442202f48ec1d0c",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
@@ -62,9 +62,10 @@ const BESTANDEN = {
  "/js/schermen/berichten.js": "89773db94d3528c3",
  "/js/schermen/bondaccount.js": "b3fc4a448c70ea65",
  "/js/schermen/cijfers.js": "5d3d9908907a4a2e",
+ "/js/schermen/clubinfo.js": "5bc65ecd4c158a5a",
  "/js/schermen/cluboverzicht.js": "a02f5b78a0af0ee7",
  "/js/schermen/diagnose.js": "a74e9c27f59fc569",
- "/js/schermen/documenten.js": "3433639574e67bf1",
+ "/js/schermen/documenten.js": "6caa80d17327e7e4",
  "/js/schermen/eigen-wedstrijden.js": "b8901a651c3310c6",
  "/js/schermen/gezin.js": "68489e43f1238e71",
  "/js/schermen/herinner.js": "e224a86b7d4e3dbd",
@@ -78,7 +79,7 @@ const BESTANDEN = {
  "/js/schermen/mededeling-beheer.js": "41d78c57563629fe",
  "/js/schermen/meekijken.js": "fb01cf50d6e42d49",
  "/js/schermen/meelezen.js": "a9c756129d863216",
- "/js/schermen/melden.js": "8ec5ea569c9c1dd1",
+ "/js/schermen/melden.js": "6581265c44a41c51",
  "/js/schermen/meldingen.js": "428d965a516dd764",
  "/js/schermen/mijn-gegevens.js": "dab0a873f9b819dc",
  "/js/schermen/mijn-ploegen.js": "ee9b67f5b0070ec0",
@@ -124,15 +125,15 @@ const BESTANDEN = {
  "/js/schermen/zaalweek.js": "debc6e1c30d713b0",
  "/js/schil.js": "23fdaf6ed33a6f02",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "1047d3ad2fd93bd9",
+ "/js/talen.js": "3d90e44513c85a8b",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/vertaal.js": "9ddb97019debd26b",
  "/js/vraag.js": "59d87d0c9853a0cb",
  "/js/wedstrijden-tekst.js": "c85b51983c83839b",
  "/js/wedstrijden.js": "c66624d5964392ec",
- "/js/werk.js": "f33254158404e0d4",
+ "/js/werk.js": "e5a5bdaa358f77af",
  "/manifest.json": "91d4c76660b44741",
- "/stijl.css": "8052445ce3aa85a1"
+ "/stijl.css": "a83207590c65a31f"
 };
 // bestanden:einde
 

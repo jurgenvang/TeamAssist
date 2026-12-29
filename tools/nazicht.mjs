@@ -506,6 +506,8 @@ for (const g of groepen) {
 const naarTab = async (t) => {
   await p.click(`#navigatie [data-groep="${groepVan[t]}"]`);
   if (await p.isVisible(`#subnavigatie [data-tab="${t}"]`)) await p.click(`#subnavigatie [data-tab="${t}"]`);
+  // Veel schermen op een telefoon: een keuzelijst (S73).
+  else if (await p.isVisible('#subnavigatie select')) await p.selectOption('#subnavigatie select', t);
   if (await p.$eval(`#tab-${t}`, (x) => x.hidden)) fouten.push(`tabblad ${t} gaat niet open`);
 };
 if (groepen.length) await p.click('#navigatie [data-groep="overzicht"]');

@@ -470,6 +470,7 @@ nav button[aria-current='true'] {
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] nav button[aria-current='true'] { background: var(--achtergrond); } }
 
 .subtabs { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0 0 1.25rem; }
+.schermkeuze { display: none; }
 .subtabs button {
   width: auto; margin: 0; padding: .4rem .7rem; border: 1px solid var(--lijn); border-radius: 999px;
   background: transparent; color: var(--inkt); font: inherit; font-size: .84rem; cursor: pointer;
@@ -491,6 +492,10 @@ nav button[aria-current='true'] {
   html:has(body.met-tabbalk) { scroll-padding-bottom: 5rem; }
   .subtabs { margin-top: 1rem; gap: .4rem; }
   .subtabs button { min-height: 44px; }
+  /* Negen knoppen over drie rijen duwden het scherm zelf uit beeld (S73, 0.97.0). */
+  .subtabs.metkeuze > button { display: none; }
+  .subtabs .schermkeuze { display: block; width: 100%; margin: 0; }
+  .schermkeuze select { width: 100%; min-height: 44px; margin: 0; font-weight: 600; }
 }
 @media print { nav, .subtabs { display: none; } }
 
@@ -510,6 +515,15 @@ details.deel > summary { padding: .5rem 0; }
 .documenten a { display: block; padding: .6rem .8rem; border: 1px solid var(--lijn); border-radius: var(--radius); background: var(--kaart); color: var(--inkt); text-decoration: none; }
 .documenten a:hover { background: var(--vlak); }
 .documenten .klein { display: block; margin: .1rem 0 0; }
+.contacten { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+.contacten li { display: grid; gap: .15rem; margin: 0 0 .5rem; padding: .6rem .8rem; border: 1px solid var(--lijn); border-radius: var(--radius); background: var(--kaart); }
+.contacten .vertrouwelijk { border-left: 4px solid var(--accent); }
+.contacten .klein { margin: 0; }
+.contactlinks { display: flex; flex-wrap: wrap; gap: 0 1.2rem; overflow-wrap: anywhere; }
+.contactlinks a { display: inline-flex; align-items: center; min-height: 44px; }
+.clublijst .klein { display: block; margin: .1rem 0 0; overflow-wrap: anywhere; }
+.rijknoppen { display: flex; gap: 1.2rem; }
+.rijknoppen .alslink { min-height: 44px; }
 
 /* Aanmelden als: de profielen om uit te kiezen */
 .alslijst { list-style: none; margin: .5rem 0; padding: 0; max-width: 30rem; }
@@ -792,14 +806,17 @@ ul.lijst li.fout b { color: var(--accent); }
 .vast { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin-top: .5rem; font-size: .82rem; color: var(--gedempt); }
 .vast-knoppen { display: flex; flex-wrap: wrap; gap: .8rem; }
 /* Wat zelden nodig is, achter Meer (S74): open staat het op een eigen regel eronder. */
-.kaartmeer > summary { cursor: pointer; font-size: .8rem; text-decoration: underline; text-underline-offset: 2px; }
+.kaartmeer, .programmaknoppen > details { margin: 0; padding: 0; border: 0; }
+.kaartmeer > summary { padding: 0; cursor: pointer; font-size: .8rem; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .kaartmeer[open] { flex-basis: 100%; }
 /* Boven het programma van een ploeg: twee knoppen op één rij, wat opengaat krijgt de volle breedte. */
 .programmaknoppen { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin: 0 0 1rem; }
-.programmaknoppen > details > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--inkt); border-radius: 6px; font-weight: 500; cursor: pointer; list-style: none; }
+.programmaknoppen > details > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--inkt); border-radius: 6px; font-size: .92rem; font-weight: 500; cursor: pointer; list-style: none; }
 .programmaknoppen > details > summary::-webkit-details-marker { display: none; }
 .programmaknoppen > details > summary::after { content: '▾'; margin-left: .4rem; color: var(--gedempt); }
 .programmaknoppen > details[open] { flex-basis: 100%; }
+.programmaknoppen .knoppenrij { margin: .5rem 0 0; }
+#selectielijf .klein { display: block; }
 #selectietelling[data-teveel='1'] { color: var(--amber-tekst); font-weight: 600; }
 .vast-knoppen a, .vast-knoppen button { font-size: .8rem; color: var(--gedempt); background: none; border: 0; padding: 0;
   margin: 0; width: auto; text-decoration: none; }
@@ -1381,8 +1398,11 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 
 /* Beheer op een computer (C42, 0.93.0): tot dan stond alles in de smalle kolom van de telefoon. */
 @media (min-width: 68rem) {
-  body:is([data-tab="aandacht"], [data-tab="rollen"], [data-tab="logboek"], [data-tab="vergoedingen"], [data-tab="cijfers"], [data-tab="dagelijksbeheer"], [data-tab="configuratie"], [data-tab="zaalbeheer"], [data-tab="cluboverzicht"]) main { max-width: 58rem; }
-  body:is([data-tab="personen"], [data-tab="ploegen"]) main { max-width: 74rem; }
+  body[data-tab="cluboverzicht"] main { max-width: 58rem; }
+  /* Elk scherm van een groep even breed (S73, 0.97.0): de kopstrook en de knoppen bleven niet staan
+     tussen Personen en de rest. Wat minder plaats nodig heeft, blijft zelf smaller. */
+  body:is([data-groep="beheer"], [data-groep="ploegen"]) main { max-width: 74rem; }
+  body[data-groep="beheer"] main section[id^="tab-"]:not(#tab-personen) { max-width: 58rem; }
   /* Een regel tekst van 58rem leest niet: enkel tabellen en lijsten worden breder. */
   main p { max-width: 44rem; }
   #tab-personen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 32rem; gap: 0 2.5rem; align-items: start; }
@@ -1395,8 +1415,8 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
   #tab-ploegen[data-lijst="1"][data-laag="lijst"] #kiesploeg { display: block; margin-top: 3rem; }
   #tab-ploegen[data-lijst="1"] #ploegterug { display: none; }
   #tab-ploegen[data-lijst="1"] h2 { margin-top: 1rem; }
-  body:is([data-tab="personen"], [data-tab="ploegen"]) .topbalk-rij { max-width: 71.5rem; }
-  body:is([data-tab="aandacht"], [data-tab="rollen"], [data-tab="logboek"], [data-tab="vergoedingen"], [data-tab="cijfers"], [data-tab="dagelijksbeheer"], [data-tab="configuratie"], [data-tab="zaalbeheer"], [data-tab="cluboverzicht"]) .topbalk-rij { max-width: 55.5rem; }
+  body:is([data-groep="beheer"], [data-groep="ploegen"]) .topbalk-rij { max-width: 71.5rem; }
+  body[data-tab="cluboverzicht"] .topbalk-rij { max-width: 55.5rem; }
   #ploegenlijf button[aria-current="true"] { font-weight: 700; text-decoration: none; }
 }
 

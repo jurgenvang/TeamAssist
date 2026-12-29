@@ -336,7 +336,7 @@ export async function bewaarSelectie() {
     if (!bij.length && !weg.length) return toon('selectiemelding', 'Er is niets veranderd.');
     const namen = (lijst) => lijst.map((id) => spelers.find((s) => s.id === id)).filter(Boolean).map((s) => `${s.voornaam} ${s.achternaam}`).join(', ');
     const zinnen = [bij.length && `Komt erbij: ${namen(bij)}.`, weg.length && `Valt weg: ${namen(weg)}.`].filter(Boolean).join(' ');
-    if (!(await bevestig(`${zinnen} Enkel zij krijgen bericht.`, { ja: 'Wijzigen' }))) return;
+    if (!(await bevestig(`${zinnen} De rest van de ploeg krijgt geen bericht.`, { ja: 'Wijzigen' }))) return;
   }
   const uit = await api('/api/admin/selectie', 'POST', { wedstrijd_id: huidigeActiviteit.id, persoon_ids: ids });
   if (uit.status !== 200) {

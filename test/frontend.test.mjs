@@ -375,11 +375,10 @@ test('de dichtstbevolkte secties zijn samenvouwbaar met <details>, geen kale <h2
   assert.match(zaalBlok, /<summary>Schoolvakanties en examens<\/summary>/);
 });
 
-test('de kleine, veelgebruikte secties staan standaard open, de rest dicht', () => {
+test('Zalen staat open, de rest dicht; Configuratie opent als een lijst van onderwerpen (S73)', () => {
   const html2 = html;
-  // Instellingen en Zalen/Schoolvakanties zijn de kern van hun tabblad en
-  // staan open; iets als het sjabloon of de testrol staat standaard dicht.
-  assert.match(html2, /<details open data-recht="instellingen.wijzigen">\s*<summary>Instellingen<\/summary>/);
+  const config = html.slice(html.indexOf('id="tab-configuratie"'), html.indexOf('id="tab-zaalbeheer"'));
+  assert.doesNotMatch(config, /<details open/);
   assert.match(html2, /<details open data-recht="zalen.beheren">\s*<summary>Zalen<\/summary>/);
   assert.match(html2, /<details data-recht="zalen.beheren">\s*<summary>Zaaluren-sjabloon<\/summary>/);
 });

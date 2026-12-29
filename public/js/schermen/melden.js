@@ -5,6 +5,7 @@
 // vraag over het lidgeld tussen de fouten van de app.
 
 import { api } from '../api.js';
+import { belLink } from '../contact.js';
 import { el, toon, veilig } from '../hulp.js';
 import { huidigScherm } from '../navigatie.js';
 import { openPaneel } from '../paneel.js';
@@ -50,6 +51,19 @@ export function vormHtml(gekozen, waar) {
     <button type="submit">Versturen</button></form>`;
 }
 
+/**
+ * Bij wie kan je terecht (S82, 0.97.0)? Rechtstreeks bellen of mailen: zo'n vraag komt
+ * nooit in de app, en dus ook niet bij de beheerders. Wie vertrouwelijk iets kwijt wil,
+ * moet dat kunnen lezen voor hij begint te typen.
+ */
+export function contactenHtml(contacten) {
+  if (!contacten.length) return '';
+  const rij = (c) => `<li${c.integriteit ? ' class="vertrouwelijk"' : ''}><strong translate="no">${veilig(c.waarvoor)}</strong><span translate="no">${veilig(c.naam)}</span>${
+    c.integriteit ? '<span class="klein">Vertrouwelijk: je belt of mailt rechtstreeks. De beheerders zien dit niet.</span>' : ''}
+    <span class="contactlinks" translate="no">${c.telefoon ? `<a href="${belLink(c.telefoon)}">${veilig(c.telefoon)}</a>` : ''}${c.email ? `<a href="mailto:${veilig(c.email)}">${veilig(c.email)}</a>` : ''}</span></li>`;
+  return `<h3>Bij wie kan je terecht?</h3><ul class="contacten">${contacten.map(rij).join('')}</ul>`;
+}
+
 export function lijstHtml(meldingen) {
   if (!meldingen.length) return '';
   return `<h3>Wat je over de app doorgaf</h3><ul class="lijst-rijen">${meldingen.map((m) => `<li><span class="chip">${STATUS[m.status]}</span> <span translate="no">${veilig(m.titel)}</span>${
@@ -59,6 +73,11 @@ export function lijstHtml(meldingen) {
 function teken() {
   el('meldenkeuze').innerHTML = keuzeHtml(soort);
   el('meldenvak').innerHTML = vormHtml(soort, soort === 'club' ? null : scherm);
+}
+
+async function laadContacten() {
+  const uit = await api('/api/clubinfo').catch(() => ({ status: 0 }));
+  el('meldencontacten').innerHTML = uit.status === 200 ? contactenHtml(uit.body.contacten) : '';
 }
 
 async function laadLijst() {
@@ -73,6 +92,7 @@ export function toonMelden() {
   teken();
   openPaneel('meldenscherm');
   laadLijst();
+  laadContacten();
 }
 
 async function verstuur(e) {

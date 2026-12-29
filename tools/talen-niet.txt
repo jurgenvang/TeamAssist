@@ -525,3 +525,4 @@ berichten ook naar de ouders: toestemming gevraagd om uit te zetten
 probleem gemeld bij wedstrijdtaak
 , al gepubliceerd
 (klad)
+class="vertrouwelijk"

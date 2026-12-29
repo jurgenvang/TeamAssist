@@ -272,6 +272,12 @@ test('de rand van een kaart voor meer dan één', () => {
   const komt = training(LENA, { opgave_status: 'aanwezig' });
   const niet = training(MAX, { opgave_status: 'afwezig' });
   assert.deepEqual([[komt, niet], [niet, niet], [niet, training(LENA)], [training(LENA, { status: 'afgelast' }), training(MAX, { status: 'afgelast' })]].map(toestandSamen), ['ja', 'nee', 'open', 'weg']);
+  assert.equal(toestandSamen([komt, training(LENA)]), 'open', 'zolang er iemand niet antwoordde, blijft de kaart geel');
+});
+
+test('bij een inschrijving geen termijn: daar staat zelf tot wanneer het kan', () => {
+  const kamp = (v) => training(v, { inschrijving: { open: true, aantal: 1, max: 20 }, antwoord_kan: true, antwoord_tot: '2000-01-01 20:00' });
+  assert.doesNotMatch(gezinsrijen([kamp(LENA), kamp(MAX)]), /Antwoorden kan tot/);
 });
 
 test('de termijn staat er één keer onder, ook als er niemand meer kan antwoorden', () => {

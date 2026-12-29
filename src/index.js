@@ -130,6 +130,7 @@ import { wedstrijdtakenTonen, wedstrijdtaakToewijzen, wedstrijdtaakProbleemMelde
 import { brandingVoorstel, brandingTonen } from './routes/admin/branding.js';
 import { antwoordBekijken, antwoordGeven } from './routes/antwoord.js';
 import { privacyTonen, privacyOntwerp } from './routes/privacy.js';
+import { clubinfoTonen, clubinfoBeheer, clubinfoBewaren, clubinfoWeghalen } from './routes/clubinfo.js';
 import { modulesTonen, moduleZetten } from './routes/admin/modules.js';
 import { moduleVanPad, modulesUit } from './lib/modules.js';
 import { isPlatformpad, platformVerzoek } from './platform/routes.js';
@@ -167,6 +168,11 @@ export const ROUTES = [
   // De privacyverklaring (0.65.0): een ontwerp komt hier niet naar buiten.
   { methode: 'GET', pad: '/api/privacy', publiek: true, doe: privacyTonen },
   { methode: 'GET', pad: '/api/admin/privacy', recht: 'systeem.beheren', doe: privacyOntwerp },
+  // Documenten en contactpersonen van de club zelf (S82, 0.97.0).
+  { methode: 'GET', pad: '/api/clubinfo', doe: clubinfoTonen },
+  { methode: 'GET', pad: '/api/admin/clubinfo', recht: 'systeem.beheren', doe: clubinfoBeheer },
+  { methode: 'POST', pad: '/api/admin/clubinfo', recht: 'systeem.beheren', doe: clubinfoBewaren },
+  { methode: 'POST', pad: '/api/admin/clubinfo/weghalen', recht: 'systeem.beheren', doe: clubinfoWeghalen },
   { methode: 'GET', pad: '/api/branding', publiek: true, doe: brandingTonen },
 
   // Publiek, want wie een link vraagt is per definitie nog niet aangemeld. De

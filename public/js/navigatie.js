@@ -49,13 +49,13 @@ export const TABBLADEN = [
   { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: 'team.indeling.beheren', verbergbaar: true },
   // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
   // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
-  { id: 'aandacht', groep: 'beheer', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
-  { id: 'personen', groep: 'beheer', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
+  { id: 'aandacht', groep: 'beheer', deel: 'Elke dag', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
+  { id: 'personen', groep: 'beheer', deel: 'Leden', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
   // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
-  { id: 'rollen', groep: 'beheer', naam: 'Rollen', recht: 'personen.beheren' },
+  { id: 'rollen', groep: 'beheer', deel: 'Leden', naam: 'Rollen', recht: 'personen.beheren' },
   // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
   // standaard aan: een probleem dat openstaat, moet iemand zien.
-  { id: 'logboek', groep: 'beheer', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
+  { id: 'logboek', groep: 'beheer', deel: 'Elke dag', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
   // Tot 0.59.0 openden de volgende vier als paneel uit het naammenu. Nu er een
   // hoofdtabblad Beheer is, staan ze daar naast Personen en Logboek: al het
   // beheer op één plaats, en het naammenu blijft voor wat van jezelf is. Niet te
@@ -67,15 +67,15 @@ export const TABBLADEN = [
   // checken (de bond bekijken), Configuratie voor wat zelden wijzigt.
   // Vergoedingen club (0.40.0): onder Beheer, zoals in YOAssist — het werk
   // van één keer per maand. Ook voor FINADM, die verder niets beheert.
-  { id: 'vergoedingen', groep: 'beheer', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
+  { id: 'vergoedingen', groep: 'beheer', deel: 'Geld', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
   // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
-  { id: 'cijfers', groep: 'beheer', naam: 'Cijfers', recht: 'financieel.bekijken' },
+  { id: 'cijfers', groep: 'beheer', deel: 'Geld', naam: 'Cijfers', recht: 'financieel.bekijken' },
   // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
   // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
   // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  { id: 'dagelijksbeheer', groep: 'beheer', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
-  { id: 'configuratie', groep: 'beheer', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
-  { id: 'zaalbeheer', groep: 'beheer', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
+  { id: 'dagelijksbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
+  { id: 'configuratie', groep: 'beheer', deel: 'Instellen', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
+  { id: 'zaalbeheer', groep: 'beheer', deel: 'Instellen', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
 ];
 
 /**
@@ -118,6 +118,19 @@ const laatst = new Map();
 /** De naam van het scherm dat nu open staat, voor bij een melding over de app (S37). */
 export const huidigScherm = () => TABBLADEN.find((t) => t.id === huidig)?.naam ?? null;
 
+// Meer dan dit past op een telefoon niet op één rij: dan komt er een keuzelijst (S73, 0.97.0).
+const OP_EEN_RIJ = 3;
+
+/** De schermen van een hoofdtabblad als keuzelijst, in groepen. Op een breder scherm staan de knoppen er. */
+export function schermkeuzeHtml(tabs, id) {
+  if (tabs.length <= OP_EEN_RIJ) return '';
+  const keuze = (t) => `<option value="${t.id}"${t.id === id ? ' selected' : ''}>${t.naam}</option>`;
+  const delen = [...new Set(tabs.map((t) => t.deel))];
+  return `<label class="schermkeuze"><span class="alleen-lezer">Scherm</span><select>${delen
+    .map((d) => (d ? `<optgroup label="${d}">${tabs.filter((t) => t.deel === d).map(keuze).join('')}</optgroup>` : tabs.filter((t) => !t.deel).map(keuze).join('')))
+    .join('')}</select></label>`;
+}
+
 /** Hoeveel er op Beheer aandacht vraagt (S58): een getal op de knop van Beheer. */
 let teller = 0;
 const tellerHtml = () => (teller ? `<b class="navteller"><span class="alleen-lezer">: vraagt aandacht: </span>${teller}</b>` : '');
@@ -151,6 +164,8 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     document.body.dataset.tab = id;
     const groep = TABBLADEN.find((t) => t.id === id).groep;
     laatst.set(groep, id);
+    // De breedte op een computer hangt aan de groep, niet aan het scherm: anders springt alles (S73).
+    document.body.dataset.groep = groep;
     for (const tab of TABBLADEN) {
       const vak = el(`tab-${tab.id}`);
       if (vak) vak.hidden = tab.id !== id;
@@ -161,10 +176,13 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     // De tweede rij enkel als er iets te kiezen valt. Bij Beheer altijd: 'Beheer'
     // alleen zegt niet welk scherm het is (wie enkel de vergoedingen doet).
     const g = groepen.find((x) => x.id === groep);
+    const lijst = sub.contains?.(document.activeElement) && document.activeElement.matches('select');
     sub.hidden = !g || (g.tabs.length < 2 && groep !== 'beheer');
     sub.innerHTML = sub.hidden
       ? ''
-      : g.tabs.map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}">${t.naam}</button>`).join('');
+      : schermkeuzeHtml(g.tabs, id) + g.tabs.map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}">${t.naam}</button>`).join('');
+    sub.classList?.toggle('metkeuze', !sub.hidden && g.tabs.length > OP_EEN_RIJ);
+    if (lijst) sub.querySelector('select')?.focus({ preventScroll: true });
     // De balk staat onderaan het scherm: zonder dit begint een nieuw scherm
     // halverwege, waar het vorige stond.
     if (verandert) window.scrollTo(0, 0);
@@ -182,6 +200,7 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     const vorig = laatst.get(g.id);
     kies(g.tabs.some((t) => t.id === vorig) ? vorig : g.tabs[0].id);
   };
+  sub.onchange = (e) => kies(e.target.value);
   sub.onclick = (e) => {
     const knop = e.target.closest('button[data-tab]');
     if (!knop) return;

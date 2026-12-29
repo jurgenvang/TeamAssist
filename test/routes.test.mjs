@@ -62,6 +62,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
     zonderRecht.sort(),
     [
       '/api/mij',
+      // Documenten en contactpersonen (S82): voor elk lid; wat voor de begeleiding is, filtert de route.
+      '/api/clubinfo',
       // Een bericht aan de ploeg (0.70.0): de route kijkt het recht op die ploeg na.
       '/api/admin/ploeg/bericht',
       '/api/admin/ploeg/berichten',

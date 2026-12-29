@@ -155,6 +155,21 @@ async function maakScherm(verborgen = [], rollen = [{ rol: 'ADMIN', team_guid: n
   };
 }
 
+test('veel schermen: op een telefoon één keuzelijst in groepen in plaats van drie rijen knoppen (S73)', async () => {
+  const { schermkeuzeHtml } = await import('../public/js/navigatie.js');
+  const beheer = TABBLADEN.filter((t) => t.groep === 'beheer');
+  const uit = schermkeuzeHtml(beheer, 'rollen');
+  assert.deepEqual([...uit.matchAll(/optgroup label="([^"]+)"/g)].map((m) => m[1]), ['Elke dag', 'Leden', 'Geld', 'Instellen']);
+  assert.deepEqual([...uit.matchAll(/option value="(\w+)"/g)].map((m) => m[1]).sort(), beheer.map((t) => t.id).sort());
+  assert.match(uit, /value="rollen" selected/);
+  assert.equal(schermkeuzeHtml(beheer.slice(0, 3), 'rollen'), '', 'drie knoppen passen op één rij');
+  const s = await maakScherm();
+  s.groep('beheer');
+  assert.match(s.vakken.subnavigatie.html, /<select>/);
+  s.vakken.subnavigatie.onchange({ target: { value: 'logboek' } });
+  assert.deepEqual([s.open(), globalThis.document.body.dataset.groep], [['logboek'], 'beheer']);
+});
+
 test('een hoofdtabblad opent zijn eerste scherm, en daarna het laatst gekozene', async () => {
   const s = await maakScherm(['regio']);
   assert.deepEqual([s.open(), s.gekozen(), s.rij()], [['mij'], ['overzicht'], null]);

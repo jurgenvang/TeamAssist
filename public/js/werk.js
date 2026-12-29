@@ -11,6 +11,7 @@ import { laadSeizoen } from './schermen/seizoen.js';
 import { koppelBackup } from './schermen/backup.js';
 import { koppelNachtbackup } from './schermen/nachtbackup.js';
 import { koppelWebsite } from './schermen/website.js';
+import { koppelClubinfo, laadClubinfo } from './schermen/clubinfo.js';
 import { koppelLedenbestand } from './schermen/ledenbestand.js';
 import { koppelRollen, laadRollen } from './schermen/rollen.js';
 import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
@@ -101,6 +102,7 @@ export function laadWerk(tab, rechten) {
     if (mag('instellingen.wijzigen')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
     if (mag('systeem.beheren')) laadSeizoen();
+    if (mag('systeem.beheren')) laadClubinfo();
     if (mag('officials.beheren')) laadConfiguratieOfficials();
   }
   if (tab === 'dagelijksbeheer') {
@@ -141,6 +143,7 @@ export function koppelWerk(gaNaar) {
   koppelBackup();
   koppelNachtbackup();
   koppelWebsite();
+  koppelClubinfo();
   koppelPrivacy();
   el('ploegenladen').addEventListener('click', laadPloegen);
   el('ploegensync').addEventListener('click', synchroniseerPloegen);

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DOCUMENTEN, documentenHtml } from '../public/js/schermen/documenten.js';
+import { DOCUMENTEN, documentenHtml, eigenGroepen, geldig } from '../public/js/schermen/documenten.js';
 
 const lees = (pad) => readFileSync(new URL(`../public/${pad}`, import.meta.url), 'utf8');
 const html = lees('index.html');
@@ -31,6 +31,25 @@ test('documenten: elke link is https, bij de bond of FIBA, en opent apart', () =
   const uit = documentenHtml();
   assert.equal([...uit.matchAll(/target="_blank" rel="noopener noreferrer"/g)].length, alle.length);
   assert.ok(uit.includes('actions/asset-count/count&amp;id=397231'), 'de & hoort ontsmet te zijn');
+});
+
+test('documenten: de spelregels van een voorbij seizoen vallen weg, de bibliotheek van de bond blijft', () => {
+  const namen = (dag) => geldig(DOCUMENTEN, dag).map((g) => g.groep);
+  assert.ok(namen('2027-08-31').includes('Spelregels minibasketbal'));
+  assert.deepEqual(namen('2027-09-01'), ['FIBA', 'Basketbal Vlaanderen']);
+  assert.ok(DOCUMENTEN.every((g) => !/\d{4}-\d{4}/.test(g.groep)), 'geen seizoen in een titel');
+});
+
+test('documenten: de eigen links van de club, met die van de begeleiding apart', () => {
+  const g = eigenGroepen([
+    { naam: 'Huisreglement <b>', url: 'https://club.be/h.pdf', uitleg: '', voor: 'iedereen' },
+    { naam: 'Leerlijn', url: 'https://club.be/l.pdf', uitleg: 'U8 tot U14', voor: 'begeleiding' },
+  ]);
+  assert.deepEqual(g.map((x) => [x.groep, x.items.length]), [['Van de club', 1], ['Voor coaches en ploegverantwoordelijken', 1]]);
+  const uit = documentenHtml(g);
+  assert.match(uit, /translate="no"><strong>Huisreglement &lt;b&gt;<\/strong><\/a>/);
+  assert.match(uit, /U8 tot U14/);
+  assert.deepEqual(eigenGroepen([]), []);
 });
 
 test('documenten: voor iedereen in het naammenu, in een paneel', () => {

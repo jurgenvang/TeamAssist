@@ -772,7 +772,7 @@
         <div id="meekijkmelding" class="melding" role="status" hidden></div>
       </details>
 
-      <details open data-recht="instellingen.wijzigen">
+      <details data-recht="instellingen.wijzigen">
         <summary>Instellingen</summary>
         <!-- Gevuld door instellingen.js, met de namen uit de backend -->
         <div id="instellingenlijf"></div>
@@ -791,6 +791,35 @@
         <button type="button" class="stil" id="privacykopie">Tekst kopiëren</button>
         <div id="privacymelding" class="melding" role="status" hidden></div>
         <div id="privacyontwerp" class="privacyontwerp"></div>
+      </details>
+
+      <!-- Documenten en contactpersonen (S82, 0.97.0); gevuld door clubinfo.js -->
+      <details id="clubinfoblok" data-recht="systeem.beheren">
+        <summary>Documenten en contactpersonen</summary>
+        <h3>Documenten</h3>
+        <p class="klein">Staan bovenaan bij Documenten, in het menu onder je naam. Bijvoorbeeld het huisreglement, de leerlijn of wat te doen bij een ongeval. Zet het bestand eerst online, op de website van de club of in een gedeelde map die iedereen met de link kan openen.</p>
+        <div id="clubdocumenten"></div>
+        <form id="clubdocumentvorm" class="gegevensform" data-soort="document">
+          <label class="veld"><span>Naam</span><input type="text" data-veld="naam" maxlength="80" required></label>
+          <label class="veld"><span>Webadres</span><input type="url" data-veld="url" maxlength="500" placeholder="https://" required></label>
+          <label class="veld"><span>Korte uitleg (mag leeg)</span><input type="text" data-veld="uitleg" maxlength="160"></label>
+          <label class="veld"><span>Wie ziet het</span><select data-veld="voor"><option value="iedereen">Iedereen</option><option value="begeleiding">Enkel coaches en andere begeleiding</option></select></label>
+          <div class="knoppenrij"><button type="submit">Toevoegen</button><button type="button" class="stil" data-nietwijzigen hidden>Niet wijzigen</button></div>
+        </form>
+        <div id="clubdocumentmelding" class="melding" role="status" hidden></div>
+        <h3>Bij wie kan je terecht?</h3>
+        <p class="klein">Staat voor elk lid bij „Vraag, probleem of idee”. Zet er enkel iemand op die daarmee akkoord is: alle leden zien naam, nummer en adres.</p>
+        <div id="clubcontacten"></div>
+        <form id="clubcontactvorm" class="gegevensform" data-soort="contact">
+          <label class="veld"><span>Waarvoor</span><input type="text" data-veld="waarvoor" maxlength="120" placeholder="Bijvoorbeeld: lidgeld" required></label>
+          <label class="veld"><span>Naam</span><input type="text" data-veld="naam" maxlength="80" required></label>
+          <label class="veld"><span>Telefoon</span><input type="tel" data-veld="telefoon" maxlength="40"></label>
+          <label class="veld"><span>E-mail</span><input type="email" data-veld="email" maxlength="200"></label>
+          <label class="vinkje"><input type="checkbox" data-veld="integriteit"> Aanspreekpunt integriteit</label>
+          <p class="klein">Staat dan bovenaan, met de zin dat de beheerders zo'n vraag niet zien.</p>
+          <div class="knoppenrij"><button type="submit">Toevoegen</button><button type="button" class="stil" data-nietwijzigen hidden>Niet wijzigen</button></div>
+        </form>
+        <div id="clubcontactmelding" class="melding" role="status" hidden></div>
       </details>
 
       <!-- De kalender op de clubwebsite (C17, 0.88.0) -->
@@ -859,7 +888,7 @@
         <div id="backupterugmelding" class="melding" role="status" hidden></div>
       </details>
 
-      <details open data-recht="officials.beheren">
+      <details data-recht="officials.beheren">
         <summary>Regio</summary>
         <p class="klein">
           Clubs waarvan je wil zien welke wedstrijden krap zitten (nul of één scheidsrechter), ook al
@@ -1404,6 +1433,7 @@
       <div id="meldenmelding" class="melding" role="status" hidden></div>
       <div id="meldenkeuze"></div>
       <div id="meldenvak"></div>
+      <div id="meldencontacten"></div>
       <div id="meldenlijst"></div>
     </section>
 
