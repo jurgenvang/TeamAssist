@@ -38,7 +38,7 @@ export function rollenHtml({ rollen, tellingen, zonder_werking: zonder = [] }) {
 export async function laadRollen() {
   const uit = await api('/api/admin/rollen').catch(() => ({ status: 0 }));
   el('rollenoverzicht').innerHTML = uit.status === 200 ? rollenHtml(uit.body)
-    : `<p class="melding fout">Laden lukte niet: ${veilig(uit.body?.fout ?? (uit.status || 'geen verbinding'))}.</p>`;
+    : `<p class="melding fout">Laden lukte niet: ${veilig(uit.body?.fout ?? 'geen verbinding')}.</p>`;
 }
 
 export function koppelRollen() {

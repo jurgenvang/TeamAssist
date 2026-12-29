@@ -58,14 +58,14 @@ test('elke uitkomst van /api/mij wordt uitgelegd', () => {
   for (const status of [401, 403, 409]) {
     assert.ok(app.includes(`uitkomst.status === ${status}`), `${status} hoort gemeld te worden`);
   }
-  assert.ok(app.includes('geen uitleg'), 'ook een onbekende status hoort iets te tonen');
+  assert.ok(app.includes("toon('aanmeldmelding', uitkomst.body?.fout ?? STORING_TEKST, true)"), 'ook een onbekende status hoort iets te tonen');
 });
 
 test('de sessie wordt enkel bij een 401 weggegooid, niet bij een storing', () => {
   const inStart = app.slice(app.indexOf('async function voltooiAanmelding'), app.indexOf('// --- knoppen'));
   assert.ok(inStart.includes('uitkomst.status === 401'));
   // Bij een storing blijft de aanmelding staan (T20): de cookie gaat enkel weg op de server.
-  const storing = inStart.slice(inStart.indexOf('uitkomst.status === 503'));
+  const storing = inStart.slice(inStart.indexOf('uitkomst.status >= 500'));
   assert.ok(storing.length > 0 && !storing.slice(0, 300).includes('afmelden'));
 });
 
@@ -112,7 +112,7 @@ test('de trainingenmodule gebruikt api() en geen kale fetch', () => {
   const bron = readdirSync(new URL('../public/js/schermen', import.meta.url)).includes('trainingen.js')
     ? lees('../public/js/schermen/trainingen.js')
     : '';
-  assert.match(bron, /import \{ api(, apiRuw)? \} from/);
+  assert.match(bron, /import \{ api(, apiRuw, foutUit)? \} from/);
   assert.ok(!bron.includes('fetch('));
 });
 

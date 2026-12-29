@@ -117,7 +117,7 @@ async function laadRegels() {
   const uit = await api(`/api/admin/logboek?${vraag}`);
   if (mijn !== beurt) return;
   if (uit.status !== 200) {
-    el('logregels').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    el('logregels').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   const { regels, tellers, meer } = uit.body;
@@ -137,7 +137,7 @@ async function laadTaken() {
   const uit = await api('/api/admin/taken');
   el('logtaken').innerHTML = uit.status === 200
     ? takenHtml(uit.body)
-    : `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    : `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 }
 
 /** De geplande taken zijn er enkel voor wie de techniek doet (0.75.0). */
@@ -148,7 +148,7 @@ export async function laadLogboek(metTaken) {
 async function vinkAf(pad, body) {
   const uit = await api(pad, 'POST', body);
   if (uit.status === 200) return laadRegels();
-  el('logregels').insertAdjacentHTML('afterbegin', `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`);
+  el('logregels').insertAdjacentHTML('afterbegin', `<p class="melding fout">${veilig(uit.body?.fout)}</p>`);
 }
 
 export function koppelLogboek() {

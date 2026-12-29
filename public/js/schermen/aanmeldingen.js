@@ -34,7 +34,7 @@ export function aanmeldingenHtml(lijst) {
 
 export async function laadAanmeldingen() {
   const uit = await api('/api/admin/aanmeldingen');
-  if (uit.status !== 200) return toon('aanmeldingenmelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('aanmeldingenmelding', `Laden lukte niet: ${uit.body?.fout}`, true);
   const lijst = uit.body.aanmeldingen;
   el('aanmeldingentitel').textContent = `Wie raakt niet binnen?${lijst.length ? ` (${lijst.length})` : ''}`;
   el('aanmeldingenlijst').innerHTML = aanmeldingenHtml(lijst);
@@ -44,7 +44,7 @@ async function zoek(rij) {
   const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(rij.querySelector('input').value.trim())}`);
   const gevonden = (uit.body?.personen ?? []).filter((p) => p.actief);
   rij.querySelector('[data-keuzes]').innerHTML = keuzesHtml(gevonden.map((p) => ({ id: p.id, naam: `${p.voornaam} ${p.achternaam}`.trim(), email: p.email })));
-  rij.querySelector('[data-uitleg]').textContent = uit.status !== 200 ? uit.body?.fout ?? `Fout ${uit.status}`
+  rij.querySelector('[data-uitleg]').textContent = uit.status !== 200 ? uit.body?.fout
     : !gevonden.length ? 'Niemand gevonden. Een ouder die nog niet in de app staat, voeg je toe met Persoon toevoegen.'
       : uit.body.meer ? 'Er zijn er nog meer. Verfijn je zoekterm.' : '';
 }
@@ -58,7 +58,7 @@ async function koppel(email, knop) {
   const uit = await api('/api/admin/aanmeldingen/koppelen', 'POST', { email, persoon_id, vorig: vorig || null });
   if (uit.status !== 200) {
     knop.disabled = false;
-    return toon('aanmeldingenmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    return toon('aanmeldingenmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
   }
   await laadAanmeldingen();
   toon('aanmeldingenmelding', `${naam} kan zich nu aanmelden met ${email}. ${uit.body.bericht ? 'Er vertrok een mail.' : uit.body.later ? 'De mail vertrekt later: de daggrens is bereikt.' : 'Er vertrok geen mail: laat het zelf weten.'}`);
@@ -68,7 +68,7 @@ async function haalWeg(email) {
   if (!(await bevestig(`${email} uit de lijst halen? Aan de leden verandert er niets.`, { ja: 'Weghalen' }))) return;
   const uit = await api('/api/admin/aanmeldingen/weg', 'POST', { email });
   await laadAanmeldingen();
-  toon('aanmeldingenmelding', uit.status === 200 ? 'Uit de lijst gehaald.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+  toon('aanmeldingenmelding', uit.status === 200 ? 'Uit de lijst gehaald.' : `Dat lukte niet: ${uit.body?.fout}`, uit.status !== 200);
 }
 
 export function koppelAanmeldingen() {

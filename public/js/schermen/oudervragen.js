@@ -26,7 +26,7 @@ export function koppelOudervragen() {
     for (const k of rij.querySelectorAll('button')) k.disabled = true;
     const uit = await api('/api/admin/oudervragen', 'POST', { id: Number(rij.dataset.vraag), goed }).catch(() => ({ status: 0 }));
     await laadOudervragen();
-    toon('oudervragenmelding', uit.status !== 200 ? `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`
+    toon('oudervragenmelding', uit.status !== 200 ? `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`
       : goed ? 'Gekoppeld. Beide ouders krijgen bericht.' : 'Geweigerd. Wie het vroeg, krijgt bericht.', uit.status !== 200);
   });
 }

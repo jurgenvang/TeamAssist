@@ -89,7 +89,7 @@ export function samenvatting(spelers) {
 
 let spelers = [];
 
-const melding = (uit) => toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+const melding = (uit) => toon('aanwezigheidmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
 
 export async function toonAanwezigheid(soort, activiteitId) {
   huidigeActiviteit = { soort, id: activiteitId };
@@ -286,7 +286,7 @@ async function toonTaken(soort, activiteitId) {
         persoon_id: persoonId,
       });
       if (res.status === 200) await toonTaken('wedstrijd', activiteitId);
-      else toon('taakmelding', res.body?.fout ?? `Fout ${res.status}`, true);
+      else toon('taakmelding', res.body?.fout, true);
     });
   }
 }

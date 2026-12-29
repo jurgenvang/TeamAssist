@@ -30,7 +30,7 @@ export function toonHerinner(soort, activiteit_id, n) {
     for (const b of vak.querySelectorAll('button')) b.disabled = true;
     const uit = await api('/api/admin/aanwezigheid/herinneren', 'POST', { soort, activiteit_id, uitvoeren }).catch(() => ({ status: 0 }));
     if (!k.isConnected) return; // intussen een andere activiteit
-    if (uit.status !== 200) vak.innerHTML = `<p class="gaat-niet-door">Dat lukte niet: ${veilig(uit.body?.fout ?? (uit.status || 'geen verbinding'))}.</p>`;
+    if (uit.status !== 200) vak.innerHTML = `<p class="gaat-niet-door">Dat lukte niet: ${veilig(uit.body?.fout ?? 'geen verbinding')}.</p>`;
     else vak.innerHTML = uitvoeren ? `<p class="melding">${veilig(uitslag(uit.body))}</p>` : vraag(uit.body);
   };
 }

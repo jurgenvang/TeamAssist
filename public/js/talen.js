@@ -385,8 +385,6 @@ dat kan enkel voor je eigen ploeg|ce n'est possible que pour ta propre équipe|t
 Dat kan pas als elke ouder toestemming geeft. Antwoorden doe je in de app, bij Mijn voorkeuren.|Ce n'est possible que si chaque parent donne son accord. Tu réponds dans l'app, sous Mes préférences.|That is only possible if every parent agrees. You answer in the app, under My preferences.
 Dat lukt nu even niet. Probeer het straks opnieuw, of antwoord in de app.|Ça ne marche pas pour l'instant. Réessaie plus tard, ou réponds dans l'app.|That is not working right now. Try again later, or answer in the app.
 dat lukt nu even niet|ça ne marche pas pour l'instant|that is not working right now
-Dat lukte niet ({}): {}.|Ça n'a pas marché ({}) : {}.|That did not work ({}): {}.
-Dat lukte niet ({}).|Ça n'a pas marché ({}).|That did not work ({}).
 Dat lukte niet: {}.|Ça n'a pas marché : {}.|That did not work: {}.
 Dat lukte niet: {}|Ça n'a pas marché : {}|That did not work: {}
 Dat lukte niet.|Ça n'a pas marché.|That did not work.
@@ -1914,4 +1912,6 @@ Aanmelden met dit adres kan niet meer.|Tu ne peux plus te connecter avec cette a
 je meldde vandaag al genoeg; spreek de club rechtstreeks aan|tu as déjà signalé assez aujourd'hui ; contacte directement le club|you have already reported enough today; contact the club directly
 je meldde vandaag al genoeg; spreek de begeleiding rechtstreeks aan|tu as déjà signalé assez aujourd'hui ; contacte directement l'encadrement|you have already reported enough today; contact the team staff directly
 je vroeg het vandaag al genoeg; probeer het morgen opnieuw|tu l'as déjà assez demandé aujourd'hui ; réessaie demain|you have asked enough today; try again tomorrow
+er ging iets mis aan onze kant; probeer het zo meteen opnieuw|quelque chose s'est mal passé de notre côté ; réessaie dans un instant|something went wrong on our side; try again in a moment
+Niet alles kon opgehaald worden. Dat ligt aan de app, niet aan jou.|Tout n'a pas pu être chargé. Cela vient de l'appli, pas de toi.|Not everything could be loaded. That is the app, not you.
 `;

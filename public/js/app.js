@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config,
+  api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config, vergeetGemist,
 } from './api.js';
 import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
@@ -204,6 +204,7 @@ const ZONDER_WERK = ['mij', 'mijnclub', 'aanduidingen'];
 
 /** Elk scherm laadt pas wanneer het geopend wordt: dat scheelt oproepen voor schermen die iemand nooit bekijkt. */
 async function laadScherm(tab, rechten) {
+  vergeetGemist();
   if (tab === 'mijnclub') laadMijnClub();
   if (tab === 'aanduidingen') laadAanduidingen();
   el('laadfout').hidden = true;
@@ -324,15 +325,11 @@ async function voltooiAanmelding(eerste = null) {
     if (uitkomst.body?.reden === 'verlopen') toon('aanmeldmelding', 'Je aanmelding is verlopen. Meld je opnieuw aan.', true);
     return;
   }
-  if (uitkomst.status === 503) {
+  if (uitkomst.status >= 500) {
     toon('aanmeldmelding', STORING_TEKST, true);
     return;
   }
-  toon(
-    'aanmeldmelding',
-    `Je bent aangemeld, maar de app antwoordde met ${uitkomst.status}: ${uitkomst.body?.fout ?? 'geen uitleg'}.`,
-    true
-  );
+  toon('aanmeldmelding', uitkomst.body?.fout ?? STORING_TEKST, true);
 }
 
 // --- knoppen ---------------------------------------------------------------
@@ -414,7 +411,13 @@ el('naammenu-over').addEventListener('click', () => {
   toonOver(config);
 });
 koppelRondleiding();
-koppelOffline(() => { if (!el('app').hidden) laadAgenda(); });
+koppelOffline(() => {
+  if (el('app').hidden) return;
+  laadAgenda();
+  toonMededelingen();
+  // Ook het scherm dat openstaat: tot 0.96.0 bleef daar de fout staan.
+  if (document.body.dataset.tab && document.body.dataset.tab !== 'mij') laadScherm(document.body.dataset.tab, navigatie.rechten);
+});
 koppelSchil();
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();

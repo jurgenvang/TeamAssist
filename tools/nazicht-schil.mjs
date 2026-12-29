@@ -34,7 +34,7 @@ let hangt = false;
 const server = createServer((q, r) => {
   if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
-  if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan(), supabase_url: 'https://v.example', supabase_publishable_key: 'x' }));
+  if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan() }));
   if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
   try {
     const bestand = pad === '/' ? '/index.html' : pad;

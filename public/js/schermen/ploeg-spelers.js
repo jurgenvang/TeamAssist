@@ -2,7 +2,7 @@
 // kwamen (0.57.0), en wie ze begeleidt. Tot 0.58.0 waren dat twee lijsten met
 // dezelfde namen, ver uit elkaar op dezelfde pagina.
 
-import { api, apiRuw } from '../api.js';
+import { api, apiRuw, foutUit } from '../api.js';
 import { aanwezigheidAfdruk, drukAf, spelersAfdruk } from '../afdruk.js';
 import { bewaarAlsBestand } from '../bestand.js';
 import { belLink } from '../contact.js';
@@ -95,7 +95,7 @@ export async function laadSpelers(team, { tellen = true, ploeg = '', dagen = () 
   const [leden, overzicht] = await Promise.all([api(`/api/admin/team-leden?${vraag}`), tellen ? api(`/api/admin/aanwezigheid/overzicht?${vraag}`) : null]);
   if (beurt !== bezig) return; // intussen een andere ploeg gekozen
   if (leden.status !== 200) {
-    el('spelerslijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(leden.body?.fout ?? leden.status))}</p>`;
+    el('spelerslijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(leden.body?.fout)}</p>`;
     el('begeleidinglijst').innerHTML = '';
     return;
   }
@@ -120,14 +120,14 @@ async function bewaarRugnummers(e) {
   e.preventDefault();
   const nummers = Object.fromEntries([...el('rugnummersform').querySelectorAll('[data-speler]')].map((v) => [v.dataset.speler, v.value.trim()]));
   const uit = await api('/api/admin/ploeg/rugnummers', 'POST', { team: nu.team, nummers });
-  if (uit.status !== 200) return toon('spelersmelding', `Niet bewaard: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('spelersmelding', `Niet bewaard: ${uit.body?.fout}`, true);
   await laadSpelers(nu.team, nu);
   toon('spelersmelding', 'Rugnummers bewaard.');
 }
 
 async function neemBestand() {
   const uit = await apiRuw(`/api/admin/aanwezigheid/bestand?team=${encodeURIComponent(nu.team)}`, 'GET');
-  if (uit.status !== 200) return toon('spelersmelding', `Dat lukte niet (${uit.status}).`, true);
+  if (uit.status !== 200) return toon('spelersmelding', `Dat lukte niet: ${foutUit(uit.tekst)}.`, true);
   bewaarAlsBestand(uit.tekst.startsWith('\uFEFF') ? uit.tekst : `\uFEFF${uit.tekst}`, `aanwezigheden ${nu.ploeg}.csv`);
 }
 

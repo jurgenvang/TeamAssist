@@ -20,7 +20,7 @@ let bezigMet = null; // de id die gewijzigd wordt, of null bij toevoegen
 const meld = (tekst, foutief = false) => {
   el('eigenmelding').innerHTML = tekst ? `<p class="melding${foutief ? ' fout' : ''}">${veilig(tekst)}</p>` : '';
 };
-const foutTekst = (uit) => uit.body?.fout ?? `Dat lukte niet (${uit.status}).`;
+const foutTekst = (uit) => uit.body?.fout;
 const metVerwittigd = (tekst, n) => `${tekst}${n ? ` ${n} ${n === 1 ? 'persoon' : 'personen'} verwittigd.` : ''}`;
 
 export function eigenKaart(w, vandaag) {

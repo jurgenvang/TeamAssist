@@ -33,7 +33,7 @@ async function toonDag() {
   const uit = await api(`/api/admin/wedstrijden/thuisdag?datum=${encodeURIComponent(datum)}`);
   if (datum !== el('thuisdagkeuze').value) return;
   if (uit.status !== 200) {
-    el('thuisdagblad').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
+    el('thuisdagblad').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout)}</p>`;
     return;
   }
   blad = uit.body;

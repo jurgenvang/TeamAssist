@@ -41,7 +41,7 @@ export function koppelMeekijken() {
     knop.disabled = true;
     const uit = await api('/api/admin/meekijken', 'POST', { dagen: n }).catch(() => ({ status: 0 }));
     knop.disabled = false;
-    if (uit.status !== 200) return toon('meekijkmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+    if (uit.status !== 200) return toon('meekijkmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     teken(uit.body);
     toon('meekijkmelding', n ? 'Toegelaten.' : 'Gestopt.');
   });

@@ -22,7 +22,7 @@ export function lijstHtml(zalen) {
 export async function laadReistijden() {
   const uit = await api('/api/admin/reistijden');
   if (uit.status !== 200) {
-    toon('reistijdmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon('reistijdmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     return;
   }
   el('reistijdstand').textContent = standTekst(uit.body);
@@ -39,14 +39,14 @@ export function koppelReistijden() {
     el('reistijdopzoeken').disabled = true;
     toon('reistijdmelding', 'Bezig met opzoeken…');
     const uit = await api('/api/admin/reistijden/opzoeken', 'POST');
-    toon('reistijdmelding', uit.status === 200 ? `Klaar: ${uit.body.uitslag}.` : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+    toon('reistijdmelding', uit.status === 200 ? `Klaar: ${uit.body.uitslag}.` : `Dat lukte niet: ${uit.body?.fout}`, uit.status !== 200);
     await laadReistijden();
   });
   el('reistijdlijst').addEventListener('submit', async (e) => {
     e.preventDefault();
     const veld = e.target.querySelector('input');
     const uit = await api('/api/admin/reistijden', 'POST', { acc_guid: e.target.dataset.acc, minuten: veld.value === '' ? null : Number(veld.value) });
-    toon('reistijdmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+    toon('reistijdmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout}`, uit.status !== 200);
     if (uit.status === 200) await laadReistijden();
   });
 }

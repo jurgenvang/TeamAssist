@@ -39,7 +39,7 @@ export function openNota(vak, { soort, id, nota, klaar }) {
     if (uit.status !== 200) {
       for (const k of vak.querySelectorAll('button')) k.disabled = false;
       const p = vak.querySelector('[data-berichtfout]');
-      p.textContent = `Dat lukte niet: ${uit.body?.fout ?? uit.status}.`;
+      p.textContent = `Dat lukte niet: ${uit.body?.fout}.`;
       p.hidden = false;
     } else if (uit.body.droogloop) vak.innerHTML = voorbeeld({ ...uit.body, dringend: true }); // hier is er geen vinkje voor dringend
     else klaar(versturen ? `De nota is bewaard. ${uitslag(uit.body)}` : uit.body.nota ? 'De nota is bewaard.' : 'De nota is weg.');

@@ -53,7 +53,7 @@ export async function zoekPersonen() {
   const uit = await api(`/api/admin/personen?${vraag}`);
   if (mijn !== beurt) return;
   el('zoeklijf').innerHTML = uit.status === 200 ? uit.body.personen.map(kaartHtml).join('') : '';
-  el('zoekmelding').textContent = uit.status === 200 ? aantalTekst(uit.body) : `Zoeken lukte niet: ${uit.body?.fout ?? uit.status}`;
+  el('zoekmelding').textContent = uit.status === 200 ? aantalTekst(uit.body) : `Zoeken lukte niet: ${uit.body?.fout}`;
 }
 
 export async function laadPersonen() {
@@ -96,7 +96,7 @@ async function rondAf(id, melding) {
     if (uit.status !== 200) {
       // De persoon bestaat dan wel: zijn fiche tonen, met wat er niet lukte.
       await toonPersoon(id);
-      return toon('persoonmelding', `${melding} Koppelen aan ${kind.naam} lukte niet: ${uit.body?.fout ?? uit.status}.`, true);
+      return toon('persoonmelding', `${melding} Koppelen aan ${kind.naam} lukte niet: ${uit.body?.fout}.`, true);
     }
   }
   await toonPersoon(kind ? kind.id : id);
@@ -111,7 +111,7 @@ async function voegToe(toch) {
   for (const k of knoppen) k.disabled = true;
   const uit = await api('/api/admin/persoon/nieuw', 'POST', { ...velden, toch }).catch(() => ({ status: 0 }));
   for (const k of knoppen) k.disabled = false;
-  if (uit.status !== 200) return toon('persoonnieuwmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  if (uit.status !== 200) return toon('persoonnieuwmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);
   if (uit.body.bestaat) {
     vraagToch(uit.body.bestaat);
     return toon('persoonnieuwmelding', 'Deze naam staat er al. Is het dezelfde persoon?', true);
@@ -166,7 +166,7 @@ export function zonderPloegHtml({ wacht, personen, meer }) {
 async function laadZonderPloeg() {
   if (!el('zonderploeg').open) return;
   const uit = await api('/api/admin/personen/zonder-ploeg');
-  if (uit.status !== 200) return toon('zonderploegmelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('zonderploegmelding', `Laden lukte niet: ${uit.body?.fout}`, true);
   el('zonderploeglijst').innerHTML = zonderPloegHtml(uit.body);
   el('zonderploegweg').hidden = !uit.body.personen.length;
 }
@@ -182,7 +182,7 @@ async function zetWeg() {
   for (const id of gekozen) {
     const uit = await api('/api/admin/persoon/actief', 'POST', { id, actief: false });
     if (uit.status === 200) gelukt += 1;
-    else fouten.add(uit.body?.fout ?? `fout ${uit.status}`);
+    else fouten.add(uit.body?.fout);
   }
   el('zonderploegweg').disabled = false;
   await laadZonderPloeg();
@@ -208,7 +208,7 @@ async function gelijkzetten(uitvoeren) {
   for (const k of knoppen) k.disabled = true;
   const uit = await api(`/api/admin/personen/gelijkzetten${uitvoeren ? '?uitvoeren=1' : ''}`, 'POST', {}).catch(() => ({ status: 0 }));
   for (const k of knoppen) k.disabled = false;
-  if (uit.status !== 200) return toon('contactgelijkmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  if (uit.status !== 200) return toon('contactgelijkmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);
   const { wijzigen, nakijken } = uit.body;
   el('contactgelijkuitvoeren').hidden = uitvoeren || !wijzigen.length;
   el('contactgelijklijst').innerHTML = gelijkHtml({ wijzigen: uitvoeren ? [] : wijzigen, nakijken });

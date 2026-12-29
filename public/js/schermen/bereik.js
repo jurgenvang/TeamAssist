@@ -31,7 +31,7 @@ const teken = () => { el('bereiklijst').innerHTML = bereikHtml(personen, { alles
 async function laad() {
   if (!el('bereik').open) return;
   const uit = await api('/api/admin/personen/bereik');
-  if (uit.status !== 200) { toon('bereikmelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true); return; }
+  if (uit.status !== 200) { toon('bereikmelding', `Laden lukte niet: ${uit.body?.fout}`, true); return; }
   personen = uit.body.personen;
   const n = personen.filter((p) => p.mist.length).length;
   el('bereiktitel').textContent = `Wie mist zijn berichten?${n ? ` (${n})` : ''}`;

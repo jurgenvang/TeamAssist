@@ -67,7 +67,7 @@ export function maandenHtml({ open, afgesloten }) {
 
 export async function laadCoaches() {
   const uit = await api('/api/admin/coachvergoeding');
-  if (uit.status !== 200) return melding(`Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return melding(`Laden lukte niet: ${uit.body?.fout}`, true);
   staat = uit.body;
   el('coachlijst').innerHTML = staat.coaches.length ? staat.coaches.map((c) => coachHtml(c)).join('') : '<li class="klein">Er zijn dit seizoen nog geen coaches.</li>';
   el('coachtotaal').textContent = staat.coaches.length ? `${maandLabel(staat.maand)}: ${staat.coaches.length === 1 ? '1 coach' : `${staat.coaches.length} coaches`}, samen ${staat.totaal}` : '';
@@ -80,7 +80,7 @@ export async function laadCoaches() {
 
 async function doe(pad, body, gelukt) {
   const uit = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
-  if (uit.status !== 200) { melding(`Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true); return null; }
+  if (uit.status !== 200) { melding(`Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true); return null; }
   await laadCoaches();
   melding(typeof gelukt === 'function' ? gelukt(uit.body) : gelukt);
   return uit.body;
@@ -90,7 +90,7 @@ async function toonMaand(maand) {
   const uit = await api(`/api/admin/coachvergoeding/maand?maand=${maand}`);
   const vak = el('coachmaand');
   vak.hidden = false;
-  if (uit.status !== 200) { vak.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? uit.status)}</p>`; return; }
+  if (uit.status !== 200) { vak.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`; return; }
   const b = uit.body;
   vak.innerHTML = `<h3>${veilig(maandLabel(maand))}: ${veilig(b.totaal)}</h3>
     ${b.onvolledig ? `<p class="melding fout">Bij ${b.onvolledig} ${b.onvolledig === 1 ? 'coach' : 'coaches'} ontbreekt nog iets. Vul dat eerst in.</p>` : ''}

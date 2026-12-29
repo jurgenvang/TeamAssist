@@ -1,6 +1,6 @@
 // Ploegen: de lijst, het aanvinken, de synchronisatie en de ledenlijst.
 
-import { api, apiRuw } from '../api.js';
+import { api, apiRuw, foutUit } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { stap, stapKlaar } from '../terug.js';
 import { bewaarAlsBestand } from '../bestand.js';
@@ -47,7 +47,7 @@ export async function laadPloegen() {
   toonOpkomst(ploegen.length > 1 && mag.ploegwerking !== false);
   // Bij een storing zegt het scherm dat: tot 0.95.0 stond er enkel een lege tabel (0.95.1).
   const mis = uitkomst.status !== 200;
-  toon('ploegenleeg', mis ? `Ophalen lukte niet: ${uitkomst.body?.fout ?? 'probeer het straks opnieuw'}` : 'Je begeleidt dit seizoen geen enkele ploeg.', mis);
+  toon('ploegenleeg', mis ? `Ophalen lukte niet: ${uitkomst.body?.fout}` : 'Je begeleidt dit seizoen geen enkele ploeg.', mis);
   el('ploegenleeg').hidden = !mis && ploegen.length > 0;
 
   el('ploegenlijf').innerHTML = ploegen
@@ -99,7 +99,7 @@ export async function laadPloegen() {
       // Mislukt het, dan springt het vinkje terug: een scherm dat iets anders
       // toont dan de databank is erger dan een foutmelding.
       vinkje.checked = !gewild;
-      toon('ploegenplan', `Dat lukte niet (${uit.status}): ${uit.body?.fout ?? 'geen uitleg'}.`, true);
+      toon('ploegenplan', `Dat lukte niet: ${uit.body?.fout}.`, true);
     });
   }
 }
@@ -113,7 +113,7 @@ export async function synchroniseerPloegen() {
   const proef = await api('/api/admin/teams/sync', 'POST');
   const plan = proef.body;
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${plan?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${plan?.fout}`;
     return;
   }
 
@@ -128,7 +128,7 @@ export async function synchroniseerPloegen() {
   }
 
   const echt = await api('/api/admin/teams/sync?uitvoeren=1', 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : `Uitvoeren lukte niet: ${echt.body?.fout}`;
   await laadPloegen();
 }
 
@@ -139,7 +139,7 @@ export async function synchroniseerLeden() {
 
   const proef = await api('/api/admin/leden/sync', 'POST');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${proef.body?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${proef.body?.fout}`;
     return;
   }
 
@@ -149,7 +149,7 @@ export async function synchroniseerLeden() {
     const echt = await api('/api/admin/leden/sync?uitvoeren=1', 'POST');
     vak.textContent = echt.status === 200
       ? `Klaar: ${ledentelling(echt.body)}.`
-      : `Uitvoeren lukte niet: ${echt.body?.fout ?? echt.status}`;
+      : `Uitvoeren lukte niet: ${echt.body?.fout}`;
   });
 }
 
@@ -191,7 +191,7 @@ export async function downloadSjabloon() {
   if (!huidigePloeg()) return;
   const uit = await apiRuw(`/api/admin/sjabloon?team=${encodeURIComponent(huidigePloeg())}`, 'GET');
   if (uit.status !== 200) {
-    toon('sjabloonplan', `Downloaden lukte niet (${uit.status}).`, true);
+    toon('sjabloonplan', `Downloaden lukte niet: ${foutUit(uit.tekst)}.`, true);
     return;
   }
 
@@ -216,13 +216,7 @@ export async function uploadSjabloon() {
 
   const proef = await apiRuw(pad, 'POST', tekst, 'text/csv');
   if (proef.status !== 200) {
-    let melding = `Dat lukte niet (${proef.status}).`;
-    try {
-      melding = JSON.parse(proef.tekst)?.fout ?? melding;
-    } catch {
-      /* het antwoord was geen JSON; de generieke melding volstaat */
-    }
-    vak.textContent = melding;
+    vak.textContent = `Dat lukte niet: ${foutUit(proef.tekst)}.`;
     return;
   }
 
@@ -251,6 +245,6 @@ export async function uploadSjabloon() {
   }
 
   const echt = await apiRuw(`${pad}&uitvoeren=1`, 'POST', tekst, 'text/csv');
-  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : `Uitvoeren lukte niet: ${foutUit(echt.tekst)}.`;
   if (echt.status === 200) await laadSpelers(huidigePloeg());
 }

@@ -69,7 +69,7 @@ async function laadSeizoen(blok) {
   vak.innerHTML = '<p class="klein">Ophalen…</p>';
   const uit = await api(`/api/ploeg/seizoen?team=${encodeURIComponent(blok.dataset.seizoen)}`);
   if (uit.status === 200) blok.dataset.geladen = '1';
-  vak.innerHTML = uit.status === 200 ? seizoenHtml(uit.body.wedstrijden, { team: blok.dataset.seizoen, verloop: uit.body.verloop }) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`)}</p>`;
+  vak.innerHTML = uit.status === 200 ? seizoenHtml(uit.body.wedstrijden, { team: blok.dataset.seizoen, verloop: uit.body.verloop }) : `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 }
 
 async function laadNamen(blok) {
@@ -78,7 +78,7 @@ async function laadNamen(blok) {
   const uit = await api(`/api/ploeg/namen?team=${encodeURIComponent(blok.dataset.ploeg)}`);
   if (uit.status !== 200) {
     // Niet als geladen merken: opnieuw openklappen probeert het nog eens.
-    vak.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`)}</p>`;
+    vak.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   blok.dataset.geladen = '1';

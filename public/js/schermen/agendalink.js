@@ -34,7 +34,7 @@ export function koppelAgendalink(ids, pad, body = () => ({})) {
     if (vernieuw && !(await bevestig('Een nieuwe link maken? De oude stopt dan te werken, ook in je agenda-app.', { ja: 'Nieuwe link' }))) return;
     const uit = await api(pad, 'POST', { ...body(), vernieuw });
     if (uit.status !== 200) {
-      toon(ids.melding, uit.body?.fout ?? `Fout ${uit.status}`, true);
+      toon(ids.melding, uit.body?.fout, true);
       return;
     }
     url = `${location.origin}${uit.body.pad}`;
@@ -46,7 +46,7 @@ export function koppelAgendalink(ids, pad, body = () => ({})) {
   const zetUit = async () => {
     if (!(await bevestig('De link uitzetten? Je agenda-app krijgt dan niets meer. Een nieuwe maken kan altijd.', { ja: 'Uitzetten', gevaar: true }))) return;
     const uit = await api(pad, 'POST', { ...body(), uit: true });
-    if (uit.status !== 200) return toon(ids.melding, uit.body?.fout ?? `Fout ${uit.status}`, true);
+    if (uit.status !== 200) return toon(ids.melding, uit.body?.fout, true);
     url = null;
     el(ids.blok).hidden = true;
     toon(ids.melding, 'De link werkt niet meer.');

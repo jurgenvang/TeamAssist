@@ -122,7 +122,7 @@ function teken() {
 export async function laadZalen() {
   const uit = await api('/api/admin/zalen');
   if (uit.status !== 200) {
-    toon('zalenmelding', `De zalen ophalen lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon('zalenmelding', `De zalen ophalen lukte niet: ${uit.body?.fout}`, true);
     return;
   }
   staat.zalen = uit.body.zalen;
@@ -154,7 +154,7 @@ function meld(tekst, foutief) {
 async function doe(pad, body, klaar) {
   const uit = await api(pad, 'POST', body);
   const gelukt = uit.status === 200;
-  meld(gelukt ? klaar(uit.body) : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, !gelukt);
+  meld(gelukt ? klaar(uit.body) : `Dat lukte niet: ${uit.body?.fout}`, !gelukt);
   if (gelukt) {
     staat.open = null;
     await laadZalen();
@@ -183,7 +183,7 @@ async function bewaarBlok(form) {
 
 /** Toekennen, verplaatsen of weghalen: eerst tonen wat er gebeurt. Het blok blijft open. */
 async function plan(pad, body, tekst, vraag, klaar) {
-  const mis = (uit) => meld(`Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  const mis = (uit) => meld(`Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
   const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   if (proef.status !== 200) return mis(proef);
   if (!(await bevestig(`${tekst(proef.body)}\n\n${vraag}`))) return;
@@ -261,7 +261,7 @@ export function sluitingTekst(plan, dicht) {
 }
 
 async function bevestigSluiting(pad, body, dicht) {
-  const mis = (uit) => toon('sluitingmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  const mis = (uit) => toon('sluitingmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
   const proef = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   if (proef.status !== 200) { mis(proef); return false; }
   if (!(await bevestig(`${sluitingTekst(proef.body, dicht)}\n\n${dicht ? 'De zaal sluiten?' : 'De sluiting intrekken?'}`, { ja: 'Bevestigen' }))) return false;

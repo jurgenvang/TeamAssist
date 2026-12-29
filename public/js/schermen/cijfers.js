@@ -30,7 +30,7 @@ export function cijfersHtml(c) {
 export async function laadCijfers() {
   const uit = await api('/api/admin/cijfers');
   laatst = uit.status === 200 ? uit.body : null;
-  el('cijferslijf').innerHTML = laatst ? cijfersHtml(laatst) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+  el('cijferslijf').innerHTML = laatst ? cijfersHtml(laatst) : `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
   el('cijfersdruk').hidden = !laatst;
 }
 

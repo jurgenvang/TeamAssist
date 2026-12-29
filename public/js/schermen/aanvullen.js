@@ -43,7 +43,7 @@ function zeg(deel, tekst, foutief = false) {
 async function bewaar(deel, pad, body) {
   const uit = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   const gelukt = uit.status === 200;
-  zeg(deel, gelukt ? 'Bewaard.' : `Niet bewaard: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, !gelukt);
+  zeg(deel, gelukt ? 'Bewaard.' : `Niet bewaard: ${uit.body?.fout ?? 'geen verbinding'}`, !gelukt);
   return gelukt;
 }
 

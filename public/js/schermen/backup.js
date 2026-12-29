@@ -37,7 +37,7 @@ const INSTELLINGNAMEN = {
 
 async function haal(pad) {
   const uit = await api(pad);
-  if (uit.status !== 200) throw new Error(uit.body?.fout ?? `fout ${uit.status}`);
+  if (uit.status !== 200) throw new Error(uit.body?.fout);
   return uit.body;
 }
 
@@ -159,7 +159,7 @@ async function zetTerug(meld) {
     meld(`${i + 1} van ${werk.length} …`);
     const uit = await api(`${PADEN[soort]}/terugzetten`, 'POST', stuk);
     // Opnieuw beginnen kan altijd: wat er al staat, telt dan niet meer mee.
-    if (uit.status !== 200) throw new Error(`${gedaan} teruggezet, daarna: ${uit.body?.fout ?? `fout ${uit.status}`}. Bekijk opnieuw om verder te gaan`);
+    if (uit.status !== 200) throw new Error(`${gedaan} teruggezet, daarna: ${uit.body?.fout}. Bekijk opnieuw om verder te gaan`);
     gedaan += uit.body.gedaan;
   }
   wisVergelijking();

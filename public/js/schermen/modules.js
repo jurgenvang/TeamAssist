@@ -33,7 +33,7 @@ function teken(melding) {
 export async function laadModules() {
   const uit = await api('/api/admin/modules').catch(() => ({ status: 0 }));
   if (uit.status !== 200) {
-    el('moduleslijst').innerHTML = `<p class="melding fout">Laden lukte niet: ${veilig(uit.body?.fout ?? (uit.status || 'geen verbinding'))}.</p>`;
+    el('moduleslijst').innerHTML = `<p class="melding fout">Laden lukte niet: ${veilig(uit.body?.fout ?? 'geen verbinding')}.</p>`;
     return;
   }
   modules = uit.body.modules;
@@ -51,7 +51,7 @@ export function koppelModules() {
     const uit = await api('/api/admin/modules', 'POST', { code: m.code, aan }).catch(() => ({ status: 0 }));
     if (uit.status !== 200) {
       teken();
-      return toon('modulesmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+      return toon('modulesmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     }
     modules = uit.body.modules;
     teken(`${m.naam} staat ${aan ? 'aan' : 'uit'}. De tabbladen veranderen zodra iemand de app opnieuw opent, ook bij jou.`);

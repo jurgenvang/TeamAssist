@@ -99,7 +99,7 @@ async function bewaarInstelling(sleutel, invoer) {
   const waarde = invoer.type === 'checkbox' ? invoer.checked : invoer.value;
   const uit = await api('/api/admin/instellingen', 'POST', { sleutel, waarde });
   el('instellingmelding').textContent =
-    uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`;
+    uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout}`;
   if (uit.status !== 200 && (invoer.type === 'color' || invoer.type === 'checkbox')) {
     // Een afgekeurde kleur (te weinig contrast) springt terug naar wat er
     // daarvoor stond, in plaats van de geweigerde waarde te laten staan alsof
@@ -124,7 +124,7 @@ export async function haalBrandingvoorstel() {
 
   const uit = await api('/api/admin/branding-voorstel');
   if (uit.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${uit.body?.fout ?? uit.status}`;
+    vak.textContent = `Dat lukte niet: ${uit.body?.fout}`;
     return;
   }
 

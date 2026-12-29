@@ -96,7 +96,7 @@ function vraag(uitvoeren) {
 /** @param {() => Promise} herlaad  de agenda opnieuw ophalen */
 export function koppelAfwezig(herlaad) {
   const blok = el('afwezigblok');
-  const fouten = (uit) => `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`;
+  const fouten = (uit) => `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`;
   // Na een geslaagde wijziging: alles dicht, de melding tonen en opnieuw laden.
   const klaar = async (tekst) => {
     Object.assign(staat, { vorm: false, periode: null });

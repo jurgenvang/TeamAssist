@@ -11,7 +11,7 @@ import { el, veilig } from '../hulp.js';
 import { dagTitel, momentTekst } from '../kaart.js';
 import { bevestig, vraagTekst } from '../vraag.js';
 
-const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 
 const LIJST_STATUS = {
   ontvangen: 'ontvangen, nog niet verwerkt',

@@ -28,7 +28,7 @@ async function laad() {
   el('agendalink').hidden = true;
   const uit = await api(`/api/officials/voorkeuren${namens ? `?namens=${encodeURIComponent(namens)}` : ''}`);
   if (uit.status !== 200) {
-    toon('officialsvoorkeurenmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
+    toon('officialsvoorkeurenmelding', uit.body?.fout, true);
     return;
   }
   el('herinneravond').checked = uit.body.herinner_avond;
@@ -48,7 +48,7 @@ async function bewaar() {
     bond_agenda: el('bondagenda').checked,
     bond_naam: el('bondnaam').value,
   });
-  toon('officialsvoorkeurenmelding', uit.status === 200 ? 'Bewaard.' : uit.body?.fout ?? `Fout ${uit.status}`, uit.status !== 200);
+  toon('officialsvoorkeurenmelding', uit.status === 200 ? 'Bewaard.' : uit.body?.fout, uit.status !== 200);
 }
 
 export function koppelOfficialsVoorkeuren() {

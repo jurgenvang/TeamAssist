@@ -36,7 +36,7 @@ export function startTekst(ploegen) {
 /** Droogloop, bevestigen, uitvoeren. Geeft true als er iets bewaard is. */
 export async function bewaarStarts(starts, meldingId) {
   const pad = '/api/admin/trainingen/start';
-  const mis = (uit) => toon(meldingId, `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  const mis = (uit) => toon(meldingId, `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
   const proef = await api(pad, 'POST', { starts }).catch(() => ({ status: 0 }));
   if (proef.status !== 200) { mis(proef); return false; }
   const tekst = startTekst(proef.body.ploegen);

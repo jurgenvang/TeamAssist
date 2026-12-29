@@ -1,6 +1,6 @@
 // Periodes, trainingsreeksen en de sjablonen. De zalen zelf: zaalbeheer.js.
 
-import { api, apiRuw } from '../api.js';
+import { api, apiRuw, foutUit } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 import { bewaarStarts } from './trainingsstart.js';
@@ -67,7 +67,7 @@ export async function synchroniseerVakanties() {
 
   const proef = await api('/api/admin/periodes/sync', 'POST');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${proef.body?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${proef.body?.fout}`;
     return;
   }
   const samenvatting = `${proef.body.gevonden} gevonden, ${proef.body.nieuw} nieuw, ${proef.body.ongewijzigd} ongewijzigd.`;
@@ -76,7 +76,7 @@ export async function synchroniseerVakanties() {
     return;
   }
   const echt = await api('/api/admin/periodes/sync?uitvoeren=1', 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : `Uitvoeren lukte niet: ${echt.body?.fout}`;
   await laadPeriodes();
 }
 
@@ -87,7 +87,7 @@ export async function synchroniseerFeestdagen() {
 
   const proef = await api('/api/admin/periodes/feestdagen-sync', 'POST');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${proef.body?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${proef.body?.fout}`;
     return;
   }
   const samenvatting = `${proef.body.gevonden} gevonden, ${proef.body.nieuw} nieuw, ${proef.body.ongewijzigd} ongewijzigd.`;
@@ -96,7 +96,7 @@ export async function synchroniseerFeestdagen() {
     return;
   }
   const echt = await api('/api/admin/periodes/feestdagen-sync?uitvoeren=1', 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : `Uitvoeren lukte niet: ${echt.body?.fout}`;
   await laadPeriodes();
 }
 
@@ -117,7 +117,7 @@ export async function synchroniseerWedstrijden(teamGuid) {
 
   const proef = await api(wedstrijdenSyncUrl(teamGuid, false), 'POST');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${proef.body?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${proef.body?.fout}`;
     return;
   }
   const t = proef.body.totalen;
@@ -131,7 +131,7 @@ export async function synchroniseerWedstrijden(teamGuid) {
     return;
   }
   const echt = await api(wedstrijdenSyncUrl(teamGuid, true), 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : `Uitvoeren lukte niet: ${echt.body?.fout}`;
 }
 
 // --- Trainingsreeksen per ploeg ---------------------------------------------
@@ -189,7 +189,7 @@ async function genereerVoorReeks(reeksId) {
 
   const proef = await api(`/api/admin/trainingsreeksen/genereren?reeks=${reeksId}`, 'POST');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet: ${proef.body?.fout ?? proef.status}`;
+    vak.textContent = `Dat lukte niet: ${proef.body?.fout}`;
     return;
   }
   const p = proef.body;
@@ -203,7 +203,7 @@ async function genereerVoorReeks(reeksId) {
     return;
   }
   const echt = await api(`/api/admin/trainingsreeksen/genereren?reeks=${reeksId}&uitvoeren=1`, 'POST');
-  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar. ${samenvatting}` : `Uitvoeren lukte niet: ${echt.body?.fout}`;
 }
 
 export async function maakReeks() {
@@ -228,7 +228,7 @@ export async function maakReeks() {
 export async function downloadCsv(pad, bestandsnaam, meldingId) {
   const uit = await apiRuw(pad, 'GET');
   if (uit.status !== 200) {
-    toon(meldingId, `Downloaden lukte niet (${uit.status}).`, true);
+    toon(meldingId, `Downloaden lukte niet: ${foutUit(uit.tekst)}.`, true);
     return;
   }
   // De browser haalt de BOM weg bij het lezen, en zonder toont Excel é als Ã©.
@@ -273,7 +273,7 @@ export async function uploadZaalsjabloon() {
   const tekst = await leesBestand(bestand);
   const proef = await apiRuw('/api/admin/zalen/sjabloon', 'POST', tekst, 'text/csv');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet (${proef.status}).`;
+    vak.textContent = `Dat lukte niet: ${foutUit(proef.tekst)}.`;
     return;
   }
   const plan = JSON.parse(proef.tekst);
@@ -298,7 +298,7 @@ export async function uploadZaalsjabloon() {
     return;
   }
   const echt = await apiRuw('/api/admin/zalen/sjabloon?uitvoeren=1', 'POST', tekst, 'text/csv');
-  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : `Uitvoeren lukte niet: ${foutUit(echt.tekst)}.`;
   if (echt.status === 200) await laadZalen();
 }
 
@@ -321,7 +321,7 @@ export async function uploadReeksensjabloon() {
   const tekst = await leesBestand(bestand);
   const proef = await apiRuw('/api/admin/trainingsreeksen/sjabloon', 'POST', tekst, 'text/csv');
   if (proef.status !== 200) {
-    vak.textContent = `Dat lukte niet (${proef.status}).`;
+    vak.textContent = `Dat lukte niet: ${foutUit(proef.tekst)}.`;
     return;
   }
   const plan = JSON.parse(proef.tekst);
@@ -356,5 +356,5 @@ export async function uploadReeksensjabloon() {
     return;
   }
   const echt = await apiRuw('/api/admin/trainingsreeksen/sjabloon?uitvoeren=1', 'POST', tekst, 'text/csv');
-  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : 'Uitvoeren lukte niet.';
+  vak.textContent = echt.status === 200 ? `Klaar.\n\n${samenvatting}` : `Uitvoeren lukte niet: ${foutUit(echt.tekst)}.`;
 }

@@ -62,7 +62,7 @@ async function stuur(tekst, uitvoeren) {
     // Geen JSON, bijvoorbeeld bij een storing: de status zegt genoeg.
   }
   if (uit.status !== 200 || !body) {
-    toon('ledenbestandmelding', `Dat lukte niet: ${body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+    toon('ledenbestandmelding', `Dat lukte niet: ${body?.fout ?? 'geen verbinding'}.`, true);
     return null;
   }
   toon('ledenbestandmelding', planTekst(body));
@@ -118,7 +118,7 @@ async function toonLaatste() {
 async function draaiTerug(id) {
   if (!(await bevestig('Dit opgeladen bestand terugdraaien?', { ja: 'Terugdraaien', gevaar: true }))) return;
   const uit = await api(`${PAD}/terug`, 'POST', { id: Number(id) }).catch(() => ({ status: 0 }));
-  toon('ledenbestandmelding', uit.status === 200 ? 'Teruggedraaid.' : `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, uit.status !== 200);
+  toon('ledenbestandmelding', uit.status === 200 ? 'Teruggedraaid.' : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, uit.status !== 200);
   if (uit.status === 200) { opnieuw(); zoekPersonen(); }
   toonLaatste();
 }

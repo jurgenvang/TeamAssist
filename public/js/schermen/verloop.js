@@ -79,7 +79,7 @@ async function open(knop) {
   delete vak.dataset.bezig;
   // Mislukt: niet als geladen merken, dan probeert opnieuw openen het nog eens.
   if (uit.status === 200) vak.dataset.geladen = '1';
-  vak.innerHTML = uit.status === 200 ? verloopHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout ?? (uit.status || 'geen verbinding'))}.</p>`;
+  vak.innerHTML = uit.status === 200 ? verloopHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout ?? 'geen verbinding')}.</p>`;
 }
 
 export function koppelVerloop() {

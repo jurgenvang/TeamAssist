@@ -16,7 +16,7 @@ export function toestellenHtml(toestellen) {
 async function laad() {
   if (!el('toestellendeel').open) return;
   const uit = await api('/api/mij/toestellen');
-  if (uit.status !== 200) return toon('toestellenmelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('toestellenmelding', `Laden lukte niet: ${uit.body?.fout}`, true);
   el('toestellenlijst').innerHTML = toestellenHtml(uit.body.toestellen);
 }
 
@@ -26,7 +26,7 @@ async function klik(e) {
   const { toestel: id } = knop.dataset;
   if (!(await bevestig(id ? 'Dit toestel afmelden? Wie de app daar opent, moet zich opnieuw aanmelden. De meldingen stoppen er ook.' : 'Overal afmelden, behalve op dit toestel? De meldingen stoppen daar ook.', { ja: 'Afmelden' }))) return;
   const uit = await api('/api/mij/toestellen/afmelden', 'POST', id ? { id } : { andere: true });
-  if (uit.status !== 200) return toon('toestellenmelding', `Niet gelukt: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('toestellenmelding', `Niet gelukt: ${uit.body?.fout}`, true);
   await laad();
   toon('toestellenmelding', 'Afgemeld.');
 }

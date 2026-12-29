@@ -62,7 +62,7 @@ async function bewaar(veld, waarde, melding) {
   const uit = await api('/api/mij/voorkeuren', 'POST', { [veld]: waarde });
   if (uit.status !== 200) {
     vulKeuzes();
-    toon(melding, `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon(melding, `Dat lukte niet: ${uit.body?.fout}`, true);
     return false;
   }
   ik[veld] = waarde;
@@ -104,7 +104,7 @@ export function toonTabbladkeuze(tabs, verborgen, naBewaren) {
       const nieuw = [...nietGetoond, ...uitgevinkt];
       const uit = await api('/api/mij/voorkeuren', 'POST', { verborgen_tabs: nieuw });
       if (uit.status !== 200) {
-        toon('tabbladenmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+        toon('tabbladenmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
         return;
       }
       verborgen = uit.body.verborgen_tabs;

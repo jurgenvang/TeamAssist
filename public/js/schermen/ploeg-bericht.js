@@ -105,7 +105,7 @@ export function toonBericht(team) {
       if (!knop.isConnected) return undefined; // intussen een andere ploeg
       if (uit.status !== 200) {
         for (const k of vak.querySelectorAll('button')) k.disabled = false;
-        return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}.`);
+        return meld(`Dat lukte niet: ${uit.body?.fout}.`);
       }
       vak.innerHTML = uitvoeren
         ? `<p class="melding">${veilig(uitslag(uit.body))}</p><div class="knoppen"><button type="button" class="stil" data-nieuw>Nog een bericht</button></div>`

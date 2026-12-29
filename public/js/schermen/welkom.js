@@ -68,7 +68,7 @@ function koppelBlok(id, vraag) {
     const body = vraag();
     if (typeof body === 'string') return toon(`${id}plan`, body, true);
     const uit = await api(PAD, 'POST', body);
-    if (uit.status !== 200) return toon(`${id}plan`, uit.body?.fout ?? `Fout ${uit.status}`, true);
+    if (uit.status !== 200) return toon(`${id}plan`, uit.body?.fout, true);
     toon(`${id}plan`, '');
     el(`${id}plan`).innerHTML = planHtml(uit.body);
     if (uit.body.ontvangers.length) {
@@ -85,7 +85,7 @@ function koppelBlok(id, vraag) {
     verstuurknop.hidden = true;
     toon(`${id}plan`, 'Bezig …');
     const uit = await api(PAD, 'POST', { ...body, uitvoeren: true });
-    if (uit.status !== 200) return toon(`${id}plan`, uit.body?.fout ?? `Fout ${uit.status}`, true);
+    if (uit.status !== 200) return toon(`${id}plan`, uit.body?.fout, true);
     const u = uitkomstTekst(uit.body);
     toon(`${id}plan`, u.tekst, u.fout);
   });

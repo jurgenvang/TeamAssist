@@ -60,7 +60,7 @@ async function wissel(pad, body, knop) {
   // Elk scherm toont het actieve seizoen: opnieuw laden is hier het eerlijkst.
   if (r.status === 200) return location.reload();
   knop.disabled = false;
-  toon('seizoenmelding', `Dat lukte niet: ${r.body?.fout ?? r.status}`, true);
+  toon('seizoenmelding', `Dat lukte niet: ${r.body?.fout}`, true);
 }
 
 export async function laadSeizoen() {

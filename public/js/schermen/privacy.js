@@ -13,7 +13,7 @@ export function privacyStand({ gepubliceerd, contact }) {
 
 export async function laadPrivacy() {
   const uit = await api('/api/admin/privacy');
-  if (uit.status !== 200) return toon('privacymelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('privacymelding', `Laden lukte niet: ${uit.body?.fout}`, true);
   el('privacymelding').hidden = true;
   el('privacystand').textContent = privacyStand(uit.body);
   el('privacyontwerp').innerHTML = verklaringHtml(uit.body);

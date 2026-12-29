@@ -59,7 +59,7 @@ export async function toonMeelezen() {
 
 async function na(uitkomst) {
   if (uitkomst.status !== 200) {
-    toon('meelezenmelding', uitkomst.body?.fout ?? `Fout ${uitkomst.status}`, true);
+    toon('meelezenmelding', uitkomst.body?.fout, true);
     return;
   }
   const b = uitkomst.body;

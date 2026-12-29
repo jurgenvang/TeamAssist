@@ -122,7 +122,7 @@ async function laad() {
   if (voor !== `${team}|${alsWat()}`) return; // intussen iets anders gekozen
   if (uit.status !== 200) {
     maakLeeg();
-    return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    return meld(`Dat lukte niet: ${uit.body?.fout}`, true);
   }
   gegevens = uit.body;
   el('toewijsleeftijd').innerHTML = leeftijdenHtml(gegevens);
@@ -137,7 +137,7 @@ async function wijsToe(uitvoeren) {
   if (!leden.length) return meld('Vink eerst minstens één lid aan.', true);
   meld('');
   const uit = await api('/api/admin/leden/toewijzen', 'POST', { team_guid: team, leden, als: alsWat(), uitvoeren });
-  if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout}`, true);
   if (!uitvoeren) {
     el('toewijsplan').innerHTML = voorstelHtml(uit.body);
     el('toewijsplan').querySelector('button')?.focus();
@@ -152,7 +152,7 @@ async function wijsToe(uitvoeren) {
 async function haalWeg(knop) {
   if (!(await bevestig(`${knop.dataset.naam} uit deze ploeg halen?\n\nDe persoon blijft in de app.`, { ja: 'Weghalen' }))) return;
   const uit = await api('/api/admin/persoon/team-ontkoppelen', 'POST', { persoon_id: knop.dataset.weg, team_guid: team });
-  if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout}`, true);
   await Promise.all([laad(), herlaad()]);
   meld(`${knop.dataset.naam} is uit de ploeg gehaald.`);
 }

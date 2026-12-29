@@ -36,6 +36,7 @@ let net = true;
 let traag = 0; // hoeveel verzoeken er al te lang op antwoord wachten
 let getoondVan = null; // van wanneer is wat er nu uit het geheugen getoond wordt
 let sturen = null;
+const gemist = new Set(); // wat niet opgehaald raakte, en dus op het scherm ontbreekt (0.96.0)
 
 const meldNet = () => globalThis.dispatchEvent?.(new Event('teamassist-net'));
 
@@ -50,7 +51,7 @@ function verbinding(is) {
 }
 
 /** Wat de balk toont (schermen/offline.js). */
-export const netstand = () => ({ net, traag: traag > 0, getoondVan, wacht: wachtrij().length, mislukt: mislukt() });
+export const netstand = () => ({ net, traag: traag > 0, getoondVan, wacht: wachtrij().length, mislukt: mislukt(), gemist: gemist.size > 0 });
 
 /**
  * Het toestel meldt dat het net wegviel of terug is (0.95.1). Weg is zeker. Terug niet: wifi
@@ -103,7 +104,7 @@ function zonderNet(pad, methode, body) {
       return { status: 200, body: oud.body };
     }
   }
-  return { status: 503, body: { fout: 'geen internet' } };
+  return { status: 503, body: { fout: GEEN_NET } };
 }
 
 /** Stuurt door wat wachtte, in volgorde. Nooit twee keer tegelijk. */
@@ -121,7 +122,7 @@ export function stuurDoor() {
         }
         // Aangemeld blijven lukt niet, of de server heeft het moeilijk: later opnieuw.
         if (typeof antwoord === 'string' || antwoord.status === 401 || antwoord.status >= 500) return;
-        uitWacht(w, antwoord.ok ? null : (await antwoord.json().catch(() => null))?.fout ?? `fout ${antwoord.status}`);
+        uitWacht(w, antwoord.ok ? null : (await antwoord.json().catch(() => null))?.fout ?? KAPOT);
       }
     })().finally(() => {
       sturen = null;
@@ -221,7 +222,31 @@ function kopHeaders(extra = {}) {
   };
 }
 
-const STORING = { status: 503, fout: 'het aanmeldsysteem is even niet bereikbaar' };
+/**
+ * Een storing in gewone woorden (S71, 0.96.0). Tot dan stond er 'interne fout' of 'Fout 502' op het
+ * scherm: daar kan niemand iets mee. Elk scherm toont `body.fout`, en die is er dus altijd, ook als
+ * het antwoord van Cloudflare zelf komt en geen uitleg heeft. De server kent dezelfde zin (src/index.js).
+ */
+export const KAPOT = 'er ging iets mis aan onze kant; probeer het zo meteen opnieuw';
+const GEEN_NET = 'geen internet';
+const metUitleg = (body) => (body?.fout ? body : { ...body, fout: KAPOT });
+
+/** Wat iemand moet zien maar er niet is, krijgt in de balk een knop 'Opnieuw proberen'. */
+function noteer(pad, { status, body }) {
+  const [kort] = pad.split('?');
+  const weg = status >= 500 && [KAPOT, GEEN_NET].includes(body?.fout);
+  if (weg === gemist.has(kort)) return;
+  if (weg) gemist.add(kort);
+  else gemist.delete(kort);
+  meldNet();
+}
+
+/** Een ander scherm, of een nieuwe poging: wat ontbrak, wordt opnieuw geteld. */
+export function vergeetGemist() {
+  if (!gemist.size) return;
+  gemist.clear();
+  meldNet();
+}
 
 /**
  * Voert het verzoek uit. Zegt de server dat er niemand aangemeld is, dan één keer kijken of er nog
@@ -235,6 +260,12 @@ async function voerUit(pad, opties) {
 }
 
 export async function api(pad, methode = 'GET', body = null) {
+  const uit = await vraag(pad, methode, body);
+  if (methode === 'GET') noteer(pad, uit);
+  return uit;
+}
+
+async function vraag(pad, methode, body) {
   const opties = {
     method: methode,
     headers: kopHeaders(body ? { 'content-type': 'application/json' } : {}),
@@ -247,9 +278,10 @@ export async function api(pad, methode = 'GET', body = null) {
   } catch {
     return zonderNet(pad, methode, body);
   }
-  if (antwoord === 'storing') return net ? { status: STORING.status, body: { fout: STORING.fout } } : zonderNet(pad, methode, body);
+  if (antwoord === 'storing') return net ? { status: 503, body: { fout: KAPOT } } : zonderNet(pad, methode, body);
   verbinding(true);
   const uit = { status: antwoord.status, body: await antwoord.json().catch(() => null) };
+  if (!antwoord.ok) uit.body = metUitleg(uit.body);
   if (methode === 'GET' && uit.status === 200 && alsZichzelf()) {
     onthoud(pad, uit.body);
     uit.body = metWachtrij(pad, uit.body);
@@ -276,18 +308,29 @@ export async function apiRuw(pad, methode, lichaam, contentType) {
   } catch {
     // Tot 0.95.0 een fout die niemand opving: het scherm bleef op 'Bezig …' staan.
     verbinding(false);
-    return { status: 503, tekst: '{"fout":"geen internet"}' };
+    return { status: 503, tekst: `{"fout":"${GEEN_NET}"}` };
   }
-  if (antwoord === 'storing') return { status: STORING.status, tekst: `{"fout":"${net ? STORING.fout : 'geen internet'}"}` };
-  return { status: antwoord.status, tekst: await antwoord.text().catch(() => '') };
+  if (antwoord === 'storing') return { status: 503, tekst: `{"fout":"${net ? KAPOT : GEEN_NET}"}` };
+  const tekst = await antwoord.text().catch(() => '');
+  if (antwoord.ok || foutUit(tekst)) return { status: antwoord.status, tekst };
+  return { status: antwoord.status, tekst: `{"fout":"${KAPOT}"}` };
+}
+
+/** De uitleg uit een antwoord van apiRuw(), of null. */
+export function foutUit(tekst) {
+  try {
+    return JSON.parse(tekst)?.fout ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Bytes in plaats van tekst: een versleuteld stuk van de nachtelijke backup (0.88.0). */
 export async function apiBytes(pad) {
   const antwoord = await voerUit(pad, { method: 'GET', headers: kopHeaders() });
   if (antwoord.status === 401) throw new Error('je bent niet meer aangemeld');
-  if (antwoord === 'storing') throw new Error(STORING.fout);
-  if (!antwoord.ok) throw new Error(`fout ${antwoord.status}`);
+  if (antwoord === 'storing') throw new Error(net ? KAPOT : GEEN_NET);
+  if (!antwoord.ok) throw new Error((await antwoord.json().catch(() => null))?.fout ?? KAPOT);
   return new Uint8Array(await antwoord.arrayBuffer());
 }
 
@@ -316,7 +359,7 @@ export async function vraagAanmeldhulp(email, naam) {
     body: JSON.stringify({ email, naam }),
   });
   if (antwoord.ok) return null;
-  return (await antwoord.json().catch(() => null))?.fout ?? `status ${antwoord.status}`;
+  return (await antwoord.json().catch(() => null))?.fout ?? KAPOT;
 }
 
 /**

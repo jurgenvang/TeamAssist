@@ -75,7 +75,7 @@ export async function laadAanduidingen() {
   const uit = await api(metNamens('/api/officials/wedstrijden'));
   const doel = el('aanduidingenlijst');
   if (uit.status !== 200) {
-    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   staat.wedstrijden = [
@@ -208,7 +208,7 @@ async function kies(knop) {
   for (const k of knop.parentElement.querySelectorAll('.keuze')) k.disabled = true;
   const uit = await api('/api/officials/beschikbaarheid', 'POST', { wedstrijd_id: w.id, status: nieuw, namens: staat.namens });
   if (uit.status !== 200) {
-    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout);
     for (const k of knop.parentElement.querySelectorAll('.keuze')) k.disabled = false;
     return;
   }
@@ -220,7 +220,7 @@ async function meldProbleem(id) {
   const bericht = await vraagTekst('Wat is er aan de hand? De beheerders krijgen dit te zien.', { ja: 'Melden', lang: true });
   if (!bericht || !bericht.trim()) return;
   const uit = await api('/api/officials/probleem', 'POST', { wedstrijd_id: id, bericht: bericht.trim(), namens: staat.namens });
-  await zeg(uit.status === 200 ? 'Gemeld bij de beheerders.' : uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+  await zeg(uit.status === 200 ? 'Gemeld bij de beheerders.' : uit.body?.fout);
 }
 
 export function koppelAanduidingen() {

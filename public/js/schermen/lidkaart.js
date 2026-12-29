@@ -20,5 +20,5 @@ export async function toonLidkaart() {
   el('lidkaarten').innerHTML = '<p class="klein">Ophalen…</p>';
   const uit = await api('/api/mij/lidkaart');
   const logo = el('clublogo').hidden ? null : el('clublogo').src;
-  el('lidkaarten').innerHTML = uit.status === 200 ? kaartenHtml(uit.body, logo) : `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
+  el('lidkaarten').innerHTML = uit.status === 200 ? kaartenHtml(uit.body, logo) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout)}</p>`;
 }

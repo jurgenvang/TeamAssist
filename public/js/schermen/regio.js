@@ -43,7 +43,7 @@ export async function laadRegio() {
   const doel = el('regiolijst');
   const uit = await api('/api/admin/officials/regio');
   if (uit.status !== 200) {
-    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   const { aantal_clubs: clubs, wedstrijden } = uit.body;

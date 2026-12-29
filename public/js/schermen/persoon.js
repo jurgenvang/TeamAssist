@@ -13,7 +13,7 @@ import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel, paneelOpen } from '../paneel.js';
 import { koppelWelkom } from './welkom.js';
 import { koppelSamenvoegen } from './samenvoegen.js';
-import { bevestig } from '../vraag.js';
+import { bevestig, zeg } from '../vraag.js';
 
 // [veld, naam, breedte, invoer]
 const VELDEN = [
@@ -104,7 +104,7 @@ export function familieHtml({ persoon, ouders, kinderen }) {
 
 export async function toonPersoon(id) {
   const uit = await api(`/api/admin/persoon?id=${encodeURIComponent(id)}`);
-  if (uit.status !== 200) return;
+  if (uit.status !== 200) return zeg(`De fiche openen lukte niet: ${uit.body?.fout}.`);
   const { body } = uit;
   const zelfde = huidige?.id === body.persoon.id && paneelOpen() === 'persoon';
   if (paneelOpen() !== 'persoon') gewijzigd = false;
@@ -163,7 +163,7 @@ async function vulTeamkeuze() {
 async function doe(uitvoeren, gelukt) {
   const id = huidige.id;
   const uit = await uitvoeren(id).catch(() => ({ status: 0 }));
-  if (uit.status !== 200) return toon('persoonmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  if (uit.status !== 200) return toon('persoonmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);
   gewijzigd = true;
   await toonPersoon(id);
   toon('persoonmelding', typeof gelukt === 'function' ? gelukt(uit.body) : gelukt);
@@ -181,7 +181,7 @@ function bewaar(e) {
 async function zoekFamilie(e) {
   e.preventDefault();
   const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(el('persoonfamiliezoek').value.trim())}`);
-  if (uit.status !== 200) return toon('persoonmelding', `Zoeken lukte niet: ${uit.body?.fout ?? uit.status}.`, true);
+  if (uit.status !== 200) return toon('persoonmelding', `Zoeken lukte niet: ${uit.body?.fout}.`, true);
   const treffers = uit.body.personen.filter((p) => p.id !== huidige.id && p.actief);
   el('persoonfamilietreffers').innerHTML = treffers.length
     ? treffers.map((p) => `<li><span>${veilig(naamVan(p))}${p.ploegen.length ? `<br><span class="klein">${veilig(p.ploegen.join(', '))}</span>` : ''}</span>

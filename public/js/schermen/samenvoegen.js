@@ -19,7 +19,7 @@ export function vergelijkHtml({ houd, weg, velden, verhuist }) {
 /** @param {() => object|null} huidige  @param {(id: string, tekst: string) => void} klaar */
 export function koppelSamenvoegen(huidige, klaar) {
   const vak = () => el('samenvoegvak');
-  const mis = (uit) => toon('persoonmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true);
+  const mis = (uit) => toon('persoonmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);
   el('samenvoegform').addEventListener('submit', async (e) => {
     e.preventDefault();
     const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(el('samenvoegzoek').value.trim())}`);

@@ -53,6 +53,6 @@ export function koppelOpkomst() {
     if (!el('opkomst').open) return;
     el('opkomstlijst').innerHTML = '<p class="klein">Ophalen…</p>';
     const uit = await api('/api/admin/aanwezigheid/ploegen');
-    el('opkomstlijst').innerHTML = uit.status === 200 ? ploegenHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
+    el('opkomstlijst').innerHTML = uit.status === 200 ? ploegenHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout)}</p>`;
   });
 }

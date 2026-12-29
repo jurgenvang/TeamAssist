@@ -126,7 +126,7 @@ export function openWijzigen(vak, training, { zalen, klaar, team = null }) {
       knop.disabled = true;
       const uit = await stuur(false);
       knop.disabled = false;
-      if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}.`);
+      if (uit.status !== 200) return meld(`Dat lukte niet: ${uit.body?.fout}.`);
       vak.innerHTML = voorbeeld(uit.body);
     } else if ('voeruit' in knop.dataset) {
       // Meteen uit: twee keer tikken mag geen twee berichten geven.
@@ -134,7 +134,7 @@ export function openWijzigen(vak, training, { zalen, klaar, team = null }) {
       const uit = await stuur(true);
       if (uit.status !== 200) {
         for (const k of vak.querySelectorAll('button')) k.disabled = false;
-        return meld(`Dat lukte niet: ${uit.body?.fout ?? uit.status}.`);
+        return meld(`Dat lukte niet: ${uit.body?.fout}.`);
       }
       await klaar(uitslag(uit.body));
     }

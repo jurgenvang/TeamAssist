@@ -24,5 +24,5 @@ export function mailsHtml(b) {
 
 export async function laadMails() {
   const uit = await api('/api/admin/mails');
-  el('mailslijf').innerHTML = uit.status === 200 ? mailsHtml(uit.body) : `<p class="klein">Laden lukte niet: ${veilig(uit.body?.fout ?? uit.status)}</p>`;
+  el('mailslijf').innerHTML = uit.status === 200 ? mailsHtml(uit.body) : `<p class="klein">Laden lukte niet: ${veilig(uit.body?.fout)}</p>`;
 }

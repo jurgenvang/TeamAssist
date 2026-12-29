@@ -80,14 +80,14 @@ export function standenHtml({ ploegen, getoond }) {
 
 async function laadStanden() {
   const uit = await api('/api/mijnclub/standen');
-  el('mijnclublijst').innerHTML = uit.status === 200 ? standenHtml(uit.body) : `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+  el('mijnclublijst').innerHTML = uit.status === 200 ? standenHtml(uit.body) : `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 }
 
 export async function laadMijnClub() {
   if (weergave === 'standen') return laadStanden();
   const uit = await api('/api/mijnclub');
   if (uit.status !== 200) {
-    el('mijnclublijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    el('mijnclublijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   tekenWedstrijden(uit.body);
@@ -102,7 +102,7 @@ export async function toonKiezer(doelId, naBewaren = () => {}) {
   const doel = el(doelId);
   const uit = await api('/api/mijnclub/ploegen');
   if (uit.status !== 200) {
-    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   const { ploegen, gekozen } = uit.body;
@@ -133,7 +133,7 @@ export async function toonKiezer(doelId, naBewaren = () => {}) {
     const melding = doel.querySelector('[data-melding]');
     melding.hidden = false;
     melding.classList.toggle('fout', r.status !== 200);
-    melding.textContent = r.status === 200 ? 'Bewaard.' : r.body?.fout ?? `Dat lukte niet (${r.status}).`;
+    melding.textContent = r.status === 200 ? 'Bewaard.' : r.body?.fout;
     if (r.status === 200) naBewaren();
   });
 }

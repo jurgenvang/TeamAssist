@@ -145,7 +145,7 @@ export async function laadProgramma() {
   const mis = [t, w].find((r) => r.status !== 200);
   if (mis) {
     // Een halve lijst zou eruitzien als 'er is geen training'.
-    el('programmalijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(String(mis.body?.fout ?? mis.status))}</p>`;
+    el('programmalijst').innerHTML = `<p class="melding fout">Dat lukte niet: ${veilig(mis.body?.fout)}</p>`;
     return;
   }
   staat.programma = { ...t.body, wedstrijden: w.body.wedstrijden ?? [], verloop: w.body.verloop ?? null, activiteiten: x.body?.activiteiten ?? [] };
@@ -199,7 +199,7 @@ async function laadInstellingen() {
   if (team !== huidigePloeg()) return;
   el('ploeginstellingen').hidden = uit.status !== 200;
   if (uit.status !== 200) {
-    toon('instellingenmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon('instellingenmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     return;
   }
   el('termijntraining').innerHTML = termijnOpties(uit.body.antwoord_training);
@@ -219,7 +219,7 @@ async function bewaarInstellingen() {
     herinnering: el('herinneringaan').checked,
     afspraak: Number(el('afspraakminuten').value),
   });
-  toon('instellingenmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, uit.status !== 200);
+  toon('instellingenmelding', uit.status === 200 ? 'Bewaard.' : `Dat lukte niet: ${uit.body?.fout}`, uit.status !== 200);
 }
 
 // --- Aanwezigheid ----------------------------------------------------------------
@@ -262,7 +262,7 @@ export function koppelPloeg({ terug }) {
     el('wieweglijst').innerHTML = '<p class="klein">Ophalen…</p>';
     const uit = await api(`/api/admin/aanwezigheid/weg?team=${encodeURIComponent(team)}`);
     if (team !== huidigePloeg()) return;
-    el('wieweglijst').innerHTML = uit.status === 200 ? wegHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
+    el('wieweglijst').innerHTML = uit.status === 200 ? wegHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout)}</p>`;
   });
   el('lostraining').addEventListener('click', () => {
     // De melding van een vorige wijziging gaat over iets anders.

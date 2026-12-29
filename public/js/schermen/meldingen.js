@@ -189,7 +189,7 @@ export async function zetMeldingenAan(knop = el('meldingenaan'), zeg = (tekst, f
       ...alsAdres(abonnement),
       vorige: vorige && vorige !== abonnement.endpoint ? vorige : undefined,
     }));
-    if (uit.status !== 200) throw new Error(uit.body?.fout ?? `status ${uit.status}`);
+    if (uit.status !== 200) throw new Error(uit.body?.fout);
     volgVoorkeur(uit.body.kanaal_voorkeur);
     await toonMeldingenstatus();
     zeg(knop.id === 'meldingenaan' ? 'Gelukt: de meldingen staan aan op dit toestel. Stuur een testbericht om het na te gaan.' : 'Gelukt: de meldingen staan aan op dit toestel.');

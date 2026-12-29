@@ -25,7 +25,7 @@ function teken(p) {
 async function doe(pad, body, gelukt) {
   const uit = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
   if (uit.status !== 200) {
-    toon('platformmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+    toon('platformmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     return false;
   }
   teken(uit.body);
@@ -36,9 +36,9 @@ async function doe(pad, body, gelukt) {
 async function laad() {
   const uit = await api('/api/platform');
   if (uit.status === 401) return 'Meld je eerst aan in de app, en kom dan terug.';
-  if (uit.status === 503) return 'De app antwoordt even niet. Probeer het straks opnieuw.';
+  if (uit.status >= 500) return 'De app antwoordt even niet. Probeer het straks opnieuw.';
   if (uit.status === 404) return 'Deze pagina is enkel voor wie het platform beheert.';
-  if (uit.status !== 200) return `De app antwoordde met ${uit.status}: ${uit.body?.fout ?? 'geen uitleg'}.`;
+  if (uit.status !== 200) return uit.body?.fout;
   teken(uit.body);
   return '';
 }

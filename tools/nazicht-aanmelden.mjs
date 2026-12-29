@@ -2,37 +2,97 @@
 //
 // De rest van het nazicht begint altijd aangemeld, dus dit scherm zag tot 0.95.0 niemand na. Net daar
 // ging het mis: een tik zonder zichtbaar gevolg, twee mails, en een oude melding die bleef staan.
-// Supabase en de mail zijn hier nagemaakt; al de rest is de echte app.
+//
+// Sinds 0.96.0 loopt dit door de echte Worker, op een eigen databank: de cookie, de code en de link
+// zijn die van de app. Enkel het versturen van de mail is nagemaakt.
 
-const KOPPEN = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+import http from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { maakDb } from '../test/d1.mjs';
+import { maakWorker } from '../src/index.js';
 
-/** @param {{ b: object, poort: number, opties: object, uit: string, mis: (tekst: string) => void }} w */
-export async function aanmelden({ b, poort, opties, uit, mis }) {
-  const klopt = (naam, is, hoort) => { if (is !== hoort) mis(`aanmelden, ${naam}: ${JSON.stringify(is)}, en niet ${JSON.stringify(hoort)}`); };
-  const c = await b.newContext({ ...opties, locale: 'nl-BE' });
-  await c.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }); });
-  const q = await c.newPage();
-  q.on('pageerror', (e) => mis(`aanmelden: ${e.message}`));
-  const st = { mails: 0, binnen: false, goed: false, wacht: null };
-  await q.route('**/api/sessie/vernieuw', (r) => r.fulfill(st.binnen ? { json: { access_token: 't' } } : { status: 401, json: { fout: 'aanmelden vereist' } }));
-  await q.route('**/api/sessie/start', (r) => { st.binnen = true; return r.fulfill({ json: { access_token: 't' } }); });
-  await q.route('**/api/config', (r) => r.fulfill({ json: { versie: 'nazicht', supabase_url: 'https://v.supabase.co', supabase_publishable_key: 'x' } }));
-  await q.route('**/api/aanmeldlink', async (r) => { st.mails += 1; await st.wacht; return r.fulfill({ json: { boodschap: 'x' } }); });
-  await q.route('https://v.supabase.co/auth/v1/verify', (r) => {
-    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: KOPPEN });
-    st.code = JSON.parse(r.request().postData()).token;
-    return r.fulfill(st.goed ? { headers: KOPPEN, json: { access_token: 'a', refresh_token: 'r' } } : { headers: KOPPEN, status: 403, json: { msg: 'Token has expired or is invalid' } });
-  });
-  const foto = async (naam) => {
-    if (await q.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) mis(`${naam}: breder dan het scherm`);
-    await q.screenshot({ path: `${uit}/${naam}.png`, fullPage: true });
+const PUBLIEK = fileURLToPath(new URL('../public', import.meta.url));
+const SOORT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const APPLE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+const IPHONE = `${APPLE} Version/18.7 Mobile/15E148 Safari/604.1`;
+const TOESTELLEN = {
+  safari: IPHONE,
+  iphone: `${APPLE} CriOS/140.0.0.0 Mobile/15E148 Safari/604.1`,
+  android: 'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36',
+};
+
+async function zetServer() {
+  const db = maakDb();
+  db._sqlite.exec(`
+    INSERT INTO seizoenen (code, naam, actief) VALUES ('S', '2026-2027', 1);
+    INSERT INTO personen (id, voornaam, achternaam, email, rondleiding_op) VALUES ('petra', 'Petra', 'Peeters', 'petra@x.be', datetime('now'));
+    UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';`);
+  const mails = [];
+  const echt = globalThis.fetch;
+  globalThis.fetch = async (url, o) => {
+    if (!String(url).startsWith('https://api.resend.com/')) return echt(url, o);
+    mails.push(JSON.parse(o.body));
+    return Response.json({ id: `m${mails.length}` });
   };
-  const tekst = (id) => q.$eval(id, (x) => (x.hidden ? null : x.innerText.trim()));
+  const worker = maakWorker();
+  const st = { wacht: null };
+  const server = http.createServer(async (q, r) => {
+    const stukken = []; for await (const s of q) stukken.push(s);
+    const verzoek = new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, ...(stukken.length ? { body: Buffer.concat(stukken) } : {}) });
+    const env = {
+      DB: db, RESEND_API_KEY: 'x',
+      ASSETS: { fetch: async (v) => {
+        const pad = new URL(v.url).pathname; const f = join(PUBLIEK, pad === '/' ? 'index.html' : pad);
+        return existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': SOORT[extname(f)] ?? 'application/octet-stream' } }) : new Response('', { status: 404 });
+      } },
+    };
+    const a = await worker.fetch(verzoek, env, {});
+    if (q.url === '/api/aanmeldlink') await st.wacht;
+    r.writeHead(a.status, [...a.headers].flat()); r.end(Buffer.from(await a.arrayBuffer()));
+  });
+  await new Promise((k) => server.listen(0, k));
+  return { db, mails, st, adres: `http://localhost:${server.address().port}/`, dicht: () => { globalThis.fetch = echt; server.closeAllConnections(); server.close(); } };
+}
+
+/** @param {{ b: object, opties: object, uit: string, mis: (tekst: string) => void }} w */
+export async function aanmelden({ b, opties, uit, mis }) {
+  const { db, mails, st, adres, dicht } = await zetServer();
+  const klopt = (naam, is, hoort) => { if (is !== hoort) mis(`aanmelden, ${naam}: ${JSON.stringify(is)}, en niet ${JSON.stringify(hoort)}`); };
+  /** Een ander toestel, met de hulpjes om het te bekijken. */
+  const toestel = async ({ ua, app = false } = {}) => {
+    const c = await b.newContext({ ...opties, locale: 'nl-BE', serviceWorkers: 'block', ...(ua ? { userAgent: ua } : {}) });
+    if (app) await c.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }); });
+    // De vraag naar ontbrekende gegevens opent anders een paneel over alles heen.
+    await c.addInitScript(() => { try { localStorage.setItem('teamassist.aangevuld.petra', '1'); } catch { /* about:blank */ } });
+    c.setDefaultTimeout(8000);
+    const q = await c.newPage();
+    q.on('pageerror', (e) => mis(`aanmelden: ${e.message}`));
+    const foto = async (naam) => {
+      await q.waitForTimeout(200);
+      if (await q.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) mis(`${naam}: breder dan het scherm`);
+      await q.screenshot({ path: `${uit}/${naam}.png`, fullPage: true });
+    };
+    return { c, q, foto, tekst: (id) => q.$eval(id, (x) => (x.hidden ? null : x.innerText.trim())), binnen: () => q.waitForSelector('#app:not([hidden])', { timeout: 8000 }) };
+  };
+  const nieuweMail = async (vorige) => {
+    for (let i = 0; i < 50 && mails.length <= vorige; i += 1) await new Promise((k) => setTimeout(k, 50));
+    const tekst = mails.at(-1)?.text ?? '';
+    // De wachttijd van een minuut op de server: hier alsof die voorbij is.
+    db._sqlite.exec('UPDATE personen SET laatste_aanmeldlink = NULL');
+    return { code: tekst.match(/\b\d{6}\b/)?.[0], link: tekst.match(/http\S+#aanmelden=\S+/)?.[0] };
+  };
+
+  // --- de app op het beginscherm van een iPhone ---
+  const een = await toestel({ ua: IPHONE, app: true });
+  const { c, q, foto, tekst } = een;
   const balk = (hoort) => q.waitForFunction((t) => { const x = document.getElementById('offlinebalk'); const s = x.hidden ? '' : x.innerText.trim(); return t ? s.startsWith(t) : !s; }, hoort, { timeout: 5000 }).catch(async () => mis(`balk: geen "${hoort}" maar ${JSON.stringify([await tekst('#offlinebalk'), await q.evaluate(() => navigator.onLine), await q.isVisible('#app')])}`));
 
-  await q.goto(`http://localhost:${poort}/`); await q.waitForSelector('#aanmelden:not([hidden])');
+  await q.goto(adres); await q.waitForSelector('#aanmelden:not([hidden])');
   await q.evaluate(() => localStorage.setItem('teamassist.adressen', JSON.stringify([{ id: 'a', email: 'petra@x.be' }, { id: 'b', email: 'iemand.met.een.heel.lang.adres@sportclub-voorbeeld.be' }])));
   await q.reload(); await q.waitForSelector('#eerder:not([hidden])'); await foto('aanmelden-1-adres');
+  klopt('een tip in de app zelf', JSON.stringify([await q.isVisible('#tipsafari'), await q.isVisible('#tipbrowser')]), '[false,false]');
   await q.click('#eerderlijst [data-vergeet^="iemand"]'); klopt('adressen na een kruisje', await q.$$eval('#eerderlijst [data-kies]', (d) => d.length), 1);
   await q.click('#eerderlijst [data-kies]'); klopt('gekozen adres', await q.inputValue('#email'), 'petra@x.be');
 
@@ -42,17 +102,52 @@ export async function aanmelden({ b, poort, opties, uit, mis }) {
   let laatDoor; st.wacht = new Promise((r) => { laatDoor = r; });
   await q.evaluate(() => { const k = document.getElementById('aanmeldknop'); k.click(); k.click(); k.click(); });
   klopt('de knop terwijl het loopt', await tekst('#aanmeldknop'), 'Bezig met versturen …'); await foto('aanmelden-3-bezig'); laatDoor();
-  await q.waitForSelector('#aanmeldstap2:not([hidden])'); klopt('mails na drie tikken', st.mails, 1); klopt('waar je typt', await q.evaluate(() => document.activeElement.id), 'code');
+  await q.waitForSelector('#aanmeldstap2:not([hidden])'); const { code } = await nieuweMail(0); klopt('mails na drie tikken', mails.length, 1); klopt('waar je typt', await q.evaluate(() => document.activeElement.id), 'code');
   klopt('uitleg in de app', await q.isVisible('#codeinapp'), true); await foto('aanmelden-4-code');
 
-  await q.fill('#code', ' 123 456.'); await q.click('#codeknop'); await q.waitForSelector('#aanmeldmelding:not([hidden])');
-  klopt('de code zoals ze vertrekt', st.code, '123456'); klopt('foute code', /^Die code klopt niet/.test(await tekst('#aanmeldmelding')), true); await foto('aanmelden-5-fout');
+  await q.fill('#code', code === '111111' ? '222222' : '111111'); await q.click('#codeknop'); await q.waitForSelector('#aanmeldmelding:not([hidden])');
+  klopt('foute code', /^Die code klopt niet/.test(await tekst('#aanmeldmelding')), true); await foto('aanmelden-5-fout');
   // Een iPhone sluit de app terwijl je de mail leest.
   await q.reload(); await q.waitForSelector('#aanmeldstap2:not([hidden])'); klopt('na heropenen', JSON.stringify([await tekst('#codeadres'), await q.inputValue('#code'), await tekst('#aanmeldmelding')]), JSON.stringify(['petra@x.be', '', null]));
 
-  st.goed = true; await q.fill('#code', '654321'); await q.press('#code', 'Enter'); await q.waitForSelector('#app:not([hidden])', { timeout: 8000 });
+  // Zoals ze uit een mail gekopieerd wordt.
+  await q.fill('#code', ` ${code.slice(0, 3)} ${code.slice(3)}.`); await q.press('#code', 'Enter'); await een.binnen();
   klopt('wat er nog staat', await q.evaluate(() => localStorage.getItem('teamassist.aanmelden')), null);
   await c.setOffline(true); await balk('Geen internet.'); await c.setOffline(false); await balk('');
-  console.log(`  aanmelden: ${st.mails} mail na drie tikken, code ${st.code}, binnen als ${await q.$eval('#topbalknaam', (x) => x.textContent)}, eerder: ${await q.evaluate(() => JSON.parse(localStorage.getItem('teamassist.adressen')).map((a) => a.email).join(', '))}`);
-  await c.close();
+  await q.reload(); await een.binnen();
+
+  // --- elders: de tip, en de link uit de mail ---
+  for (const [naam, ua] of Object.entries(TOESTELLEN)) {
+    const t = await toestel({ ua });
+    await t.q.goto(adres); await t.q.waitForSelector('#aanmeldstap1:not([hidden])');
+    klopt(`tip bij ${naam}`, JSON.stringify(await t.q.$$eval('#tipsafari, #tipandereiphone, #tipandereandroid', (x) => x.filter((y) => y.checkVisibility()).map((y) => y.id))), JSON.stringify([{ safari: 'tipsafari', iphone: 'tipandereiphone', android: 'tipandereandroid' }[naam]]));
+    await t.foto(`aanmelden-6-tip-${naam}`); await t.c.close();
+  }
+  const pc = await toestel();
+  await pc.q.goto(adres); await pc.q.waitForSelector('#aanmeldstap1:not([hidden])');
+  klopt('een tip op een computer', await pc.q.isVisible('#tipsafari, #tipbrowser'), false);
+  await pc.q.fill('#email', 'Petra@x.be'); await pc.q.click('#aanmeldknop'); await pc.q.waitForSelector('#aanmeldstap2:not([hidden])');
+  const { link } = await nieuweMail(1);
+  const ander = await toestel({ ua: TOESTELLEN.safari });
+  await ander.q.goto(link); await ander.q.waitForSelector('#linkvraag:not([hidden])');
+  klopt('elders eerst vragen, met het adres', await ander.tekst('#linkadres'), 'petra@x.be'); await ander.foto('aanmelden-7-link-elders');
+  await ander.q.click('#linknee'); klopt('na Niet aanmelden', await ander.q.isVisible('#aanmeldstap1'), true); klopt('nog altijd buiten', await ander.q.isVisible('#app'), false);
+  // In dezelfde browser volstaat de klik, in een ander tabblad.
+  const tab = await pc.c.newPage(); await tab.goto(link); await tab.waitForSelector('#app:not([hidden])', { timeout: 8000 });
+  klopt('de link uit het adres', new URL(tab.url()).hash, '');
+  await ander.q.goto('about:blank'); await ander.q.goto(link); await ander.q.waitForSelector('#aanmeldmelding:not([hidden])');
+  klopt('een tweede keer', /^Deze link werkt niet meer/.test(await ander.tekst('#aanmeldmelding')), true); await ander.foto('aanmelden-8-link-op');
+
+  // --- waar ben je aangemeld? ---
+  await tab.click('#naammenuknop'); await tab.click('#naammenu-gegevens'); await tab.click('#toestellendeel summary'); await tab.waitForSelector('#toestellenlijst li');
+  klopt('toestellen', await tab.$$eval('#toestellenlijst li', (x) => x.length), 2);
+  await tab.locator('#toestellendeel').scrollIntoViewIfNeeded(); await tab.waitForTimeout(300); await tab.screenshot({ path: `${uit}/aanmelden-9-toestellen.png` });
+  tab.on('dialog', (d) => d.accept()); await tab.evaluate(() => { delete window.HTMLDialogElement; });
+  await tab.click('[data-toestel]'); await tab.waitForSelector('#toestellenmelding:not([hidden])');
+  klopt('toestellen na afmelden', await tab.$$eval('#toestellenlijst li', (x) => x.length), 1);
+  await q.reload(); await q.waitForSelector('#aanmelden:not([hidden])', { timeout: 5000 }).catch(() => mis('aanmelden: het afgemelde toestel is nog binnen'));
+
+  console.log(`  aanmelden: ${mails.length} mails, met een code en met een link binnen als ${await tab.$eval('#topbalknaam', (x) => x.textContent)}, en één toestel afgemeld`);
+  for (const x of [een, pc, ander]) await x.c.close();
+  dicht();
 }

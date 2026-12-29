@@ -72,7 +72,7 @@ export function aandachtHtml({ punten, ploegen, stappen }) {
 
 export async function laadAandacht() {
   const uit = await api('/api/admin/aandacht');
-  el('aandachtlijst').innerHTML = uit.status === 200 ? aandachtHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(String(uit.body?.fout ?? uit.status))}</p>`;
+  el('aandachtlijst').innerHTML = uit.status === 200 ? aandachtHtml(uit.body) : `<p class="melding fout">Dat lukte niet: ${veilig(uit.body?.fout)}</p>`;
   if (uit.status === 200) zetBeheerTeller(uit.body.punten.length);
 }
 

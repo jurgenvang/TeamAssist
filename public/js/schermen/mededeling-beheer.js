@@ -75,7 +75,7 @@ export async function laadMededelingBeheer() {
   teams = (ploegen.body?.teams ?? []).filter((p) => p.gevolgd);
   // Een storing is geen 'er staat nu geen nieuws': dan plaatst iemand het een tweede keer (0.95.1).
   el('mededelinghuidig').innerHTML = huidig.status === 200 ? huidigHtml(huidig.body.mededelingen)
-    : `<p class="melding fout">Ophalen lukte niet: ${veilig(huidig.body?.fout ?? 'probeer het straks opnieuw')}</p>`;
+    : `<p class="melding fout">Ophalen lukte niet: ${veilig(huidig.body?.fout)}</p>`;
   el('mededelingploeg').innerHTML = ploegenHtml(teams);
   werkPloegkeuzeBij();
 }
@@ -84,7 +84,7 @@ export async function bereidMededelingVoor() {
   const uit = await api('/api/admin/mededeling', 'POST', invoer());
   if (uit.status !== 200) {
     el('mededelingplaatsen').hidden = true;
-    return toon('mededelingplan', uit.body?.fout ?? `Fout ${uit.status}`, true);
+    return toon('mededelingplan', uit.body?.fout, true);
   }
   const b = uit.body;
   toon(
@@ -101,7 +101,7 @@ export async function bereidMededelingVoor() {
 export async function plaatsMededeling() {
   if (!(await bevestig('Dit nieuws nu plaatsen?', { ja: 'Plaatsen' }))) return;
   const uit = await api('/api/admin/mededeling', 'POST', { ...invoer(), uitvoeren: true });
-  if (uit.status !== 200) return toon('mededelingplan', uit.body?.fout ?? `Fout ${uit.status}`, true);
+  if (uit.status !== 200) return toon('mededelingplan', uit.body?.fout, true);
   const b = uit.body;
   toon(
     'mededelingplan',

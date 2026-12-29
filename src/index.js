@@ -702,6 +702,8 @@ async function contextVan(request, env, route, gevonden) {
 }
 
 const MAX_PUBLIEK = 200_000;
+// Dezelfde woorden als in public/js/api.js: zo kan de app er 'Opnieuw proberen' bij zetten (0.96.0).
+const KAPOT = 'er ging iets mis aan onze kant; probeer het zo meteen opnieuw';
 // Ruim genoeg voor het grootste ledenbestand of een stuk van een backup (0.96.0).
 const MAX_AANGEMELD = 5_000_000;
 
@@ -715,7 +717,7 @@ export const maakWorker = (clubs = CLUBS) => ({
         return beveilig(await platformVerzoek(request, omgeving, clubs));
       } catch (e) {
         console.error('platform', e);
-        return beveilig(fout(500, 'er ging iets mis'));
+        return beveilig(fout(500, KAPOT));
       }
     }
     // Vóór al de rest: welke club, en dus welke databank (S32). De bestanden van de app
@@ -765,7 +767,7 @@ export const maakWorker = (clubs = CLUBS) => ({
         wat: `onverwachte fout op ${url.pathname}`,
         details: String(e && e.stack ? e.stack : e),
       });
-      return beveilig(fout(500, 'er ging iets mis'));
+      return beveilig(fout(500, KAPOT));
     }
   },
 

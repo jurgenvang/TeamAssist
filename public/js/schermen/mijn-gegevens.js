@@ -64,7 +64,7 @@ const alsVraag = (voor) => (voor ? `?voor=${encodeURIComponent(voor)}` : '');
 async function laad(voor) {
   const uit = await api(`/api/mij/gegevens${alsVraag(voor)}`);
   if (uit.status !== 200) {
-    toon('gegevensmelding', `Laden lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon('gegevensmelding', `Laden lukte niet: ${uit.body?.fout}`, true);
     return false;
   }
   gegevens = uit.body;
@@ -100,7 +100,7 @@ async function bewaar(e) {
   for (const vak of el('gegevensvelden').querySelectorAll('input:not(:disabled)')) velden[vak.dataset.gegeven] = vak.value;
   const voor = vanWie();
   const uit = await api('/api/mij/gegevens', 'POST', { ...velden, ...(voor ? { voor } : {}) });
-  if (uit.status !== 200) return toon('gegevensmelding', `Niet bewaard: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('gegevensmelding', `Niet bewaard: ${uit.body?.fout}`, true);
   await laad(voor);
   toon('gegevensmelding', uit.body.gewijzigd.length ? 'Bewaard.' : 'Er was niets gewijzigd.');
   if (!voor) el('topbalknaam').textContent = `${gegevens.velden.voornaam} ${gegevens.velden.achternaam}`;
@@ -113,7 +113,7 @@ async function vraagCode(e) {
   e.preventDefault();
   const email = el('nieuwemail').value.trim().toLowerCase();
   const uit = await api('/api/mij/email/code', 'POST', { email });
-  if (uit.status !== 200) return toon('emailmelding', uit.body?.fout ?? `Fout ${uit.status}`, true);
+  if (uit.status !== 200) return toon('emailmelding', uit.body?.fout, true);
   el('emailcodeform').hidden = false;
   codeGeheim = uit.body.poging;
   el('emailcode').value = '';
@@ -125,7 +125,7 @@ async function bevestig(e) {
   e.preventDefault();
   const code = el('emailcode').value.replace(/\D/g, '');
   const uit = await api('/api/mij/email', 'POST', { code, pogingen: [codeGeheim] });
-  if (uit.status !== 200) return toon('emailmelding', `Niet gewijzigd: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('emailmelding', `Niet gewijzigd: ${uit.body?.fout}`, true);
   location.reload();
 }
 
@@ -137,7 +137,7 @@ async function haalInzage() {
   // Intussen iemand anders gekozen: dit antwoord hoort niet bij wat er nu staat.
   if (voor !== vanWie()) return;
   if (uit.status !== 200) {
-    el('inzagelijst').innerHTML = `<p class="klein">Laden lukte niet: ${veilig(uit.body?.fout ?? uit.status)}</p>`;
+    el('inzagelijst').innerHTML = `<p class="klein">Laden lukte niet: ${veilig(uit.body?.fout)}</p>`;
     return;
   }
   opgevraagd = uit.body;
@@ -152,7 +152,7 @@ function download() {
 async function verstuurVraag(e) {
   e.preventDefault();
   const uit = await api('/api/mij/gegevens/vraag', 'POST', { tekst: el('vraagtekst').value, voor: vanWie() });
-  if (uit.status !== 200) return toon('vraagmelding', `Niet verstuurd: ${uit.body?.fout ?? uit.status}`, true);
+  if (uit.status !== 200) return toon('vraagmelding', `Niet verstuurd: ${uit.body?.fout}`, true);
   el('vraagtekst').value = '';
   toon('vraagmelding', 'Verstuurd naar de beheerders van de club.');
 }

@@ -20,7 +20,7 @@ export function nachtHtml(b) {
 
 async function vraag(pad, methode, body) {
   const uit = await api(`${PAD}${pad}`, methode, body);
-  if (uit.status !== 200) throw new Error(uit.body?.fout ?? `fout ${uit.status}`);
+  if (uit.status !== 200) throw new Error(uit.body?.fout);
   return uit.body;
 }
 

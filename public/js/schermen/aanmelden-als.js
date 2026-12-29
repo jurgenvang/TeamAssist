@@ -41,7 +41,7 @@ const knop = (p) =>
 async function haal(zoek = '') {
   const uit = await api(`/api/mij/als?zoek=${encodeURIComponent(zoek)}`);
   if (uit.status !== 200) {
-    toon('alsmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    toon('alsmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     return;
   }
   el('alsmelding').hidden = true;
@@ -77,14 +77,14 @@ export function koppelAanmeldenAls({ naSchakelen }) {
     const id = e.target.closest('[data-als]')?.dataset.als;
     if (!id) return;
     const uit = await api('/api/mij/als', 'POST', { persoon_id: id });
-    if (uit.status !== 200) return toon('alsmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    if (uit.status !== 200) return toon('alsmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     kies({ id });
   });
   // De fiche van de testpersoon staat in de app zelf: daar krijgt hij zijn
   // rollen en ploegen, zoals iedereen.
   el('alstestinstellen').addEventListener('click', async () => {
     const uit = await api('/api/mij/als/testpersoon', 'POST', {});
-    if (uit.status !== 200) return toon('alsmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+    if (uit.status !== 200) return toon('alsmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     kies({ zelf: true, fiche: uit.body.id });
   });
   for (const id of ['alsstop', 'naammenu-als']) el(id).addEventListener('click', () => kies(null));
@@ -93,7 +93,7 @@ export function koppelAanmeldenAls({ naSchakelen }) {
     const uit = await api('/api/mij/als/schakelaar', 'POST', { aan });
     if (uit.status !== 200) {
       el('alsaan').checked = !aan;
-      return toon('alsschakelmelding', `Dat lukte niet: ${uit.body?.fout ?? uit.status}`, true);
+      return toon('alsschakelmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     }
     toon('alsschakelmelding', aan ? 'Bewaard. Kies een profiel via Aanmelden als … in het menu.' : 'Bewaard.');
     naSchakelen(aan);

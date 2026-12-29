@@ -25,7 +25,6 @@
 import { maakLink, antwoordSleutel } from '../src/lib/antwoordlink.js';
 import { aanmelden } from './nazicht-aanmelden.mjs';
 import http from 'node:http';
-import { createHmac } from 'node:crypto';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -34,6 +33,7 @@ import { tmpdir } from 'node:os';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tools/node_modules/')('playwright');
 const TA = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const { maakDb } = await import(`${TA}/test/d1.mjs`);
+const { koekje } = await import(`${TA}/test/aanmelden.mjs`);
 const { rechtenVoor } = await import(`${TA}/src/lib/rechten-db.js`);
 const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
@@ -183,8 +183,7 @@ db._sqlite.exec(`
     ('wedstrijden-sync', datetime('now', '-4 hours'), 'ok', '{"seizoen":"2026-27","nieuw":2,"gewijzigd":1,"ploegen":[{"naam":"U12 A"}]}'),
     ('leden-sync', datetime('now', '-26 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
     ('leden-sync', datetime('now', '-2 hours'), 'fout', 'status 502: geen bruikbaar antwoord'),
-    ('supabase-ping', datetime('now', '-70 minutes'), 'ok', 'wakker, geschreven'),
-    ('supabase-ping', datetime('now', '-10 minutes'), 'ok', 'wakker, geschreven');
+    ('hartslag', datetime('now', '-10 minutes'), 'ok', NULL);
   INSERT INTO personen (id, voornaam, achternaam, aangemaakt) VALUES ('weg1', 'Wim', 'Weg', '2025-01-01 10:00:00'), ('weg2', 'Wendy', 'Weg <b>', '2025-01-01 10:00:00');
   UPDATE personen SET straat = 'KERKSTRAAT 5 bus 2', postcode = 'B-3000', gemeente = 'leuven' WHERE id = 'petra';
   UPDATE personen SET tel_gsm = '0471 22 23 (werk)' WHERE id = 'yara';
@@ -202,8 +201,8 @@ const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
 // PLATFORM=1: een centrale databank, en een tweede club waar de SQL nog moet lopen.
-const env = { BOND_SLEUTEL: 'A'.repeat(43), SUPABASE_JWT_SECRET: 'een-geheim-voor-het-nazicht-van-32-tekens' };
-let sessie = 't';
+const env = { BOND_SLEUTEL: 'A'.repeat(43) };
+let cookie = '';
 const PCLUBS = ['leuvenbears', 'gent', 'mechelen'].map((code, i) => ({ code, binding: ['DB', 'DB_GENT', 'DB_MECHELEN'][i], adressen: [`${code}.clubassist.org`] }));
 // NACHT=1: een opslagruimte in het geheugen, voor de nachtelijke backup.
 if (process.env.NACHT) {
@@ -227,9 +226,7 @@ if (process.env.PLATFORM) {
   env.DB_GENT = maakDb();
   env.DB_GENT._sqlite.exec('DROP TABLE reistijden; ALTER TABLE personen DROP COLUMN aanmelden_als');
   env.DB = db;
-  const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
-  const kop = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 's', email: mijn, exp: 9e9 })}`;
-  sessie = `${kop}.${createHmac('sha256', env.SUPABASE_JWT_SECRET).update(kop).digest('base64url')}`;
+  cookie = koekje(db, mijn);
 }
 
 const fouten = [];
@@ -243,11 +240,11 @@ const server = http.createServer(async (req, res) => {
     const gekozen = req.headers['x-teamassist-als'];
     const als = gekozen ? await neemAan(db, { beheerder: persoon, rechten, id: gekozen, seizoen: SZ.code }) : null;
     if (als) ({ persoon, rechten } = als);
-    const vast = { '/api/config': { versie: VERSIE, supabase_url: 'https://v', supabase_publishable_key: 'x' }, '/api/sessie/vernieuw': { access_token: sessie } };
+    const vast = { '/api/config': { versie: VERSIE }, '/api/sessie/vernieuw': { ok: true } };
     const route = ROUTES.find((r) => r.methode === req.method && (r.prefix ? url.pathname.startsWith(r.pad) : r.pad === url.pathname));
     let a;
     try {
-      if (url.pathname.startsWith('/api/platform')) a = await platformVerzoek(new Request(url, { method: req.method, headers: { authorization: req.headers.authorization ?? '' }, body: req.method === 'POST' ? body : undefined }), env, PCLUBS);
+      if (url.pathname.startsWith('/api/platform')) a = await platformVerzoek(new Request(`https://${PCLUBS[0].adressen[0]}${req.url}`, { method: req.method, headers: { cookie }, body: req.method === 'POST' ? body : undefined }), env, PCLUBS);
       else if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
       else if ((await modulesUit(db)).has(moduleVanPad(route.pad.replace(/\/$/, '')))) a = new Response(JSON.stringify({ fout: 'dit onderdeel staat uit', reden: 'module' }), { status: 404 });
@@ -961,7 +958,7 @@ if (!uitgezet.has('ploegwerking')) {
   }
 }
 // Het aanmeldscherm, en de balk zonder internet (0.95.1).
-await aanmelden({ b, poort, uit: UIT, mis: (tekst) => fouten.push(tekst), opties: { viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' } });
+await aanmelden({ b, uit: UIT, mis: (tekst) => fouten.push(tekst), opties: { viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' } });
 // De handleiding, vanuit het naammenu.
 if (await p.$('#naammenuknop')) {
   await p.click('#naammenuknop'); await p.click('#naammenu-handleiding');

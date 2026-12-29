@@ -72,7 +72,7 @@ export async function toonBerichten() {
   const uit = await api('/api/berichten');
   if (uit.status !== 200) {
     lijst.innerHTML = '';
-    toon('berichtenmelding', `Laden lukte niet (${uit.status}).`, true);
+    toon('berichtenmelding', `Laden lukte niet: ${uit.body?.fout}`, true);
     return;
   }
   el('berichtenmelding').hidden = true;

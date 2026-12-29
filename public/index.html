@@ -144,9 +144,10 @@
       <p class="klein">Vroeg je deze mail in de app op je beginscherm? Typ dan daar de code uit de mail. Vroeg je hem niet zelf, meld je dan niet aan.</p>
       <p class="aanmeldacties"><button type="button" id="linkja">Hier aanmelden</button> <button type="button" class="stil" id="linknee">Niet aanmelden</button></p>
     </div>
+    <div id="aanmeldmelding" class="melding" role="status" hidden></div>
     <div id="aanmeldstap1">
       <!-- Enkel waar het telt: zie plaats() in schermen/aanmelden.js (0.96.0) -->
-      <div id="tipsafari" class="melding" hidden>
+      <div id="tipsafari" class="melding tip" hidden>
         <p><strong>Zet de app eerst op je beginscherm.</strong> Enkel zo krijg je op een iPhone of iPad meldingen. Meld je daarna in de app zelf aan, want die deelt niets met Safari.</p>
         <ol>
           <li>Tik op het deelicoon: het vierkantje met de pijl omhoog.</li>
@@ -155,7 +156,7 @@
         </ol>
         <p class="klein">Staat ze er al, open ze dan via het icoon. Liever gewoon hier? Dat kan ook.</p>
       </div>
-      <div id="tipbrowser" class="melding" hidden>
+      <div id="tipbrowser" class="melding tip" hidden>
         <p id="tipandereiphone" hidden><strong>Open deze pagina liever in Safari.</strong> Daar zet je de app op je beginscherm, en enkel zo krijg je op een iPhone of iPad meldingen.</p>
         <p id="tipandereandroid" hidden><strong>Open deze pagina liever in Chrome.</strong> In dit venster blijf je misschien niet aangemeld.</p>
         <p><span id="tipadres" translate="no"></span> <button type="button" class="alslink" id="tipkopieer">Adres kopiëren</button></p>
@@ -170,7 +171,6 @@
         <div id="eerderlijst"></div>
       </div>
     </div>
-    <div id="aanmeldmelding" class="melding" role="status" hidden></div>
     <div id="aanmeldstap2" hidden>
       <p>Kent de club <strong id="codeadres" translate="no"></strong>, dan is er een mail met een code onderweg. Dat kan een minuut duren.</p>
       <p id="codeinapp" class="melding" hidden><strong>Typ de code hieronder.</strong> De link in die mail opent Safari, en niet deze app.</p>

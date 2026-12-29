@@ -394,7 +394,7 @@ async function geefOp(it, status, reden = null, toelichting = null) {
     soort: it.soort, activiteit_id: it.id, persoon_id: it.voor.id, status, reden, toelichting,
   });
   if (uit.status !== 200) {
-    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout);
     return;
   }
   it.opgave_status = status;
@@ -409,7 +409,7 @@ async function geefSamenOp(status, reden = null, toelichting = null) {
     status, reden, toelichting, items: items.map((it) => ({ soort: it.soort, activiteit_id: it.id, persoon_id: it.voor.id })),
   }).catch(() => ({ status: 0 }));
   if (uit.status !== 200) {
-    toon('agendamelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+    toon('agendamelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     return;
   }
   staat.samen = null;
@@ -427,7 +427,7 @@ async function meldProbleem(it) {
     ? await api('/api/officials/probleem', 'POST', { wedstrijd_id: it.id, bericht: tekst.trim(), namens: it.voor.ik ? null : it.voor.id })
     : await api('/api/admin/wedstrijdtaken/probleem', 'POST', { wedstrijdtaak_id: it.id, reden: tekst.trim() });
   if (uit.status !== 200) {
-    await zeg(uit.body?.fout ?? `Dat lukte niet (${uit.status}).`);
+    await zeg(uit.body?.fout);
     return;
   }
   if (it.soort === 'taak') it.probleem_gemeld = true;
@@ -439,7 +439,7 @@ async function taak(pad, id, gelukt) {
   const uit = await api(pad, 'POST', { wedstrijdtaak_id: id }).catch(() => ({ status: 0 }));
   // Ook na een weigering opnieuw ophalen: iemand anders was misschien net voor.
   await laadAgenda();
-  toon('agendamelding', uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, uit.status !== 200);
+  toon('agendamelding', uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
   el('agendamelding').scrollIntoView({ block: 'center' });
 }
 

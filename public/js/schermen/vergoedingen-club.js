@@ -26,7 +26,7 @@ export async function laadVergoedingen(rechten = {}) {
   await Promise.all([laadMaanden(), laadTarieven()]);
 }
 
-const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+const fout = (uit) => `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 
 async function laadMaanden() {
   const uit = await api('/api/admin/officials/facturatie');
@@ -133,7 +133,7 @@ async function toonVoorbeeld(maand) {
       const v = await api('/api/admin/officials/vrijgeven', 'POST', { wedstrijd_id: Number(k.dataset.weg), persoon_id: k.dataset.persoon });
       if (v.status !== 200) {
         k.disabled = false;
-        await zeg(v.body?.fout ?? `Fout ${v.status}`);
+        await zeg(v.body?.fout);
         return;
       }
       await toonVoorbeeld(maand);
@@ -220,7 +220,7 @@ async function laadTarieven() {
     if (!(await bevestig(`${lijst.map((t) => `${t.code}: ${t.was || 'geen'} wordt ${t.wordt}`).join('\n')}\n\n` +
         'Dit geldt voor wat nog niet afgesloten is. Afgesloten maanden blijven zoals ze waren.', { ja: 'Bewaren' }))) return;
     const v = await api('/api/admin/officials/tarieven', 'POST', { tarieven: lijst.map((t) => ({ code: t.code, tarief_cent: t.cent })) });
-    if (v.status !== 200) await zeg(v.body?.fout ?? `Fout ${v.status}`);
+    if (v.status !== 200) await zeg(v.body?.fout);
     await laadTarieven();
   });
 }

@@ -34,7 +34,7 @@ async function kies(veld, waarde) {
   const uit = await api('/api/mij/toestemming', 'POST', { [veld]: waarde, ...(stand.voor ? { voor: stand.voor } : {}) }).catch(() => ({ status: 0 }));
   // Eerst opnieuw laden: lukte het niet, dan springt de keuze zo terug.
   await stand.opnieuw();
-  toon('toestemmingmelding', uit.status === 200 ? 'Bewaard.' : `Niet bewaard: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, uit.status !== 200);
+  toon('toestemmingmelding', uit.status === 200 ? 'Bewaard.' : `Niet bewaard: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
 }
 
 async function vraag(e) {
@@ -44,7 +44,7 @@ async function vraag(e) {
   knop.disabled = true;
   const uit = await api('/api/mij/oudervraag', 'POST', { ...Object.fromEntries(new FormData(form)), voor: stand.voor }).catch(() => ({ status: 0 }));
   knop.disabled = false;
-  if (uit.status !== 200) return toon('oudervraagmelding', `Niet verstuurd: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}`, true);
+  if (uit.status !== 200) return toon('oudervraagmelding', `Niet verstuurd: ${uit.body?.fout ?? 'geen verbinding'}`, true);
   form.reset();
   await stand.opnieuw();
   toon('oudervraagmelding', 'Verstuurd naar de club. Je krijgt bericht zodra iemand beslist.');

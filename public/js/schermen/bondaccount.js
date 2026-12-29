@@ -30,7 +30,7 @@ export async function toonBondaccount() {
   el('mijnbondbewaar').textContent = uit.body.account ? 'Testen en vervangen' : 'Testen en bewaren';
 }
 
-const reden = (uit) => uit.body?.fout ?? (uit.status ? `fout ${uit.status}` : 'geen verbinding');
+const reden = (uit) => uit.body?.fout ?? 'geen verbinding';
 
 async function doe(knop, pad, body, gelukt) {
   const tekst = knop.textContent;

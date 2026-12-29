@@ -356,7 +356,15 @@
   button:disabled { opacity: .45; cursor: default; }
 
   .melding { padding: .7rem .85rem; border-radius: var(--radius); background: var(--vlak); margin-top: 1rem; white-space: pre-line; }
+/* Een tip met alinea's: `pre-wrap` is voor één tekst uit het script (0.96.0). */
+.melding.tip { white-space: normal; }
+.melding.tip > * { margin: 0; }
+.melding.tip > * + * { margin-top: .5rem; }
+.melding.tip ol { padding-left: 1.3rem; }
+.melding.tip li { margin: .15rem 0; }
   .melding.fout { background: var(--fout-vlak); border-left: 3px solid var(--accent); }
+  /* De uitleg van de server begint klein, om achter 'Dat lukte niet:' te passen; alleen staat ze als zin (0.96.0). */
+  .melding.fout::first-letter { text-transform: uppercase; }
   .melding p { margin: 0 0 .5rem; }
   .melding p:last-child { margin-bottom: 0; }
   .melding button { margin-top: .3rem; }

@@ -19,7 +19,7 @@ const staat = { o: null, filter: null, alles: false, voorbij: false };
 export async function laadCluboverzicht() {
   const uit = await api(`/api/admin/officials/overzicht${staat.voorbij ? '?voorbij=1' : ''}`);
   if (uit.status !== 200) {
-    el('cluboverzichtlijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    el('cluboverzichtlijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   staat.o = uit.body;
@@ -164,7 +164,7 @@ function kaart(w) {
   </article>`;
 }
 
-const fout = (uit) => uit.body?.fout ?? `Dat lukte niet (${uit.status}).`;
+const fout = (uit) => uit.body?.fout;
 
 async function wijsAan(id, persoonId, forceer = false) {
   const uit = await api('/api/admin/officials/aanduiden', 'POST', { wedstrijd_id: id, persoon_id: persoonId, forceer });
@@ -254,7 +254,7 @@ async function periode(uitvoeren) {
   for (const k of knoppen) k.disabled = true;
   const uit = await api('/api/admin/officials/vrijgeven-periode', 'POST', { maand: maand || null, uitvoeren, verwittigen: el('periodevrijbericht').checked }).catch(() => ({ status: 0 }));
   for (const k of knoppen) k.disabled = false;
-  if (uit.status !== 200) { toon('periodevrijmelding', `Dat lukte niet: ${uit.body?.fout ?? (uit.status || 'geen verbinding')}.`, true); return; }
+  if (uit.status !== 200) { toon('periodevrijmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true); return; }
   staat.periode = uit.body;
   el('periodevrijdoe').hidden = uitvoeren || !uit.body.aanduidingen;
   el('periodevrijlijst').innerHTML = uitvoeren ? '' : periodeHtml(uit.body);

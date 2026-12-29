@@ -31,7 +31,7 @@ export async function toonMijnVergoeding(namens = huidigNamens()) {
     return;
   }
   if (uit.status !== 200) {
-    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout ?? `Fout ${uit.status}`)}</p>`;
+    doel.innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
   const b = uit.body;
