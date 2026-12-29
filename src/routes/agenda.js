@@ -337,9 +337,10 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   const metTaken = [...new Set(wedstrijden.filter((w) => rechten.mag('team.taak.opnemen', w.team_guid) && !eigenTaak.has(w.id) && !GAAT_NIET_DOOR.includes(w.status)).map((w) => w.id))];
   const vrijeTaken = new Map();
   if (metTaken.length) {
+    // `+persoon_id`: zoek op de wedstrijd. Op 'niemand' zoeken gaf elke vrije taak van de hele club (M20).
     const rijen = (
       await db
-        .prepare(`SELECT id, wedstrijd_id, taak FROM wedstrijdtaken WHERE persoon_id IS NULL AND wedstrijd_id IN (SELECT value FROM json_each(?)) ORDER BY id`)
+        .prepare(`SELECT id, wedstrijd_id, taak FROM wedstrijdtaken WHERE +persoon_id IS NULL AND wedstrijd_id IN (SELECT value FROM json_each(?)) ORDER BY id`)
         .bind(JSON.stringify(metTaken))
         .all()
     ).results ?? [];

@@ -36,20 +36,10 @@ export async function ploegenVan(db, persoonId, seizoen, alles) {
               EXISTS (SELECT 1 FROM team_spelers x WHERE x.persoon_id = ?2 AND x.team_guid = t.guid AND x.seizoen = t.seizoen) AS speelt
          FROM teams t
         WHERE t.seizoen = ?1
-          AND (
-            EXISTS (SELECT 1 FROM rollen r
-                     WHERE r.persoon_id = ?2
-                       AND r.team_guid = t.guid
-                       AND r.seizoen = t.seizoen)
-            OR EXISTS (SELECT 1 FROM team_spelers ts
-                        WHERE ts.persoon_id = ?2
-                          AND ts.team_guid = t.guid
-                          AND ts.seizoen = t.seizoen)
-            OR EXISTS (SELECT 1 FROM ouder_kind ok
-                         JOIN team_spelers ts2 ON ts2.persoon_id = ok.kind_id
-                        WHERE ok.ouder_id = ?2
-                          AND ts2.team_guid = t.guid
-                          AND ts2.seizoen = t.seizoen)
+          AND t.guid IN (
+            SELECT r.team_guid FROM rollen r WHERE r.persoon_id = ?2 AND r.seizoen = ?1
+            UNION SELECT ts.team_guid FROM team_spelers ts WHERE ts.persoon_id = ?2 AND ts.seizoen = ?1
+            UNION SELECT ts2.team_guid FROM ouder_kind ok JOIN team_spelers ts2 ON ts2.persoon_id = ok.kind_id AND ts2.seizoen = ?1 WHERE ok.ouder_id = ?2
           )
         ORDER BY t.categorie, t.naam`
     )

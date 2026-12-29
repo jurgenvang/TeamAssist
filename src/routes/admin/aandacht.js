@@ -47,14 +47,14 @@ export async function watOntbreekt(db, seizoen, vandaag, { trainingen = true } =
                 EXISTS (SELECT 1 FROM ouder_kind ok JOIN personen o ON o.id = ok.ouder_id AND o.actief = 1 AND o.email IS NOT NULL WHERE ok.kind_id = p.id) AS via_ouder
            FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
           WHERE ts.seizoen = ?1 AND (ts.bij_bond = 1 OR ts.bron = 'club'))
+       , per_ploeg AS (SELECT team_guid, count(*) AS spelers, sum(email IS NULL AND via_ouder = 0) AS zonder_adres FROM leden GROUP BY team_guid)
        SELECT t.guid, coalesce(t.naam_kort, t.naam) AS naam,
               EXISTS (SELECT 1 FROM rollen r JOIN personen p ON p.id = r.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
                        WHERE r.rol = 'COACH' AND r.team_guid = t.guid AND r.seizoen = t.seizoen) AS coach,
               (EXISTS (SELECT 1 FROM trainingsreeksen x WHERE x.team_guid = t.guid AND x.seizoen = t.seizoen AND x.actief = 1 AND x.tot >= ?2)
                OR EXISTS (SELECT 1 FROM trainingen x WHERE x.team_guid = t.guid AND x.seizoen = t.seizoen AND x.datum >= ?2)) AS trainingen,
-              (SELECT count(*) FROM leden l WHERE l.team_guid = t.guid) AS spelers,
-              (SELECT count(*) FROM leden l WHERE l.team_guid = t.guid AND l.email IS NULL AND l.via_ouder = 0) AS zonder_adres
-         FROM teams t WHERE t.seizoen = ?1 AND t.gevolgd = 1
+              coalesce(l.spelers, 0) AS spelers, coalesce(l.zonder_adres, 0) AS zonder_adres
+         FROM teams t LEFT JOIN per_ploeg l ON l.team_guid = t.guid WHERE t.seizoen = ?1 AND t.gevolgd = 1
         ORDER BY t.categorie, t.naam`
     )
     .bind(seizoen, vandaag)

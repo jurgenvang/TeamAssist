@@ -114,8 +114,10 @@ export async function haalWeg(db, { periode = null, persoon_id = null } = {}, va
       .prepare(
         `WITH ${KOMEND}
          SELECT a.id AS rij, act.*, ${TERMIJN}
+           -- CROSS JOIN: eerst de periodes, dat zijn er weinig. Anders liep hij elk uur door alle
+           -- aanwezigheden van het seizoen (M20, 0.96.0).
            FROM afwezigheden p
-           JOIN aanwezigheden a ON a.afwezigheid_id = p.id
+           CROSS JOIN aanwezigheden a ON a.afwezigheid_id = p.id
            JOIN act ON act.soort = a.soort AND act.id = a.activiteit_id
            JOIN teams tm ON tm.guid = act.team_guid AND tm.seizoen = act.seizoen
           WHERE (?1 IS NULL OR p.id = ?1) AND (?3 IS NULL OR p.persoon_id = ?3)

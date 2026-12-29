@@ -107,9 +107,12 @@ export async function logboekTonen({ db, request, rechten }) {
         ORDER BY l.id DESC LIMIT ${LIMIET + 1}`
     ).bind(...waarden).all(),
     // Los van de filters: zo blijft zichtbaar wat er in de andere soorten zit.
+    // In twee keer geteld, elk met een eigen index: samen liep het door het hele logboek (M20).
     db.prepare(
-      `SELECT soort, sum(tijdstip >= datetime('now', ?)) AS aantal, sum(afgehandeld = 0) AS open
-         FROM logboek WHERE soort IN (${soorten.map(() => '?').join(', ')}) GROUP BY soort`
+      `SELECT soort, sum(aantal) AS aantal, sum(open) AS open FROM (
+         SELECT soort, count(*) AS aantal, 0 AS open FROM logboek WHERE tijdstip >= datetime('now', ?) GROUP BY soort
+         UNION ALL SELECT soort, 0, count(*) FROM logboek WHERE afgehandeld = 0 GROUP BY soort)
+        WHERE soort IN (${soorten.map(() => '?').join(', ')}) GROUP BY soort`
     ).bind(sinds, ...soorten).all(),
   ]);
 
