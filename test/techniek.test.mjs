@@ -130,7 +130,7 @@ test('enkel een beheerder met de rol BACKUP, en elke opening staat in het logboe
   for (const deel of ['../anderen/x', 'a', '', '0000-A']) assert.equal((await z.doe(nachtStuk, null, `?dag=${VANDAAG}&deel=${encodeURIComponent(deel)}`)).status, 400, deel);
   assert.equal((await z.doe(nachtStuk, null, `?dag=${VANDAAG}&deel=inhoud`)).status, 404);
   assert.equal(z.een(`SELECT count(*) AS n FROM logboek WHERE wat = 'nachtelijke backup geopend'`).n, 1);
-  assert.match(nachtHtml({ opslag: false }), /README/);
+  assert.match(nachtHtml({ opslag: false }), /elke-nacht-een-backup/);
   assert.match(nachtHtml({ opslag: true, kenmerk: null }), /geen sleutelbestand/);
   assert.match(nachtHtml({ opslag: true, kenmerk: 'ab', dagen: [{ dag: '2027-01-02', klaar: false }, { dag: '2027-01-01', klaar: true }] }), /1 januari<\/strong>.*staan er 2/s);
 });

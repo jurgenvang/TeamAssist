@@ -52,7 +52,7 @@ export const INSTELBAAR = {
   mail_dienst: {
     techniek: true, soort: 'keuze', groep: 'Berichten', naam: 'Mails vertrekken via', standaard: 'resend',
     keuzes: ['resend', 'cloudflare'], namen: ['Resend', 'Cloudflare, met Resend als reserve'],
-    uitleg: 'Cloudflare vraagt het betalende plan van Workers. De stappen staan in de README bij "Mails via Cloudflare". Zolang die niet gezet zijn, vertrekt alles via Resend.',
+    uitleg: 'Cloudflare vraagt het betalende plan van Workers. Zolang de stappen niet gezet zijn, vertrekt alles via Resend.', stappen: 'cloudflaremail',
   },
   // Het eigen account bij de bond (0.73.0, src/routes/bondaccount.js).
   bond_account: {
@@ -164,7 +164,7 @@ export async function instellingBewaren(ctx) {
   }
 
   if (sleutel === 'mail_dienst' && waarde === 'cloudflare' && !ctx.env?.MAIL) {
-    return fout(400, 'de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen in de README');
+    return fout(400, 'de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen');
   }
 
   if (def.soort === 'getal' && !(/^\d{1,6}$/.test(waarde) && Number(waarde) >= def.van && Number(waarde) <= def.tot)) {

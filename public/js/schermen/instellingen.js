@@ -2,7 +2,7 @@
 
 import { api } from '../api.js';
 import { laadPrivacy } from './privacy.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, stappen, toon, veilig } from '../hulp.js';
 import { pasHuisstijlToe } from '../huisstijl.js';
 
 const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -19,7 +19,7 @@ function dagMaandHtml(sleutel, naam, waarde) {
 
 /** Eén instelling: de naam, het veld, en wat uitleg waar het nodig is. */
 function instellingHtml(sleutel, def) {
-  const uitleg = def.uitleg ? `<span class="klein">${veilig(def.uitleg)}</span>` : '';
+  const uitleg = def.uitleg ? `<span class="klein">${veilig(def.uitleg)}${def.stappen ? ` ${stappen(def.stappen)}` : ''}</span>` : '';
   const naam = veilig(def.naam);
   if (def.soort === 'vlag') {
     return `<label class="vinkje"><input type="checkbox" data-sleutel="${sleutel}" ${def.waarde === '1' ? 'checked' : ''}> ${naam}</label>${uitleg}`;
@@ -35,7 +35,7 @@ function instellingHtml(sleutel, def) {
       .map((k, i) => `<option value="${veilig(k)}" ${k === def.waarde ? 'selected' : ''}>${veilig(def.namen?.[i] ?? k)}</option>`)
       .join('')}</select>`;
   } else if (def.soort === 'kleur') {
-    invoer = `<input type="color" data-sleutel="${sleutel}" value="${veilig(def.waarde || '#000000')}">`;
+    invoer = `<input type="color" data-sleutel="${sleutel}" value="${veilig(def.waarde || '#000000')}">${def.waarde ? '' : '<span class="klein">nu de standaard van de app</span>'}`;
   } else if (def.soort === 'getal') {
     invoer = `<input type="number" inputmode="numeric" min="${Number(def.van)}" max="${Number(def.tot)}" data-sleutel="${sleutel}" value="${veilig(def.waarde)}">`;
   } else {

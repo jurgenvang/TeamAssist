@@ -94,7 +94,9 @@
   @media (max-width: 30rem) { .topbalk-logo { display: none; } }
   .topbalk-merk { display: flex; flex-direction: column; gap: .08rem; min-width: 0; }
   .merk {
-    font-size: 1.15rem;
+    margin: 0;
+    flex-wrap: wrap;
+    font-size: min(1.15rem, 7vw);
     font-weight: 700;
     letter-spacing: -.02em;
     display: flex;
@@ -126,7 +128,8 @@
      eigen dingen verwachten. Het pijltje zegt dat er iets openklapt. */
   /* Een lange naam breekt zelf af; ze duwt de clubnaam niet meer in drie
      regels (0.46.1). */
-  .topbalk-merk { flex-shrink: 0; }
+  /* Met tekst op 200 % duwde de appnaam de naamknop uit beeld (S75, 0.97.0): nooit meer dan zes tiende. */
+  .topbalk-merk { flex-shrink: 0; max-width: 60%; }
   .topbalk-ik { position: relative; margin-left: auto; min-width: 0; }
   /* Eén regel (0.93.0): een lange naam over drie regels maakte de balk een derde hoger. */
   .topbalk-ik-knop { max-width: 100%; }
@@ -147,6 +150,8 @@
     gap: .4rem;
   }
   .topbalk-ik-knop:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  /* Het bolletje staat rechtsboven: het pijltje dan onderaan, anders zit het eronder (S75, 0.97.0). */
+  .topbalk-ik:has(.berichtenbadge:not([hidden])) .topbalk-ik-knop::after { align-self: flex-end; }
   .topbalk-ik-knop::after { content: '⌄'; font-size: .95em; line-height: 1; transition: transform .15s ease; }
   .topbalk-ik-knop[aria-expanded="true"]::after { transform: rotate(180deg); }
   .topbalk-ik-knop > span { display: block; text-align: right; }
@@ -393,9 +398,9 @@
     [data-modus="systeem"] input[type=date], [data-modus="systeem"] input[type=time] { color-scheme: dark; }
   }
 
-  input[type=color] {
-    width: 2.6rem;
-    height: 2.2rem;
+  .veld input[type=color], input[type=color] {
+    width: 4rem;
+    height: 44px;
     padding: 0;
     border: 1px solid var(--lijn);
     border-radius: var(--radius);
@@ -588,15 +593,15 @@ details.deel > summary { padding: .5rem 0; }
   align-items: flex-start;
   gap: .7rem;
   flex-wrap: wrap;
-  background: #fdf4e0;
-  color: #17191c;
-  border: 1px solid #f0dcae;
+  background: var(--amber-zacht);
+  color: var(--inkt);
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
   border-radius: var(--radius);
   padding: .7rem .9rem;
   margin: 0 0 1rem;
   font-size: .92rem;
 }
-.mededeling a { color: #8a5d00; font-weight: 600; }
+.mededeling a { color: var(--amber-tekst); font-weight: 600; }
 .sluit-klein {
   margin-left: auto;
   background: none;
@@ -716,7 +721,7 @@ textarea {
 .forfait-label { display: inline-block; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
   color: var(--rood-tekst); background: var(--rood-zacht); border-radius: 4px; padding: .08rem .35rem; margin-left: .35rem; }
 .wed-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; font-size: .82rem; color: var(--gedempt); margin-top: .15rem; }
-.wed-meta a { color: inherit; }
+.wed-meta a, .wed-meta .deelknop { color: inherit; }
 .wed-meta .blad { text-decoration: none; border-bottom: 1px solid var(--lijn); font-size: .78rem; }
 .cat { font-size: .68rem; font-weight: 700; letter-spacing: .04em; padding: .1rem .3rem; border-radius: 4px; background: var(--vlak); border: 1px solid var(--lijn); }
 .thuisuit { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
@@ -799,7 +804,8 @@ ul.lijst li.fout b { color: var(--accent); }
 .vrije-taken { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--lijn); }
 .vrije-taken button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
 .keuze { flex: 1; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
-  border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); }
+  border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); white-space: nowrap; }
+[data-samen] { display: inline-block; }
 .keuze[data-keuze="ja"][aria-pressed="true"] { background: var(--groen-zacht); border-color: var(--groen); color: var(--groen-tekst); }
 .keuze[data-keuze="nee"][aria-pressed="true"] { background: var(--rood-zacht); border-color: var(--rood); color: var(--rood-tekst); }
 .keuze:disabled { opacity: .5; }
@@ -826,8 +832,6 @@ ul.lijst li.fout b { color: var(--accent); }
 .merk-wacht { background: none; color: var(--amber-tekst); border: 1px solid currentColor; }
 .gaat-niet-door { color: var(--gedempt); margin: .4rem 0 0; font-size: .84rem; }
 .verplaatst { color: var(--amber-tekst); margin: .4rem 0 0; font-size: .84rem; font-weight: 600; }
-[data-modus="donker"] .verplaatst { color: var(--inkt); }
-@media (prefers-color-scheme: dark) { [data-modus="systeem"] .verplaatst { color: var(--inkt); } }
 .vinkregel { display: flex; align-items: center; gap: .5rem; }
 .vinkregel input { width: auto; margin: 0; }
 /* Een training afgelasten of verplaatsen, onder haar eigen kaart (0.56.0). */
@@ -922,10 +926,17 @@ ul.namen li { padding: .15rem 0; break-inside: avoid; }
 .handleiding h1 { font-size: 1.4rem; margin: 1.5rem 0 .4rem; }
 .handleiding h2 { font-size: 1.15rem; margin: 2.4rem 0 .5rem; padding-top: .8rem; border-top: 1px solid var(--lijn); scroll-margin-top: 5rem; }
 .handleiding h3 { font-size: .98rem; margin: 1.3rem 0 .3rem; color: var(--inkt); }
+.handleiding .hoofdstuk { margin: 0; border-top: 1px solid var(--lijn); }
+.handleiding .hoofdstuk > summary, .handleiding .stuk > summary { min-height: 44px; padding: .7rem 0; list-style-position: inside; margin-left: 0; }
+.handleiding .stuk { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--lijn); }
+.handleiding .stuk:last-child { margin-bottom: 1rem; }
+.handleiding summary h2, .handleiding summary h3 { display: inline; margin: 0; padding: 0; border: 0; }
+.handleidingzoek { margin: 1.2rem 0; }
 .handleiding p, .handleiding ul, .handleiding ol { margin: .5rem 0; }
 .handleiding li { margin: .25rem 0; }
 .handleiding main a { color: var(--inkt); }
-.handleiding td, .handleiding th { vertical-align: top; overflow-wrap: anywhere; }
+.handleiding td, .handleiding th { vertical-align: top; overflow-wrap: break-word; }
+.handleiding main > button { margin-top: 1rem; }
 /* Het platformbeheer (0.86.0). */
 .platformclub { padding: .9rem 1rem; margin: .6rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); }
 .platformclub h3 { margin: 0; color: var(--inkt); }
@@ -1122,7 +1133,7 @@ section.paneel details.toevoegen { border-top: 0; }
 .zaaldag .uur { font-weight: 600; }
 
 /* Kiezen tussen twee of drie weergaven van hetzelfde (0.88.0) */
-.keuzeknoppen { display: inline-flex; margin: .5rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
+.keuzeknoppen { display: inline-flex; flex-wrap: wrap; margin: .5rem 0; border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
 .keuzeknoppen button { margin: 0; border: 0; border-radius: 0; background: var(--achtergrond); color: var(--inkt); font-weight: 400; min-height: 44px; }
 .keuzeknoppen button + button { border-left: 1px solid var(--lijn); }
 .keuzeknoppen button[aria-pressed="true"] { background: var(--vlak); font-weight: 600; box-shadow: inset 0 -3px var(--accent); }
@@ -1352,7 +1363,7 @@ body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
 /* Met een duim (0.93.0): een zaal, een wedstrijdblad of 'Probleem melden' was amper 16 pixels hoog. */
 @media (max-width: 40rem), (pointer: coarse) {
   .wed-meta { gap: 0 .7rem; }
-  .wed-meta a { display: inline-flex; align-items: center; min-height: 36px; }
+  .wed-meta a, .wed-meta .deelknop { display: inline-flex; align-items: center; min-height: 36px; }
   .wed-meta .blad { border: 0; text-decoration: underline; text-underline-offset: 2px; }
   .vast-knoppen { gap: 0 1.1rem; }
   .kaartmeer > summary { display: inline-flex; align-items: center; min-height: 40px; }
@@ -1444,3 +1455,4 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 .aanvulkeuze { display: flex; align-items: center; gap: .5rem; margin: 0 0 .5rem; }
 .aanvulkeuze > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .aanvulkeuze button[aria-pressed="true"] { font-weight: 600; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#cluboverzichtlijst > button + button { margin-top: .5rem; }

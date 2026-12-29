@@ -10,5 +10,9 @@
     { "src": "/icoon/icoon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icoon/icoon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icoon/icoon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mijn berichten", "url": "/?open=berichten", "icons": [{ "src": "/icoon/icoon-192.png", "sizes": "192x192" }] },
+    { "name": "Mijn gegevens", "url": "/?open=gegevens", "icons": [{ "src": "/icoon/icoon-192.png", "sizes": "192x192" }] }
   ]
 }

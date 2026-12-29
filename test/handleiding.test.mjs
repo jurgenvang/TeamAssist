@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { GROEPEN, TABBLADEN } from '../public/js/navigatie.js';
+import { handleidingAdres, hoofdstukkenVoor, zoeker } from '../public/js/handleiding-delen.js';
 
 const lees = (pad) => readFileSync(new URL(`../public/${pad}`, import.meta.url), 'utf8');
 const plat = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
@@ -46,6 +47,22 @@ test('elke verwijzing binnen de pagina komt ergens uit', () => {
   assert.ok(doelen.length >= 9);
   for (const d of doelen) assert.ok(handleiding.includes(`id="${d}"`), d);
   for (const [, id] of handleiding.matchAll(/<h2 id="([^"]+)"/g)) assert.ok(doelen.includes(id), `${id} staat niet in de inhoud`);
+});
+
+test('per rol: elk hoofdstuk hoort bij iemand, en wat voor iedereen is staat er altijd (S76)', () => {
+  const alle = [...handleiding.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(handleidingAdres(['mij', 'mijnclub']), '/handleiding.html?voor=speler');
+  assert.equal(handleidingAdres(['mij', 'ploegen', 'vergoedingen', 'cijfers']), '/handleiding.html?voor=speler,begeleiding,vergoedingen');
+  const voor = (tabs) => hoofdstukkenVoor(new URL(handleidingAdres(tabs), 'https://x').searchParams.get('voor'), alle);
+  assert.deepEqual(voor(['mij']), ['beginnen', 'iedereen', 'speler', 'problemen']);
+  assert.deepEqual(voor(TABBLADEN.map((t) => t.id)), alle, 'wie alles heeft, mist geen enkel hoofdstuk');
+  assert.deepEqual([hoofdstukkenVoor(null, alle), hoofdstukkenVoor('onzin', alle)], [alle, alle]);
+});
+
+test('zoeken: elk woord moet er staan, zonder te letten op hoofdletters of accenten', () => {
+  const klopt = zoeker('Één  CODE');
+  assert.deepEqual([klopt('Je krijgt een code'), klopt('Je krijgt een mail')], [true, false]);
+  assert.equal(zoeker(' a '), null);
 });
 
 test('te openen vanuit het naammenu', () => {

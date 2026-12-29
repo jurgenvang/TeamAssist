@@ -1952,4 +1952,8 @@ Van de club|Du club|From the club
 Voor coaches en ploegverantwoordelijken|Pour les coachs et les responsables d'équipe|For coaches and team managers
 Vertrouwelijk: je belt of mailt rechtstreeks. De beheerders zien dit niet.|Confidentiel : tu appelles ou écris directement. Les gestionnaires ne voient rien.|Confidential: you call or email directly. The admins do not see this.
 Bij wie kan je terecht?|À qui peux-tu t'adresser ?|Who can you turn to?
+Knoppen|Boutons|Buttons
+Deze activiteit delen|Partager cette activité|Share this activity
+delen|partager|share
+gekopieerd|copié|copied
 `;

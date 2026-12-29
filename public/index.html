@@ -22,6 +22,8 @@
 <link rel="modulepreload" href="/js/schermen/lidkaart.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
 <link rel="modulepreload" href="/js/schermen/documenten.js">
+<link rel="modulepreload" href="/js/delen.js">
+<link rel="modulepreload" href="/js/handleiding-delen.js">
 <link rel="modulepreload" href="/js/schermen/melden.js">
 <link rel="modulepreload" href="/js/schermen/meelezen.js">
 <link rel="modulepreload" href="/js/schermen/voorkeuren.js">
@@ -41,11 +43,13 @@
 <link rel="modulepreload" href="/js/schermen/aanmelden.js">
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
 <link rel="modulepreload" href="/js/offline.js">
+<link rel="modulepreload" href="/js/teller.js">
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
 <link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
+<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
@@ -53,7 +57,6 @@
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
-<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/schermen/meekijken.js">
 <link rel="modulepreload" href="/js/schermen/vergoeding-coaches.js">
 <link rel="modulepreload" href="/js/afspraak.js">
@@ -76,7 +79,7 @@
   <div class="topbalk-rij">
     <img id="clublogo" class="topbalk-logo" alt="" hidden>
     <div class="topbalk-merk">
-      <div class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></div>
+      <h1 class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></h1>
       <div class="merk-club" id="clubnaam" translate="no"></div>
     </div>
     <div class="topbalk-ik" id="topbalkik" hidden>
@@ -432,7 +435,7 @@
 
         <p class="melding" id="ploegenleeg" hidden>Je begeleidt dit seizoen geen enkele ploeg.</p>
         <table>
-          <thead><tr><th class="enkel-beheer">Volgen</th><th>Categorie</th><th>Ploeg</th><th></th></tr></thead>
+          <thead><tr><th class="enkel-beheer">Volgen</th><th>Categorie</th><th>Ploeg</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
           <tbody id="ploegenlijf"></tbody>
         </table>
 
@@ -555,7 +558,7 @@
           </form>
           <p class="klein" id="geenreeksen" hidden>Er zijn nog geen vaste trainingsuren.</p>
           <table class="stapel">
-            <thead><tr><th>Uur</th><th>Locatie</th><th>Periode</th><th></th><th></th></tr></thead>
+            <thead><tr><th>Uur</th><th>Locatie</th><th>Periode</th><th><span class="alleen-lezer">Knoppen</span></th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
             <tbody id="reeksenlijf"></tbody>
           </table>
           <form class="enkel-beheer">
@@ -617,7 +620,7 @@
             iemand aanduiden of een taak weer vrijmaken; die persoon krijgt bericht.
           </p>
           <table>
-            <thead><tr><th>Taak</th><th>Wie</th><th></th></tr></thead>
+            <thead><tr><th>Taak</th><th>Wie</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
             <tbody id="taaklijf"></tbody>
           </table>
           <div id="taakmelding" class="melding" hidden></div>
@@ -967,7 +970,7 @@
         </form>
         <div id="sluitingmelding" class="melding" role="status" hidden></div>
         <table>
-          <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th><th></th></tr></thead>
+          <thead><tr><th>Zaal</th><th>Periode</th><th>Reden</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
           <tbody id="sluitingenlijf"></tbody>
         </table>
       </details>
@@ -1028,7 +1031,7 @@
             <button type="button" class="stil" id="startinvullen">Overal invullen</button>
           </form>
           <table class="stapel">
-            <thead><tr><th>Ploeg</th><th>Eerste dag</th><th></th></tr></thead>
+            <thead><tr><th>Ploeg</th><th>Eerste dag</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
             <tbody id="startlijf"></tbody>
           </table>
           <form><button type="button" id="startbewaren">Nakijken en bewaren</button></form>
@@ -1039,7 +1042,7 @@
       <details open data-recht="trainingen.plannen">
         <summary>Schoolvakanties en examens</summary>
         <table>
-          <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th></th></tr></thead>
+          <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
           <tbody id="periodeslijf"></tbody>
         </table>
         <form>
@@ -1181,7 +1184,7 @@
         <p class="klein">Alle thuiswedstrijden van één dag, met uur, zaal, officials en taken. Er staan namen op: laat het blad niet rondslingeren.</p>
         <label class="veld"><span>Dag</span><select id="thuisdagkeuze"></select></label>
         <button type="button" class="stil" id="thuisdagafdrukken" hidden>Afdrukken</button>
-        <div id="thuisdagblad" class="tabelvak"></div>
+        <div id="thuisdagblad" class="tabelvak" tabindex="0" role="region" aria-label="Het blad van de thuisdag"></div>
       </details>
 
       <details data-recht="wedstrijden.beheren">
@@ -1229,7 +1232,7 @@
         <summary>Woensdaglijst van de bond</summary>
         <p class="klein">
           De lijsten die de laatste weken binnenkwamen. Staat er niets, dan bereikt de mail van de
-          bond de app niet (Email Routing, zie de README).
+          bond de app niet. <a href="https://github.com/jurgenvang/TeamAssist#de-woensdaglijst-van-de-bond-sinds-0340" target="_blank" rel="noopener">Zo stel je dat in</a>
         </p>
         <div id="woensdaglijststatus"></div>
       </details>

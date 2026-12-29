@@ -14,6 +14,8 @@ import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondle
 import { toonLidkaart } from './schermen/lidkaart.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
+import { koppelDelen } from './delen.js';
+import { handleidingAdres } from './handleiding-delen.js';
 import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
@@ -163,12 +165,20 @@ function toonApp(gegevens) {
     haalWerk().then((werkschermen) => werkschermen.toonPersoon(fiche));
   }
 
+  // De handleiding opent met de hoofdstukken van je eigen rol (S76, 0.97.0).
+  el('naammenu-handleiding').href = handleidingAdres(zichtbareTabbladen(rechten, navigatie.extra).map((x) => x.id));
+
   // Aangekomen via een tik op een melding, terwijl de app nog niet openstond
   // (sw.js opent dan /?open=berichten). De URL daarna opkuisen, zodat een
   // herlaadbeurt niet opnieuw naar de berichten springt.
   if (new URLSearchParams(location.search).get('open') === 'berichten') {
     history.replaceState(history.state, '', location.pathname);
     toonBerichten();
+  }
+  // De tweede snelkoppeling op het icoon (manifest.json, S75).
+  if (new URLSearchParams(location.search).get('open') === 'gegevens') {
+    history.replaceState(history.state, '', location.pathname);
+    toonMijnGegevens();
   }
 
   // Als laatste: de rondleiding wijkt voor alles wat al openstaat.
@@ -419,6 +429,7 @@ koppelOffline(() => {
   if (document.body.dataset.tab && document.body.dataset.tab !== 'mij') laadScherm(document.body.dataset.tab, navigatie.rechten);
 });
 koppelSchil();
+koppelDelen();
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnVergoeding();

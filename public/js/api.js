@@ -12,6 +12,7 @@ const ALS = 'teamassist.als';
 import {
   configBewaard, configBewaren, magWachten, metWachtrij, mislukt, onthoud, uitGeheugen, uitWacht, wachtrij, wisOffline, zetInWacht,
 } from './offline.js';
+import { zetIcoon } from './teller.js';
 
 export let config = null;
 
@@ -171,6 +172,7 @@ export async function afmelden() {
   }
   wisOffline();
   bewaarAls(null);
+  zetIcoon(0);
 }
 
 /**

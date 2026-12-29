@@ -108,6 +108,15 @@ test('instellen, nakijken, afsluiten: daarna ligt de maand vast', async () => {
   assert.ok(o.open.some((m) => m.maand === VORIGE && m.mag) && o.open.some((m) => m.maand === NU && !m.mag));
 });
 
+test('geen maanden van voor de club ermee begon (S75)', async () => {
+  const z = zetKlaar();
+  z.db._sqlite.exec(`DELETE FROM coach_tarieven; DELETE FROM coach_vast`);
+  const open = async () => (await z.doe(coachOverzicht, 'fin')).body.open.map((m) => m.maand);
+  assert.deepEqual(await open(), [NU]);
+  await z.doe(coachTarieven, 'fin', { vanaf: VORIGE, tarieven: [{ functie: 'hoofd', diploma: 'trainer_a', cent: 1000 }] });
+  assert.deepEqual(await open(), [NU, VORIGE]);
+});
+
 test('de schermen: wat ontbreekt staat er, en namen worden ontsmet', () => {
   const c = { persoon_id: 'a', naam: '<b>X</b>', diploma: null, vast_cent: 1750, totaal: '€ 0', regels: [], ontbreekt: ['diploma'], ploegen: [{ team_guid: 'T1', naam: 'G14 A', functie: 'assistent' }] };
   const staat = { maand: '2026-10', diplomas: { geen: 'Geen diploma', trainer_b: 'Trainer B' }, functies: { hoofd: 'Hoofdcoach', assistent: 'Assistent-coach' }, tarieven: [

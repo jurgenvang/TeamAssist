@@ -23,6 +23,20 @@ export function veilig(waarde) {
     .replace(/"/g, '&quot;');
 }
 
+/**
+ * De stappen om iets buiten de app in te stellen, staan bij de code (S75, 0.97.0). Een link:
+ * 'zie de README' zegt niets aan wie de club beheert. test/schermpunten.test.mjs kijkt of elke kop bestaat.
+ */
+export const STAPPEN = {
+  cloudflaremail: 'mails-via-cloudflare-sinds-0930-niet-verplicht',
+  nachtbackup: 'elke-nacht-een-backup-sinds-0880',
+  mailgevolg: 'weten-welke-mails-niet-aankomen-sinds-0880',
+  rijtijd: 'de-rijtijd-naar-een-uitwedstrijd-sinds-0820',
+  woensdaglijst: 'de-woensdaglijst-van-de-bond-sinds-0340',
+};
+export const stappenUrl = (welke) => `https://github.com/jurgenvang/TeamAssist#${STAPPEN[welke]}`;
+export const stappen = (welke, tekst = 'De stappen') => `<a href="${stappenUrl(welke)}" target="_blank" rel="noopener">${tekst}</a>`;
+
 export function datum(waarde) {
   return waarde ?? '';
 }

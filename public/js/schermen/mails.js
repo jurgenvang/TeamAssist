@@ -1,13 +1,13 @@
 // Mails (0.69.0), bij Dagelijks beheer: hoeveel er vertrokken, en wat wacht.
 
 import { api } from '../api.js';
-import { el, veilig } from '../hulp.js';
+import { el, stappen, veilig } from '../hulp.js';
 
 const moment = (t) => new Date(`${t.replace(' ', 'T')}Z`).toLocaleString('nl-BE', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 function misHtml(n) {
   if (!n) return '';
-  if (!n.gevolgd && !n.mails) return '<p class="klein">Of een mail aankomt, volgt de app nog niet op. Hoe je dat aanzet, staat in de README bij <code>RESEND_WEBHOOK_SECRET</code>.</p>';
+  if (!n.gevolgd && !n.mails) return `<p class="klein">Of een mail aankomt, volgt de app nog niet op. ${stappen('mailgevolg', 'Zo zet je dat aan')}</p>`;
   if (!n.mails) return '<p class="klein">In de laatste 30 dagen kwam elke mail aan.</p>';
   return `<p><strong>${n.mails === 1 ? '1 mail kwam' : `${n.mails} mails kwamen`} niet aan</strong> in de laatste 30 dagen, bij ${n.adressen === 1 ? '1 adres' : `${n.adressen} adressen`}. Bij wie, zie je bij Personen, onder 'Wie mist zijn berichten?'.</p>`;
 }

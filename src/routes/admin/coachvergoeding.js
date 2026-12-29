@@ -70,7 +70,13 @@ export async function coachOverzicht({ db }) {
   const dicht = await alle(db.prepare(`SELECT maand, afgesloten_op, totaal_cent, verstuurd_naar FROM coach_maanden ORDER BY maand DESC`));
   const klaar = new Set(dicht.map((m) => m.maand));
   // Het hele lopende seizoen, en de twee maanden ervoor: juni sluit men vaak pas in juli af.
-  const begin = schuifMaand(`${seizoenVanMaand(nu).slice(0, 4)}-07`, -2);
+  // Maar niet van voor de club ermee begon (S75, 0.97.0): die maanden sluit niemand ooit af.
+  const eerste = [
+    ...b.tarieven.map((t) => t.vanaf), ...dicht.map((m) => m.maand),
+    await db.prepare(`SELECT min(vanaf) AS v FROM coach_vast`).first('v'),
+  ].filter(Boolean).sort()[0] ?? nu;
+  const seizoensbegin = schuifMaand(`${seizoenVanMaand(nu).slice(0, 4)}-07`, -2);
+  const begin = eerste > seizoensbegin ? eerste : seizoensbegin;
   const open = [];
   for (let m = nu; m >= begin; m = schuifMaand(m, -1)) if (!klaar.has(m)) open.push({ maand: m, mag: magAfsluiten(m, brusselDatum()).mag });
   return json({

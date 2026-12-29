@@ -19,10 +19,10 @@ export function cijfersHtml(c) {
     ${v ? `<p>Vorig seizoen waren er <strong>${v.vorig}</strong> spelers. Daarvan ${v.bleven === 1 ? 'bleef er' : 'bleven er'} <strong>${v.bleven}</strong>, en er ${v.nieuw === 1 ? 'kwam' : 'kwamen'} er <strong>${v.nieuw}</strong> bij.</p>`
       : '<p class="klein">Van vorig seizoen staan er nog geen ploegen in de app, dus vergelijken kan nog niet.</p>'}
     <h3>Spelers per categorie</h3>
-    <table class="cijfertabel"><thead><tr><th>Categorie</th><th>Ploegen</th><th>Spelers</th><th></th></tr></thead><tbody>${
+    <table class="cijfertabel"><thead><tr><th>Categorie</th><th>Ploegen</th><th>Spelers</th><th aria-hidden="true"></th></tr></thead><tbody>${
       c.categorieen.map((x) => `<tr><td>${veilig(x.categorie)}</td><td>${x.ploegen}</td><td>${x.spelers}</td><td>${balk(x.spelers, meeste)}</td></tr>`).join('') || '<tr><td colspan="4">Nog geen spelers.</td></tr>'}</tbody></table>
     <h3>Trainingen per maand</h3>
-    <table class="cijfertabel"><thead><tr><th>Maand</th><th>Trainingen</th><th>Opkomst</th><th></th></tr></thead><tbody>${
+    <table class="cijfertabel"><thead><tr><th>Maand</th><th>Trainingen</th><th>Opkomst</th><th aria-hidden="true"></th></tr></thead><tbody>${
       c.maanden.map((m) => `<tr><td>${veilig(maandLabel(m.maand))}</td><td>${m.trainingen}</td><td>${m.opkomst === null ? 'niet bijgehouden' : `${m.opkomst}%`}</td><td>${m.opkomst === null ? '' : balk(m.opkomst, 100)}</td></tr>`).join('') || '<tr><td colspan="4">Nog geen trainingen.</td></tr>'}</tbody></table>
     <p class="klein">De opkomst telt enkel wat de coach aanduidde.</p>`;
 }

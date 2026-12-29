@@ -30,6 +30,7 @@ export function activiteitKaart(soort, a, { knop = true, wijzigen = false, nota 
     locatie: soort === 'training' ? a.zaal ?? a.locatie_tekst : a.locatie_tekst,
     blad: soort === 'wedstrijd' && a.wedstrijd_guid ? wedstrijdblad(a.wedstrijd_guid) : null,
     uitslag: a.uitslag,
+    deel: label && !gaatNietDoor(a) && a.bij_bond !== 0,
     toestand: gaatNietDoor(a) || a.bij_bond === 0 ? 'weg' : null,
     inhoud: statusRegel(a) + bond + eigen + (gaatNietDoor(a) || a.bij_bond === 0 ? '' : extra) + notaRegel(a),
     // Eén knop op de kaart, de rest achter Meer (S74, 0.97.0): drie links per kaart lazen als een lijst.

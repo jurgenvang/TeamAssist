@@ -52,7 +52,7 @@ async function laadMaanden() {
     : '<p class="klein">Geen openstaande maanden.</p>';
 
   const afgesloten = b.afgesloten.length
-    ? `<h3>Afgesloten</h3><table><thead><tr><th>Maand</th><th>Officials</th><th>Totaal</th><th></th></tr></thead><tbody>${b.afgesloten
+    ? `<h3>Afgesloten</h3><table><thead><tr><th>Maand</th><th>Officials</th><th>Totaal</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead><tbody>${b.afgesloten
         .map(
           (a) => `<tr><td>${veilig(maandLabel(a.maand))}</td><td>${a.aantal_officials}</td>
             <td>${veilig(a.totaal)}</td><td><button type="button" class="mini" data-staat="${veilig(a.maand)}">bekijk</button></td></tr>`

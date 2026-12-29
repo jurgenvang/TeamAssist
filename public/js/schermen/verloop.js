@@ -58,7 +58,7 @@ export function verloopHtml({ ploeg, tegenstander, thuis, uitslag, verloop }) {
   const stand = `${tot('thuis')}-${tot('uit')}`;
   const officieel = netteUitslag(uitslag);
   const fouten = (p) => (thuis ? [p.fouten_eigen, p.fouten_tegen] : [p.fouten_tegen, p.fouten_eigen]).map(Number).join('-');
-  return `<div class="breedvak"><table class="verlooptabel periodes"><thead><tr><th></th>${perioden.map((p) => `<th title="${periodeNaam(p.nr)}">${p.nr > PERIODEN ? `V${p.nr - PERIODEN}` : p.nr}</th>`).join('')}<th>Totaal</th></tr></thead>
+  return `<div class="breedvak"><table class="verlooptabel periodes"><thead><tr><th><span class="alleen-lezer">Ploeg</span></th>${perioden.map((p) => `<th title="${periodeNaam(p.nr)}">${p.nr > PERIODEN ? `V${p.nr - PERIODEN}` : p.nr}</th>`).join('')}<th>Totaal</th></tr></thead>
       <tbody>${rij(thuis ? ploeg : ander, 'thuis')}${rij(thuis ? ander : ploeg, 'uit')}</tbody></table></div>
     ${officieel && officieel !== stand ? `<p class="klein">Dit verloop komt uit op ${stand}. De officiële uitslag is ${veilig(officieel)}.</p>` : ''}
     <div class="verloopploegen">${spelersTabel(ploeg, eigen)}${spelersTabel(ander, tegen)}</div>

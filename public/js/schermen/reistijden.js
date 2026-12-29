@@ -1,12 +1,12 @@
 // Zaalbeheer: hoe ver zijn de zalen waar we op verplaatsing spelen (0.82.0)?
 
 import { api } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, stappen, toon, veilig } from '../hulp.js';
 
-/** Wat ontbreekt er nog voor de app zelf kan opzoeken? */
+/** Wat ontbreekt er nog voor de app zelf kan opzoeken? Als HTML. */
 export function standTekst({ vertrekplaats, sleutel }) {
   if (!vertrekplaats) return 'Vul eerst de vertrekplaats in bij Configuratie → Instellingen.';
-  return `Vertrekplaats: ${vertrekplaats}.${sleutel ? '' : ' De app kan nog niet zelf opzoeken: daarvoor is een sleutel nodig (zie de README). Zelf invullen kan wel.'}`;
+  return `Vertrekplaats: ${veilig(vertrekplaats)}.${sleutel ? '' : ' De app kan nog niet zelf opzoeken: daarvoor is een sleutel nodig. Zelf invullen kan wel.'}${sleutel ? '' : ` ${stappen('rijtijd', 'Zo vraag je een sleutel')}`}`;
 }
 
 export function lijstHtml(zalen) {
@@ -25,7 +25,7 @@ export async function laadReistijden() {
     toon('reistijdmelding', `Dat lukte niet: ${uit.body?.fout}`, true);
     return;
   }
-  el('reistijdstand').textContent = standTekst(uit.body);
+  el('reistijdstand').innerHTML = standTekst(uit.body);
   el('reistijdopzoeken').disabled = !uit.body.sleutel || !uit.body.vertrekplaats;
   el('reistijdlijst').innerHTML = lijstHtml(uit.body.zalen);
 }

@@ -45,6 +45,7 @@ export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null :
  * @param {string} [k.locatie]    zaal; met een kaartlink
  * @param {string} [k.blad]       URL van het wedstrijdblad
  * @param {string} [k.uitslag]
+ * @param {boolean} [k.deel]      een knop om ploeg, uur en zaal door te sturen
  * @param {string} [k.forfait]    'thuis' | 'uit' | 'beide'
  * @param {boolean} [k.eerst]     dit is het eerste wat komt
  * @param {string} [k.voor]       'Max' of 'jij', in een lijst voor het hele gezin
@@ -58,6 +59,13 @@ export function netteUitslag(ruw) {
   const s = String(ruw ?? '').trim();
   const m = /^(\d+)\s*-\s*(\d+)$/.exec(s);
   return m ? `${Number(m[1])}-${Number(m[2])}` : s || null;
+}
+
+/** Wat 'delen' doorgeeft (C55, 0.97.0): ploeg, uur en zaal. Nooit een naam, ook niet voor wie de kaart is. */
+export function deelTekst(k) {
+  const uitslag = netteUitslag(k.uitslag);
+  const ploegen = !k.tegenstander ? k.ploeg : k.thuis === false ? `${k.tegenstander} – ${k.ploeg}` : `${k.ploeg} – ${k.tegenstander}`;
+  return [`${ploegen}${uitslag ? ` ${uitslag}` : ''}`, `${dagTitel(k.datum)}${k.uur ? ` om ${k.uur}` : ''}`, k.locatie, k.locatie ? kaartlink(k.locatie) : null].filter(Boolean).join('\n');
 }
 
 export function kaart(k) {
@@ -85,6 +93,7 @@ export function kaart(k) {
     plaats,
     k.locatie ? `<a href="${kaartlink(k.locatie)}" target="_blank" rel="noopener noreferrer">${veilig(k.locatie)} ↗</a>` : '',
     k.blad ? `<a class="blad" href="${veilig(k.blad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a>` : '',
+    k.deel ? `<button type="button" class="alslink deelknop" data-deel="${veilig(deelTekst(k))}" aria-label="Deze activiteit delen">delen</button>` : '',
   ].filter(Boolean).join(' ');
   return `<article class="wed"${data}>
     <div class="wed-datum"><span class="dag">${d.dag}</span><span class="nr">${d.nr}</span>${k.uur ? `<span class="uur">${veilig(k.uur)}</span>` : ''}</div>

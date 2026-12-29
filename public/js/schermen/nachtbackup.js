@@ -1,7 +1,7 @@
 // Elke nacht een backup (S25, 0.88.0), bij Configuratie, onder Backup.
 
 import { api, apiBytes } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, stappen, toon, veilig } from '../hulp.js';
 import { MIN_WACHTWOORD } from '../backup.js';
 import { maakSleutel, openNacht, openSleutel } from '../nachtbackup.js';
 import { bewaarBestand, bezigMet, toonVergelijking } from './backup.js';
@@ -11,7 +11,7 @@ const PAD = '/api/admin/backup/nacht';
 const dagTekst = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function nachtHtml(b) {
-  if (!b.opslag) return '<p>Dit staat nog niet aan. Je hebt er een opslagruimte bij Cloudflare voor nodig: de stappen staan in de README, bij „Elke nacht een backup”.</p>';
+  if (!b.opslag) return `<p>Dit staat nog niet aan. Je hebt er een opslagruimte bij Cloudflare voor nodig. ${stappen('nachtbackup')}</p>`;
   if (!b.kenmerk) return '<p><strong>Er is nog geen sleutelbestand.</strong> Zonder maakt de app geen backup.</p>';
   const laatste = b.dagen.find((d) => d.klaar);
   return `<p>${laatste ? `Laatste volledige backup: <strong>${dagTekst(laatste.dag)}</strong>. Er ${b.dagen.length === 1 ? 'staat er 1' : `staan er ${b.dagen.length}`}.` : 'Er is nog geen backup. De eerste komt vannacht.'}</p>

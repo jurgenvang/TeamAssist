@@ -48,6 +48,7 @@ function tekenWedstrijden(gegevens) {
     blad: w.wedstrijdblad,
     uitslag: w.uitslag,
     forfait: w.forfait,
+    deel: !w.forfait,
     toestand: toestandMijnClub(w),
   }));
 }

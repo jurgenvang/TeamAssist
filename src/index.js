@@ -741,7 +741,14 @@ export const maakWorker = (clubs = CLUBS) => ({
 
     if (!url.pathname.startsWith('/api/')) {
       // Alles wat geen API is, is een statisch bestand.
-      return beveilig(await env.ASSETS.fetch(request), { bewaren: true });
+      const bestand = await env.ASSETS.fetch(request);
+      // Een verkeerd of oud adres gaf een lege witte pagina (S75, 0.97.0). Enkel voor wie een
+      // pagina opent: een script of plaatje dat er niet is, krijgt gewoon zijn 404.
+      if (bestand.status === 404 && request.method === 'GET' && (request.headers.get('accept') ?? '').includes('text/html')) {
+        const pagina = await env.ASSETS.fetch(new Request(new URL('/404', url)));
+        if (pagina.ok) return beveilig(new Response(pagina.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }));
+      }
+      return beveilig(bestand, { bewaren: true });
     }
 
     const route = zoekRoute(request.method, url.pathname);

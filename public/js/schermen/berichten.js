@@ -4,6 +4,7 @@
 // van de lijst: zo kan je eerst scannen zonder dat de stipjes verdwijnen.
 
 import { openPaneel, sluitPaneel } from '../paneel.js';
+import { zetIcoon } from '../teller.js';
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 
@@ -24,6 +25,7 @@ function zetTeller(n) {
   badge.textContent = ongelezen > 9 ? '9+' : String(ongelezen);
   badge.hidden = ongelezen === 0;
   badge.setAttribute('aria-label', `${ongelezen} ongelezen bericht${ongelezen === 1 ? '' : 'en'}`);
+  zetIcoon(ongelezen);
 }
 
 export async function ververTeller() {

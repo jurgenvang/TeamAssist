@@ -13,9 +13,9 @@
 // Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.96.0-f4e79e1d';
+const SET = 'schil-0.96.0-cd2f9f8a';
 const BESTANDEN = {
- "/": "b5d6425fec9e982e",
+ "/": "98c206821ad063bf",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -25,16 +25,18 @@ const BESTANDEN = {
  "/js/afspraak.js": "81bdb41167a224a7",
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
- "/js/api.js": "13ca20ee7aee65ba",
- "/js/app.js": "42f409d74c3ab55e",
+ "/js/api.js": "d5b09844c98096e2",
+ "/js/app.js": "31056756756ac599",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
  "/js/contactvelden.js": "a8ff7927095daff1",
- "/js/handleiding.js": "67cd7a59ba88f297",
+ "/js/delen.js": "80e16655e39f1d32",
+ "/js/handleiding-delen.js": "ce1dc53fd51c268a",
+ "/js/handleiding.js": "c06b5b381482d0e8",
  "/js/huisstijl.js": "5031bba6d3935c3c",
- "/js/hulp.js": "4a1b97633b9d9d60",
- "/js/kaart.js": "8bf55da41f807dd9",
+ "/js/hulp.js": "337b75986c5f8173",
+ "/js/kaart.js": "4b6746be266ac3a2",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "eeeeb1087566f19d",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
@@ -50,18 +52,18 @@ const BESTANDEN = {
  "/js/schermen/aanmelden.js": "e1c509d173144b39",
  "/js/schermen/aanmeldingen.js": "a92297e3feeccd78",
  "/js/schermen/aanvullen.js": "0127d968bd02a798",
- "/js/schermen/aanwezigheid-beheer.js": "04f2d432689fd36c",
+ "/js/schermen/aanwezigheid-beheer.js": "8e518d9362dfc388",
  "/js/schermen/activiteiten.js": "7d16a01c11649d6a",
  "/js/schermen/afwezig.js": "3442202f48ec1d0c",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "c074c6e741620d29",
+ "/js/schermen/agenda.js": "6fab63f7310efd9d",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "f118675fb9496dde",
  "/js/schermen/backup.js": "bcb6af1be6c42c5a",
  "/js/schermen/bereik.js": "5f642589595cb585",
- "/js/schermen/berichten.js": "89773db94d3528c3",
+ "/js/schermen/berichten.js": "20e47adf81508624",
  "/js/schermen/bondaccount.js": "b3fc4a448c70ea65",
- "/js/schermen/cijfers.js": "5d3d9908907a4a2e",
+ "/js/schermen/cijfers.js": "2e341b5619e2a374",
  "/js/schermen/clubinfo.js": "5bc65ecd4c158a5a",
  "/js/schermen/cluboverzicht.js": "a02f5b78a0af0ee7",
  "/js/schermen/diagnose.js": "a74e9c27f59fc569",
@@ -70,12 +72,12 @@ const BESTANDEN = {
  "/js/schermen/gezin.js": "68489e43f1238e71",
  "/js/schermen/herinner.js": "e224a86b7d4e3dbd",
  "/js/schermen/indeling.js": "ec747e95ab18034c",
- "/js/schermen/instellingen.js": "6d05dab457cc16c5",
+ "/js/schermen/instellingen.js": "fcd57fb1454c8112",
  "/js/schermen/ledenbestand.js": "1a37d0b26f48c5a5",
  "/js/schermen/ledentoewijzen.js": "54f86bc80f35b9b7",
  "/js/schermen/lidkaart.js": "a6ddbdfa6c399474",
  "/js/schermen/logboek.js": "e789e9b6380b4aad",
- "/js/schermen/mails.js": "464540f20a54ced9",
+ "/js/schermen/mails.js": "ab23b52b98b7f93f",
  "/js/schermen/mededeling-beheer.js": "41d78c57563629fe",
  "/js/schermen/meekijken.js": "fb01cf50d6e42d49",
  "/js/schermen/meelezen.js": "a9c756129d863216",
@@ -84,9 +86,9 @@ const BESTANDEN = {
  "/js/schermen/mijn-gegevens.js": "dab0a873f9b819dc",
  "/js/schermen/mijn-ploegen.js": "ee9b67f5b0070ec0",
  "/js/schermen/mijn-vergoeding.js": "efb550db0a939acd",
- "/js/schermen/mijnclub.js": "8dca4ccdfa86baa3",
+ "/js/schermen/mijnclub.js": "f21d212db8c5274f",
  "/js/schermen/modules.js": "d9ff784b55543775",
- "/js/schermen/nachtbackup.js": "2f5543caf1fd3013",
+ "/js/schermen/nachtbackup.js": "b2a6da735aad3a85",
  "/js/schermen/nota.js": "143c6ff4494cea66",
  "/js/schermen/officials-beheer.js": "cee7c13222167def",
  "/js/schermen/officials-voorkeuren.js": "805931d9d28a21a3",
@@ -101,7 +103,7 @@ const BESTANDEN = {
  "/js/schermen/ploegen.js": "09b46fe7a3a01f14",
  "/js/schermen/privacy.js": "b99cb0dfcc8034bf",
  "/js/schermen/regio.js": "209a50d04953f6cd",
- "/js/schermen/reistijden.js": "91c5b7a89826c742",
+ "/js/schermen/reistijden.js": "f094548ab403f1cd",
  "/js/schermen/rollen.js": "51b383465d2b12b3",
  "/js/schermen/rondleiding.js": "daba605b6f0777bc",
  "/js/schermen/samenvoegen.js": "d74b18cf182a53c4",
@@ -114,8 +116,8 @@ const BESTANDEN = {
  "/js/schermen/trainingen.js": "1531c4fbe75f62be",
  "/js/schermen/trainingsstart.js": "8979fe47f6114b6d",
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
- "/js/schermen/vergoedingen-club.js": "de701d3a3c3433cd",
- "/js/schermen/verloop.js": "cab036becca98540",
+ "/js/schermen/vergoedingen-club.js": "5b85d9433b5f8d0b",
+ "/js/schermen/verloop.js": "773b87992c1ccfa8",
  "/js/schermen/vervoer.js": "013165956570dd49",
  "/js/schermen/voorkeuren.js": "34dcc3f92ff98927",
  "/js/schermen/website.js": "f768b979d4b26280",
@@ -125,15 +127,16 @@ const BESTANDEN = {
  "/js/schermen/zaalweek.js": "debc6e1c30d713b0",
  "/js/schil.js": "23fdaf6ed33a6f02",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "3d90e44513c85a8b",
+ "/js/talen.js": "0921aff736cadb63",
+ "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/vertaal.js": "9ddb97019debd26b",
  "/js/vraag.js": "59d87d0c9853a0cb",
  "/js/wedstrijden-tekst.js": "c85b51983c83839b",
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "e5a5bdaa358f77af",
- "/manifest.json": "91d4c76660b44741",
- "/stijl.css": "a83207590c65a31f"
+ "/manifest.json": "b96c2bba806a6296",
+ "/stijl.css": "ed6c7bcd90da7a2f"
 };
 // bestanden:einde
 
@@ -212,6 +215,19 @@ self.addEventListener('message', (event) => {
   else if (soort === 'wis') event.waitUntil(caches.delete(SET));
 });
 
+// Het cijfer op het icoon (C54, 0.97.0; zie js/teller.js). De app legt de juiste stand
+// klaar; zolang ze dicht is, telt elke melding er één bij.
+async function telBij() {
+  try {
+    const bak = await caches.open('teller');
+    const n = (Number(await (await bak.match('/teller'))?.text()) || 0) + 1;
+    await bak.put('/teller', new Response(String(n)));
+    await self.navigator.setAppBadge?.(n);
+  } catch {
+    // Geen cijfer is geen reden om de melding zelf niet te tonen.
+  }
+}
+
 self.addEventListener('push', (event) => {
   let gegevens = { titel: 'TeamAssist', tekst: '' };
   try {
@@ -230,6 +246,7 @@ self.addEventListener('push', (event) => {
         // banner, en een ongelezen bericht was dan weg (0.77.1).
         icon: '/icoon/icoon-192.png',
       }),
+      telBij(),
       // Staat de app al open, dan hoeft het bolletje niet te wachten tot de
       // volgende verversing.
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((vensters) => {
