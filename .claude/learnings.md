@@ -387,3 +387,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een mailprogramma opent links vooraf.** Een link die meteen aanmeldt, is dan al op of meldt een ander aan. Vraag een klik als de link niet in dezelfde browser gevraagd werd (0.96.0).
 - **De afzender van een mail bewijst niets.** Cloudflare zet zijn oordeel in `Authentication-Results`; enkel de bovenste daarvan is van Cloudflare zelf (0.96.0).
 - **GitHub draait de tests vanuit `test/`**, met `npm test`. Een test die `src` of `.github` zoekt vanaf de huidige map, slaagt hier en faalt daar. Vertrek van `import.meta.url` (0.96.0).
+- **De handleiding blijft één gewone pagina.** `handleiding.js` klapt ze in, `handleiding-delen.js` kiest de hoofdstukken per tabblad. Een nieuw beheertabblad hoort in `BIJ_TAB`, anders mist wie enkel dat tabblad heeft zijn hoofdstuk (0.97.0).
+- **Een service worker heeft geen `localStorage`.** Het aantal ongelezen berichten staat in de cache `teller`, zodat een melding het cijfer op het icoon kan verhogen als de app dicht is (0.97.0).
+- **`nazicht.mjs` haalt `HTMLDialogElement` weg** en weigert browservragen. Wil een stap bevestigen, zet dan `VENSTER=1` of vang `dialog` zelf op (0.97.0).
+- **Knoppen met `white-space: nowrap` in een rij zonder `flex-wrap` duwen de pagina breder** zodra iemand zijn tekst vergroot. Meet op 200 % (0.97.0).
