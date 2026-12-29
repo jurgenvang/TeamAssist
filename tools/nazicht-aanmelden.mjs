@@ -147,7 +147,25 @@ export async function aanmelden({ b, opties, uit, mis }) {
   klopt('toestellen na afmelden', await tab.$$eval('#toestellenlijst li', (x) => x.length), 1);
   await q.reload(); await q.waitForSelector('#aanmelden:not([hidden])', { timeout: 5000 }).catch(() => mis('aanmelden: het afgemelde toestel is nog binnen'));
 
-  console.log(`  aanmelden: ${mails.length} mails, met een code en met een link binnen als ${await tab.$eval('#topbalknaam', (x) => x.textContent)}, en één toestel afgemeld`);
+  // --- Face ID of vingerafdruk (C61, 0.98.0): Chromium speelt het toestel, met echte handtekeningen ---
+  const wa = await tab.context().newCDPSession(tab); await wa.send('WebAuthn.enable');
+  const { authenticatorId } = await wa.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await tab.click('#sleuteldeel summary'); await tab.click('#sleutelnieuw'); await tab.waitForSelector('#sleutellijst li');
+  klopt('Face ID instellen', /^Ingesteld\./.test(await tab.$eval('#sleutelmelding', (x) => x.textContent)), true);
+  await tab.locator('#sleuteldeel').scrollIntoViewIfNeeded(); await tab.waitForTimeout(300); await tab.screenshot({ path: `${uit}/aanmelden-10-faceid.png` });
+  await tab.click('#sleutelnieuw'); await tab.waitForFunction(() => /al ingesteld/.test(document.getElementById('sleutelmelding').textContent), null, { timeout: 5000 }).catch(() => mis('aanmelden: een tweede keer op hetzelfde toestel instellen'));
+  const buiten = async () => { await tab.evaluate(() => fetch('/api/sessie/stop', { method: 'POST' })); await tab.goto(adres); await tab.waitForSelector('#sleutelvak:not([hidden])'); };
+  await buiten(); klopt('de knop staat bovenaan', await tab.evaluate(() => document.getElementById('aanmeldstap1').firstElementChild.id), 'sleutelvak');
+  await tab.waitForTimeout(200); await tab.screenshot({ path: `${uit}/aanmelden-11-sleutel-gekend.png`, fullPage: true });
+  await tab.click('#sleutelknop'); await tab.waitForSelector('#app:not([hidden])', { timeout: 8000 });
+  // Op een toestel waar het nog nooit lukte, staat ze eronder. En wie annuleert, krijgt een gewone zin.
+  await tab.evaluate(() => localStorage.removeItem('teamassist.sleutel')); await buiten(); await tab.waitForTimeout(200); await tab.screenshot({ path: `${uit}/aanmelden-12-sleutel-onder.png`, fullPage: true });
+  await wa.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false }); await tab.click('#sleutelknop'); await tab.waitForSelector('#aanmeldmelding:not([hidden])');
+  klopt('geannuleerd', /^Niet aangemeld\./.test(await tab.$eval('#aanmeldmelding', (x) => x.textContent)), true);
+  await wa.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true }); db._sqlite.exec('DELETE FROM passkeys'); await tab.click('#sleutelknop');
+  await tab.waitForFunction(() => /niet meer ingesteld/.test(document.getElementById('aanmeldmelding').textContent), null, { timeout: 5000 }).catch(() => mis('aanmelden: een sleutel die niet meer bestaat'));
+
+  console.log(`  aanmelden: ${mails.length} mails, met een code en met een link binnen, met Face ID binnen, en één toestel afgemeld`);
   for (const x of [een, pc, ander]) await x.c.close();
   dicht();
 }

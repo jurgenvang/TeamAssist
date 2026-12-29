@@ -23,6 +23,10 @@ export async function toestellenTonen({ db, persoon, sessie }) {
 export async function toestelAfmelden({ db, persoon, sessie, request }) {
   const { id, andere } = (await leesJson(request)) ?? {};
   if (andere !== true && typeof id !== 'string') return fout(400, 'welk toestel?');
+  // Diende daar Face ID of een vingerafdruk (0.98.0), dan mag ook dat er niet meer binnen.
+  await (andere === true
+    ? db.prepare(`DELETE FROM passkeys WHERE persoon_id = ?1 AND sessie_id IN (SELECT id FROM sessies WHERE persoon_id = ?1 AND id <> ?2)`).bind(persoon.id, sessie ?? '')
+    : db.prepare(`DELETE FROM passkeys WHERE persoon_id = ?1 AND sessie_id = ?2`).bind(persoon.id, id)).run();
   const weg = andere === true
     ? await sluitSessies(db, 'persoon_id = ? AND id <> ?', persoon.id, sessie ?? '')
     : await sluitSessies(db, 'persoon_id = ? AND id = ?', persoon.id, id);

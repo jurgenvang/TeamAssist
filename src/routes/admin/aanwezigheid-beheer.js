@@ -2,6 +2,7 @@
 // vaststellen, iemand vooraf uitsluiten, en een selectie samenstellen en
 // publiceren.
 
+import { leeftijdVan } from '../../lib/categorie.js';
 import { afspraakTekst } from '../../../public/js/afspraak.js';
 import { afspraken } from '../../lib/reistijd.js';
 import { json, fout, leesJson } from '../../lib/http.js';
@@ -134,15 +135,18 @@ export async function aanwezigheidTonen(ctx) {
     .all();
 
   let selectie = null;
+  let slang = false;
   if (soort === 'wedstrijd') {
     const wed = await db
       .prepare(`SELECT selectie_gepubliceerd FROM wedstrijden WHERE id = ?`)
       .bind(activiteitId)
       .first();
     const team = await db
-      .prepare(`SELECT selectie_aan FROM teams WHERE guid = ? AND seizoen = ?`)
+      .prepare(`SELECT selectie_aan, categorie FROM teams WHERE guid = ? AND seizoen = ?`)
       .bind(activiteit.team_guid, activiteit.seizoen)
       .first();
+    // Bij de U10 bepaalt het slangensysteem van de bond wie speelt (C56, 0.98.0).
+    slang = leeftijdVan(team?.categorie) === 10 && magBijActiviteit(ctx, 'team.selectie.beheren', activiteit);
     if (team?.selectie_aan) {
       const rijen = await db
         .prepare(`SELECT persoon_id FROM wedstrijdselecties WHERE wedstrijd_id = ?`)
@@ -165,7 +169,7 @@ export async function aanwezigheidTonen(ctx) {
     selectie: magBijActiviteit(ctx, 'team.selectie.beheren', activiteit),
   };
   const herinneren = magBijActiviteit(ctx, 'team.bericht.sturen', activiteit) ? (await teHerinneren(db, soort, activiteit.id)).wie.length : 0;
-  return json({ spelers: spelers.results ?? [], selectie, mag, herinneren, iedereen: mag.vaststellen && kanIedereen(activiteit) === null });
+  return json({ spelers: spelers.results ?? [], selectie, slang, mag, herinneren, iedereen: mag.vaststellen && kanIedereen(activiteit) === null });
 }
 
 /** Kan 'iedereen aanwezig' hier? null = ja, anders waarom niet. */

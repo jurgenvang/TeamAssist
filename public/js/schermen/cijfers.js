@@ -11,6 +11,21 @@ let laatst = null;
 const tegel = (n, tekst) => `<div class="tegel"><b>${n}</b><span>${tekst}</span></div>`;
 const balk = (n, max) => `<progress class="cijferbalk" max="${Math.max(max, 1)}" value="${n ?? 0}" aria-hidden="true"></progress>`;
 
+const DIPLOMA = { trainer_a: 'Trainer A', trainer_b: 'Trainer B', instructeur_b: 'Instructeur B', initiator: 'Initiator', geen: 'Geen diploma', onbekend: 'Niet ingevuld' };
+
+/** Wat de bond elk jaar vraagt voor Give & Go (C57, 0.98.0). */
+export function giveEnGoHtml(g) {
+  const rij = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  const week = (n) => (n === null ? 'nog geen trainingen' : `${String(n).replace('.', ',')}${n < 2 ? ' (minder dan 2)' : ''}`);
+  return `<h3>Voor Give &amp; Go</h3>
+    <p class="klein">Dit vraagt de bond elk jaar aan de clubs.</p>
+    <table class="cijfertabel"><thead><tr><th>Ploeg</th><th>Trainingen per week</th></tr></thead><tbody>${g.ploegen.map((p) => rij(veilig(p.ploeg), week(p.perWeek))).join('') || rij('Nog geen ploegen.', '')}</tbody></table>
+    <p class="klein">Gemiddeld over het hele seizoen. Weken zonder training, zoals in een vakantie, tellen niet mee.</p>
+    <table class="cijfertabel"><thead><tr><th>Meisjes en dames</th><th>Ploegen</th></tr></thead><tbody>${g.meisjes.map((m) => rij(veilig(m.categorie), m.ploegen)).join('') || rij('Geen aparte ploegen', 0)}</tbody></table>
+    <table class="cijfertabel"><thead><tr><th>Diploma</th><th>Coaches</th></tr></thead><tbody>${Object.entries(DIPLOMA).filter(([k]) => g.diplomas[k]).map(([k, naam]) => rij(naam, g.diplomas[k])).join('') || rij('Nog geen coaches.', '')}</tbody></table>
+    <p>${g.nieuwVanaf14 === null ? 'Hoeveel nieuwe spelers er vanaf U14 bijkwamen, weet de app pas als er twee seizoenen in staan.' : `Nieuwe spelers vanaf U14: <strong>${g.nieuwVanaf14}</strong>.`}</p>`;
+}
+
 export function cijfersHtml(c) {
   const v = c.vergelijk;
   const meeste = Math.max(0, ...c.categorieen.map((x) => x.spelers));
@@ -24,7 +39,8 @@ export function cijfersHtml(c) {
     <h3>Trainingen per maand</h3>
     <table class="cijfertabel"><thead><tr><th>Maand</th><th>Trainingen</th><th>Opkomst</th><th aria-hidden="true"></th></tr></thead><tbody>${
       c.maanden.map((m) => `<tr><td>${veilig(maandLabel(m.maand))}</td><td>${m.trainingen}</td><td>${m.opkomst === null ? 'niet bijgehouden' : `${m.opkomst}%`}</td><td>${m.opkomst === null ? '' : balk(m.opkomst, 100)}</td></tr>`).join('') || '<tr><td colspan="4">Nog geen trainingen.</td></tr>'}</tbody></table>
-    <p class="klein">De opkomst telt enkel wat de coach aanduidde.</p>`;
+    <p class="klein">De opkomst telt enkel wat de coach aanduidde.</p>
+    ${giveEnGoHtml(c.giveengo)}`;
 }
 
 export async function laadCijfers() {

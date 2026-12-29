@@ -40,8 +40,8 @@ test('een vraag over de club gaat naar de clubbeheerder en nooit naar de lijst o
   assert.equal((await k.maak({ over: 'club', uitleg: 'Wanneer betaal ik het lidgeld?' })).status, 200);
   assert.deepEqual(k.alle('SELECT * FROM app_meldingen'), []);
   assert.deepEqual(k.alle(`SELECT persoon_id, onderwerp FROM berichten`), [{ persoon_id: 'baas', onderwerp: 'Vraag van Lies Lid' }], 'niet naar de IT-beheerder');
-  assert.match(k.mails[0].text, /Wanneer betaal ik het lidgeld\?[\s\S]*Antwoord op lies@x\.be/);
-  assert.deepEqual(k.alle(`SELECT wat, afgehandeld FROM logboek WHERE wie = 'lies'`), [{ wat: 'vraag aan de club', afgehandeld: 0 }]);
+  assert.match(k.mails[0].text, /Wanneer betaal ik het lidgeld\?[\s\S]*Antwoord in de app/);
+  assert.deepEqual(k.alle(`SELECT soort, persoon_id, tekst, afgehandeld_op FROM clubvragen`), [{ soort: 'vraag', persoon_id: 'lies', tekst: 'Wanneer betaal ik het lidgeld?', afgehandeld_op: null }]);
   assert.equal((await k.maak({ over: 'club', uitleg: ' ' })).status, 400);
   for (let i = 0; i < 4; i += 1) await k.maak({ over: 'club', uitleg: 'nog iets' });
   assert.equal((await k.maak({ over: 'club', uitleg: 'te veel' })).status, 429);

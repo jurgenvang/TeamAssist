@@ -1,7 +1,7 @@
 // Een vraag over de club, een probleem met de app of een idee (S37, 0.89.0).
 //
 // Twee stromen die nooit door elkaar lopen. Over de club (een training, het lidgeld):
-// een bericht aan de clubbeheerders, zoals een vraag over je gegevens. Over de app
+// clubvragen.js, met een antwoord van een clubbeheerder. Over de app
 // zelf: een rij in `app_meldingen`, met vaste velden zodat gelijke meldingen te
 // herkennen zijn. Scherm, versie, toestel en rol vult de app zelf in.
 //
@@ -10,16 +10,13 @@
 // telefoonnummer in de tekst ook niet.
 
 import { json, fout, leesJson } from '../lib/http.js';
-import { logSchrijf } from '../lib/logboek.js';
 import { zonderAdressen, techniekbeheerders } from '../lib/techniek.js';
 import { verwittig } from '../lib/verwittigen.js';
-import { clubbeheerders } from '../officials/ontvangers.js';
 import { gelijk } from '../officials/extern.js';
 import { VERSIE } from '../versie.js';
+import { eigenVragen, stelVraag } from './clubvragen.js';
 
-export const CLUB_LOGREGEL = 'vraag aan de club';
 const PER_DAG = 10;
-const CLUB_PER_DAG = 5;
 export const STATUSSEN = { nieuw: 'nieuw', bekeken: 'bekeken', gepland: 'gepland', klaar: 'klaar', niet: 'doen we niet' };
 const PRIORITEITEN = ['must', 'should', 'could', 'wont'];
 const OPEN = `status NOT IN ('klaar', 'niet')`;
@@ -35,34 +32,10 @@ export function toestelVan(agent, opBeginscherm = false) {
   return [soort ?? 'onbekend toestel', browser, opBeginscherm ? 'op het beginscherm' : null].filter(Boolean).join(', ');
 }
 
-/** GET /api/mij/meldingen — wat jij over de app doorgaf, met wat ermee gebeurt. */
+/** GET /api/mij/meldingen — wat jij over de app doorgaf en aan de club vroeg, met wat ermee gebeurt. */
 export async function meldingenVanMij({ db, persoon }) {
   const r = await db.prepare(`SELECT id, soort, titel, status, antwoord, aangemaakt FROM app_meldingen WHERE persoon_id = ? ORDER BY id DESC LIMIT 50`).bind(persoon.id).all();
-  return json({ meldingen: r.results ?? [] });
-}
-
-async function vraagOverDeClub(ctx, body) {
-  const { db, persoon } = ctx;
-  const tekst = schoon(body.uitleg, 1500);
-  if (!tekst) return fout(400, 'schrijf eerst je vraag');
-  if (tekst.length > 1500) return fout(400, 'hoogstens 1500 tekens');
-  const vandaag = await db.prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 day')`).bind(persoon.id, CLUB_LOGREGEL).first('n');
-  if (vandaag >= CLUB_PER_DAG) return fout(429, 'je stelde vandaag al vijf vragen; de club antwoordt je');
-  const naam = `${persoon.voornaam} ${persoon.achternaam}`.trim();
-  // Eerst het logboek: daar staat de vraag open tot een beheerder ze afhandelt, ook als een mail niet aankomt.
-  if (!(await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: CLUB_LOGREGEL, details: `${naam}: ${tekst}`, afgehandeld: 0 }))) return fout(503, 'dat lukt nu even niet');
-  for (const id of await clubbeheerders(db)) {
-    try {
-      await verwittig(ctx, {
-        persoon_id: id, soort: 'systeem', onderwerp: `Vraag van ${naam}`, kort: `Vraag van ${naam}`,
-        inhoud: `${naam} vraagt:\n\n${tekst}\n\n${persoon.email ? `Antwoord op ${persoon.email}.\n` : ''}De vraag staat open in het logboek tot je ze afhandelt.`,
-        vrij: tekst,
-      });
-    } catch {
-      // De vraag staat in het logboek; een mislukt bericht verandert daar niets aan.
-    }
-  }
-  return json({ ok: true, over: 'club' });
+  return json({ meldingen: r.results ?? [], vragen: await eigenVragen(db, persoon.id) });
 }
 
 /**
@@ -72,7 +45,7 @@ async function vraagOverDeClub(ctx, body) {
 export async function meldingMaken(ctx) {
   const { db, persoon, request, rechten } = ctx;
   const body = (await leesJson(request)) ?? {};
-  if (body.over === 'club') return vraagOverDeClub(ctx, body);
+  if (body.over === 'club') return stelVraag(ctx, { soort: 'vraag', tekst: body.uitleg });
   if (body.over !== 'app' || !['probleem', 'idee'].includes(body.soort)) return fout(400, 'kies eerst waarover het gaat');
   const titel = schoon(body.titel, 100);
   const uitleg = schoon(body.uitleg, 1500);

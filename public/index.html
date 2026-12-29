@@ -47,6 +47,7 @@
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
+<link rel="modulepreload" href="/js/schermen/sleutels.js">
 <link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
 <link rel="modulepreload" href="/js/vraag.js">
@@ -59,6 +60,7 @@
 <link rel="modulepreload" href="/js/schermen/gezin.js">
 <link rel="modulepreload" href="/js/schermen/meekijken.js">
 <link rel="modulepreload" href="/js/schermen/vergoeding-coaches.js">
+<link rel="modulepreload" href="/js/passkey.js">
 <link rel="modulepreload" href="/js/afspraak.js">
 <!-- modules:einde -->
 <!-- Icoon en manifest (0.29.0): nodig voor 'Zet op beginscherm', en op een
@@ -172,6 +174,11 @@
       <div id="eerder" hidden>
         <p class="klein">Eerder gebruikt op dit toestel</p>
         <div id="eerderlijst"></div>
+      </div>
+      <!-- Staat bovenaan waar het al eens lukte: zie toonSleutel() in schermen/aanmelden.js (C61, 0.98.0) -->
+      <div id="sleutelvak" class="sleutelvak" hidden>
+        <p class="klein" id="sleuteluitleg">Stelde je Face ID of je vingerafdruk al in?</p>
+        <button type="button" class="stil" id="sleutelknop">Aanmelden met Face ID of vingerafdruk</button>
       </div>
     </div>
     <div id="aanmeldstap2" hidden>
@@ -613,6 +620,22 @@
           <div id="selectiemelding" class="melding" hidden></div>
         </div>
 
+        <!-- Het slangensysteem van de U10 (C56, 0.98.0) -->
+        <details id="slangblok" hidden>
+          <summary>Wisselschema U10</summary>
+          <p class="klein">Volgens het slangensysteem van de bond: vier op het veld, en één vervanging per quarter. Tik op wie je vervangt, dan schuift de rest mee. Het schema blijft op dit toestel en werkt ook zonder internet.</p>
+          <div id="slangschema"></div>
+          <p class="klein" id="slangbeurten"></p>
+          <details>
+            <summary>Volgorde en wie meespeelt</summary>
+            <p class="klein">Neem dezelfde volgorde als op het wedstrijdblad.</p>
+            <ol class="slanglijst" id="slanglijst"></ol>
+            <button type="button" class="stil" id="slangopnieuw">Opnieuw beginnen</button>
+          </details>
+          <button type="button" class="stil" id="slangafdrukken">Afdrukken</button>
+          <div id="slangmelding" class="melding" role="status" hidden></div>
+        </details>
+
         <div id="taakblok" hidden>
           <h3>Taken bij de wedstrijd</h3>
           <p class="klein">
@@ -955,6 +978,16 @@
         <div id="zaalweeklijf" class="breed" tabindex="0" role="region" aria-label="Zalen per week"></div>
       </details>
 
+      <!-- Om de factuur na te kijken (C59, 0.98.0) -->
+      <details id="zaalmaanddeel" data-recht="zalen.beheren">
+        <summary>Uren per maand</summary>
+        <p class="klein">Hoeveel uur je per zaal huurde, en hoeveel je ervan gebruikte. Handig naast de factuur.</p>
+        <label class="veld"><span>Maand</span> <input type="month" id="zaalmaandkeuze"></label>
+        <div id="zaalmaandmelding" class="melding" role="status" hidden></div>
+        <div id="zaalmaandlijf" class="breed" tabindex="0" role="region" aria-label="Uren per zaal"></div>
+        <button type="button" class="stil" id="zaalmaandbestand" hidden>Per dag, als bestand voor Excel</button>
+      </details>
+
       <details data-recht="zalen.beheren">
         <summary>Een zaal tijdelijk sluiten</summary>
         <p class="klein">
@@ -1127,6 +1160,15 @@
       <details data-recht="techniek.beheren" id="mailsblok">
         <summary>Mails</summary>
         <div id="mailslijf"></div>
+      </details>
+
+      <!-- Gevuld door clubvragen.js (S81, 0.98.0) -->
+      <details data-recht="personen.beheren" id="clubvragenblok">
+        <summary>Vragen aan de club</summary>
+        <p class="klein">Wat leden vragen, over een training, het lidgeld of hun gegevens. Eén antwoord volstaat: de andere beheerders zien dan dat het gebeurd is.</p>
+        <div id="clubvragenmelding" class="melding" role="status" hidden></div>
+        <label class="veld"><span>Toon</span> <select id="clubvragenfilter"><option value="open">Nog open</option><option value="alles">Alles</option></select></label>
+        <div id="clubvragenlijf"></div>
       </details>
 
       <!-- Wat er over de app zelf doorgegeven werd (S37, 0.89.0) -->
@@ -1339,6 +1381,16 @@
         <p class="klein">Ben je een toestel kwijt, of was het niet van jou? Meld het hier af. Zie je iets wat je niet kent, meld het dan ook af en laat het weten aan de club.</p>
         <div id="toestellenlijst"></div>
         <div id="toestellenmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <!-- Gevuld door sleutels.js (C61, 0.98.0) -->
+      <details class="deel" id="sleuteldeel">
+        <summary>Aanmelden met Face ID of vingerafdruk</summary>
+        <p class="klein">Dan heb je geen code uit een mail meer nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.</p>
+        <div id="sleutellijst"></div>
+        <button type="button" class="stil" id="sleutelnieuw">Instellen op dit toestel</button>
+        <p class="klein" id="sleutelniet" hidden>Dit toestel of deze browser kan dat niet.</p>
+        <div id="sleutelmelding" class="melding" role="status" hidden></div>
       </details>
 
       <!-- Het eigen account bij de bond (0.73.0); gevuld door bondaccount.js -->

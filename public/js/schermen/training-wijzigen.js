@@ -29,6 +29,7 @@ export function formulier(t, zalen, vandaag = '', nieuw = false) {
       <label data-vrij${inLijst ? ' hidden' : ''}>Plaats <input type="text" data-veld="locatie_tekst" maxlength="200" value="${veilig(t.locatie_tekst ?? (inLijst ? '' : t.zaal ?? ''))}"></label>
       <label>Reden (niet verplicht) <input type="text" data-veld="reden" maxlength="200"></label>
     </div>
+    <div data-vrijeuren></div>
     ${nieuw ? '' : '<p class="klein">Om af te gelasten hoef je de dag, het uur en de zaal niet te wijzigen.</p>'}
     <p class="gaat-niet-door" data-wijzigfout hidden></p>
     <div class="knoppen">
@@ -39,6 +40,26 @@ export function formulier(t, zalen, vandaag = '', nieuw = false) {
       <button type="button" class="stil" data-sluit>Sluiten</button>
     </div>
     <p class="klein">Je ziet eerst wie bericht krijgt. Er vertrekt nog niets.</p>`;
+}
+
+const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(3, 5));
+const alsUur = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/** Een vrij stuk van drie uur voor een training van anderhalf uur: dan het eerste anderhalf uur ervan. */
+export function pasIn(vrij, { begin, einde }) {
+  const duur = begin && einde && einde > begin ? minuten(einde) - minuten(begin) : 90;
+  return { begin: vrij.begin, einde: alsUur(Math.min(minuten(vrij.einde), minuten(vrij.begin) + duur)) };
+}
+
+/** Wat er nog vrij is (C60, 0.98.0): de gekozen dag meteen, de zes erna op een tik. */
+export function vrijHtml({ ingevuld, dagen }) {
+  if (!ingevuld) return '';
+  const knoppen = (d) => `<div class="vrijkeuze">${d.vrij.map((v) => `<button type="button" class="filterknop" data-vrijuur="${veilig(JSON.stringify({ datum: d.datum, ...v }))}"><b>${v.begin}–${v.einde}</b> <span translate="no">${veilig(v.zaal)}</span>${
+    v.terreinen ? ` <span class="klein">nog ${v.vrij} van ${v.terreinen} vrij</span>` : ''}</button>`).join('')}</div>`;
+  const [eerst, ...rest] = dagen;
+  const later = rest.filter((d) => d.vrij.length);
+  return `<div class="vrijeuren"><p><b>Vrije zaaluren op ${dagTitel(eerst.datum)}</b>${eerst.vrij.length ? '' : '<br>Geen enkele zaal is dan nog vrij.'}</p>${knoppen(eerst)}
+    ${later.length ? `<details><summary>De dagen erna</summary>${later.map((d) => `<p><b>${dagTitel(d.datum)}</b></p>${knoppen(d)}`).join('')}</details>` : ''}</div>`;
 }
 
 /** Wat er zal gebeuren, uit het antwoord van de droogloop. */
@@ -102,7 +123,17 @@ export function openWijzigen(vak, training, { zalen, klaar, team = null }) {
       if (veld) veld.value = v;
     }
     vak.querySelector('[data-vrij]').hidden = vak.querySelector('[data-veld="zaal_id"]').value !== '';
+    toonVrij();
   };
+  const veld = (naam) => vak.querySelector(`[data-veld="${naam}"]`);
+  /** Is er al een andere dag gekozen terwijl we wachtten, dan telt dit antwoord niet meer. Lukt het niet, dan kiest de coach zoals vroeger. */
+  async function toonVrij() {
+    const van = veld('datum').value;
+    if (!van) return;
+    const uit = await api(`/api/admin/trainingen/vrij?van=${van}&${team ? `team=${encodeURIComponent(team)}` : `training=${training.id}`}`).catch(() => ({ status: 0 }));
+    const plek = vak.querySelector('[data-vrijeuren]');
+    if (plek && veld('datum').value === van) plek.innerHTML = uit.status === 200 ? vrijHtml(uit.body) : '';
+  }
   const meld = (tekst) => {
     const p = vak.querySelector('[data-wijzigfout]');
     p.textContent = tekst;
@@ -112,11 +143,22 @@ export function openWijzigen(vak, training, { zalen, klaar, team = null }) {
 
   vak.onchange = (e) => {
     if (e.target.dataset.veld === 'zaal_id') vak.querySelector('[data-vrij]').hidden = e.target.value !== '';
+    if (e.target.dataset.veld === 'datum') toonVrij();
   };
   vak.onclick = async (e) => {
     const knop = e.target.closest('button');
     if (!knop) return;
-    if ('sluit' in knop.dataset) {
+    if (knop.dataset.vrijuur) {
+      const vrij = JSON.parse(knop.dataset.vrijuur);
+      const uur = pasIn(vrij, { begin: veld('begin').value, einde: veld('einde').value });
+      for (const [naam, waarde] of Object.entries({ ...uur, zaal_id: vrij.zaal_id })) veld(naam).value = waarde;
+      vak.querySelector('[data-vrij]').hidden = true;
+      if (veld('datum').value !== vrij.datum) {
+        veld('datum').value = vrij.datum;
+        toonVrij();
+      } else for (const k of vak.querySelectorAll('[data-vrijuur]')) k.classList.toggle('gekozen', k === knop);
+      veld('begin').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } else if ('sluit' in knop.dataset) {
       vak.hidden = true;
       vak.innerHTML = '';
     } else if ('terug' in knop.dataset) teken();

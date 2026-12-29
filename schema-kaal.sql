@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS clubvragen;
 DROP TABLE IF EXISTS indeling_spelers;
 DROP TABLE IF EXISTS indeling_ploegen;
 DROP TABLE IF EXISTS ploegberichten;
@@ -63,6 +64,8 @@ DROP TABLE IF EXISTS team_spelers;
 DROP TABLE IF EXISTS rollen;
 DROP TABLE IF EXISTS teams;
 DROP TABLE IF EXISTS aanmeldingen_wachtrij;
+DROP TABLE IF EXISTS passkey_uitdagingen;
+DROP TABLE IF EXISTS passkeys;
 DROP TABLE IF EXISTS aanmeldcodes;
 DROP TABLE IF EXISTS sessies;
 DROP TABLE IF EXISTS accounts;
@@ -168,6 +171,29 @@ CREATE TABLE aanmeldcodes (
 );
 
 CREATE INDEX idx_aanmeldcodes_poging ON aanmeldcodes (poging_hash);
+
+CREATE TABLE passkeys (
+  id              TEXT PRIMARY KEY,
+  persoon_id      TEXT NOT NULL,
+  email           TEXT NOT NULL,
+  sleutel         TEXT NOT NULL,
+  alg             INTEGER NOT NULL CHECK (alg IN (-7, -257)),
+  teller          INTEGER NOT NULL DEFAULT 0,
+  toestel         TEXT,
+  sessie_id       TEXT,
+  gemaakt         TEXT NOT NULL DEFAULT (datetime('now')),
+  laatst_gebruikt TEXT,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_passkeys_persoon ON passkeys (persoon_id);
+
+CREATE TABLE passkey_uitdagingen (
+  hash       TEXT PRIMARY KEY,
+  persoon_id TEXT,
+  geldig_tot TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
 
 CREATE TABLE aanmeldingen_wachtrij (
   sub            TEXT PRIMARY KEY,
@@ -1078,3 +1104,21 @@ CREATE TABLE indeling_spelers (
 );
 
 CREATE INDEX idx_indeling_spelers_ploeg ON indeling_spelers (ploeg_id);
+
+CREATE TABLE clubvragen (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  soort         TEXT NOT NULL DEFAULT 'vraag' CHECK (soort IN ('vraag', 'gegevens')),
+  persoon_id    TEXT NOT NULL,
+  over_id       TEXT,
+  tekst         TEXT NOT NULL,
+  aangemaakt    TEXT NOT NULL DEFAULT (datetime('now')),
+  antwoord      TEXT,
+  afgehandeld_door TEXT,
+  afgehandeld_op TEXT,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (over_id) REFERENCES personen (id),
+  FOREIGN KEY (afgehandeld_door) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_clubvragen_open ON clubvragen (id) WHERE afgehandeld_op IS NULL;
+CREATE INDEX idx_clubvragen_persoon ON clubvragen (persoon_id);

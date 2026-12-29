@@ -164,6 +164,21 @@ export async function meldAan(bewijs) {
   return uit?.bevestig ? uit : null;
 }
 
+/** Het getal dat het toestel ondertekent voor Face ID of een vingerafdruk (C61, 0.98.0). */
+export async function vraagUitdaging() {
+  const antwoord = await sessieOproep('uitdaging');
+  if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
+  return antwoord.json();
+}
+
+/** Aanmelden met wat het toestel ondertekende. Geeft 'ok' of 'onbekend'; gooit met `status` als het anders misloopt. */
+export async function meldAanMetSleutel(bewijs) {
+  const antwoord = await sessieOproep('sleutel', bewijs);
+  if (antwoord.ok) return 'ok';
+  if ((await antwoord.json().catch(() => null))?.onbekend) return 'onbekend';
+  throw metStatus(`status ${antwoord.status}`, antwoord.status);
+}
+
 export async function afmelden() {
   try {
     await sessieOproep('stop');

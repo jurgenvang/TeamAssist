@@ -54,7 +54,8 @@ export const ENKEL_VOLLEDIG = {
  */
 export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaanderen', bond_controles: 'maakt de app elke dag opnieuw',
   te_wissen_accounts: 'accounts die weg moeten', ledenbestand_invoer: 'oude gegevens van leden, hoogstens dertig dagen',
-  sessies: 'waarmee iemand aangemeld is', aanmeldcodes: 'codes die een half uur gelden' };
+  sessies: 'waarmee iemand aangemeld is', aanmeldcodes: 'codes die een half uur gelden',
+  clubvragen: 'vrije tekst, en van wie ze komt', passkeys: 'waarmee iemand zich aanmeldt', passkey_uitdagingen: 'getallen die vijf minuten gelden' };
 
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [

@@ -12,7 +12,7 @@ import { inzageVan } from '../lib/inzage.js';
 import { gebruikCode } from '../lib/aanmeldcodes.js';
 import { nieuwGeheim, sluitSessies } from '../lib/sessies.js';
 import { verwittig } from '../lib/verwittigen.js';
-import { clubbeheerders } from '../officials/ontvangers.js';
+import { stelVraag } from './clubvragen.js';
 import { normaliseerEmail, neemBeurt, stuurCode } from './aanmeldlink.js';
 import { brusselDatum } from '../lib/klok.js';
 
@@ -22,8 +22,6 @@ export const ZELF_AANPASBAAR = ['voornaam', 'achternaam', 'geboortedatum', 'tel_
 const VERPLICHT = { voornaam: 'een voornaam is verplicht', achternaam: 'een achternaam is verplicht' };
 const MAX_LENGTE = 100;
 export const CODES_PER_DAG = 5;
-export const VRAGEN_PER_DAG = 3;
-const VRAAG_LOGREGEL = 'vraag over bewaarde gegevens';
 const CODE_LOGREGEL = 'code voor een nieuw e-mailadres gevraagd';
 
 
@@ -215,6 +213,9 @@ export async function emailWijzigen(ctx) {
   await db.batch([
     db.prepare(`UPDATE sessies SET email = ? WHERE id = ? AND persoon_id = ?`).bind(email, sessie ?? '', persoon.id),
     db.prepare(`UPDATE accounts SET email = ? WHERE persoon_id = ?`).bind(email, persoon.id),
+    // Face ID of een vingerafdruk (0.98.0): enkel wat op dit toestel dient, gaat mee naar het nieuwe adres.
+    db.prepare(`DELETE FROM passkeys WHERE persoon_id = ? AND sessie_id IS NOT ?`).bind(persoon.id, sessie ?? ''),
+    db.prepare(`UPDATE passkeys SET email = ? WHERE persoon_id = ?`).bind(email, persoon.id),
   ]);
   await sluitSessies(db, 'persoon_id = ? AND id <> ?', persoon.id, sessie ?? '');
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'eigen e-mailadres gewijzigd' });
@@ -235,32 +236,13 @@ export async function inzage({ db, persoon, request }) {
 /**
  * POST /api/mij/gegevens/vraag  { voor?, tekst } — iets laten verbeteren of wissen.
  *
- * De regel in het logboek blijft open tot een beheerder ze afhandelt: de club
- * heeft een maand om te antwoorden, ook als de mail niet aankwam.
+ * Ze staat bij de vragen aan de club tot een beheerder antwoordt (clubvragen.js): de club
+ * heeft daar een maand voor, ook als de mail niet aankwam.
  */
 export async function vraagAanClub(ctx) {
   const { db, persoon, request } = ctx;
   const body = (await leesJson(request)) ?? {};
   const wie = await doelwit(db, persoon, body.voor);
   if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
-  const tekst = schoon(body.tekst);
-  if (!tekst) return fout(400, 'schrijf eerst wat je wil laten verbeteren of wissen');
-  if (tekst.length > 1000) return fout(400, 'hoogstens 1000 tekens');
-  if ((await vandaagAl(db, persoon.id, VRAAG_LOGREGEL)) >= VRAGEN_PER_DAG) return fout(429, 'je stelde vandaag al drie vragen; de club antwoordt je');
-
-  const naam = (p) => `${p.voornaam} ${p.achternaam}`.trim();
-  const over = wie.namens ? `${naam(persoon)}, over ${naam(wie.doel)}` : naam(persoon);
-  const bewaard = await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: VRAAG_LOGREGEL, details: `${over}: ${tekst}`, afgehandeld: 0 });
-  if (!bewaard) return fout(503, 'dat lukt nu even niet');
-  for (const id of await clubbeheerders(db)) {
-    try {
-      await verwittig(ctx, {
-        persoon_id: id, soort: 'systeem', onderwerp: 'Vraag over bewaarde gegevens', kort: `Vraag over bewaarde gegevens van ${over}`,
-        inhoud: `${over}, vraagt:\n\n${tekst}\n\nAntwoord binnen een maand${persoon.email ? `, op ${persoon.email}` : ''}. De vraag staat open in het logboek tot je ze afhandelt.`,
-      });
-    } catch {
-      // De vraag staat in het logboek; een mislukt bericht verandert daar niets aan.
-    }
-  }
-  return json({ ok: true });
+  return stelVraag(ctx, { soort: 'gegevens', tekst: body.tekst, over: wie.namens ? wie.doel : null });
 }

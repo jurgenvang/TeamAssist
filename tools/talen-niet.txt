@@ -527,3 +527,20 @@ probleem gemeld bij wedstrijdtaak
 (klad)
 class="vertrouwelijk"
 De stappen
+TimeoutError
+InvalidStateError
+Enter
+Antwoord binnen een maand
+Antwoord
+{} in de app, bij Beheer, Dagelijks beheer, onder 'Vragen aan de club'. Dan zien de andere beheerders dat het gebeurd is.
+schrijf eerst een antwoord
+die vraag bestaat niet
+{} handelde deze vraag al af
+vraag aan de club beantwoord
+vraag aan de club afgehandeld zonder antwoord
+welke?
+persoon_id = ? AND id = ?
+even te druk; probeer het over een paar minuten opnieuw
+deze sleutel is hier niet meer gekend
+dat klopt niet, of het duurde te lang
+training={}

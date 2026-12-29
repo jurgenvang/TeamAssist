@@ -3,9 +3,9 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
-import { ledenTeksten } from '../tools/teksten.mjs';
+import { LEDEN, ledenTeksten } from '../tools/teksten.mjs';
 import { REGELS } from '../public/js/talen.js';
 import { vertaal, vertaalBericht } from '../public/js/vertaal.js';
 import { verwittig, verwittigBundel, verwittigVelen } from '../src/lib/verwittigen.js';
@@ -21,6 +21,15 @@ test('elke tekst voor leden is vertaald, of staat bij wat Nederlands blijft', ()
   const mist = [...ledenTeksten()].filter(([t]) => vertaal(t, 'fr') === t && vertaal(t, 'en') === t && !niet.has(t)).map(([t, f]) => `${f}: ${t}`);
   assert.deepEqual(mist, [], 'zet ze in public/js/talen.js');
   assert.ok(ledenTeksten().size > 1500, 'het zoeken zelf werkt');
+});
+
+// Het aanmeldscherm stond van 0.95.1 tot 0.98.0 niet in die lijst, en niemand merkte het.
+test('elk scherm staat bij dat van de leden, of met naam bij het beheer', () => {
+  const BEHEER = ['aandacht', 'aanmelden-als', 'aanmeldingen', 'appmeldingen', 'backup', 'bereik', 'cijfers', 'clubinfo', 'cluboverzicht', 'clubvragen', 'diagnose', 'eigen-wedstrijden', 'indeling', 'instellingen', 'ledenbestand',
+    'ledentoewijzen', 'logboek', 'mails', 'mededeling-beheer', 'meekijken', 'modules', 'nachtbackup', 'officials-beheer', 'oudervragen', 'personen', 'persoon', 'privacy', 'reistijden', 'rollen', 'samenvoegen', 'seizoen', 'testrol',
+    'thuisdag', 'trainingsstart', 'vergoeding-coaches', 'vergoedingen-club', 'website', 'welkom', 'zaalbeheer', 'zaaltoekennen', 'zaalweek'];
+  const alle = readdirSync(new URL('../public/js/schermen', import.meta.url)).map((f) => f.replace('.js', ''));
+  assert.deepEqual(alle.filter((f) => !BEHEER.includes(f)).sort(), LEDEN.scherm.filter((f) => f.includes('schermen/')).map((f) => f.replace(/.*\/|\.js/g, '')).sort());
 });
 
 test('de woordenlijst: drie kolommen, elke tekst één keer, en even veel gaten', () => {

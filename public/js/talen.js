@@ -985,7 +985,6 @@ Kan iemand van de ploeg inspringen — een ouder, of een speler met een scheidsr
 Kan je niet, meld dat dan in de app bij deze wedstrijd — niet door gewoon niet te komen opdagen.|Si tu ne peux pas, signale-le dans l'app à ce match — ne te contente pas de ne pas venir.|If you can't, report it at this game in the app — do not simply fail to show up.
 kanaal|canal|channel
 kies een begin en een einde|choisis un début et une fin|choose a start and an end
-kies een dag|choisis un jour|choose a day
 kies een zaal of vul een plaats in|choisis une salle ou indique un lieu|choose a venue or enter a place
 Kies eerst een bestand.|Choisis d'abord un fichier.|Choose a file first.
 Kies eerst een dag.|Choisis d'abord un jour.|Choose a day first.
@@ -1362,7 +1361,6 @@ Sluiten|Fermer|Close
 Soort|Type|Type
 Soort activiteit|Type d'activité|Type of event
 speler|joueur|player
-Speler|Joueur|Player
 Spelers en staf ophalen|Récupérer joueurs et staff|Fetch players and staff
 Spelers|Joueurs|Players
 Spelerslijst afdrukken|Imprimer la liste des joueurs|Print player list
@@ -1574,7 +1572,6 @@ Vorige|Précédent|Previous
 Vraag intrekken|Retirer la demande|Withdraw request
 Vraag van {}|Question de {}|Question from {}
 Vraag, probleem of idee|Question, problème ou idée|Question, problem or idea
-Vragen aan de club|Demander au club|Ask the club
 Vragen om uit te zetten|Demander la désactivation|Ask to turn off
 Vragen wie er komt|Demander qui vient|Ask who is coming
 Vragen? Mail naar {}.|Des questions ? Écris à {}.|Questions? Email {}.
@@ -1782,7 +1779,6 @@ Verloop|Déroulement|Play-by-play
 Het verloop van een gespeelde wedstrijd zien? Vul bij Mijn gegevens je account van Basketbal Vlaanderen in. Het is niet verplicht.|Tu veux voir le déroulement d'un match joué ? Indique ton compte Basketbal Vlaanderen dans Mes données. Ce n'est pas obligatoire.|Want to see the play-by-play of a game? Enter your Basketbal Vlaanderen account in My details. It is optional.
 Basketbal Vlaanderen aanvaardde je account niet meer, dus het wedstrijdverloop is er even niet. Zet het recht bij Mijn gegevens.|Basketbal Vlaanderen n'acceptait plus ton compte, le déroulement des matchs n'est donc pas disponible pour l'instant. Corrige-le dans Mes données.|Basketbal Vlaanderen no longer accepted your account, so the play-by-play is not available for now. Fix it in My details.
 Verlenging {}|Prolongation {}|Overtime {}
-Periode {}|Période {}|Period {}
 persoonlijke fout|faute personnelle|personal foul
 technische fout|faute technique|technical foul
 onsportieve fout|faute antisportive|unsportsmanlike foul
@@ -1956,4 +1952,87 @@ Knoppen|Boutons|Buttons
 Deze activiteit delen|Partager cette activité|Share this activity
 delen|partager|share
 gekopieerd|copié|copied
+De beheerders zien je naam. Hun antwoord krijg je als bericht, en het staat hieronder.|Les responsables voient ton nom. Tu reçois leur réponse par message, et elle apparaît ci-dessous.|The administrators see your name. You get their answer as a message, and it appears below.
+Wat je aan de club vroeg|Ce que tu as demandé au club|What you asked the club
+wacht op antwoord|en attente de réponse|waiting for an answer
+beantwoord|répondu|answered
+afgehandeld|traité|handled
+Verstuurd naar de beheerders van de club. Hun antwoord komt hieronder te staan.|Envoyé aux responsables du club. Leur réponse apparaîtra ci-dessous.|Sent to the club administrators. Their answer will appear below.
+Vragen aan de club|Questions au club|Questions to the club
+Face ID of vingerafdruk|Face ID ou empreinte|Face ID or fingerprint
+Tot je ze weghaalt, of tot je vertrek.|Jusqu’à ce que tu les supprimes, ou jusqu’à ton départ.|Until you remove them, or until you leave.
+Jij en de beheerders van de club.|Toi et les responsables du club.|You and the club administrators.
+Tot een jaar na het antwoord, of tot je vertrek.|Jusqu’à un an après la réponse, ou jusqu’à ton départ.|Until a year after the answer, or until you leave.
+Wat je aan de club vroeg, en het antwoord.|Ce que tu as demandé au club, et la réponse.|What you asked the club, and the answer.
+Je antwoorden, en weten dat het gebeurd is.|Te répondre, et savoir que c’est fait.|Answering you, and knowing it was done.
+Een sleutel waarmee je toestel bewijst dat jij het bent. Je gezicht of vingerafdruk zelf komt nooit bij ons.|Une clé avec laquelle ton appareil prouve que c’est toi. Ton visage ou ton empreinte ne nous parvient jamais.|A key your device uses to prove it is you. Your face or fingerprint never reaches us.
+Je laten aanmelden zonder mail.|Te permettre de te connecter sans e-mail.|Letting you sign in without an e-mail.
+Stelde je Face ID of je vingerafdruk al in?|As-tu déjà configuré Face ID ou ton empreinte ?|Have you already set up Face ID or your fingerprint?
+Aanmelden met Face ID of vingerafdruk|Se connecter avec Face ID ou une empreinte|Sign in with Face ID or fingerprint
+Dan heb je geen code uit een mail meer nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.|Tu n’as alors plus besoin d’un code reçu par e-mail. Ton visage ou ton empreinte reste sur ton appareil : le club ne les reçoit jamais.|Then you no longer need a code from an e-mail. Your face or fingerprint stays on your device: the club never gets it.
+Instellen op dit toestel|Configurer sur cet appareil|Set up on this device
+Dit toestel of deze browser kan dat niet.|Cet appareil ou ce navigateur ne le permet pas.|This device or browser cannot do that.
+Weghalen|Supprimer|Remove
+Weggehaald.|Supprimé.|Removed.
+Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn gegevens.|Ce n’est plus configuré ici. Connecte-toi avec un code, puis configure-le à nouveau dans Mes données.|This is no longer set up here. Sign in with a code, then set it up again under My details.
+Niet aangemeld. Stelde je het nog niet in? Vraag dan een code.|Pas connecté. Tu ne l’as pas encore configuré ? Demande alors un code.|Not signed in. Have you not set it up yet? Then ask for a code.
+Aanmelden lukte niet. Vraag een code.|La connexion a échoué. Demande un code.|Signing in failed. Ask for a code.
+Nieuwe mail gevraagd.|Nouvel e-mail demandé.|New e-mail requested.
+Deze link werkt niet meer. Een link werkt één keer, en een half uur lang. Vraag een nieuwe mail.|Ce lien ne fonctionne plus. Un lien fonctionne une seule fois, pendant une demi-heure. Demande un nouvel e-mail.|This link no longer works. A link works once, for half an hour. Ask for a new e-mail.
+Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe mail. Na vijf foute pogingen werkt een code niet meer.|Ce code est incorrect ou n’est plus valable. Vérifie-le, ou demande un nouvel e-mail. Après cinq essais incorrects, un code ne fonctionne plus.|That code is wrong or no longer valid. Check it, or ask for a new e-mail. After five wrong attempts a code stops working.
+Gekopieerd|Copié|Copied
+Ingesteld op {}|Configuré le {}|Set up on {}
+Niet gelukt: {}|Échec : {}|Failed: {}
+Ingesteld. De volgende keer kies je op het aanmeldscherm „Aanmelden met Face ID of vingerafdruk”.|Configuré. La prochaine fois, choisis « Se connecter avec Face ID ou une empreinte » sur l’écran de connexion.|Set up. Next time, choose “Sign in with Face ID or fingerprint” on the sign-in screen.
+Op dit toestel staat het al ingesteld.|C’est déjà configuré sur cet appareil.|It is already set up on this device.
+Er is niets ingesteld. Je kan het opnieuw proberen.|Rien n’a été configuré. Tu peux réessayer.|Nothing was set up. You can try again.
+Weghalen? Aanmelden doe je daar dan weer met een code uit een mail.|Supprimer ? Tu t’y connecteras alors à nouveau avec un code reçu par e-mail.|Remove? You will then sign in there with a code from an e-mail again.
+Antwoord op je vraag aan de club|Réponse à ta question au club|Answer to your question to the club
+De club antwoordde op je vraag|Le club a répondu à ta question|The club answered your question
+Je vraag en dit antwoord staan in de app, onder je naam bij 'Vraag, probleem of idee'.|Ta question et cette réponse se trouvent dans l’application, sous ton nom, dans « Question, problème ou idée ».|Your question and this answer are in the app, under your name at 'Question, problem or idea'.
+je hebt geen e-mailadres in de app|tu n’as pas d’adresse e-mail dans l’application|you have no e-mail address in the app
+dat waren te veel pogingen; probeer het over vijf minuten opnieuw|c’était trop d’essais ; réessaie dans cinq minutes|that was too many attempts; try again in five minutes
+dat lukte niet; probeer het opnieuw|cela n’a pas fonctionné ; réessaie|that did not work; try again
+dat kan niet: je hebt er al {}, of deze bestaat al. Haal er eerst een weg|impossible : tu en as déjà {}, ou celle-ci existe déjà. Supprime d’abord une clé|not possible: you already have {}, or this one already exists. Remove one first
+Aanmelden met Face ID of vingerafdruk staat aan|La connexion avec Face ID ou une empreinte est activée|Signing in with Face ID or fingerprint is on
+Vanaf nu kan je je aanmelden met Face ID of een vingerafdruk{}.|Tu peux désormais te connecter avec Face ID ou une empreinte{}.|From now on you can sign in with Face ID or a fingerprint{}.
+Was jij dit niet? Haal het dan weg in de app, bij Mijn gegevens, en laat het weten aan de club.|Ce n’était pas toi ? Supprime-le alors dans l’application, sous Mes données, et préviens le club.|Was this not you? Then remove it in the app, under My details, and let the club know.
+Doorgaan|Continuer|Continue
+Kiezen|Choisir|Choose
+Nota|Note|Note
+Iedereen van de ploeg ziet dit in Mijn agenda, bij deze activiteit.|Toute l’équipe voit ceci dans Mon agenda, à cette activité.|Everyone in the team sees this in My calendar, at this activity.
+Ook als bericht sturen|Envoyer aussi comme message|Send as a message too
+Nota weghalen|Supprimer la note|Remove note
+De nota is weg.|La note est supprimée.|The note is gone.
+Wisselschema U10|Schéma de rotation U10|U10 rotation plan
+Wisselschema|Schéma de rotation|Rotation plan
+Volgens het slangensysteem van de bond: vier op het veld, en één vervanging per quarter. Tik op wie je vervangt, dan schuift de rest mee. Het schema blijft op dit toestel en werkt ook zonder internet.|Selon le « système du serpent » de la fédération : quatre sur le terrain et un remplacement par quart-temps. Touche le joueur que tu remplaces, et la suite s'adapte. Le schéma reste sur cet appareil et fonctionne aussi sans internet.|Following the federation's "snake system": four on court and one substitution per quarter. Tap the player you are replacing and the rest moves up. The plan stays on this device and also works offline.
+Volgorde en wie meespeelt|Ordre et qui joue|Order and who is playing
+Neem dezelfde volgorde als op het wedstrijdblad.|Prends le même ordre que sur la feuille de match.|Use the same order as on the score sheet.
+Opnieuw beginnen|Recommencer|Start again
+Afdrukken|Imprimer|Print
+is de volgende in de slang. Hoelang speelt de invaller?|est le suivant dans le serpent. Combien de temps joue le remplaçant ?|is next in the snake. How long does the substitute play?
+Meer dan 2 minuten|Plus de 2 minutes|More than 2 minutes
+meer dan 2 minuten|plus de 2 minutes|more than 2 minutes
+2 minuten of minder|2 minutes ou moins|2 minutes or less
+Er is niemand om in te vallen.|Il n'y a personne pour remplacer.|There is nobody to come on.
+vervangen in periode {}|à remplacer en période {}|to be replaced in period {}
+Toch niet vervangen|Ne pas remplacer|Undo substitution
+Speelt vanaf deze periode niet meer mee|Ne joue plus à partir de cette période|Not playing from this period on
+Quarter {}|Quart-temps {}|Quarter {}
+Periode {}|Période {}|Period {}
+S: speelt. V: valt in.|S : joue. V : remplaçant.|S: plays. V: substitute.
+Speler|Joueur|Player
+Eerder|Plus tôt|Earlier
+Later|Plus tard|Later
+tot en met periode {}|jusqu'à la période {} incluse|up to and including period {}
+Speelt weer mee|Rejoue|Playing again
+Er zijn minstens {} spelers nodig.|Il faut au moins {} joueurs.|You need at least {} players.
+Aantal periodes:|Nombre de périodes :|Number of periods:
+Het schema begint opnieuw.|Le schéma recommence.|The plan starts again.
+Vrije zaaluren op {}|Heures de salle libres le {}|Free hall hours on {}
+Geen enkele zaal is dan nog vrij.|Aucune salle n'est encore libre ce jour-là.|No hall is free that day.
+De dagen erna|Les jours suivants|The following days
+nog {} van {} vrij|encore {} sur {} libre(s)|{} of {} still free
+kies een dag|choisis un jour|choose a day
 `;

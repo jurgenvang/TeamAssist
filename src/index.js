@@ -84,7 +84,8 @@ import { aanmeldhulp } from './routes/aanmeldhulp.js';
 import { ouderVraagBeslissen, ouderVragen, ouderVragenTonen } from './routes/oudervraag.js';
 import { rugnummersZetten } from './routes/admin/rugnummers.js';
 import { aanmeldingenTonen, aanmeldingKoppelen, aanmeldingWeg } from './routes/admin/aanmeldingen.js';
-import { sessieStarten, sessieVernieuwen, sessieStoppen } from './routes/sessie.js';
+import { sleutelBegin, sleutelBewaren, sleutelWeg, sleutelsTonen } from './routes/passkeys.js';
+import { sessieMetSleutel, sessieStarten, sessieStoppen, sessieUitdaging, sessieVernieuwen } from './routes/sessie.js';
 import { toestelAfmelden, toestellenTonen } from './routes/toestellen.js';
 import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
@@ -103,17 +104,18 @@ import { thuisdag } from './routes/admin/thuisdag.js';
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
 import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
-  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalweek, zetOpenOpFeestdagen,
+  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalmaand, zaalweek, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
 import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/admin/reistijden.js';
 import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
 import { reeksToekennen, reeksWeghalen } from './routes/admin/reekstoekennen.js';
+import { vraagBeantwoorden, vragenTonen } from './routes/clubvragen.js';
 import { appMeldingenExtern, appMeldingenTonen, appMeldingZetten, meldingenVanMij, meldingMaken } from './routes/appmeldingen.js';
 import { trainingsstartTonen, trainingsstartBewaren } from './routes/admin/trainingsstart.js';
 import { trainingWijzigen } from './routes/admin/trainingwijzigen.js';
-import { trainingToevoegen } from './routes/admin/trainingtoevoegen.js';
+import { trainingToevoegen, trainingVrij } from './routes/admin/trainingtoevoegen.js';
 import { periodesTonen, periodeAanmaken, periodeVerwijderen, vakantiesSync, feestdagenSync } from './routes/admin/periodes.js';
 import { wedstrijdenSync, wedstrijdenTonen } from './routes/admin/wedstrijden.js';
 import {
@@ -190,6 +192,8 @@ export const ROUTES = [
   // De sessie: publiek, want ze zijn de aanmelding zelf.
   { methode: 'POST', pad: '/api/sessie/start', publiek: true, doe: sessieStarten },
   { methode: 'POST', pad: '/api/sessie/vernieuw', publiek: true, doe: sessieVernieuwen },
+  { methode: 'POST', pad: '/api/sessie/uitdaging', publiek: true, doe: sessieUitdaging },
+  { methode: 'POST', pad: '/api/sessie/sleutel', publiek: true, doe: sessieMetSleutel },
   { methode: 'POST', pad: '/api/sessie/stop', publiek: true, doe: sessieStoppen },
 
   { methode: 'GET', pad: '/api/mij', doe: mij },
@@ -211,6 +215,10 @@ export const ROUTES = [
   // Waar ben je aangemeld? (0.96.0)
   { methode: 'GET', pad: '/api/mij/toestellen', enkelZelf: true, doe: toestellenTonen },
   { methode: 'POST', pad: '/api/mij/toestellen/afmelden', enkelZelf: true, doe: toestelAfmelden },
+  { methode: 'GET', pad: '/api/mij/sleutels', enkelZelf: true, doe: sleutelsTonen },
+  { methode: 'POST', pad: '/api/mij/sleutels', enkelZelf: true, doe: sleutelBewaren },
+  { methode: 'POST', pad: '/api/mij/sleutels/begin', enkelZelf: true, doe: sleutelBegin },
+  { methode: 'POST', pad: '/api/mij/sleutels/weg', enkelZelf: true, doe: sleutelWeg },
   { methode: 'GET', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondTonen },
   { methode: 'POST', pad: '/api/mij/bond', enkelZelf: true, doe: mijnBondBewaren },
   { methode: 'POST', pad: '/api/mij/bond/test', enkelZelf: true, doe: mijnBondTesten },
@@ -403,6 +411,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingenTonen },
   { methode: 'POST', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingZetten },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
+  { methode: 'GET', pad: '/api/admin/vragen', recht: 'personen.beheren', doe: vragenTonen },
+  { methode: 'POST', pad: '/api/admin/vragen', recht: 'personen.beheren', enkelZelf: true, doe: vraagBeantwoorden },
   { methode: 'GET', pad: '/api/admin/oudervragen', recht: 'personen.beheren', doe: ouderVragenTonen },
   { methode: 'POST', pad: '/api/admin/oudervragen', recht: 'personen.beheren', enkelZelf: true, doe: ouderVraagBeslissen },
   { methode: 'GET', pad: '/api/admin/aanmeldingen', recht: 'personen.beheren', doe: aanmeldingenTonen },
@@ -474,6 +484,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/zalen/sluiting', recht: 'zalen.beheren', doe: sluitingAanmaken },
   { methode: 'POST', pad: '/api/admin/zalen/sluiting/intrekken', recht: 'zalen.beheren', doe: sluitingIntrekken },
   { methode: 'GET', pad: '/api/admin/zalen/week', recht: 'zalen.beheren', doe: zaalweek },
+  { methode: 'GET', pad: '/api/admin/zalen/maand', recht: 'zalen.beheren', doe: zaalmaand },
   { methode: 'POST', pad: '/api/admin/zalen/feestdagen', recht: 'zalen.beheren', doe: zetOpenOpFeestdagen },
 
   // Trainingsreeksen: bekijken op de eigen ploeg, aanmaken enkel op club- of
@@ -503,6 +514,7 @@ export const ROUTES = [
   // droogloop. De rechten hangen van de training af, dus de route kijkt zelf.
   { methode: 'POST', pad: '/api/admin/trainingen/wijzigen', enkelZelf: true, doe: trainingWijzigen },
   // Een losse training erbij (S19, 0.83.0). De ploeg zit in de body, dus de route kijkt zelf.
+  { methode: 'GET', pad: '/api/admin/trainingen/vrij', doe: trainingVrij },
   { methode: 'POST', pad: '/api/admin/trainingen/toevoegen', enkelZelf: true, doe: trainingToevoegen },
   // Hoe een ploeg met aanwezigheden werkt (0.58.0).
   {

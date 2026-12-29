@@ -2,6 +2,7 @@
 
 import { json } from '../../lib/http.js';
 import { brusselDatum } from '../../lib/klok.js';
+import { leeftijdVan } from '../../lib/categorie.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 
 const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
@@ -17,7 +18,7 @@ export async function cijfersTonen({ db, seizoen }) {
   const vandaag = brusselDatum();
   const een = (sql, ...w) => db.prepare(sql).bind(...w).first();
   const alle = async (sql, ...w) => (await db.prepare(sql).bind(...w).all()).results ?? [];
-  const [totaal, blijvers, groepen, maanden, wedstrijden] = await Promise.all([
+  const [totaal, blijvers, groepen, maanden, wedstrijden, perWeek, diplomas, eersteKeer] = await Promise.all([
     een(
       `SELECT (SELECT count(DISTINCT ts.persoon_id) FROM team_spelers ts ${ECHT} WHERE ts.seizoen = ?1 AND ${SPELER}) AS spelers,
               (SELECT count(DISTINCT team_guid) FROM team_spelers ts WHERE ts.seizoen = ?1 AND ${SPELER}) AS ploegen,
@@ -40,13 +41,33 @@ export async function cijfersTonen({ db, seizoen }) {
          FROM trainingen t LEFT JOIN aanwezigheden a ON a.soort = 'training' AND a.activiteit_id = t.id AND a.hoedanigheid = 'SPELER'
         WHERE t.seizoen = ?1 AND t.datum <= ?2 AND t.status NOT IN (${NIET_DOOR}) GROUP BY 1 ORDER BY 1`, nu, vandaag),
     een(`SELECT count(*) AS n, count(CASE WHEN thuis = 1 THEN 1 END) AS thuis FROM wedstrijden WHERE seizoen = ?1 AND bij_bond = 1 AND datum <= ?2`, nu, vandaag),
+    // Wat de bond elk jaar vraagt voor Give & Go (C57, 0.98.0). Een week zonder training (vakantie) telt niet mee.
+    alle(
+      `SELECT coalesce(t.naam_kort, t.naam) AS ploeg, t.categorie, count(tr.id) AS trainingen, count(DISTINCT date(tr.datum, 'weekday 0')) AS weken
+         FROM teams t LEFT JOIN trainingen tr ON tr.team_guid = t.guid AND tr.seizoen = t.seizoen AND tr.status NOT IN (${NIET_DOOR})
+        WHERE t.seizoen = ?1 AND t.gevolgd = 1 AND t.bij_bond = 1 GROUP BY t.guid`, nu),
+    alle(
+      `SELECT coalesce(p.diploma, 'onbekend') AS diploma, count(*) AS n FROM personen p WHERE p.actief = 1 AND p.is_testpersoon = 0
+          AND p.id IN (SELECT persoon_id FROM rollen WHERE rol = 'COACH' AND seizoen = ?1) GROUP BY 1`, nu),
+    alle(
+      `SELECT DISTINCT ts.persoon_id AS id, t.categorie FROM team_spelers ts ${ECHT} JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen
+        WHERE ts.seizoen = ?1 AND ${SPELER} AND ts.persoon_id NOT IN (SELECT ts.persoon_id FROM team_spelers ts WHERE ts.seizoen = ?2 AND ${SPELER})`, nu, oud),
   ]);
-  const cijfer = (c) => Number(/\d+/.exec(c)?.[0] ?? 99);
+  const vanaf14 = (c) => (leeftijdVan(c) ?? 99) >= 14;
+  const cijfer = (c) => leeftijdVan(c) ?? 99;
   return json({
     seizoen: nu, ...totaal,
     vergelijk: blijvers.vorig ? { vorig: blijvers.vorig, bleven: blijvers.bleven, nieuw: totaal.spelers - blijvers.bleven } : null,
     categorieen: groepen.sort((a, b) => cijfer(a.categorie) - cijfer(b.categorie) || a.categorie.localeCompare(b.categorie)),
     maanden: maanden.map((m) => ({ maand: m.maand, trainingen: m.trainingen, opkomst: m.vastgesteld ? Math.round((100 * m.aanwezig) / m.vastgesteld) : null })),
+    giveengo: {
+      ploegen: perWeek.sort((a, b) => cijfer(a.categorie) - cijfer(b.categorie) || a.ploeg.localeCompare(b.ploeg))
+        .map((p) => ({ ploeg: p.ploeg, perWeek: p.weken ? Math.round((10 * p.trainingen) / p.weken) / 10 : null })),
+      // Bij de bond begint een meisjesploeg met M, en zijn de dames DSE.
+      meisjes: groepen.filter((g) => /^(M|DSE)/.test(g.categorie)).map((g) => ({ categorie: g.categorie, ploegen: g.ploegen })),
+      diplomas: Object.fromEntries(diplomas.map((d) => [d.diploma, d.n])),
+      nieuwVanaf14: blijvers.vorig ? new Set(eersteKeer.filter((x) => vanaf14(x.categorie)).map((x) => x.id)).size : null,
+    },
     wedstrijden: { gespeeld: wedstrijden.n, thuis: wedstrijden.thuis },
   });
 }

@@ -6,6 +6,8 @@
 // waarschuwing. Wie de zalen beheert, krijgt bericht met diezelfde waarschuwing
 // (beslist door Jurgen, 28 december 2026); de coördinator zit bij de begeleiding.
 
+import { brusselDatum, isDatum } from '../../lib/klok.js';
+import { vrijVoorPloeg } from '../../lib/zaalgebruik.js';
 import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -84,4 +86,25 @@ export async function trainingToevoegen(ctx) {
     details: `${ploegNaam(ploeg)}, ${na.datum} ${na.begin}, ${plaats(na)}${reden ? ` — ${reden}` : ''} (${berichten.verstuurd + berichten.omgeleid} van ${rijen.length} verwittigd)`,
   });
   return json({ droogloop: false, ...plan, id: uit.meta.last_row_id, berichten });
+}
+
+/**
+ * GET /api/admin/trainingen/vrij?van=jjjj-mm-dd met ?training=… (verplaatsen) of ?team=… (toevoegen)
+ *
+ * De vrije zaaluren van een week, om uit te kiezen (C60, 0.98.0). Tot 0.97.0 koos een coach eerst, en
+ * zei de app dan pas dat de zaal bezet was.
+ */
+export async function trainingVrij(ctx) {
+  const { db, seizoen, request } = ctx;
+  const p = new URL(request.url).searchParams;
+  const id = Number(p.get('training')) || 0;
+  const plek = id
+    ? await db.prepare(`SELECT id, team_guid, seizoen FROM trainingen WHERE id = ?`).bind(id).first()
+    : { team_guid: String(p.get('team') ?? ''), seizoen: seizoen.code };
+  if (!plek) return fout(404, 'die training bestaat niet');
+  if (!plek.team_guid || !magBijActiviteit(ctx, 'team.trainingen.wijzigen', plek)) return fout(403, 'geen recht op deze ploeg');
+  const vandaag = brusselDatum();
+  const van = p.get('van');
+  if (!isDatum(van)) return fout(400, 'kies een dag');
+  return json(await vrijVoorPloeg(db, van > vandaag ? van : vandaag, plek.seizoen, { behalve: id }));
 }

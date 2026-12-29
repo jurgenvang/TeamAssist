@@ -5,6 +5,7 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { logBegrensd } from '../lib/logboek.js';
 import { gebruikCode, gebruikLink } from '../lib/aanmeldcodes.js';
+import { keurAanmelding, maakUitdaging } from '../lib/passkeys.js';
 import { eigenHerkomst, leesSessie, maakSessie, sessieCookie, stopSessie } from '../lib/sessies.js';
 import { OUDE_COOKIE_WEG, zetOver } from '../lib/overzetten.js';
 import { isPlatformbeheerder } from '../platform/platform.js';
@@ -41,6 +42,27 @@ export async function sessieStarten({ db, env, request }) {
   // Was hier al iemand aangemeld, dan is die sessie voorbij.
   await stopSessie(db, request);
   return metCookies(json({ ok: true }), sessieCookie(await maakSessie(db, { email: uit.email, persoon, request })), OUDE_COOKIE_WEG);
+}
+
+/** POST /api/sessie/uitdaging — het getal dat het toestel ondertekent, bij Face ID of een vingerafdruk (C61, 0.98.0). */
+export async function sessieUitdaging({ db, request }) {
+  if (!eigenHerkomst(request)) return VREEMD();
+  const uitdaging = await maakUitdaging(db);
+  return uitdaging ? json({ uitdaging, plaats: new URL(request.url).hostname }) : fout(429, 'even te druk; probeer het over een paar minuten opnieuw');
+}
+
+/** POST /api/sessie/sleutel  { id, client, auth, handtekening } — aanmelden met Face ID of een vingerafdruk. */
+export async function sessieMetSleutel({ db, request }) {
+  if (!eigenHerkomst(request)) return VREEMD();
+  const uit = await keurAanmelding(db, request, (await leesJson(request)) ?? {});
+  // `onbekend` verklapt niets: het nummer van een sleutel kent enkel het toestel waar hij op staat.
+  if (uit?.onbekend) return fout(401, 'deze sleutel is hier niet meer gekend', { onbekend: true });
+  if (!uit) {
+    await logBegrensd(db, { soort: 'aanmelding', wat: 'aanmelden met Face ID of vingerafdruk geweigerd' });
+    return fout(401, 'dat klopt niet, of het duurde te lang');
+  }
+  await stopSessie(db, request);
+  return metCookies(json({ ok: true }), sessieCookie(await maakSessie(db, { email: uit.email, persoon: uit.persoon, request, id: uit.sessieId })), OUDE_COOKIE_WEG);
 }
 
 /**

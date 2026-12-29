@@ -62,12 +62,12 @@ export function toestelnaam(kop) {
  * Meldt iemand aan en geeft de waarde voor de cookie. `persoon` is null bij een
  * platformbeheerder die in deze club niemand is.
  */
-export async function maakSessie(db, { email, persoon = null, request }) {
+export async function maakSessie(db, { email, persoon = null, request, id = nieuwGeheim(8) }) {
   const geheim = nieuwGeheim();
   const toestel = toestelnaam(request?.headers.get('user-agent'));
   const opdrachten = [
     db.prepare(`INSERT INTO sessies (id, sleutel_hash, email, persoon_id, toestel, geldig_tot) VALUES (?, ?, ?, ?, ?, datetime('now', '+${DAGEN} days'))`)
-      .bind(nieuwGeheim(8), await afdruk(geheim), email, persoon?.id ?? null, toestel),
+      .bind(id, await afdruk(geheim), email, persoon?.id ?? null, toestel),
   ];
   if (persoon) {
     opdrachten.push(

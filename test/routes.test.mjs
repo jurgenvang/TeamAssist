@@ -47,7 +47,7 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
     '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/extern/meldingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
-    '/api/sessie/start', '/api/sessie/stop', '/api/sessie/vernieuw', '/api/versie', '/api/website/wedstrijden',
+    '/api/sessie/sleutel', '/api/sessie/start', '/api/sessie/stop', '/api/sessie/uitdaging', '/api/sessie/vernieuw', '/api/versie', '/api/website/wedstrijden',
   ]);
 });
 
@@ -135,6 +135,10 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
     '/api/mij/testbericht',
     '/api/mij/toestellen',
     '/api/mij/toestellen/afmelden',
+    '/api/mij/sleutels',
+    '/api/mij/sleutels',
+    '/api/mij/sleutels/begin',
+    '/api/mij/sleutels/weg',
       '/api/aanwezigheid/opgave',
       '/api/aanwezigheid/opgaven',
       '/api/aanwezigheid/afwezigheid',
@@ -150,6 +154,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/admin/activiteiten/wie',
       '/api/admin/activiteiten/afgelasten',
       // Welke ploeg, volgt uit de training of uit het verzoek (0.56.0).
+      '/api/admin/trainingen/vrij',
       '/api/admin/trainingen/wijzigen',
       '/api/admin/trainingen/toevoegen',
       '/api/admin/ploeg/instellingen',

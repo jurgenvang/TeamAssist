@@ -5,9 +5,10 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { csvSchrijven } from '../../lib/csv.js';
 import { brusselDatum, isDatum, plusDagen } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
-import { gevolgenSluiting, stuurSluiting, tekstSluiting, terreinstand, weekVan } from '../../lib/zaalgebruik.js';
+import { gevolgenSluiting, maandVan, stuurSluiting, tekstSluiting, terreinstand, weekVan } from '../../lib/zaalgebruik.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
 export const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
@@ -283,6 +284,28 @@ export async function zaalweek(ctx) {
   const gevraagd = new URL(ctx.request.url).searchParams.get('van');
   const dag = isDatum(gevraagd) ? gevraagd : brusselDatum();
   return json(await weekVan(ctx.db, plusDagen(dag, 1 - isoWeekdag(dag)), ctx.seizoen.code));
+}
+
+const MAANDKOLOMMEN = [
+  ['zaal', 'Zaal'], ['datum', 'Datum'], ['zaaluren', 'Zaal open (uren)'], ['gehuurd', 'Gehuurd (uren per terrein)'], ['gebruikt', 'Gebruikt'], ['leeg', 'Leeg'], ['buiten', 'Buiten de zaaluren'], ['gesloten', 'Gesloten'],
+];
+
+/**
+ * GET /api/admin/zalen/maand?maand=jjjj-mm, met &bestand=1 als CSV (C59, 0.98.0): gehuurd, gebruikt en
+ * leeg. In het bestand staat elke dag, met per zaal een totaal erna.
+ */
+export async function zaalmaand(ctx) {
+  const p = new URL(ctx.request.url).searchParams;
+  const maand = p.get('maand') ?? brusselDatum().slice(0, 7);
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(maand)) return fout(400, 'kies een maand');
+  const uit = await maandVan(ctx.db, maand, ctx.seizoen.code, grenzenVanSeizoen(ctx.seizoen.code));
+  if (p.get('bestand') !== '1') return json({ maand, zalen: uit.zalen });
+  // Een Belgische Excel leest een komma, geen punt.
+  const uren = (rij) => ({ ...rij, ...Object.fromEntries(['zaaluren', 'gehuurd', 'gebruikt', 'leeg', 'buiten'].map((k) => [k, String(rij[k]).replace('.', ',')])) });
+  const rijen = uit.zalen.flatMap((z) => [...uit.rijen.filter((x) => x.zaal_id === z.id), { ...z, zaal: z.naam, datum: 'Totaal' }]).map(uren);
+  return new Response(`\uFEFF${csvSchrijven(rijen, MAANDKOLOMMEN.map(([sleutel, label]) => ({ sleutel, label })), ';')}`, {
+    headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="zaaluren-${maand}.csv"` },
+  });
 }
 
 /**

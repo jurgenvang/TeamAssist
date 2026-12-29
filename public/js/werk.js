@@ -44,6 +44,7 @@ import { laadLogboek, koppelLogboek } from './schermen/logboek.js';
 import { laadDagelijksOfficials, laadConfiguratieOfficials, koppelOfficialsBeheer } from './schermen/officials-beheer.js';
 import { openEigenWedstrijden, koppelEigenWedstrijden } from './schermen/eigen-wedstrijden.js';
 import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js';
+import { koppelClubvragen, laadClubvragen } from './schermen/clubvragen.js';
 import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
 import { koppelAandacht, laadAandacht, werkTeller } from './schermen/aandacht.js';
@@ -109,6 +110,7 @@ export function laadWerk(tab, rechten) {
     if (mag('systeem.beheren')) laadMededelingBeheer();
     if (mag('trainingen.plannen')) laadClubActiviteiten();
     if (mag('techniek.beheren')) laadMails();
+    if (mag('personen.beheren')) laadClubvragen();
     if (mag('techniek.beheren')) laadAppMeldingen();
     if (mag('personen.beheren')) laadWelkom();
     if (mag('officials.beheren')) laadDagelijksOfficials();
@@ -129,6 +131,7 @@ export function koppelWerk(gaNaar) {
   koppelThuisdag();
   koppelIndeling();
   koppelAppMeldingen();
+  koppelClubvragen();
   koppelOpkomst();
   koppelOudervragen();
   koppelCoaches();

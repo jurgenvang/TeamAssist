@@ -120,7 +120,10 @@ export async function kuisSessiesOp(db) {
   const a = await db.prepare(`DELETE FROM aanmeldcodes WHERE geldig_tot < datetime('now')`).run();
   const b = await sluitSessies(db, `geldig_tot < datetime('now')
     OR (persoon_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = sessies.persoon_id AND p.actief = 1 AND lower(p.email) = sessies.email))`);
-  return (a.meta?.changes ?? 0) + b;
+  // Een sleutel voor Face ID of een vingerafdruk (0.98.0) geldt enkel met het adres waarmee ze gemaakt werd.
+  const c = await db.prepare(`DELETE FROM passkeys WHERE NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = passkeys.persoon_id AND p.actief = 1 AND lower(p.email) = passkeys.email)`).run();
+  await db.prepare(`DELETE FROM passkey_uitdagingen WHERE geldig_tot < datetime('now')`).run();
+  return (a.meta?.changes ?? 0) + b + (c.meta?.changes ?? 0);
 }
 
 /**
@@ -134,7 +137,9 @@ export async function kuisInvoerOp(db) {
   const c = await db
     .prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id IS NOT NULL AND status IN ('klaar', 'niet') AND coalesce(gewijzigd, aangemaakt) < datetime('now', '-365 days')`)
     .run();
-  return (a.meta?.changes ?? 0) + (b.meta?.changes ?? 0) + (c.meta?.changes ?? 0);
+  // Een vraag aan de club (0.98.0): een jaar na het antwoord heeft niemand ze nog nodig.
+  const d = await db.prepare(`DELETE FROM clubvragen WHERE afgehandeld_op < datetime('now', '-365 days')`).run();
+  return (a.meta?.changes ?? 0) + (b.meta?.changes ?? 0) + (c.meta?.changes ?? 0) + (d.meta?.changes ?? 0);
 }
 
 /**
@@ -212,6 +217,12 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM ouder_vragen WHERE kind_id = ? OR aanvrager_id = ?`).bind(id, id).run();
     // Sinds 0.89.0: het probleem blijft nuttig, van wie het kwam niet.
     await db.prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
+    // Sinds 0.98.0: zijn vragen aan de club gaan weg; wat hij als beheerder antwoordde, blijft bij wie het vroeg.
+    await db.prepare(`DELETE FROM clubvragen WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE clubvragen SET over_id = NULL WHERE over_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE clubvragen SET afgehandeld_door = NULL WHERE afgehandeld_door = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM passkeys WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM passkey_uitdagingen WHERE persoon_id = ?`).bind(id).run();
     // Sinds 0.93.0: wat hij aan zijn ploeg schreef, blijft voor de ploeg staan tot de opkuis van het seizoen.
     await db.prepare(`UPDATE activiteit_notas SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE ploegberichten SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();

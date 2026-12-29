@@ -45,7 +45,12 @@ class Statement {
   }
 }
 
-/** schema.sql zoals het vóór 0.88.0 was. Voor de tests van oudere SQL-bestanden. */
+/** Zonder deze tabellen en hun indexen. */
+const zonder = (sql, tabellen) => tabellen.reduce((s, t) => s.replace(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`), '').replace(new RegExp(`CREATE INDEX \\w+ ON ${t} [^\\n]*(\\n|$)`, 'g'), ''), sql);
+
+/** Het schema zoals het was vóór migratie-0.98.0.sql. */
+export const schemaVoor098 = (sql) => zonder(sql, ['clubvragen', 'passkeys', 'passkey_uitdagingen']);
+
 /** Het schema zoals het was vóór migratie-0.93.0.sql. */
 export function schemaVoor093(sql) {
   for (const t of ['activiteit_notas', 'ploegberichten', 'indeling_ploegen', 'indeling_spelers']) {
@@ -54,6 +59,7 @@ export function schemaVoor093(sql) {
   return sql.replace(/^( {2}--[^\n]*\n)? {2}(activiteit TEXT|antwoord_aan TEXT|ploegen {5}TEXT|plaatsen {5}INTEGER CHECK \(plaatsen BETWEEN 1 AND 1000\)|inschrijven_tot TEXT|prijs {8}TEXT),\n/gm, '');
 }
 
+/** schema.sql zoals het vóór 0.88.0 was. Voor de tests van oudere SQL-bestanden. */
 export function schemaVoor088(sql) {
   sql = schemaVoor093(sql);
   const nieuw = ['vervoer_autos', 'vervoer_passagiers', 'activiteiten', 'activiteit_ploegen', 'activiteit_antwoorden', 'standen', 'zaal_botsingen', 'mail_problemen',

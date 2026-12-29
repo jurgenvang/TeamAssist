@@ -27,6 +27,7 @@ export const VERWIJZINGEN = [
   ['activiteiten', 'gemaakt_door'], ['activiteit_antwoorden', 'persoon_id'], ['activiteit_antwoorden', 'door'],
   ['coach_vast', 'persoon_id'], ['coach_maanden', 'afgesloten_door'], ['coach_vergoeding_regels', 'persoon_id'],
   ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
+  ['clubvragen', 'persoon_id'], ['clubvragen', 'over_id'], ['clubvragen', 'afgehandeld_door'], ['passkeys', 'persoon_id'], ['passkey_uitdagingen', 'persoon_id'],
   ['activiteit_notas', 'door'], ['ploegberichten', 'persoon_id'], ['indeling_spelers', 'persoon_id'], ['indeling_spelers', 'door'],
 ];
 

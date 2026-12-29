@@ -10,11 +10,13 @@
 //
 // Alles hier is voor elk adres hetzelfde. Of een adres bij de club hoort, zegt dit scherm nooit.
 
-import { kijkSessie, meldAan, vraagAanmeldhulp, vraagAanmeldlink } from '../api.js';
+import { kijkSessie, meldAan, meldAanMetSleutel, vraagAanmeldhulp, vraagAanmeldlink, vraagUitdaging } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
+import { kanSleutel, tekenMet, vergeetSleutel } from '../passkey.js';
 
 const OPSLAG = 'teamassist.aanmelden';
 const ADRESSEN = 'teamassist.adressen';
+const SLEUTEL = 'teamassist.sleutel';
 const UUR = 60 * 60 * 1000;
 // Dezelfde grenzen als op de server (routes/aanmeldlink.js). Die zwijgt erover, want een ander
 // antwoord zou verklappen dat het adres bestaat. Het scherm mag het wel zeggen: het telt zelf.
@@ -91,6 +93,60 @@ function tekenAdressen() {
   const lijst = leesAdressen();
   el('eerder').hidden = !lijst.length;
   el('eerderlijst').innerHTML = adressenHtml(lijst);
+}
+
+// --- Face ID of vingerafdruk (C61, 0.98.0) --------------------------------------
+//
+// Of iemand het instelde, weten we hier niet: een sleutel uit Safari werkt via iCloud ook in de app op
+// het beginscherm, en die deelt verder niets. Daarom staat de knop er overal waar het toestel het
+// kan. Lukte het hier al eens, dan staat ze bovenaan; anders klein onder het adres.
+
+export function onthoudSleutel(ja) {
+  try {
+    if (ja) localStorage.setItem(SLEUTEL, '1');
+    else localStorage.removeItem(SLEUTEL);
+  } catch {
+    // Geen opslag: dan staat de knop gewoon onderaan.
+  }
+}
+
+function sleutelGekend() {
+  try {
+    return localStorage.getItem(SLEUTEL) === '1';
+  } catch {
+    return false;
+  }
+}
+
+async function toonSleutel() {
+  const vak = el('sleutelvak');
+  if (!(await kanSleutel())) return;
+  const gekend = sleutelGekend();
+  if (gekend) el('aanmeldstap1').prepend(vak);
+  el('sleutelknop').classList.toggle('stil', !gekend);
+  el('sleuteluitleg').hidden = gekend;
+  vak.hidden = false;
+}
+
+async function metSleutel() {
+  if (bezig) return;
+  maakLeeg();
+  const terug = zetBezig('sleutelknop', 'Bezig met aanmelden …');
+  try {
+    const bewijs = await tekenMet(await vraagUitdaging());
+    if ((await meldAanMetSleutel(bewijs)) === 'onbekend') {
+      vergeetSleutel(bewijs.id);
+      onthoudSleutel(false);
+      toon('aanmeldmelding', 'Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn gegevens.', true);
+    } else {
+      onthoudSleutel(true);
+      await binnen();
+    }
+  } catch (fout) {
+    // Een DOMException komt van het toestel: geannuleerd, of er staat niets ingesteld.
+    toon('aanmeldmelding', fout instanceof DOMException && fout.name !== 'TimeoutError' ? 'Niet aangemeld. Stelde je het nog niet in? Vraag dan een code.' : foutTekst(fout, 'Aanmelden lukte niet. Vraag een code.'), true);
+  }
+  terug();
 }
 
 /** Hoeveel seconden er nog te wachten zijn voor een nieuwe mail kan vertrekken; 0 = nu. */
@@ -206,6 +262,7 @@ function toonHulp(email) {
 /** Het scherm zoals het hoort te staan als iemand het opent: een lopende poging gaat verder. */
 export function toonAanmeldscherm() {
   toonPlaats();
+  toonSleutel();
   if (!poging) toonStap(leesPoging());
 }
 
@@ -302,6 +359,8 @@ export function koppelAanmelden(na) {
     // Naar de knop en niet naar het veld: dan komt er geen toetsenbord voor.
     el('aanmeldknop').focus();
   });
+
+  el('sleutelknop').addEventListener('click', metSleutel);
 
   el('mailopnieuw').addEventListener('click', () => {
     if (!bezig && poging && !wachtNog(poging)) vraagMail(poging.email, 'mailopnieuw');

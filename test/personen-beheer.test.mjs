@@ -22,7 +22,7 @@ import { mailsTonen } from '../src/routes/admin/mails.js';
 import { mailsHtml } from '../public/js/schermen/mails.js';
 import { bereikHtml, toestelNaam } from '../public/js/schermen/bereik.js';
 import { vergelijkHtml } from '../public/js/schermen/samenvoegen.js';
-import { cijfersHtml } from '../public/js/schermen/cijfers.js';
+import { cijfersHtml, giveEnGoHtml } from '../public/js/schermen/cijfers.js';
 import { laatsteHtml } from '../public/js/schermen/ledenbestand.js';
 import { ploegenHtml } from '../public/js/schermen/persoon.js';
 
@@ -290,4 +290,27 @@ test('cijfers voor het bestuur: aantallen, geen enkele naam of testpersoon', asy
   assert.ok(!/Kim|Mia|Bea|@/.test(JSON.stringify(c)));
   assert.match(cijfersHtml(c), /value="50"/);
   assert.match(cijfersHtml({ ...c, vergelijk: null, categorieen: [], maanden: [] }), /vergelijken kan nog niet/);
+});
+
+test('cijfers voor Give & Go: trainingen per week, meisjes, diploma’s en nieuwe spelers vanaf U14', async () => {
+  const z = zetKlaar();
+  z.s.exec(`
+    INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd) VALUES ('M', '${S}', 'Club M12 A', 'M12 A', 'M12', 1), ('D', '${S}', 'Club DSE A', 'Dames', 'DSE', 1), ('X', '${S}', 'Weg', 'Weg', 'M16', 0);
+    INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('kim', 'T1', '2025-26'), ('kim2', 'T1', '${S}'), ('kim2', 'D', '${S}'), ('mia', 'M', '${S}');
+    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('mia', 'COACH', 'T1', '${S}'), ('mia', 'COACH', 'M', '${S}'), ('baas', 'COACH', 'M', '${S}'), ('kim', 'COACH', 'M', '2025-26');
+    UPDATE personen SET diploma = 'initiator' WHERE id = 'mia';
+    -- Een week met drie (maandag, dinsdag, zondag) en een met twee; de afgelaste telt niet, en haar week ook niet.
+    INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde, status) VALUES ('T1', '${S}', '2026-09-07', '18:00', '19:00', 'gepland'), ('T1', '${S}', '2026-09-08', '18:00', '19:00', 'gepland'), ('T1', '${S}', '2026-09-13', '18:00', '19:00', 'gepland'),
+      ('T1', '${S}', '2026-09-14', '18:00', '19:00', 'gepland'), ('T1', '${S}', '2026-09-16', '18:00', '19:00', 'verplaatst'), ('T1', '${S}', '2026-09-23', '18:00', '19:00', 'afgelast'), ('M', '${S}', '2026-09-08', '18:00', '19:00', 'gepland');
+  `);
+  const { giveengo: g } = (await z.doe(cijfersTonen)).body;
+  assert.deepEqual(g.ploegen, [{ ploeg: 'G8 A', perWeek: null }, { ploeg: 'M12 A', perWeek: 1 }, { ploeg: 'G14 A', perWeek: 2.5 }, { ploeg: 'Dames', perWeek: null }]);
+  assert.deepEqual(g.meisjes, [{ categorie: 'M12', ploegen: 1 }, { categorie: 'DSE', ploegen: 1 }]);
+  assert.deepEqual(g.diplomas, { initiator: 1, onbekend: 1 });
+  assert.equal(g.nieuwVanaf14, 1, 'Kimberly telt een keer, ook in twee ploegen; Mia speelt bij U12');
+  assert.match(giveEnGoHtml(g), /M12 A<\/td><td>1 \(minder dan 2\)[\s\S]*G14 A<\/td><td>2,5<[\s\S]*Initiator<\/td><td>1<[\s\S]*Nieuwe spelers vanaf U14: <strong>1</);
+  z.s.exec(`DELETE FROM team_spelers WHERE seizoen = '2025-26'`);
+  const later = (await z.doe(cijfersTonen)).body.giveengo;
+  assert.equal(later.nieuwVanaf14, null);
+  assert.match(giveEnGoHtml(later), /pas als er twee seizoenen/);
 });

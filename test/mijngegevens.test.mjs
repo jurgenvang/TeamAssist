@@ -9,7 +9,8 @@ import { koekje } from './aanmelden.mjs';
 import { aanvulHtml, vraagAanvullen } from '../public/js/schermen/aanvullen.js';
 import { openPaneel, sluitPaneel } from '../public/js/paneel.js';
 import worker from '../src/index.js';
-import { ZELF_AANPASBAAR, CODES_PER_DAG, VRAGEN_PER_DAG } from '../src/routes/mijngegevens.js';
+import { ZELF_AANPASBAAR, CODES_PER_DAG } from '../src/routes/mijngegevens.js';
+import { PER_DAG } from '../src/routes/clubvragen.js';
 import { GROEPEN, NIET_GETOOND } from '../src/lib/inzage.js';
 import { veldenHtml, inzageHtml, lidnrTekst } from '../public/js/schermen/mijn-gegevens.js';
 
@@ -234,6 +235,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
       INSERT INTO app_meldingen (soort, titel, uitleg, belang, persoon_id) VALUES ('idee', 'melding ${p}', 'uitleg', 1, '${p}');
+      INSERT INTO clubvragen (persoon_id, tekst) VALUES ('${p}', 'vraag ${p}');
+      INSERT INTO passkeys (id, persoon_id, email, sleutel, alg, toestel) VALUES ('s${p}', '${p}', '${p}@x.be', 'x', -7, 'sleutel van ${p}');
       INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst) VALUES ('T1', 'S', '${p}', 'iedereen', 'x', 'schreef ${p}');
       INSERT INTO indeling_ploegen (seizoen, naam, bekend_op) VALUES ('2027-28', 'volgend ${p}', '2027-05-01');
       INSERT INTO indeling_spelers (seizoen, persoon_id, ploeg_id) SELECT '2027-28', '${p}', id FROM indeling_ploegen WHERE naam = 'volgend ${p}';
@@ -279,7 +282,7 @@ test('leest een ouder niet mee, dan staan de berichten van het kind ook niet in 
   s.exec(`UPDATE personen SET ouders_meelezen = 0 WHERE id = 'kind'`);
   const { groepen } = (await vraag('/api/mij/inzage?voor=kind')).body;
   assert.doesNotMatch(JSON.stringify(groepen), /geheimpje/);
-  assert.deepEqual(groepen.filter((g) => g.afgeschermd).map((g) => g.naam), ['Berichten', 'Meldingen over de app', 'Logboek']);
+  assert.deepEqual(groepen.filter((g) => g.afgeschermd).map((g) => g.naam), ['Berichten', 'Vragen aan de club', 'Meldingen over de app', 'Logboek']);
   assert.match(JSON.stringify((await vraag('/api/mij/inzage', { wie: 'kind' })).body), /geheimpje/, 'het kind zelf wel');
 });
 
@@ -292,14 +295,15 @@ test('een beheerder vraagt de inzage van een ander niet op via aanmelden als', a
   assert.equal((await vraag('/api/mij/gegevens', { wie: 'baas', als: 'mama' })).status, 200);
 });
 
-test('een vraag aan de club blijft open in het logboek en gaat naar de beheerder', async () => {
-  const { vraag, log, verstuurd } = zetKlaar();
+test('een vraag over je gegevens staat open bij de vragen aan de club en gaat naar de beheerder', async () => {
+  const { s, vraag, verstuurd } = zetKlaar();
   assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { tekst: ' ' } })).status, 400);
   assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { tekst: 'x'.repeat(1001) } })).status, 400);
   assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { voor: 'kind', tekst: 'Wis dit aub' } })).status, 200);
-  assert.deepEqual(log('vraag over%'), [{ wie: 'mama', wat: 'vraag over bewaarde gegevens', details: 'Mia Mama, over Kim Kind: Wis dit aub', afgehandeld: 0 }]);
+  assert.deepEqual({ ...s.prepare('SELECT soort, persoon_id, over_id, tekst, afgehandeld_op FROM clubvragen').get() }, { soort: 'gegevens', persoon_id: 'mama', over_id: 'kind', tekst: 'Wis dit aub', afgehandeld_op: null });
+  assert.match(verstuurd[0].text, /Mia Mama, over Kim Kind, vraagt:[\s\S]*binnen een maand/);
   assert.deepEqual(verstuurd.map((v) => [v.to].flat()), [['baas@x.be']]);
-  for (let i = 1; i < VRAGEN_PER_DAG; i += 1) assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { tekst: 'nog iets' } })).status, 200);
+  for (let i = 1; i < PER_DAG.gegevens; i += 1) assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { tekst: 'nog iets' } })).status, 200);
   assert.equal((await vraag('/api/mij/gegevens/vraag', { body: { tekst: 'te veel' } })).status, 429);
 });
 

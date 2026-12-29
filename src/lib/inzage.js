@@ -51,6 +51,10 @@ export const GROEPEN = [
     sql: `SELECT coalesce(toestel, 'onbekend toestel') AS toestel, gemaakt AS 'aangemeld op', laatst_gezien AS 'laatst gebruikt' FROM sessies WHERE persoon_id = ?1 ORDER BY laatst_gezien DESC`,
   },
   {
+    naam: 'Face ID of vingerafdruk', tabellen: ['passkeys', 'passkey_uitdagingen'], wie: 'Niemand anders.', hoelang: 'Tot je ze weghaalt, of tot je vertrek.',
+    sql: `SELECT coalesce(toestel, 'onbekend toestel') AS toestel, gemaakt AS 'ingesteld op', laatst_gebruikt AS 'laatst gebruikt' FROM passkeys WHERE persoon_id = ?1 ORDER BY gemaakt DESC`,
+  },
+  {
     naam: 'Voorkeuren', tabellen: ['officials_voorkeuren'], wie: 'Jij en de beheerders.', hoelang: TOT_VERTREK,
     sql: `SELECT p.donkere_modus AS uitzicht, p.kanaal_voorkeur AS 'berichten via', nullif(p.verborgen_tabs, '[]') AS 'verborgen schermen',
                  p.agenda_weergave AS 'agenda als', CASE p.gsm_delen WHEN 'team' THEN 'ja' ELSE 'nee' END AS 'op de contactlijst van de ploeg',
@@ -146,6 +150,11 @@ export const GROEPEN = [
     hoelang: 'Tot {opkuis} na dat seizoen.',
     // Zolang ze niet bekend is, is er niets beslist. Zoals bij een selectie.
     sql: `SELECT i.seizoen, p.naam AS ploeg FROM indeling_spelers i JOIN indeling_ploegen p ON p.id = i.ploeg_id WHERE i.persoon_id = ?1 AND p.bekend_op IS NOT NULL`,
+  },
+  {
+    naam: 'Vragen aan de club', tabellen: ['clubvragen'], priveVoorOuder: true, wie: 'Jij en de beheerders van de club.',
+    hoelang: 'Tot een jaar na het antwoord, of tot je vertrek.',
+    sql: `SELECT aangemaakt AS gevraagd, tekst AS vraag, antwoord, afgehandeld_op AS 'afgehandeld op' FROM clubvragen WHERE persoon_id = ?1 ORDER BY id DESC`,
   },
   {
     naam: 'Meldingen over de app', tabellen: ['app_meldingen'], priveVoorOuder: true, wie: 'Wie de techniek van de app opvolgt, zonder je naam.',

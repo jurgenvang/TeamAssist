@@ -7,6 +7,7 @@
 import { api } from '../api.js';
 import { belLink } from '../contact.js';
 import { el, toon, veilig } from '../hulp.js';
+import { momentTekst } from '../kaart.js';
 import { huidigScherm } from '../navigatie.js';
 import { openPaneel } from '../paneel.js';
 
@@ -37,7 +38,7 @@ export function vormHtml(gekozen, waar) {
   if (gekozen === 'club') {
     return `<form id="meldform" class="gegevensform">
       <label class="veld"><span>Je vraag</span><textarea data-veld="uitleg" rows="5" maxlength="1500" required></textarea></label>
-      <p class="klein">De beheerders zien je naam en antwoorden je zelf.</p>
+      <p class="klein">De beheerders zien je naam. Hun antwoord krijg je als bericht, en het staat hieronder.</p>
       <button type="submit">Versturen</button></form>`;
   }
   const v = VRAGEN[gekozen];
@@ -70,6 +71,14 @@ export function lijstHtml(meldingen) {
     m.antwoord ? `<br><span class="klein" translate="no">${veilig(m.antwoord)}</span>` : ''}</li>`).join('')}</ul>`;
 }
 
+/** Wat je aan de club vroeg, met het antwoord (S81, 0.98.0). */
+export function vragenHtml(vragen) {
+  if (!vragen.length) return '';
+  return `<h3>Wat je aan de club vroeg</h3><ul class="lijst-rijen">${vragen.map((v) => `<li><span class="chip">${v.antwoord ? 'beantwoord' : v.afgehandeld_op ? 'afgehandeld' : 'wacht op antwoord'}</span>
+    <span class="klein">${veilig(momentTekst(v.aangemaakt))}</span><p class="meldtekst" translate="no">${veilig(v.tekst)}</p>${
+    v.antwoord ? `<p class="meldtekst antwoord" translate="no">${veilig(v.antwoord)}${v.door ? `<br><span class="klein">${veilig(v.door)}</span>` : ''}</p>` : ''}</li>`).join('')}</ul>`;
+}
+
 function teken() {
   el('meldenkeuze').innerHTML = keuzeHtml(soort);
   el('meldenvak').innerHTML = vormHtml(soort, soort === 'club' ? null : scherm);
@@ -82,7 +91,7 @@ async function laadContacten() {
 
 async function laadLijst() {
   const uit = await api('/api/mij/meldingen').catch(() => ({ status: 0 }));
-  el('meldenlijst').innerHTML = uit.status === 200 ? lijstHtml(uit.body.meldingen) : '';
+  el('meldenlijst').innerHTML = uit.status === 200 ? vragenHtml(uit.body.vragen) + lijstHtml(uit.body.meldingen) : '';
 }
 
 export function toonMelden() {
@@ -116,7 +125,7 @@ async function verstuur(e) {
     const club = soort === 'club';
     soort = null;
     teken();
-    toon('meldenmelding', club ? 'Verstuurd naar de beheerders van de club.' : 'Bedankt. Hieronder zie je wat ermee gebeurt.');
+    toon('meldenmelding', club ? 'Verstuurd naar de beheerders van de club. Hun antwoord komt hieronder te staan.' : 'Bedankt. Hieronder zie je wat ermee gebeurt.');
     laadLijst();
   }
   el('meldenmelding').scrollIntoView({ block: 'center' });

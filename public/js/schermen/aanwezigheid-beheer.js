@@ -5,8 +5,9 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonHerinner } from './herinner.js';
-import { kaart, wedstrijdblad, statusRegel, notaRegel, gaatNietDoor } from '../kaart.js';
+import { dagTitel, kaart, wedstrijdblad, statusRegel, notaRegel, gaatNietDoor } from '../kaart.js';
 import { bevestig, vraagTekst } from '../vraag.js';
+import { koppelWisselschema, toonWisselschema } from './wisselschema.js';
 
 let huidigeActiviteit = null; // { soort, id }
 
@@ -127,6 +128,7 @@ export async function toonAanwezigheid(soort, activiteitId) {
   el('selectieblok').hidden = true;
   el('selectiemelding').hidden = true;
   el('taakblok').hidden = true;
+  el('slangblok').hidden = true;
   // De activiteit zelf bovenaan (T21): anders zie je niet waarover deze lijst gaat.
   el('aanwezigheidkop').textContent = soort === 'training' ? 'Aanwezigheid — training' : 'Aanwezigheid — wedstrijd';
   const activiteit = gekend[soort].get(activiteitId);
@@ -167,6 +169,11 @@ export async function toonAanwezigheid(soort, activiteitId) {
       .join('');
     tekenTelling();
   }
+
+  toonWisselschema({
+    wedstrijd: activiteitId, spelers, selectie: b.selectie, aan: b.slang,
+    titel: activiteit ? `${activiteit.naam_kort || activiteit.ploeg_naam || ''} – ${activiteit.tegenstander ?? '?'}, ${dagTitel(activiteit.datum)} ${activiteit.begin ?? ''}` : '',
+  });
 
   // Taken (T1): enkel bij een wedstrijd, en enkel als er taakslots bestaan.
   // Een wedstrijd van een ploeg met een onbekende categorie heeft er geen —
@@ -252,6 +259,7 @@ export function koppelAanwezigheid() {
   });
   el('iedereenaanwezig').addEventListener('click', iedereen);
   el('selectielijf').addEventListener('change', tekenTelling);
+  koppelWisselschema();
 }
 
 /** De keuzelijst bij een taak: de ouders van de ploeg eerst, met hoe vaak iemand dit seizoen al een taak had. */

@@ -18,6 +18,7 @@ export const STAPPEN_WEG = 'eerste_stappen_weg';
 
 /** Wat er geteld wordt, met het recht van het scherm waar het staat. */
 const PUNTEN = [
+  { code: 'clubvragen', recht: 'personen.beheren', sql: `SELECT count(*) AS n FROM clubvragen WHERE afgehandeld_op IS NULL` },
   { code: 'oudervragen', recht: 'personen.beheren', sql: `SELECT count(*) AS n FROM ouder_vragen` },
   { code: 'aanmeldingen', recht: 'personen.beheren', sql: `SELECT count(DISTINCT email) AS n FROM aanmeldingen_wachtrij` },
   {

@@ -14,6 +14,7 @@ let gaNaar = () => {};
 const aantal = (n, een, meer) => `${Number(n)} ${Number(n) === 1 ? een : meer}`;
 /** Per onderwerp: de tekst, het tabblad en het deel dat opengaat. */
 export const PUNTEN = {
+  clubvragen: { tekst: (n) => aantal(n, 'vraag van een lid wacht op antwoord', 'vragen van leden wachten op antwoord'), tab: 'dagelijksbeheer', deel: 'clubvragenblok' },
   oudervragen: { tekst: (n) => aantal(n, 'ouder om goed te keuren', 'ouders om goed te keuren'), tab: 'personen', deel: 'oudervragen' },
   aanmeldingen: { tekst: (n) => aantal(n, 'persoon raakt niet binnen', 'personen raken niet binnen'), tab: 'personen', deel: 'aanmeldingen' },
   mails: { tekst: (n) => aantal(n, 'persoon krijgt geen mails: het adres werd geweigerd', 'personen krijgen geen mails: hun adres werd geweigerd'), tab: 'personen', deel: 'bereik' },

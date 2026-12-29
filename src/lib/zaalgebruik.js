@@ -1,10 +1,11 @@
 // Wie zit er wanneer in welke zaal? (0.88.0)
 //
-// Eén bron voor vier dingen: hoeveel terreinen er nog vrij zijn (S38), het
+// Eén bron voor zes dingen: hoeveel terreinen er nog vrij zijn (S38), welke uren een coach
+// nog kan kiezen (C60), wat er per maand gehuurd en gebruikt werd (C59), het
 // weekoverzicht van alle zalen (S9), de waarschuwing bij een thuiswedstrijd die botst met een training (S10), en het bericht bij een
 // zaalsluiting (S27).
 
-import { brusselDatum, dagTekst, plusDagen } from './klok.js';
+import { brusselDatum, brusselMoment, dagTekst, plusDagen } from './klok.js';
 import { isoWeekdag } from './trainingsgenerator.js';
 import { verwittigBundel } from './verwittigen.js';
 import { meldZaalbeheer, zaalbeheerders } from './zaalbeheer.js';
@@ -16,6 +17,7 @@ export const WEDSTRIJD_DUUR = 120;
 /** Zo ver vooruit wordt een botsing gemeld: ver genoeg om te verplaatsen, en niet het hele seizoen ineens. */
 export const BOTSING_DAGEN = 21;
 
+const UREN = ['zaaluren', 'gehuurd', 'gebruikt', 'leeg', 'buiten'];
 export const minuten = (uur) => Number(uur.slice(0, 2)) * 60 + Number(uur.slice(3, 5));
 export const alsUur = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const eindeWedstrijd = (begin) => alsUur(Math.min(minuten(begin) + WEDSTRIJD_DUUR, 23 * 60 + 59));
@@ -94,9 +96,12 @@ async function thuiswedstrijden(db, van, tot) {
   ).results ?? [];
 }
 
-/** Zeven dagen, alle zalen: trainingen, thuiswedstrijden, vrije uren en sluitingen. */
-export async function weekVan(db, van, seizoen) {
-  const tot = plusDagen(van, 6);
+/**
+ * Wat er in alle zalen staat, dag per dag vanaf `van`: { zalen, dagen, wedstrijden }. Per zaal en dag
+ * de blokken, wat erop staat, en waarom ze dicht is. `behalve`: een training die niet meetelt.
+ */
+async function dagenVan(db, van, aantal, seizoen, { behalve = 0 } = {}) {
+  const tot = plusDagen(van, aantal - 1);
   const vraag = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results ?? [];
   const [zalen, blokken, sluitingen, trainingen, wedstrijden, feestdagen] = await Promise.all([
     vraag(`SELECT id, naam, vbl_acc_guid, open_op_feestdagen FROM zalen WHERE actief = ? ORDER BY naam`, 1),
@@ -105,13 +110,12 @@ export async function weekVan(db, van, seizoen) {
     vraag(
       `SELECT tr.zaal_id, tr.datum, tr.begin, tr.einde, tr.status, ${PLOEG} AS ploeg FROM trainingen tr
          LEFT JOIN teams t ON t.guid = tr.team_guid AND t.seizoen = tr.seizoen
-        WHERE tr.zaal_id IS NOT NULL AND tr.datum BETWEEN ? AND ? AND tr.status IN ('gepland', 'verplaatst') ORDER BY tr.begin`, van, tot),
+        WHERE tr.zaal_id IS NOT NULL AND tr.datum BETWEEN ? AND ? AND tr.status IN ('gepland', 'verplaatst') AND tr.id <> ? ORDER BY tr.begin`, van, tot, behalve),
     thuiswedstrijden(db, van, tot),
     vraag(`SELECT naam, van, tot FROM periodes WHERE soort = 'feestdag' AND doelgroep = 'iedereen' AND van <= ? AND tot >= ?`, tot, van),
   ]);
-  const bekend = new Set(zalen.map((z) => z.vbl_acc_guid).filter(Boolean));
   const inPeriode = (dag, p) => p.van <= dag && p.tot >= dag;
-  const dagen = [...Array(7)].map((_, i) => {
+  const dagen = [...Array(aantal)].map((_, i) => {
     const datum = plusDagen(van, i);
     const feest = feestdagen.find((f) => inPeriode(datum, f));
     return {
@@ -125,19 +129,88 @@ export async function weekVan(db, van, seizoen) {
         ];
         const dicht = sluitingen.find((s) => s.zaal_id === z.id && inPeriode(datum, s));
         const gesloten = dicht ? dicht.reden || 'gesloten' : feest && !z.open_op_feestdagen ? feest.naam : null;
-        const vrij = gesloten ? [] : vrijeUren(blokken.filter((b) => b.zaal_id === z.id && b.weekdag === isoWeekdag(datum)), bezet).map((v) => ({ soort: 'vrij', ...v }));
-        const items = [...bezet, ...vrij].sort((a, b) => (a.begin < b.begin ? -1 : a.begin > b.begin ? 1 : 0));
-        for (const w of items) if (w.soort === 'wedstrijd') w.botst = items.some((t) => t.soort === 'training' && t.begin < w.einde && t.einde > w.begin);
-        return { id: z.id, gesloten, items };
+        return { zaal: z, gesloten, bezet, blokken: blokken.filter((b) => b.zaal_id === z.id && b.weekdag === isoWeekdag(datum)) };
       }),
     };
   });
+  return { tot, zalen, dagen, wedstrijden, ingevuld: blokken.length > 0 };
+}
+
+const vrijIn = (z) => (z.gesloten ? [] : vrijeUren(z.blokken, z.bezet));
+
+/** Zeven dagen, alle zalen: trainingen, thuiswedstrijden, vrije uren en sluitingen. */
+export async function weekVan(db, van, seizoen) {
+  const { tot, zalen, dagen, wedstrijden } = await dagenVan(db, van, 7, seizoen);
+  const bekend = new Set(zalen.map((z) => z.vbl_acc_guid).filter(Boolean));
   return {
-    van, tot, dagen,
+    van, tot,
+    dagen: dagen.map((d) => ({
+      datum: d.datum,
+      feestdag: d.feestdag,
+      zalen: d.zalen.map((z) => {
+        const items = [...z.bezet, ...vrijIn(z).map((v) => ({ soort: 'vrij', ...v }))].sort((a, b) => (a.begin < b.begin ? -1 : a.begin > b.begin ? 1 : 0));
+        for (const w of items) if (w.soort === 'wedstrijd') w.botst = items.some((t) => t.soort === 'training' && t.begin < w.einde && t.einde > w.begin);
+        return { id: z.zaal.id, gesloten: z.gesloten, items };
+      }),
+    })),
     zalen: zalen.map((z) => ({ id: z.id, naam: z.naam })),
     // Anders denkt wie kijkt dat de zaal vrij is, terwijl er gespeeld wordt.
     elders: wedstrijden.filter((w) => !bekend.has(w.vbl_acc_guid)).map((w) => ({ datum: w.datum, begin: w.begin, wie: `${w.ploeg} – ${w.tegenstander ?? '?'}`, plaats: w.locatie_tekst })),
   };
+}
+
+/**
+ * Welke uren kan een coach nog kiezen (C60, 0.98.0)? Een week vanaf `van`, zonder wat al voorbij is.
+ * Wie de andere uren heeft, staat er niet bij. Bij verplaatsen telt de training zelf niet mee.
+ * `ingevuld`: heeft de club zaaluren in de app? Zo niet, dan weet ze niets, en zegt ze niets.
+ */
+export async function vrijVoorPloeg(db, van, seizoen, { behalve = 0, nu = new Date() } = {}) {
+  const { dagen, ingevuld } = await dagenVan(db, van, 7, seizoen, { behalve });
+  return {
+    ingevuld,
+    dagen: dagen.map((d) => ({
+      datum: d.datum,
+      vrij: d.zalen.flatMap((z) => vrijIn(z).map((v) => ({ zaal_id: z.zaal.id, zaal: z.zaal.naam, ...v })))
+        .filter((v) => brusselMoment(d.datum, v.begin) > nu)
+        .sort((a, b) => a.begin.localeCompare(b.begin) || a.zaal.localeCompare(b.zaal)),
+    })),
+  };
+}
+
+// Tellen in minuten, en pas op het einde afronden: drie keer twintig minuten is een uur.
+const inUren = (rij) => ({ ...rij, ...Object.fromEntries(UREN.map((k) => [k, Math.round(rij[k] / 0.6) / 100])) });
+
+/**
+ * Wat er in een maand gehuurd en gebruikt werd, per zaal en per dag (C59, 0.98.0), om de factuur
+ * na te kijken. In uren per terrein: twee ploegen samen in een zaal met twee terreinen, is dubbel.
+ * `zaaluren` is hoelang de zaal open was, voor wie per zaal betaalt en niet per terrein.
+ */
+export async function maandVan(db, maand, seizoen, grenzen) {
+  const eerste = `${maand}-01`;
+  const aantal = new Date(Date.UTC(Number(maand.slice(0, 4)), Number(maand.slice(5, 7)), 0)).getUTCDate();
+  const { zalen, dagen } = await dagenVan(db, eerste, aantal, seizoen);
+  const rijen = dagen.filter((d) => d.datum >= grenzen.van && d.datum <= grenzen.tot).flatMap((d) => d.zalen.map((z) => {
+    const uit = { zaal_id: z.zaal.id, zaal: z.zaal.naam, datum: d.datum, zaaluren: 0, gehuurd: 0, gebruikt: 0, leeg: 0, buiten: 0, gesloten: z.gesloten };
+    const blokken = z.gesloten ? [] : z.blokken;
+    const alles = [...blokken, ...z.bezet];
+    if (alles.length) {
+      for (const s of stukken(alles.map((x) => x.begin).sort()[0], alles.map((x) => x.einde).sort().pop(), blokken, z.bezet)) {
+        const duur = s.tot - s.van;
+        if (s.terreinen) uit.zaaluren += duur;
+        uit.gehuurd += s.terreinen * duur;
+        uit.gebruikt += Math.min(s.gebruikt, s.terreinen) * duur;
+        uit.buiten += Math.max(0, s.gebruikt - s.terreinen) * duur;
+      }
+    }
+    uit.leeg = uit.gehuurd - uit.gebruikt;
+    return uit;
+  }));
+  const perZaal = zalen.map((z) => {
+    const van = rijen.filter((x) => x.zaal_id === z.id);
+    return { id: z.id, naam: z.naam, ...Object.fromEntries(UREN.map((k) => [k, van.reduce((som, x) => som + x[k], 0)])) };
+  }).filter((z) => z.gehuurd || z.buiten);
+  // Een dag zonder zaaluren en zonder training zegt niets, tenzij de zaal toen dicht was.
+  return { maand, zalen: perZaal.map(inUren), rijen: rijen.filter((x) => x.gehuurd || x.buiten || (x.gesloten && perZaal.some((z) => z.id === x.zaal_id))).map(inUren) };
 }
 
 /** Elke thuiswedstrijd die in dezelfde zaal op hetzelfde uur staat als een training. */

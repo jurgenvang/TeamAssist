@@ -1455,3 +1455,30 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 .aanvulkeuze > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .aanvulkeuze button[aria-pressed="true"] { font-weight: 600; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 #cluboverzichtlijst > button + button { margin-top: .5rem; }
+
+/* Het antwoord van de club bij je vraag (S81, 0.98.0) */
+.meldtekst.antwoord { border-left: 3px solid var(--accent); padding-left: .6rem; }
+
+/* Face ID of vingerafdruk op het aanmeldscherm (C61, 0.98.0) */
+.sleutelvak { margin: 1rem 0; }
+.sleutelvak p { margin: 0 0 .4rem; }
+
+/* Vrije zaaluren om uit te kiezen (C60, 0.98.0) */
+.vrijeuren { margin: .6rem 0; }
+.vrijeuren p { margin: .4rem 0; }
+.vrijkeuze { display: flex; flex-wrap: wrap; gap: .4rem; }
+.vrijkeuze .filterknop { margin: 0; text-align: left; }
+
+/* Wisselschema U10 (C56, 0.98.0) */
+.slangquarter { padding: .3rem 0 .6rem; border-bottom: 1px solid var(--lijn); }
+.slangquarter h4 { margin: .4rem 0 0; }
+.slangperiode > p { margin: .4rem 0 .3rem; }
+.slangrij { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .4rem; }
+.slangrij .filterknop { width: 100%; margin: 0; padding: .4rem .3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slangrij .gewisseld { text-decoration: line-through; color: var(--gedempt); }
+.slangpaneel { margin: .5rem 0; padding: .6rem .8rem; background: var(--vlak); border-radius: 12px; }
+.slangpaneel p { margin: 0 0 .4rem; }
+.slanglijst { margin: 0; padding: 0; list-style: none; }
+.slanglijst li { display: flex; align-items: center; gap: .4rem; }
+.slanglijst .vinkregel { flex: 1; min-width: 0; margin: 0; }
+.slanglijst button { width: auto; min-width: 44px; margin: .15rem 0; }
