@@ -790,7 +790,6 @@ ul.lijst li.fout b { color: var(--accent); }
 .gezinsrij .wed-acties, .gezinsrij .antwoordregel, .gezinsrij .vast, .gezinsrij .klein { margin: 0; }
 .antwoordregel { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; margin: .5rem 0 0; font-size: .85rem; color: var(--gedempt); }
 .antwoordregel button { min-height: 40px; margin: 0; }
-#losblok { margin: .6rem 0 1rem; }
 :is(#lostraining, #actnieuw, #clubactnieuw) { width: auto; margin: 0; }
 /* Hoe laat ter plaatse (0.82.0): valt op, maar is geen vraag en dus geen kleur. */
 .afspraak { margin: .5rem 0 0; font-size: .88rem; font-weight: 600; }
@@ -812,7 +811,7 @@ ul.lijst li.fout b { color: var(--accent); }
 .vast { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin-top: .5rem; font-size: .82rem; color: var(--gedempt); }
 .vast-knoppen { display: flex; flex-wrap: wrap; gap: .8rem; }
 /* Wat zelden nodig is, achter Meer (S74): open staat het op een eigen regel eronder. */
-.kaartmeer, .programmaknoppen > details { margin: 0; padding: 0; border: 0; }
+.kaartmeer, .programmaknoppen > details, .programmaknoppen > details + details { margin: 0; padding: 0; border: 0; }
 .kaartmeer > summary { padding: 0; cursor: pointer; font-size: .8rem; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .kaartmeer[open] { flex-basis: 100%; }
 /* Boven het programma van een ploeg: twee knoppen op één rij, wat opengaat krijgt de volle breedte. */
