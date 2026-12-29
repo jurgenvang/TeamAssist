@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.95.0** (op `main` sinds 29 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.95.1** (op `main` sinds 29 december 2026)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.95.1 (aanmelden, geen internet, vier gaten)** — klaar op de werktak, wacht op akkoord voor `main`. Geen SQL. Daarna: op een echte iPhone aanmelden in
+- **0.95.1 (aanmelden, geen internet, vier gaten)** — staat op `main`. Geen SQL. Nog: op een echte iPhone aanmelden in
   de app op het beginscherm, met de code. In Supabase: de link en de code uit *Change Email Address* en *Reset Password* halen (README, *Sjablonen die de app niet
   gebruikt*), en naar keuze de code in het onderwerp zetten (*De code in de mail*).
 - **0.95.0 (senioren zonder account, één keer vragen wat ontbreekt)** — staat op `main`. Geen SQL. Nog: op een eigen iPhone kijken of *Meldingen aanzetten* ook vanuit *Nog even aanvullen* lukt.
