@@ -1143,7 +1143,6 @@ niet elke opgegeven speler speelt in deze ploeg: {}|tous les joueurs indiqués n
 Niet elke ouder gaf toestemming. Berichten van de club gaan dus nog altijd ook naar je ouders.|Tous les parents n'ont pas donné leur accord. Les messages du club vont donc toujours aussi à tes parents.|Not every parent agreed. So messages from the club still also go to your parents.
 niet gekregen|pas reçu|not received
 Niet gelukt: de meldingen staan nog aan. {}. Probeer het nog eens.|Échec : les notifications sont toujours activées. {}. Réessaie.|Failed: notifications are still on. {}. Try again.
-Niet gelukt: de meldingen staan nog uit. Het liep mis bij {}: {}. Probeer het nog eens. De beheerder ziet dit in het logboek.|Échec : les notifications sont toujours désactivées. Problème lors de : {} : {}. Réessaie. Le gestionnaire voit ceci dans le journal.|Failed: notifications are still off. It went wrong at {}: {}. Try again. The admin sees this in the log.
 niet geselecteerd|pas sélectionné|not selected
 niet gevonden in een ploeg van deze persoon|introuvable dans une équipe de cette personne|not found in a team of this person
 Niet gewijzigd: {}|Pas modifié : {}|Not changed: {}
@@ -1850,4 +1849,8 @@ die activiteit is al voorbij|cette activité est déjà passée|that activity is
 Eerder gebruikt op dit toestel|Déjà utilisé sur cet appareil|Used before on this device
 Vergeet {}|Oublier {}|Forget {}
 probeer het straks opnieuw|réessaie plus tard|try again later
+Er is een nieuwe versie van de app.|Il y a une nouvelle version de l'app.|There is a new version of the app.
+Nu openen|Ouvrir maintenant|Open now
+Je hebt meldingen voor TeamAssist geblokkeerd. Zet ze terug aan op je iPhone bij Instellingen, Meldingen, TeamAssist, en kom dan hier terug.|Tu as bloqué les notifications de TeamAssist. Réactive-les sur ton iPhone dans Réglages, Notifications, TeamAssist, puis reviens ici.|You blocked notifications for TeamAssist. Turn them back on on your iPhone in Settings, Notifications, TeamAssist, and then come back here.
+Niet gelukt: de meldingen staan nog uit. Het liep mis bij {}: {}. Sluit de app helemaal, open ze opnieuw en probeer het nog eens. De beheerder ziet dit in het logboek.|Échec : les notifications sont toujours désactivées. Problème lors de : {} : {}. Ferme complètement l'app, rouvre-la et réessaie. Le gestionnaire voit ceci dans le journal.|Failed: notifications are still off. It went wrong at {}: {}. Close the app completely, open it again and try once more. The admin sees this in the log.
 `;

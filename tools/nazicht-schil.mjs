@@ -1,0 +1,106 @@
+// Opent de app, ook als het net niet antwoordt? (0.95.2)
+//
+// Op 29 december 2026 bleef de app op de iPhone van Jurgen zwart. sw.js wachtte toen op het
+// net zonder grens. `node --test` ziet zoiets niet: dit script speelt het na in een echte
+// browser, met een server die niet meer antwoordt en met een nieuwe versie op die server.
+//
+//   node tools/nazicht-schil.mjs          (geeft 1 terug als er iets mis is)
+
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tools/node_modules/')('playwright');
+const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+
+const map = mkdtempSync(join(tmpdir(), 'schil-'));
+cpSync(fileURLToPath(new URL('../public', import.meta.url)), map, { recursive: true });
+const versieVan = () => /<meta name="versie" content="([^"]*)"/.exec(readFileSync(join(map, 'index.html'), 'utf8'))?.[1] ?? '';
+
+const kort = (x) => createHash('sha256').update(x).digest('hex').slice(0, 16);
+/** Zet op de server een volgende versie klaar. `stuk`: één bestand is er nog niet, zoals de eerste minuut na een push. */
+function nieuweVersie(versie, { stuk = false } = {}) {
+  const pas = (naam, fn) => { const pad = join(map, naam); const na = fn(readFileSync(pad, 'utf8')); writeFileSync(pad, na); return kort(na); };
+  const pagina = pas('index.html', (x) => x.replace(/(<meta name="versie" content=")[^"]*/, `$1${versie}`));
+  const app = pas('js/app.js', (x) => x.replace(/\n\/\/ versie .*$/, '') + `\n// versie ${versie}`);
+  pas('sw.js', (x) => x.replace(/schil-[^']+/, `schil-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
+}
+
+let hangt = false;
+const server = createServer((q, r) => {
+  if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
+  const pad = q.url.split('?')[0];
+  if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan(), supabase_url: 'https://v.example', supabase_publishable_key: 'x' }));
+  if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
+  try {
+    const bestand = pad === '/' ? '/index.html' : pad;
+    r.writeHead(200, { 'content-type': SOORT[extname(bestand)] ?? 'text/plain', 'cache-control': 'public, max-age=0, must-revalidate' }).end(readFileSync(join(map, bestand)));
+  } catch { r.writeHead(404).end(); }
+});
+await new Promise((k) => server.listen(0, k));
+const url = `http://localhost:${server.address().port}/`;
+
+let mis = 0;
+const zeg = (goed, tekst) => { if (!goed) mis = 1; console.log(`${goed ? 'goed ' : 'FOUT '} ${tekst}`); };
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
+const open = async (grens = 4000) => {
+  const p = await context.newPage(); const t = Date.now();
+  const ok = await p.goto(url, { waitUntil: 'commit', timeout: grens }).then(() => p.waitForSelector('.topbalk', { timeout: grens })).then(() => true, () => false);
+  return { p, ok, ms: Date.now() - t };
+};
+// Zelf blijven vragen: waitForFunction neemt een belofte al voor waar.
+const bewaard = async (p, grens = 15000) => {
+  for (const eind = Date.now() + grens; Date.now() < eind; await p.waitForTimeout(100)) {
+    if (await p.evaluate(async () => { for (const n of await caches.keys()) if (await (await caches.open(n)).match('/')) return true; return false; })) return;
+  }
+  zeg(false, 'de set raakt niet volledig op het toestel');
+};
+
+try {
+  let { p } = await open();
+  await bewaard(p); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.close();
+  hangt = true;
+  let o = await open();
+  zeg(o.ok, `zonder antwoord van het net opent de app (${o.ms} ms)`);
+  zeg(await o.p.evaluate(() => fetch('/js/schermen/personen.js').then((x) => x.ok)).catch(() => false), 'ook een scherm dat pas later laadt, komt van het toestel');
+  await o.p.close();
+  hangt = false;
+
+  const eigen = (q) => q.$eval('meta[name="versie"]', (m) => m.content);
+  const begin = versieVan();
+  nieuweVersie('9.0.0', { stuk: true });
+  for (let i = 1; i <= 2; i += 1) { o = await open(); await o.p.waitForTimeout(1500); zeg(o.ok && (await eigen(o.p)) === begin && await o.p.isHidden('#versiebalk'), `een onvolledige nieuwe versie neemt niet over (${i})`); await o.p.close(); }
+
+  nieuweVersie('9.0.1');
+  o = await open();
+  zeg((await eigen(o.p)) === begin, 'de vorige versie opent meteen');
+  await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 15000 }).catch(() => {});
+  zeg(await o.p.isVisible('#versiebalk'), 'daarna zegt de balk dat er een nieuwe klaarstaat');
+  await o.p.close();
+  hangt = true;
+  o = await open(8000); await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.1', null, { timeout: 5000 }).catch(() => {});
+  zeg(o.ok && (await eigen(o.p)) === '9.0.1', 'de volgende keer opent de nieuwe versie, ook zonder antwoord van het net');
+  zeg((await o.p.evaluate(() => caches.keys())).filter((n) => /schil/.test(n)).length === 1, 'de vorige versie is opgeruimd');
+  await o.p.close();
+  hangt = false;
+
+  nieuweVersie('9.0.2');
+  o = await open(); await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await o.p.click('#versieknop', { timeout: 3000 }).catch(() => {});
+  await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.2', null, { timeout: 8000 }).catch(() => {});
+  zeg((await eigen(o.p)) === '9.0.2', 'Nu openen opent de nieuwe versie');
+  await o.p.close();
+
+  nieuweVersie('9.0.3', { stuk: true });
+  for (let i = 0; i < 4; i += 1) { o = await open(); await o.p.waitForTimeout(700); if (i < 3) await o.p.close(); }
+  zeg((await eigen(o.p)) === '9.0.3', 'raakt een versie nooit volledig binnen, dan komt de app weer van het net');
+  await o.p.close();
+} finally {
+  await browser.close(); server.closeAllConnections(); server.close(); rmSync(map, { recursive: true, force: true });
+}
+process.exit(mis);

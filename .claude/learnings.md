@@ -373,3 +373,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **`min-height` op `.vak button` verliest van `button.alslink`** verderop in de stijl: zelfde gewicht, en de laatste wint. Meet de hoogte in de browser (0.95.1).
 - **Supabase is ook zonder de app te bereiken**, met de publieke sleutel uit de browser: iedereen kan er een account met wachtwoord maken op het adres van een lid dat nog nooit aanmeldde. Tikt dat lid daarna op *Confirm signup*, dan blijft
   dat wachtwoord geldig. De app weigert daarom een token met `password` in `amr`. Reken nooit op een grens die enkel in onze eigen route zit (0.95.1).
+- **Wat `sw.js` onderschept, mag nooit zonder grens op het net wachten.** Geeft het net geen antwoord, dan staat er niets, ook geen fout: een zwart scherm, terwijl alles op het toestel staat (0.95.2).
+- **Na elke wijziging in `public/`: `node tools/genereer-preload.mjs`.** `sw.js` kent elk bestand met zijn controlegetal. Klopt er één niet, dan neemt de nieuwe versie niet over; `laden.test.mjs` zegt het (0.95.2).
+- **`clients.get()` in een `fetch` van de service worker loopt vast**: het antwoordt pas als de pagina klaar is, en die wacht net op dat bestand (0.95.2).
+- **`navigator.serviceWorker.ready` wacht op alles in `install`.** Laad daar de eerste keer niets, anders wacht wie meldingen aanzet mee (0.95.2).
+- **Een inschrijving voor meldingen kan dood zijn zonder dat het toestel het weet.** Zet iemand meldingen opnieuw aan, schrijf dan altijd opnieuw in (0.95.2).
+- **`page.waitForFunction` neemt een belofte al voor waar.** Vraag een async voorwaarde zelf telkens opnieuw (0.95.2).

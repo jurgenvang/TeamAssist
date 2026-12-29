@@ -26,7 +26,8 @@ import { pasHuisstijlToe } from './huisstijl.js';
 import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeldenAls } from './schermen/aanmelden-als.js';
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededelingen, koppelMededelingen, koppelBerichten } from './schermen/berichten.js';
-import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker, koppelSchil } from './schermen/meldingen.js';
+import { zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
+import { EIGEN_VERSIE, koppelSchil, neemOverBijStart, vergelijkVersie } from './schil.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
@@ -248,6 +249,8 @@ function sluitNaammenu() {
 }
 
 async function start() {
+  // Eerst: staat er sinds de vorige keer een nieuwe versie klaar, dan opent die (0.95.2).
+  await neemOverBijStart();
   // Vóór het aanmelden al de clubkleur en het logo tonen: het is de eerste
   // pagina die iemand ziet, en de huisstijl hoort daar al te kloppen.
   // Vóór /api/mij ooit geantwoord heeft, meteen het laatst gekende
@@ -262,8 +265,11 @@ async function start() {
   const uitUrl = leesTokensUitUrl();
   const sessie = uitUrl ? null : herneemSessie();
   const config = await haalConfig();
-  el('versieregel').textContent = `TeamAssist ${config.versie ?? ''}`;
-  el('topbalkversie').textContent = config.versie ? `v${config.versie}` : '';
+  // De versie die hier draait. Die op de server kan nieuwer zijn.
+  const versie = EIGEN_VERSIE || config.versie;
+  el('versieregel').textContent = `TeamAssist ${versie ?? ''}`;
+  el('topbalkversie').textContent = versie ? `v${versie}` : '';
+  vergelijkVersie(config.versie);
 
   if (!config.supabase_url) {
     toonAanmelden();

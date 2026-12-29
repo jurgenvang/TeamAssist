@@ -5,7 +5,7 @@ name: nazicht
 
 on:
   push:
-    paths: ['public/**', 'src/**', 'tools/nazicht.mjs', 'schema.sql', '.github/workflows/nazicht.yml']
+    paths: ['public/**', 'src/**', 'tools/nazicht.mjs', 'tools/nazicht-schil.mjs', 'schema.sql', '.github/workflows/nazicht.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,3 +43,17 @@ jobs:
           name: beelden-${{ matrix.wie }}
           path: ${{ runner.temp }}/beelden
           retention-days: 7
+  # Opent de app ook als het net niet antwoordt, en neemt een nieuwe versie netjes over? (0.95.2)
+  schil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
+      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+      - run: node tools/nazicht-schil.mjs
+        env:
+          PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/

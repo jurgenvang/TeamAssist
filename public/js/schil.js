@@ -1,0 +1,87 @@
+// De app zelf op het toestel (0.95.2). sw.js bewaart en geeft ze; hier staat wanneer een
+// nieuwe versie overneemt.
+//
+// Nooit midden in iets: een nieuwe versie opent bij de volgende start, of als iemand in de
+// balk op Nu openen tikt. Lukt er iets niet, dan opent de app zoals ze is.
+
+import { el } from './hulp.js';
+
+export const EIGEN_VERSIE = globalThis.document?.querySelector?.('meta[name="versie"]')?.content || null;
+
+const PROBEERSEL = 'teamassist.versie';
+// Een aanmeldlink werkt één keer: dan niet herladen. Hier, want app.js wist het fragment.
+const metLink = (globalThis.location?.hash ?? '').length > 1;
+const kan = () => Boolean(globalThis.navigator && 'serviceWorker' in navigator);
+const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
+
+let laatstGekeken = 0;
+
+/** Geeft enkel terug als de pagina niet herlaadt. */
+async function neemOver(registratie) {
+  const over = new Promise((klaar) => navigator.serviceWorker.addEventListener('controllerchange', () => klaar(true), { once: true }));
+  registratie.waiting.postMessage({ type: 'neem-over' });
+  if (!(await Promise.race([over, wacht(3000)]))) return;
+  location.reload();
+  await wacht(10000);
+}
+
+export async function neemOverBijStart() {
+  if (!kan() || metLink) return;
+  try {
+    const registratie = await Promise.race([navigator.serviceWorker.getRegistration('/'), wacht(500)]);
+    if (registratie?.waiting && navigator.serviceWorker.controller) await neemOver(registratie);
+  } catch { /* Dan opent de app zoals ze is. */ }
+}
+
+function toonBalk(registratie) {
+  el('versiebalk').hidden = false;
+  el('versieknop').onclick = async () => {
+    el('versieknop').disabled = true;
+    if (registratie.waiting) await neemOver(registratie);
+    location.reload();
+  };
+}
+
+function volg(nieuw, registratie) {
+  nieuw?.addEventListener('statechange', () => {
+    // Zonder controller is dit de allereerste keer, en geen nieuwe versie.
+    if (nieuw.state === 'installed' && navigator.serviceWorker.controller) toonBalk(registratie);
+  });
+}
+
+/** Na het laden, want de app openen gaat voor. */
+export function koppelSchil() {
+  if (!kan()) return;
+  window.addEventListener('load', async () => {
+    try {
+      const registratie = await navigator.serviceWorker.register('/sw.js');
+      // Soms is ze al binnen voor de pagina geladen is.
+      if (registratie.waiting && navigator.serviceWorker.controller) toonBalk(registratie);
+      volg(registratie.installing, registratie);
+      registratie.addEventListener('updatefound', () => volg(registratie.installing, registratie));
+      laatstGekeken = Date.now();
+      // Op een telefoon blijft de app soms dagen open: kijk dan bij het terugkeren.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || Date.now() - laatstGekeken < 3600000) return;
+        laatstGekeken = Date.now();
+        registratie.update().catch(() => {});
+      });
+      (await navigator.serviceWorker.ready).active?.postMessage({ type: 'vul' });
+    } catch { /* Geen service worker: de app komt dan gewoon van het net. */ }
+  });
+}
+
+/**
+ * Loopt dit toestel achter op de server, en raakt de nieuwe versie na drie keer openen niet
+ * binnen, dan alles weer van het net. Anders kon een toestel voor altijd op een oude versie blijven.
+ */
+export async function vergelijkVersie(server) {
+  if (!kan() || !server || !EIGEN_VERSIE) return;
+  try {
+    if (server === EIGEN_VERSIE) return localStorage.removeItem(PROBEERSEL);
+    const al = JSON.parse(localStorage.getItem(PROBEERSEL) ?? 'null');
+    const keren = al?.versie === server ? al.keren + 1 : 1;
+    localStorage.setItem(PROBEERSEL, JSON.stringify({ versie: server, keren }));
+    if (keren >= 3) navigator.serviceWorker.controller?.postMessage({ type: 'wis' });
+  } catch { /* Zonder opslag blijft enkel de gewone weg. */ }
+}

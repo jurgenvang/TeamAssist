@@ -9,13 +9,14 @@ import { logSchrijf } from '../lib/logboek.js';
 import { verwittigTest } from '../lib/verwittigen.js';
 
 /**
- * POST /api/push/abonneer  { endpoint, p256dh, auth, toestel? }
+ * POST /api/push/abonneer  { endpoint, p256dh, auth, toestel?, vorige? }
  *
  * Eén rij per toestel; hetzelfde endpoint opnieuw inschrijven vervangt de
  * rij (ook als het toestel intussen van iemand anders is: dan hoort het nu
  * bij wie zich aanmeldde). Wie enkel mail had, krijgt 'beide': een toestel
  * inschrijven zonder dat er ooit iets naartoe gaat, heeft geen zin — en de
  * mail blijft, want push is niet op elk toestel betrouwbaar.
+ * `vorige`: de inschrijving die dit toestel net wegdeed, anders krijgt ze nog berichten.
  */
 export async function pushAbonneer(ctx) {
   const { db, persoon, request } = ctx;
@@ -48,6 +49,9 @@ export async function pushAbonneer(ctx) {
     )
     .bind(persoon.id, endpoint, p256dh, auth, String(body.toestel ?? '').slice(0, 100) || null)
     .run();
+  if (typeof body.vorige === 'string' && body.vorige !== endpoint) {
+    await db.prepare(`DELETE FROM push_abonnementen WHERE endpoint = ? AND persoon_id = ?`).bind(body.vorige, persoon.id).run();
+  }
 
   await db
     .prepare(`UPDATE personen SET kanaal_voorkeur = 'beide', gewijzigd = datetime('now') WHERE id = ? AND kanaal_voorkeur = 'mail'`)

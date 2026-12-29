@@ -534,6 +534,10 @@ details.deel > summary { padding: .5rem 0; }
   font-size: .85rem;
 }
 
+/* Goed nieuws, geen waarschuwing (0.95.2). */
+.testbalk.rustig { background: var(--blauw-zacht); color: var(--blauw-tekst); }
+.testbalk.rustig button { background: var(--blauw); border-color: var(--blauw); color: #fff; min-height: 32px; }
+
 /* Het meldingenbolletje (0.28.0): een badge bovenop de naamknop, zoals een
    bolletje op een app-icoon. Geen apart element in de strook — dat brak in
    YOAssist af bij een lange naam. */

@@ -305,6 +305,19 @@ test('inschrijven zet mail op beide; hetzelfde endpoint twee keer geeft één ri
   assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM push_abonnementen`).get().n, 1);
 });
 
+test('opnieuw inschrijven ruimt de vorige inschrijving van dit toestel op, en nooit die van een ander (0.95.2)', async () => {
+  const { db } = await zetKlaar('mail', { toestellen: 0 });
+  db._sqlite.exec(`
+    INSERT INTO personen (id, email) VALUES ('p2', 'b@x.be');
+    INSERT INTO push_abonnementen (persoon_id, endpoint, p256dh, auth) VALUES ('p2', 'https://push.example/van-p2', 'x', 'y'), ('p1', 'https://push.example/oud', 'x', 'y');
+  `);
+  const over = () => db._sqlite.prepare(`SELECT endpoint FROM push_abonnementen ORDER BY endpoint`).all().map((r) => r.endpoint.split('/').at(-1));
+  for (const vorige of ['https://push.example/oud', 'https://push.example/van-p2', geldig.endpoint]) {
+    assert.equal((await pushAbonneer({ db, persoon: { id: 'p1' }, request: verzoek({ ...geldig, vorige }) })).status, 200);
+    assert.deepEqual(over(), ['nieuw', 'van-p2'], vorige);
+  }
+});
+
 test('enkel https-endpoints, en alle drie de velden', async () => {
   const { db } = await zetKlaar('mail', { toestellen: 0 });
   const ctx = (b) => ({ db, persoon: { id: 'p1' }, request: verzoek(b) });

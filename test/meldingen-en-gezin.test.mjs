@@ -128,8 +128,9 @@ test('een inschrijving met een oude sleutel van de club wordt vervangen', async 
   await zetMeldingenAan();
   assert.deepEqual([s.uitgeschreven, s.pogingen], [1, 1]);
   assert.equal(juisteSleutel(s.nu, publiek), true);
+  // Een dode inschrijving ziet er op het toestel net zo uit als een goede (0.95.2).
   await zetMeldingenAan();
-  assert.equal(s.pogingen, 1, 'een goede inschrijving blijft');
+  assert.deepEqual([s.uitgeschreven, s.pogingen], [2, 2], 'aanzetten begint altijd opnieuw');
 });
 
 test("kent de server het toestel niet, dan staat er niet dat meldingen aanstaan", async () => {

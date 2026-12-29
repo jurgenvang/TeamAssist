@@ -655,8 +655,7 @@ test('tikken op een melding opent Mijn berichten: een open venster krijgt een bo
 });
 
 test('de service worker bewaart nooit gegevens: enkel de app zelf (0.88.0)', () => {
-  assert.ok(!sw.slice(sw.indexOf('const SCHIL')).includes('/api/'));
-  assert.match(sw, /HOORT_ERBIJ = \/\^\\\/\(js\|icoon\)\\\//);
+  assert.ok(!sw.slice(sw.indexOf('const SET')).includes('/api/'));
 });
 
 test('de status komt van het abonnement van dit toestel, niet van de voorkeur in de databank', () => {

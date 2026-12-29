@@ -76,8 +76,9 @@ export async function toonMeldingenstatus() {
   }
   if (Notification.permission === 'denied') {
     knoppen({});
-    status.textContent =
-      'Je hebt meldingen voor deze site geblokkeerd. Zet ze terug aan in de instellingen van je browser, en kom dan hier terug.';
+    status.textContent = opIphone()
+      ? 'Je hebt meldingen voor TeamAssist geblokkeerd. Zet ze terug aan op je iPhone bij Instellingen, Meldingen, TeamAssist, en kom dan hier terug.'
+      : 'Je hebt meldingen voor deze site geblokkeerd. Zet ze terug aan in de instellingen van je browser, en kom dan hier terug.';
     return;
   }
   const abonnement = await abonnementVanDitToestel();
@@ -116,18 +117,22 @@ function bezig(zeg, nummer, wat) {
   zeg(`Bezig, stap ${nummer} van 3: ${wat} … Dit kan een minuut duren. Hou de app open; hier komt te staan of het gelukt is.`);
 }
 
+/**
+ * Altijd een nieuwe inschrijving. Tot 0.95.2 bleef een oude staan als haar sleutel nog klopte. Had
+ * Apple of Google ze intussen geschrapt, dan bewaarde de app telkens opnieuw een dode.
+ */
 async function schrijfIn(registratie) {
   const oud = await registratie.pushManager.getSubscription();
-  // Met een andere sleutel van de club weigert de pushdienst alles: dan opnieuw.
-  if (oud && juisteSleutel(oud)) return oud;
-  if (oud) await oud.unsubscribe();
+  // Lukt weghalen niet, dan zegt het inschrijven zelf wat er mis is.
+  if (oud) await metGrens(oud.unsubscribe(), 10).catch(() => {});
   const keuzes = { userVisibleOnly: true, applicationServerKey: sleutelNaarBytes(config.vapid_publiek) };
+  const vorige = oud?.endpoint;
   try {
-    return await registratie.pushManager.subscribe(keuzes);
+    return { abonnement: await registratie.pushManager.subscribe(keuzes), vorige };
   } catch {
     // Vlak na de toestemming mislukt het op een iPhone soms een eerste keer.
     await new Promise((klaar) => setTimeout(klaar, 1500));
-    return registratie.pushManager.subscribe(keuzes);
+    return { abonnement: await registratie.pushManager.subscribe(keuzes), vorige };
   }
 }
 
@@ -160,11 +165,12 @@ export async function zetMeldingenAan(knop = el('meldingenaan'), zeg = (tekst, f
     const registratie = await metGrens(navigator.serviceWorker.ready);
     bezig(zeg, 2, 'inschrijven bij Apple of Google');
     stap = 'inschrijven';
-    const abonnement = await metGrens(schrijfIn(registratie));
+    const { abonnement, vorige } = await metGrens(schrijfIn(registratie));
     bezig(zeg, 3, 'bewaren');
     stap = 'bewaren';
     const uit = await metGrens(api('/api/push/abonneer', 'POST', {
       endpoint: abonnement.endpoint,
+      vorige: vorige && vorige !== abonnement.endpoint ? vorige : undefined,
       p256dh: alsB64url(abonnement.getKey('p256dh')),
       auth: alsB64url(abonnement.getKey('auth')),
       toestel: navigator.userAgent.slice(0, 100),
@@ -176,7 +182,7 @@ export async function zetMeldingenAan(knop = el('meldingenaan'), zeg = (tekst, f
     return true;
   } catch (fout) {
     const uitleg = [fout.name !== 'Error' && fout.name, fout.message].filter(Boolean).join(': ');
-    zeg(`Niet gelukt: de meldingen staan nog uit. Het liep mis bij ${STAP_TEKST[stap]}: ${uitleg}. Probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
+    zeg(`Niet gelukt: de meldingen staan nog uit. Het liep mis bij ${STAP_TEKST[stap]}: ${uitleg}. Sluit de app helemaal, open ze opnieuw en probeer het nog eens. De beheerder ziet dit in het logboek.`, true);
     api('/api/push/mislukt', 'POST', { stap, fout: uitleg }).catch(() => {});
     return false;
   } finally {
@@ -256,15 +262,6 @@ export async function stuurTestbericht() {
   } finally {
     knop.disabled = false;
   }
-}
-
-/**
- * De service worker, ook zonder meldingen (0.88.0): hij houdt de app zelf bij, zodat ze
- * opengaat zonder internet. Na het laden, want de app openen gaat voor.
- */
-export function koppelSchil() {
-  if (!('serviceWorker' in navigator)) return;
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
 
 /** Vanuit een melding: de service worker vraagt de pagina Mijn berichten te openen. */
