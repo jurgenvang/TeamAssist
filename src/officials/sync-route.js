@@ -11,6 +11,7 @@ import { isVoorbij, seizoenVanWedstrijd } from '../lib/seizoensgrens.js';
 import { maakOfficialsplan, orgMatchesUrl } from './sync.js';
 import { meldWedstrijden } from '../lib/wedstrijdbericht.js';
 import { verwerkForfaits } from './forfait.js';
+import { brusselDatum } from '../lib/klok.js';
 
 async function lees(db, seizoen) {
   const ploegen = await db
@@ -119,7 +120,7 @@ async function voerUit(db, seizoen, plan) {
     );
   }
 
-  const vandaag = new Date().toISOString().slice(0, 10);
+  const vandaag = brusselDatum();
   for (const f of plan.nieuweForfaits) {
     // Wat er met eigen aanduidingen gebeurt, zit in forfait.js; hier enkel
     // zichtbaar maken. Voorbije forfaits niet: dat gaf in YOAssist bij de
@@ -185,7 +186,7 @@ export async function officialsSync(ctx) {
 
   // Na 30 juni geeft de bond enkel nog het nieuwe seizoen. Dat is geen storing:
   // er valt niets op te halen tot een beheerder het nieuwe seizoen start.
-  const vandaag = new Date().toISOString().slice(0, 10);
+  const vandaag = brusselDatum();
   if (isVoorbij(seizoen.code, vandaag) && !records.some((r) => seizoenVanWedstrijd(r?.guid) === seizoen.code)) {
     const melding = `het seizoen ${seizoen.naam ?? seizoen.code} is voorbij: start het nieuwe bij Configuratie`;
     return persoon?.id ? fout(409, melding) : json({ wacht: melding });

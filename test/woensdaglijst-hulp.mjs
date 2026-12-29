@@ -100,11 +100,11 @@ function qp(tekst) {
 }
 export function bouwMail({ van = 'Basketbal Vlaanderen <info@basketbal.vlaanderen>',
   onderwerp = '=?utf-8?Q?Wedstrijden=20zonder=20officials=20komend=20weekend=20&=20nieuws?=',
-  link = LINK, inhoud = null, htmlInhoud = null } = {}) {
+  link = LINK, inhoud = null, htmlInhoud = null, oordeel = 'mx.cloudflare.net; dkim=pass header.d=basketbal.vlaanderen; dmarc=pass header.from=basketbal.vlaanderen' } = {}) {
   const tekst = inhoud ?? `** Beste official\n\nOverzicht wedstrijden zonder officials (${link ?? 'geen link'})\n\nTot volgende week.`;
   const html = htmlInhoud ?? `<p><a href="https://vlaanderen.us3.list-manage.com/track/click?u=1&amp;id=2">Overzicht</a></p>`;
   return [
-    `From: ${van}`, 'To: vbl@yoassist.org', `Subject: ${onderwerp}`, 'MIME-Version: 1.0',
+    ...(oordeel ? [`Authentication-Results: ${oordeel}`] : []), `From: ${van}`, 'To: vbl@yoassist.org', `Subject: ${onderwerp}`, 'MIME-Version: 1.0',
     'Content-Type: multipart/alternative; boundary="_----------=_MCPart_1"', '',
     'This is a multi-part message in MIME format', '',
     '--_----------=_MCPart_1', 'Content-Type: text/plain; charset="utf-8"; format="fixed"',

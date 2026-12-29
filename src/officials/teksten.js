@@ -95,6 +95,17 @@ export function tekstLijstFout({ reden, onderwerp }) {
   };
 }
 
+export function tekstLijstNietEcht() {
+  return {
+    kort: 'Een woensdaglijst werd genegeerd: de afzender is niet bewezen',
+    onderwerp: 'Een woensdaglijst werd genegeerd: de afzender is niet bewezen',
+    tekst:
+      'Hallo,\n\nEr kwam een mail binnen die van Basketbal Vlaanderen lijkt te komen, maar dat kon niet bewezen worden. ' +
+      'De app deed er dus niets mee. Kreeg je de echte lijst deze week nog niet, kijk dan in het logboek waarom, en laat het nakijken. ' +
+      'Om 20 uur valt de app terug op de API als er dan nog geen bruikbare lijst is.',
+  };
+}
+
 export function tekstAvondcontrole({ wedstrijden }) {
   const lijst = wedstrijden.map((w) => `- ${w.omschrijving}`).join('\n');
   return {

@@ -9,7 +9,7 @@
 // (YOADM, ADMIN).
 
 import { json, fout, leesJson } from '../lib/http.js';
-import { dagTekst } from '../lib/klok.js';
+import { dagTekst, brusselDatum } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
@@ -19,7 +19,7 @@ import { beheerders } from './ontvangers.js';
 import { alsBezetting, bondAanduidingen } from './bond.js';
 import { EIGEN_GUID } from '../lib/eigenwedstrijd.js';
 
-const vandaag = () => new Date().toISOString().slice(0, 10);
+const vandaag = () => brusselDatum();
 
 /** Het wedstrijdblad bij de bond, of null: een eigen wedstrijd heeft er geen (0.52.0). */
 export function wedstrijdbladUrl(guid) {
@@ -233,6 +233,7 @@ export async function beschikbaarheidZetten(ctx) {
   return json({ wedstrijd_id: id, status: body.status, namens: wie.namens });
 }
 
+const PROBLEMEN_PER_DAG = 5;
 const omschrijving = (w) => `${w.ploeg} — ${w.tegenstander ?? '?'} (${dagTekst(w.datum)} om ${w.begin})`;
 
 /**
@@ -265,6 +266,10 @@ export async function probleemMelden(ctx) {
     .bind(id, wie.id)
     .first();
   if (!a) return fout(404, 'je bent niet aangeduid voor deze wedstrijd');
+
+  // Elke melding is een bericht aan elke beheerder (0.96.0).
+  const al = await db.prepare(`SELECT count(*) AS n FROM officials_problemen WHERE persoon_id = ? AND gemeld_op > datetime('now', '-1 day')`).bind(wie.id).first('n');
+  if (al >= PROBLEMEN_PER_DAG) return fout(429, 'je meldde vandaag al genoeg; spreek de club rechtstreeks aan');
 
   await db.prepare(`INSERT INTO officials_problemen (wedstrijd_id, persoon_id, bericht) VALUES (?, ?, ?)`).bind(id, wie.id, bericht).run();
   await logSchrijf(db, {

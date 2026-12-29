@@ -23,8 +23,9 @@ import {
   wedstrijdenPerOfficial, verwerktAlsItems, wedstrijdRegel,
 } from './vergoeding.js';
 import { seizoenVanMaand } from '../lib/seizoensgrens.js';
+import { brusselDatum } from '../lib/klok.js';
 
-const vandaag = () => new Date().toISOString().slice(0, 10);
+const vandaag = () => brusselDatum();
 
 /** De thuiswedstrijden van de officials, met wat de facturatie ervan nodig heeft. */
 const OFFICIALS_WEDSTRIJD = `(SELECT w.id, w.wedstrijd_guid, w.seizoen, w.datum, w.bij_bond, w.tegenstander AS uit_naam,

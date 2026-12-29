@@ -14,9 +14,12 @@
 // ouder_kind.
 
 import { json, fout, leesJson } from '../lib/http.js';
-import { logSchrijf } from '../lib/logboek.js';
+import { logSchrijf, vandaagAl } from '../lib/logboek.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { meelezen, oudersVan, kinderenVan, magNamens } from '../lib/namens.js';
+
+const GEVRAAGD = 'berichten ook naar de ouders: toestemming gevraagd om uit te zetten';
+const VRAGEN_PER_DAG = 3;
 
 async function persoonRij(db, id) {
   return db
@@ -146,6 +149,8 @@ export async function meelezenZetten(ctx) {
   // Uitzetten door een minderjarige: de vraag aan elke ouder. Tot iedereen ja
   // zei, blijft het aan.
   if (!m.aan) return json({ aan: false });
+  // Elke vraag is een bericht aan elke ouder: aan en uit zetten mag geen reeks mails worden (0.96.0).
+  if ((await vandaagAl(db, persoon.id, GEVRAAGD)) >= VRAGEN_PER_DAG) return fout(429, 'je vroeg het vandaag al genoeg; probeer het morgen opnieuw');
   await vraagIntrekken(db, kindId);
   for (const o of ouders) {
     await db.prepare(`INSERT INTO ouder_toestemming (kind_id, ouder_id) VALUES (?, ?)`).bind(kindId, o.id).run();
@@ -153,7 +158,7 @@ export async function meelezenZetten(ctx) {
   await logSchrijf(db, {
     soort: 'beheer',
     wie: persoon.id,
-    wat: 'berichten ook naar de ouders: toestemming gevraagd om uit te zetten',
+    wat: GEVRAAGD,
     details: `${kindId} — ${ouders.length} ouder(s)`,
   });
   // Rechtstreeks naar de ouders, niet via het kind: anders zou de vraag als

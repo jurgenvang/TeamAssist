@@ -9,6 +9,7 @@
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { sluitSessies } from './sessies.js';
 import { grensVorigSeizoen, OPKUIS_STANDAARD } from './seizoensgrens.js';
+import { brusselDatum } from './klok.js';
 
 const LOGBOEK_DAGEN = 365;
 const TAAK_RUNS_DAGEN = 30;
@@ -66,7 +67,7 @@ export async function kuisBerichtenOp(db) {
  * zie seizoensgrens.js). Dat iemand afwezig was, blijft staan. De dag van de
  * activiteit telt; bestaat die niet meer, dan de dag van het antwoord.
  */
-export async function kuisRedenenOp(db, vandaag = new Date().toISOString().slice(0, 10)) {
+export async function kuisRedenenOp(db, vandaag = brusselDatum()) {
   const grens = grensVorigSeizoen(vandaag, await instellingLezen(db, 'opkuis_vorig_seizoen', OPKUIS_STANDAARD));
   const uit = await db
     .prepare(

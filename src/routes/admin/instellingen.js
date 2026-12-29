@@ -41,8 +41,8 @@ export const INSTELBAAR = {
     namen: ['Niemand', 'Enkel het testadres', 'De leden zelf'],
     uitleg: 'Zolang de club nog niet met de app werkt: enkel het testadres.',
   },
-  bericht_omleidadres: { soort: 'tekst', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
-  mail_afzender: { techniek: true, soort: 'tekst', groep: 'Berichten', naam: 'Afzender van de mails' },
+  bericht_omleidadres: { soort: 'tekst', vorm: 'email', groep: 'Berichten', naam: 'Testadres', uitleg: 'Krijgt alles zolang berichten enkel naar het testadres gaan.' },
+  mail_afzender: { techniek: true, soort: 'tekst', vorm: 'afzender', groep: 'Berichten', naam: 'Afzender van de mails' },
   // De daggrens (0.69.0, src/lib/maildienst.js).
   mail_daggrens: {
     techniek: true, soort: 'getal', van: 20, tot: 50000, groep: 'Berichten', naam: 'Hoogstens zoveel mails per dag', standaard: String(DAGGRENS_STANDAARD),
@@ -69,7 +69,7 @@ export const INSTELBAAR = {
     uitleg: 'Vanaf die dag wist de app de reden van elke afwezigheid (ziek, gekwetst, ander) van het seizoen dat op 30 juni eindigde. Dat iemand afwezig was, blijft staan. Gewist is gewist.',
   },
   // De privacyverklaring (0.65.0, src/lib/privacy.js).
-  privacy_contact: { soort: 'tekst', groep: 'Privacy', naam: 'Contactadres voor privacy', uitleg: 'Een e-mailadres dat iemand van de club leest, liefst geen adres van één persoon. Iedereen kan het zien.' },
+  privacy_contact: { soort: 'tekst', vorm: 'email', groep: 'Privacy', naam: 'Contactadres voor privacy', uitleg: 'Een e-mailadres dat iemand van de club leest, liefst geen adres van één persoon. Iedereen kan het zien.' },
   privacy_zetel: { soort: 'tekst', groep: 'Privacy', naam: 'Volledige naam en adres van de vereniging', uitleg: 'Zoals in de statuten, bijvoorbeeld: vzw Voorbeeld, Straat 1, 3000 Leuven. Iedereen kan het zien.' },
   privacy_gepubliceerd: { soort: 'vlag', groep: 'Privacy', naam: 'Privacyverklaring publiceren', uitleg: 'Pas aanzetten als het bestuur de tekst nalas. Daarna kan iedereen ze lezen, ook zonder aan te melden.' },
   // De automatische taken van de officials: woensdagregel, terugval en
@@ -98,10 +98,24 @@ export const INSTELBAAR = {
   // maar nergens gelezen, en een veld zonder effect verwart. Het logo komt van
   // de bond; komt er ooit een eigen upload, dan komt de keuze terug met die
   // functie. Een rij die al in `instellingen` staat, doet geen kwaad.
-  clublogo_url: { soort: 'tekst', groep: 'Huisstijl', naam: 'Webadres van het logo' },
+  clublogo_url: { soort: 'tekst', vorm: 'webadres', groep: 'Huisstijl', naam: 'Webadres van het logo' },
   // Laat een beheerder kiezen met welke rol hij wil werken. Staat uit bij een
   // verse installatie en hoort uit te staan zodra de club er echt mee werkt.
   testrol_toegelaten: { soort: 'vlag', groep: 'Uitproberen', naam: 'Beheerders mogen kijken als een andere rol', uitleg: 'Zet „Kijken als …” in het menu onder je naam.' },
+};
+
+// Wat verkeerd ingetypt is, merk je hier en niet pas als er geen enkele mail meer vertrekt (0.96.0).
+const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
+const VORMEN = {
+  email: { fout: 'dat is geen e-mailadres', klopt: (w) => EMAIL.test(w) },
+  afzender: {
+    fout: 'schrijf het zo: Naam van de club <adres@voorbeeld.be>',
+    klopt: (w) => EMAIL.test(w) || EMAIL.test(w.match(/^[^<>"@,;:\\\r\n]+ <([^<>]+)>$/)?.[1] ?? ''),
+  },
+  webadres: {
+    fout: 'geef een volledig webadres dat met https:// begint',
+    klopt: (w) => { try { return new URL(w).protocol === 'https:' && w.length <= 500; } catch { return false; } },
+  },
 };
 
 const mag = (rechten, def) => rechten.mag(def.techniek ? 'techniek.beheren' : 'systeem.beheren');
@@ -160,7 +174,7 @@ export async function instellingBewaren(ctx) {
   if (def.soort === 'dagmaand' && !isDagMaand(waarde)) return fout(400, 'die dag bestaat niet elk jaar');
 
   // Een verklaring zonder adres laat niemand zijn rechten gebruiken.
-  if (sleutel === 'privacy_contact' && waarde && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(waarde)) return fout(400, 'dat is geen e-mailadres');
+  if (def.vorm && waarde && !VORMEN[def.vorm].klopt(waarde)) return fout(400, VORMEN[def.vorm].fout);
   if (sleutel === 'privacy_contact' && !waarde && (await instellingLezen(db, 'privacy_gepubliceerd', '0')) === '1') {
     return fout(400, 'de privacyverklaring is gepubliceerd en heeft een contactadres nodig');
   }

@@ -11,7 +11,7 @@
 // verschil, en anders hoort hij het pas in de herinnering de avond ervoor.
 
 import { json, leesJson } from '../lib/http.js';
-import { dagTekst } from '../lib/klok.js';
+import { dagTekst, brusselDatum, plusDagen } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { aantalNodig } from './regels.js';
 import { plan } from './autotoewijzing.js';
@@ -30,8 +30,8 @@ export async function automatischAanvullen(ctx) {
   const body = (await leesJson(ctx.request)) ?? {};
   const dagen = Math.min(Math.max(Number(body.dagen ?? 14) || 14, 1), 120);
   const uitvoeren = body.uitvoeren === true;
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const tot = new Date(Date.now() + dagen * 86400000).toISOString().slice(0, 10);
+  const vandaag = brusselDatum();
+  const tot = plusDagen(brusselDatum(), dagen);
 
   const r = await db
     .prepare(

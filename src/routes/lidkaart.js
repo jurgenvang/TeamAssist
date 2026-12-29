@@ -5,6 +5,9 @@
 import { json } from '../lib/http.js';
 import { instellingLezen } from './admin/instellingen.js';
 
+// Wie de bond uit de ploeg haalde, blijft in de tabel staan maar heeft geen kaart meer (0.96.0).
+const IN_DE_PLOEG = `(ts.bij_bond = 1 OR ts.bron = 'club')`;
+
 /** GET /api/mij/lidkaart */
 export async function lidkaart({ db, persoon, seizoen }) {
   const { results = [] } = await db.prepare(
@@ -12,7 +15,7 @@ export async function lidkaart({ db, persoon, seizoen }) {
        FROM team_spelers ts
        JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1
        JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen
-      WHERE ts.seizoen = ?2 AND (p.id = ?1 OR p.id IN (SELECT kind_id FROM ouder_kind WHERE ouder_id = ?1))
+      WHERE ts.seizoen = ?2 AND ${IN_DE_PLOEG} AND (p.id = ?1 OR p.id IN (SELECT kind_id FROM ouder_kind WHERE ouder_id = ?1))
       ORDER BY p.id <> ?1, p.voornaam, p.id, ploeg`
   ).bind(persoon.id, seizoen.code).all();
   const kaarten = new Map();
@@ -26,6 +29,6 @@ export async function lidkaart({ db, persoon, seizoen }) {
 /** Staat de lidkaart in het menu? */
 export async function heeftLidkaart(db, persoonId, seizoen) {
   return Boolean(await db.prepare(
-    `SELECT 1 AS ja FROM team_spelers WHERE seizoen = ?2 AND (persoon_id = ?1 OR persoon_id IN (SELECT kind_id FROM ouder_kind WHERE ouder_id = ?1)) LIMIT 1`
+    `SELECT 1 AS ja FROM team_spelers ts WHERE seizoen = ?2 AND ${IN_DE_PLOEG} AND (persoon_id = ?1 OR persoon_id IN (SELECT kind_id FROM ouder_kind WHERE ouder_id = ?1)) LIMIT 1`
   ).bind(persoonId, seizoen).first());
 }

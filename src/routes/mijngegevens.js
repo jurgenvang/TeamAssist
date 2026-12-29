@@ -5,7 +5,7 @@
 // ouder_kind het bevestigt.
 
 import { json, fout, leesJson } from '../lib/http.js';
-import { logSchrijf } from '../lib/logboek.js';
+import { logSchrijf, vandaagAl } from '../lib/logboek.js';
 import { schoon, pasPersoonAan } from '../lib/persoonwijzigen.js';
 import { isMinderjarig, kinderenVan, magOpContactlijst, oudersVan } from '../lib/namens.js';
 import { inzageVan } from '../lib/inzage.js';
@@ -14,6 +14,7 @@ import { nieuwGeheim, sluitSessies } from '../lib/sessies.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { clubbeheerders } from '../officials/ontvangers.js';
 import { normaliseerEmail, neemBeurt, stuurCode } from './aanmeldlink.js';
+import { brusselDatum } from '../lib/klok.js';
 
 // Het lidnummer en de naam bij de bond horen hier bewust niet bij: die zijn van
 // Basketbal Vlaanderen. Het e-mailadres heeft een eigen weg, met een code.
@@ -25,8 +26,6 @@ export const VRAGEN_PER_DAG = 3;
 const VRAAG_LOGREGEL = 'vraag over bewaarde gegevens';
 const CODE_LOGREGEL = 'code voor een nieuw e-mailadres gevraagd';
 
-const vandaagAl = (db, id, wat) =>
-  db.prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 day')`).bind(id, wat).first('n');
 
 /** De persoon om wie het gaat, of null als dat niet mag. */
 async function doelwit(db, persoon, voor) {
@@ -137,7 +136,7 @@ export async function gegevensBewaren({ db, persoon, request }) {
     if (Object.hasOwn(velden, veld) && !velden[veld]) return fout(400, uitleg);
   }
   if (Object.values(velden).some((v) => v && v.length > MAX_LENGTE)) return fout(400, `hoogstens ${MAX_LENGTE} tekens per veld`);
-  const vandaag = new Date().toISOString().slice(0, 10);
+  const vandaag = brusselDatum();
   if (velden.geboortedatum && (velden.geboortedatum > vandaag || velden.geboortedatum < '1900')) return fout(400, 'die geboortedatum kan niet');
   for (const veld of await vast(db, wie)) {
     if (Object.hasOwn(velden, veld) && velden[veld] !== (wie.doel[veld] ?? null)) {

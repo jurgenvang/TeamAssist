@@ -28,6 +28,7 @@
 
 import { leesMail, adresUit } from './mime.js';
 import { leesXlsx } from './xlsx.js';
+import { leesHoogstens } from '../lib/http.js';
 import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 import { actiefSeizoen } from '../lib/seizoen.js';
 import { aantalNodig } from './regels.js';
@@ -35,8 +36,9 @@ import { komendWeekend, pasWoensdagregelToe, zoekOverbodigeScope, EIGEN_VANAF_U1
 import { beheerders, yoPlus, verwittigAllen } from './ontvangers.js';
 import {
   tekstWoensdagregel, tekstWoensdaglijstBeheer, tekstLijstNietBinnen, tekstTerugval, tekstLijstFout,
-  tekstAvondcontrole,
+  tekstAvondcontrole, tekstLijstNietEcht,
 } from './teksten.js';
+import { brusselDatum } from '../lib/klok.js';
 
 export const AFZENDER = 'info@basketbal.vlaanderen';
 const GMAIL_BEVESTIGING = 'forwarding-noreply@google.com';
@@ -46,6 +48,7 @@ const ONDERWERP = /zonder officials/i;
 // mailbox; zonder doorsturen raakt niemand aan die link.
 const BEVESTIGING = /bevestig|confirm|verif/i;
 const LINK = /https:\/\/mcusercontent\.com\/[^\s"'<>)]+\/files\/[^\s"'<>)]+\.xlsx/i;
+export const NIET_ECHT = 'woensdaglijst: afzender niet bewezen, mail genegeerd';
 const MAX_BESTAND = 5 * 1024 * 1024;
 // Een lege lijst (V44): zijn alle wedstrijden van het weekend gedekt, dan
 // stuurt de bond de mail zonder Excel-bestand, met deze tekst. Zo op 28
@@ -112,6 +115,24 @@ export function lijstUur(waarde) {
 // ---------------------------------------------------------------------------
 // De mail en het bestand.
 // ---------------------------------------------------------------------------
+
+/**
+ * Komt deze mail echt van dat adres (S68, 0.96.0)? De afzender in een mail kan iedereen zelf invullen.
+ * Cloudflare kijkt bij het ontvangen na of het domein ervoor instaat, en zet het bovenaan in de mail.
+ * Een kopregel die de afzender er zelf bij zette, staat eronder: de bovenste telt (mime.js).
+ *
+ * `dmarc=pass` volstaat. Zonder DMARC bij de afzender telt ook een handtekening van zijn eigen domein.
+ */
+export function isEcht(mail) {
+  const oordeel = String(mail.kop['authentication-results'] ?? '').toLowerCase();
+  if (!/^mx\.cloudflare\.net\s*;/.test(oordeel)) return false;
+  const domein = adresUit(mail.van).split('@')[1] ?? '';
+  return oordeel.split(';').some((deel) => {
+    if (/^\s*dmarc=pass\b/.test(deel)) return true;
+    const van = deel.match(/^\s*dkim=pass\b.*\bheader\.(?:d=|i=@)([a-z0-9.-]+)/)?.[1];
+    return Boolean(van && domein) && (van === domein || van.endsWith(`.${domein}`));
+  });
+}
 
 /** Wat voor mail is dit? 'lijst' (met de link), 'bevestiging', 'andere-nieuwsbrief' of 'onbekend'. */
 export function herkenMail(mail) {
@@ -337,6 +358,15 @@ export async function ontvangMail(ctx, raw, { naar = '', nu = new Date() } = {})
   }
   const herkend = herkenMail(mail);
 
+  // Een lijst wijzigt de aanduidingen, en een bevestiging gaat door naar elke beheerder: enkel van wie het zegt te zijn.
+  if (['lijst', 'bevestiging'].includes(herkend.soort) && !isEcht(mail)) {
+    const al = await db.prepare(`SELECT 1 AS ja FROM logboek WHERE wat = ? AND tijdstip > datetime('now', '-1 day') LIMIT 1`).bind(NIET_ECHT).first();
+    await logBegrensd(db, { soort: 'officials', wat: NIET_ECHT, details: `${adresUit(mail.van)}: ${String(mail.kop['authentication-results'] ?? 'geen oordeel van Cloudflare').slice(0, 300)}`, afgehandeld: 0 });
+    // Hoogstens één bericht per dag, en zonder iets uit de mail zelf.
+    if (!al) await meldBeheerders(ctx, tekstLijstNietEcht());
+    return { soort: 'niet echt' };
+  }
+
   if (herkend.soort === 'bevestiging') {
     // Gmail (doorsturen) of Mailchimp (inschrijving) vraagt een bevestiging.
     // Het adres is geen mailbox: zonder deze stap raakt niemand aan de link.
@@ -386,8 +416,8 @@ export async function ontvangMail(ctx, raw, { naar = '', nu = new Date() } = {})
     try {
       const res = await fetch(herkend.link);
       if (!res.ok) return fout(`Het Excel-bestand kon niet opgehaald worden (HTTP ${res.status}).`);
-      const buffer = await res.arrayBuffer();
-      if (buffer.byteLength > MAX_BESTAND) return fout('Het Excel-bestand is onverwacht groot.');
+      const buffer = Number(res.headers.get('content-length') ?? 0) > MAX_BESTAND || !res.body ? null : await leesHoogstens(res.body, MAX_BESTAND);
+      if (!buffer) return fout('Het Excel-bestand is onverwacht groot.');
       lijst = leesLijst((await leesXlsx(buffer)).rijen);
     } catch (err) {
       return fout(err.message);
@@ -410,7 +440,7 @@ export async function ontvangMail(ctx, raw, { naar = '', nu = new Date() } = {})
   } else {
     [van, tot] = komendWeekend(nu);
   }
-  const vandaag = nu.toISOString().slice(0, 10);
+  const vandaag = brusselDatum(nu);
   if (tot < vandaag) return fout(`De lijst gaat over ${van} tot ${tot}, en dat is voorbij.`);
 
   // Rechtstreeks én doorgestuurd kan allebei: wat het eerst binnenkomt, telt.
@@ -619,7 +649,7 @@ export async function woensdagTerugval(ctx, nu = new Date()) {
 export async function avondcontrole(ctx, nu = new Date()) {
   const seizoen = await seizoenVan(ctx);
   if (!seizoen) return { overbodig: [] };
-  const overbodig = await zoekOverbodigeScope(ctx.db, seizoen, nu.toISOString().slice(0, 10));
+  const overbodig = await zoekOverbodigeScope(ctx.db, seizoen, brusselDatum(nu));
   if (overbodig.length) await meldBeheerders(ctx, tekstAvondcontrole({ wedstrijden: overbodig }));
   return { overbodig };
 }

@@ -195,9 +195,8 @@ export async function verwittig(ctx, {
     await logSchrijf(db, {
       soort: 'beheer',
       wat: 'bericht niet verstuurd (modus uit)',
-      details:
-        `${persoon?.email ?? persoon_id}: ${onderwerp} — ${inhoud}` +
-        (ouders.length ? ` (en ${ouders.length} ouder(s))` : ''),
+      // Zonder adres en zonder de tekst (0.96.0): die kan over iemands gezondheid of geld gaan.
+      details: `${persoon_id}: ${onderwerp}${ouders.length ? ` (en ${ouders.length} ouder(s))` : ''}`,
     });
     return { verstuurd: false, reden: 'modus uit' };
   }
@@ -452,7 +451,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
     await logSchrijf(db, {
       soort: 'beheer',
       wat: 'bericht niet verstuurd (modus uit)',
-      details: `${metMail.length} ontvangers: ${onderwerp} — ${tekstVoor(metMail[0])}`,
+      details: `${metMail.length} ontvangers: ${onderwerp}`,
     });
     return { ...uitkomst, reden: 'modus uit' };
   }
@@ -708,7 +707,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
   if (!teksten.length) return niets('geen e-mailadres');
   if (modus === 'uit') {
     await logSchrijfAlle(db, teksten.map(({ b, n }) => ({
-      soort: 'beheer', wat: 'bericht niet verstuurd (modus uit)', details: `${n} ontvanger(s): ${b.onderwerp} — ${b.inhoud}`,
+      soort: 'beheer', wat: 'bericht niet verstuurd (modus uit)', details: `${n} ontvanger(s): ${b.onderwerp}`,
     })));
     return niets('modus uit');
   }
@@ -766,7 +765,7 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
     await logSchrijf(db, {
       soort: 'beheer',
       wat: 'bericht niet verstuurd (modus uit)',
-      details: `${adressen.join(', ')}: ${onderwerp}`,
+      details: `${adressen.length} adres(sen) buiten de app: ${onderwerp}`,
     });
     return { ...uitkomst, reden: 'modus uit' };
   }
@@ -799,6 +798,19 @@ export async function verwittigExtern(ctx, adressen, { onderwerp, inhoud }) {
     }
   }
   return modus === 'omleiden' ? { ...uitkomst, omgeleid: true } : uitkomst;
+}
+
+/**
+ * De club wijzigde het adres van iemand: zeg het aan het oude adres (S68, 0.96.0). Wie dat
+ * adres heeft, meldt zich vanaf nu niet meer aan. Was dat niet gevraagd, dan hoort hij het hier,
+ * en nergens anders. Gooit nooit: het adres is dan al gewijzigd.
+ */
+export async function meldOudAdres(ctx, { oud, nieuw, taal }) {
+  if (!oud || String(oud).toLowerCase() === String(nieuw ?? '').toLowerCase()) return;
+  const inhoud = nieuw
+    ? `De club wijzigde je adres. Je meldt je voortaan aan met ${nieuw}.\n\nVroeg jij dit niet? Laat het meteen weten aan de club.`
+    : 'De club haalde je adres van je fiche. Aanmelden met dit adres kan niet meer.\n\nVroeg jij dit niet? Laat het meteen weten aan de club.';
+  await verwittigExtern(ctx, [oud], { onderwerp: vertaalBericht('Je e-mailadres is gewijzigd', taal), inhoud: vertaalBericht(inhoud, taal) }).catch(() => null);
 }
 
 /**

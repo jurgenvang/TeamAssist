@@ -15,6 +15,7 @@ import { json } from '../lib/http.js';
 import { aantalNodig, vblOfficials } from './regels.js';
 import { wedstrijdbladUrl } from './routes.js';
 import { weekendVenster, vensterLabel, beginVorigeMaand } from './venster.js';
+import { brusselDatum, plusDagen } from '../lib/klok.js';
 
 const VOORWAARDE = `w.seizoen = ?1 AND w.bij_bond = 1 AND t.officials = 1 AND w.thuis = 1 AND w.datum BETWEEN ?2 AND ?3`;
 const BASIS = `FROM wedstrijden w
@@ -30,10 +31,10 @@ export async function clubOverzicht(ctx) {
   const dagen = Math.min(Math.max(Number(url.searchParams.get('dagen') ?? 60) || 60, 1), 365);
   const nu = new Date();
   const venster = weekendVenster(nu, weekends);
-  const vandaag = nu.toISOString().slice(0, 10);
+  const vandaag = brusselDatum(nu);
   const metVoorbij = url.searchParams.get('voorbij') === '1';
   const van = metVoorbij ? beginVorigeMaand(nu) : vandaag;
-  const tot = new Date(nu.getTime() + dagen * 86400000).toISOString().slice(0, 10);
+  const tot = plusDagen(brusselDatum(nu), dagen);
   const params = [seizoen.code, van, tot];
 
   const w = await db

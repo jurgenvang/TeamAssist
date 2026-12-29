@@ -16,9 +16,10 @@ import {
   EIGEN_GUID, KOLOMMEN, VOORBEELD_TEGENSTANDER, beoordeel, beoordeelMoment, maakPlan, ploegZoeker,
 } from '../../lib/eigenwedstrijd.js';
 import { verwittigVolgers, wedstrijdBeschrijving } from './wedstrijden.js';
+import { brusselDatum } from '../../lib/klok.js';
 
 const MAX_RIJEN = 300;
-const vandaag = () => new Date().toISOString().slice(0, 10);
+const vandaag = () => brusselDatum();
 
 async function ploegenVan(db, seizoen) {
   const r = await db

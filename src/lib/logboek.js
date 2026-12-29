@@ -34,6 +34,10 @@ export async function logSchrijf(db, regel) {
   }
 }
 
+/** Hoe vaak deze persoon dit de laatste dag al deed: voor wat een bericht aan anderen stuurt. */
+export const vandaagAl = (db, wie, wat) =>
+  db.prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 day')`).bind(wie, wat).first('n');
+
 export const HOOGSTENS_PER_UUR = 5;
 
 /**

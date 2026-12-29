@@ -25,8 +25,8 @@ jobs:
           - { wie: ann, breedte: 390, thema: licht }
           - { wie: jurgen, breedte: 1280, thema: licht }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       # Buiten de map van het project: de app zelf heeft geen dependencies.
@@ -37,7 +37,7 @@ jobs:
           PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
           STRENG: '1'
       # De beelden tonen enkel verzonnen namen. Enkel als er iets misging, en een week lang.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: beelden-${{ matrix.wie }}
@@ -48,8 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0

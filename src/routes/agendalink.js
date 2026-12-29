@@ -118,11 +118,18 @@ export async function kalenderAlles({ db, env, request }) {
   return agendaAntwoord({ naam: 'TeamAssist', bestand: 'teamassist.ics', prodid: 'agenda', events: events.map((a) => event({ ...a, titel: vertaalBericht(a.titel, persoon.taal, a.vrij), uitleg: vertaalBericht(a.uitleg, persoon.taal, a.vrij) }, nu)) });
 }
 
-/** POST /api/mij/agendalink { vernieuw? } — de link van wie aangemeld is, nooit die van een ander. */
+/** POST /api/mij/agendalink { vernieuw? | uit? } — de link van wie aangemeld is, nooit die van een ander. */
 export async function agendalinkAlles(ctx) {
   const { db, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const bestaand = await db.prepare(`SELECT agenda_sleutel_alles FROM personen WHERE id = ?`).bind(persoon.id).first('agenda_sleutel_alles');
+  if (body.uit === true) {
+    if (bestaand) {
+      await db.prepare(`UPDATE personen SET agenda_sleutel_alles = NULL WHERE id = ?`).bind(persoon.id).run();
+      await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'agendalink uitgezet' });
+    }
+    return json({ uit: true });
+  }
   if (bestaand && body.vernieuw !== true) return json({ pad: `${PAD}${bestaand}.ics`, vernieuwd: false });
   const sleutel = nieuweSleutel();
   await db.prepare(`UPDATE personen SET agenda_sleutel_alles = ? WHERE id = ?`).bind(sleutel, persoon.id).run();

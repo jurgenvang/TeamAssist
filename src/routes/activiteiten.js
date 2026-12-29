@@ -47,7 +47,16 @@ export function tekstPlaats(a, omhoog) {
 /** Wie van plaats veranderde een bericht sturen. Mislukt dat, dan blijft de inschrijving staan. */
 async function meldVerschuiving(ctx, a, { omhoog, omlaag }) {
   const voor = (ids, op) => ids.map((persoon_id) => ({ persoon_id, activiteit: `activiteit:${a.id}`, ...tekstPlaats(a, op) }));
-  const berichten = [...voor(omhoog, true), ...voor(omlaag, false)];
+  let berichten = [...voor(omhoog, true), ...voor(omlaag, false)];
+  if (!berichten.length) return;
+  // Schrijft iemand zich telkens uit en weer in, dan schuift de volgende telkens mee. Die krijgt dat
+  // hoogstens drie keer per dag te horen (0.96.0); in de app staat altijd hoe het nu is.
+  const al = (await ctx.db
+    .prepare(`SELECT persoon_id FROM berichten WHERE activiteit = ? AND soort = 'activiteit' AND verzonden > datetime('now', '-1 day')
+                AND persoon_id IN (SELECT value FROM json_each(?)) GROUP BY persoon_id HAVING count(*) >= 3`)
+    .bind(`activiteit:${a.id}`, JSON.stringify([...omhoog, ...omlaag]))
+    .all()).results ?? [];
+  berichten = berichten.filter((b) => !al.some((x) => x.persoon_id === b.persoon_id));
   if (!berichten.length) return;
   await verwittigBundel(ctx, berichten, { soort: 'activiteit' }).catch((e) =>
     logSchrijf(ctx.db, { soort: 'fout', wat: 'bericht over de wachtlijst mislukt', details: String(e?.message ?? e).slice(0, 300), afgehandeld: 0 }));

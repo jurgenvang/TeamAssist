@@ -518,3 +518,8 @@ TeamAssist: aanmelden lukt niet
 Een mail met een aanmeldcode vertrok niet. Kijk in het logboek wat er misging.
 persoon_id = ? AND id <> ?
 foute of te oude code of link
+Een woensdaglijst werd genegeerd: de afzender is niet bewezen
+Er kwam een mail binnen die van Basketbal Vlaanderen lijkt te komen, maar dat kon niet bewezen worden. De app deed er dus niets mee. Kreeg je de echte lijst deze week nog niet, kijk dan in het logboek waarom, en laat het nakijken. Om 20 uur valt de app terug op de API als er dan nog geen bruikbare lijst is.
+kenmerk {}
+berichten ook naar de ouders: toestemming gevraagd om uit te zetten
+probleem gemeld bij wedstrijdtaak

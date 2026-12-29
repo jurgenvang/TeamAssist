@@ -16,6 +16,7 @@ import { haalVbl, orgDetailUrl } from '../lib/vbl.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from '../lib/datum.js';
 import { orgMatchesUrl } from './sync.js';
 import { scheidsrechters } from './regels.js';
+import { brusselDatum, plusDagen } from '../lib/klok.js';
 
 // Een lijst van wat erin mag, niet van wat eruit moet: met de
 // uitsluitingslijst van YOAssist vóór V41 glipte G08 erdoor, en elke nieuwe
@@ -93,7 +94,7 @@ export async function synchroniseerVolgClubs(db, fetcher = fetch) {
   const clubs = (await db.prepare(`SELECT guid, naam FROM officials_volg_clubs`).all()).results ?? [];
   if (!clubs.length) return { clubs: 0, gevonden: 0, fouten: [] };
 
-  const vandaag = new Date().toISOString().slice(0, 10);
+  const vandaag = brusselDatum();
   const fouten = [];
   let gevonden = 0;
   for (const club of clubs) {
@@ -188,8 +189,8 @@ export async function volgClubWeg(ctx) {
  * wedstrijden: niet in de lijst = de bond voorziet er twee.
  */
 export async function regioTonen(ctx) {
-  const van = new Date().toISOString().slice(0, 10);
-  const tot = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const van = brusselDatum();
+  const tot = plusDagen(brusselDatum(), 14);
   const r = await ctx.db
     .prepare(
       `SELECT guid, club_guid, club_naam, thuis_naam, uit_naam, datum, uur, cat_code, vbl_aantal, vbl_naam, bond_officials

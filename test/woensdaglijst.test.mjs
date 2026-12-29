@@ -11,10 +11,11 @@ import { takenVoorUur } from '../src/lib/planner.js';
 import { voerGeplandeTakenUit } from '../src/lib/geplandetaken.js';
 import worker from '../src/index.js';
 import { leesMail, adresUit, gecodeerdeWoorden } from '../src/officials/mime.js';
+import { leesHoogstens } from '../src/lib/http.js';
 import { pakUit, leesXlsx } from '../src/officials/xlsx.js';
 import {
   leesLijst, koppel, lijstDatum, lijstUur, naamSleutel, woensdagVoor, voorbijMoment,
-  ontvangMail, woensdagOm14, woensdagTerugval, herkenMail, avondcontrole,
+  ontvangMail, woensdagOm14, woensdagTerugval, herkenMail, avondcontrole, isEcht, NIET_ECHT,
 } from '../src/officials/woensdaglijst.js';
 import { komendWeekend } from '../src/officials/woensdag.js';
 import { woensdaglijstTonen } from '../src/officials/woensdaglijst-route.js';
@@ -72,7 +73,7 @@ async function metFetch(xlsx, fn, { status = 200 } = {}) {
   const oude = globalThis.fetch;
   globalThis.fetch = async (url, opties) => {
     if (String(url).startsWith('https://mcusercontent.com/')) {
-      return { ok: status === 200, status, arrayBuffer: async () => xlsx };
+      return new Response(xlsx, { status });
     }
     mails.push(JSON.parse(opties.body));
     return new Response('{"id":"m"}', { status: 200 });
@@ -349,7 +350,7 @@ test('Gmail en Mailchimp vragen een bevestiging: naar de beheerders', async () =
   const db = nieuweDb();
   const ctx = ctxVan(db);
   const raw = [
-    'From: Gmail Team <forwarding-noreply@google.com>', 'Subject: (#123456) Gmail Forwarding Confirmation',
+    'Authentication-Results: mx.cloudflare.net; dmarc=pass header.from=google.com', 'From: Gmail Team <forwarding-noreply@google.com>', 'Subject: (#123456) Gmail Forwarding Confirmation',
     'Content-Type: text/plain; charset="UTF-8"', '',
     'Bevestigingscode: 123456. Klik op https://mail.google.com/mail/vf-abc om te bevestigen.', '',
   ].join('\r\n');
@@ -367,6 +368,57 @@ test('Gmail en Mailchimp vragen een bevestiging: naar de beheerders', async () =
   assert.equal(r.soort, 'bevestiging');
   assert.ok(aan(mails, 'baas@club.be').some((m) => /list-manage\.com\/subscribe\/confirm/.test(m.text)));
   assert.equal(herkenMail(leesMail(bouwMail({ onderwerp: 'Bevestigd: wedstrijden zonder officials' }))).soort, 'lijst');
+});
+
+test('enkel een mail die Cloudflare als echt herkent, telt (S68, 0.96.0)', async () => {
+  const echt = (oordeel, van) => isEcht(leesMail(bouwMail({ oordeel, ...(van ? { van } : {}) })));
+  for (const [oordeel, ja] of [
+    ['mx.cloudflare.net; spf=pass; dmarc=pass header.from=basketbal.vlaanderen policy.dmarc=reject', true],
+    ['mx.cloudflare.net; dkim=pass header.d=basketbal.vlaanderen header.s=k2; dmarc=none', true],
+    ['mx.cloudflare.net; dkim=pass header.d=mail.basketbal.vlaanderen; dmarc=none', true],
+    ['mx.cloudflare.net; dkim=pass header.d=boef.be; spf=pass; dmarc=fail', false],
+    ['mx.cloudflare.net; dkim=pass header.d=nepbasketbal.vlaanderen', false],
+    ['mx.cloudflare.net; dkim=fail header.d=basketbal.vlaanderen; dmarc=none', false],
+    ['mx.boef.be; dmarc=pass header.from=basketbal.vlaanderen', false],
+    ['mx.cloudflare.net.boef.be; dmarc=pass', false],
+    [null, false],
+  ]) assert.equal(echt(oordeel), ja, String(oordeel));
+  // Zette de afzender er zelf een bij, dan staat die onder het oordeel van Cloudflare.
+  const vals = `Authentication-Results: mx.cloudflare.net; dmarc=fail\r\n${bouwMail()}`;
+  assert.equal(isEcht(leesMail(vals)), false);
+
+  const db = nieuweDb();
+  const xlsx = zetWeekKlaar(db);
+  const ctx = ctxVan(db);
+  let mails = [];
+  for (const mail of [vals, vals, `Authentication-Results: mx.cloudflare.net; dmarc=fail\r\n${bouwMail({ onderwerp: 'Bevestig je inschrijving' })}`]) {
+    mails.push(...await metFetch(xlsx, async () => assert.equal((await ontvangMail(ctx, mail, { nu: VOOR_14 })).soort, 'niet echt')));
+  }
+  assert.equal(db._sqlite.prepare(`SELECT COUNT(*) AS n FROM officials_vbl_lijsten`).get().n, 0);
+  assert.equal(aan(mails, 'baas@club.be').length, 1, 'één bericht per dag');
+  assert.doesNotMatch(JSON.stringify(mails), /mcusercontent|list-manage/, 'zonder iets uit de mail');
+  assert.equal(db._sqlite.prepare(`SELECT COUNT(*) AS n FROM logboek WHERE wat = ? AND afgehandeld = 0`).get(NIET_ECHT).n, 3);
+});
+
+test('een te groot bestand komt niet binnen, ook niet uitgepakt', async () => {
+  let gelezen = 0;
+  const eindeloos = () => new ReadableStream({ pull(c) { gelezen += 1; c.enqueue(new Uint8Array(1e6)); } });
+  assert.equal(await leesHoogstens(eindeloos(), 3e6), null);
+  assert.ok(gelezen < 8, `${gelezen} stukken gelezen`);
+  assert.equal((await leesHoogstens(new Blob(['abc']).stream(), 3)).byteLength, 3);
+
+  // 40 MB nullen is ingepakt 40 kB.
+  const bom = bouwXlsx([{ datum: '3/10/2026', tijd: '9:00', thuis: 'x'.repeat(40 * 1024 * 1024) }]);
+  assert.ok(bom.length < 1e6);
+  await assert.rejects(leesXlsx(bom), /uitgepakt te groot/);
+
+  const db = nieuweDb();
+  const echt = globalThis.fetch;
+  globalThis.fetch = async (url) => (String(url).includes('mcusercontent') ? new Response(eindeloos()) : Response.json({ id: 'm' }));
+  try {
+    const r = await ontvangMail(ctxVan(db), bouwMail(), { nu: VOOR_14 });
+    assert.match(r.reden, /onverwacht groot/);
+  } finally { globalThis.fetch = echt; }
 });
 
 test('de Worker-ingang voor mail weigert nooit', async () => {

@@ -10,7 +10,7 @@
 // automatisch vrijgegeven: de official kan al ter plaatse geweest zijn, en dan
 // beslist de beheerder bij de vergoedingen.
 
-import { dagTekst } from '../lib/klok.js';
+import { dagTekst, brusselDatum } from '../lib/klok.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
@@ -45,7 +45,7 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
   const uitkomst = { vrijgegeven: [], teBekijken: [] };
   if (!nieuwe?.length) return uitkomst;
 
-  const vandaag = nu.toISOString().slice(0, 10);
+  const vandaag = brusselDatum(nu);
   const modus = await instellingLezen(db, 'forfait_aanduiding', 'vrijgeven');
   const afgesloten = new Set(((await db.prepare(`SELECT maand FROM officials_maanden`).all()).results ?? []).map((x) => x.maand));
 

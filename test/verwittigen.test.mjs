@@ -31,7 +31,7 @@ function mockFetch(status = 200) {
   return async () => new Response(JSON.stringify({ id: 'msg-1' }), { status });
 }
 
-test('modus uit: er wordt niets verstuurd, wel volledig gelogd', async () => {
+test('modus uit: er wordt niets verstuurd, en het logboek houdt enkel wie en waarover', async () => {
   const db = zetKlaar('uit');
   let gefetched = false;
   const env = { RESEND_API_KEY: 'x' };
@@ -50,6 +50,7 @@ test('modus uit: er wordt niets verstuurd, wel volledig gelogd', async () => {
   const regel = db._sqlite.prepare(`SELECT * FROM logboek WHERE wat LIKE '%modus uit%'`).get();
   assert.ok(regel, 'wel gelogd, zodat zichtbaar is wat er verstuurd zou zijn');
   assert.match(regel.details, /Wedstrijd verplaatst/);
+  assert.doesNotMatch(regel.details, new RegExp(`@|${bericht().inhoud.slice(0, 20)}`));
 });
 
 test('modus omleiden: verstuurt echt, maar nooit naar de echte persoon', async () => {

@@ -10,6 +10,7 @@ import { fout, json, leesJson } from '../../lib/http.js';
 import { brusselDatum } from '../../lib/klok.js';
 import { KOLOMMEN, MAX_RIJEN, herkenKolommen, maakLedenplan, maakRijen } from '../../lib/ledenbestand.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { verwittigBundel } from '../../lib/verwittigen.js';
 import { AANPASBAAR, berekenWijziging, enigeBeheerder } from '../../lib/persoonwijzigen.js';
 
 const MAX_TEKENS = 2_000_000;
@@ -46,7 +47,8 @@ export async function ledenbestandMaken({ db, persoon, seizoen }) {
 }
 
 /** POST /api/admin/ledenbestand?uitvoeren=1, met de tekst van het bestand */
-export async function ledenbestandLezen({ db, persoon, request, seizoen }) {
+export async function ledenbestandLezen(ctx) {
+  const { db, persoon, request, seizoen } = ctx;
   const uitvoeren = new URL(request.url).searchParams.get('uitvoeren') === '1';
   const tekst = await request.text();
   if (tekst.length > MAX_TEKENS) return fout(413, 'dat bestand is te groot');
@@ -71,6 +73,17 @@ export async function ledenbestandLezen({ db, persoon, request, seizoen }) {
     overgeslagen: plan.overgeslagen,
   };
   if (!uitvoeren) return json(antwoord);
+
+  // Naar het oude adres, dus voor het wegschrijven (0.96.0): zo gaan ze in één bundel, en ook wie er geen
+  // bericht van verwachtte, weet het.
+  const opId = new Map(nu.personen.map((p) => [p.id, p]));
+  const anderAdres = plan.wijzigen.filter((w) => opId.get(w.id).email && berekenWijziging(opId.get(w.id), w.velden).gewijzigd.some(([veld]) => veld === 'email'));
+  if (anderAdres.length) {
+    await verwittigBundel(ctx, anderAdres.map((w) => ({
+      persoon_id: w.id, onderwerp: 'Je e-mailadres is gewijzigd', kort: 'Je e-mailadres is gewijzigd',
+      inhoud: 'De club wijzigde je adres. Aanmelden met dit adres kan niet meer.\n\nVroeg jij dit niet? Laat het meteen weten aan de club.',
+    })), { soort: 'systeem' }).catch(() => null);
+  }
 
   const terug = JSON.stringify(vorigeStand(plan, nu, seizoen.code));
   // Een rij in D1 is hoogstens 2 MB. Zo'n groot bestand is er niet; anders is het enkel niet terug te draaien.

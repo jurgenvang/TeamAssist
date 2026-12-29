@@ -157,12 +157,13 @@ test('een proefverzending (omleiden) telt niet mee, en toont de tekst van één 
   assert.equal((await stuur(db, { groep: 'officials', uitvoeren: true })).mails.length, 0);
 });
 
-test('in de modus uit vertrekt er niets, met de tekst in het logboek', async () => {
+test('in de modus uit vertrekt er niets, en het logboek houdt enkel het onderwerp', async () => {
   const db = zetKlaar('uit');
   const uit = await stuur(db, { groep: 'officials', uitvoeren: true });
   assert.deepEqual([uit.reden, uit.mails.length], ['modus uit', 0]);
   const r = db._sqlite.prepare(`SELECT details FROM logboek WHERE wat = 'bericht niet verstuurd (modus uit)'`).get();
-  assert.match(r.details, /Hallo Fien,/);
+  assert.match(r.details, /^\d+ ontvangers: \S/);
+  assert.doesNotMatch(r.details, /Hallo|Fien/);
 });
 
 test('één persoon: ook opnieuw of met een account, maar het scherm weet het', async () => {

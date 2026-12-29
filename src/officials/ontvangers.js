@@ -24,6 +24,13 @@ export const beheerders = (db) => metRol(db, ['YOADM', 'ADMIN']);
 /** De beheerders van de club: elke actieve ADMIN. */
 export const clubbeheerders = (db) => metRol(db, ['ADMIN']);
 
+/** Een bericht aan elke clubbeheerder. Gooit nooit: wat gemeld wordt, is al gebeurd en staat in het logboek. */
+export async function meldClubbeheerders(ctx, { onderwerp, inhoud, kort }) {
+  for (const persoon_id of await clubbeheerders(ctx.db)) {
+    await verwittig(ctx, { persoon_id, soort: 'systeem', onderwerp, inhoud, kort }).catch(() => null);
+  }
+}
+
 /** Wie ook vanaf U14 fluit: elke actieve YO+. */
 export const yoPlus = (db) => metRol(db, ['YOPLUS']);
 

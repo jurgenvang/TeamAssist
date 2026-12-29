@@ -6,8 +6,9 @@
 
 import { verwittig } from './verwittigen.js';
 import { isVoorbij, volgendSeizoen } from './seizoensgrens.js';
+import { brusselDatum } from './klok.js';
 
-export async function herinnerAanSeizoen(ctx, vandaag = new Date().toISOString().slice(0, 10)) {
+export async function herinnerAanSeizoen(ctx, vandaag = brusselDatum()) {
   const { db, seizoen } = ctx;
   const volgend = volgendSeizoen(seizoen.code);
   if (!volgend || !isVoorbij(seizoen.code, vandaag)) return { nodig: false, verwittigd: 0 };

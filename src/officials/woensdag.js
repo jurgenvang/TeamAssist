@@ -14,6 +14,7 @@
 // lijst (zoals de woensdaglijst en Regio het sinds V41 al deden).
 
 import { vblOfficials } from './regels.js';
+import { brusselDatum } from '../lib/klok.js';
 
 /** Het eerstvolgende weekend vanaf een dag, als [zaterdag, zondag]. Op woensdag dat van dezelfde week. */
 export function komendWeekend(vanaf) {
@@ -84,7 +85,7 @@ export async function pasWoensdagregelToe(db, seizoen, nu = new Date()) {
  * er kan al iemand van de club op staan of zich beschikbaar gezet hebben, en
  * dat stil laten verdwijnen is erger dan de beheerder laten beslissen.
  */
-export async function zoekOverbodigeScope(db, seizoen, vandaag = new Date().toISOString().slice(0, 10)) {
+export async function zoekOverbodigeScope(db, seizoen, vandaag = brusselDatum()) {
   const r = await db
     .prepare(
       `SELECT w.id, w.datum, w.begin AS uur, t.naam AS thuis, w.tegenstander AS uit,

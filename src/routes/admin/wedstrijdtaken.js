@@ -6,7 +6,7 @@
 // (team.selectie.beheren), geen apart recht.
 
 import { json, fout, leesJson } from '../../lib/http.js';
-import { logSchrijf } from '../../lib/logboek.js';
+import { logSchrijf, vandaagAl } from '../../lib/logboek.js';
 import { verwittig } from '../../lib/verwittigen.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { brusselDatum, dagTekst, plusDagen } from '../../lib/klok.js';
@@ -24,6 +24,9 @@ export const TAAKNAMEN = {
 export const TERUG_TOT_DAGEN = 2;
 
 const wanneer = (t) => `de wedstrijd van ${dagTekst(t.datum)} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
+
+const PROBLEEM = 'probleem gemeld bij wedstrijdtaak';
+const PROBLEMEN_PER_DAG = 5;
 
 /** Alle taakslots van een wedstrijd, met naam van wie is toegewezen. */
 export async function wedstrijdtakenTonen(ctx) {
@@ -184,6 +187,8 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
     .first();
   if (!taak) return fout(404, 'die wedstrijdtaak bestaat niet');
   if (taak.persoon_id !== persoon.id) return fout(403, 'dit is niet jouw taak');
+  // Elke melding is een bericht aan de hele begeleiding (0.96.0).
+  if ((await vandaagAl(db, persoon.id, PROBLEEM)) >= PROBLEMEN_PER_DAG) return fout(429, 'je meldde vandaag al genoeg; spreek de begeleiding rechtstreeks aan');
 
   await db
     .prepare(
@@ -197,7 +202,7 @@ export async function wedstrijdtaakProbleemMelden(ctx) {
   await logSchrijf(db, {
     soort: 'beheer',
     wie: persoon.id,
-    wat: 'probleem gemeld bij wedstrijdtaak',
+    wat: PROBLEEM,
     details: `${TAAKNAMEN[taak.taak] ?? taak.taak} (wedstrijd ${taak.wedstrijd_id}): ${reden}`,
     afgehandeld: 0,
   });

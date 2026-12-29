@@ -356,13 +356,11 @@ export async function selectieZetten(ctx) {
   const ongeldig = persoon_ids.filter((id) => !geldigeIds.has(id));
   if (ongeldig.length) return fout(400, `niet elke opgegeven speler speelt in deze ploeg: ${ongeldig.join(', ')}`);
 
-  await db.prepare(`DELETE FROM wedstrijdselecties WHERE wedstrijd_id = ?`).bind(wedstrijd_id).run();
-  for (const id of persoon_ids) {
-    await db
-      .prepare(`INSERT INTO wedstrijdselecties (wedstrijd_id, persoon_id) VALUES (?, ?)`)
-      .bind(wedstrijd_id, id)
-      .run();
-  }
+  // In één keer: lukt het invoegen niet, dan blijft de vorige selectie staan (0.96.0).
+  await db.batch([
+    db.prepare(`DELETE FROM wedstrijdselecties WHERE wedstrijd_id = ?`).bind(wedstrijd_id),
+    ...[...geldigeIds].map((id) => db.prepare(`INSERT INTO wedstrijdselecties (wedstrijd_id, persoon_id) VALUES (?, ?)`).bind(wedstrijd_id, id)),
+  ]);
 
   await logSchrijf(db, {
     soort: 'beheer',

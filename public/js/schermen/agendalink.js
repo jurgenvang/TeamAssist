@@ -7,7 +7,7 @@ import { el, toon, veilig } from '../hulp.js';
 import { bevestig } from '../vraag.js';
 
 /**
- * @param {object} ids     de id's van knop, blok, tekst, kopieer, nieuw en melding
+ * @param {object} ids     de id's van knop, blok, tekst, kopieer, nieuw, weg en melding
  * @param {string} pad     de route die de link geeft
  * @param {function} body  wat er meegaat, bv. namens wie
  */
@@ -43,15 +43,25 @@ export function koppelAgendalink(ids, pad, body = () => ({})) {
     await kopieer(false);
   };
 
+  const zetUit = async () => {
+    if (!(await bevestig('De link uitzetten? Je agenda-app krijgt dan niets meer. Een nieuwe maken kan altijd.', { ja: 'Uitzetten', gevaar: true }))) return;
+    const uit = await api(pad, 'POST', { ...body(), uit: true });
+    if (uit.status !== 200) return toon(ids.melding, uit.body?.fout ?? `Fout ${uit.status}`, true);
+    url = null;
+    el(ids.blok).hidden = true;
+    toon(ids.melding, 'De link werkt niet meer.');
+  };
+
   el(ids.knop).addEventListener('click', () => haal(false));
   el(ids.kopieer).addEventListener('click', () => kopieer(true));
   el(ids.nieuw).addEventListener('click', () => haal(true));
+  el(ids.weg).addEventListener('click', zetUit);
 }
 
 /** De link met alles uit Mijn agenda, bij Mijn voorkeuren. */
 export function koppelAllesAgenda() {
   koppelAgendalink(
-    { knop: 'allesagendaknop', blok: 'allesagenda', tekst: 'allesagendatekst', kopieer: 'allesagendakopieer', nieuw: 'allesagendanieuw', melding: 'allesagendamelding' },
+    { knop: 'allesagendaknop', blok: 'allesagenda', tekst: 'allesagendatekst', kopieer: 'allesagendakopieer', nieuw: 'allesagendanieuw', weg: 'allesagendaweg', melding: 'allesagendamelding' },
     '/api/mij/agendalink'
   );
 }

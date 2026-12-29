@@ -1,8 +1,8 @@
 // Wie raakt niet binnen? (0.68.0)
 //
 // Twee soorten in dezelfde lijst: wie op het aanmeldscherm zelf hulp vroeg (naam
-// en adres, niet nagekeken), en wie zich bij Supabase aanmeldde met een adres
-// dat bij niemand staat (adres bevestigd, geen naam).
+// en adres, niet nagekeken), en wie zich tot 0.95.2 bij Supabase aanmeldde
+// met een adres dat bij niemand staat (adres bevestigd, geen naam).
 //
 // Koppelen zet het adres op de fiche. Dat is de sleutel tot wat die persoon ziet,
 // dus altijd met de hand, en met een bericht naar het oude adres als er een was.
@@ -79,9 +79,9 @@ export async function aanmeldingKoppelen(ctx) {
   if (await db.prepare(`SELECT 1 AS ja FROM personen WHERE lower(email) = ? AND id <> ?`).bind(email, doel.id).first()) {
     return fout(409, 'dat e-mailadres staat al bij iemand anders');
   }
-  // Een beheerder kan alles. Zijn adres vervangen op vraag van iemand die zich
+  // Wie iets beheert, kan bij gegevens van anderen. Zijn adres vervangen op vraag van iemand die zich
   // enkel zo noemt, is te riskant voor één tik in een lijst.
-  if (vorig && (await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol = 'ADMIN'`).bind(doel.id).first())) {
+  if (vorig && (await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'BACKUP') LIMIT 1`).bind(doel.id).first())) {
     return fout(409, 'dit is een beheerder; die wijzigt zijn adres zelf bij Mijn gegevens');
   }
 

@@ -8,7 +8,7 @@ import { maakDb } from './d1.mjs';
 import { koekje } from './aanmelden.mjs';
 import { maakSessie } from '../src/lib/sessies.js';
 import worker from '../src/index.js';
-import { VRAGEN_PER_DAG } from '../src/routes/aanmeldhulp.js';
+import { VRAGEN_PER_DAG, VRAGEN_PER_PLEK } from '../src/routes/aanmeldhulp.js';
 import { zelfdeNaam } from '../src/routes/admin/aanmeldingen.js';
 import { aanmeldingenHtml } from '../public/js/schermen/aanmeldingen.js';
 
@@ -18,21 +18,21 @@ function zetKlaar(modus = 'normaal') {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('S', 'Seizoen', 1);
     INSERT INTO personen (id, voornaam, achternaam, email) VALUES
-      ('baas', 'Bea', 'Baas', 'baas@x.be'), ('eva', 'Éva', 'De Smet', 'oud@x.be'), ('bob', 'Bob', 'Zonder', NULL), ('lid', 'Lin', 'Lid', 'Lid@x.be');
+      ('baas', 'Bea', 'Baas', 'baas@x.be'), ('fin', 'Fin', 'Geld', 'fin@x.be'), ('eva', 'Éva', 'De Smet', 'oud@x.be'), ('bob', 'Bob', 'Zonder', NULL), ('lid', 'Lin', 'Lid', 'Lid@x.be');
     INSERT INTO personen (id, voornaam, achternaam, actief) VALUES ('weg', 'Bob', 'Zonder', 0);
     INSERT INTO personen (id, voornaam, achternaam, is_testpersoon) VALUES ('proef', 'Bob', 'Zonder', 1);
-    INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN');
+    INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN'), ('fin', 'FINADM');
     INSERT INTO instellingen (sleutel, waarde) VALUES ('bericht_modus', '${modus}') ON CONFLICT (sleutel) DO UPDATE SET waarde = excluded.waarde;
   `);
   const mails = [];
   const env = { DB: db, RESEND_API_KEY: 'x' };
-  const vraag = async (pad, body, als = null) => {
+  const vraag = async (pad, body, als = null, koppen = {}) => {
     const echt = globalThis.fetch;
     globalThis.fetch = async (url, opties) => { mails.push(JSON.parse(opties.body)); return Response.json({ id: 'm' }); };
     try {
       const r = await worker.fetch(new Request(`https://app.test${pad}`, {
         method: body ? 'POST' : 'GET',
-        headers: { ...(als ? { cookie: koekje(db, als) } : {}), 'content-type': 'application/json' },
+        headers: { ...(als ? { cookie: koekje(db, als) } : {}), 'content-type': 'application/json', ...koppen },
         ...(body ? { body: JSON.stringify(body) } : {}),
       }), env, { waitUntil() {} });
       return { status: r.status, body: await r.json() };
@@ -77,6 +77,27 @@ test('een grens per dag, ook als de lijst intussen leeg is', async () => {
   assert.equal(z.rijen('SELECT * FROM aanmeldingen_wachtrij').length, 0);
   z.db._sqlite.exec(`UPDATE logboek SET tijdstip = datetime('now', '-25 hours')`);
   assert.equal((await z.hulp('extra@x.be', 'Jan')).status, 200);
+});
+
+test('één verbinding kan het voor de anderen niet opgebruiken, en we bewaren geen IP-adres (0.96.0)', async () => {
+  const z = zetKlaar();
+  const van = (ip, i) => z.vraag('/api/aanmeldhulp', { email: `a${i}@x.be`, naam: 'Jan' }, null, { 'cf-connecting-ip': ip });
+  for (let i = 0; i < VRAGEN_PER_PLEK; i += 1) assert.equal((await van('203.0.113.7', i)).status, 200);
+  assert.equal((await van('203.0.113.7', 90)).status, 429);
+  assert.equal((await van('203.0.113.8', 91)).status, 200, 'een ander kan wel');
+  // Eén huis heeft bij IPv6 eindeloos veel adressen, maar één netwerk.
+  for (const [i, ip] of ['2a02:1810::1', '2a02:1810:0:0:9::2', '2A02:1810:0:0:ab:cd:ef:1', '2a02:1810:0000:0000::9'].entries()) assert.equal((await van(ip, 100 + i)).status, 200);
+  assert.equal((await van('2a02:1810::ffff', 110)).status, 429);
+  assert.equal((await van('2a02:1810:0:1::1', 111)).status, 200, 'het huis ernaast');
+  assert.doesNotMatch(JSON.stringify([z.rijen('SELECT * FROM logboek'), z.rijen('SELECT * FROM instellingen'), z.rijen('SELECT * FROM aanmeldingen_wachtrij')]), /203\.0\.113|2a02/i);
+  // Morgen is het geheim een ander, en zegt een kenmerk van gisteren niets meer.
+  const zout = () => z.rijen(`SELECT waarde FROM instellingen WHERE sleutel = 'aanmeldhulp_zout'`)[0].waarde;
+  const nu = zout();
+  await van('203.0.113.9', 120);
+  assert.equal(zout(), nu, 'dezelfde dag hetzelfde');
+  z.db._sqlite.exec(`UPDATE instellingen SET waarde = '2000-01-01:oud' WHERE sleutel = 'aanmeldhulp_zout'`);
+  await van('203.0.113.9', 121);
+  assert.notEqual(zout(), '2000-01-01:oud');
 });
 
 test('de lijst: één rij per adres, met een voorstel op naam', async () => {
@@ -127,6 +148,7 @@ test('koppelen wordt geweigerd als er iets niet klopt', async () => {
     ['de testpersoon', { ...kan, persoon_id: 'proef' }, 404],
     ['wie weg is', { ...kan, persoon_id: 'weg' }, 409],
     ['een intussen gewijzigd adres', { ...kan, persoon_id: 'eva', vorig: null }, 409],
+    ['wie de financiën doet', { ...kan, persoon_id: 'fin', vorig: 'fin@x.be' }, 409],
     ['een beheerder', { ...kan, persoon_id: 'baas', vorig: 'baas@x.be' }, 409],
     ['een adres van een ander', { ...kan, email: 'lid@x.be', persoon_id: 'eva', vorig: 'oud@x.be' }, 409],
   ];

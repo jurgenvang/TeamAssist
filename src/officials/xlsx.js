@@ -1,4 +1,4 @@
-// Overgenomen uit YOAssist (src/lib/xlsx.js), ongewijzigd: I1 fase 3c (0.34.0).
+// Overgenomen uit YOAssist (src/lib/xlsx.js): I1 fase 3c (0.34.0). Sinds 0.96.0 met een grens op de uitgepakte grootte.
 
 /**
  * Een .xlsx uitlezen, zonder bibliotheek (V39).
@@ -14,6 +14,10 @@
  * een Worker heeft geen DOMParser, en de stukken die we nodig hebben (rijen,
  * cellen, gedeelde teksten, stijlen) hebben een vaste, eenvoudige vorm.
  */
+
+import { leesHoogstens } from '../lib/http.js';
+
+const MAX_UITGEPAKT = 30 * 1024 * 1024;
 
 /** De bestanden in een zip, als { pad: Uint8Array }. */
 export async function pakUit(buffer, enkel = null) {
@@ -31,6 +35,8 @@ export async function pakUit(buffer, enkel = null) {
   const aantal = dv.getUint16(eocd + 10, true);
   let p = dv.getUint32(eocd + 16, true);
   const bestanden = {};
+  // Een klein zip-bestand kan er uitgepakt een van gigabytes zijn (0.96.0).
+  let ruimte = MAX_UITGEPAKT;
 
   for (let n = 0; n < aantal; n++) {
     if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Beschadigde zip-inhoud.');
@@ -53,10 +59,13 @@ export async function pakUit(buffer, enkel = null) {
       bestanden[naam] = data;
     } else if (methode === 8) {
       const stroom = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      bestanden[naam] = new Uint8Array(await new Response(stroom).arrayBuffer());
+      const inhoud = await leesHoogstens(stroom, ruimte);
+      if (!inhoud) throw new Error('Het bestand is uitgepakt te groot.');
+      bestanden[naam] = inhoud;
     } else {
       throw new Error(`Onbekende zip-compressie (${methode}) voor ${naam}.`);
     }
+    ruimte -= bestanden[naam].byteLength;
   }
   return bestanden;
 }

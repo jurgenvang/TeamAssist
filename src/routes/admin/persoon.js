@@ -5,8 +5,8 @@
 // eromheen: uitpakken van het verzoek, valideren wat er binnenkomt, en
 // loggen.
 
-import { verwittig } from '../../lib/verwittigen.js';
-import { clubbeheerders } from '../../officials/ontvangers.js';
+import { meldOudAdres } from '../../lib/verwittigen.js';
+import { meldClubbeheerders } from '../../officials/ontvangers.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { normaliseerNaam } from '../../lib/naam.js';
@@ -16,13 +16,19 @@ import { rondAfAlsIedereenJa } from '../meelezen.js';
 
 export { AANPASBAAR, controleer };
 
+const OP_DE_FICHE = [
+  'id', 'voornaam', 'achternaam', 'naam_vbl', 'email', 'tel_gsm', 'tel_vast', 'geboortedatum', 'straat', 'nummer', 'bus', 'postcode', 'gemeente',
+  'lid_nr', 'lid_club', 'lid_club_bewezen_op', 'taal', 'actief',
+];
+
 export async function persoonTonen(ctx) {
   const { db, request, seizoen } = ctx;
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return fout(400, 'id ontbreekt');
 
-  const persoon = await db.prepare(`SELECT * FROM personen WHERE id = ?`).bind(id).first();
-  if (!persoon) return fout(404, 'die persoon bestaat niet');
+  // Enkel wat de fiche toont (0.96.0): een sleutel of een stempel van de app zelf hoort hier niet.
+  const { ouders_meelezen: gekozen, ...persoon } = (await db.prepare(`SELECT ${OP_DE_FICHE.join(', ')}, ouders_meelezen FROM personen WHERE id = ?`).bind(id).first()) ?? {};
+  if (!persoon.id) return fout(404, 'die persoon bestaat niet');
 
   const ploegen = await db
     .prepare(
@@ -57,18 +63,15 @@ export async function persoonTonen(ctx) {
 
   const account = await db.prepare(`SELECT eerste_aanmelding, laatste_aanmelding FROM accounts WHERE persoon_id = ?`).bind(id).first();
 
-  // De sleutels van de agendalinks zijn van de persoon zelf: wie er een heeft,
-  // leest zijn agenda zonder aan te melden (0.57.0).
-  const { agenda_sleutel, agenda_sleutel_alles, ...zonderSleutels } = persoon;
   return json({
-    persoon: zonderSleutels,
+    persoon,
     account: account ?? null,
     minderjarig: persoon.geboortedatum ? isMinderjarig(persoon.geboortedatum) : null,
     ploegen: ploegen.results ?? [],
     rollen: rollen.results ?? [],
     ouders: ouders.map((o) => ({ id: o.id, voornaam: o.voornaam, achternaam: o.achternaam })),
     kinderen,
-    ouders_meelezen: ouders.length ? meelezen(persoon).aan : null,
+    ouders_meelezen: ouders.length ? meelezen({ ...persoon, ouders_meelezen: gekozen }).aan : null,
     aanpasbaar: Object.keys(AANPASBAAR),
   });
 }
@@ -127,6 +130,7 @@ export async function persoonBewaren(ctx) {
   }
   if (!Object.keys(velden).length) return fout(400, 'er valt niets te wijzigen');
 
+  const voordien = await db.prepare(`SELECT email, taal FROM personen WHERE id = ?`).bind(id).first();
   const uitkomst = await pasPersoonAan(db, id, velden);
   if (uitkomst.fout === 'bestaat niet') return fout(404, 'die persoon bestaat niet');
   if (uitkomst.fout) {
@@ -141,6 +145,11 @@ export async function persoonBewaren(ctx) {
       wat: 'persoon aangepast',
       details: `${id}: ${uitkomst.gewijzigd.join(', ')}`,
     });
+  }
+
+  if (uitkomst.gewijzigd.includes('email')) {
+    const nieuw = await db.prepare(`SELECT email FROM personen WHERE id = ?`).bind(id).first('email');
+    await meldOudAdres(ctx, { oud: voordien.email, nieuw, taal: voordien.taal });
   }
 
   return json({ id, gewijzigd: uitkomst.gewijzigd, bron_gezet: uitkomst.bronnen ?? [] });
@@ -359,29 +368,37 @@ export async function rolKoppelen(ctx) {
     details: `${persoon_id} → ${rol}${teamNaam ? ` (${teamNaam})` : ''}`,
   });
 
-  if (rol === 'BACKUP' && gekoppeld.meta?.changes) await meldBackuprol(ctx, persoon_id);
+  if (MACHTIG[rol] && gekoppeld.meta?.changes) await meldRol(ctx, persoon_id, rol);
 
   return json({ persoon_id, rol, team_guid: clubbreed ? null : team_guid });
 }
 
+// Wat iemand met die rol kan, voor het bericht. Enkel de rollen waarmee je bij gegevens
+// of geld van anderen komt.
+const MACHTIG = {
+  ADMIN: 'alles van de club bekijken en wijzigen, en zelf rollen geven',
+  ITADM: 'de technische instellingen, het logboek en de backup beheren',
+  ZAALADM: 'de zalen en de trainingen van elke ploeg beheren',
+  FINADM: 'de vergoedingen van officials en coaches beheren',
+  YOADM: 'de officials en hun aanduidingen beheren',
+  BACKUP: 'alle persoonsgegevens van de club downloaden en terugzetten',
+};
+
 /**
- * Een beheerder kan deze rol aan zichzelf geven. Dat valt niet te beletten, wel
- * op te merken: elke beheerder krijgt een bericht (0.64.0).
+ * Een beheerder kan elke rol geven, ook aan zichzelf. Dat valt niet te beletten, wel op te
+ * merken: elke beheerder krijgt een bericht, ook wie de rol gaf. Deed iemand anders dat met zijn
+ * account, dan ziet hij het zo (0.64.0 voor BACKUP, 0.96.0 voor de andere).
  */
-async function meldBackuprol(ctx, persoonId) {
+async function meldRol(ctx, persoonId, rol) {
   const { db, persoon: beheerder } = ctx;
   const wie = await db.prepare(`SELECT voornaam, achternaam FROM personen WHERE id = ?`).bind(persoonId).first();
   const naam = (p) => `${p.voornaam} ${p.achternaam}`.trim();
-  for (const id of await clubbeheerders(db)) {
-    try {
-      await verwittig(ctx, {
-        persoon_id: id, soort: 'systeem', onderwerp: 'Iemand kan nu een volledige backup nemen', kort: `${naam(wie)} kreeg de rol BACKUP`,
-        inhoud: `${naam(beheerder)} gaf ${naam(wie)} de rol BACKUP. Die persoon kan nu alle persoonsgegevens van de club downloaden en terugzetten.\n\nWas dat niet de bedoeling? Neem de rol weg op de fiche van die persoon, en kijk in het logboek of er al een backup genomen is.`,
-      });
-    } catch {
-      // De rol staat in het logboek; een mislukt bericht verandert daar niets aan.
-    }
-  }
+  const backup = rol === 'BACKUP';
+  await meldClubbeheerders(ctx, {
+    onderwerp: backup ? 'Iemand kan nu een volledige backup nemen' : `${naam(wie)} kreeg de rol ${rol}`,
+    kort: `${naam(wie)} kreeg de rol ${rol}`,
+    inhoud: `${naam(beheerder)} gaf ${naam(wie)} de rol ${rol}. Die persoon kan nu ${MACHTIG[rol]}.\n\nWas dat niet de bedoeling? Neem de rol weg op de fiche van die persoon${backup ? ', en kijk in het logboek of er al een backup genomen is' : ''}.`,
+  });
 }
 
 /**

@@ -15,6 +15,7 @@ import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
 import { bondAanduidingen } from './bond.js';
 import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, SLEUTEL } from '../lib/ics.js';
+import { brusselDatum } from '../lib/klok.js';
 
 /** 'Ann Aerts' → 'A.A.' */
 export function initialen(voornaam, achternaam) {
@@ -41,7 +42,7 @@ async function komendeAanduidingen(db, { persoonId = null } = {}) {
         WHERE w.bij_bond = 1 AND o.scope = 1 AND o.forfait IS NULL AND t.officials = 1 AND w.datum >= ?
         ORDER BY w.datum, w.begin, t.naam, p.voornaam`
     )
-    .bind(new Date().toISOString().slice(0, 10))
+    .bind(brusselDatum())
     .all();
   const per = new Map();
   for (const x of r.results ?? []) {
@@ -105,7 +106,7 @@ export async function kalender({ db, request }) {
   if (!p) return fout(404, 'deze agendalink is niet (meer) geldig');
 
   const nu = `${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
-  const vanDeBond = (await bondAanduidingen(db, [p.id], { van: new Date().toISOString().slice(0, 10), voorAgenda: true })).map((b) => ({
+  const vanDeBond = (await bondAanduidingen(db, [p.id], { van: brusselDatum(), voorAgenda: true })).map((b) => ({
     guid: b.guid, datum: b.datum, uur: b.uur, thuis: `VBL: ${b.thuis_naam}`, uit: b.uit_naam, locatie: b.acc_naam,
   }));
   const events = [...(await komendeAanduidingen(db, { persoonId: p.id })), ...vanDeBond].map((w) =>
@@ -129,7 +130,7 @@ export async function kalender({ db, request }) {
 }
 
 /**
- * POST /api/officials/agenda  { namens?, vernieuw? } — de agendalink.
+ * POST /api/officials/agenda  { namens?, vernieuw? | uit? } — de agendalink.
  *
  * Bestaat er al een sleutel, dan die (tenzij `vernieuw`: dan een nieuwe, en
  * de oude stopt te werken — voor wie de link per ongeluk doorstuurde). Een
@@ -143,6 +144,10 @@ export async function agendaLink(ctx) {
   if (!wie.rechten.mag('officials.opgeven')) return fout(403, 'geen Youth Official');
 
   const bestaand = await db.prepare(`SELECT agenda_sleutel FROM personen WHERE id = ?`).bind(wie.id).first('agenda_sleutel');
+  if (body.uit === true) {
+    if (bestaand) await db.prepare(`UPDATE personen SET agenda_sleutel = NULL WHERE id = ?`).bind(wie.id).run();
+    return json({ uit: true });
+  }
   let sleutel = bestaand;
   if (!bestaand || body.vernieuw === true) {
     sleutel = nieuweSleutel();

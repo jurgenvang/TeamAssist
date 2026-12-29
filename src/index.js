@@ -5,7 +5,7 @@
 // identiteit nodig. Die drie standen zijn de enige; een route die het niet
 // zegt, komt er niet in.
 
-import { fout, json } from './lib/http.js';
+import { begrensd, fout, json } from './lib/http.js';
 import { beveilig } from './lib/kopregels.js';
 import { eigenHerkomst, leesCookie, leesSessie } from './lib/sessies.js';
 import { rechtenVoor } from './lib/rechten-db.js';
@@ -702,6 +702,8 @@ async function contextVan(request, env, route, gevonden) {
 }
 
 const MAX_PUBLIEK = 200_000;
+// Ruim genoeg voor het grootste ledenbestand of een stuk van een backup (0.96.0).
+const MAX_AANGEMELD = 5_000_000;
 
 /** `clubs`: enkel de tests geven een andere lijst mee. */
 export const maakWorker = (clubs = CLUBS) => ({
@@ -745,12 +747,15 @@ export const maakWorker = (clubs = CLUBS) => ({
 
       if (route.publiek) {
         // Wie niet aangemeld is, heeft nooit een groot verzoek nodig (0.93.0).
-        if (Number(request.headers.get('content-length') ?? 0) > MAX_PUBLIEK) return beveilig(fout(413, 'dat bestand is te groot'));
-        return beveilig(await route.doe({ db: env.DB, env, request, later: ctx?.waitUntil ? (werk) => ctx.waitUntil(werk) : null }));
+        const klein = await begrensd(request, MAX_PUBLIEK);
+        if (!klein) return beveilig(fout(413, 'dat bestand is te groot'));
+        return beveilig(await route.doe({ db: env.DB, env, request: klein, later: ctx?.waitUntil ? (werk) => ctx.waitUntil(werk) : null }));
       }
 
       const uitkomst = await bouwContext(request, env, route);
-      const antwoord = beveilig(uitkomst.fout ?? (await route.doe(uitkomst.ctx)));
+      // Pas na het nakijken van wie het is: van een vreemde lezen we niets.
+      if (uitkomst.ctx) uitkomst.ctx.request = await begrensd(request, MAX_AANGEMELD);
+      const antwoord = beveilig(uitkomst.fout ?? (uitkomst.ctx.request ? await route.doe(uitkomst.ctx) : fout(413, 'dat bestand is te groot')));
       // De termijn schuift op zolang iemand langskomt.
       if (uitkomst.koekje) antwoord.headers.append('set-cookie', uitkomst.koekje);
       return antwoord;

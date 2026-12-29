@@ -1,6 +1,7 @@
 // De nachtelijke backup beheren (S25, 0.88.0). Alles vraagt de rol BACKUP naast die van
 // beheerder, zoals de volledige backup: er zitten persoonsgegevens in.
 
+import { meldClubbeheerders } from '../../officials/ontvangers.js';
 import { fout, json, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { bewaarSleutel, leesPubliek, maakVerder, nachten, PUBLIEK, standVan, stukLezen, vinger } from '../../lib/nachtbackup.js';
@@ -24,12 +25,18 @@ export const nachtTonen = met(async ({ db, env }) => {
 });
 
 /** POST /api/admin/backup/nacht/sleutel  { publiek } */
-export const nachtSleutel = met(async ({ db, persoon, request }) => {
+export const nachtSleutel = met(async (ctx) => {
+  const { db, persoon, request } = ctx;
   const { publiek } = (await leesJson(request)) ?? {};
   if (typeof publiek !== 'string' || publiek.length > 2000 || !(await leesPubliek(publiek))) return fout(400, 'dat is geen goede sleutel');
   const kenmerk = await vinger(publiek);
   if (!(await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'nieuwe sleutel voor de nachtelijke backup', details: kenmerk }))) return fout(503, 'dat lukt nu even niet');
   await bewaarSleutel(db, publiek);
+  // Wie het bestand bij deze sleutel heeft, kan elke volgende nacht lezen (0.96.0).
+  await meldClubbeheerders(ctx, {
+    onderwerp: 'Nieuwe sleutel voor de nachtelijke backup', kort: 'Nieuwe sleutel voor de nachtelijke backup',
+    inhoud: `${`${persoon.voornaam} ${persoon.achternaam}`.trim()} stelde een nieuwe sleutel in voor de nachtelijke backup (kenmerk ${kenmerk}). Wie het sleutelbestand heeft, kan vanaf nu elke nachtelijke backup lezen, met alle persoonsgegevens van de club.\n\nWas dat niet de bedoeling? Stel dan zelf een nieuwe sleutel in bij Configuratie, Backup.`,
+  });
   return json({ kenmerk });
 });
 

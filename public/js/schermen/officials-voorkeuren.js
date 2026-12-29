@@ -54,7 +54,7 @@ async function bewaar() {
 export function koppelOfficialsVoorkeuren() {
   el('officialsvoorkeurenbewaren').addEventListener('click', bewaar);
   koppelAgendalink(
-    { knop: 'agendalinkknop', blok: 'agendalink', tekst: 'agendalinktekst', kopieer: 'agendalinkkopieer', nieuw: 'agendalinknieuw', melding: 'officialsvoorkeurenmelding' },
+    { knop: 'agendalinkknop', blok: 'agendalink', tekst: 'agendalinktekst', kopieer: 'agendalinkkopieer', nieuw: 'agendalinknieuw', weg: 'agendalinkweg', melding: 'officialsvoorkeurenmelding' },
     '/api/officials/agenda',
     () => ({ namens })
   );

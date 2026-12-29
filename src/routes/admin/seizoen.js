@@ -16,8 +16,9 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { volgendSeizoen, startbaarVanaf } from '../../lib/seizoensgrens.js';
 import { instellingLezen } from './instellingen.js';
 import { NAGEKEKEN } from './leden.js';
+import { brusselDatum } from '../../lib/klok.js';
 
-const vandaagIso = () => new Date().toISOString().slice(0, 10);
+const vandaagIso = () => brusselDatum();
 
 // De kolommen van `teams` die een keuze van de club zijn of een ploeg beschrijven.
 // Niet: laatst_gezien en aangemaakt, die horen bij het nieuwe seizoen.

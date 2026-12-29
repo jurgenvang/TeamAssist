@@ -1905,4 +1905,13 @@ Afgemeld.|Déconnecté.|Signed out.
 welk toestel?|quel appareil ?|which device?
 meldingen via {} kennen we niet|nous ne connaissons pas les notifications via {}|we do not know notifications via {}
 Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets. Op je andere toestellen meld je je daarna opnieuw aan.|Tu te connectes avec cette adresse. Nous envoyons d'abord un code à la nouvelle adresse ; rien ne change tant que tu ne l'as pas tapé. Sur tes autres appareils, tu te reconnectes ensuite.|You sign in with this address. We first send a code to the new address; nothing changes until you type it. On your other devices you then sign in again.
+Link uitzetten|Désactiver le lien|Turn off link
+De link uitzetten? Je agenda-app krijgt dan niets meer. Een nieuwe maken kan altijd.|Désactiver le lien ? Ton appli d'agenda ne recevra alors plus rien. Tu peux toujours en créer un nouveau.|Turn off the link? Your calendar app will then receive nothing more. You can always create a new one.
+De link werkt niet meer.|Le lien ne fonctionne plus.|The link no longer works.
+De club haalde je adres van je fiche. Aanmelden met dit adres kan niet meer.|Le club a retiré ton adresse de ta fiche. Tu ne peux plus te connecter avec cette adresse.|The club removed your address from your record. You can no longer sign in with this address.
+De club wijzigde je adres. Aanmelden met dit adres kan niet meer.|Le club a modifié ton adresse. Tu ne peux plus te connecter avec cette adresse.|The club changed your address. You can no longer sign in with this address.
+Aanmelden met dit adres kan niet meer.|Tu ne peux plus te connecter avec cette adresse.|You can no longer sign in with this address.
+je meldde vandaag al genoeg; spreek de club rechtstreeks aan|tu as déjà signalé assez aujourd'hui ; contacte directement le club|you have already reported enough today; contact the club directly
+je meldde vandaag al genoeg; spreek de begeleiding rechtstreeks aan|tu as déjà signalé assez aujourd'hui ; contacte directement l'encadrement|you have already reported enough today; contact the team staff directly
+je vroeg het vandaag al genoeg; probeer het morgen opnieuw|tu l'as déjà assez demandé aujourd'hui ; réessaie demain|you have asked enough today; try again tomorrow
 `;
