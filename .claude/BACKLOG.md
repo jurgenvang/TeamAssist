@@ -21,6 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **App blijft hangen bij het openen op een iPhone (30 december 2026)** — ook met 0.98.2. Vermoeden, niet bewezen: HTTP/3 van Cloudflare. De eerste melding (0.76.1) dateert van voor de app iets op het toestel bewaarde, de server antwoordt in 0,1 tot 0,3 s, en een tweede poging gaat over dezelfde vastgelopen verbinding. Jurgen zet HTTP/3 uit (*Speed → Settings → Protocol Optimization*). Eerst de uitslag, dan pas nieuwe code. In het logboek zegt *openen duurde lang* langs welke weg het ging (`h3` of `h2`).
 - **0.98.2 (niet blijven laden, nieuwe versie, Face ID)** — staat op `main`. Geen SQL. Nog: Face ID instellen bij *Mijn voorkeuren* op een echte iPhone, en na enkele dagen in het logboek kijken of er *openen duurde lang* of *Face ID instellen mislukt* staat.
 - **0.98.1 (een nieuwe versie sneller zien)** — staat op `main`. Geen SQL. Nog: op een echte iPhone zien of de volgende versie vanzelf in de balk verschijnt.
 - **0.98.0 (vragen aan de club, Face ID, zaaluren, wisselschema U10, Give & Go)** — SQL uitgevoerd, staat op `main`. Nog: Face ID instellen op een echte iPhone.
