@@ -8,20 +8,22 @@ import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { bevestig, vraagTekst, zeg } from '../vraag.js';
 import { uitslag } from './activiteiten.js';
+import { BLIJFT, blijfBeheerHtml, blijfVan, koppelBlijfBeheer } from './blijven-beheer.js';
 
 const HOOGSTENS = 100;
 let stand = null;
-const filter = { nu: null, straks: '', zoek: '' };
+const filter = { nu: null, straks: '', blijft: '', zoek: '' };
 
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const zonderAccent = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Wie er in de lijst staat. `nu`: een ploeg van dit seizoen, 'geen' of '' (iedereen); `straks` hetzelfde voor volgend seizoen. */
-export function gefilterd(spelers, { nu, straks, zoek }) {
+export function gefilterd(spelers, { nu, straks, zoek, blijft = '' }, antwoorden = new Map()) {
   const woorden = zonderAccent(zoek ?? '').split(/\s+/).filter(Boolean);
   return spelers.filter((s) =>
     (nu === '' || (nu === 'geen' ? s.nu.length === 0 : s.nu.includes(nu)))
     && (straks === '' || (straks === 'geen' ? s.ploeg_id === null : s.ploeg_id === Number(straks)))
+    && (blijft === '' || (antwoorden.has(s.id) && (antwoorden.get(s.id) ?? 'open') === blijft))
     && woorden.every((w) => zonderAccent(s.naam).includes(w)));
 }
 
@@ -33,12 +35,15 @@ export function ploegenHtml({ ploegen, beheren }) {
       ${beheren ? `<span class="vast-knoppen"><button type="button" data-ind-bekend="${p.id}" data-aan="${p.bekend_op ? '' : '1'}">${p.bekend_op ? 'Weer verbergen' : 'Bekendmaken'}</button><button type="button" data-ind-naam="${p.id}">Andere naam</button>${p.aantal ? '' : `<button type="button" data-ind-weg="${p.id}">Schrappen</button>`}</span>` : ''}</li>`).join('')}</ul>`;
 }
 
+/** Wie je samen in een ploeg zet: wie er nog geen heeft, en niet zei dat hij stopt (S77). */
+export const teZetten = (rijen, antwoorden = new Map()) => rijen.filter((s) => s.ploeg_id === null && antwoorden.get(s.id) !== 'nee');
+
 const keuzes = (ploegen, gekozen) => `<option value="">nog geen ploeg</option>${ploegen.map((p) => `<option value="${p.id}"${p.id === gekozen ? ' selected' : ''}>${veilig(p.naam)}</option>`).join('')}`;
 
 /** Wie een coördinator niet meer mag verzetten: zijn ploeg is al bekend. */
 const vast = (s, { ploegen, alles }) => !alles && ploegen.some((p) => p.id === s.ploeg_id && p.bekend_op);
 
-export function spelersHtml(rijen, { ploegen, nu, alles }) {
+export function spelersHtml(rijen, { ploegen, nu, alles }, antwoorden = new Map()) {
   if (!rijen.length) return '<p class="klein">Niemand gevonden met deze keuze.</p>';
   const namen = new Map(nu.map((t) => [t.guid, t.naam]));
   // Een coördinator kiest enkel uit wat nog niet bekend is.
@@ -47,8 +52,8 @@ export function spelersHtml(rijen, { ploegen, nu, alles }) {
   return `<ul class="indelinglijst">${rijen.slice(0, HOOGSTENS).map((s) => {
     const dicht = vast(s, { ploegen, alles });
     const waar = s.nu.map((g) => namen.get(g)).filter(Boolean).join(', ');
-    return `<li><span><b>${veilig(s.naam)}</b> <span class="klein">${[s.jaar, waar && `nu ${waar}`].filter(Boolean).map(veilig).join(' · ')}</span></span>
-      ${dicht ? `<span class="klein">${veilig(ploegen.find((p) => p.id === s.ploeg_id).naam)}, al bekend</span>` : `<select data-ind-plaats="${veilig(s.id)}" aria-label="Ploeg voor ${veilig(s.naam)}">${keuzes(open, s.ploeg_id)}</select>`}</li>`;
+    return `<li><span><b>${veilig(s.naam)}</b> <span class="klein">${[s.jaar, waar && `nu ${waar}`].filter(Boolean).map(veilig).join(' · ')}</span>${antwoorden.has(s.id) ? ` <span class="blijfteken" data-blijft="${antwoorden.get(s.id) ?? 'open'}">${BLIJFT[antwoorden.get(s.id) ?? 'open']}</span>` : ''}</span>
+      ${dicht ? `<span class="klein">${veilig(ploegen.find((p) => p.id === s.ploeg_id).naam)}, al bekend</span>` : ploegen.length ? `<select data-ind-plaats="${veilig(s.id)}" aria-label="Ploeg voor ${veilig(s.naam)}">${keuzes(open, s.ploeg_id)}</select>` : ''}</li>`;
   }).join('')}</ul>${meer > 0 ? `<p class="klein">En nog ${meer}. Kies een ploeg of zoek op naam.</p>` : ''}`;
 }
 
@@ -63,6 +68,7 @@ function teken() {
   const { seizoen, ploegen, nu, spelers, alles, beheren } = stand;
   el('indelingkop').textContent = `Ploegen voor ${seizoen.naam}`;
   el('indelingploegen').innerHTML = ploegenHtml(stand);
+  tekenBlijf();
   el('indelingbeheer').hidden = !beheren;
   el('indelingalles').hidden = !ploegen.some((p) => !p.bekend_op && p.aantal);
   if (filter.nu === null) filter.nu = nu[0]?.guid ?? '';
@@ -71,15 +77,28 @@ function teken() {
   };
   kies('indnu', [['', alles ? 'Iedereen' : 'Al mijn ploegen'], ...nu.map((t) => [t.guid, t.naam]), ...(alles ? [['geen', 'In geen ploeg']] : [])]);
   kies('indstraks', [['', 'Maakt niet uit'], ['geen', 'Nog geen ploeg'], ...ploegen.map((p) => [p.id, p.naam])]);
-  el('indelingspelers').hidden = !ploegen.length;
+  // Wie blijft en wie nog niet antwoordde, wil je ook al zien voor de ploegen er zijn (S77).
+  el('indelingspelers').hidden = !ploegen.length && !stand.blijf.gesteld;
   tekenLijst();
 }
 
+/** De vraag zelf, met de aantallen, en het filter zodra er iets te filteren is. */
+function tekenBlijf() {
+  const { blijf, beheren, nu } = stand;
+  const html = blijfBeheerHtml(blijf, { beheren, nu });
+  el('blijfbeheer').hidden = !html;
+  el('blijfbeheer').innerHTML = html;
+  el('indblijfveld').hidden = !blijf.gesteld;
+  if (!blijf.gesteld) filter.blijft = '';
+  el('indblijf').innerHTML = [['', 'Maakt niet uit'], ...Object.entries(BLIJFT)].map(([k, t]) => `<option value="${k}"${filter.blijft === k ? ' selected' : ''}>${t}</option>`).join('');
+}
+
 function tekenLijst() {
-  const rijen = gefilterd(stand.spelers, filter);
-  el('indelinglijst').innerHTML = spelersHtml(rijen, stand);
-  const open = rijen.filter((s) => s.ploeg_id === null);
-  el('indsamen').hidden = open.length < 2;
+  const wie = blijfVan(stand.blijf);
+  const rijen = gefilterd(stand.spelers, filter, wie);
+  el('indelinglijst').innerHTML = spelersHtml(rijen, stand, wie);
+  const open = teZetten(rijen, wie);
+  el('indsamen').hidden = open.length < 2 || !stand.ploegen.length;
   el('indsamentekst').textContent = open.length > HOOGSTENS ? `De eerste ${HOOGSTENS} hieronder zonder ploeg naar` : `De ${open.length} hieronder zonder ploeg naar`;
   el('indsamenploeg').innerHTML = `<option value="">Kies een ploeg</option>${stand.ploegen.filter((p) => stand.alles || !p.bekend_op).map((p) => `<option value="${p.id}">${veilig(p.naam)}</option>`).join('')}`;
 }
@@ -143,7 +162,7 @@ export function koppelIndeling() {
     const { indToon, indBekend, aan, indNaam, indWeg } = e.target.closest('button')?.dataset ?? {};
     const naamVan = (id) => stand.ploegen.find((p) => p.id === Number(id))?.naam;
     if (indToon) {
-      Object.assign(filter, { nu: '', straks: indToon, zoek: '' });
+      Object.assign(filter, { nu: '', straks: indToon, blijft: '', zoek: '' });
       el('indzoek').value = '';
       teken();
       el('indelingspelers').scrollIntoView({ block: 'start' });
@@ -155,6 +174,8 @@ export function koppelIndeling() {
   });
   el('indnu').addEventListener('change', (e) => { filter.nu = e.target.value; tekenLijst(); });
   el('indstraks').addEventListener('change', (e) => { filter.straks = e.target.value; tekenLijst(); });
+  el('indblijf').addEventListener('change', (e) => { filter.blijft = e.target.value; tekenLijst(); });
+  koppelBlijfBeheer(laadIndeling);
   el('indzoek').addEventListener('input', (e) => {
     filter.zoek = e.target.value;
     // Wie op naam zoekt, weet vaak niet in welke ploeg: dan telt de hele lijst.
@@ -168,6 +189,6 @@ export function koppelIndeling() {
   el('indsamenknop').addEventListener('click', async () => {
     const naar = Number(el('indsamenploeg').value);
     if (!naar) return zeg('Kies eerst een ploeg.');
-    await plaats(gefilterd(stand.spelers, filter).filter((s) => s.ploeg_id === null).slice(0, HOOGSTENS).map((s) => s.id), naar);
+    await plaats(teZetten(gefilterd(stand.spelers, filter, blijfVan(stand.blijf)), blijfVan(stand.blijf)).slice(0, HOOGSTENS).map((s) => s.id), naar);
   });
 }

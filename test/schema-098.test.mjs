@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { schemaVoor098 } from './d1.mjs';
+import { schemaVoor098, schemaVoor099 } from './d1.mjs';
 
 const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -18,7 +18,7 @@ test('migratie-0.98.0.sql geeft het schema van nu, en een tweede keer verandert 
   const db = maak(oud);
   db.exec(`INSERT INTO personen (id, voornaam) VALUES ('p', 'Pia')`);
   db.exec(lees('migratie-0.98.0.sql'));
-  assert.deepEqual(vorm(db), vorm(maak(nieuw)));
+  assert.deepEqual(vorm(db), vorm(maak(schemaVoor099(nieuw))));
   db.exec(`INSERT INTO clubvragen (persoon_id, tekst) VALUES ('p', 'Hoe laat?')`);
   db.exec(lees('migratie-0.98.0.sql'));
   assert.equal(db.prepare('SELECT count(*) AS n FROM clubvragen').get().n, 1);

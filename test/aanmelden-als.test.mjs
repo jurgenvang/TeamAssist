@@ -121,7 +121,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     '/api/admin/backup/terugzetten', '/api/admin/backup/nacht/nu', '/api/admin/backup/nacht/sleutel', '/api/admin/backup/volledig/terugzetten',
     '/api/admin/seizoen/start', '/api/admin/seizoen/terug',
     '/api/mij/gegevens/vraag', '/api/mij/meldingen', '/api/mij/email/code', '/api/mij/email', '/api/mij/bond', '/api/mij/bond/test', '/api/mij/bond/wissen',
-    '/api/admin/ploeg/bericht', '/api/admin/ploeg/nota', '/api/admin/activiteiten', '/api/admin/activiteiten/afgelasten', '/api/admin/indeling/plaats', '/api/admin/indeling/ploegen', '/api/admin/indeling/bekend',
+    '/api/admin/ploeg/bericht', '/api/admin/ploeg/nota', '/api/admin/activiteiten', '/api/admin/activiteiten/afgelasten', '/api/admin/indeling/plaats', '/api/admin/indeling/ploegen', '/api/admin/indeling/bekend', '/api/admin/indeling/vraag',
     '/api/admin/aanwezigheid/herinneren', '/api/admin/meekijken', '/api/mij/oudervraag', '/api/admin/oudervragen',
   ];
   assert.deepEqual(ROUTES.filter((r) => r.enkelZelf && r.methode === 'POST').map((r) => r.pad).sort(), [...verwacht].sort());

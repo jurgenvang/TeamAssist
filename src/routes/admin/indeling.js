@@ -14,10 +14,11 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { isHuidigSeizoen } from '../../lib/seizoen.js';
 import { volgendSeizoen } from '../../lib/seizoensgrens.js';
 import { verwittigBundel } from '../../lib/verwittigen.js';
+import { MINSTENS_DAGEN, SPEELT, gevraagden, isOpen, vraagVan } from '../../lib/blijven.js';
+import { brusselDatum, plusDagen } from '../../lib/klok.js';
 
 export const RECHT = 'team.indeling.beheren';
 export const HOOGSTENS_TEGELIJK = 100;
-const SPEELT = `(ts.bij_bond = 1 OR ts.bron = 'club')`;
 
 const alles = (ctx) => ctx.rechten.ploegenMet(RECHT) === '*';
 const eigen = (ctx) => {
@@ -61,6 +62,22 @@ async function spelersVoor(ctx, volgend, guids = null) {
   return rijen.map((r) => ({ ...r, nu: JSON.parse(r.nu) }));
 }
 
+/**
+ * Wie blijft er (S77, 0.99.0)? Een coördinator ziet enkel zijn eigen ploegen, zoals bij de
+ * spelers. `mensen` telt en toont ook de coaches: die staan niet in de indeling zelf.
+ */
+async function blijfStand(db, seizoen, volgend, guids) {
+  const vandaag = brusselDatum();
+  const datums = { vroegst: plusDagen(vandaag, MINSTENS_DAGEN), laatst: `${Number(seizoen.code.slice(0, 4)) + 1}-06-30`, vandaag };
+  const vraag = await vraagVan(db, volgend.code);
+  if (!vraag) return { gesteld: false, ...datums };
+  const mensen = (await gevraagden(db, seizoen.code, volgend.code)).filter((w) => !guids || w.ploegen.some((g) => guids.includes(g)));
+  return {
+    gesteld: true, ...datums, tot: vraag.tot, open: isOpen(vraag, vandaag), herinnerd_op: vraag.herinnerd_op,
+    mensen: mensen.map(({ id, naam, als, ploegen, antwoord }) => ({ id, naam, als, ploegen, antwoord })),
+  };
+}
+
 /** GET /api/admin/indeling — de ploegen van volgend seizoen, en wie je mag plaatsen. */
 export async function indelingTonen(ctx) {
   const weiger = await magNiet(ctx);
@@ -69,13 +86,15 @@ export async function indelingTonen(ctx) {
   const volgend = volgendSeizoen(seizoen.code);
   if (!volgend) return fout(409, 'van dit seizoen is het volgende niet af te leiden');
   const guids = eigen(ctx);
-  const [ploegen, spelers, nu] = await Promise.all([
+  const [ploegen, spelers, nu, blijf] = await Promise.all([
     ploegenVan(db, volgend.code),
     spelersVoor(ctx, volgend.code, guids),
     db.prepare(`SELECT guid, coalesce(naam_kort, naam) AS naam FROM teams WHERE seizoen = ? AND gevolgd = 1 ORDER BY categorie, naam`).bind(seizoen.code).all(),
+    blijfStand(db, seizoen, volgend, guids),
   ]);
   return json({
     seizoen: volgend,
+    blijf,
     alles: alles(ctx),
     beheren: ctx.rechten.mag('systeem.beheren'),
     ploegen,
@@ -215,13 +234,14 @@ export async function indelingBekend(ctx) {
     ? ((await db.prepare(`SELECT i.persoon_id FROM indeling_spelers i WHERE i.ploeg_id IN (SELECT value FROM json_each(?))`).bind(ids).all()).results ?? []).map((r) => r.persoon_id)
     : [];
   const berichten = await berichtenVoor(db, volgend, wie, false);
-  // Wie nu speelt en nog nergens staat: die ziet niets, en vraagt zich af waarom.
+  // Wie nu speelt en nog nergens staat: die ziet niets, en vraagt zich af waarom. Behalve wie stopt.
   const zonder = (
     await db
       .prepare(
         `SELECT count(DISTINCT p.id) AS n FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
            JOIN teams t ON t.guid = ts.team_guid AND t.seizoen = ts.seizoen AND t.gevolgd = 1
-          WHERE ts.seizoen = ?1 AND ${SPEELT} AND NOT EXISTS (SELECT 1 FROM indeling_spelers i WHERE i.seizoen = ?2 AND i.persoon_id = p.id)`
+          WHERE ts.seizoen = ?1 AND ${SPEELT} AND NOT EXISTS (SELECT 1 FROM indeling_spelers i WHERE i.seizoen = ?2 AND i.persoon_id = p.id)
+            AND NOT EXISTS (SELECT 1 FROM blijfantwoorden b WHERE b.seizoen = ?2 AND b.persoon_id = p.id AND b.als = 'speler' AND b.antwoord = 'nee')`
       )
       .bind(seizoen.code, volgend.code)
       .first('n')

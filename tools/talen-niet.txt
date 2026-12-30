@@ -553,3 +553,5 @@ bij {}: {}
 gezicht.
 gezicht.{}
 ; taken: {} erbij, {} niet meer nodig
+(ts.bij_bond = 1 OR ts.bron = 'club')
+Blijft?

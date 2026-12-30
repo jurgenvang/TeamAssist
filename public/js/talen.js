@@ -2051,4 +2051,35 @@ Dit duurt langer dan gewoonlijk. Je hoeft niets te doen.|C'est plus long que d'h
 Kies een scherm ({})|Choisis un écran ({})|Choose a screen ({})
 wie {} doet, komt. Geef de taak eerst terug, of meld een probleem|qui fait {} vient. Rends d'abord la tâche, ou signale un problème|whoever does {} is coming. Hand the task back first, or report a problem
 die persoon heeft al een andere taak bij deze wedstrijd|cette personne a déjà une autre tâche à ce match|this person already has another task at this game
+Blijf je volgend seizoen?|Tu restes la saison prochaine ?|Are you staying next season?
+weet het nog niet|ne sait pas encore|doesn't know yet
+Weet het nog niet|Pas encore décidé|Not sure yet
+Je blijft|Tu restes|You are staying
+Je stopt|Tu arrêtes|You are stopping
+Je weet het nog niet|Tu ne sais pas encore|You don't know yet
+blijft|reste|is staying
+stopt|arrête|is stopping
+Blijft|Reste|Stays
+Stopt|Arrête|Stops
+Ik blijf|Je reste|I'm staying
+Ik stop|J'arrête|I'm stopping
+als coach|comme coach|as a coach
+als speler|comme joueur|as a player
+Zo weet de club op tijd hoeveel ploegen ze kan maken. Wijzigen kan tot en met {}. Van de club zien enkel de beheerders en de coördinatoren je antwoord.|Ainsi, le club sait à temps combien d'équipes il peut former. Tu peux modifier jusqu'au {} inclus. Au club, seuls les administrateurs et les coordinateurs voient ta réponse.|This way the club knows in time how many teams it can form. You can change your answer until {}. Within the club, only the administrators and coordinators see your answer.
+Dat kan tot en met {}.|C'est possible jusqu'au {} inclus.|You can do so until {}.
+Nog geen antwoord: blijft {} volgend seizoen?|Pas encore de réponse : {} reste la saison prochaine ?|No answer yet: is {} staying next season?
+Blijft {} volgend seizoen?|{} reste la saison prochaine ?|Is {} staying next season?
+De club bereidt {} voor en wil graag weten of {} blijft.|Le club prépare {} et aimerait savoir si {} reste.|The club is preparing {} and would like to know whether {} is staying.
+Antwoord in de app, bij Overzicht: blijft, stopt of weet het nog niet. Dat kan tot en met {}.|Réponds dans l'app, sous Aperçu : reste, arrête ou ne sait pas encore. C'est possible jusqu'au {} inclus.|Answer in the app, under Overview: staying, stopping or not sure yet. You can do so until {}.
+Zo weet de club op tijd hoeveel ploegen ze kan maken.|Ainsi, le club sait à temps combien d'équipes il peut former.|This way the club knows in time how many teams it can form.
+Blijft {} volgend seizoen? Antwoord tot en met {}|{} reste la saison prochaine ? Réponds jusqu'au {} inclus|Is {} staying next season? Answer until {}
+Jij, je ouders, de beheerders en de coördinatoren.|Toi, tes parents, les administrateurs et les coordinateurs.|You, your parents, the administrators and the coordinators.
+Tot {opkuis}, als dat seizoen begint.|Jusqu'au {opkuis}, quand cette saison commence.|Until {opkuis}, when that season starts.
+Of je volgend seizoen blijft, stopt of het nog niet weet, als speler of als coach.|Si tu restes la saison prochaine, si tu arrêtes ou si tu ne sais pas encore, comme joueur ou comme coach.|Whether you are staying next season, stopping or not sure yet, as a player or as a coach.
+Weten hoeveel ploegen we kunnen maken.|Savoir combien d'équipes nous pouvons former.|Knowing how many teams we can form.
+kies blijft, stopt of weet het nog niet|choisis reste, arrête ou pas encore décidé|choose stays, stops or not sure yet
+dat kan enkel voor jezelf of je kind|c'est possible uniquement pour toi-même ou ton enfant|you can only do this for yourself or your child
+dat kan enkel vanuit het huidige seizoen|c'est possible uniquement depuis la saison en cours|this is only possible from the current season
+antwoorden kan niet meer in de app; vraag het aan de club|il n'est plus possible de répondre dans l'app ; adresse-toi au club|answering in the app is no longer possible; ask the club
+die vraag is er niet voor deze persoon|cette question ne concerne pas cette personne|this question is not for this person
 `;

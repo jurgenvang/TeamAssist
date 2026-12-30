@@ -152,6 +152,12 @@ export const GROEPEN = [
     sql: `SELECT i.seizoen, p.naam AS ploeg FROM indeling_spelers i JOIN indeling_ploegen p ON p.id = i.ploeg_id WHERE i.persoon_id = ?1 AND p.bekend_op IS NOT NULL`,
   },
   {
+    naam: 'Blijf je volgend seizoen?', tabellen: ['blijfantwoorden'], wie: 'Jij, je ouders, de beheerders en de coördinatoren.',
+    hoelang: 'Tot {opkuis}, als dat seizoen begint.',
+    sql: `SELECT seizoen, als, CASE antwoord WHEN 'ja' THEN 'blijft' WHEN 'nee' THEN 'stopt' ELSE 'weet het nog niet' END AS antwoord, gewijzigd AS wanneer
+            FROM blijfantwoorden WHERE persoon_id = ?1 ORDER BY seizoen, als`,
+  },
+  {
     naam: 'Vragen aan de club', tabellen: ['clubvragen'], priveVoorOuder: true, wie: 'Jij en de beheerders van de club.',
     hoelang: 'Tot een jaar na het antwoord, of tot je vertrek.',
     sql: `SELECT aangemaakt AS gevraagd, tekst AS vraag, antwoord, afgehandeld_op AS 'afgehandeld op' FROM clubvragen WHERE persoon_id = ?1 ORDER BY id DESC`,

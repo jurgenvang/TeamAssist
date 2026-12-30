@@ -32,10 +32,10 @@ export const MODULES = [
       'aanwezigheid.opgeven.eigen', 'aanwezigheid.opgeven.kind',
     ],
     paden: [
-      '/api/aanwezigheid', '/api/antwoord', '/api/vervoer', '/api/mij/taak', '/api/admin/activiteiten', '/api/admin/indeling', '/api/admin/aanwezigheid', '/api/admin/selectie', '/api/admin/wedstrijdtaken',
+      '/api/aanwezigheid', '/api/antwoord', '/api/vervoer', '/api/mij/taak', '/api/mij/blijf', '/api/admin/activiteiten', '/api/admin/indeling', '/api/admin/aanwezigheid', '/api/admin/selectie', '/api/admin/wedstrijdtaken',
       '/api/admin/ploeg', '/api/admin/trainingen', '/api/admin/trainingsreeksen', '/api/admin/periodes',
     ],
-    taken: ['afwezigheden', 'herinnering-opgave', 'periodes', 'reistijden'],
+    taken: ['afwezigheden', 'herinnering-opgave', 'herinnering-blijven', 'periodes', 'reistijden'],
   },
   {
     code: 'zalen',

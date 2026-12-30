@@ -11,6 +11,7 @@
 //
 //   IT=1 node tools/nazicht.mjs jurgen …      er is ook een IT-beheerder (0.75.0)
 //   VERHUISD=1 node tools/nazicht.mjs …       de app kreeg een ander adres (0.78.0)
+//   GEENVRAAG=1 node tools/nazicht.mjs jurgen …  de vraag wie blijft is nog niet gesteld (0.99.0)
 //   PLATFORM=1 node tools/nazicht.mjs jurgen …  er is een platform met twee clubs (0.86.0)
 //   UIT=officials,zalen node tools/nazicht.mjs …  deze modules staan uit (0.84.0)
 //
@@ -196,6 +197,8 @@ db._sqlite.exec(`
 if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
 if (wie === 'zara') db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('zara', 'Zara', 'Zalen', 'zara@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('zara', 'ZAALADM')`);
 // RONDLEIDING=1: iedereen is nieuw (0.88.0). Anders staat de rondleiding over elk scherm.
+// De vraag wie volgend seizoen blijft (S77): Max antwoordde al. GEENVRAAG=1 om ze zelf te stellen.
+if (!process.env.GEENVRAAG) db._sqlite.exec(`INSERT INTO blijfvragen (seizoen, tot) VALUES ('2027-28', '${dag(20)}'); INSERT INTO blijfantwoorden (seizoen, persoon_id, als, antwoord) VALUES ('2027-28', 'max', 'speler', 'ja')`);
 if (!process.env.RONDLEIDING) db._sqlite.exec(`UPDATE personen SET rondleiding_op = datetime('now')`);
 const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);

@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.98.6)
+-- TeamAssist — controle op de databankstructuur (versie 0.99.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -24,6 +24,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_app_meldingen_persoon'),
   ('index', 'idx_app_meldingen_status'),
   ('index', 'idx_berichten_persoon'),
+  ('index', 'idx_blijfantwoorden_persoon'),
   ('index', 'idx_clubvragen_open'),
   ('index', 'idx_clubvragen_persoon'),
   ('index', 'idx_coach_vergoeding_maand'),
@@ -80,6 +81,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'afwezigheden'),
   ('table', 'app_meldingen'),
   ('table', 'berichten'),
+  ('table', 'blijfantwoorden'),
+  ('table', 'blijfvragen'),
   ('table', 'bond_accounts'),
   ('table', 'bond_controles'),
   ('table', 'clubvragen'),
@@ -250,6 +253,16 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('berichten', 'gelezen_op'),
   ('berichten', 'activiteit'),
   ('berichten', 'is_test'),
+  ('blijfantwoorden', 'seizoen'),
+  ('blijfantwoorden', 'persoon_id'),
+  ('blijfantwoorden', 'als'),
+  ('blijfantwoorden', 'antwoord'),
+  ('blijfantwoorden', 'door'),
+  ('blijfantwoorden', 'gewijzigd'),
+  ('blijfvragen', 'seizoen'),
+  ('blijfvragen', 'tot'),
+  ('blijfvragen', 'gesteld'),
+  ('blijfvragen', 'herinnerd_op'),
   ('bond_accounts', 'persoon_id'),
   ('bond_accounts', 'versleuteld'),
   ('bond_accounts', 'getest_op'),
@@ -750,7 +763,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.98.6' AS naam
+       'structuur versie 0.99.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

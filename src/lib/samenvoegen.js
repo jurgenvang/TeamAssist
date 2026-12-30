@@ -29,6 +29,7 @@ export const VERWIJZINGEN = [
   ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
   ['clubvragen', 'persoon_id'], ['clubvragen', 'over_id'], ['clubvragen', 'afgehandeld_door'], ['passkeys', 'persoon_id'], ['passkey_uitdagingen', 'persoon_id'],
   ['activiteit_notas', 'door'], ['ploegberichten', 'persoon_id'], ['indeling_spelers', 'persoon_id'], ['indeling_spelers', 'door'],
+  ['blijfantwoorden', 'persoon_id'], ['blijfantwoorden', 'door'],
 ];
 
 /** Wat de beheerder per veld kan kiezen. */

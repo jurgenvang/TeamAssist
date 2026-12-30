@@ -238,6 +238,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO clubvragen (persoon_id, tekst) VALUES ('${p}', 'vraag ${p}');
       INSERT INTO passkeys (id, persoon_id, email, sleutel, alg, toestel) VALUES ('s${p}', '${p}', '${p}@x.be', 'x', -7, 'sleutel van ${p}');
       INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst) VALUES ('T1', 'S', '${p}', 'iedereen', 'x', 'schreef ${p}');
+      INSERT INTO blijfantwoorden (seizoen, persoon_id, als, antwoord) VALUES ('2027-28', '${p}', 'speler', 'ja');
       INSERT INTO indeling_ploegen (seizoen, naam, bekend_op) VALUES ('2027-28', 'volgend ${p}', '2027-05-01');
       INSERT INTO indeling_spelers (seizoen, persoon_id, ploeg_id) SELECT '2027-28', '${p}', id FROM indeling_ploegen WHERE naam = 'volgend ${p}';
       INSERT INTO mail_problemen (gebeurtenis, email, soort, onderwerp) SELECT 'g-${p}', lower(email), 'geweigerd', 'mail ${p}' FROM personen WHERE id = '${p}' AND email IS NOT NULL;

@@ -408,3 +408,4 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Eerst het net, dan pas het toestel.** Opent een app van het toestel, dan hangt elke nieuwe versie af van iets wat op de achtergrond moet lukken, en dat lukt op een iPhone niet altijd. Een kopie is een vangnet, geen startpunt (0.98.4).
 - **Geef een bewaarde versie een eigen adres** in plaats van te onthouden welke pagina ze kreeg: de browser legt een service worker na een halve minuut stil, en dan is dat geheugen weg (0.98.4).
 - **Een keuzelijst zonder uitleg lijkt een titel.** Zeg wat je ermee doet en geef de pijl een eigen vak (0.98.3).
+- **Groene tests zeggen niet dat de app opent.** Een ontbrekende `import` in een scherm viel in geen enkele van de 1927 tests op, want die roepen de losse functies aan en niet `koppel…()`. Open na elke wijziging in `public/js` de app één keer in het nazicht (0.99.0).

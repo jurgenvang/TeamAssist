@@ -26,6 +26,7 @@ import { grensMaand } from '../officials-hulp.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, notaRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
+import { koppelBlijven, toonBlijf } from './blijven.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, metTaken, perActiviteit } from './gezin.js';
@@ -75,6 +76,7 @@ export async function laadAgenda() {
   const uit = await api('/api/mij/agenda');
   // Ook voor wie nu nog in geen enkele ploeg zit, en dus geen agenda heeft (C45).
   const straks = volgendHtml(uit.body?.volgend_seizoen);
+  toonBlijf(uit.body?.blijf);
   el('volgendseizoen').innerHTML = straks;
   el('volgendseizoen').hidden = !straks;
   if (uit.status !== 200 || !uit.body.tonen) {
@@ -524,6 +526,7 @@ export function koppelAgenda(opties = {}) {
     if (sleutel) staat.open[e.target.open ? 'add' : 'delete'](sleutel);
   }, true);
   koppelAfwezig(laadAgenda);
+  koppelBlijven();
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
   naarAanduidingen = opties.naarAanduidingen ?? naarAanduidingen;
   el('agendalijst').addEventListener('click', async (e) => {

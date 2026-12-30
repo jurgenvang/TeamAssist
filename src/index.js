@@ -65,6 +65,8 @@ import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht, t
 import { wedstrijdVerloop } from './routes/verloop.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
+import { blijfAntwoord } from './routes/blijven.js';
+import { blijfVraag } from './routes/admin/blijfvraag.js';
 import { indelingBekend, indelingPlaats, indelingPloegen, indelingTonen } from './routes/admin/indeling.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
@@ -354,6 +356,7 @@ export const ROUTES = [
   // De ploegen van volgend seizoen (C45, 0.93.0). Tonen en plaatsen ook voor een coördinator:
   // de route kijkt na van welke ploegen.
   { methode: 'GET', pad: '/api/admin/indeling', doe: indelingTonen },
+  { methode: 'POST', pad: '/api/admin/indeling/vraag', recht: 'systeem.beheren', enkelZelf: true, doe: blijfVraag },
   { methode: 'POST', pad: '/api/admin/indeling/plaats', enkelZelf: true, doe: indelingPlaats },
   { methode: 'POST', pad: '/api/admin/indeling/ploegen', recht: 'systeem.beheren', enkelZelf: true, doe: indelingPloegen },
   { methode: 'POST', pad: '/api/admin/indeling/bekend', recht: 'systeem.beheren', enkelZelf: true, doe: indelingBekend },
@@ -609,6 +612,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/wedstrijdtaken/kandidaten', doe: taakKandidaten },
   { methode: 'POST', pad: '/api/admin/wedstrijdtaken/toewijzen', doe: wedstrijdtaakToewijzen },
   { methode: 'POST', pad: '/api/admin/wedstrijdtaken/probleem', doe: wedstrijdtaakProbleemMelden },
+  { methode: 'POST', pad: '/api/mij/blijf', doe: blijfAntwoord },
   { methode: 'POST', pad: '/api/mij/taak/opnemen', doe: wedstrijdtaakOpnemen },
   { methode: 'POST', pad: '/api/mij/taak/teruggeven', doe: wedstrijdtaakTeruggeven },
 

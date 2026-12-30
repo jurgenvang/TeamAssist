@@ -45,6 +45,7 @@ export const ENKEL_VOLLEDIG = {
   standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
   coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen', app_meldingen: 'vrije tekst, en van wie ze komt',
   activiteit_notas: 'vrije tekst', ploegberichten: 'vrije tekst, en van wie ze komt', indeling_ploegen: 'hoort bij de indeling', indeling_spelers: 'wie waar gaat spelen',
+  blijfvragen: 'hoort bij de antwoorden', blijfantwoorden: 'wie blijft en wie stopt',
 };
 
 /**

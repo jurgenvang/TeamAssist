@@ -48,8 +48,11 @@ class Statement {
 /** Zonder deze tabellen en hun indexen. */
 const zonder = (sql, tabellen) => tabellen.reduce((s, t) => s.replace(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`), '').replace(new RegExp(`CREATE INDEX \\w+ ON ${t} [^\\n]*(\\n|$)`, 'g'), ''), sql);
 
+/** Het schema zoals het was vóór migratie-0.99.0.sql. */
+export const schemaVoor099 = (sql) => zonder(sql, ['blijfvragen', 'blijfantwoorden']);
+
 /** Het schema zoals het was vóór migratie-0.98.0.sql. */
-export const schemaVoor098 = (sql) => zonder(sql, ['clubvragen', 'passkeys', 'passkey_uitdagingen']);
+export const schemaVoor098 = (sql) => zonder(schemaVoor099(sql), ['clubvragen', 'passkeys', 'passkey_uitdagingen']);
 
 /** Het schema zoals het was vóór migratie-0.93.0.sql. */
 export function schemaVoor093(sql) {

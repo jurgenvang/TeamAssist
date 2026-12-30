@@ -73,6 +73,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // De indeling van volgend seizoen (C45): een coördinator enkel voor zijn ploegen.
       '/api/admin/indeling',
       '/api/admin/indeling/plaats',
+      // Blijf je volgend seizoen (S77)? Voor jezelf of je kind; de route kijkt ouder_kind na.
+      '/api/mij/blijf',
       '/api/admin/wedstrijden/thuisdag',
       '/api/admin/aanwezigheid/herinneren',
       // Mijn agenda (T21): over jezelf en je kinderen, uit ouder_kind.

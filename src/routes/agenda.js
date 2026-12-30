@@ -27,6 +27,7 @@ import { bondAanduidingen } from '../officials/bond.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
 import { ploegVolgendSeizoen } from './admin/indeling.js';
+import { blijfOpOverzicht } from './blijven.js';
 import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
 import { vervoerKort } from './vervoer.js';
 import { notasBij } from './admin/nota.js';
@@ -215,11 +216,13 @@ export async function agenda(ctx) {
   const uit = await agendaVan(ctx);
   // De ploeg van volgend seizoen (C45), zodra ze bekendgemaakt is. Niet in de agendalink.
   const mensen = [{ id: ctx.persoon.id, ik: true }, ...uit.kinderen];
-  const volgend = ctx.rechten.heeftModule('ploegwerking') ? await ploegVolgendSeizoen(ctx.db, mensen.map((p) => p.id), ctx.seizoen.code) : null;
+  const [volgend, blijf] = ctx.rechten.heeftModule('ploegwerking')
+    ? await Promise.all([ploegVolgendSeizoen(ctx.db, mensen.map((p) => p.id), ctx.seizoen.code), blijfOpOverzicht(ctx, mensen)]) : [null, null];
   const wie = (id) => mensen.find((p) => p.id === id);
   return json({
     ...uit,
     volgend_seizoen: volgend && { seizoen: volgend.seizoen, wie: volgend.wie.map((r) => ({ ik: wie(r.persoon_id).ik, naam: wie(r.persoon_id).naam ?? null, ploeg: r.ploeg })) },
+    blijf,
     weergave: ctx.persoon.agenda_weergave ?? 'lijst',
   });
 }

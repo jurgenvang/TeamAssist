@@ -94,6 +94,9 @@ export async function kuisRedenenOp(db, vandaag = brusselDatum()) {
     `DELETE FROM activiteit_notas WHERE soort = 'wedstrijd' AND NOT EXISTS (SELECT 1 FROM wedstrijden w WHERE w.id = activiteit_id AND w.datum >= ?)`,
     // Een indeling voor een seizoen dat al gedaan is.
     `DELETE FROM indeling_ploegen WHERE seizoen < substr(?, 1, 4)`,
+    // Wie zou blijven (S77, 0.99.0): dat weet je zodra dat seizoen bezig is. Een jaar vroeger dan de indeling dus.
+    `DELETE FROM blijfantwoorden WHERE substr(seizoen, 1, 4) <= substr(?, 1, 4)`,
+    `DELETE FROM blijfvragen WHERE substr(seizoen, 1, 4) <= substr(?, 1, 4)`,
   ];
   let extra = 0;
   for (const sql of rest) extra += (await db.prepare(sql).bind(grens).run()).meta?.changes ?? 0;
@@ -228,6 +231,8 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`UPDATE ploegberichten SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM indeling_spelers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE indeling_spelers SET door = NULL WHERE door = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM blijfantwoorden WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE blijfantwoorden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE personen SET foto_door = NULL WHERE foto_door = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 

@@ -31,6 +31,7 @@ export const WAT_EN_WAAROM = {
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],
   'Wat je aan je ploeg schreef': ['Berichten en nota\'s die je als begeleider schreef.', 'Ze nalezen en opnieuw gebruiken.'],
   'Ploeg van volgend seizoen': ['In welke ploeg je volgend seizoen zou spelen.', 'Het nieuwe seizoen voorbereiden.'],
+  'Blijf je volgend seizoen?': ['Of je volgend seizoen blijft, stopt of het nog niet weet, als speler of als coach.', 'Weten hoeveel ploegen we kunnen maken.'],
   'Vragen aan de club': ['Wat je aan de club vroeg, en het antwoord.', 'Je antwoorden, en weten dat het gebeurd is.'],
   'Face ID of vingerafdruk': ['Een sleutel waarmee je toestel bewijst dat jij het bent. Je gezicht of vingerafdruk zelf komt nooit bij ons.', 'Je laten aanmelden zonder mail.'],
   'Meldingen over de app': ['Wat niet werkt of beter kan volgens jou, met het scherm, je toestel en je rol.', 'De app verbeteren en je laten weten wat ermee gebeurt.'],

@@ -6,6 +6,8 @@
 --
 -- De volgorde van de DROP's is omgekeerd aan die van de foreign keys.
 
+DROP TABLE IF EXISTS blijfantwoorden;
+DROP TABLE IF EXISTS blijfvragen;
 DROP TABLE IF EXISTS clubvragen;
 DROP TABLE IF EXISTS indeling_spelers;
 DROP TABLE IF EXISTS indeling_ploegen;
@@ -1669,3 +1671,29 @@ CREATE TABLE clubvragen (
 
 CREATE INDEX idx_clubvragen_open ON clubvragen (id) WHERE afgehandeld_op IS NULL;
 CREATE INDEX idx_clubvragen_persoon ON clubvragen (persoon_id);
+
+-- ---------------------------------------------------------------------------
+-- Blijf je volgend seizoen? (S77, 0.99.0)
+-- ---------------------------------------------------------------------------
+-- Eén vraag per seizoen; `seizoen` is het volgende. Na `tot` kan niemand nog antwoorden.
+CREATE TABLE blijfvragen (
+  seizoen      TEXT PRIMARY KEY,
+  tot          TEXT NOT NULL,
+  gesteld      TEXT NOT NULL DEFAULT (datetime('now')),
+  herinnerd_op TEXT
+);
+
+-- Wie speelt en ook coacht, antwoordt twee keer. `door` is een ouder, of het lid zelf.
+CREATE TABLE blijfantwoorden (
+  seizoen    TEXT NOT NULL,
+  persoon_id TEXT NOT NULL,
+  als        TEXT NOT NULL CHECK (als IN ('speler', 'coach')),
+  antwoord   TEXT NOT NULL CHECK (antwoord IN ('ja', 'nee', 'twijfel')),
+  door       TEXT,
+  gewijzigd  TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (seizoen, persoon_id, als),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_blijfantwoorden_persoon ON blijfantwoorden (persoon_id);

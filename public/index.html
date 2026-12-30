@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.98.6">
+<meta name="versie" content="0.99.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="/js/schermen/sleutels.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
+<link rel="modulepreload" href="/js/schermen/blijven.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
@@ -376,6 +377,12 @@
 
     <!-- Overzicht -->
     <section id="tab-mij" hidden>
+      <!-- Blijf je volgend seizoen (S77, 0.99.0)? Bovenaan zolang iemand niet antwoordde. -->
+      <div id="blijfvraag" hidden>
+        <h2 id="blijfkop" tabindex="-1">Blijf je volgend seizoen?</h2>
+        <div id="blijfmelding" class="melding" role="status" hidden></div>
+        <div id="blijflijst"></div>
+      </div>
       <!-- Mijn agenda (T21): trainingen, wedstrijden, fluiten en taken van het
            gezin, per dag, op de gedeelde kaart. Verborgen voor wie speelt noch
            fluit. -->
@@ -394,6 +401,7 @@
 
       <!-- De ploeg van volgend seizoen (C45), eens ze bekendgemaakt is. -->
       <div id="volgendseizoen" hidden></div>
+      <div id="blijfklaar" hidden></div>
 
       <div id="mijnploegenblok" hidden>
         <h2>Mijn ploegen</h2>
@@ -407,6 +415,8 @@
       <h2 id="indelingkop">Ploegen voor volgend seizoen</h2>
       <p class="klein">Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.</p>
       <div id="indelingmelding" class="melding" hidden></div>
+      <!-- Wie blijft er (S77, 0.99.0)? De vraag stellen kan enkel de clubbeheerder. -->
+      <div id="blijfbeheer" hidden></div>
       <div id="indelingploegen"></div>
       <div id="indelingbeheer" class="knoppenrij" hidden>
         <button type="button" id="indelingalles" data-ind-doe="bekend" hidden>Alles bekendmaken</button>
@@ -418,6 +428,7 @@
         <div class="velden">
           <label>Speelt nu bij <select id="indnu"></select></label>
           <label>Volgend seizoen <select id="indstraks"></select></label>
+          <label id="indblijfveld" hidden>Blijft? <select id="indblijf"></select></label>
           <label>Naam <input type="search" id="indzoek" autocomplete="off" placeholder="zoek op naam"></label>
         </div>
         <div id="indsamen" class="indsamen" hidden><label><span id="indsamentekst"></span> <select id="indsamenploeg"></select></label> <button type="button" class="stil" id="indsamenknop">Zetten</button></div>

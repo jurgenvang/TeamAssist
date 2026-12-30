@@ -84,6 +84,10 @@ export function takenVoorUur(uur, dag) {
   // heeft er meer dan zestig nodig.
   if ([11, 13, 15, 17].includes(uur)) taken.push('reistijden');
 
+  // Wie nog niet zei of hij volgend seizoen blijft (S77, 0.99.0). Niet samen met de
+  // herinneringen van 19 uur: elk verstuurt tot 25 meldingen, en een Worker mag maar 50 oproepen doen.
+  if (uur === 17) taken.push('herinnering-blijven');
+
   // Regio (0.37.0): elke ochtend om 5 uur, los van de hoofdcyclus.
   if (uur === 5) taken.push('regio');
   // De eigen aanduidingen van de bond (0.50.0): 45 clubs per keer, in de uren
