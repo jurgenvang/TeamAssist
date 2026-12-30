@@ -1,29 +1,28 @@
 // Service worker voor TeamAssist (0.29.0, uit YOAssist).
 //
-// Doet twee dingen: pushmeldingen tonen, en de app zelf op het toestel houden.
+// Doet twee dingen: pushmeldingen tonen, en een kopie van de app op het toestel houden.
 //
-// De app opent van het toestel (0.95.2). Tot dan ging elk bestand eerst naar het net, zonder
-// grens in tijd. Antwoordde dat niet, zoals op wifi zonder internet, dan bleef het scherm
-// zwart terwijl alles al op het toestel stond. Nu staat er per versie één volledige set:
-//  - een set telt pas als elk bestand er is en klopt met zijn controlegetal. Zo lopen er
-//    nooit bestanden van twee versies door elkaar;
-//  - een nieuwe versie zet haar set klaar terwijl de vorige gewoon werkt. De pagina zegt
-//    wanneer ze overneemt (public/js/schil.js);
-//  - is er geen volledige set, dan komt alles van het net, zoals zonder service worker.
-// Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
+// Eerst het net, het toestel enkel als er geen antwoord komt (0.98.4, keuze van Jurgen). Van
+// 0.95.2 tot 0.98.3 opende de app altijd van het toestel, en dan bleef je een oude versie zien
+// tot de nieuwe volledig binnen was. Nu:
+//  - de pagina komt van het net, en is dus altijd de nieuwste. Komt er na GEDULD niets, of is er
+//    geen verbinding, dan opent de kopie;
+//  - de kopie wordt op de achtergrond opgehaald, nadat de app open is ('vul', uit js/schil.js).
+//    Een set telt pas als elk bestand klopt met zijn controlegetal; tot dan blijft de vorige;
+//  - de pagina uit de kopie vraagt haar bestanden onder /bewaard/<set>/. Zo lopen er nooit twee
+//    versies door elkaar, ook niet als de browser de service worker tussendoor stillegt.
 //
-// Dat laatste is sinds 0.98.3 ook echt zo. Wie luistert naar 'fetch', krijgt elk verzoek van de
-// pagina, ook als hij er niets mee doet. Loopt de service worker vast, zoals op een iPhone, dan
-// wacht elk verzoek op hem, en WebKit zet daar voor een gewoon verzoek geen grens op
-// (ServiceWorkerFetchTask.cpp). De app stond er dan, en bleef voor altijd 'laden'. Daarom:
-//  - kan het toestel het (iOS 27, Chrome 123), dan krijgt /api/ bij het installeren een eigen weg;
-//  - een iPhone die het niet kan, bewaart de app niet: zonder 'fetch' slaat WebKit de service
-//    worker over. Meldingen blijven werken, openen zonder internet niet.
+// Wie luistert naar 'fetch', krijgt elk verzoek van de pagina, ook als hij er niets mee doet.
+// Loopt de service worker vast, dan wacht elk verzoek op hem, en WebKit zet daar voor een gewoon
+// verzoek geen grens op (ServiceWorkerFetchTask.cpp; 0.98.3). Daarom gaat bij wie dat kan (iOS 27,
+// Chrome 123) alles buiten de kopie rechtstreeks naar het net, en is de pagina een wedloop. Een
+// iPhone die het niet kan, krijgt geen kopie: zonder 'fetch' slaat WebKit de service worker over.
+// Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.98.3-95b9f51f';
+const SET = 'toestel-0.98.4-597e8c88';
 const BESTANDEN = {
- "/": "4ab7107458cb8ce5",
+ "/": "3084451ac752dd2c",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -34,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "dce9a17d96514d8c",
- "/js/app.js": "259ba74fa4601371",
+ "/js/app.js": "2036845f4522b71f",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
@@ -137,7 +136,7 @@ const BESTANDEN = {
  "/js/schermen/zaalbeheer.js": "43875387aed69858",
  "/js/schermen/zaaltoekennen.js": "7756206d34ff4fa6",
  "/js/schermen/zaalweek.js": "061d2964e21aae17",
- "/js/schil.js": "6696c170a811dce7",
+ "/js/schil.js": "3c4805e15bfde72b",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
  "/js/talen.js": "700e813757c7cfca",
@@ -158,14 +157,22 @@ const EIGEN_WEG = 'addRoutes' in (self.InstallEvent?.prototype ?? {});
 const WEBKIT = /AppleWebKit/.test(self.navigator?.userAgent ?? '') && !/Chrom|Edg/.test(self.navigator.userAgent);
 const BEWAART = EIGEN_WEG || !WEBKIT;
 
-const TEGELIJK = 12;
-// Zo lang mag het toestel zelf erover doen. Daarna het net.
-const GEDULD = 2000;
+const WEGEN = [
+  { condition: { urlPattern: '/bewaard/*' }, source: 'fetch-event' },
+  { condition: { urlPattern: '/', requestMode: 'navigate' }, source: 'race-network-and-fetch-handler' },
+  { condition: { urlPattern: '/*' }, source: 'network' },
+];
+
+const TEGELIJK = 6;
+// Zo lang krijgt het net voor de pagina. Daarna de kopie.
+const GEDULD = 3000;
+// En zo lang elk bestand van de kopie, op de achtergrond.
+const HOOGSTENS = 20000;
 
 const hex = (buffer) => [...new Uint8Array(buffer)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 
 async function haal(pad) {
-  const r = await fetch(pad, { cache: 'no-cache' });
+  const r = await fetch(pad, { cache: 'no-cache', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(HOOGSTENS) } : {}) });
   if (!r.ok) throw new Error(`${pad}: ${r.status}`);
   const inhoud = await r.arrayBuffer();
   // Vlak na een nieuwe versie geeft het net soms nog een oud bestand.
@@ -177,61 +184,81 @@ async function haal(pad) {
   return [pad, new Response(inhoud, { headers: koppen })];
 }
 
+/** De pagina van de kopie haalt ook haar bestanden uit die kopie. De modules verwijzen zelf relatief. */
+const naarKopie = (html) => html.replace(/(href|src)="(\/(?:js\/|stijl\.css))/g, `$1="/bewaard/${SET}$2`);
+
 async function vul() {
   const set = await caches.open(SET);
-  if (await set.match('/')) return;
-  const paden = Object.keys(BESTANDEN);
-  const binnen = [];
-  while (paden.length) binnen.push(...(await Promise.all(paden.splice(0, TEGELIJK).map(haal))));
-  // De pagina als laatste: staat zij er, dan staat alles er.
-  for (const [pad, r] of binnen.filter(([pad]) => pad !== '/')) await set.put(pad, r);
-  await set.put(...binnen.find(([pad]) => pad === '/'));
+  if (!(await set.match('/'))) {
+    const paden = Object.keys(BESTANDEN);
+    const binnen = [];
+    while (paden.length) binnen.push(...(await Promise.all(paden.splice(0, TEGELIJK).map(haal))));
+    for (const [pad, r] of binnen.filter(([pad]) => pad !== '/')) await set.put(pad, r);
+    // De pagina als laatste: staat zij er, dan staat alles er.
+    const pagina = binnen.find(([pad]) => pad === '/')[1];
+    await set.put('/', new Response(naarKopie(await pagina.text()), { headers: pagina.headers }));
+  }
+  await ruimOp((naam) => naam !== SET);
+}
+let bezig = null;
+const vulEens = () => { bezig ??= vul().catch(() => {}).finally(() => { bezig = null; }); return bezig; };
+
+const ruimOp = async (weg) => Promise.all((await caches.keys()).filter((n) => /^toestel-/.test(n) && weg(n)).map((n) => caches.delete(n)));
+
+/** De pagina uit de kopie: van deze versie, of van de vorige zolang deze niet volledig is. */
+async function bewaardePagina() {
+  const namen = (await caches.keys()).filter((n) => /^toestel-/.test(n)).sort((a, b) => (b === SET) - (a === SET));
+  for (const naam of namen) {
+    const r = await (await caches.open(naam)).match('/');
+    if (r) return r;
+  }
+  return null;
 }
 
-// Welke pagina komt van het toestel? Een pagina van het net krijgt ook haar bestanden van het net,
-// en de andere pagina's (handleiding, privacy) altijd. Niet vragen met clients.get(): dat antwoordt
-// pas als de pagina klaar is, en die wacht net op haar bestanden.
-const vanNet = new Set();
+async function pagina(request) {
+  const net = fetch(request);
+  const kopie = () => bewaardePagina().catch(() => null);
+  try {
+    const r = await Promise.race([net, new Promise((klaar) => setTimeout(klaar, GEDULD))]);
+    if (r && r.status < 500) return r;
+    return (await kopie()) ?? r ?? await net;
+  } catch (fout) {
+    const r = await kopie();
+    if (r) return r;
+    throw fout;
+  }
+}
 
-const vanToestel = async (pad) => (await caches.open(SET)).match(pad);
+async function uitKopie(url) {
+  const [, , naam, ...rest] = url.pathname.split('/');
+  const pad = `/${rest.join('/')}`;
+  return (await (await caches.open(naam)).match(pad).catch(() => null)) ?? fetch(pad);
+}
 
 if (BEWAART) self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const pagina = request.mode === 'navigate';
-  if (pagina && url.pathname !== '/') return void vanNet.add(event.resultingClientId);
-  if (!pagina && (!Object.hasOwn(BESTANDEN, url.pathname) || (event.clientId && vanNet.has(event.clientId)))) return;
-  event.respondWith(
-    Promise.race([vanToestel(url.pathname), new Promise((klaar) => setTimeout(klaar, GEDULD))])
-      .catch(() => null)
-      .then((r) => {
-        if (r) return r;
-        if (pagina && event.resultingClientId) vanNet.add(event.resultingClientId);
-        return fetch(request);
-      })
-  );
+  if (url.pathname.startsWith('/bewaard/toestel-')) event.respondWith(uitKopie(url));
+  else if (request.mode === 'navigate' && url.pathname === '/') event.respondWith(pagina(request));
 });
 
+// Meteen klaar: de pagina komt toch van het net, en wie meldingen aanzet, wacht hierop.
 self.addEventListener('install', (e) => {
-  // De eerste keer meteen klaar: wie meldingen aanzet, wacht hierop. De pagina vraagt de
-  // set daarna zelf ('vul'). Een nieuwe versie wacht wel tot haar set volledig is.
-  const weg = Promise.resolve(e.addRoutes?.({ condition: { urlPattern: '/api/*' }, source: 'network' })).catch(() => {});
-  e.waitUntil(weg.then(() => (BEWAART && self.registration.active ? vul() : self.skipWaiting())));
+  const wegen = BEWAART && e.addRoutes ? e.addRoutes(WEGEN) : null;
+  e.waitUntil(Promise.resolve(wegen).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => e.waitUntil(
+  // De sets van voor 0.98.4 heten schil-…: hun pagina kent /bewaard/ niet.
   caches.keys()
-    .then((namen) => Promise.all(namen.filter((n) => (n !== SET || !BEWAART) && /schil/.test(n)).map((n) => caches.delete(n))))
+    .then((namen) => Promise.all(namen.filter((n) => /schil/.test(n)).map((n) => caches.delete(n))))
+    .then(() => (BEWAART ? null : ruimOp(() => true)))
     .catch(() => {})
     .then(() => self.clients.claim())
 ));
 
 self.addEventListener('message', (event) => {
-  const soort = event.data?.type;
-  if (soort === 'vul' && BEWAART) event.waitUntil(vul().catch(() => {}));
-  else if (soort === 'neem-over') event.waitUntil(self.skipWaiting());
-  // Raakt een nieuwe versie maar niet binnen, dan alles weer van het net (schil.js).
-  else if (soort === 'wis') event.waitUntil(caches.delete(SET));
+  if (event.data?.type === 'vul' && BEWAART) event.waitUntil(vulEens());
 });
 
 // Het cijfer op het icoon (C54, 0.97.0; zie js/teller.js). De app legt de juiste stand

@@ -36,7 +36,7 @@ export const metVersie = (html) => html.replace(/(<meta name="versie" content=")
 
 const kort = (inhoud) => createHash('sha256').update(inhoud).digest('hex').slice(0, 16);
 
-/** Wat de app nodig heeft om te openen zonder net: elk bestand met zijn controlegetal. */
+/** Wat de app nodig heeft om te openen zonder net (de kopie van sw.js): elk bestand met zijn controlegetal. */
 export function bestanden() {
   const paden = ['js', 'icoon'].flatMap((map) => readdirSync(`${PUBLIC}/${map}`, { recursive: true }).map((n) => `/${map}/${n.replaceAll('\\', '/')}`))
     .filter((pad) => /\.\w+$/.test(pad));
@@ -47,7 +47,7 @@ export function bestanden() {
 export const metBestanden = (sw) => {
   const lijst = bestanden();
   return sw.replace(/(\/\/ bestanden:begin[^\n]*\n)[\s\S]*?(\/\/ bestanden:einde)/, (_, a, b) =>
-    `${a}const SET = 'schil-${VERSIE}-${kort(JSON.stringify(lijst)).slice(0, 8)}';\nconst BESTANDEN = ${JSON.stringify(lijst, null, 1)};\n${b}`);
+    `${a}const SET = 'toestel-${VERSIE}-${kort(JSON.stringify(lijst)).slice(0, 8)}';\nconst BESTANDEN = ${JSON.stringify(lijst, null, 1)};\n${b}`);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

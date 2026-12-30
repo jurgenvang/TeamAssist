@@ -28,7 +28,7 @@ import { moetKiezen, toonAlsbalk, toonAlsKeuze, toonAlsSchakelaar, koppelAanmeld
 import { toonTestbalk, vulTestrolkeuze, koppelTestrol } from './schermen/testrol.js';
 import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededelingen, koppelMededelingen, koppelBerichten } from './schermen/berichten.js';
 import { hervatMeldingen, zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
-import { EIGEN_VERSIE, koppelSchil, neemOverBijStart, vergelijkVersie } from './schil.js';
+import { EIGEN_VERSIE, koppelSchil } from './schil.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
@@ -260,8 +260,6 @@ function sluitNaammenu() {
 }
 
 async function start() {
-  // Eerst: staat er sinds de vorige keer een nieuwe versie klaar, dan opent die (0.95.2).
-  await neemOverBijStart();
   // Vóór het aanmelden al de clubkleur en het logo tonen: het is de eerste
   // pagina die iemand ziet, en de huisstijl hoort daar al te kloppen.
   // Vóór /api/mij ooit geantwoord heeft, meteen het laatst gekende
@@ -280,7 +278,6 @@ async function start() {
   const versie = EIGEN_VERSIE || config.versie;
   el('versieregel').textContent = `TeamAssist ${versie ?? ''}`;
   el('topbalkversie').textContent = versie ? `v${versie}` : '';
-  vergelijkVersie(config.versie);
 
   if (config.fout) {
     toonAanmelden();

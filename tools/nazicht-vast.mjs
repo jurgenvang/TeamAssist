@@ -43,11 +43,15 @@ async function proef(naam, voor) {
     const gewoon = await vraag('/api/config?1');
     navigator.serviceWorker.controller.postMessage({ type: 'klem' });
     await new Promise((k) => setTimeout(k, 300));
-    return { baas: Boolean(navigator.serviceWorker.controller), gewoon, vast: await vraag('/api/config?2'), kent: 'addRoutes' in (globalThis.InstallEvent?.prototype ?? {}) };
+    const vast = await vraag('/api/config?2');
+    return { baas: Boolean(navigator.serviceWorker.controller), gewoon, vast, kent: 'addRoutes' in (globalThis.InstallEvent?.prototype ?? {}) };
   });
-  const goed = uit.baas && uit.vast < 1500;
+  // En de app openen terwijl hij nog vastzit (0.98.4).
+  const q = await context.newPage(); const t = Date.now();
+  await q.goto(url, { waitUntil: 'commit', timeout: 30000 }); const start = Date.now() - t;
+  const goed = uit.baas && uit.vast < 1500 && start < 1500;
   if (!goed) mis = 1;
-  console.log(`${goed ? 'goed ' : 'FOUT '} ${naam}: een antwoord na ${uit.vast} ms terwijl de service worker vastzit (anders ${uit.gewoon} ms)`);
+  console.log(`${goed ? 'goed ' : 'FOUT '} ${naam}: een antwoord na ${uit.vast} ms terwijl de service worker vastzit (anders ${uit.gewoon} ms), en de app opent na ${start} ms`);
   await context.close(); server.closeAllConnections(); server.close();
 }
 try {

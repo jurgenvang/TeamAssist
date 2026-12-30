@@ -324,11 +324,10 @@ test('een bestand downloaden zonder internet: een antwoord, en geen fout die nie
 // In een echte browser: tools/nazicht-schil.mjs.
 
 const SW = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').replace(/const GEDULD = \d+/, 'const GEDULD = 40');
-function werker({ actief = null, sets = new Map(), net, traag = false, ua = '', weg = false }) {
+function werker({ actief = null, sets = new Map(), net, ua = '', weg = false }) {
   const luister = {};
   const gedaan = [];
   const open = async (naam) => {
-    if (traag) return new Promise(() => {});
     if (!sets.has(naam)) sets.set(naam, new Map());
     const m = sets.get(naam);
     return { put: async (k, v) => { m.set(k, v); }, match: async (k) => m.get(k)?.clone() };
@@ -346,118 +345,107 @@ const echt = async (v) => {
 };
 const nooit = () => new Promise(() => {});
 
-test('de service worker: de app komt van het toestel, ook als het net nooit antwoordt', async () => {
+const SETNAAM = /const SET = '([^']+)/.exec(SW)[1];
+const start = { mode: 'navigate' };
+
+test('de service worker: eerst het net, de kopie enkel als er geen antwoord komt (0.98.4)', async () => {
   let net = echt;
   const w = werker({ net: (v) => net(v) });
   await w.doe('install');
-  assert.deepEqual([w.gedaan, w.sets.size], [['over'], 0], 'de eerste keer meteen klaar: wie meldingen aanzet, wacht hierop');
+  assert.deepEqual([w.gedaan, w.sets.size], [['over'], 0], 'meteen klaar: wie meldingen aanzet, wacht hierop');
   await w.doe('message', { data: { type: 'vul' } });
+  assert.deepEqual([...w.sets.keys()], [SETNAAM]);
+
+  net = async () => new Response('van het net');
+  assert.equal(await (await w.haal('https://x/?open=berichten', start)).text(), 'van het net');
+  for (const [hoe, n] of [['hangt', nooit], ['weg', async () => { throw new TypeError('weg'); }], ['kapot', async () => new Response('', { status: 503 })]]) {
+    net = n;
+    const pagina = await w.haal('https://x/', start);
+    const html = await pagina.text();
+    assert.match(html, /<title>TeamAssist/, hoe);
+    assert.deepEqual([pagina.headers.get('content-security-policy'), pagina.headers.get('content-encoding')], ['streng', null]);
+    // Alles wat ze laadt, komt uit dezelfde kopie.
+    assert.ok(html.includes(`<script type="module" src="/bewaard/${SETNAAM}/js/app.js">`) && html.includes(`href="/bewaard/${SETNAAM}/stijl.css"`));
+    assert.ok(!/(href|src)="\/(js|stijl)/.test(html));
+  }
   net = nooit;
-  const pagina = await w.haal('https://x/?open=berichten', { mode: 'navigate', resultingClientId: 'a' });
-  assert.match(await pagina.text(), /<title>TeamAssist/);
-  assert.deepEqual([pagina.headers.get('content-security-policy'), pagina.headers.get('content-encoding')], ['streng', null]);
-  assert.match(await (await w.haal('https://x/js/werk.js')).text(), /export/);
-  for (const [u, o] of [['https://x/api/mij'], ['https://x/privacy.html', { mode: 'navigate', resultingClientId: 'p' }], ['https://y/js/api.js'], ['https://x/', { mode: 'navigate', method: 'POST' }], ['https://x/js/bestaat-niet.js']]) assert.equal(w.haal(u, o), null, u);
-  assert.equal(w.haal('https://x/stijl.css', { clientId: 'p' }), null, 'een andere pagina komt van het net, en haar bestanden ook');
+  assert.match(await (await w.haal(`https://x/bewaard/${SETNAAM}/js/werk.js`)).text(), /export/);
+  for (const [u, o] of [['https://x/api/mij'], ['https://x/privacy.html', start], ['https://y/js/api.js'], ['https://x/', { ...start, method: 'POST' }], ['https://x/js/api.js'], ['https://x/stijl.css']]) assert.equal(w.haal(u, o), null, u);
+});
+
+test('elke verwijzing in de app is relatief: anders mengt de kopie zich met het net', () => {
+  for (const pad of Object.keys(JSON.parse(/const BESTANDEN = (\{[\s\S]*?\});/.exec(SW)[1])).filter((n) => n.endsWith('.js'))) {
+    assert.ok(!/(from|import\()\s*['"`]\//.test(readFileSync(new URL(`../public${pad}`, import.meta.url), 'utf8')), pad);
+  }
+});
+
+test('de service worker: een kopie telt pas als ze volledig is, en tot dan blijft de vorige (0.98.4)', async () => {
+  const vorige = () => new Map([['schil-0.98.3-x', new Map()], ['toestel-0.1.0-x', new Map([['/', new Response('vorige')]])], ['iets-anders', new Map()]]);
+  for (const stuk of [async (v) => (v === '/js/app.js' ? new Response('vorige versie') : echt(v)), async (v) => (v === '/js/app.js' ? new Response('', { status: 404 }) : echt(v))]) {
+    let net = stuk;
+    const w = werker({ actief: {}, net: (v) => net(v), sets: vorige() });
+    await w.doe('install');
+    assert.deepEqual(w.gedaan, ['over'], 'een kopie die niet lukt, houdt een nieuwe versie niet tegen');
+    await w.doe('activate');
+    assert.deepEqual([...w.sets.keys()], ['toestel-0.1.0-x', 'iets-anders'], 'die van voor 0.98.4 gaan weg');
+    await w.doe('message', { data: { type: 'vul' } });
+    net = nooit;
+    assert.equal(await (await w.haal('https://x/', start)).text(), 'vorige');
+    // De volgende keer lukt het wel.
+    net = echt;
+    await w.doe('message', { data: { type: 'vul' } });
+    assert.deepEqual([...w.sets.keys()].sort(), ['iets-anders', SETNAAM]);
+  }
+  const leeg = werker({ net: async () => { throw new TypeError('weg'); } });
+  await assert.rejects(leeg.haal('https://x/', start), /weg/);
 });
 
 // In een echte browser, met een service worker die vastzit: tools/nazicht-vast.mjs.
-test('de service worker houdt nooit een verzoek tegen: een eigen weg voor /api/, of helemaal niet luisteren (0.98.3)', async () => {
+test('de service worker houdt nooit een verzoek tegen: een eigen weg, of helemaal niet luisteren (0.98.3)', async () => {
   const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
   const chrome = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
   for (const [ua, weg, luistert] of [[iphone, false, false], [iphone, true, true], [chrome, false, true], ['Firefox/140', false, true]]) assert.equal(werker({ net: echt, ua, weg }).luistert, luistert, `${ua} ${weg}`);
-  const wegen = [];
+  let wegen;
   const nieuw = werker({ actief: {}, net: echt, ua: iphone, weg: true });
-  await nieuw.doe('install', { addRoutes: async (r) => { wegen.push(r); throw new Error('kan niet'); } });
-  assert.deepEqual(wegen, [{ condition: { urlPattern: '/api/*' }, source: 'network' }]);
-  assert.equal(nieuw.sets.size, 1, 'lukt die weg niet, dan toch installeren');
-  // Zonder luisteren heeft bewaren geen zin, en is er niets om op te wachten.
-  const oud = werker({ actief: {}, net: nooit, ua: iphone, sets: new Map([['schil-0.98.2-x', new Map()]]) });
+  await nieuw.doe('install', { addRoutes: async (r) => { wegen = r; throw new Error('kan niet'); } });
+  assert.deepEqual(wegen.map((r) => [r.condition.urlPattern, r.source]), [['/bewaard/*', 'fetch-event'], ['/', 'race-network-and-fetch-handler'], ['/*', 'network']]);
+  assert.deepEqual(nieuw.gedaan, ['over'], 'lukt die weg niet, dan toch installeren');
+  const oud = werker({ actief: {}, net: nooit, ua: iphone, sets: new Map([['schil-0.98.2-x', new Map()], ['toestel-0.98.4-x', new Map()]]) });
   await oud.doe('install');
   await oud.doe('activate');
   assert.deepEqual([oud.gedaan, oud.sets.size], [['over', 'claim'], 0]);
   assert.equal(oud.doe('message', { data: { type: 'vul' } }), undefined);
 });
 
-test('kwam de pagina al van het net, dan biedt de balk die versie niet nog eens aan (0.98.3)', async () => {
-  const bewaar = Object.fromEntries(['navigator', 'document', 'window'].map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
-  const zet = (n, w) => Object.defineProperty(globalThis, n, { value: w, configurable: true, writable: true });
-  try {
-    for (const [i, [server, verborgen]] of [[async () => '1.0.0', true], [async () => '1.1.0', false], [async () => { throw new Error('geen net'); }, false]].entries()) {
-      const balk = { versiebalk: { hidden: true }, versieknop: {} };
-      let bij; let laden;
-      const nieuw = { state: 'installing', addEventListener: (_, fn) => { bij = fn; } };
-      zet('document', { querySelector: () => ({ content: '1.0.0' }), getElementById: (id) => balk[id], addEventListener: () => {} });
-      zet('window', { addEventListener: (n, fn) => { if (n === 'load') laden = fn; } });
-      zet('navigator', { serviceWorker: { controller: {}, ready: Promise.resolve({}), register: async () => ({ installing: nieuw, addEventListener: () => {} }) } });
-      (await import(`../public/js/schil.js?balk${i}`)).koppelSchil(server);
-      await laden();
-      nieuw.state = 'installed';
-      await bij();
-      assert.equal(balk.versiebalk.hidden, verborgen);
-    }
-  } finally {
-    for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
-  }
-});
-
-test('de service worker: nooit twee versies door elkaar', async () => {
-  for (const stuk of [async (v) => (v === '/js/app.js' ? new Response('vorige versie') : echt(v)), async (v) => (v === '/js/app.js' ? new Response('', { status: 404 }) : echt(v))]) {
-    const w = werker({ actief: {}, net: stuk });
-    await assert.rejects(w.doe('install'), /app\.js/, 'dan blijft de vorige versie');
-    assert.deepEqual(w.gedaan, []);
-    // Zonder volledige set komt de pagina van het net, en dan ook al haar bestanden.
-    assert.equal((await w.haal('https://x/', { mode: 'navigate', resultingClientId: 'a' })).status, 200);
-    assert.equal(w.haal('https://x/js/api.js'), null);
-  }
-  const w = werker({ actief: {}, net: echt, sets: new Map([['teamassist-schil', new Map()], ['schil-0.1.0-x', new Map()], ['iets-anders', new Map()]]) });
-  await w.doe('install');
-  assert.deepEqual(w.gedaan, [], 'een nieuwe versie wacht tot de pagina het zegt');
-  await w.doe('message', { data: { type: 'neem-over' } });
-  await w.doe('activate');
-  assert.deepEqual(w.gedaan, ['over', 'claim']);
-  assert.equal([...w.sets.keys()].filter((n) => n.includes('schil')).length, 1);
-  assert.ok(w.sets.has('iets-anders'));
-  await w.doe('message', { data: { type: 'wis' } });
-  assert.deepEqual([...w.sets.keys()], ['iets-anders']);
-});
-
-test('de service worker: antwoordt het toestel zelf niet, dan het net', async () => {
-  const w = werker({ net: echt, traag: true });
-  assert.equal((await w.haal('https://x/', { mode: 'navigate', resultingClientId: 'a' })).status, 200);
-});
-
-test('een nieuwe versie: overnemen bij de start, nooit met een aanmeldlink, en een uitweg als ze niet binnenraakt', async () => {
-  const bewaar = Object.fromEntries(['navigator', 'location', 'localStorage', 'document'].map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
+test('de balk: enkel als de server een andere versie heeft, en Nu openen herlaadt (0.98.4)', async () => {
+  const bewaar = Object.fromEntries(['document', 'location', 'setTimeout'].map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
   const zet = (n, w) => Object.defineProperty(globalThis, n, { value: w, configurable: true, writable: true });
   let nr = 0;
-  const laad = async ({ hash = '', wachtend = true, controller = true } = {}) => {
-    const gezien = []; const opslag = new Map(); let over;
-    const stuk = { versiebalk: { hidden: true }, versieknop: {} };
-    zet('document', { querySelector: () => ({ content: '1.0.0' }), getElementById: (id) => stuk[id] });
-    zet('location', { hash, reload: () => { gezien.push('herladen'); } });
-    zet('localStorage', { getItem: (k) => opslag.get(k) ?? null, setItem: (k, v) => opslag.set(k, v), removeItem: (k) => opslag.delete(k) });
-    zet('navigator', { serviceWorker: {
-      controller: controller ? { postMessage: (b) => gezien.push(b.type) } : null, addEventListener: (_, fn) => { over = fn; },
-      getRegistration: async () => ({ waiting: wachtend ? { postMessage: (b) => { gezien.push(b.type); over(); } } : null }),
-    } });
-    return { gezien, opslag, stuk, m: await import(`../public/js/schil.js?${nr += 1}`) };
+  const laad = async (zichtbaar = 'visible') => {
+    const s = { balk: { hidden: true }, knop: {}, herladen: 0, later: [] };
+    zet('document', { visibilityState: zichtbaar, querySelector: () => ({ content: '1.0.0' }), getElementById: (id) => (id === 'versiebalk' ? s.balk : s.knop) });
+    zet('location', { reload: () => { s.herladen += 1; } });
+    zet('setTimeout', (fn) => s.later.push(fn));
+    s.kijk = (await import(`../public/js/schil.js?kijk${nr += 1}`)).kijkVersie;
+    return s;
   };
-  const even = (p) => Promise.race([p, new Promise((k) => setTimeout(k, 30))]);
   try {
-    let s = await laad(); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, ['neem-over', 'herladen']);
-    for (const o of [{ hash: '#aanmelden=x' }, { wachtend: false }, { controller: false }]) { s = await laad(o); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, [], JSON.stringify(o)); }
-    s = await laad();
-    for (let i = 0; i < 2; i += 1) await s.m.vergelijkVersie('1.1.0', 1);
-    assert.deepEqual(s.gezien, []);
-    await s.m.vergelijkVersie('1.1.0', 1); assert.deepEqual(s.gezien, ['wis']);
-    await s.m.vergelijkVersie('1.0.0', 1); assert.equal(s.opslag.size, 0);
-    // Blijft sw.js hangen, dan komt de nieuwe versie nooit klaar: de balk biedt ze toch aan, en haalt ze van het net (0.98.2).
-    for (const [o, server, zichtbaar] of [[{ wachtend: false }, '1.1.0', true], [{ wachtend: false }, '1.0.0', false], [{ wachtend: false, controller: false }, '1.1.0', false]]) {
-      s = await laad(o); await s.m.vergelijkVersie(server, 1); await new Promise((k) => setTimeout(k, 15));
-      assert.equal(!s.stuk.versiebalk.hidden, zichtbaar, JSON.stringify([o, server]));
-      if (zichtbaar) { await s.stuk.versieknop.onclick(); assert.deepEqual(s.gezien, ['wis', 'herladen']); }
+    for (const [server, verborgen] of [['1.0.0', true], [undefined, true], ['1.1.0', false]]) {
+      const s = await laad(); await s.kijk(async () => server);
+      assert.equal(s.balk.hidden, verborgen, String(server));
+      if (!verborgen) { s.knop.onclick(); assert.equal(s.herladen, 1); }
     }
+    let gevraagd = 0;
+    let s = await laad('hidden'); await s.kijk(async () => { gevraagd += 1; }); assert.equal(gevraagd, 0);
+    s = await laad(); await s.kijk(async () => { gevraagd += 1; }); await s.kijk(async () => { gevraagd += 1; }); assert.equal(gevraagd, 1, 'hoogstens één keer per minuut');
+    // Nog geen net: telt niet mee, en nog één keer.
+    s = await laad();
+    let kan = false;
+    const server = async () => { if (!kan) throw new Error('weg'); return '1.1.0'; };
+    await s.kijk(server);
+    assert.deepEqual([s.balk.hidden, s.later.length], [true, 1]);
+    kan = true; await s.later[0]();
+    assert.equal(s.balk.hidden, false);
   } finally {
     for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
   }
