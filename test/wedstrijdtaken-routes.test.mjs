@@ -408,3 +408,28 @@ test('Mijn agenda vraagt het aan een ouder, bij elk kind (hij kan op één kind 
   assert.match(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: '<b>' }] }), /data-taak-neem="3".*&lt;b&gt;/s);
   assert.equal(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: 'x' }], status: 'afgelast' }), '');
 });
+
+test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders (0.98.5)', async () => {
+  const z = gezinnen();
+  const klaar = async (wie) => (await z.kaarten(wie)).map((i) => i.geregelde_taken);
+  assert.deepEqual(await klaar('p-ouder2'), [[]]);
+  await z.neem('p-ouder');
+  const naam = z.db._sqlite.prepare("SELECT voornaam || ' ' || achternaam AS n FROM personen WHERE id = 'p-ouder'").get().n;
+  const ander = [{ wie: naam, naam: 'Tijdopnemer' }];
+  assert.deepEqual(await klaar('p-ouder2'), [ander]);
+  assert.deepEqual(await klaar('kind'), [ander], 'een speler ook');
+  assert.deepEqual(await klaar('p-ouder'), [[{ ik: true, naam: 'Tijdopnemer' }], [{ ik: true, naam: 'Tijdopnemer' }]]);
+  assert.ok(!JSON.stringify(await z.kaarten('p-vreemd')).includes(naam), 'een andere ploeg niet');
+  assert.ok(!/@|gsm|telefoon/.test(JSON.stringify(await klaar('p-ouder2'))), 'enkel de naam');
+  // Een probleem gemeld: dan is het niet geregeld.
+  z.db._sqlite.exec("UPDATE wedstrijdtaken SET probleem_gemeld = 1, probleem_reden = 'ziek' WHERE id = 1");
+  assert.deepEqual(await klaar('p-ouder2'), [[]]);
+  z.db._sqlite.exec("UPDATE wedstrijdtaken SET probleem_gemeld = 0, probleem_reden = NULL WHERE id = 1; UPDATE personen SET actief = 0 WHERE id = 'p-ouder'");
+  assert.deepEqual(await klaar('p-ouder2'), [[]]);
+
+  const html = vrijeTakenHtml({ geregelde_taken: [{ wie: '<An>', naam: 'Tijdopnemer' }, { ik: true, naam: '24 seconden' }] });
+  assert.match(html, /Tijdopnemer: <b translate="no">&lt;An&gt;<\/b>/);
+  assert.match(html, /24 seconden: <b>jij<\/b>/);
+  assert.doesNotMatch(html, /Nog iemand nodig/);
+  assert.equal(vrijeTakenHtml({ vrije_taken: [], geregelde_taken: [] }), '');
+});

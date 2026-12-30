@@ -349,11 +349,14 @@ async function schrijf(it, aan) {
   el('agendamelding').scrollIntoView({ block: 'center' });
 }
 
-/** Wat nog niemand doet bij deze wedstrijd. Als vraag aan de ouder, onder het antwoord voor het kind. */
+/** Wat nog niemand doet bij deze wedstrijd, als vraag aan de ouder, en wie de rest doet. Onder het antwoord voor het kind. */
 export function vrijeTakenHtml(it) {
-  if (!it.vrije_taken?.length || gaatNietDoor(it)) return '';
-  return `<div class="vrije-taken"><span class="klein">Nog iemand nodig voor:</span>
-    ${it.vrije_taken.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
+  const vrij = it.vrije_taken ?? [];
+  const klaar = it.geregelde_taken ?? [];
+  if ((!vrij.length && !klaar.length) || gaatNietDoor(it)) return '';
+  return `<div class="vrije-taken">${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${veilig(t.naam)}: ${t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
+    ${vrij.length ? '<span class="klein">Nog iemand nodig voor:</span>' : ''}
+    ${vrij.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
 }
 
 /** Een regel per persoon. De termijn is voor iedereen dezelfde, en staat er dus één keer onder. */
@@ -604,7 +607,7 @@ export function koppelAgenda(opties = {}) {
       const it = zoek(knop.dataset.probleem);
       if (it) meldProbleem(it);
     } else if (d.taakNeem) {
-      if (!(await bevestig(`Jij doet ${d.naam} bij deze wedstrijd?`, { ja: 'Ik doe het' }))) return;
+      if (!(await bevestig(`Jij doet ${d.naam} bij deze wedstrijd? De ploeg ziet dan je naam.`, { ja: 'Ik doe het' }))) return;
       knop.disabled = true;
       taak('/api/mij/taak/opnemen', Number(d.taakNeem), `Bedankt! ${d.naam} staat nu in je agenda.`);
     } else if (d.taakTerug) {

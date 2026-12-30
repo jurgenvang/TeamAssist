@@ -967,7 +967,7 @@ Je zei nog niet of je komt. Antwoorden kan meteen hier, zonder aan te melden:|Tu
 Je ziet eerst wie bericht krijgt. Er vertrekt nog niets.|Tu vois d'abord qui reçoit un message. Rien ne part encore.|You first see who gets a message. Nothing is sent yet.
 Je ziet eerst wie het krijgt. Er vertrekt nog niets.|Tu vois d'abord qui le reçoit. Rien ne part encore.|You first see who gets it. Nothing is sent yet.
 Je|Tu|You
-Jij doet {} bij deze wedstrijd?|Tu fais {} à ce match ?|Will you do {} at this game?
+Jij doet {} bij deze wedstrijd? De ploeg ziet dan je naam.|Tu fais {} à ce match ? L'équipe verra ton nom.|Will you do {} at this game? The team will see your name.
 Jij en de beheerders. Je naam, lidnummer en gsm ook de begeleiding van je ploeg; ben je ouder van een minderjarige speler, dan ziet zijn begeleiding je naam en gsm. Je naam ook je ploeggenoten en hun ouders.|Toi et les gestionnaires. Ton nom, ton numéro de membre et ton GSM : aussi le staff de ton équipe ; si tu es parent d'un joueur mineur, son staff voit ton nom et ton GSM. Ton nom : aussi tes coéquipiers et leurs parents.|You and the admins. Your name, member number and mobile also the staff of your team; if you are the parent of a player who is a minor, their staff sees your name and mobile. Your name also your teammates and their parents.
 Jij en de beheerders.|Toi et les gestionnaires.|You and the admins.
 Jij en je ouders. De begeleiding van de ploeg en de beheerders zien ze bij elke training en wedstrijd.|Toi et tes parents. Le staff de l'équipe et les gestionnaires les voient à chaque entraînement et match.|You and your parents. The team staff and the admins see them with every practice and game.

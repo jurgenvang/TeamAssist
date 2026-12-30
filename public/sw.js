@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.98.4-124f8b8a';
+const SET = 'toestel-0.98.5-3d03d67e';
 const BESTANDEN = {
- "/": "3084451ac752dd2c",
+ "/": "9970e8c1623e0ba7",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -64,7 +64,7 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "7d16a01c11649d6a",
  "/js/schermen/afwezig.js": "3442202f48ec1d0c",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "6fab63f7310efd9d",
+ "/js/schermen/agenda.js": "0cac3ac1e88f473f",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "f118675fb9496dde",
  "/js/schermen/backup.js": "bcb6af1be6c42c5a",
@@ -139,7 +139,7 @@ const BESTANDEN = {
  "/js/schil.js": "16d80b73a923141e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "700e813757c7cfca",
+ "/js/talen.js": "99b2271f6d2c0a94",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",
@@ -149,7 +149,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "d04c0ed730df04c5",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "f7146efd70511e9a"
+ "/stijl.css": "921849b959b93e1b"
 };
 // bestanden:einde
 

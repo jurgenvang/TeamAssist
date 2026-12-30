@@ -334,17 +334,29 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   // Wat bij een wedstrijd van een kind nog niemand doet (S7, 0.81.0). Enkel voor
   // een ouder, en niet als hij daar al een taak heeft.
   const eigenTaak = new Set(taken.filter((t) => t.persoon_id === persoon.id).map((t) => t.id));
-  const metTaken = [...new Set(wedstrijden.filter((w) => rechten.mag('team.taak.opnemen', w.team_guid) && !eigenTaak.has(w.id) && !GAAT_NIET_DOOR.includes(w.status)).map((w) => w.id))];
+  const gaanDoor = new Map(wedstrijden.filter((w) => !GAAT_NIET_DOOR.includes(w.status)).map((w) => [w.id, w]));
   const vrijeTaken = new Map();
-  if (metTaken.length) {
-    // `+persoon_id`: zoek op de wedstrijd. Op 'niemand' zoeken gaf elke vrije taak van de hele club (M20).
+  // Wie een taak al deed, ziet heel de ploeg, zoals bij vervoer (vraag van Jurgen, 0.98.5). Enkel de
+  // naam. Meldde hij een probleem, dan is de taak niet geregeld en staat ze er niet bij.
+  const geregeld = new Map();
+  if (metPloeg && gaanDoor.size) {
     const rijen = (
       await db
-        .prepare(`SELECT id, wedstrijd_id, taak FROM wedstrijdtaken WHERE +persoon_id IS NULL AND wedstrijd_id IN (SELECT value FROM json_each(?)) ORDER BY id`)
-        .bind(JSON.stringify(metTaken))
+        .prepare(
+          `SELECT k.id, k.wedstrijd_id, k.taak, k.persoon_id, k.probleem_gemeld, p.voornaam, p.achternaam FROM wedstrijdtaken k
+             LEFT JOIN personen p ON p.id = k.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+            WHERE k.wedstrijd_id IN (SELECT value FROM json_each(?)) ORDER BY k.id`
+        )
+        .bind(JSON.stringify([...gaanDoor.keys()]))
         .all()
     ).results ?? [];
-    for (const r of rijen) vrijeTaken.set(r.wedstrijd_id, [...(vrijeTaken.get(r.wedstrijd_id) ?? []), { id: r.id, naam: TAAKNAMEN[r.taak] ?? r.taak }]);
+    const bij = (map, r, iets) => map.set(r.wedstrijd_id, [...(map.get(r.wedstrijd_id) ?? []), { ...iets, naam: TAAKNAMEN[r.taak] ?? r.taak }]);
+    for (const r of rijen) {
+      if (!r.persoon_id) {
+        if (!eigenTaak.has(r.wedstrijd_id) && rechten.mag('team.taak.opnemen', gaanDoor.get(r.wedstrijd_id).team_guid)) bij(vrijeTaken, r, { id: r.id });
+      } else if (r.persoon_id === persoon.id) bij(geregeld, r, { ik: true });
+      else if (!r.probleem_gemeld && naam(r)) bij(geregeld, r, { wie: naam(r) });
+    }
   }
 
   const activiteiten = !metPloeg ? [] : await activiteitenVan(db, ids, seizoen.code, vandaag);
@@ -375,6 +387,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
         vervoer: vervoerVoor(vervoer.get(r.id), r.persoon_id),
       } : { opgave_status: null, uitgesloten: false, antwoord_kan: false, antwoord_tot: null, geselecteerd: null, afspraak: null }),
       vrije_taken: vrijeTaken.get(r.id) ?? [],
+      geregelde_taken: geregeld.get(r.id) ?? [],
     })),
     ...fluiten.map((r) => ({
       soort: 'fluiten', sleutel: `fluiten-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
