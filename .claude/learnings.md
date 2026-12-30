@@ -399,3 +399,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Neem het voorbeeld uit het reglement als test.** De uitleg van het slangensysteem is op twee manieren te lezen, het schema eronder niet (0.98.0).
 - **`registration.update()` mislukt soms vlak na het terugkeren**, want het net is er dan nog niet. Tel een mislukte poging niet mee, anders blijft het toestel achter (0.98.1).
 - **`context.setOffline` in Playwright geldt niet voor het ophalen van `sw.js`**, en Chromium kijkt na het openen zelf nog eens. Laat de server de verbinding verbreken en wacht eerst tot dat voorbij is (0.98.1).
+- **Eén vraag naar `sw.js` zonder antwoord blokkeert alle volgende.** De browser zet `register()` en `update()` in één rij per service worker en wacht op de eerste, in Chromium en in WebKit, ook als je de app opnieuw opent. `update()` geeft dan geen fout, ze antwoordt gewoon nooit. Reken er dus nooit op dat een nieuwe versie vanzelf binnenkomt (0.98.2).
+- **Een verzoek dat blijft hangen is geen fout.** `fetch` meldt niets, dus een `catch` helpt niet. Alles wat de app nodig heeft om te openen, krijgt een grens en iets om intussen te tonen (0.98.2).
+- **WebKit kan je hier niet starten, op GitHub wel.** De taak `schil` in `nazicht.yml` loopt in Chromium en WebKit; bij een fout schrijft `nazicht-schil.mjs` de stand van de service worker in het log (0.98.2).
+- **Face ID moet vlak na de tik komen.** Safari weigert het als er tussen de tik en `navigator.credentials` eerst een verzoek naar de server zit dat te lang duurt. Haal de uitdaging dus op bij het openen van het scherm (0.98.2).
+- **`waitForSelector` en `waitForFunction` kijken per beeld**, en op een pagina die niets hertekent kan dat te laat zijn. Geef `polling: 100` mee als je een tijd meet (0.98.2).

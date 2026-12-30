@@ -165,7 +165,7 @@ een mailprogramma dat links vooraf opent, meldt zo niemand aan.
 
 ### Face ID of vingerafdruk (0.98.0)
 
-Een lid stelt dat zelf in bij *Mijn gegevens*. Er is niets te configureren. De databank bewaart enkel de
+Een lid stelt dat zelf in bij *Mijn voorkeuren*, want het geldt per toestel. De app stelt het ook één keer zelf voor. Er is niets te configureren. De databank bewaart enkel de
 publieke sleutel van het toestel, en die gaat nooit mee in een backup.
 
 **Zo'n sleutel hoort bij één adres van de app.** Verhuist de app naar een ander adres, dan werken de oude niet
