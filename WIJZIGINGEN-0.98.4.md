@@ -12,6 +12,6 @@
 - De app onthoudt de kleur, de naam en het logo van de club. Kwam er geen antwoord, dan was de balk bovenaan plots zwart.
 
 ## Nagekeken
-- Alle tests zijn groen (1908).
+- Alle tests zijn groen (1909).
 - In een echte browser nagespeeld: een server die niet antwoordt, geen verbinding, een nieuwe versie die maar half binnenkomt, een service worker die vastzit, en de overgang van 0.98.2 en 0.98.3.
 - **Niet geprobeerd op een echte iPhone.** De kopie op iOS 27 is enkel in Chromium nagespeeld.

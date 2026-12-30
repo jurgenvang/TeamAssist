@@ -42,7 +42,8 @@ export function koppelSchil(serverVersie) {
   window.addEventListener('load', async () => {
     kijk();
     if (!kan()) return;
-    const vul = () => navigator.serviceWorker.controller?.postMessage({ type: 'vul' });
+    // Niet aan de controller: die is er nog niet als de app opent terwijl sw.js net klaarkomt.
+    const vul = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'vul' })).catch(() => {});
     // Neemt een nieuwe sw.js over, dan haalt die zijn eigen kopie.
     navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(vul, RUST));
     setTimeout(vul, RUST);

@@ -88,7 +88,7 @@ try {
   let o = await open();
   // Wat 0.98.2 daar achterliet.
   await o.p.evaluate(async () => { await (await caches.open('schil-0.98.2-x')).put('/', new Response('oud')); });
-  await o.p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
+  await o.p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const eerste = /const SET = '([^']+)/.exec(readFileSync(join(map, 'sw.js'), 'utf8'))[1];
   if (bewaart) zeg(await wachtOpSet(o.p, `schil-0.98.2-x,${eerste}`), 'de kopie komt binnen op de achtergrond');
   await o.p.close();

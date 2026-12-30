@@ -529,3 +529,23 @@ test('de licentie: dezelfde in het bestand, in Over TeamAssist en in de README',
   for (const p of ['LICENSE', 'public/index.html']) assert.ok(lees(p).includes('https://github.com/jurgenvang/TeamAssist'), p);
   assert.match(lees('LICENSE-EN.txt'), /^EUROPEAN UNION PUBLIC LICENCE v\. 1\.2/);
 });
+
+test('de kopie wordt gevraagd aan de actieve service worker, ook als de pagina nog niet gekoppeld is (0.98.4)', async () => {
+  const bewaar = Object.fromEntries(['document', 'window', 'navigator', 'setTimeout'].map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
+  const zet = (n, w) => Object.defineProperty(globalThis, n, { value: w, configurable: true, writable: true });
+  try {
+    const gevraagd = []; const later = []; const luister = {};
+    zet('document', { visibilityState: 'hidden', querySelector: () => ({ content: '1.0.0' }), addEventListener: () => {} });
+    zet('window', { addEventListener: (n, fn) => { luister[n] = fn; } });
+    zet('setTimeout', (fn) => later.push(fn));
+    zet('navigator', { serviceWorker: { controller: null, ready: Promise.resolve({ active: { postMessage: (b) => gevraagd.push(b.type) } }), addEventListener: (n, fn) => { luister[n] = fn; }, register: async () => { throw new Error('hangt'); } } });
+    (await import('../public/js/schil.js?vul')).koppelSchil(async () => '1.0.0');
+    await luister.load();
+    assert.deepEqual(gevraagd, [], 'de app openen gaat voor');
+    await later.shift()();
+    luister.controllerchange(); await later.shift()();
+    assert.deepEqual(gevraagd, ['vul', 'vul'], 'ook opnieuw als een nieuwe sw.js overneemt');
+  } finally {
+    for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
+  }
+});
