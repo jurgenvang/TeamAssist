@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.97.0** (op `main` sinds 29 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.98.0** (op `main` sinds 30 december 2026)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.98.0 (vragen aan de club, Face ID, zaaluren, wisselschema U10, Give & Go)** — klaar op de werkbranch. **Met SQL**: `migratie-0.98.0.sql`, dan `schema-controle.sql`, pas daarna naar `main`. Nog: Face ID instellen op een echte iPhone.
+- **0.98.0 (vragen aan de club, Face ID, zaaluren, wisselschema U10, Give & Go)** — SQL uitgevoerd, staat op `main`. Nog: Face ID instellen op een echte iPhone.
 - **0.97.0 (gezin, coach, beheer, handleiding)** — staat op `main`. Geen SQL. Nog: bij *Configuratie → Documenten en contactpersonen* het aanspreekpunt integriteit en de eigen documenten invullen, en op een echte iPhone kijken naar het cijfer op het icoon en de knop *delen*.
 - **0.96.0 (aanmelden zonder Supabase, minder lezen)** — SQL uitgevoerd, staat op `main`. Een testbericht van de app kwam aan (29 december 2026; de sleutel van
   Resend was ongeldig en is vernieuwd). Aanmelden op een ander toestel lukt op de live site (Jurgen, zelfde dag). Nog: in Supabase nieuwe accounts en de eigen mailserver uitzetten, en na een maand het project en de vijf secrets weg (README, *Overstappen van Supabase*).
@@ -246,7 +246,7 @@ Vóór er leden uitgenodigd worden (M14):
 - **M19 Aanmelden in eigen beheer, zonder Supabase. Gebouwd in 0.96.0.** `sessies` en `aanmeldcodes`, enkel afdrukken (SHA-256), nooit in een backup. Een code hoort bij de browser die ze vroeg
   (`poging`), een half uur, één keer, vijf pogingen; de link vraagt in een andere browser een klik. Cookie `__Host-ta`, 400 dagen. Wie bij Supabase aangemeld was, wordt één keer omgezet
   (`overzetten.js`), enkel voor een gekend account en nooit na een wachtwoord. Vertrekt de mail niet, dan een melding op het toestel van de IT-beheerders. Eraf na het sluiten van Supabase:
-  `overzetten.js`, `accountswissen.js` en `supabase_url` in `/api/config`. M8 (Supabase pauzeert) vervalt.
+  `overzetten.js`, `accountswissen.js` en `supabase_url` in `/api/config`. M8 (Supabase pauzeert) is vervallen.
 - **M20 De databank minder laten lezen. Gebouwd in 0.96.0.** Volle club, voor en na: openen als ouder 2.918 → 472, coach 691 → 263, official 1.438 → 1.010; *Aandacht* 43.462 → 5.347; *Logboek* 58.461 → 22.176;
   een ploeg bij *Trainingen* 17.571 → 3.135; de geplande taken 576.662 → 136.683 per dag. Vier indexen. Een ouder kan zo een 10.500 keer per dag openen voor de gratis grens, tegen 1.500 vroeger.
 
