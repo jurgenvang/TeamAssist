@@ -61,7 +61,7 @@ import {
 } from './routes/berichten.js';
 import { welkomVersturen } from './routes/admin/welkom.js';
 import { mededelingHuidige, mededelingPlaatsen, mededelingIntrekken, mededelingPush } from './routes/admin/mededeling.js';
-import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht } from './routes/push.js';
+import { pushAbonneer, pushAfmelden, pushMislukt, pushToestellen, testBericht, toestelFout } from './routes/push.js';
 import { wedstrijdVerloop } from './routes/verloop.js';
 import { mijnBondTonen, mijnBondBewaren, mijnBondTesten, mijnBondWissen } from './routes/bondaccount.js';
 import { afwezigheidOpgeven, afwezigheidEinde, afwezigheidSchrappen } from './routes/afwezigheid.js';
@@ -322,6 +322,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/push/abonneer', enkelZelf: true, doe: pushAbonneer },
   { methode: 'POST', pad: '/api/push/afmelden', enkelZelf: true, doe: pushAfmelden },
   { methode: 'POST', pad: '/api/push/mislukt', doe: pushMislukt },
+  { methode: 'POST', pad: '/api/mij/toestelfout', doe: toestelFout },
   { methode: 'GET', pad: '/api/push/toestellen', doe: pushToestellen },
   { methode: 'POST', pad: '/api/mij/testbericht', enkelZelf: true, doe: testBericht },
   // Een mededeling plaatsen: enkel wie het systeem beheert.

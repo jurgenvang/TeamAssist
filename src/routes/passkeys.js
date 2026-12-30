@@ -48,7 +48,7 @@ export async function sleutelBewaren(ctx) {
     // Wie aan een open toestel van een ander kon, mag er zo geen blijvende toegang van maken.
     await verwittig(ctx, {
       persoon_id: persoon.id, soort: 'systeem', onderwerp: 'Aanmelden met Face ID of vingerafdruk', kort: 'Aanmelden met Face ID of vingerafdruk staat aan',
-      inhoud: `Vanaf nu kan je je aanmelden met Face ID of een vingerafdruk${toestel ? ` (${toestel})` : ''}.\n\nWas jij dit niet? Haal het dan weg in de app, bij Mijn gegevens, en laat het weten aan de club.`,
+      inhoud: `Vanaf nu kan je je aanmelden met Face ID of een vingerafdruk${toestel ? ` (${toestel})` : ''}.\n\nWas jij dit niet? Haal het dan weg in de app, bij Mijn voorkeuren, en laat het weten aan de club.`,
     });
   } catch {
     // De sleutel staat er; een mislukt bericht verandert daar niets aan.

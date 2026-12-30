@@ -6,7 +6,6 @@ import { el, toon, veilig } from '../hulp.js';
 import { bewaarAlsBestand } from '../bestand.js';
 import { koppelToestemming, toonToestemming } from './toestemming.js';
 import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
-import { koppelSleutels, sluitSleutels } from './sleutels.js';
 import { koppelToestellen, sluitToestellen } from './toestellen.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
@@ -77,7 +76,6 @@ async function laad(voor) {
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
   // Enkel voor jezelf, nooit voor je kind.
   sluitToestellen(!voor);
-  sluitSleutels(!voor);
   if (voor) el('mijnbonddeel').hidden = true;
   else toonBondaccount();
   el('inzagedeel').open = false;
@@ -163,7 +161,6 @@ export function koppelMijnGegevens() {
   koppelToestemming();
   koppelBondaccount();
   koppelToestellen();
-  koppelSleutels();
   el('gegevenswie').addEventListener('change', () => {
     el('gegevensmelding').hidden = true;
     el('vraagmelding').hidden = true;

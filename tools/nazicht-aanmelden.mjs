@@ -150,6 +150,7 @@ export async function aanmelden({ b, opties, uit, mis }) {
   // --- Face ID of vingerafdruk (C61, 0.98.0): Chromium speelt het toestel, met echte handtekeningen ---
   const wa = await tab.context().newCDPSession(tab); await wa.send('WebAuthn.enable');
   const { authenticatorId } = await wa.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await tab.click('#gegevensscherm [data-sluit]'); await tab.click('#naammenuknop'); await tab.click('#naammenu-voorkeuren');
   await tab.click('#sleuteldeel summary'); await tab.click('#sleutelnieuw'); await tab.waitForSelector('#sleutellijst li');
   klopt('Face ID instellen', /^Ingesteld\./.test(await tab.$eval('#sleutelmelding', (x) => x.textContent)), true);
   await tab.locator('#sleuteldeel').scrollIntoViewIfNeeded(); await tab.waitForTimeout(300); await tab.screenshot({ path: `${uit}/aanmelden-10-faceid.png` });

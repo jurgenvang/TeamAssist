@@ -111,14 +111,26 @@ const STAPPEN = ['toestemming', 'installeren', 'inschrijven', 'bewaren'];
 export async function pushMislukt({ db, persoon, request }) {
   const body = (await leesJson(request)) ?? {};
   if (!STAPPEN.includes(body.stap)) return fout(400, 'onbekende stap');
-  const n = await db
-    .prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 hour')`)
-    .bind(persoon.id, MISLUKT)
-    .first('n');
-  if (n < 5) await logSchrijf(db, { soort: 'fout', wie: persoon.id, wat: MISLUKT, details: `bij ${body.stap}: ${String(body.fout ?? '').slice(0, 200)}` });
+  await noteer(db, persoon.id, MISLUKT, `bij ${body.stap}: ${String(body.fout ?? '').slice(0, 200)}`);
   return json({ genoteerd: true });
 }
+
+/** Hoogstens vijf per uur per persoon. */
+async function noteer(db, wie, wat, details) {
+  const n = await db.prepare(`SELECT count(*) AS n FROM logboek WHERE wie = ? AND wat = ? AND tijdstip > datetime('now', '-1 hour')`).bind(wie, wat).first('n');
+  if (n < 5) await logSchrijf(db, { soort: 'fout', wie, wat, details });
+}
 const MISLUKT = 'meldingen aanzetten mislukt';
+
+const TOESTELFOUTEN = { traag: 'openen duurde lang', sleutel: 'Face ID instellen mislukt' };
+
+/** POST /api/mij/toestelfout  { wat, uitleg } — ook dit ziet anders niemand (0.98.2). */
+export async function toestelFout({ db, persoon, request }) {
+  const body = (await leesJson(request)) ?? {};
+  if (!Object.hasOwn(TOESTELFOUTEN, body.wat)) return fout(400, 'onbekende fout');
+  await noteer(db, persoon.id, TOESTELFOUTEN[body.wat], String(body.uitleg ?? '').slice(0, 250));
+  return json({ genoteerd: true });
+}
 
 /** GET /api/push/toestellen — mijn ingeschreven toestellen. */
 export async function pushToestellen(ctx) {

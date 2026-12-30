@@ -19,7 +19,7 @@ const maakOpslag = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) =
 globalThis.localStorage = maakOpslag(opslag);
 globalThis.sessionStorage = maakOpslag(new Map());
 
-const { api, apiRuw, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, GEDULD } = await import('../public/js/api.js');
+const { api, apiRuw, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, haalConfig, EERST_NET, GEDULD, TWEEDE_POGING, vergeetGemist } = await import('../public/js/api.js');
 const offline = await import('../public/js/offline.js');
 const { balkHtml } = await import('../public/js/schermen/offline.js');
 const { voorStraks } = await import('../public/js/schermen/agenda.js');
@@ -126,7 +126,7 @@ test('de balk zegt van wanneer het is en wat er wacht', () => {
   assert.equal(balkHtml({ net: true, wacht: 0, mislukt: [] }), '');
   assert.match(balkHtml({ net: false, getoondVan: Date.now(), wacht: 2, mislukt: [] }), /Geen internet\. Dit is wat er .* stond\. 2 aanduidingen wachten/);
   assert.match(balkHtml({ net: true, wacht: 1, mislukt: [] }), /1 aanduiding wacht/);
-  assert.match(balkHtml({ net: true, traag: true, wacht: 1, mislukt: [] }), /Nog bezig\. Is je internet traag/);
+  assert.match(balkHtml({ net: true, traag: true, wacht: 1, mislukt: [] }), /Nog bezig\. Er komt nog geen antwoord/);
   assert.match(balkHtml({ net: false, traag: true, wacht: 0, mislukt: [] }), /^<span>Geen internet\.<\/span>$/);
 });
 
@@ -170,6 +170,85 @@ test('duurt een antwoord lang, dan zegt de balk dat er nog iets loopt', async (t
   wereld.wacht = null;
   await Promise.all(lopend);
   assert.equal(netstand().traag, false, 'weg zodra alles er is');
+});
+
+// Op 30 december 2026 bleef de app laden terwijl de server gewoon antwoordde: één verzoek hing op het toestel.
+const even = () => new Promise((r) => setImmediate(r));
+
+test('blijft een verzoek hangen, dan staat er wat er laatst stond, en vult de app aan zodra het er is', async (t) => {
+  begin();
+  for (const p of ['/api/mij', '/api/mij/agenda']) await api(p);
+  vergeetGemist();
+  await haalConfig();
+  const echt = globalThis.fetch;
+  const laat = [];
+  globalThis.dispatchEvent = (e) => laat.push(e.type);
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + 120_000 });
+  const vertrokken = [];
+  let laatDoor;
+  let poort = new Promise((r) => { laatDoor = r; });
+  try {
+    // De eerste keer hangt elk verzoek voor altijd, zoals het op een iPhone gebeurt.
+    globalThis.fetch = async (pad, o) => {
+      vertrokken.push(pad);
+      if (vertrokken.filter((x) => x === pad).length === 1 && !pad.endsWith('toestelfout')) return new Promise(() => {});
+      await poort;
+      return echt(pad, o);
+    };
+    let config = null;
+    let mij = null;
+    const lopend = [haalConfig().then((c) => { config = c; }), api('/api/mij').then((u) => { mij = u; })];
+    t.mock.timers.tick(EERST_NET - 1);
+    await even();
+    assert.deepEqual([config, mij], [null, null], 'eerst een kans voor het net');
+    t.mock.timers.tick(1);
+    await Promise.all(lopend);
+    assert.equal(mij.body.persoon.id, 'coach');
+    assert.ok(config);
+    assert.equal(netstand().laat, true);
+    assert.match(balkHtml(netstand()), /Er komt nog geen antwoord\. Dit is wat er .* stond/);
+    assert.equal(vertrokken.length, 2);
+    t.mock.timers.tick(TWEEDE_POGING - EERST_NET);
+    assert.deepEqual(vertrokken.sort(), ['/api/config', '/api/config', '/api/mij', '/api/mij'], 'een tweede poging');
+    // Pas na acht seconden is het de moeite om te noteren.
+    t.mock.timers.tick(GEDULD);
+    laatDoor();
+    for (let i = 0; i < 8; i += 1) await even();
+    assert.equal(netstand().laat, false);
+    assert.equal(balkHtml(netstand()), '');
+    assert.equal(laat.filter((x) => x === 'teamassist-laat').length, 1);
+    const [, gemeld] = wereld.verstuurd.find(([p]) => p === '/api/mij/toestelfout');
+    assert.equal(gemeld.wat, 'traag');
+    assert.match(gemeld.uitleg, /^\/api\/(mij|config) · tweede poging na 13 s · in de browser/);
+  } finally {
+    globalThis.fetch = echt;
+    delete globalThis.dispatchEvent;
+  }
+});
+
+test('werd de app gesloten terwijl het hing, dan komt het de volgende keer in het logboek', async () => {
+  begin();
+  opslag.set('teamassist.traag', JSON.stringify({ pad: '/api/config', begin: 1, lading: 5, versie: '0.98.2' }));
+  await api('/api/mij');
+  assert.deepEqual(wereld.verstuurd.map(([p, b]) => [p, b.uitleg]), [['/api/mij/toestelfout', '/api/config · nooit een antwoord · in de browser · v0.98.2']]);
+  assert.ok(!opslag.has('teamassist.traag'), 'één keer');
+  // Nog bezig in deze keer openen: nog niets te zeggen.
+  opslag.set('teamassist.traag', JSON.stringify({ pad: '/api/config', begin: 1, lading: performance.timeOrigin, versie: '0.98.2' }));
+  await api('/api/mij');
+  assert.equal(wereld.verstuurd.length, 1);
+});
+
+test('iets van de bond ophalen gebeurt nooit twee keer omdat het traag is', async (t) => {
+  begin();
+  await api('/api/mij');
+  const echt = globalThis.fetch;
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const vertrokken = [];
+  globalThis.fetch = (pad) => { vertrokken.push(pad); return new Promise(() => {}); };
+  api('/api/admin/bond/ophalen');
+  t.mock.timers.tick(30_000);
+  globalThis.fetch = echt;
+  assert.equal(vertrokken.length, 1);
 });
 
 test('een bestand downloaden zonder internet: een antwoord, en geen fout die niemand opvangt', async () => {

@@ -9,9 +9,11 @@ const aantal = (n) => (n === 1 ? '1 aanduiding wacht en vertrekt' : `${n} aandui
 
 const OPNIEUW = ' <button type="button" data-opnieuw>Opnieuw proberen</button>';
 
-export function balkHtml({ net, traag, getoondVan, wacht, mislukt, gemist }) {
+export function balkHtml({ net, traag, laat, getoondVan, wacht, mislukt, gemist }) {
   if (mislukt.length) return `<span>${mislukt.length === 1 ? 'Een aanduiding is' : `${mislukt.length} aanduidingen zijn`} niet bewaard: ${mislukt.map(veilig).join('; ')}.</span> <button type="button" data-gezien>Oké</button>`;
-  if (net && traag) return '<span>Nog bezig. Is je internet traag, dan kan dit even duren.</span>';
+  // Bewust niet 'je internet is traag': dat weten we niet, en het klopte ook niet (0.98.2).
+  if (net && laat) return `<span>Er komt nog geen antwoord. Dit is wat er ${tijd(getoondVan)} stond.</span>`;
+  if (net && traag) return '<span>Nog bezig. Er komt nog geen antwoord.</span>';
   if (net && gemist) return `<span>Niet alles kon opgehaald worden. Dat ligt aan de app, niet aan jou.</span>${OPNIEUW}`;
   if (net) return wacht ? `<span>${aantal(wacht)} zo dadelijk.</span>` : '';
   return `<span>Geen internet.${getoondVan ? ` Dit is wat er ${tijd(getoondVan)} stond.` : ''}${wacht ? ` ${aantal(wacht)} vanzelf zodra je weer internet hebt.` : ''}</span>${gemist ? OPNIEUW : ''}`;
@@ -23,9 +25,10 @@ function teken() {
   el('offlinebalk').hidden = !html;
 }
 
-/** @param {() => void} ververs  weer verbinding, of iemand tikt op 'Opnieuw proberen': haal het scherm opnieuw op */
+/** @param {(status?: number) => void} ververs  weer verbinding, een laat antwoord, of iemand tikt op 'Opnieuw proberen': haal het scherm opnieuw op */
 export function koppelOffline(ververs) {
   window.addEventListener('teamassist-net', teken);
+  window.addEventListener('teamassist-laat', (e) => ververs(e.status));
   // Meteen, en niet pas bij de volgende tik (vraag van Jurgen, 0.95.1).
   window.addEventListener('offline', kijkNet);
   window.addEventListener('online', async () => {

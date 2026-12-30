@@ -1974,7 +1974,7 @@ Instellen op dit toestel|Configurer sur cet appareil|Set up on this device
 Dit toestel of deze browser kan dat niet.|Cet appareil ou ce navigateur ne le permet pas.|This device or browser cannot do that.
 Weghalen|Supprimer|Remove
 Weggehaald.|Supprimé.|Removed.
-Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn gegevens.|Ce n’est plus configuré ici. Connecte-toi avec un code, puis configure-le à nouveau dans Mes données.|This is no longer set up here. Sign in with a code, then set it up again under My details.
+Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn voorkeuren.|Ce n’est plus configuré ici. Connecte-toi avec un code, puis configure-le à nouveau dans Mes préférences.|This is no longer set up here. Sign in with a code, then set it up again under My preferences.
 Niet aangemeld. Stelde je het nog niet in? Vraag dan een code.|Pas connecté. Tu ne l’as pas encore configuré ? Demande alors un code.|Not signed in. Have you not set it up yet? Then ask for a code.
 Aanmelden lukte niet. Vraag een code.|La connexion a échoué. Demande un code.|Signing in failed. Ask for a code.
 Nieuwe mail gevraagd.|Nouvel e-mail demandé.|New e-mail requested.
@@ -1996,7 +1996,7 @@ dat lukte niet; probeer het opnieuw|cela n’a pas fonctionné ; réessaie|that 
 dat kan niet: je hebt er al {}, of deze bestaat al. Haal er eerst een weg|impossible : tu en as déjà {}, ou celle-ci existe déjà. Supprime d’abord une clé|not possible: you already have {}, or this one already exists. Remove one first
 Aanmelden met Face ID of vingerafdruk staat aan|La connexion avec Face ID ou une empreinte est activée|Signing in with Face ID or fingerprint is on
 Vanaf nu kan je je aanmelden met Face ID of een vingerafdruk{}.|Tu peux désormais te connecter avec Face ID ou une empreinte{}.|From now on you can sign in with Face ID or a fingerprint{}.
-Was jij dit niet? Haal het dan weg in de app, bij Mijn gegevens, en laat het weten aan de club.|Ce n’était pas toi ? Supprime-le alors dans l’application, sous Mes données, et préviens le club.|Was this not you? Then remove it in the app, under My details, and let the club know.
+Was jij dit niet? Haal het dan weg in de app, bij Mijn voorkeuren, en laat het weten aan de club.|Ce n’était pas toi ? Supprime-le alors dans l’application, sous Mes préférences, et préviens le club.|Was this not you? Then remove it in the app, under My preferences, and let the club know.
 Doorgaan|Continuer|Continue
 Kiezen|Choisir|Choose
 Nota|Note|Note
@@ -2035,4 +2035,11 @@ Geen enkele zaal is dan nog vrij.|Aucune salle n'est encore libre ce jour-là.|N
 De dagen erna|Les jours suivants|The following days
 nog {} van {} vrij|encore {} sur {} libre(s)|{} of {} still free
 kies een dag|choisis un jour|choose a day
+Dit duurt langer dan gewoonlijk.|C'est plus long que d'habitude.|This is taking longer than usual.
+Nog bezig. Er komt nog geen antwoord.|Encore en cours. Il n'y a pas encore de réponse.|Still working. There is no answer yet.
+Er is niets ingesteld. Annuleerde je het niet zelf? Kijk dan op een iPhone bij Instellingen, je naam, iCloud, Wachtwoorden: dat moet aanstaan. Probeer het daarna opnieuw.|Rien n'a été configuré. Tu n'as pas annulé toi-même ? Sur un iPhone, regarde alors dans Réglages, ton nom, iCloud, Mots de passe : cela doit être activé. Réessaie ensuite.|Nothing was set up. Did you not cancel it yourself? On an iPhone, look in Settings, your name, iCloud, Passwords: that has to be on. Then try again.
+Er kwam geen antwoord. Probeer het opnieuw.|Il n'y a pas eu de réponse. Réessaie.|There was no answer. Try again.
+openen duurde lang|l'ouverture a été longue|opening took a long time
+Face ID instellen mislukt|la configuration de Face ID a échoué|setting up Face ID failed
+Dan heb je de volgende keer geen code uit een mail nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.|La prochaine fois, tu n'auras pas besoin d'un code reçu par e-mail. Ton visage ou ton empreinte reste sur ton appareil : le club ne les reçoit jamais.|Then you will not need a code from an email next time. Your face or fingerprint stays on your device: the club never gets it.
 `;

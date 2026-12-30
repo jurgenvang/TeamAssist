@@ -129,6 +129,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/push/abonneer',
       '/api/push/afmelden',
     '/api/push/mislukt',
+    '/api/mij/toestelfout',
       '/api/push/toestellen',
       '/api/mij/taak/opnemen',
     '/api/mij/taak/teruggeven',

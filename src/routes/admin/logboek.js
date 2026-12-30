@@ -34,7 +34,7 @@ const TECHNISCH = ['sync', 'taak', 'fout'];
 // Een foutregel kan een naam of een persoonlijk onderwerp noemen. Enkel van deze
 // weten we dat ze dat niet doen; een nieuwe soort fout blijft dus dicht tot
 // iemand ze hier bijzet.
-const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|gewijzigde wedstrijden melden mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$)/;
+const FOUT_ZONDER_NAAM = /^(onverwachte fout op |token geweigerd$|aanmeldlink niet verstuurd$|meldingen aanzetten mislukt$|openen duurde lang$|Face ID instellen mislukt$|melding geweigerd door de pushdienst$|aanmelden bij Basketbal Vlaanderen mislukt$|wijziging bij Basketbal Vlaanderen$|vbl-diagnose mislukt$|gewijzigde wedstrijden melden mislukt$|Mijn club: volgers verwittigen mislukt$|officials: (ophalen mislukt|synchronisatie afgebroken)$|.+ ophalen mislukt$|.+: beheerders verwittigen mislukt$)/;
 
 const zietNamen = (rechten) => rechten.mag('personen.beheren');
 /** Welke soorten iemand mag zien; ook voor de teller bij Beheer (S58). */

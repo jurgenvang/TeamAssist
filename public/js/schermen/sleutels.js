@@ -1,4 +1,4 @@
-// Mijn gegevens → aanmelden met Face ID of vingerafdruk (C61, 0.98.0)
+// Mijn voorkeuren → aanmelden met Face ID of vingerafdruk (C61, 0.98.0)
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
@@ -6,6 +6,25 @@ import { momentTekst } from '../kaart.js';
 import { kanSleutel, maakSleutel, vergeetSleutel } from '../passkey.js';
 import { bevestig } from '../vraag.js';
 import { onthoudSleutel } from './aanmelden.js';
+import { metGrens } from './meldingen.js';
+
+// De server houdt een getal vijf minuten bij. Het ligt klaar voor iemand tikt: dan opent Face ID
+// meteen uit de tik, en hangt de knop niet af van een verzoek dat blijft hangen (0.98.2).
+const BRUIKBAAR = 4 * 60_000;
+let klaar = null;
+
+async function haalBegin() {
+  const uit = await metGrens(api('/api/mij/sleutels/begin', 'POST', {}), 20);
+  if (uit.status !== 200) throw Object.assign(new Error(uit.body?.fout), { uitleg: uit.body?.fout });
+  return uit.body;
+}
+export async function legKlaar() {
+  if (klaar?.tot > Date.now()) return;
+  klaar = null;
+  try {
+    klaar = { body: await haalBegin(), tot: Date.now() + BRUIKBAAR };
+  } catch { /* Dan vraagt de knop het zelf, en zegt die wat er misging. */ }
+}
 
 export function sleutelsHtml(sleutels) {
   if (!sleutels.length) return '';
@@ -21,23 +40,42 @@ async function laad() {
   el('sleutellijst').innerHTML = sleutelsHtml(uit.body.sleutels);
   el('sleutelnieuw').hidden = !kan;
   el('sleutelniet').hidden = kan;
+  if (kan) legKlaar();
 }
 
-async function stelIn() {
-  const knop = el('sleutelnieuw');
+const GEANNULEERD = 'Er is niets ingesteld. Annuleerde je het niet zelf? Kijk dan op een iPhone bij Instellingen, je naam, iCloud, Wachtwoorden: dat moet aanstaan. Probeer het daarna opnieuw.';
+
+/**
+ * @param {HTMLElement} knop  die van Mijn voorkeuren, of die van aanvullen.js
+ * @param {(tekst: string, foutief?: boolean) => void} zeg  waar de uitleg komt
+ * @returns {Promise<boolean>} gelukt, of het stond er al
+ */
+export async function stelSleutelIn(knop = el('sleutelnieuw'), zeg = (tekst, foutief) => toon('sleutelmelding', tekst, foutief)) {
   knop.disabled = true;
-  el('sleutelmelding').hidden = true;
+  zeg('Bezig … Volg wat je toestel vraagt.');
+  let stap = 'voorbereiden';
   try {
-    const begin = await api('/api/mij/sleutels/begin', 'POST', {});
-    if (begin.status !== 200) return toon('sleutelmelding', `Niet gelukt: ${begin.body?.fout}`, true);
-    const uit = await api('/api/mij/sleutels', 'POST', await maakSleutel(begin.body));
-    if (uit.status !== 200) return toon('sleutelmelding', `Niet gelukt: ${uit.body?.fout}`, true);
+    const begin = klaar?.tot > Date.now() ? klaar.body : await haalBegin();
+    klaar = null; // Een getal werkt één keer.
+    stap = 'toestel';
+    const nieuw = await maakSleutel(begin);
+    stap = 'bewaren';
+    const uit = await metGrens(api('/api/mij/sleutels', 'POST', nieuw), 20);
+    if (uit.status !== 200) throw Object.assign(new Error(uit.body?.fout), { uitleg: uit.body?.fout });
     onthoudSleutel(true);
     el('sleutellijst').innerHTML = sleutelsHtml(uit.body.sleutels);
-    toon('sleutelmelding', 'Ingesteld. De volgende keer kies je op het aanmeldscherm „Aanmelden met Face ID of vingerafdruk”.');
+    zeg('Ingesteld. De volgende keer kies je op het aanmeldscherm „Aanmelden met Face ID of vingerafdruk”.');
+    return true;
   } catch (fout) {
-    // InvalidStateError: dit toestel heeft er al een. Al de rest is meestal gewoon annuleren.
-    toon('sleutelmelding', fout?.name === 'InvalidStateError' ? 'Op dit toestel staat het al ingesteld.' : 'Er is niets ingesteld. Je kan het opnieuw proberen.', fout?.name !== 'InvalidStateError');
+    // InvalidStateError: dit toestel heeft er al een.
+    if (fout?.name === 'InvalidStateError') {
+      onthoudSleutel(true);
+      zeg('Op dit toestel staat het al ingesteld.');
+      return true;
+    }
+    zeg(fout?.uitleg ? `Niet gelukt: ${fout.uitleg}` : stap === 'toestel' ? GEANNULEERD : 'Er kwam geen antwoord. Probeer het opnieuw.', true);
+    api('/api/mij/toestelfout', 'POST', { wat: 'sleutel', uitleg: `bij ${stap}: ${[fout?.name, fout?.message].filter(Boolean).join(': ')}` }).catch(() => {});
+    return false;
   } finally {
     knop.disabled = false;
   }
@@ -54,7 +92,7 @@ async function klik(e) {
   toon('sleutelmelding', 'Weggehaald.');
 }
 
-/** Bij het openen van Mijn gegevens, voor jezelf: dicht, zoals de andere delen. */
+/** Bij het openen van Mijn voorkeuren, voor jezelf: dicht, zoals de andere delen. */
 export function sluitSleutels(tonen) {
   el('sleuteldeel').hidden = !tonen;
   el('sleuteldeel').open = false;
@@ -64,6 +102,6 @@ export function sluitSleutels(tonen) {
 
 export function koppelSleutels() {
   el('sleuteldeel').addEventListener('toggle', laad);
-  el('sleutelnieuw').addEventListener('click', stelIn);
+  el('sleutelnieuw').addEventListener('click', () => stelSleutelIn());
   el('sleutellijst').addEventListener('click', klik);
 }

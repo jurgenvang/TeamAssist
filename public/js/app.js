@@ -190,7 +190,7 @@ function toonApp(gegevens) {
 /** Eén keer vragen wat ontbreekt (C47). Pas ophalen als het nodig is: de meesten hebben alles al ingevuld. */
 async function vraagWatOntbreekt(id) {
   try {
-    if (localStorage.getItem(`teamassist.aangevuld.${id}`) === '1') return;
+    if (['', 'gezicht.'].every((x) => localStorage.getItem(`teamassist.aangevuld.${x}${id}`) === '1')) return;
     const { koppelAanvullen, vraagAanvullen } = await import('./schermen/aanvullen.js');
     koppelAanvullen();
     await vraagAanvullen(id);
@@ -421,8 +421,10 @@ el('naammenu-over').addEventListener('click', () => {
   toonOver(config);
 });
 koppelRondleiding();
-koppelOffline(() => {
+koppelOffline((status) => {
   if (el('app').hidden) return;
+  // Wat er stond, kwam van dit toestel, en intussen blijkt de aanmelding voorbij.
+  if (status === 401) return void voltooiAanmelding();
   laadAgenda();
   toonMededelingen();
   // Ook het scherm dat openstaat: tot 0.96.0 bleef daar de fout staan.

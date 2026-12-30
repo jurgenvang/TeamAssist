@@ -11,14 +11,19 @@ import { el, veilig } from '../hulp.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel, paneelOpen, sluitPaneel } from '../paneel.js';
 import { kanMeldingenVragen, zetMeldingenAan } from './meldingen.js';
+import { kanSleutel } from '../passkey.js';
+import { sleutelGekend } from './aanmelden.js';
+import { legKlaar, stelSleutelIn } from './sleutels.js';
 
 const sleutel = (id) => `teamassist.aangevuld.${id}`;
 // Kan het toestel niets onthouden, dan vragen we het niet: anders komt het elke keer terug.
 const alGevraagd = (id) => { try { return localStorage.getItem(sleutel(id)) === '1'; } catch { return true; } };
+// Face ID kwam er later bij (0.98.2): wie de rest al kreeg, krijgt enkel die vraag nog.
+const gezicht = (id) => `gezicht.${id}`;
 const onthoud = (id) => { try { localStorage.setItem(sleutel(id), '1'); } catch { /* zie hierboven */ } };
 
 /** Zuiver, dus te testen zonder browser. Leeg als er niets te vragen valt. */
-export function aanvulHtml({ gsm = false, foto = [], meldingen = false }) {
+export function aanvulHtml({ gsm = false, foto = [], meldingen = false, sleutel: metSleutel = false }) {
   const deel = (wat, kop, uitleg, inhoud) => `<section class="aanvuldeel" data-aanvul="${wat}"><h3>${kop}</h3><p class="klein">${uitleg}</p>${inhoud}<p class="melding" role="status" hidden></p></section>`;
   return [
     gsm && deel('gsm', 'Je gsm-nummer', 'Voor de begeleiding van je ploeg (of die van je kind) en de beheerders, als er dringend iets is. Andere leden zien het niet, tenzij je dat zelf aanzet.',
@@ -30,6 +35,8 @@ export function aanvulHtml({ gsm = false, foto = [], meldingen = false }) {
         <button type="button" class="stil" data-foto="nee" data-wie="${p.zelf ? '' : veilig(p.id)}" aria-pressed="false">Nee</button></div>`).join('')),
     meldingen && deel('meldingen', 'Meldingen op dit toestel', 'Dan zie je meteen dat een training verplaatst is of dat je nog moet antwoorden. Je krijgt je mails ook nog.',
       '<button type="button" id="aanvulmeldingen">Meldingen aanzetten</button>'),
+    metSleutel && deel('sleutel', 'Aanmelden met Face ID of vingerafdruk', 'Dan heb je de volgende keer geen code uit een mail nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.',
+      '<button type="button" id="aanvulsleutel">Instellen op dit toestel</button>'),
   ].filter(Boolean).join('');
 }
 
@@ -49,14 +56,19 @@ async function bewaar(deel, pad, body) {
 
 /** Bij het openen van de app, na de rondleiding. Wijkt voor alles wat al openstaat. */
 export async function vraagAanvullen(persoonId) {
-  if (alGevraagd(persoonId) || paneelOpen() || !netstand().net) return;
-  const uit = await api('/api/mij/aanvullen').catch(() => null);
+  if (paneelOpen() || !netstand().net) return;
+  const rest = !alGevraagd(persoonId);
+  const metSleutel = !alGevraagd(gezicht(persoonId)) && !sleutelGekend() && (await kanSleutel());
+  if (!rest && !metSleutel) return;
+  const uit = rest ? await api('/api/mij/aanvullen').catch(() => null) : { status: 200, body: {} };
   if (uit?.status !== 200) return; // een volgende keer
-  const html = aanvulHtml({ ...uit.body, meldingen: await kanMeldingenVragen() });
+  const html = aanvulHtml({ ...uit.body, meldingen: rest && (await kanMeldingenVragen()), sleutel: metSleutel });
   // Was iemand intussen al ergens mee bezig, dan storen we niet en proberen we het later nog eens.
   if (paneelOpen() || document.activeElement?.matches?.('input, textarea, select')) return;
   onthoud(persoonId);
+  if (metSleutel) onthoud(gezicht(persoonId));
   if (!html) return;
+  if (metSleutel) legKlaar();
   el('aanvullijst').innerHTML = html;
   openPaneel('aanvulscherm');
 }
@@ -88,6 +100,7 @@ export function koppelAanvullen() {
     }
     // Rechtstreeks uit de tik: anders weigert een iPhone het zonder te vragen.
     if (e.target.id === 'aanvulmeldingen' && (await zetMeldingenAan(e.target, (tekst, foutief) => zeg(deel, tekst, foutief)))) e.target.hidden = true;
+    if (e.target.id === 'aanvulsleutel' && (await stelSleutelIn(e.target, (tekst, foutief) => zeg(deel, tekst, foutief)))) e.target.hidden = true;
   });
   el('aanvulklaar').addEventListener('click', sluitPaneel);
 }

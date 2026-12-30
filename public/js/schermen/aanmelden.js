@@ -110,7 +110,7 @@ export function onthoudSleutel(ja) {
   }
 }
 
-function sleutelGekend() {
+export function sleutelGekend() {
   try {
     return localStorage.getItem(SLEUTEL) === '1';
   } catch {
@@ -137,7 +137,7 @@ async function metSleutel() {
     if ((await meldAanMetSleutel(bewijs)) === 'onbekend') {
       vergeetSleutel(bewijs.id);
       onthoudSleutel(false);
-      toon('aanmeldmelding', 'Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn gegevens.', true);
+      toon('aanmeldmelding', 'Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn voorkeuren.', true);
     } else {
       onthoudSleutel(true);
       await binnen();

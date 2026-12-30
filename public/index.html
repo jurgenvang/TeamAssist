@@ -44,15 +44,16 @@
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
 <link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/teller.js">
+<link rel="modulepreload" href="/js/traag.js">
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
-<link rel="modulepreload" href="/js/schermen/sleutels.js">
 <link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
 <link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
+<link rel="modulepreload" href="/js/schermen/sleutels.js">
 <link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
@@ -136,7 +137,7 @@
   <section id="laden" class="laden" role="status">
     <div class="laden-wiel" aria-hidden="true"></div>
     <p id="ladentekst">Bezig met laden …</p>
-    <p class="laden-traag klein"><span>Dit duurt langer dan gewoonlijk. Is je verbinding traag, wacht dan nog even.</span> <a href="/">Opnieuw proberen</a></p>
+    <p class="laden-traag klein"><span>Dit duurt langer dan gewoonlijk.</span> <a href="/">Opnieuw proberen</a></p>
   </section>
 
   <!-- Aanmelden -->
@@ -1383,16 +1384,6 @@
         <div id="toestellenmelding" class="melding" role="status" hidden></div>
       </details>
 
-      <!-- Gevuld door sleutels.js (C61, 0.98.0) -->
-      <details class="deel" id="sleuteldeel">
-        <summary>Aanmelden met Face ID of vingerafdruk</summary>
-        <p class="klein">Dan heb je geen code uit een mail meer nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.</p>
-        <div id="sleutellijst"></div>
-        <button type="button" class="stil" id="sleutelnieuw">Instellen op dit toestel</button>
-        <p class="klein" id="sleutelniet" hidden>Dit toestel of deze browser kan dat niet.</p>
-        <div id="sleutelmelding" class="melding" role="status" hidden></div>
-      </details>
-
       <!-- Het eigen account bij de bond (0.73.0); gevuld door bondaccount.js -->
       <details class="deel" id="mijnbonddeel" hidden>
         <summary>Account van Basketbal Vlaanderen (niet verplicht)</summary>
@@ -1571,6 +1562,17 @@
           <div id="meelezenkinderen"></div>
           <div id="meelezenmelding" class="melding" hidden></div>
         </div>
+      </details>
+
+      <!-- Gevuld door sleutels.js (C61, 0.98.0). Hier en niet bij Mijn gegevens (0.98.2): het geldt
+           voor dit toestel, net als de meldingen. -->
+      <details class="deel" id="sleuteldeel">
+        <summary>Aanmelden met Face ID of vingerafdruk</summary>
+        <p class="klein">Dan heb je geen code uit een mail meer nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.</p>
+        <div id="sleutellijst"></div>
+        <button type="button" class="stil" id="sleutelnieuw">Instellen op dit toestel</button>
+        <p class="klein" id="sleutelniet" hidden>Dit toestel of deze browser kan dat niet.</p>
+        <div id="sleutelmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details class="deel">

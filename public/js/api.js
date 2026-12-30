@@ -10,22 +10,50 @@ const TESTROL = 'teamassist.testrol';
 const ALS = 'teamassist.als';
 
 import {
-  configBewaard, configBewaren, magWachten, metWachtrij, mislukt, onthoud, uitGeheugen, uitWacht, wachtrij, wisOffline, zetInWacht,
+  configBewaard, configBewaren, magWachten, metWachtrij, mislukt, onthoud, teOnthouden, uitGeheugen, uitWacht, wachtrij, wisOffline, zetInWacht,
 } from './offline.js';
 import { zetIcoon } from './teller.js';
+import { bleefHangen, kwamToch, neemTraag } from './traag.js';
 
 export let config = null;
 
+// Zo lang wacht een scherm op het net als er iets van de vorige keer is (0.98.2). Een verzoek op
+// een iPhone blijft soms hangen terwijl het net werkt, en dan stond de app gewoon stil.
+export const EERST_NET = 4000;
+// Blijft één verzoek hangen, dan lukt een nieuw vaak wel.
+export const TWEEDE_POGING = 5000;
+const na = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
+
+/** Lezen met een tweede poging. Enkel voor wat vlug hoort te gaan: iets van de bond twee keer ophalen helpt niemand. */
+function leesTweeKeer(pad, opties) {
+  const begin = Date.now();
+  return new Promise((ok, mis) => {
+    let open = 1;
+    const fout = (e) => {
+      open -= 1;
+      if (open) return;
+      stop('fout');
+      mis(e);
+    };
+    const goed = (poging) => (r) => { stop(poging); ok(r); };
+    const tweede = setTimeout(() => { open += 1; fetch(pad, { ...opties, cache: 'no-store' }).then(goed('tweede poging'), fout); }, TWEEDE_POGING);
+    const lang = setTimeout(() => bleefHangen(pad, begin), GEDULD);
+    const stop = (uitkomst) => { clearTimeout(tweede); clearTimeout(lang); kwamToch(pad, begin, uitkomst); };
+    fetch(pad, opties).then(goed('eerste poging'), fout);
+  });
+}
+
 export async function haalConfig() {
-  try {
-    config = await (await fetch('/api/config')).json();
-    configBewaren(config);
-  } catch (e) {
-    // Zonder internet volstaat die van de vorige keer (C23).
-    config = configBewaard();
-    if (!config) throw e;
-    verbinding(false);
-  }
+  const oud = configBewaard();
+  const vers = leesTweeKeer('/api/config').then((r) => r.json()).then((c) => {
+    config = c;
+    configBewaren(c);
+    return c;
+  });
+  if (!oud) return vers;
+  // Zonder internet volstaat die van de vorige keer (C23), en ook als het te lang duurt.
+  const uit = await Promise.race([vers.catch(() => verbinding(false)), na(EERST_NET)]);
+  config = uit ?? oud;
   return config;
 }
 
@@ -35,6 +63,8 @@ let lopend = null;
 
 let net = true;
 let traag = 0; // hoeveel verzoeken er al te lang op antwoord wachten
+let laat = 0; // hoeveel antwoorden er nog moeten komen terwijl er iets ouds staat (0.98.2)
+let laatstVerverst = 0;
 let getoondVan = null; // van wanneer is wat er nu uit het geheugen getoond wordt
 let sturen = null;
 const gemist = new Set(); // wat niet opgehaald raakte, en dus op het scherm ontbreekt (0.96.0)
@@ -46,13 +76,13 @@ function verbinding(is) {
   if (is && globalThis.navigator?.onLine === false) return;
   const was = net;
   net = is;
-  if (is) getoondVan = null;
+  if (is && !laat) getoondVan = null;
   if (was !== is) meldNet();
   if (is) stuurDoor();
 }
 
 /** Wat de balk toont (schermen/offline.js). */
-export const netstand = () => ({ net, traag: traag > 0, getoondVan, wacht: wachtrij().length, mislukt: mislukt(), gemist: gemist.size > 0 });
+export const netstand = () => ({ net, traag: traag > 0, laat: laat > 0, getoondVan, wacht: wachtrij().length, mislukt: mislukt(), gemist: gemist.size > 0 });
 
 /**
  * Het toestel meldt dat het net wegviel of terug is (0.95.1). Weg is zeker. Terug niet: wifi
@@ -270,16 +300,45 @@ export function vergeetGemist() {
  * een aanmelding van vroeger is. Geeft het antwoord, of 'storing'.
  */
 async function voerUit(pad, opties) {
-  const antwoord = await fetch(pad, opties);
+  const antwoord = await (opties.method === 'GET' && teOnthouden(pad) ? leesTweeKeer(pad, opties) : fetch(pad, opties));
   if (antwoord.status !== 401) return antwoord;
   const uitkomst = await kijkSessie();
   return uitkomst === 'ok' ? fetch(pad, opties) : uitkomst === 'storing' ? 'storing' : antwoord;
 }
 
 export async function api(pad, methode = 'GET', body = null) {
-  const uit = await vraag(pad, methode, body);
-  if (methode === 'GET') noteer(pad, uit);
+  const vers = vraag(pad, methode, body);
+  if (methode !== 'GET') return vers;
+  const oud = alsZichzelf() ? uitGeheugen(pad) : null;
+  const uit = oud ? await Promise.race([vers, na(EERST_NET)]) : await vers;
+  if (!uit) return toonOud(pad, oud, vers);
+  noteer(pad, uit);
+  if (pad === '/api/mij' && uit.status === 200) meldTraag();
   return uit;
+}
+
+/** Het antwoord laat op zich wachten: wat er laatst stond, en het scherm opnieuw zodra het er is. */
+function toonOud(pad, oud, vers) {
+  laat += 1;
+  getoondVan = Math.min(getoondVan ?? oud.op, oud.op);
+  meldNet();
+  vers.then((uit) => {
+    laat -= 1;
+    noteer(pad, uit);
+    if (!laat && net) getoondVan = null;
+    meldNet();
+    // Hoogstens één keer per minuut: is alles traag, dan zou het scherm zich blijven vernieuwen.
+    if (laat || !net || (uit.status !== 401 && Date.now() - laatstVerverst < 60000)) return;
+    laatstVerverst = Date.now();
+    globalThis.dispatchEvent?.(Object.assign(new Event('teamassist-laat'), { status: uit.status }));
+    meldTraag();
+  });
+  return { status: 200, body: oud.body };
+}
+
+function meldTraag() {
+  const uitleg = alsZichzelf() ? neemTraag() : null;
+  if (uitleg) api('/api/mij/toestelfout', 'POST', { wat: 'traag', uitleg }).catch(() => {});
 }
 
 async function vraag(pad, methode, body) {

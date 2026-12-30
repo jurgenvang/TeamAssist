@@ -355,7 +355,8 @@ test('aanvullen: het scherm toont enkel wat gevraagd wordt, zonder iets vooraf t
   assert.ok(!html.includes('<b>Kim') && html.includes('&lt;b&gt;Kim') && html.includes('data-wie="k&quot;1"'));
   assert.ok(!html.includes('aria-pressed="true"'), 'geen antwoord is geen ja');
   assert.equal((html.match(/data-wie=""/g) ?? []).length, 2, 'voor jezelf gaat er geen nummer mee');
-  assert.doesNotMatch(aanvulHtml({ gsm: true }), /data-foto|aanvulmeldingen/);
+  assert.doesNotMatch(aanvulHtml({ gsm: true }), /data-foto|aanvulmeldingen|aanvulsleutel/);
+  assert.match(aanvulHtml({ sleutel: true }), /^<section[^>]*data-aanvul="sleutel">.*id="aanvulsleutel"/);
 });
 
 test('aanvullen: één keer per toestel, en nooit over iets anders heen', async () => {
@@ -390,6 +391,22 @@ test('aanvullen: één keer per toestel, en nooit over iets anders heen', async 
     await vraagAanvullen('mama');
     assert.ok(vak('aanvulscherm').hidden);
     assert.equal(oproepen, al, 'ook geen oproep meer');
+    // Face ID kwam later (0.98.2): wie de rest al kreeg, krijgt enkel die vraag nog, en ook maar één keer.
+    globalThis.window = { PublicKeyCredential: { isUserVerifyingPlatformAuthenticatorAvailable: async () => true } };
+    Object.defineProperty(globalThis.navigator, 'credentials', { configurable: true, value: { get() {} } });
+    await vraagAanvullen('mama');
+    assert.match(vak('aanvullijst').innerHTML, /data-aanvul="sleutel"/);
+    assert.doesNotMatch(vak('aanvullijst').innerHTML, /data-aanvul="gsm"/);
+    assert.equal(vak('aanvulscherm').hidden, false);
+    sluitPaneel();
+    await vraagAanvullen('mama');
+    assert.ok(vak('aanvulscherm').hidden);
+    geheugen.set('teamassist.sleutel', '1');
+    await vraagAanvullen('tante');
+    assert.doesNotMatch(vak('aanvullijst').innerHTML, /data-aanvul="sleutel"/, 'staat het al in, dan geen vraag');
+    sluitPaneel();
+    delete globalThis.navigator.credentials;
+    delete globalThis.window;
     // Op hetzelfde toestel een andere persoon: die kreeg de vraag nog niet. Ontbreekt er niets, dan komt er niets.
     antwoord = { gsm: false, foto: [] };
     await vraagAanvullen('papa');

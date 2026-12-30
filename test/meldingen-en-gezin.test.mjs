@@ -8,7 +8,7 @@ import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { b64urlNaarBytes, maakVapidSleutels } from '../src/lib/push.js';
 import { pushNaarToestellen } from '../src/lib/verwittigen.js';
 import { agendaVan } from '../src/routes/agenda.js';
-import { pushMislukt, pushToestellen } from '../src/routes/push.js';
+import { pushMislukt, pushToestellen, toestelFout } from '../src/routes/push.js';
 import { haalConfig } from '../public/js/api.js';
 import { spelersTabel } from '../public/js/schermen/ploeg-spelers.js';
 import { teamLeden } from '../src/routes/admin/bekijken.js';
@@ -303,4 +303,17 @@ test('wie de club zelf toevoegde, is niet "niet meer bij de bond", en hoort bij 
   const genoten = JSON.stringify(await (await ploeggenoten(ctx)).json());
   assert.match(genoten, /Zelf/);
   assert.doesNotMatch(genoten, /Weg/);
+});
+
+test('een toestel dat bleef hangen of Face ID weigerde: in het logboek, met een grens (0.98.2)', async () => {
+  const db = maakDb();
+  db._sqlite.exec(`INSERT INTO personen (id, email) VALUES ('p1', 'a@x.be')`);
+  const vraag = (body) => toestelFout({ db, persoon: { id: 'p1' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify(body) }) });
+  for (const wat of ['onzin', 'constructor', undefined]) assert.equal((await vraag({ wat })).status, 400);
+  for (let i = 0; i < 7; i += 1) assert.equal((await vraag({ wat: 'traag', uitleg: 'x'.repeat(900) })).status, 200);
+  await vraag({ wat: 'sleutel', uitleg: 'bij toestel: NotAllowedError' });
+  const regels = db._sqlite.prepare(`SELECT wat, details, wie FROM logboek ORDER BY id`).all().map((r) => ({ ...r }));
+  assert.equal(regels.length, 6);
+  assert.deepEqual([regels[0].wat, regels[0].details.length], ['openen duurde lang', 250]);
+  assert.deepEqual(regels[5], { wat: 'Face ID instellen mislukt', details: 'bij toestel: NotAllowedError', wie: 'p1' });
 });
