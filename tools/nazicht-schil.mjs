@@ -5,6 +5,7 @@
 // browser, met een server die niet meer antwoordt en met een nieuwe versie op die server.
 //
 //   node tools/nazicht-schil.mjs          (geeft 1 terug als er iets mis is)
+//   TOESTEL=oud                           een iPhone van voor iOS 27: die bewaart de app niet (0.98.3)
 
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -21,6 +22,10 @@ const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 const map = mkdtempSync(join(tmpdir(), 'schil-'));
 cpSync(fileURLToPath(new URL('../public', import.meta.url)), map, { recursive: true });
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const oud = process.env.TOESTEL === 'oud';
+// Zo kent ook een nieuwere browser de eigen weg niet, en is het toestel er een dat niets bewaart.
+if (oud) { const pad = join(map, 'sw.js'); writeFileSync(pad, 'if (self.InstallEvent) delete InstallEvent.prototype.addRoutes;\n' + readFileSync(pad, 'utf8').replace('self.navigator?.userAgent', `'${IPHONE}'`).replace('self.navigator.userAgent', `'${IPHONE}'`)); }
 const versieVan = () => /<meta name="versie" content="([^"]*)"/.exec(readFileSync(join(map, 'index.html'), 'utf8'))?.[1] ?? '';
 
 const kort = (x) => createHash('sha256').update(x).digest('hex').slice(0, 16);
@@ -60,7 +65,7 @@ const verslag = [];
 let mis = 0;
 const zeg = (goed, tekst) => { if (!goed) mis = 1; console.log(`${goed ? 'goed ' : 'FOUT '} ${tekst}${goed ? '' : ` [${verslag.join(' | ')}]`}`); verslag.length = 0; };
 const browser = await playwright[soort].launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
+let context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
 const open = async (grens = 4000) => {
   const p = await context.newPage(); const t = Date.now();
   const ok = await p.goto(url, { waitUntil: 'commit', timeout: grens }).then(() => p.waitForSelector('.topbalk', { timeout: grens })).then(() => true, () => false);
@@ -76,7 +81,41 @@ const bewaard = async (p, grens = 15000) => {
   zeg(false, 'de set raakt niet volledig op het toestel');
 };
 
+const KLAAR = Symbol('klaar');
+/** Een toestel dat de app niet bewaart: elke start komt van het net, en een oude set moet weg. */
+async function zonderBewaren() {
+  const versie = (q) => q.$eval('meta[name="versie"]', (m) => m.content);
+  const bakken = (q) => q.evaluate(async () => (await caches.keys()).filter((n) => /schil/.test(n)).length);
+  let o = await open();
+  // Wat 0.98.2 daar achterliet.
+  await o.p.evaluate(async () => { await (await caches.open('schil-0.98.2-x')).put('/', new Response('oud')); });
+  await o.p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
+  await o.p.close();
+  for (const v of ['9.0.0', '9.0.1']) {
+    nieuweVersie(v); o = await open(); await o.p.waitForTimeout(4000);
+    zeg(o.klaar !== null && (await versie(o.p)) === v, `een nieuwe versie is er bij de eerste start (${v}: ${o.klaar} ms)`);
+    zeg(await o.p.isHidden('#versiebalk'), 'en de balk biedt ze niet nog eens aan');
+    zeg(await bakken(o.p) === 0, 'er blijft geen oude set op het toestel');
+    if (v === '9.0.0') await o.p.close();
+  }
+  // De app blijft open op de achtergrond.
+  nieuweVersie('9.0.2');
+  await o.p.evaluate((ms) => { const n = Date.now; Date.now = () => n.call(Date) + ms; document.dispatchEvent(new Event('visibilitychange')); }, 120000);
+  await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 25000 }).catch(() => {});
+  zeg(await o.p.isVisible('#versiebalk'), 'een app die openstond, ziet de nieuwe versie');
+  await o.p.click('#versieknop', { timeout: 3000 }).catch(() => {});
+  await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.2', null, { timeout: 8000 }).catch(() => {});
+  zeg((await versie(o.p)) === '9.0.2', 'en Nu openen opent ze');
+  await o.p.close();
+}
+
 try {
+  // Kent dit toestel de eigen weg niet, dan is er niets bewaard en niets om over te nemen.
+  const proefpagina = await context.newPage(); await proefpagina.goto(url);
+  const bewaart = !oud && (soort !== 'webkit' || await proefpagina.evaluate(() => 'addRoutes' in (globalThis.InstallEvent?.prototype ?? {})));
+  console.log(`      ${soort} ${browser.version()}, dit toestel bewaart de app ${bewaart ? 'wel' : 'niet'}`);
+  await context.close(); context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
+  if (!bewaart) { await zonderBewaren(); throw KLAAR; }
   let { p } = await open();
   await bewaard(p); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.close();
   hangt = true;
@@ -172,6 +211,8 @@ try {
   for (let i = 0; i < 4; i += 1) { o = await open(); await o.p.waitForTimeout(700); if (i < 3) await o.p.close(); }
   zeg((await eigen(o.p)) === '9.0.4', 'raakt een versie nooit volledig binnen, dan komt de app weer van het net');
   await o.p.close();
+} catch (fout) {
+  if (fout !== KLAAR) throw fout;
 } finally {
   await browser.close(); server.closeAllConnections(); server.close(); rmSync(map, { recursive: true, force: true });
 }

@@ -21,9 +21,9 @@
 //    worker over. Meldingen blijven werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.98.2-37ee04b2';
+const SET = 'schil-0.98.3-9464c08b';
 const BESTANDEN = {
- "/": "f8a81460db0c8742",
+ "/": "4ab7107458cb8ce5",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
