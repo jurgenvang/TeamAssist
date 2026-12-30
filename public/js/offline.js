@@ -117,4 +117,8 @@ export function metWachtrij(pad, body, rij = wachtrij()) {
 
 /** De instellingen van de app zelf: publiek, en nodig om te kunnen starten. */
 export const configBewaren = (c) => { try { localStorage.setItem(CONFIG, JSON.stringify(c)); } catch { /* dan niet */ } };
+// De huisstijl van de club: niets persoonlijks, en ook nodig voor het aanmelden. Blijft dus na afmelden (0.98.4).
+const HUISSTIJL = 'teamassist.huisstijl';
+export const huisstijlBewaren = (h) => { try { localStorage.setItem(HUISSTIJL, JSON.stringify(h)); } catch { /* dan niet */ } };
+export const huisstijlBewaard = () => { try { return JSON.parse(localStorage.getItem(HUISSTIJL) || 'null'); } catch { return null; } };
 export const configBewaard = () => { try { return JSON.parse(localStorage.getItem(CONFIG) || 'null'); } catch { return null; } };

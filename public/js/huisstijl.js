@@ -11,15 +11,24 @@
 
 import { el } from './hulp.js';
 import { haalBranding } from './api.js';
+import { huisstijlBewaard, huisstijlBewaren } from './offline.js';
 
 export async function pasHuisstijlToe() {
+  // Eerst wat dit toestel nog weet: zonder antwoord was de balk plots zwart in plaats van
+  // in de clubkleur (Jurgen, 30 december 2026).
+  const bewaard = huisstijlBewaard();
+  if (bewaard) toon(bewaard);
   let gegevens;
   try {
     gegevens = await haalBranding();
   } catch {
-    return; // geen netwerk, geen huisstijl — de standaardkleuren blijven gelden
+    return; // geen netwerk: wat er staat, blijft staan
   }
+  huisstijlBewaren(gegevens);
+  toon(gegevens);
+}
 
+function toon(gegevens) {
   const root = document.documentElement.style;
   if (gegevens.kleur_accent) {
     root.setProperty('--accent', gegevens.kleur_accent);

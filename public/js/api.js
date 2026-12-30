@@ -480,8 +480,16 @@ export async function vraagAanmeldhulp(email, naam) {
  * pre-aanmeld-oproep hoort op één plaats te staan.
  */
 export async function haalBranding() {
-  const antwoord = await fetch('/api/branding');
-  return antwoord.json();
+  // Een verzoek dat blijft hangen of mislukt, mag de clubkleur niet wegnemen (0.98.4).
+  for (let poging = 1; ; poging += 1) {
+    try {
+      const antwoord = await fetch('/api/branding', hoogstens(8));
+      if (!antwoord.ok) throw new Error(String(antwoord.status));
+      return await antwoord.json();
+    } catch (fout) {
+      if (poging === 3) throw fout;
+    }
+  }
 }
 
 /**

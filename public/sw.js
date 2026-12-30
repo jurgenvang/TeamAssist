@@ -21,7 +21,7 @@
 //    worker over. Meldingen blijven werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.98.3-9464c08b';
+const SET = 'schil-0.98.3-95b9f51f';
 const BESTANDEN = {
  "/": "4ab7107458cb8ce5",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/afspraak.js": "81bdb41167a224a7",
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
- "/js/api.js": "efbf6470027d84aa",
+ "/js/api.js": "dce9a17d96514d8c",
  "/js/app.js": "259ba74fa4601371",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
@@ -42,13 +42,13 @@ const BESTANDEN = {
  "/js/delen.js": "80e16655e39f1d32",
  "/js/handleiding-delen.js": "ce1dc53fd51c268a",
  "/js/handleiding.js": "c06b5b381482d0e8",
- "/js/huisstijl.js": "5031bba6d3935c3c",
+ "/js/huisstijl.js": "a82f6c0f2acc148e",
  "/js/hulp.js": "337b75986c5f8173",
  "/js/kaart.js": "4b6746be266ac3a2",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "2e59a25c6e81d87e",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
- "/js/offline.js": "1b72a8c8df2404c5",
+ "/js/offline.js": "c88ecfbd24df1865",
  "/js/paneel.js": "8fa51edd5a22bfef",
  "/js/passkey.js": "002df939cb2baa85",
  "/js/platform-tekst.js": "25b19c111e42c1cb",
