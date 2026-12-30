@@ -75,20 +75,26 @@ const versie = (q) => q.$eval('meta[name="versie"]', (m) => m.content);
 const vanToestel = (q) => q.$eval('script[type="module"]', (s) => s.src.includes('/bewaard/'));
 const sets = (q) => q.evaluate(async () => { const uit = []; for (const n of await caches.keys()) if (/schil|toestel/.test(n) && await (await caches.open(n)).match('/')) uit.push(n); return uit; });
 const wachtOpSet = async (q, naam, grens = 15000) => { for (const eind = Date.now() + grens; Date.now() < eind; await q.waitForTimeout(200)) if ((await sets(q)).join() === naam) return true; return false; };
+const klaarMetSw = (q) => q.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((k) => setTimeout(() => k(false), 15000))]));
 const balk = (q, grens) => q.waitForSelector('#versiebalk:not([hidden])', { timeout: grens }).then(() => true, () => false);
 const nuOpenen = async (q, v) => { await q.click('#versieknop', { timeout: 3000 }).catch(() => {}); return q.waitForFunction((x) => document.querySelector('meta[name="versie"]')?.content === x, v, { timeout: 10000 }).then(() => true, () => false); };
+
+// Hangt er toch iets, dan liever een duidelijke fout dan tien minuten stilte.
+setTimeout(() => { console.log('FOUT  de proef zelf hangt'); process.exit(1); }, 150000).unref();
 
 try {
   // Kent dit toestel de eigen weg niet, dan is er geen kopie.
   const proefpagina = await context.newPage(); await proefpagina.goto(url);
   const bewaart = !oud && (soort !== 'webkit' || await proefpagina.evaluate(() => 'addRoutes' in (globalThis.InstallEvent?.prototype ?? {})));
   console.log(`      ${soort} ${browser.version()}, dit toestel houdt ${bewaart ? 'een' : 'geen'} kopie`);
+  // Pas sluiten als sw.js klaar is: WebKit laat een onderbroken installatie soms hangen.
+  zeg(await klaarMetSw(proefpagina), 'de service worker raakt klaar bij de eerste start');
   await proefpagina.close();
 
   let o = await open();
   // Wat 0.98.2 daar achterliet.
   await o.p.evaluate(async () => { await (await caches.open('schil-0.98.2-x')).put('/', new Response('oud')); });
-  await o.p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  zeg(await klaarMetSw(o.p), 'en bij de tweede staat hij er nog');
   const eerste = /const SET = '([^']+)/.exec(readFileSync(join(map, 'sw.js'), 'utf8'))[1];
   if (bewaart) zeg(await wachtOpSet(o.p, `schil-0.98.2-x,${eerste}`), 'de kopie komt binnen op de achtergrond');
   await o.p.close();

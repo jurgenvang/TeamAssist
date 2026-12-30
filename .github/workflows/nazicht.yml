@@ -59,6 +59,10 @@ jobs:
           node-version: 22
       - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
       - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.soort }}
+      - run: node tools/proef-sluiten.mjs
+        env:
+          PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
+          BROWSER_SOORT: ${{ matrix.soort }}
       # Een service worker die vastzit, mag niets tegenhouden (0.98.3).
       - run: node tools/nazicht-vast.mjs
         env:
