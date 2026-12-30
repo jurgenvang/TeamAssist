@@ -33,7 +33,8 @@ function nieuweVersie(versie, { stuk = false } = {}) {
   const pas = (naam, fn) => { const pad = join(map, naam); const na = fn(readFileSync(pad, 'utf8')); writeFileSync(pad, na); return kort(na); };
   const pagina = pas('index.html', (x) => x.replace(/(<meta name="versie" content=")[^"]*/, `$1${versie}`));
   const app = pas('js/app.js', (x) => x.replace(/\n\/\/ versie .*$/, '') + `\n// versie ${versie}`);
-  pas('sw.js', (x) => x.replace(/toestel-\d[^']+/, `toestel-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
+  // Een service worker zegt nergens waarom een kopie niet lukt: laat hem dat aan de server vertellen.
+  pas('sw.js', (x) => x.replace('vul().catch(() => {})', "fetch('/diag?vul ' + SET).then(vul).then(() => fetch('/diag?klaar ' + SET), (e) => fetch('/diag?' + encodeURIComponent(String(e)))).catch(() => {})").replace(/toestel-\d[^']+/, `toestel-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
 }
 
 let hangt = false;
@@ -47,6 +48,7 @@ const server = createServer((q, r) => {
   if (weg) return q.socket.destroy();
   if (hangt) return hangend.push(q.socket); // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
+  if (pad === '/diag') { verslag.push(`${decodeURIComponent(q.url.slice(6))} om ${Math.round(performance.now() / 1000)} s`); return r.writeHead(204).end(); }
   if (pad === '/sw.js') verslag.push(`${q.url} om ${Math.round(performance.now() / 1000)} s`);
   if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan() }));
   if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
