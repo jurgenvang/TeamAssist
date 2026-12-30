@@ -1209,7 +1209,7 @@ of een vrije locatie|ou un lieu libre|or another location
 Of je komt, de reden als je niet komt, en of je er was.|Si tu viens, la raison si tu ne viens pas, et si tu étais là.|Whether you are coming, the reason if not, and whether you were there.
 Of je naar een activiteit van de club of je ploeg komt.|Si tu viens à une activité du club ou de ton équipe.|Whether you come to an event of the club or your team.
 Of je naar een uitwedstrijd rijdt, met hoeveel plaatsen, en wie er meerijdt.|Si tu conduis à un match en déplacement, avec combien de places, et qui part avec toi.|Whether you drive to an away game, with how many seats, and who rides along.
-Of je tijdopnemer, 24 seconden, aantekenaar of ploegafgevaardigde bent.|Si tu es chronométreur, opérateur des 24 secondes, marqueur ou délégué d'équipe.|Whether you are timekeeper, shot clock operator, scorer or team delegate.
+Of je tijdopnemer, 24 seconden, aantekenaar of ploegafgevaardigde bent. Je ploeg ziet je naam.|Si tu es chronométreur, opérateur des 24 secondes, marqueur ou délégué d'équipe. Ton équipe voit ton nom.|Whether you are timekeeper, shot clock operator, scorer or team delegate. Your team sees your name.
 Of ouders de berichten van hun kind meelezen, hangt af van zijn leeftijd en van wat jullie samen in de app kiezen.|Que les parents lisent les messages de leur enfant dépend de son âge et de ce que vous choisissez ensemble dans l'app.|Whether parents read their child's messages depends on the child's age and on what you choose together in the app.
 of|ou|or
 Officiële regelwijzigingen, in het Engels, pdf|Modifications officielles des règles, en anglais, pdf|Official rule changes, in English, pdf
