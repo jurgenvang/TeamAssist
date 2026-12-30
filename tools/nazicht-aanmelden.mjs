@@ -155,6 +155,21 @@ export async function aanmelden({ b, opties, uit, mis }) {
   klopt('Face ID instellen', /^Ingesteld\./.test(await tab.$eval('#sleutelmelding', (x) => x.textContent)), true);
   await tab.locator('#sleuteldeel').scrollIntoViewIfNeeded(); await tab.waitForTimeout(300); await tab.screenshot({ path: `${uit}/aanmelden-10-faceid.png` });
   await tab.click('#sleutelnieuw'); await tab.waitForFunction(() => /al ingesteld/.test(document.getElementById('sleutelmelding').textContent), null, { timeout: 5000 }).catch(() => mis('aanmelden: een tweede keer op hetzelfde toestel instellen'));
+  // Blijft elk eerste verzoek hangen (30 december 2026), dan staat de app er toch, en vult ze zich daarna aan.
+  await tab.evaluate(() => localStorage.setItem('teamassist.aangevuld.gezicht.petra', '1'));
+  await tab.goto(adres); await tab.waitForSelector('#app:not([hidden])'); await tab.waitForTimeout(500);
+  await tab.addInitScript(() => {
+    if (!sessionStorage.getItem('hangt')) return;
+    const echt = window.fetch; const al = new Set();
+    window.fetch = (p, o) => { if (String(p).startsWith('/api/') && !al.has(p)) { al.add(p); return new Promise(() => {}); } return echt(p, o); };
+  });
+  await tab.evaluate(() => sessionStorage.setItem('hangt', '1')); const van = Date.now(); await tab.goto(adres);
+  await tab.waitForSelector('#app:not([hidden])', { timeout: 7000 }).catch(() => mis('hangende verzoeken: de app blijft laden'));
+  klopt('hangend: binnen vijf seconden iets te zien', Date.now() - van < 5500, true);
+  await tab.waitForFunction(() => /Er komt nog geen antwoord/.test(document.getElementById('offlinebalk').textContent), null, { timeout: 3000 }).catch(() => mis('hangende verzoeken: de balk zegt niets'));
+  await tab.screenshot({ path: `${uit}/aanmelden-13-hangt.png` });
+  await tab.waitForFunction(() => document.getElementById('offlinebalk').hidden, null, { timeout: 12000 }).catch(() => mis('hangende verzoeken: de balk blijft staan'));
+  await tab.evaluate(() => sessionStorage.removeItem('hangt'));
   const buiten = async () => { await tab.evaluate(() => fetch('/api/sessie/stop', { method: 'POST' })); await tab.goto(adres); await tab.waitForSelector('#sleutelvak:not([hidden])'); };
   await buiten(); klopt('de knop staat bovenaan', await tab.evaluate(() => document.getElementById('aanmeldstap1').firstElementChild.id), 'sleutelvak');
   await tab.waitForTimeout(200); await tab.screenshot({ path: `${uit}/aanmelden-11-sleutel-gekend.png`, fullPage: true });

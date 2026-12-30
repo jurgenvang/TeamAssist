@@ -29,7 +29,8 @@ function nieuweVersie(versie, { stuk = false } = {}) {
   const pas = (naam, fn) => { const pad = join(map, naam); const na = fn(readFileSync(pad, 'utf8')); writeFileSync(pad, na); return kort(na); };
   const pagina = pas('index.html', (x) => x.replace(/(<meta name="versie" content=")[^"]*/, `$1${versie}`));
   const app = pas('js/app.js', (x) => x.replace(/\n\/\/ versie .*$/, '') + `\n// versie ${versie}`);
-  pas('sw.js', (x) => x.replace(/schil-[^']+/, `schil-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
+  // Een service worker zegt nergens waarom hij niet klaar raakt: laat hem dat aan de server vertellen.
+  pas('sw.js', (x) => x.replace('self.registration.active ? vul()', "self.registration.active ? fetch('/diag?begin').then(vul).then(() => fetch('/diag?klaar'), (e) => fetch('/diag?' + encodeURIComponent(String(e))).then(() => { throw e; }))").replace(/schil-[^']+/, `schil-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
 }
 
 let hangt = false;
@@ -38,6 +39,8 @@ const server = createServer((q, r) => {
   if (weg) return q.socket.destroy();
   if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
+  if (pad === '/diag') { verslag.push(decodeURIComponent(q.url.slice(6))); return r.writeHead(204).end(); }
+  if (pad === '/sw.js') verslag.push('sw.js gevraagd');
   if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan() }));
   if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
   try {
@@ -48,8 +51,9 @@ const server = createServer((q, r) => {
 await new Promise((k) => server.listen(0, k));
 const url = `http://localhost:${server.address().port}/`;
 
+const verslag = [];
 let mis = 0;
-const zeg = (goed, tekst) => { if (!goed) mis = 1; console.log(`${goed ? 'goed ' : 'FOUT '} ${tekst}`); };
+const zeg = (goed, tekst) => { if (!goed) mis = 1; console.log(`${goed ? 'goed ' : 'FOUT '} ${tekst}${goed ? '' : ` [${verslag.join(' | ')}]`}`); verslag.length = 0; };
 const browser = await playwright[soort].launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
 const open = async (grens = 4000) => {
