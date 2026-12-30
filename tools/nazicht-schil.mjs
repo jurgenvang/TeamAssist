@@ -40,7 +40,7 @@ const server = createServer((q, r) => {
   if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
   if (pad === '/diag') { verslag.push(decodeURIComponent(q.url.slice(6))); return r.writeHead(204).end(); }
-  if (pad === '/sw.js') verslag.push('sw.js gevraagd');
+  if (pad === '/sw.js') verslag.push(`${q.url} om ${Math.round(performance.now() / 1000)} s`);
   if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan() }));
   if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
   try {
@@ -91,6 +91,24 @@ try {
   zeg((await eigen(o.p)) === begin, 'de vorige versie opent meteen');
   await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 15000 }).catch(() => {});
   zeg(await o.p.isVisible('#versiebalk'), 'daarna zegt de balk dat er een nieuwe klaarstaat');
+  if (mis) {
+    // Waarom niet? Wat de browser er zelf van zegt.
+    console.log('     ', JSON.stringify(await o.p.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration('/');
+      const stand = () => ['installing', 'waiting', 'active'].filter((k) => r?.[k]).map((k) => `${k}:${r[k].state}`).join(' ');
+      const uit = { zichtbaar: document.visibilityState, baas: Boolean(navigator.serviceWorker.controller), voor: stand(), cache: r?.updateViaCache, geregeld: performance.getEntriesByType('resource').length };
+      const wacht = (ms) => new Promise((k) => setTimeout(() => k(`niets na ${ms} ms`), ms));
+      uit.update = await Promise.race([r?.update().then(() => 'goed', String), wacht(6000)]);
+      uit.na = stand();
+      uit.opnieuw = await Promise.race([navigator.serviceWorker.register('/sw.js').then(() => 'goed', String), wacht(6000)]);
+      uit.anders = await Promise.race([navigator.serviceWorker.register('/sw.js?x=1').then(() => 'goed', String), wacht(6000)]);
+      await wacht(4000);
+      uit.dan = stand();
+      uit.set = /const SET = '([^']+)/.exec(await (await fetch('/sw.js', { cache: 'no-store' })).text())?.[1];
+      uit.bakken = await caches.keys();
+      return uit;
+    })), verslag.join(' | '));
+  }
   await o.p.close();
   hangt = true;
   o = await open(8000); await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.1', null, { timeout: 5000 }).catch(() => {});
