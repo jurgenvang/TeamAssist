@@ -28,13 +28,13 @@ if (oud) { const pad = join(map, 'sw.js'); writeFileSync(pad, 'if (self.InstallE
 const versieVan = () => /<meta name="versie" content="([^"]*)"/.exec(readFileSync(join(map, 'index.html'), 'utf8'))?.[1] ?? '';
 
 const kort = (x) => createHash('sha256').update(x).digest('hex').slice(0, 16);
-/** Zet op de server een volgende versie klaar. `stuk`: één bestand is er nog niet, zoals de eerste minuut na een push. */
-function nieuweVersie(versie, { stuk = false } = {}) {
+/** Zet op de server een volgende versie klaar. `stuk`: één bestand is er nog niet, zoals de eerste minuut na een push. `wacht`: haar sw.js neemt niet over zolang de vorige loopt. */
+function nieuweVersie(versie, { stuk = false, wacht = false } = {}) {
   const pas = (naam, fn) => { const pad = join(map, naam); const na = fn(readFileSync(pad, 'utf8')); writeFileSync(pad, na); return kort(na); };
   const pagina = pas('index.html', (x) => x.replace(/(<meta name="versie" content=")[^"]*/, `$1${versie}`));
   const app = pas('js/app.js', (x) => x.replace(/\n\/\/ versie .*$/, '') + `\n// versie ${versie}`);
   // Een service worker zegt nergens waarom een kopie niet lukt: laat hem dat aan de server vertellen.
-  pas('sw.js', (x) => x.replace('vul().catch(() => {})', "fetch('/diag?vul ' + SET).then(vul).then(() => fetch('/diag?klaar ' + SET), (e) => fetch('/diag?' + encodeURIComponent(String(e)))).catch(() => {})").replace(/toestel-\d[^']+/, `toestel-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
+  pas('sw.js', (x) => x.replace(/self\.skipWaiting\(\)|null \/\* wacht \*\//, wacht ? 'null /* wacht */' : 'self.skipWaiting()').replace('vul().catch(() => {})', "fetch('/diag?vul ' + SET).then(vul).then(() => fetch('/diag?klaar ' + SET), (e) => fetch('/diag?' + encodeURIComponent(String(e)))).catch(() => {})").replace(/toestel-\d[^']+/, `toestel-${versie}`).replace(/("\/": ")\w+/, `$1${pagina}`).replace(/("\/js\/app\.js": ")\w+/, `$1${stuk ? 'nogniet' : app}`));
 }
 
 let hangt = false;
@@ -78,6 +78,8 @@ const vanToestel = (q) => q.$eval('script[type="module"]', (s) => s.src.includes
 const sets = (q) => q.evaluate(async () => { const uit = []; for (const n of await caches.keys()) if (/schil|toestel/.test(n) && await (await caches.open(n)).match('/')) uit.push(n); return uit; });
 const wachtOpSet = async (q, naam, grens = 15000) => { for (const eind = Date.now() + grens; Date.now() < eind; await q.waitForTimeout(200)) if ((await sets(q)).join() === naam) return true; return false; };
 const klaarMetSw = (q) => q.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((k) => setTimeout(() => k(false), 15000))]));
+// Waarom komt er geen nieuwe kopie? Welke sw.js is er, en in welke stand (0.99.0).
+const standSw = (q) => q.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return `sw: installing ${r?.installing?.state ?? '-'}, waiting ${r?.waiting?.state ?? '-'}, active ${r?.active?.state ?? '-'}; sets ${(await caches.keys()).join()}`; }).catch(String);
 const balk = (q, grens) => q.waitForSelector('#versiebalk:not([hidden])', { timeout: grens }).then(() => true, () => false);
 const nuOpenen = async (q, v) => { await q.click('#versieknop', { timeout: 3000 }).catch(() => {}); return q.waitForFunction((x) => document.querySelector('meta[name="versie"]')?.content === x, v, { timeout: 10000 }).then(() => true, () => false); };
 
@@ -101,12 +103,21 @@ try {
   if (bewaart) zeg(await wachtOpSet(o.p, `schil-0.98.2-x,${eerste}`), 'de kopie komt binnen op de achtergrond');
   await o.p.close();
 
+  // Een nieuwe sw.js die niet overneemt: op GitHub bleef de kopie dan oud (0.98.5, 0.99.0).
+  if (bewaart) {
+    nieuweVersie('8.9.0', { wacht: true }); o = await open();
+    zeg(await wachtOpSet(o.p, 'toestel-8.9.0'), 'wacht de nieuwe service worker, dan vernieuwt de kopie toch');
+    await o.p.close();
+  }
+
   // Altijd meteen de nieuwste.
   for (const v of ['9.0.0', '9.0.1']) {
     nieuweVersie(v); o = await open(); await o.p.waitForTimeout(1500);
     zeg(o.klaar !== null && (await versie(o.p)) === v && !(await vanToestel(o.p)), `een nieuwe versie is er bij de eerste start (${v}: ${o.klaar} ms)`);
     zeg(await o.p.isHidden('#versiebalk'), 'en de balk biedt ze niet nog eens aan');
-    zeg(await wachtOpSet(o.p, bewaart ? `toestel-${v}` : ''), bewaart ? 'daarna is de kopie ook die versie, en de vorige is weg' : 'er blijft geen kopie van vroeger');
+    const vernieuwd = await wachtOpSet(o.p, bewaart ? `toestel-${v}` : '');
+    if (!vernieuwd) verslag.push(await standSw(o.p));
+    zeg(vernieuwd, bewaart ? 'daarna is de kopie ook die versie, en de vorige is weg' : 'er blijft geen kopie van vroeger');
     await o.p.close();
   }
 

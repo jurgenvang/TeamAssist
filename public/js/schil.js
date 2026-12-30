@@ -43,7 +43,9 @@ export function koppelSchil(serverVersie) {
     kijk();
     if (!kan()) return;
     // Niet aan de controller: die is er nog niet als de app opent terwijl sw.js net klaarkomt.
-    const vul = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'vul' })).catch(() => {});
+    // Wacht een nieuwe tot de vorige klaar is, dan haalt zij de kopie toch al (0.99.0): de vorige heeft
+    // de hare en doet niets, en de kopie bleef dan oud. De vorige opent ook een kopie van de nieuwe.
+    const vul = () => navigator.serviceWorker.ready.then((r) => (r.waiting ?? r.active)?.postMessage({ type: 'vul' })).catch(() => {});
     // Neemt een nieuwe sw.js over, dan haalt die zijn eigen kopie.
     navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(vul, RUST));
     setTimeout(vul, RUST);

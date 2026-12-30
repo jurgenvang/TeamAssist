@@ -15,6 +15,9 @@
 - De antwoorden staan per ploeg, per coach en bij elke speler, met een filter. Een coördinator ziet enkel zijn eigen ploegen.
 - Wie stopt, gaat niet mee als je iedereen samen in een ploeg zet.
 
+## Zonder internet
+- De kopie op je toestel wordt nu ook vernieuwd als de vorige versie nog bezig is. Vroeger kon ze dan oud blijven.
+
 ## Goed om te weten
 - Er vertrekt niets tot een clubbeheerder zelf de vraag stelt.
 - Een grote club haalt met de vraag de daggrens van de mail: wat niet meer kan, vertrekt vanzelf de volgende dagen.
