@@ -17,6 +17,8 @@ const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
 // Een iPhone laat de app soms dagen openstaan. Kijken is één klein verzoek, dus mag het bij elk
 // terugkeren (tot 0.98.0 één keer per uur, en dan zag je uren een oude versie).
 const TUSSENPOOS = 60000;
+// Zo lang krijgt een nieuwe versie om vanzelf binnen te komen.
+const NIET_BINNEN = 15000;
 let laatstGekeken = 0;
 
 /** Geeft enkel terug als de pagina niet herlaadt. */
@@ -41,6 +43,11 @@ function toonBalk(registratie) {
   el('versieknop').onclick = async () => {
     el('versieknop').disabled = true;
     if (registratie.waiting) await neemOver(registratie);
+    else {
+      // Ze raakt niet binnen: dan de hele app van het net, en die is altijd de nieuwste.
+      navigator.serviceWorker.controller?.postMessage({ type: 'wis' });
+      await wacht(500);
+    }
     location.reload();
   };
 }
@@ -88,13 +95,21 @@ export function koppelSchil() {
  * Loopt dit toestel achter op de server, en raakt de nieuwe versie na drie keer openen niet
  * binnen, dan alles weer van het net. Anders kon een toestel voor altijd op een oude versie blijven.
  */
-export async function vergelijkVersie(server) {
+export async function vergelijkVersie(server, na = NIET_BINNEN) {
   if (!kan() || !server || !EIGEN_VERSIE) return;
   try {
     if (server === EIGEN_VERSIE) return localStorage.removeItem(PROBEERSEL);
     const al = JSON.parse(localStorage.getItem(PROBEERSEL) ?? 'null');
     const keren = al?.versie === server ? al.keren + 1 : 1;
     localStorage.setItem(PROBEERSEL, JSON.stringify({ versie: server, keren }));
+    // Blijft één verzoek om sw.js hangen, dan houdt de browser elk volgend tegen, soms een hele tijd
+    // (nagespeeld in Chromium en WebKit). Dan kan je de nieuwe versie toch zelf openen (0.98.2).
+    setTimeout(async () => {
+      try {
+        const registratie = await navigator.serviceWorker.getRegistration('/');
+        if (registratie && navigator.serviceWorker.controller) toonBalk(registratie);
+      } catch { /* Dan blijft de weg hieronder. */ }
+    }, na);
     if (keren >= 3) navigator.serviceWorker.controller?.postMessage({ type: 'wis' });
   } catch { /* Zonder opslag blijft enkel de gewone weg. */ }
 }

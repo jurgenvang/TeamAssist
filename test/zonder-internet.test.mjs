@@ -336,24 +336,31 @@ test('een nieuwe versie: overnemen bij de start, nooit met een aanmeldlink, en e
   let nr = 0;
   const laad = async ({ hash = '', wachtend = true, controller = true } = {}) => {
     const gezien = []; const opslag = new Map(); let over;
-    zet('document', { querySelector: () => ({ content: '1.0.0' }) });
+    const stuk = { versiebalk: { hidden: true }, versieknop: {} };
+    zet('document', { querySelector: () => ({ content: '1.0.0' }), getElementById: (id) => stuk[id] });
     zet('location', { hash, reload: () => { gezien.push('herladen'); } });
     zet('localStorage', { getItem: (k) => opslag.get(k) ?? null, setItem: (k, v) => opslag.set(k, v), removeItem: (k) => opslag.delete(k) });
     zet('navigator', { serviceWorker: {
       controller: controller ? { postMessage: (b) => gezien.push(b.type) } : null, addEventListener: (_, fn) => { over = fn; },
       getRegistration: async () => ({ waiting: wachtend ? { postMessage: (b) => { gezien.push(b.type); over(); } } : null }),
     } });
-    return { gezien, opslag, m: await import(`../public/js/schil.js?${nr += 1}`) };
+    return { gezien, opslag, stuk, m: await import(`../public/js/schil.js?${nr += 1}`) };
   };
   const even = (p) => Promise.race([p, new Promise((k) => setTimeout(k, 30))]);
   try {
     let s = await laad(); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, ['neem-over', 'herladen']);
     for (const o of [{ hash: '#aanmelden=x' }, { wachtend: false }, { controller: false }]) { s = await laad(o); await even(s.m.neemOverBijStart()); assert.deepEqual(s.gezien, [], JSON.stringify(o)); }
     s = await laad();
-    for (let i = 0; i < 2; i += 1) await s.m.vergelijkVersie('1.1.0');
+    for (let i = 0; i < 2; i += 1) await s.m.vergelijkVersie('1.1.0', 1);
     assert.deepEqual(s.gezien, []);
-    await s.m.vergelijkVersie('1.1.0'); assert.deepEqual(s.gezien, ['wis']);
-    await s.m.vergelijkVersie('1.0.0'); assert.equal(s.opslag.size, 0);
+    await s.m.vergelijkVersie('1.1.0', 1); assert.deepEqual(s.gezien, ['wis']);
+    await s.m.vergelijkVersie('1.0.0', 1); assert.equal(s.opslag.size, 0);
+    // Blijft sw.js hangen, dan komt de nieuwe versie nooit klaar: de balk biedt ze toch aan, en haalt ze van het net (0.98.2).
+    for (const [o, server, zichtbaar] of [[{ wachtend: false }, '1.1.0', true], [{ wachtend: false }, '1.0.0', false], [{ wachtend: false, controller: false }, '1.1.0', false]]) {
+      s = await laad(o); await s.m.vergelijkVersie(server, 1); await new Promise((k) => setTimeout(k, 15));
+      assert.equal(!s.stuk.versiebalk.hidden, zichtbaar, JSON.stringify([o, server]));
+      if (zichtbaar) { await s.stuk.versieknop.onclick(); assert.deepEqual(s.gezien, ['wis', 'herladen']); }
+    }
   } finally {
     for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
   }

@@ -35,10 +35,12 @@ function nieuweVersie(versie, { stuk = false } = {}) {
 
 let hangt = false;
 let weg = false;
+let swHangt = false;
 const hangend = [];
 // Een toestel geeft na een tijd op. Tot dan houdt WebKit elke volgende vraag naar een nieuwe versie tegen.
 const laatLos = () => { hangt = false; for (const s of hangend.splice(0)) s.destroy(); };
 const server = createServer((q, r) => {
+  if (swHangt && q.url === '/sw.js') return hangend.push(q.socket);
   if (weg) return q.socket.destroy();
   if (hangt) return hangend.push(q.socket); // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
@@ -153,6 +155,18 @@ try {
     zeg(klaar && (await eigen(o.p)) === `9.1.${i}`, `na het overnemen raakt de app klaar (${i - 4}: ${o.klaar} ms)`);
     await o.p.close();
   }
+
+  // Eén verzoek om sw.js blijft hangen: de browser wacht er met elke volgende controle op (0.98.2).
+  nieuweVersie('9.2.0');
+  swHangt = true; o = await open(); await o.p.waitForTimeout(2500); await o.p.close(); swHangt = false;
+  o = await open();
+  zeg((await eigen(o.p)) === '9.1.9', 'de vorige versie werkt gewoon door als sw.js bleef hangen');
+  await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 18000 }).catch(() => {});
+  zeg(await o.p.isVisible('#versiebalk'), 'raakt de nieuwe versie niet binnen, dan komt de balk toch');
+  await o.p.click('#versieknop', { timeout: 3000 }).catch(() => {});
+  await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.2.0', null, { timeout: 8000 }).catch(() => {});
+  zeg((await eigen(o.p)) === '9.2.0', 'en Nu openen haalt ze van het net');
+  await o.p.close(); laatLos();
 
   nieuweVersie('9.0.4', { stuk: true });
   for (let i = 0; i < 4; i += 1) { o = await open(); await o.p.waitForTimeout(700); if (i < 3) await o.p.close(); }
