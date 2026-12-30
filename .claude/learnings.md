@@ -397,3 +397,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een lijst van bestanden in een test veroudert stil.** Het aanmeldscherm stond niet in `LEDEN` (`tools/teksten.mjs`), dus niemand zag dat er vertalingen ontbraken. Een nieuw scherm hoort nu in `LEDEN` of in de lijst met beheerschermen, anders faalt `talen.test.mjs` (0.98.0).
 - **Uren optellen doe je in minuten**, en afronden pas op het einde: drie keer twintig minuten is een uur, drie keer 0,33 niet (0.98.0).
 - **Neem het voorbeeld uit het reglement als test.** De uitleg van het slangensysteem is op twee manieren te lezen, het schema eronder niet (0.98.0).
+- **`registration.update()` mislukt soms vlak na het terugkeren**, want het net is er dan nog niet. Tel een mislukte poging niet mee, anders blijft het toestel achter (0.98.1).
+- **`context.setOffline` in Playwright geldt niet voor het ophalen van `sw.js`**, en Chromium kijkt na het openen zelf nog eens. Laat de server de verbinding verbreken en wacht eerst tot dat voorbij is (0.98.1).

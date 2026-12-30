@@ -14,6 +14,9 @@ const metLink = (globalThis.location?.hash ?? '').length > 1;
 const kan = () => Boolean(globalThis.navigator && 'serviceWorker' in navigator);
 const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
 
+// Een iPhone laat de app soms dagen openstaan. Kijken is één klein verzoek, dus mag het bij elk
+// terugkeren (tot 0.98.0 één keer per uur, en dan zag je uren een oude versie).
+const TUSSENPOOS = 60000;
 let laatstGekeken = 0;
 
 /** Geeft enkel terug als de pagina niet herlaadt. */
@@ -49,6 +52,20 @@ function volg(nieuw, registratie) {
   });
 }
 
+/** Is er een nieuwe versie? Vlak na het terugkeren is er soms nog geen net: dan telt het niet, en nog één keer. */
+async function kijk(registratie, nogEens = true) {
+  if (document.visibilityState !== 'visible') return;
+  if (registratie.waiting && navigator.serviceWorker.controller) toonBalk(registratie);
+  if (Date.now() - laatstGekeken < TUSSENPOOS) return;
+  laatstGekeken = Date.now();
+  try {
+    await registratie.update();
+  } catch {
+    laatstGekeken = 0;
+    if (nogEens) setTimeout(() => kijk(registratie, false), 5000);
+  }
+}
+
 /** Na het laden, want de app openen gaat voor. */
 export function koppelSchil() {
   if (!kan()) return;
@@ -60,12 +77,8 @@ export function koppelSchil() {
       volg(registratie.installing, registratie);
       registratie.addEventListener('updatefound', () => volg(registratie.installing, registratie));
       laatstGekeken = Date.now();
-      // Op een telefoon blijft de app soms dagen open: kijk dan bij het terugkeren.
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState !== 'visible' || Date.now() - laatstGekeken < 3600000) return;
-        laatstGekeken = Date.now();
-        registratie.update().catch(() => {});
-      });
+      document.addEventListener('visibilitychange', () => kijk(registratie));
+      window.addEventListener('online', () => kijk(registratie));
       (await navigator.serviceWorker.ready).active?.postMessage({ type: 'vul' });
     } catch { /* Geen service worker: de app komt dan gewoon van het net. */ }
   });

@@ -31,7 +31,9 @@ function nieuweVersie(versie, { stuk = false } = {}) {
 }
 
 let hangt = false;
+let weg = false;
 const server = createServer((q, r) => {
+  if (weg) return q.socket.destroy();
   if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
   if (pad === '/api/config') return r.writeHead(200, { 'content-type': SOORT['.json'] }).end(JSON.stringify({ versie: versieVan() }));
@@ -96,9 +98,25 @@ try {
   zeg((await eigen(o.p)) === '9.0.2', 'Nu openen opent de nieuwe versie');
   await o.p.close();
 
-  nieuweVersie('9.0.3', { stuk: true });
+  // De app blijft open op de achtergrond, zoals op een iPhone (0.98.1). Bij het terugkeren is er eerst nog geen net.
+  o = await open();
+  // De browser kijkt na het openen zelf ook nog eens: wacht tot dat voorbij is.
+  await o.p.waitForTimeout(4000);
+  nieuweVersie('9.0.3');
+  const terug = (later) => o.p.evaluate((ms) => { const n = Date.now; Date.now = () => n.call(Date) + ms; document.dispatchEvent(new Event('visibilitychange')); }, later);
+  weg = true; await terug(120000); await o.p.waitForTimeout(500);
+  zeg(await o.p.isHidden('#versiebalk'), 'zonder net zegt de app niets over een nieuwe versie');
+  weg = false;
+  await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 12000 }).catch(() => {});
+  zeg(await o.p.isVisible('#versiebalk'), 'een app die openstond, ziet de nieuwe versie bij het terugkeren');
+  await o.p.click('#versieknop', { timeout: 3000 }).catch(() => {});
+  await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.3', null, { timeout: 8000 }).catch(() => {});
+  zeg((await eigen(o.p)) === '9.0.3', 'en Nu openen opent ze');
+  await o.p.close();
+
+  nieuweVersie('9.0.4', { stuk: true });
   for (let i = 0; i < 4; i += 1) { o = await open(); await o.p.waitForTimeout(700); if (i < 3) await o.p.close(); }
-  zeg((await eigen(o.p)) === '9.0.3', 'raakt een versie nooit volledig binnen, dan komt de app weer van het net');
+  zeg((await eigen(o.p)) === '9.0.4', 'raakt een versie nooit volledig binnen, dan komt de app weer van het net');
   await o.p.close();
 } finally {
   await browser.close(); server.closeAllConnections(); server.close(); rmSync(map, { recursive: true, force: true });
