@@ -45,15 +45,22 @@ jobs:
           retention-days: 7
   # Opent de app ook als het net niet antwoordt, en neemt een nieuwe versie netjes over? (0.95.2)
   schil:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.op }}
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { soort: chromium, op: ubuntu-latest }
+          - { soort: webkit, op: macos-latest }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
-      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.soort }}
       - run: node tools/nazicht-schil.mjs
         env:
           PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
+          BROWSER_SOORT: ${{ matrix.soort }}

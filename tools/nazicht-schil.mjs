@@ -14,7 +14,9 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const { chromium } = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tools/node_modules/')('playwright');
+const playwright = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tools/node_modules/')('playwright');
+// Een iPhone draait op WebKit, en dat gaat anders om met een service worker dan Chrome (0.98.2).
+const soort = process.env.BROWSER_SOORT ?? 'chromium';
 const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 
 const map = mkdtempSync(join(tmpdir(), 'schil-'));
@@ -48,12 +50,14 @@ const url = `http://localhost:${server.address().port}/`;
 
 let mis = 0;
 const zeg = (goed, tekst) => { if (!goed) mis = 1; console.log(`${goed ? 'goed ' : 'FOUT '} ${tekst}`); };
-const browser = await chromium.launch();
+const browser = await playwright[soort].launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'allow' });
 const open = async (grens = 4000) => {
   const p = await context.newPage(); const t = Date.now();
   const ok = await p.goto(url, { waitUntil: 'commit', timeout: grens }).then(() => p.waitForSelector('.topbalk', { timeout: grens })).then(() => true, () => false);
-  return { p, ok, ms: Date.now() - t };
+  // De balk komt van het toestel zelf. Klaar is de app pas als het laadwiel weg is.
+  const klaar = await p.waitForSelector('#laden', { state: 'hidden', timeout: grens }).then(() => Date.now() - t, () => null);
+  return { p, ok, klaar, ms: Date.now() - t };
 };
 // Zelf blijven vragen: waitForFunction neemt een belofte al voor waar.
 const bewaard = async (p, grens = 15000) => {
@@ -113,6 +117,17 @@ try {
   await o.p.waitForFunction(() => document.querySelector('meta[name="versie"]')?.content === '9.0.3', null, { timeout: 8000 }).catch(() => {});
   zeg((await eigen(o.p)) === '9.0.3', 'en Nu openen opent ze');
   await o.p.close();
+
+  // Wat Jurgen op 30 december 2026 zag: de app stond er, maar bleef laden. Vooral bij het overnemen van een versie.
+  for (let i = 5; i <= 9; i += 1) {
+    nieuweVersie(`9.1.${i}`);
+    o = await open(); await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 10000 }).catch(() => {}); await o.p.close();
+    o = await open(12000);
+    await o.p.waitForFunction((v) => document.querySelector('meta[name="versie"]')?.content === v, `9.1.${i}`, { timeout: 8000 }).catch(() => {});
+    const klaar = await o.p.waitForSelector('#laden', { state: 'hidden', timeout: 12000 }).then(() => true, () => false);
+    zeg(klaar && (await eigen(o.p)) === `9.1.${i}`, `na het overnemen raakt de app klaar (${i - 4}: ${o.klaar} ms)`);
+    await o.p.close();
+  }
 
   nieuweVersie('9.0.4', { stuk: true });
   for (let i = 0; i < 4; i += 1) { o = await open(); await o.p.waitForTimeout(700); if (i < 3) await o.p.close(); }
