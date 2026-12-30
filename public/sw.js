@@ -20,7 +20,7 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.98.6-d7357885';
+const SET = 'toestel-0.98.6-3e82beed';
 const BESTANDEN = {
  "/": "ef8a7e7b5b32eca5",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
@@ -64,7 +64,7 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "7d16a01c11649d6a",
  "/js/schermen/afwezig.js": "3442202f48ec1d0c",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "4238067a6766b57d",
+ "/js/schermen/agenda.js": "602330d08c59567c",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "f118675fb9496dde",
  "/js/schermen/backup.js": "bcb6af1be6c42c5a",

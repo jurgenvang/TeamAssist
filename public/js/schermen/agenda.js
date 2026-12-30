@@ -493,9 +493,10 @@ async function meldProbleem(it) {
     await zeg(uit.body?.fout);
     return;
   }
-  if (it.soort === 'taak') it.probleem_gemeld = true;
   await zeg('Gemeld.');
-  teken();
+  // Na een probleem met een taak kan iemand weer zelf zeggen of hij komt (0.98.6).
+  if (it.soort === 'taak') await laadAgenda();
+  else teken();
 }
 
 async function taak(pad, id, gelukt) {
