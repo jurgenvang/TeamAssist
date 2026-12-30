@@ -4,23 +4,35 @@ import { kijkNet, netstand, stuurDoor, vergeetGemist } from '../api.js';
 import { el, veilig } from '../hulp.js';
 import { misluktGezien } from '../offline.js';
 
-const tijd = (op) => new Date(op).toLocaleString('nl-BE', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+const tijd = (op, nu = new Date()) => {
+  const d = new Date(op);
+  const uur = d.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
+  return `${d.toDateString() === nu.toDateString() ? 'vandaag' : d.toLocaleDateString('nl-BE', { weekday: 'long' })} ${uur}`;
+};
 const aantal = (n) => (n === 1 ? '1 aanduiding wacht en vertrekt' : `${n} aanduidingen wachten en vertrekken`);
 
 const OPNIEUW = ' <button type="button" data-opnieuw>Opnieuw proberen</button>';
 
-export function balkHtml({ net, traag, laat, getoondVan, wacht, mislukt, gemist }) {
+// Elke regel zegt drie dingen: wat je nu ziet, wat de app doet, en of jij iets moet doen (0.98.3).
+export function balkHtml({ net, zonderInternet, traag, laat, getoondVan, wacht, mislukt, gemist }) {
   if (mislukt.length) return `<span>${mislukt.length === 1 ? 'Een aanduiding is' : `${mislukt.length} aanduidingen zijn`} niet bewaard: ${mislukt.map(veilig).join('; ')}.</span> <button type="button" data-gezien>Oké</button>`;
   // Bewust niet 'je internet is traag': dat weten we niet, en het klopte ook niet (0.98.2).
-  if (net && laat) return `<span>Er komt nog geen antwoord. Dit is wat er ${tijd(getoondVan)} stond.</span>`;
-  if (net && traag) return '<span>Nog bezig. Er komt nog geen antwoord.</span>';
+  const van = getoondVan ? ` Je ziet de gegevens van ${tijd(getoondVan)}.` : '';
+  if (net && laat && !traag) return `<span>Vernieuwen …${van}</span>`;
+  if (net && laat) return `<span>Vernieuwen lukt nog niet.${van} De app blijft het proberen.</span>${OPNIEUW}`;
+  if (net && traag) return '<span>Dit duurt langer dan gewoonlijk. Je hoeft niets te doen.</span>';
   if (net && gemist) return `<span>Niet alles kon opgehaald worden. Dat ligt aan de app, niet aan jou.</span>${OPNIEUW}`;
   if (net) return wacht ? `<span>${aantal(wacht)} zo dadelijk.</span>` : '';
-  return `<span>Geen internet.${getoondVan ? ` Dit is wat er ${tijd(getoondVan)} stond.` : ''}${wacht ? ` ${aantal(wacht)} vanzelf zodra je weer internet hebt.` : ''}</span>${gemist ? OPNIEUW : ''}`;
+  return `<span>${zonderInternet ? 'Geen internet.' : 'Geen verbinding met de app.'}${van}${wacht ? ` ${aantal(wacht)} vanzelf zodra je weer internet hebt.` : ''}</span>${gemist ? OPNIEUW : ''}`;
 }
 
+/** Rood is voor wat misging. Vernieuwen, wachten of iets dat nog vertrekt is dat niet (0.98.3). */
+export const isRustig = ({ net, mislukt, gemist }) => net && !mislukt.length && !gemist;
+
 function teken() {
-  const html = balkHtml(netstand());
+  const stand = netstand();
+  const html = balkHtml(stand);
+  el('offlinebalk').classList.toggle('rustig', isRustig(stand));
   el('offlinebalk').innerHTML = html;
   el('offlinebalk').hidden = !html;
 }

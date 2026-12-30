@@ -165,8 +165,8 @@ export async function aanmelden({ b, opties, uit, mis }) {
   });
   await tab.evaluate(() => sessionStorage.setItem('hangt', '1')); const van = Date.now(); await tab.goto(adres);
   await tab.waitForFunction(() => !document.getElementById('app').hidden, null, { timeout: 7000, polling: 100 }).catch(() => mis('hangende verzoeken: de app blijft laden'));
-  klopt('hangend: binnen vijf seconden iets te zien', Date.now() - van < 5500, true);
-  await tab.waitForFunction(() => /Er komt nog geen antwoord/.test(document.getElementById('offlinebalk').textContent), null, { timeout: 3000 }).catch(() => mis('hangende verzoeken: de balk zegt niets'));
+  klopt('hangend: binnen twee seconden iets te zien', Date.now() - van < 2500, true);
+  await tab.waitForFunction(() => /Vernieuwen/.test(document.getElementById('offlinebalk').textContent), null, { timeout: 3000 }).catch(() => mis('hangende verzoeken: de balk zegt niets'));
   await tab.screenshot({ path: `${uit}/aanmelden-13-hangt.png` });
   await tab.waitForFunction(() => document.getElementById('offlinebalk').hidden, null, { timeout: 12000 }).catch(() => mis('hangende verzoeken: de balk blijft staan'));
   await tab.evaluate(() => sessionStorage.removeItem('hangt')); await tab.goto(adres); await tab.waitForSelector('#app:not([hidden])');

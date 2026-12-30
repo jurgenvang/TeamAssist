@@ -13,9 +13,9 @@
 // Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.98.2-b7c9779b';
+const SET = 'schil-0.98.2-0d595e9f';
 const BESTANDEN = {
- "/": "48ebe605a7190a10",
+ "/": "6dd8f6bf50b59182",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -25,7 +25,7 @@ const BESTANDEN = {
  "/js/afspraak.js": "81bdb41167a224a7",
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
- "/js/api.js": "5d83785b619bb6ef",
+ "/js/api.js": "6d080b15cddd35ad",
  "/js/app.js": "c6c69acb0f07151f",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
@@ -94,7 +94,7 @@ const BESTANDEN = {
  "/js/schermen/nota.js": "143c6ff4494cea66",
  "/js/schermen/officials-beheer.js": "cee7c13222167def",
  "/js/schermen/officials-voorkeuren.js": "805931d9d28a21a3",
- "/js/schermen/offline.js": "19fd42c0c46ba398",
+ "/js/schermen/offline.js": "bf028ce8bae3e694",
  "/js/schermen/opkomst.js": "d4a91b9b992db0b4",
  "/js/schermen/oudervragen.js": "ae6720d35d3afc6f",
  "/js/schermen/personen.js": "74fcba230a2c3fd1",
@@ -132,7 +132,7 @@ const BESTANDEN = {
  "/js/schil.js": "275706b635bb5030",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "7ff8768a302f7403",
+ "/js/talen.js": "8e841b5012e50115",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",

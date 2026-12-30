@@ -545,6 +545,9 @@ deze sleutel is hier niet meer gekend
 dat klopt niet, of het duurde te lang
 training={}
 tweede poging
+derde poging
+vierde poging
+vijfde poging
 eerste poging
 bij {}: {}
 gezicht.

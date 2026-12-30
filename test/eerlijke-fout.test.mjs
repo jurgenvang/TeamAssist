@@ -126,7 +126,7 @@ test("wat niet opgehaald raakte, geeft een knop 'Opnieuw proberen' die het opnie
   await api('/api/lijst?week=1');
   assert.equal(netstand().gemist, true);
   assert.match(balkHtml(netstand()), /Niet alles kon opgehaald worden.*Opnieuw proberen/);
-  assert.match(balkHtml({ ...netstand(), net: false }), /Geen internet\..*Opnieuw proberen/);
+  assert.match(balkHtml({ ...netstand(), net: false, zonderInternet: true }), /Geen internet\..*Opnieuw proberen/);
   assert.doesNotMatch(balkHtml({ net: false, mislukt: [], gemist: false }), /Opnieuw/);
   met({ '/api/lijst': { body: { ok: 1 } } });
   await api('/api/lijst?week=2');

@@ -19,9 +19,9 @@ const maakOpslag = (m) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) =
 globalThis.localStorage = maakOpslag(opslag);
 globalThis.sessionStorage = maakOpslag(new Map());
 
-const { api, apiRuw, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, haalConfig, EERST_NET, GEDULD, TWEEDE_POGING, vergeetGemist } = await import('../public/js/api.js');
+const { api, apiRuw, afmelden, kijkNet, netstand, stuurDoor, bewaarAls, haalConfig, BIJ_OPENEN, EERST_NET, GEDULD, TWEEDE_POGING, VOLGENDE_POGING, ZEG_LAAT, vergeetGemist } = await import('../public/js/api.js');
 const offline = await import('../public/js/offline.js');
-const { balkHtml } = await import('../public/js/schermen/offline.js');
+const { balkHtml, isRustig } = await import('../public/js/schermen/offline.js');
 const { voorStraks } = await import('../public/js/schermen/agenda.js');
 const { stappenVoor, beginschermStap, toestel } = await import('../public/js/schermen/rondleiding.js');
 const { kaartenHtml } = await import('../public/js/schermen/lidkaart.js');
@@ -124,10 +124,14 @@ test('hoogstens twintig lijsten, en de coach heeft die van vandaag al bij', () =
 
 test('de balk zegt van wanneer het is en wat er wacht', () => {
   assert.equal(balkHtml({ net: true, wacht: 0, mislukt: [] }), '');
-  assert.match(balkHtml({ net: false, getoondVan: Date.now(), wacht: 2, mislukt: [] }), /Geen internet\. Dit is wat er .* stond\. 2 aanduidingen wachten/);
+  assert.match(balkHtml({ net: false, zonderInternet: true, getoondVan: Date.now(), wacht: 2, mislukt: [] }), /Geen internet\. Je ziet de gegevens van vandaag \d\d:\d\d\. 2 aanduidingen wachten/);
+  assert.match(balkHtml({ net: false, getoondVan: Date.now() - 2 * 86_400_000, wacht: 0, mislukt: [] }), /Geen verbinding met de app\. Je ziet de gegevens van \w+dag \d\d:\d\d\.</, 'het internet kan gewoon werken');
+  assert.match(balkHtml({ net: true, laat: true, getoondVan: Date.now(), wacht: 0, mislukt: [] }), /^<span>Vernieuwen … Je ziet de gegevens van vandaag [^<]*<\/span>$/);
+  assert.match(balkHtml({ net: true, laat: true, traag: true, getoondVan: Date.now(), wacht: 0, mislukt: [] }), /Vernieuwen lukt nog niet\..*blijft het proberen.*data-opnieuw/);
   assert.match(balkHtml({ net: true, wacht: 1, mislukt: [] }), /1 aanduiding wacht/);
-  assert.match(balkHtml({ net: true, traag: true, wacht: 1, mislukt: [] }), /Nog bezig\. Er komt nog geen antwoord/);
-  assert.match(balkHtml({ net: false, traag: true, wacht: 0, mislukt: [] }), /^<span>Geen internet\.<\/span>$/);
+  assert.deepEqual([{ net: true, laat: true }, { net: false }, { net: true, gemist: true }, { net: true, mislukt: ['x'] }].map((s) => isRustig({ mislukt: [], gemist: false, ...s })), [true, false, false, false]);
+  assert.match(balkHtml({ net: true, traag: true, wacht: 1, mislukt: [] }), /langer dan gewoonlijk\. Je hoeft niets te doen/);
+  assert.match(balkHtml({ net: false, zonderInternet: true, traag: true, wacht: 0, mislukt: [] }), /^<span>Geen internet\.<\/span>$/);
 });
 
 test('de balk komt zodra het net wegvalt, en niet pas bij de volgende tik (vraag van Jurgen, 0.95.1)', async () => {
@@ -175,54 +179,107 @@ test('duurt een antwoord lang, dan zegt de balk dat er nog iets loopt', async (t
 // Op 30 december 2026 bleef de app laden terwijl de server gewoon antwoordde: één verzoek hing op het toestel.
 const even = () => new Promise((r) => setImmediate(r));
 
-test('blijft een verzoek hangen, dan staat er wat er laatst stond, en vult de app aan zodra het er is', async (t) => {
+/** Een app die net geopend wordt: elk bestand van api.js begint opnieuw. */
+let vers = 0;
+const geopend = () => import(`../public/js/api.js?open=${vers += 1}`);
+
+test('bij het openen staat er na één seconde wat er laatst stond, en vult de app aan zodra het er is', async (t) => {
   begin();
   for (const p of ['/api/mij', '/api/mij/agenda']) await api(p);
-  vergeetGemist();
   await haalConfig();
+  const a = await geopend();
   const echt = globalThis.fetch;
   const laat = [];
   globalThis.dispatchEvent = (e) => laat.push(e.type);
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() + 120_000 });
   const vertrokken = [];
   let laatDoor;
-  let poort = new Promise((r) => { laatDoor = r; });
+  const poort = new Promise((r) => { laatDoor = r; });
   try {
-    // De eerste keer hangt elk verzoek voor altijd, zoals het op een iPhone gebeurt.
+    // De eerste keren hangt elk verzoek voor altijd, zoals het op een iPhone gebeurt.
     globalThis.fetch = async (pad, o) => {
       vertrokken.push(pad);
-      if (vertrokken.filter((x) => x === pad).length === 1 && !pad.endsWith('toestelfout')) return new Promise(() => {});
+      if (vertrokken.filter((x) => x === pad).length <= 2 && o?.method !== 'POST') return new Promise(() => {});
       await poort;
       return echt(pad, o);
     };
     let config = null;
     let mij = null;
-    const lopend = [haalConfig().then((c) => { config = c; }), api('/api/mij').then((u) => { mij = u; })];
-    t.mock.timers.tick(EERST_NET - 1);
+    let agenda = null;
+    const lopend = [a.haalConfig().then((c) => { config = c; }), a.api('/api/mij').then((u) => { mij = u; }), a.api('/api/mij/agenda').then((u) => { agenda = u; })];
+    t.mock.timers.tick(BIJ_OPENEN - 1);
     await even();
-    assert.deepEqual([config, mij], [null, null], 'eerst een kans voor het net');
+    assert.deepEqual([config, mij, agenda], [null, null, null], 'eerst een kans voor het net');
     t.mock.timers.tick(1);
     await Promise.all(lopend);
     assert.equal(mij.body.persoon.id, 'coach');
     assert.ok(config);
-    assert.equal(netstand().laat, true);
-    assert.match(balkHtml(netstand()), /Er komt nog geen antwoord\. Dit is wat er .* stond/);
-    assert.equal(vertrokken.length, 2);
-    t.mock.timers.tick(TWEEDE_POGING - EERST_NET);
-    assert.deepEqual(vertrokken.sort(), ['/api/config', '/api/config', '/api/mij', '/api/mij'], 'een tweede poging');
-    // Pas na acht seconden is het de moeite om te noteren.
-    t.mock.timers.tick(GEDULD);
+    assert.equal(a.netstand().laat, false, 'komt het er meteen achteraan, dan flitst er niets');
+    t.mock.timers.tick(ZEG_LAAT);
+    assert.match(balkHtml(a.netstand()), /Vernieuwen … Je ziet de gegevens van/);
+    assert.equal(vertrokken.length, 3);
+    t.mock.timers.tick(TWEEDE_POGING - BIJ_OPENEN - ZEG_LAAT);
+    assert.equal(vertrokken.length, 6, 'een tweede poging');
+    t.mock.timers.tick(VOLGENDE_POGING);
+    assert.equal(vertrokken.length, 9, 'en nog een');
+    assert.match(balkHtml(a.netstand()), /Vernieuwen lukt nog niet/);
+    wereld.antwoord['/api/mij/agenda'] = { body: { agenda: [{ soort: 'training', id: 6 }] } };
     laatDoor();
     for (let i = 0; i < 8; i += 1) await even();
-    assert.equal(netstand().laat, false);
-    assert.equal(balkHtml(netstand()), '');
+    assert.equal(balkHtml(a.netstand()), '');
     assert.equal(laat.filter((x) => x === 'teamassist-laat').length, 1);
+    // Het scherm vernieuwt zich met wat net binnenkwam, zonder het nog eens te vragen.
+    const nu = vertrokken.length;
+    assert.equal((await a.api('/api/mij/agenda')).body.agenda[0].id, 6);
+    assert.equal(vertrokken.length, nu);
     const [, gemeld] = wereld.verstuurd.find(([p]) => p === '/api/mij/toestelfout');
-    assert.equal(gemeld.wat, 'traag');
-    assert.match(gemeld.uitleg, /^\/api\/(mij|config) · tweede poging na 13 s · in de browser/);
+    assert.match(gemeld.uitleg, /^\/api\/(mij|config|mij\/agenda) · derde poging na 20 s · in de browser/);
+    // Na een wijziging wel opnieuw.
+    await a.api('/api/aanwezigheid/opgave', 'POST', {});
+    await a.api('/api/mij/agenda');
+    assert.ok(vertrokken.length > nu + 1);
   } finally {
     globalThis.fetch = echt;
     delete globalThis.dispatchEvent;
+  }
+});
+
+test('was er niets veranderd, dan tekent het scherm zich niet opnieuw; wie afgemeld is, ziet dat wel', async (t) => {
+  for (const [antwoord, keren] of [[null, 0], [{ status: 401, body: {} }, 1]]) {
+    begin();
+    await api('/api/mij');
+    const a = await geopend();
+    const echt = globalThis.fetch;
+    const laat = [];
+    globalThis.dispatchEvent = (e) => laat.push([e.type, e.status]);
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let laatDoor;
+    const poort = new Promise((r) => { laatDoor = r; });
+    globalThis.fetch = async (pad, o) => { if (pad.startsWith('/api/sessie/')) return new Response('{}', { status: 401 }); await poort; return echt(pad, o); };
+    try {
+      const lopend = a.api('/api/mij');
+      t.mock.timers.tick(BIJ_OPENEN);
+      assert.equal((await lopend).body.persoon.id, 'coach');
+      if (antwoord) wereld.antwoord['/api/mij'] = antwoord;
+      laatDoor();
+      for (let i = 0; i < 8; i += 1) await even();
+      assert.deepEqual(laat.filter(([x]) => x === 'teamassist-laat').map(([, s]) => s), keren ? [401] : []);
+      // Later, met de app al open, krijgt het net meer tijd: dan kan er intussen iets gewijzigd zijn.
+      if (!antwoord) {
+        await a.api('/api/x', 'POST', {});
+        globalThis.fetch = () => new Promise(() => {});
+        let uit = null;
+        a.api('/api/mij').then((u) => { uit = u; });
+        t.mock.timers.tick(BIJ_OPENEN); await even();
+        assert.equal(uit, null);
+        t.mock.timers.tick(EERST_NET); await even();
+        assert.ok(uit);
+      }
+    } finally {
+      globalThis.fetch = echt;
+      delete globalThis.dispatchEvent;
+      t.mock.timers.reset();
+    }
   }
 });
 

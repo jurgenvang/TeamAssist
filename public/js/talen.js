@@ -2042,4 +2042,10 @@ Er kwam geen antwoord. Probeer het opnieuw.|Il n'y a pas eu de réponse. Réessa
 openen duurde lang|l'ouverture a été longue|opening took a long time
 Face ID instellen mislukt|la configuration de Face ID a échoué|setting up Face ID failed
 Dan heb je de volgende keer geen code uit een mail nodig. Je gezicht of vingerafdruk blijft op je toestel: de club krijgt die nooit.|La prochaine fois, tu n'auras pas besoin d'un code reçu par e-mail. Ton visage ou ton empreinte reste sur ton appareil : le club ne les reçoit jamais.|Then you will not need a code from an email next time. Your face or fingerprint stays on your device: the club never gets it.
+Vraagt je toestel om een passkey (toegangssleutel) te bewaren? Kies dan ja: daarmee meld je je hier aan.|Ton appareil demande d'enregistrer une clé d'accès (passkey) ? Accepte : c'est avec elle que tu te connectes ici.|Does your device ask to save a passkey? Say yes: that is what you use to sign in here.
+Je ziet de gegevens van {}.|Tu vois les données de {}.|You are seeing the data from {}.
+Vernieuwen …{}|Actualisation …{}|Refreshing …{}
+Vernieuwen lukt nog niet.{} De app blijft het proberen.|L'actualisation ne réussit pas encore.{} L'app continue d'essayer.|Refreshing does not work yet.{} The app keeps trying.
+Geen verbinding met de app.|Pas de connexion avec l'app.|No connection to the app.
+Dit duurt langer dan gewoonlijk. Je hoeft niets te doen.|C'est plus long que d'habitude. Tu ne dois rien faire.|This is taking longer than usual. You do not need to do anything.
 `;
