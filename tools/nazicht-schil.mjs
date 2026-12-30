@@ -35,9 +35,12 @@ function nieuweVersie(versie, { stuk = false } = {}) {
 
 let hangt = false;
 let weg = false;
+const hangend = [];
+// Een toestel geeft na een tijd op. Tot dan houdt WebKit elke volgende vraag naar een nieuwe versie tegen.
+const laatLos = () => { hangt = false; for (const s of hangend.splice(0)) s.destroy(); };
 const server = createServer((q, r) => {
   if (weg) return q.socket.destroy();
-  if (hangt) return; // Nooit een antwoord: zo is wifi zonder internet.
+  if (hangt) return hangend.push(q.socket); // Nooit een antwoord: zo is wifi zonder internet.
   const pad = q.url.split('?')[0];
   if (pad === '/diag') { verslag.push(decodeURIComponent(q.url.slice(6))); return r.writeHead(204).end(); }
   if (pad === '/sw.js') verslag.push(`${q.url} om ${Math.round(performance.now() / 1000)} s`);
@@ -79,7 +82,7 @@ try {
   zeg(o.ok, `zonder antwoord van het net opent de app (${o.ms} ms)`);
   zeg(await o.p.evaluate(() => fetch('/js/schermen/personen.js').then((x) => x.ok)).catch(() => false), 'ook een scherm dat pas later laadt, komt van het toestel');
   await o.p.close();
-  hangt = false;
+  laatLos();
 
   const eigen = (q) => q.$eval('meta[name="versie"]', (m) => m.content);
   const begin = versieVan();
@@ -115,7 +118,7 @@ try {
   zeg(o.ok && (await eigen(o.p)) === '9.0.1', 'de volgende keer opent de nieuwe versie, ook zonder antwoord van het net');
   zeg((await o.p.evaluate(() => caches.keys())).filter((n) => /schil/.test(n)).length === 1, 'de vorige versie is opgeruimd');
   await o.p.close();
-  hangt = false;
+  laatLos();
 
   nieuweVersie('9.0.2');
   o = await open(); await o.p.waitForSelector('#versiebalk:not([hidden])', { timeout: 15000 }).catch(() => {});
