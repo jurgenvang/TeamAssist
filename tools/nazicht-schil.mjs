@@ -106,7 +106,8 @@ try {
   // Een nieuwe sw.js die niet overneemt: op GitHub bleef de kopie dan oud (0.98.5, 0.99.0).
   if (bewaart) {
     nieuweVersie('8.9.0', { wacht: true }); o = await open();
-    zeg(await wachtOpSet(o.p, 'toestel-8.9.0'), 'wacht de nieuwe service worker, dan vernieuwt de kopie toch');
+    // Wat 0.98.2 achterliet, gaat pas weg als ze overneemt; de vorige kopie wel meteen.
+    zeg(await wachtOpSet(o.p, 'schil-0.98.2-x,toestel-8.9.0'), 'wacht de nieuwe service worker, dan vernieuwt de kopie toch');
     await o.p.close();
   }
 
