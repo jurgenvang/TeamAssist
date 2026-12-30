@@ -11,11 +11,19 @@
 //    wanneer ze overneemt (public/js/schil.js);
 //  - is er geen volledige set, dan komt alles van het net, zoals zonder service worker.
 // Gegevens (/api/) gaan hier niet langs: die beheert public/js/offline.js.
+//
+// Dat laatste is sinds 0.98.3 ook echt zo. Wie luistert naar 'fetch', krijgt elk verzoek van de
+// pagina, ook als hij er niets mee doet. Loopt de service worker vast, zoals op een iPhone, dan
+// wacht elk verzoek op hem, en WebKit zet daar voor een gewoon verzoek geen grens op
+// (ServiceWorkerFetchTask.cpp). De app stond er dan, en bleef voor altijd 'laden'. Daarom:
+//  - kan het toestel het (iOS 27, Chrome 123), dan krijgt /api/ bij het installeren een eigen weg;
+//  - een iPhone die het niet kan, bewaart de app niet: zonder 'fetch' slaat WebKit de service
+//    worker over. Meldingen blijven werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'schil-0.98.2-0d595e9f';
+const SET = 'schil-0.98.2-37ee04b2';
 const BESTANDEN = {
- "/": "6dd8f6bf50b59182",
+ "/": "f8a81460db0c8742",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -25,8 +33,8 @@ const BESTANDEN = {
  "/js/afspraak.js": "81bdb41167a224a7",
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
- "/js/api.js": "6d080b15cddd35ad",
- "/js/app.js": "c6c69acb0f07151f",
+ "/js/api.js": "efbf6470027d84aa",
+ "/js/app.js": "259ba74fa4601371",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
@@ -38,7 +46,7 @@ const BESTANDEN = {
  "/js/hulp.js": "337b75986c5f8173",
  "/js/kaart.js": "4b6746be266ac3a2",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
- "/js/navigatie.js": "eeeeb1087566f19d",
+ "/js/navigatie.js": "2e59a25c6e81d87e",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
  "/js/offline.js": "1b72a8c8df2404c5",
  "/js/paneel.js": "8fa51edd5a22bfef",
@@ -107,7 +115,7 @@ const BESTANDEN = {
  "/js/schermen/regio.js": "209a50d04953f6cd",
  "/js/schermen/reistijden.js": "f094548ab403f1cd",
  "/js/schermen/rollen.js": "51b383465d2b12b3",
- "/js/schermen/rondleiding.js": "daba605b6f0777bc",
+ "/js/schermen/rondleiding.js": "fd681b6e11b1ef4f",
  "/js/schermen/samenvoegen.js": "d74b18cf182a53c4",
  "/js/schermen/seizoen.js": "df12f386e409e3da",
  "/js/schermen/sleutels.js": "e4a2c5cd94b1818f",
@@ -129,10 +137,10 @@ const BESTANDEN = {
  "/js/schermen/zaalbeheer.js": "43875387aed69858",
  "/js/schermen/zaaltoekennen.js": "7756206d34ff4fa6",
  "/js/schermen/zaalweek.js": "061d2964e21aae17",
- "/js/schil.js": "275706b635bb5030",
+ "/js/schil.js": "6696c170a811dce7",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "8e841b5012e50115",
+ "/js/talen.js": "700e813757c7cfca",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",
@@ -142,9 +150,13 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "d04c0ed730df04c5",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "e175c816f9bd959a"
+ "/stijl.css": "20ce1da0c0c9397d"
 };
 // bestanden:einde
+
+const EIGEN_WEG = 'addRoutes' in (self.InstallEvent?.prototype ?? {});
+const WEBKIT = /AppleWebKit/.test(self.navigator?.userAgent ?? '') && !/Chrom|Edg/.test(self.navigator.userAgent);
+const BEWAART = EIGEN_WEG || !WEBKIT;
 
 const TEGELIJK = 12;
 // Zo lang mag het toestel zelf erover doen. Daarna het net.
@@ -183,7 +195,7 @@ const vanNet = new Set();
 
 const vanToestel = async (pad) => (await caches.open(SET)).match(pad);
 
-self.addEventListener('fetch', (event) => {
+if (BEWAART) self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -204,18 +216,19 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('install', (e) => {
   // De eerste keer meteen klaar: wie meldingen aanzet, wacht hierop. De pagina vraagt de
   // set daarna zelf ('vul'). Een nieuwe versie wacht wel tot haar set volledig is.
-  e.waitUntil(self.registration.active ? vul() : self.skipWaiting());
+  const weg = Promise.resolve(e.addRoutes?.({ condition: { urlPattern: '/api/*' }, source: 'network' })).catch(() => {});
+  e.waitUntil(weg.then(() => (BEWAART && self.registration.active ? vul() : self.skipWaiting())));
 });
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys()
-    .then((namen) => Promise.all(namen.filter((n) => n !== SET && /schil/.test(n)).map((n) => caches.delete(n))))
+    .then((namen) => Promise.all(namen.filter((n) => (n !== SET || !BEWAART) && /schil/.test(n)).map((n) => caches.delete(n))))
     .catch(() => {})
     .then(() => self.clients.claim())
 ));
 
 self.addEventListener('message', (event) => {
   const soort = event.data?.type;
-  if (soort === 'vul') event.waitUntil(vul().catch(() => {}));
+  if (soort === 'vul' && BEWAART) event.waitUntil(vul().catch(() => {}));
   else if (soort === 'neem-over') event.waitUntil(self.skipWaiting());
   // Raakt een nieuwe versie maar niet binnen, dan alles weer van het net (schil.js).
   else if (soort === 'wis') event.waitUntil(caches.delete(SET));

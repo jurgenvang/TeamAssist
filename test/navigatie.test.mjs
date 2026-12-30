@@ -162,6 +162,7 @@ test('veel schermen: op een telefoon één keuzelijst in groepen in plaats van d
   assert.deepEqual([...uit.matchAll(/optgroup label="([^"]+)"/g)].map((m) => m[1]), ['Elke dag', 'Leden', 'Geld', 'Instellen']);
   assert.deepEqual([...uit.matchAll(/option value="(\w+)"/g)].map((m) => m[1]).sort(), beheer.map((t) => t.id).sort());
   assert.match(uit, /value="rollen" selected/);
+  assert.match(uit, new RegExp(`<span>Kies een scherm \\(${beheer.length}\\)</span>`), 'zonder uitleg leek het een titel');
   assert.equal(schermkeuzeHtml(beheer.slice(0, 3), 'rollen'), '', 'drie knoppen passen op één rij');
   const s = await maakScherm();
   s.groep('beheer');

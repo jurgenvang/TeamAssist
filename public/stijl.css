@@ -499,8 +499,17 @@ nav button[aria-current='true'] {
   .subtabs button { min-height: 44px; }
   /* Negen knoppen over drie rijen duwden het scherm zelf uit beeld (S73, 0.97.0). */
   .subtabs.metkeuze > button { display: none; }
-  .subtabs .schermkeuze { display: block; width: 100%; margin: 0; }
-  .schermkeuze select { width: 100%; min-height: 44px; margin: 0; font-weight: 600; }
+  .subtabs .schermkeuze { display: block; position: relative; width: 100%; margin: 0; }
+  /* Alleen de naam met een pijltje leek een titel (vraag van Jurgen, 0.98.3): dus wat je ermee doet,
+     en een vak in kleur met de pijl. De lijst zelf is die van het toestel. */
+  .schermkeuze span { position: absolute; top: .5rem; left: .9rem; font-size: .78rem; color: var(--gedempt); pointer-events: none; }
+  .schermkeuze select {
+    appearance: none; -webkit-appearance: none; width: 100%; max-width: none; min-height: 60px; margin: 0;
+    padding: 1.5rem 4rem .4rem .9rem; font-weight: 700; font-size: 1.05rem;
+    border: 2px solid var(--blauw); border-radius: var(--radius); background: var(--kaart); color: var(--inkt);
+  }
+  .schermkeuze::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 52px; border-radius: 0 var(--radius) var(--radius) 0; background: var(--blauw); pointer-events: none; }
+  .schermkeuze::after { content: ''; position: absolute; right: 21px; top: calc(50% - 7px); width: 10px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
 }
 @media print { nav, .subtabs { display: none; } }
 

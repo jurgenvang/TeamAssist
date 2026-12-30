@@ -59,6 +59,14 @@ jobs:
           node-version: 22
       - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
       - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.soort }}
+      # Tijdelijk: is deze proef rood met de sw.js die nu live staat?
+      - run: |
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:public/sw.js > "$RUNNER_TEMP/sw-live.js"
+          SW="$RUNNER_TEMP/sw-live.js" node tools/nazicht-vast.mjs || true
+          node tools/nazicht-vast.mjs || true
+        env:
+          PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
+          BROWSER_SOORT: ${{ matrix.soort }}
       - run: node tools/nazicht-schil.mjs
         env:
           PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/

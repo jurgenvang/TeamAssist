@@ -324,7 +324,7 @@ test('een bestand downloaden zonder internet: een antwoord, en geen fout die nie
 // In een echte browser: tools/nazicht-schil.mjs.
 
 const SW = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').replace(/const GEDULD = \d+/, 'const GEDULD = 40');
-function werker({ actief = null, sets = new Map(), net, traag = false }) {
+function werker({ actief = null, sets = new Map(), net, traag = false, ua = '', weg = false }) {
   const luister = {};
   const gedaan = [];
   const open = async (naam) => {
@@ -334,11 +334,11 @@ function werker({ actief = null, sets = new Map(), net, traag = false }) {
     return { put: async (k, v) => { m.set(k, v); }, match: async (k) => m.get(k)?.clone() };
   };
   new Function('self', 'caches', 'fetch', SW)(
-    { addEventListener: (n, fn) => { luister[n] = fn; }, skipWaiting: async () => gedaan.push('over'), clients: { claim: async () => gedaan.push('claim') }, registration: { active: actief }, location: { origin: 'https://x' } },
+    { addEventListener: (n, fn) => { luister[n] = fn; }, skipWaiting: async () => gedaan.push('over'), clients: { claim: async () => gedaan.push('claim') }, registration: { active: actief }, location: { origin: 'https://x' }, navigator: { userAgent: ua }, InstallEvent: weg ? class { addRoutes() {} } : class {} },
     { open, keys: async () => [...sets.keys()], delete: async (n) => sets.delete(n) }, net);
   const doe = (naam, meer = {}) => { let p; luister[naam]({ waitUntil: (x) => { p = x; }, ...meer }); return p; };
   const haal = (url, { mode = 'cors', method = 'GET', ...meer } = {}) => { let uit = null; luister.fetch({ request: { url, mode, method }, clientId: 'a', ...meer, respondWith: (p) => { uit = p; } }); return uit; };
-  return { doe, haal, sets, gedaan };
+  return { doe, haal, sets, gedaan, luistert: 'fetch' in luister };
 }
 const echt = async (v) => {
   const pad = typeof v === 'string' ? v : new URL(v.url).pathname;
@@ -359,6 +359,46 @@ test('de service worker: de app komt van het toestel, ook als het net nooit antw
   assert.match(await (await w.haal('https://x/js/werk.js')).text(), /export/);
   for (const [u, o] of [['https://x/api/mij'], ['https://x/privacy.html', { mode: 'navigate', resultingClientId: 'p' }], ['https://y/js/api.js'], ['https://x/', { mode: 'navigate', method: 'POST' }], ['https://x/js/bestaat-niet.js']]) assert.equal(w.haal(u, o), null, u);
   assert.equal(w.haal('https://x/stijl.css', { clientId: 'p' }), null, 'een andere pagina komt van het net, en haar bestanden ook');
+});
+
+// In een echte browser, met een service worker die vastzit: tools/nazicht-vast.mjs.
+test('de service worker houdt nooit een verzoek tegen: een eigen weg voor /api/, of helemaal niet luisteren (0.98.3)', async () => {
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+  const chrome = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+  for (const [ua, weg, luistert] of [[iphone, false, false], [iphone, true, true], [chrome, false, true], ['Firefox/140', false, true]]) assert.equal(werker({ net: echt, ua, weg }).luistert, luistert, `${ua} ${weg}`);
+  const wegen = [];
+  const nieuw = werker({ actief: {}, net: echt, ua: iphone, weg: true });
+  await nieuw.doe('install', { addRoutes: async (r) => { wegen.push(r); throw new Error('kan niet'); } });
+  assert.deepEqual(wegen, [{ condition: { urlPattern: '/api/*' }, source: 'network' }]);
+  assert.equal(nieuw.sets.size, 1, 'lukt die weg niet, dan toch installeren');
+  // Zonder luisteren heeft bewaren geen zin, en is er niets om op te wachten.
+  const oud = werker({ actief: {}, net: nooit, ua: iphone, sets: new Map([['schil-0.98.2-x', new Map()]]) });
+  await oud.doe('install');
+  await oud.doe('activate');
+  assert.deepEqual([oud.gedaan, oud.sets.size], [['over', 'claim'], 0]);
+  assert.equal(oud.doe('message', { data: { type: 'vul' } }), undefined);
+});
+
+test('kwam de pagina al van het net, dan biedt de balk die versie niet nog eens aan (0.98.3)', async () => {
+  const bewaar = Object.fromEntries(['navigator', 'document', 'window'].map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
+  const zet = (n, w) => Object.defineProperty(globalThis, n, { value: w, configurable: true, writable: true });
+  try {
+    for (const [i, [server, verborgen]] of [[async () => '1.0.0', true], [async () => '1.1.0', false], [async () => { throw new Error('geen net'); }, false]].entries()) {
+      const balk = { versiebalk: { hidden: true }, versieknop: {} };
+      let bij; let laden;
+      const nieuw = { state: 'installing', addEventListener: (_, fn) => { bij = fn; } };
+      zet('document', { querySelector: () => ({ content: '1.0.0' }), getElementById: (id) => balk[id], addEventListener: () => {} });
+      zet('window', { addEventListener: (n, fn) => { if (n === 'load') laden = fn; } });
+      zet('navigator', { serviceWorker: { controller: {}, ready: Promise.resolve({}), register: async () => ({ installing: nieuw, addEventListener: () => {} }) } });
+      (await import(`../public/js/schil.js?balk${i}`)).koppelSchil(server);
+      await laden();
+      nieuw.state = 'installed';
+      await bij();
+      assert.equal(balk.versiebalk.hidden, verborgen);
+    }
+  } finally {
+    for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
+  }
 });
 
 test('de service worker: nooit twee versies door elkaar', async () => {

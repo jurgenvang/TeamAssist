@@ -1,7 +1,7 @@
 // De schil: aanmelden, navigatie, en de schermen aan elkaar knopen.
 
 import {
-  api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config, vergeetGemist,
+  api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config, vergeetGemist, serverVersie,
 } from './api.js';
 import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
@@ -430,7 +430,7 @@ koppelOffline((status) => {
   // Ook het scherm dat openstaat: tot 0.96.0 bleef daar de fout staan.
   if (document.body.dataset.tab && document.body.dataset.tab !== 'mij') laadScherm(document.body.dataset.tab, navigatie.rechten);
 });
-koppelSchil();
+koppelSchil(serverVersie);
 koppelDelen();
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();

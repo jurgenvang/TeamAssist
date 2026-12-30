@@ -126,7 +126,7 @@ export function schermkeuzeHtml(tabs, id) {
   if (tabs.length <= OP_EEN_RIJ) return '';
   const keuze = (t) => `<option value="${t.id}"${t.id === id ? ' selected' : ''}>${t.naam}</option>`;
   const delen = [...new Set(tabs.map((t) => t.deel))];
-  return `<label class="schermkeuze"><span class="alleen-lezer">Scherm</span><select>${delen
+  return `<label class="schermkeuze"><span>Kies een scherm (${tabs.length})</span><select>${delen
     .map((d) => (d ? `<optgroup label="${d}">${tabs.filter((t) => t.deel === d).map(keuze).join('')}</optgroup>` : tabs.filter((t) => !t.deel).map(keuze).join('')))
     .join('')}</select></label>`;
 }

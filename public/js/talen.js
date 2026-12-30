@@ -1215,7 +1215,7 @@ of|ou|or
 Officiële regelwijzigingen, in het Engels, pdf|Modifications officielles des règles, en anglais, pdf|Official rule changes, in English, pdf
 Oké|OK|OK
 Om {}: {} {}|À {} : {} {}|At {}: {} {}
-om aan te duiden wie er is. Dat werkt ook zonder internet.|pour indiquer qui est là. Ça marche aussi sans internet.|there to mark who is there. That also works without internet.
+om aan te duiden wie er is. Valt het internet weg, dan werkt dat verder.|pour indiquer qui est là. Si internet est coupé, ça continue de fonctionner.|there to mark who is there. If the internet drops, that keeps working.
 Om af te gelasten hoef je de dag, het uur en de zaal niet te wijzigen.|Pour annuler, tu n'as pas à modifier le jour, l'heure ou la salle.|To cancel, you do not need to change the day, time or venue.
 Om na te kijken wat een official, coach of ouder ziet. Berichten gaan dan enkel naar de gekozen persoon, met [TEST] in het onderwerp.|Pour vérifier ce que voit un officiel, un coach ou un parent. Les messages vont alors uniquement à la personne choisie, avec [TEST] dans l'objet.|To check what an official, coach or parent sees. Messages then only go to the chosen person, with [TEST] in the subject.
 Omdat de club er een gerechtvaardigd belang bij heeft: het logboek, de beveiliging en de planning van scheidsrechters.|Parce que le club y a un intérêt légitime : le journal, la sécurité et la planification des arbitres.|Because the club has a legitimate interest: the log, security and scheduling referees.
@@ -2006,7 +2006,7 @@ Nota weghalen|Supprimer la note|Remove note
 De nota is weg.|La note est supprimée.|The note is gone.
 Wisselschema U10|Schéma de rotation U10|U10 rotation plan
 Wisselschema|Schéma de rotation|Rotation plan
-Volgens het slangensysteem van de bond: vier op het veld, en één vervanging per quarter. Tik op wie je vervangt, dan schuift de rest mee. Het schema blijft op dit toestel en werkt ook zonder internet.|Selon le « système du serpent » de la fédération : quatre sur le terrain et un remplacement par quart-temps. Touche le joueur que tu remplaces, et la suite s'adapte. Le schéma reste sur cet appareil et fonctionne aussi sans internet.|Following the federation's "snake system": four on court and one substitution per quarter. Tap the player you are replacing and the rest moves up. The plan stays on this device and also works offline.
+Volgens het slangensysteem van de bond: vier op het veld, en één vervanging per quarter. Tik op wie je vervangt, dan schuift de rest mee. Het schema blijft op dit toestel en werkt verder als het internet wegvalt.|Selon le « système du serpent » de la fédération : quatre sur le terrain et un remplacement par quart-temps. Touche le joueur que tu remplaces, et la suite s'adapte. Le schéma reste sur cet appareil et continue de fonctionner si internet est coupé.|Following the federation's "snake system": four on court and one substitution per quarter. Tap the player you are replacing and the rest moves up. The plan stays on this device and keeps working if the internet drops.
 Volgorde en wie meespeelt|Ordre et qui joue|Order and who is playing
 Neem dezelfde volgorde als op het wedstrijdblad.|Prends le même ordre que sur la feuille de match.|Use the same order as on the score sheet.
 Opnieuw beginnen|Recommencer|Start again
@@ -2048,4 +2048,5 @@ Vernieuwen …{}|Actualisation …{}|Refreshing …{}
 Vernieuwen lukt nog niet.{} De app blijft het proberen.|L'actualisation ne réussit pas encore.{} L'app continue d'essayer.|Refreshing does not work yet.{} The app keeps trying.
 Geen verbinding met de app.|Pas de connexion avec l'app.|No connection to the app.
 Dit duurt langer dan gewoonlijk. Je hoeft niets te doen.|C'est plus long que d'habitude. Tu ne dois rien faire.|This is taking longer than usual. You do not need to do anything.
+Kies een scherm ({})|Choisis un écran ({})|Choose a screen ({})
 `;

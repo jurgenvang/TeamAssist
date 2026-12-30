@@ -70,6 +70,9 @@ export async function haalConfig() {
   return config;
 }
 
+/** Welke versie de server nu heeft, zonder iets te bewaren (schil.js). */
+export const serverVersie = async () => (await (await fetch('/api/config', { cache: 'no-store', ...hoogstens(5) })).json()).versie;
+
 let lopend = null;
 
 // --- zonder internet (C23 en C34, 0.88.0; zie offline.js) --------------------

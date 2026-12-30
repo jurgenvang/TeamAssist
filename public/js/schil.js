@@ -52,10 +52,13 @@ function toonBalk(registratie) {
   };
 }
 
-function volg(nieuw, registratie) {
-  nieuw?.addEventListener('statechange', () => {
+function volg(nieuw, registratie, serverVersie) {
+  nieuw?.addEventListener('statechange', async () => {
     // Zonder controller is dit de allereerste keer, en geen nieuwe versie.
-    if (nieuw.state === 'installed' && navigator.serviceWorker.controller) toonBalk(registratie);
+    if (nieuw.state !== 'installed' || !navigator.serviceWorker.controller) return;
+    // Kwam de pagina van het net, dan is ze al de nieuwe (0.98.3).
+    if ((await serverVersie?.().catch(() => null)) === EIGEN_VERSIE) return;
+    toonBalk(registratie);
   });
 }
 
@@ -74,15 +77,15 @@ async function kijk(registratie, nogEens = true) {
 }
 
 /** Na het laden, want de app openen gaat voor. */
-export function koppelSchil() {
+export function koppelSchil(serverVersie) {
   if (!kan()) return;
   window.addEventListener('load', async () => {
     try {
       const registratie = await navigator.serviceWorker.register('/sw.js');
       // Soms is ze al binnen voor de pagina geladen is.
       if (registratie.waiting && navigator.serviceWorker.controller) toonBalk(registratie);
-      volg(registratie.installing, registratie);
-      registratie.addEventListener('updatefound', () => volg(registratie.installing, registratie));
+      volg(registratie.installing, registratie, serverVersie);
+      registratie.addEventListener('updatefound', () => volg(registratie.installing, registratie, serverVersie));
       laatstGekeken = Date.now();
       document.addEventListener('visibilitychange', () => kijk(registratie));
       window.addEventListener('online', () => kijk(registratie));
