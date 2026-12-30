@@ -11,6 +11,7 @@ import { verwittig } from '../../lib/verwittigen.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
 import { brusselDatum, dagTekst, plusDagen } from '../../lib/klok.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
+import { haalAanwezigWeg, zetAanwezig } from '../../lib/taakaanwezig.js';
 
 export const TAAKNAMEN = {
   // Namen volgens Jurgen (S7, 0.81.0); de codes in de databank bleven.
@@ -69,7 +70,8 @@ export async function wedstrijdtakenTonen(ctx) {
 /**
  * Wijst een persoon toe aan een taakslot. Om het even welk actief clublid
  * komt in aanmerking — geen beperking tot ouders van spelers in dat team
- * (bevestigd bij het uitklaren van dit punt).
+ * (bevestigd bij het uitklaren van dit punt). Wel hoogstens één taak per persoon
+ * bij dezelfde wedstrijd (Jurgen, 0.98.6), en wie een taak doet, is er.
  */
 export async function wedstrijdtaakToewijzen(ctx) {
   const { db, persoon: beheerder, request } = ctx;
@@ -97,15 +99,23 @@ export async function wedstrijdtaakToewijzen(ctx) {
     if (!persoonRij.actief) return fout(400, 'die persoon is niet actief');
   }
 
-  await db
+  // Dezelfde persoon opnieuw bewaren wist enkel een gemeld probleem; zijn tijdstip blijft.
+  if (taak.was && taak.was !== persoon_id) await haalAanwezigWeg(db, taak.id);
+  const uit = await db
     .prepare(
       `UPDATE wedstrijdtaken
-          SET persoon_id = ?, toegewezen_door = ?, toegewezen_tijdstip = datetime('now'),
-              probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL
-        WHERE id = ?`
+          SET toegewezen_tijdstip = CASE WHEN persoon_id = ?1 THEN toegewezen_tijdstip ELSE datetime('now') END,
+              persoon_id = ?1, toegewezen_door = ?2, probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL
+        WHERE id = ?3
+          AND NOT EXISTS (SELECT 1 FROM wedstrijdtaken a WHERE a.wedstrijd_id = ?4 AND a.persoon_id = ?1 AND a.id <> ?3)`
     )
-    .bind(persoon_id, persoon_id === null ? null : beheerder.id, wedstrijdtaak_id)
+    .bind(persoon_id, persoon_id === null ? null : beheerder.id, taak.id, taak.wedstrijd_id)
     .run();
+  if (!uit.meta?.changes) {
+    if (taak.was) await zetAanwezig(db, taak.id);
+    return fout(409, 'die persoon heeft al een andere taak bij deze wedstrijd');
+  }
+  if (persoon_id !== null) await zetAanwezig(db, taak.id);
 
   const taaknaam = TAAKNAMEN[taak.taak] ?? taak.taak;
   await logSchrijf(db, {
@@ -251,8 +261,7 @@ const taakMetWedstrijd = (db, id) =>
  * Een ouder neemt zelf een vrije taak op, bij een ploeg van zijn kind (S7, 0.81.0).
  *
  * Voor zichzelf, nooit voor iemand anders: wie, komt uit het token. Eén taak per
- * wedstrijd, want niemand zit tegelijk aan de tijd en de 24 seconden. Wil iemand
- * er toch twee doen (ploegafgevaardigde en aantekenaar), dan duidt de begeleiding aan.
+ * wedstrijd, want niemand zit tegelijk aan de tijd en de 24 seconden.
  */
 export async function wedstrijdtaakOpnemen(ctx) {
   const { db, persoon, request } = ctx;
@@ -280,6 +289,7 @@ export async function wedstrijdtaakOpnemen(ctx) {
     const nu = await taakMetWedstrijd(db, taak.id);
     return fout(409, nu?.persoon_id && nu.persoon_id !== persoon.id ? 'iemand anders was net voor' : 'je hebt al een taak bij deze wedstrijd');
   }
+  await zetAanwezig(db, taak.id);
   await logSchrijf(db, {
     soort: 'beheer', wie: persoon.id, wat: 'wedstrijdtaak zelf opgenomen',
     details: `${TAAKNAMEN[taak.taak] ?? taak.taak} (wedstrijd ${taak.wedstrijd_id})`,
@@ -299,6 +309,7 @@ export async function wedstrijdtaakTeruggeven(ctx) {
   if (!taak) return fout(404, 'die taak bestaat niet');
   if (taak.persoon_id !== persoon.id) return fout(403, 'dit is niet jouw taak');
   if (!magTeruggeven(taak, persoon.id)) return fout(409, 'teruggeven kan niet meer. Meld een probleem, dan weet de begeleiding het');
+  await haalAanwezigWeg(db, taak.id);
   await db
     .prepare(
       `UPDATE wedstrijdtaken SET persoon_id = NULL, toegewezen_door = NULL, toegewezen_tijdstip = NULL,

@@ -28,7 +28,7 @@ import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
-import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, perActiviteit } from './gezin.js';
+import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, metTaken, perActiviteit } from './gezin.js';
 import { bevestig, vraagTekst, zeg } from '../vraag.js';
 
 // `alles`: in welke lijsten toont iemand ook wat later komt? Per lijst apart:
@@ -153,7 +153,7 @@ function teken() {
   // Een kind zonder wedstrijden: dan liever alles dan een lege lijst.
   if (soorten.length < 2 || !soorten.includes(staat.soort)) staat.soort = null;
   const past = vanSoort(staat.soort);
-  const mijne = vanWie.filter(past);
+  const mijne = metTaken(vanWie.filter(past), agenda);
   const open = teAntwoorden();
   if (!open.length) staat.samen = null;
 
@@ -275,16 +275,18 @@ function samenloop(it, metNaam) {
 
 const isErbij = (it) => it.geselecteerd !== false && !it.uitgesloten;
 
+const taakBalk = (t, metNaam = false) => `<div class="wed-refs"><span class="ref-plaats gevuld${t.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${metNaam && !t.voor.ik ? `<span translate="no">${veilig(wieTekst(t.voor))}</span>: ` : ''}${veilig(t.taak_naam)}</span></div>`;
+
 export function item(it, gezin) {
   const leden = it.leden ?? [it];
   const inhoud = [];
-  if (it.soort === 'taak') inhoud.push(`<div class="wed-refs"><span class="ref-plaats gevuld${it.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${veilig(it.taak_naam)}</span></div>`);
+  if (it.soort === 'taak') inhoud.push(taakBalk(it));
   if (it.soort === 'activiteit') inhoud.push(activiteitTekst(it));
   inhoud.push(statusRegel(it));
   // Wie er niet bij is, hoeft geen uur te onthouden.
   if (it.soort === 'wedstrijd' && leden.some((l) => isErbij(l) && l.opgave_status !== 'afwezig')) inhoud.push(afspraakRegel(it));
   inhoud.push(notaRegel(it));
-  inhoud.push(...leden.map((l) => samenloop(l, leden.length > 1)));
+  inhoud.push(...[...leden, ...(it.taken ?? []).filter((t) => !leden.some((l) => l.voor.id === t.voor.id))].map((l, i, alle) => samenloop(l, alle.length > 1)));
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({
     soort: it.soort,
@@ -352,9 +354,11 @@ async function schrijf(it, aan) {
 /** Wat nog niemand doet bij deze wedstrijd, als vraag aan de ouder, en wie de rest doet. Onder het antwoord voor het kind. */
 export function vrijeTakenHtml(it) {
   const vrij = it.vrije_taken ?? [];
-  const klaar = it.geregelde_taken ?? [];
-  if ((!vrij.length && !klaar.length) || gaatNietDoor(it)) return '';
-  return `<div class="vrije-taken">${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${veilig(t.naam)}: ${t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
+  // Wat het gezin zelf doet, staat als balk met zijn knoppen, dus niet nog eens in de lijst.
+  const eigen = it.taken ?? [];
+  const klaar = (it.geregelde_taken ?? []).filter((t) => !eigen.some((e) => e.taak_naam === t.naam));
+  if ((!vrij.length && !klaar.length && !eigen.length) || gaatNietDoor(it)) return '';
+  return `<div class="vrije-taken">${eigen.length ? `<div class="eigen-taken">${eigen.map((t) => taakBalk(t, true) + acties(t)).join('')}</div>` : ''}${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${veilig(t.naam)}: ${t.vrij ? 'nog niemand' : t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
     ${vrij.length ? '<span class="klein">Nog iemand nodig voor:</span>' : ''}
     ${vrij.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
 }
@@ -415,6 +419,8 @@ export function acties(it, { kort = false, uitleg = true } = {}) {
   const tot = uitleg ? termijn(it) : '';
   const waarom = s === 'afwezig' && it.opgave_reden ? veilig(REDENEN[it.opgave_reden] ?? it.opgave_reden) : '';
   const regel = s ? `<span class="aangeduid-merk${s === 'afwezig' ? ' merk-afwezig' : ''}">${s === 'aanwezig' ? 'Komt' : 'Komt niet'}</span>${waarom ? ` <span>${waarom}</span>` : ''}` : '';
+  // Hij doet iets bij deze wedstrijd: afzeggen gaat via zijn taak (0.98.6).
+  if (it.doet_taak) return `${selectie}<p class="antwoordregel">${regel}</p>`;
   // Een ploeg die niets vraagt, zegt hier ook niets.
   if (it.antwoord_kan === false && !it.antwoord_tot) return selectie;
   if (it.antwoord_kan === false) return `${selectie}${regel ? `<p class="antwoordregel">${regel}</p>` : ''}${tot}`;

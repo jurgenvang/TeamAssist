@@ -9,6 +9,8 @@ import { magNamens } from '../lib/namens.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { magOpgaveZetten, bouwOpgave, intussenNieuwer } from '../lib/aanwezigheidregels.js';
 import { logSchrijf } from '../lib/logboek.js';
+import { eigenTaak } from '../lib/taakaanwezig.js';
+import { TAAKNAMEN } from './admin/wedstrijdtaken.js';
 import { antwoordOpActiviteit } from './activiteiten.js';
 
 async function haalActiviteit(db, soort, id) {
@@ -99,6 +101,9 @@ export async function bewaarOpgave(ctx, { soort, activiteit_id, voor: voorPersoo
 
   const toelating = magOpgaveZetten({ huidigeRij, activiteit, teamInstelling });
   if (!toelating.mag) return fout(403, toelating.reden);
+  // Wie een taak doet, is er (0.98.6): eerst de taak, dan pas afzeggen.
+  const taak = soort === 'wedstrijd' && status === 'afwezig' ? await eigenTaak(db, activiteit_id, voorPersoonId) : null;
+  if (taak) return fout(409, `wie ${TAAKNAMEN[taak] ?? taak} doet, komt. Geef de taak eerst terug, of meld een probleem`);
 
   let velden;
   try {

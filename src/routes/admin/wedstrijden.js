@@ -20,6 +20,7 @@ import { haalVbl, teamMatchesUrl, leesWedstrijden } from '../../lib/vbl.js';
 import { maakWedstrijdplan } from '../../lib/wedstrijdsync.js';
 import { volgerRegels, bundelPerPersoon } from '../../lib/mijnclub.js';
 import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
+import { werkTakenBij } from '../../lib/taakaanwezig.js';
 import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { vervoerKort } from '../vervoer.js';
@@ -272,12 +273,14 @@ export async function wedstrijdenSync(ctx) {
 
   if (uitvoeren) {
     await verwerkMeldbaar(ctx, teMelden);
+    const taken = await werkTakenBij(db, seizoen.code, ploegen.map((p) => p.guid), brusselDatum());
     await onthoudZalen(db, gezien);
     if (!(await modulesUit(db)).has('kalender')) await verwittigVolgers(ctx, ploegen, uitslagen);
     await logSchrijf(db, {
       soort: 'sync', wie: persoon.id, wat: 'wedstrijden gesynchroniseerd',
       details: `${ploegen.length} ploegen: ${totalen.nieuw} nieuw, ${totalen.gewijzigd} gewijzigd, ` +
         `${totalen.uitslag_bijgewerkt} uitslagen bijgewerkt` +
+        (taken.erbij + taken.weg ? `; taken: ${taken.erbij} erbij, ${taken.weg} niet meer nodig` : '') +
         (totalen.zonder_moment ? `; ${totalen.zonder_moment} nog zonder datum of uur bij de bond` : '') +
         (totalen.ander_seizoen ? `; ${totalen.ander_seizoen} van een ander seizoen overgeslagen` : ''),
     });

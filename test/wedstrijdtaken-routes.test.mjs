@@ -16,7 +16,11 @@ import {
 import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
-import { acties, vrijeTakenHtml } from '../public/js/schermen/agenda.js';
+import { acties, item, vrijeTakenHtml } from '../public/js/schermen/agenda.js';
+import { metTaken } from '../public/js/schermen/gezin.js';
+import { opgaveZetten } from '../src/routes/aanwezigheid-opgave.js';
+import { afwezigheidOpgeven } from '../src/routes/afwezigheid.js';
+import { werkTakenBij } from '../src/lib/taakaanwezig.js';
 
 const T1 = 'BVBL1125J16  2';
 const T2 = 'BVBL1125J18  1';
@@ -418,7 +422,8 @@ test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders
   const ander = [{ wie: naam, naam: 'Tijdopnemer' }];
   assert.deepEqual(await klaar('p-ouder2'), [ander]);
   assert.deepEqual(await klaar('kind'), [ander], 'een speler ook');
-  assert.deepEqual(await klaar('p-ouder'), [[{ ik: true, naam: 'Tijdopnemer' }], [{ ik: true, naam: 'Tijdopnemer' }]]);
+  const mijn = [{ ik: true, naam: 'Tijdopnemer' }, { vrij: true, naam: '24 seconden' }, { vrij: true, naam: 'Ploegafgevaardigde' }];
+  assert.deepEqual(await klaar('p-ouder'), [mijn, mijn], 'wat nog vrij is, blijft zichtbaar (0.98.6)');
   assert.ok(!JSON.stringify(await z.kaarten('p-vreemd')).includes(naam), 'een andere ploeg niet');
   assert.ok(!/@|gsm|telefoon/.test(JSON.stringify(await klaar('p-ouder2'))), 'enkel de naam');
   // Een probleem gemeld: dan is het niet geregeld.
@@ -432,4 +437,106 @@ test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders
   assert.match(html, /24 seconden: <b>jij<\/b>/);
   assert.doesNotMatch(html, /Nog iemand nodig/);
   assert.equal(vrijeTakenHtml({ vrije_taken: [], geregelde_taken: [] }), '');
+});
+
+/** p-ouder zit ook zelf in de ploeg, zoals een coach of een lid dat aan de ploeg hangt. */
+function metLid() {
+  const z = gezinnen();
+  z.db._sqlite.exec(`INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('p-ouder', '${T1}', '2026-27')`);
+  z.stand = () => z.db._sqlite.prepare("SELECT opgave_status AS s, opgave_reden AS r FROM aanwezigheden WHERE soort = 'wedstrijd' AND persoon_id = 'p-ouder'").get() ?? { s: null, r: null };
+  z.zeg = (status, reden) => z.roep(opgaveZetten, 'p-ouder', { soort: 'wedstrijd', activiteit_id: 1, status, reden });
+  z.duid = (persoon_id, id = 1) => z.roep(wedstrijdtaakToewijzen, 'p-coach', { wedstrijdtaak_id: id, persoon_id });
+  return z;
+}
+
+test('wie een taak doet, is aanwezig, en afzeggen gaat via de taak (0.98.6)', async () => {
+  const z = metLid();
+  await z.zeg('afwezig', 'ziek');
+  assert.equal(z.stand().s, 'afwezig');
+  await z.neem('p-ouder');
+  assert.deepEqual({ ...z.stand() }, { s: 'aanwezig', r: null });
+  const nee = await z.zeg('afwezig', 'ziek');
+  assert.deepEqual([nee.status, z.stand().s], [409, 'aanwezig']);
+  assert.match(nee.body.fout, /Tijdopnemer/);
+  // Een kind heeft geen taak: dat zegt zelf wat het wil.
+  assert.equal((await z.roep(opgaveZetten, 'p-ouder', { soort: 'wedstrijd', activiteit_id: 1, persoon_id: 'kind', status: 'afwezig', reden: 'ziek' })).status, 200);
+  // Een vakantie zegt de taak niet af.
+  const weg = await z.roep(afwezigheidOpgeven, 'p-ouder', { van: over(9), tot: over(11), reden: 'ander', toelichting: 'reis', uitvoeren: true });
+  assert.deepEqual([weg.status, weg.body.wedstrijden, weg.body.ook_nog.taken, z.stand().s], [200, 0, 1, 'aanwezig']);
+
+  const kaart = (await z.kaarten('p-ouder')).find((i) => i.voor.ik);
+  assert.deepEqual([kaart.doet_taak, kaart.opgave_status], [true, 'aanwezig']);
+  assert.doesNotMatch(acties(kaart, { kort: true }), /<button/, 'geen vraag meer');
+  // Zodra de taak weg is, staat de vraag weer open.
+  await z.terug('p-ouder');
+  assert.equal(z.stand().s, null);
+});
+
+test('een eigen antwoord blijft als de taak weggaat, en na een probleem mag je afzeggen (0.98.6)', async () => {
+  const z = metLid();
+  await z.zeg('aanwezig');
+  z.db._sqlite.exec("UPDATE aanwezigheden SET opgave_tijdstip = '2026-01-01 10:00:00'");
+  await z.neem('p-ouder');
+  await z.terug('p-ouder');
+  assert.equal(z.stand().s, 'aanwezig');
+  await z.duid('p-ouder');
+  await z.roep(wedstrijdtaakProbleemMelden, 'p-ouder', { wedstrijdtaak_id: 1, reden: 'ziek' });
+  assert.equal((await z.zeg('afwezig', 'ziek')).status, 200);
+  assert.equal((await z.kaarten('p-ouder')).find((i) => i.voor.ik).opgave_status, 'afwezig');
+});
+
+test('de begeleiding geeft niemand twee taken bij één wedstrijd (0.98.6)', async () => {
+  const z = metLid();
+  assert.equal((await z.duid('p-ouder')).status, 200);
+  const twee = await z.duid('p-ouder', 2);
+  assert.deepEqual([twee.status, z.wie(1), z.wie(2)], [409, 'p-ouder', null]);
+  assert.match(twee.body.fout, /al een andere taak/);
+  assert.equal((await z.duid('p-ouder')).status, 200, 'dezelfde taak opnieuw bewaren mag');
+  await z.duid('p-ouder2', 2);
+  assert.equal((await z.duid('p-ouder', 2)).status, 409);
+  assert.deepEqual([z.wie(2), z.stand().s], ['p-ouder2', 'aanwezig']);
+  await z.duid('p-ouder2', 1);
+  assert.equal(z.wie(1), 'p-ouder', 'p-ouder2 heeft al taak 2');
+  await z.duid(null, 1);
+  assert.equal(z.stand().s, null, 'vrijgemaakt: de vraag staat weer open');
+});
+
+test('dezelfde wedstrijd staat er één keer, met de taak en haar knoppen erop (0.98.6)', async () => {
+  const z = metLid();
+  await z.neem('p-ouder');
+  const alles = (await z.roep(agenda, 'p-ouder')).body.agenda;
+  assert.equal(alles.filter((i) => i.soort === 'taak').length, 1);
+  const samen = metTaken(alles);
+  assert.equal(samen.filter((i) => i.soort === 'taak').length, 0);
+  const html = item(samen.find((i) => i.voor.ik), true);
+  assert.match(html, /TAAK<\/span>Tijdopnemer/);
+  assert.match(html, /data-taak-terug="1"/);
+  assert.match(html, /Probleem melden/);
+  assert.match(html, /24 seconden: nog niemand/);
+  assert.doesNotMatch(html, /Tijdopnemer: /);
+  // Zonder de wedstrijd ernaast (gefilterd, of een andere ploeg) blijft het een eigen kaart.
+  assert.equal(metTaken(alles.filter((i) => i.soort === 'taak')).length, 1);
+});
+
+test('na elke ophaling kloppen de taken: thuis tijd en 24 seconden, uit de aantekenaar (0.98.6)', async () => {
+  const z = metLid();
+  z.db._sqlite.exec("UPDATE teams SET categorie = 'J16', gevolgd = 1");
+  const taken = () => z.db._sqlite.prepare('SELECT taak FROM wedstrijdtaken WHERE wedstrijd_id = 1 ORDER BY id').all().map((r) => r.taak);
+  const werk = () => werkTakenBij(z.db, '2026-27', [T1], brusselDatum());
+  assert.deepEqual(await werk(), { erbij: 0, weg: 0, aanwezig: 0 });
+  // Een taak die ontbreekt, komt erbij.
+  z.db._sqlite.exec("DELETE FROM wedstrijdtaken WHERE taak = '24seconden'");
+  await werk();
+  assert.deepEqual(taken().sort(), ['24seconden', 'klok', 'ploegafgevaardigde']);
+  // Opgenomen voor 0.98.6: dan staat er nog geen antwoord.
+  z.db._sqlite.exec("UPDATE wedstrijdtaken SET persoon_id = 'p-ouder', toegewezen_door = 'p-ouder', toegewezen_tijdstip = datetime('now') WHERE taak = 'klok'");
+  assert.equal((await werk()).aanwezig, 1);
+  assert.equal(z.stand().s, 'aanwezig');
+  // Thuis wordt uit: wat niemand doet, maakt plaats; wie al iets deed, blijft staan.
+  z.db._sqlite.exec('UPDATE wedstrijden SET thuis = 0');
+  assert.deepEqual(await werk(), { erbij: 1, weg: 1, aanwezig: 0 });
+  assert.deepEqual(taken().sort(), ['klok', 'ploegafgevaardigde', 'tablet']);
+  // Wat voorbij is, blijft wat het was.
+  z.db._sqlite.exec(`UPDATE wedstrijden SET thuis = 1, datum = '${over(-3)}'`);
+  assert.deepEqual(await werk(), { erbij: 0, weg: 0, aanwezig: 0 });
 });

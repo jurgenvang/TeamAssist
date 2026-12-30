@@ -31,7 +31,7 @@ const kanNog = (r, nu) => magNogOpgeven(r, {
  * @param {Array<{id, persoon_id, van, tot, opgegeven_op}>} perioden
  * @returns rijen met `stand`: 'open' (nog geen antwoord), 'aanwezig', 'al'
  *   (zelf al afgezegd) of 'dicht' (antwoorden kan niet meer, of de ploeg vraagt
- *   het niet). Wat niet doorgaat en wie uitgesloten is, staat er niet bij.
+ *   het niet), of 'taak' (hij doet iets bij die wedstrijd). Wat niet doorgaat en wie uitgesloten is, staat er niet bij.
  */
 export async function inPerioden(db, perioden, vandaag = brusselDatum()) {
   if (!perioden.length) return [];
@@ -41,7 +41,8 @@ export async function inPerioden(db, perioden, vandaag = brusselDatum()) {
         `WITH p AS (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.persoon_id') AS persoon_id,
                            json_extract(value, '$.van') AS van, json_extract(value, '$.tot') AS tot, json_extract(value, '$.opgegeven_op') AS op
                       FROM json_each(?1)), ${KOMEND}
-         SELECT p.id AS periode, p.persoon_id, p.op, act.*, ${TERMIJN}, a.opgave_status, coalesce(a.uitgesloten, 0) AS uitgesloten
+         SELECT p.id AS periode, p.persoon_id, p.op, act.*, ${TERMIJN}, a.opgave_status, coalesce(a.uitgesloten, 0) AS uitgesloten,
+                (act.soort = 'wedstrijd' AND EXISTS (SELECT 1 FROM wedstrijdtaken k WHERE k.wedstrijd_id = act.id AND k.persoon_id = p.persoon_id AND k.probleem_gemeld = 0)) AS taak
            FROM p
            JOIN team_spelers ts ON ts.persoon_id = p.persoon_id
            JOIN act ON act.team_guid = ts.team_guid AND act.seizoen = ts.seizoen AND act.datum BETWEEN p.van AND p.tot
@@ -60,6 +61,8 @@ export async function inPerioden(db, perioden, vandaag = brusselDatum()) {
       const nu = new Date(`${r.op.replace(' ', 'T')}Z`);
       let stand = r.opgave_status ?? 'open';
       if (stand === 'afwezig') stand = 'al';
+      // Wie een taak heeft, komt, tot hij ze teruggeeft (0.98.6). Het scherm zegt dat ze er nog staat.
+      else if (r.taak) stand = 'taak';
       else if (!kanNog(r, nu)) stand = 'dicht';
       return { ...r, stand };
     });

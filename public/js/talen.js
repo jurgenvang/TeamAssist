@@ -2049,4 +2049,6 @@ Vernieuwen lukt nog niet.{} De app blijft het proberen.|L'actualisation ne réus
 Geen verbinding met de app.|Pas de connexion avec l'app.|No connection to the app.
 Dit duurt langer dan gewoonlijk. Je hoeft niets te doen.|C'est plus long que d'habitude. Tu ne dois rien faire.|This is taking longer than usual. You do not need to do anything.
 Kies een scherm ({})|Choisis un écran ({})|Choose a screen ({})
+wie {} doet, komt. Geef de taak eerst terug, of meld een probleem|qui fait {} vient. Rends d'abord la tâche, ou signale un problème|whoever does {} is coming. Hand the task back first, or report a problem
+die persoon heeft al een andere taak bij deze wedstrijd|cette personne a déjà une autre tâche à ce match|this person already has another task at this game
 `;

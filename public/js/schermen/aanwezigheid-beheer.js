@@ -318,6 +318,8 @@ async function toonTaken(soort, activiteitId) {
     const taak = uit.body.taken.find((t) => t.id === taakId);
     keuze.innerHTML = `<option value="">${taak?.persoon_id ? '— niemand —' : '— kies —'}</option>${opties}`;
     if (taak?.persoon_id) keuze.value = taak.persoon_id;
+    // Eén taak per persoon bij dezelfde wedstrijd (0.98.6).
+    for (const o of keuze.options) o.disabled = Boolean(o.value) && uit.body.taken.some((t) => t.id !== taakId && t.persoon_id === o.value);
   }
 
   for (const knop of el('taaklijf').querySelectorAll('[data-taak-toewijzen]')) {

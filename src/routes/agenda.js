@@ -335,6 +335,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   // een ouder, en niet als hij daar al een taak heeft.
   const eigenTaak = new Set(taken.filter((t) => t.persoon_id === persoon.id).map((t) => t.id));
   const gaanDoor = new Map(wedstrijden.filter((w) => !GAAT_NIET_DOOR.includes(w.status)).map((w) => [w.id, w]));
+  // Wie iets doet bij de wedstrijd van zijn eigen ploeg, is er: geen vraag meer (0.98.6).
+  const doet = new Set(taken.filter((t) => !t.probleem_gemeld).map((t) => `${t.id}-${t.persoon_id}`));
   const vrijeTaken = new Map();
   // Wie een taak al deed, ziet heel de ploeg, zoals bij vervoer (vraag van Jurgen, 0.98.5). Enkel de
   // naam. Meldde hij een probleem, dan is de taak niet geregeld en staat ze er niet bij.
@@ -353,7 +355,10 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     const bij = (map, r, iets) => map.set(r.wedstrijd_id, [...(map.get(r.wedstrijd_id) ?? []), { ...iets, naam: TAAKNAMEN[r.taak] ?? r.taak }]);
     for (const r of rijen) {
       if (!r.persoon_id) {
-        if (!eigenTaak.has(r.wedstrijd_id) && rechten.mag('team.taak.opnemen', gaanDoor.get(r.wedstrijd_id).team_guid)) bij(vrijeTaken, r, { id: r.id });
+        if (!rechten.mag('team.taak.opnemen', gaanDoor.get(r.wedstrijd_id).team_guid)) continue;
+        // Eén taak per persoon: wie er al een heeft, ziet wat nog vrij is, zonder knop.
+        if (eigenTaak.has(r.wedstrijd_id)) bij(geregeld, r, { vrij: true });
+        else bij(vrijeTaken, r, { id: r.id });
       } else if (r.persoon_id === persoon.id) bij(geregeld, r, { ik: true });
       else if (!r.probleem_gemeld && naam(r)) bij(geregeld, r, { wie: naam(r) });
     }
@@ -379,7 +384,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       locatie: r.locatie_tekst, acc: r.acc ?? null, status: r.status, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
       ...(metPloeg ? {
-        opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
+        ...(doet.has(`${r.id}-${r.persoon_id}`) ? { opgave_status: 'aanwezig', opgave_reden: null, doet_taak: true } : { opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null }),
         uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
         // null: er is (nog) geen selectie bekend (0.58.0).
         geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,

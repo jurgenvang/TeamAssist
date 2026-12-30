@@ -38,6 +38,18 @@ export function perActiviteit(items) {
   return [...per.values()].map((leden) => (leden.length > 1 ? { ...leden[0], leden } : leden[0]));
 }
 
+/**
+ * Een taak bij een wedstrijd die er ook staat, hoort op die kaart: anders staat dezelfde
+ * wedstrijd er twee keer (Jurgen, 0.98.6). Staat de wedstrijd er niet (een taak bij een andere
+ * ploeg, of gefilterd op taken), dan blijft de taak een eigen kaart.
+ */
+export function metTaken(items, alles = items) {
+  const er = new Set(items.filter((it) => it.soort === 'wedstrijd').map((it) => it.id));
+  return items
+    .filter((it) => it.soort !== 'taak' || !er.has(it.wedstrijd_id))
+    .map((it) => (it.soort !== 'wedstrijd' ? it : { ...it, taken: alles.filter((t) => t.soort === 'taak' && t.wedstrijd_id === it.id) }));
+}
+
 /** De keuze bovenaan. Met één naam valt er niets te kiezen. */
 export function kiezerHtml(personen, gekozen) {
   if (personen.length < 2) return '';

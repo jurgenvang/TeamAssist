@@ -1156,7 +1156,7 @@ section.paneel details.toevoegen { border-top: 0; }
 /* Onder de taken is vervoer gewoon de volgende knop, op dezelfde afstand (Jurgen, 0.98.5). En na de
    lijn onder de laatste naam van een gezin is een tweede lijn te veel. */
 .vrije-taken .geregeld { flex-basis: 100%; list-style: none; margin: 0; padding: 0; }
-.vrije-taken > span { flex-basis: 100%; }
+.vrije-taken > span, .vrije-taken .eigen-taken { flex-basis: 100%; }
 .vrije-taken + .vervoer { margin-top: .5rem; padding-top: 0; border-top: 0; }
 .gezinsrijen + :is(.vrije-taken, .vervoer) { margin-top: 0; border-top: 0; }
 .vervoer > button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
