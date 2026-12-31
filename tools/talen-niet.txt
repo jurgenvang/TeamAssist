@@ -376,7 +376,7 @@ zonder code
 {} gevonden, {} nieuw, {} ongewijzigd.
 {} is YO en ziet enkel U10/U12-wedstrijden
 {} is al afgesloten
-{} is geen Youth Official (rol YO of YO+)
+{} is geen Youth Official of Youth Official Plus
 {} is niet afgesloten
 {} is {}: {} gaat {} door
 {} meldt een probleem bij {}:
@@ -555,3 +555,4 @@ gezicht.{}
 ; taken: {} erbij, {} niet meer nodig
 (ts.bij_bond = 1 OR ts.bron = 'club')
 Blijft?
+Youth Official Plus

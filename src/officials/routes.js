@@ -418,7 +418,7 @@ export async function aanduiden(ctx) {
   if (official.is_testpersoon) return fout(409, 'de testpersoon kan je niet aanduiden: dat komt in de echte lijsten');
   if (!official.actief) return fout(409, 'deze persoon staat op inactief');
   const rol = await rollenVanOfficial(db, persoonId);
-  if (!rol.official) return fout(409, `${official.voornaam} is geen Youth Official (rol YO of YO+)`);
+  if (!rol.official) return fout(409, `${official.voornaam} is geen Youth Official of Youth Official Plus`);
   // Een YO ziet enkel U10/U12: iemand aanduiden op een wedstrijd die hij
   // daarna niet terugvindt, is een garantie op verwarring.
   if (!rol.vanafU14 && w.cat_groep !== 'U10U12') {

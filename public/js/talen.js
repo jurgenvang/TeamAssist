@@ -1663,7 +1663,7 @@ Wissen we je in de app, dan wist ze ook dat account.|Si nous t'effaçons dans l'
 Wissen|Effacer|Delete
 woensdag|mercredi|Wednesday
 Wordt:|Devient :|Becomes:
-Youth Official, ook vanaf U14|Youth Official, aussi à partir des U14|Youth Official, also from U14
+Youth Official Plus|Youth Official Plus|Youth Official Plus
 Youth Official|Youth Official|Youth Official
 zaal niet beschikbaar|salle non disponible|venue not available
 zaal|salle|venue

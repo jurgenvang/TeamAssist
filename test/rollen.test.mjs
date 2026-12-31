@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROLRECHTEN } from '../src/lib/rechten.js';
+import { rolKort, rolNaam } from '../public/js/hulp.js';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const lijst = (bron, naam) => {
@@ -53,4 +54,12 @@ test('elke toekenbare rol heeft een gewone naam, een uitleg en een plaats in de 
   const html = lees('../public/index.html');
   for (const rol of toekenbaar) assert.ok(html.includes(`<option value="${rol}">${rolNaam(rol)}</option>`), rol);
   assert.deepEqual(lijst(lees('../public/js/schermen/personen.js'), 'ROLLEN'), Object.keys(ROLRECHTEN).sort());
+});
+
+test('wie ook vanaf U14 fluit, heet overal Youth Official Plus (0.99.2)', () => {
+  assert.equal(rolNaam('YOPLUS'), 'Youth Official Plus');
+  assert.equal(rolKort(['YOPLUS']), 'Youth Official Plus', 'de topbalk maakt geen verschil met een gewone Youth Official');
+  assert.equal(rolKort(['YO']), 'Youth Official');
+  assert.match(lees('../public/index.html'), /value="YOPLUS">Youth Official Plus</);
+  assert.match(lees('../public/handleiding.html'), /<b>Youth Official Plus<\/b>/);
 });

@@ -42,7 +42,7 @@ export function datum(waarde) {
 }
 
 const ROLNAMEN = {
-  ADMIN: 'Clubbeheerder', ITADM: 'IT-beheerder', ZAALADM: 'Zaalbeheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official, ook vanaf U14', BACKUP: 'Volledige backup',
+  ADMIN: 'Clubbeheerder', ITADM: 'IT-beheerder', ZAALADM: 'Zaalbeheerder', FINADM: 'Financieel beheerder', YOADM: 'Beheerder van de officials', YO: 'Youth Official', YOPLUS: 'Youth Official Plus', BACKUP: 'Volledige backup',
   COORD: 'Coördinator', COACH: 'Coach', PLOEGV: 'Ploegverantwoordelijke', SPELER: 'Speler', OUVO: 'Ouder of voogd',
 };
 /** Wat elke rol mag, in één zin: bij het geven van een rol (0.74.0). */
@@ -68,6 +68,6 @@ const ROLVOLGORDE = ['ADMIN', 'ITADM', 'ZAALADM', 'YOADM', 'FINADM', 'COORD', 'C
 export function rolKort(rollen = [], ploegen = []) {
   const op = [...new Set(rollen)].sort((a, b) => (ROLVOLGORDE.indexOf(a) + 1 || 99) - (ROLVOLGORDE.indexOf(b) + 1 || 99));
   if (!op.length) return !ploegen.length ? 'Lid' : ploegen.some((p) => p.speelt) ? 'Speler' : 'Ouder';
-  const kort = op[0] === 'YOPLUS' ? 'Youth Official' : rolNaam(op[0]);
+  const kort = rolNaam(op[0]);
   return op.length > 1 ? `${kort} +${op.length - 1}` : kort;
 }
