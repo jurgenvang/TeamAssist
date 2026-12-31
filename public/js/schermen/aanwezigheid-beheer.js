@@ -5,6 +5,7 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonHerinner } from './herinner.js';
+import { taakHtml } from '../iconen.js';
 import { dagTitel, kaart, wedstrijdblad, statusRegel, notaRegel, gaatNietDoor } from '../kaart.js';
 import { bevestig, vraagTekst } from '../vraag.js';
 import { koppelWisselschema, toonWisselschema } from './wisselschema.js';
@@ -290,7 +291,7 @@ async function toonTaken(soort, activiteitId) {
   el('taaklijf').innerHTML = uit.body.taken
     .map(
       (t) => `<tr>
-        <td>${veilig(t.taak_naam)}</td>
+        <td>${taakHtml(t.taak_naam)}</td>
         <td class="ploegen">${
           t.persoon_naam
             ? veilig(t.persoon_naam) +

@@ -412,3 +412,4 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een wedstrijd-GUID kan spaties bevatten**, ook tussen de reeks en de laatste twee tekens (korte reekscodes zoals ORRBAB). `PouleByGuid` met die spaties geeft `[]`, zonder ze de reeks (0.99.0).
 - **`skipWaiting()` is geen belofte.** Een nieuwe service worker kan toch blijven wachten tot de vorige klaar is. Stuur werk naar `waiting ?? active`, niet enkel naar `active` (0.99.0).
 - **Groene tests zeggen niet dat de app opent.** Een ontbrekende `import` in een scherm viel in geen enkele van de 1927 tests op, want die roepen de losse functies aan en niet `koppel…()`. Open na elke wijziging in `public/js` de app één keer in het nazicht (0.99.0).
+- **De reekscode van de bond zegt wat voor wedstrijd het is.** Na `BVBL`, seizoen en regio: `OR…` is oefen, `B` + regio is een beker, `IN…P…` een peanuts-event, de rest competitie (0.99.1).

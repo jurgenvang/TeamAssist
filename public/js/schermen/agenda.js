@@ -23,6 +23,7 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
+import { taakHtml } from '../iconen.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, notaRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
@@ -277,7 +278,7 @@ function samenloop(it, metNaam) {
 
 const isErbij = (it) => it.geselecteerd !== false && !it.uitgesloten;
 
-const taakBalk = (t, metNaam = false) => `<div class="wed-refs"><span class="ref-plaats gevuld${t.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${metNaam && !t.voor.ik ? `<span translate="no">${veilig(wieTekst(t.voor))}</span>: ` : ''}${veilig(t.taak_naam)}</span></div>`;
+const taakBalk = (t, metNaam = false) => `<div class="wed-refs"><span class="ref-plaats gevuld${t.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${metNaam && !t.voor.ik ? `<span translate="no">${veilig(wieTekst(t.voor))}</span>: ` : ''}${taakHtml(t.taak_naam)}</span></div>`;
 
 export function item(it, gezin) {
   const leden = it.leden ?? [it];
@@ -360,9 +361,9 @@ export function vrijeTakenHtml(it) {
   const eigen = it.taken ?? [];
   const klaar = (it.geregelde_taken ?? []).filter((t) => !eigen.some((e) => e.taak_naam === t.naam));
   if ((!vrij.length && !klaar.length && !eigen.length) || gaatNietDoor(it)) return '';
-  return `<div class="vrije-taken">${eigen.length ? `<div class="eigen-taken">${eigen.map((t) => taakBalk(t, true) + acties(t)).join('')}</div>` : ''}${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${veilig(t.naam)}: ${t.vrij ? 'nog niemand' : t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
+  return `<div class="vrije-taken">${eigen.length ? `<div class="eigen-taken">${eigen.map((t) => taakBalk(t, true) + acties(t)).join('')}</div>` : ''}${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${taakHtml(t.naam)}: ${t.vrij ? 'nog niemand' : t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
     ${vrij.length ? '<span class="klein">Nog iemand nodig voor:</span>' : ''}
-    ${vrij.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${veilig(t.naam)}</button>`).join('')}</div>`;
+    ${vrij.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${taakHtml(t.naam)}</button>`).join('')}</div>`;
 }
 
 /** Een regel per persoon. De termijn is voor iedereen dezelfde, en staat er dus één keer onder. */

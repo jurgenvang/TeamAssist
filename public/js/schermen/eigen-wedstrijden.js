@@ -29,7 +29,7 @@ export function eigenKaart(w, vandaag) {
     : w.in_lijst ? 'in de aanduidingslijst' : 'niet in de aanduidingslijst';
   return kaart({
     datum: w.datum, uur: w.begin, ploeg: w.naam_kort || w.ploeg_naam, tegenstander: w.tegenstander,
-    thuis: w.thuis === 1, locatie: w.locatie_tekst, toestand: w.datum < vandaag ? 'weg' : null,
+    thuis: w.thuis === 1, locatie: w.locatie_tekst, blad: null, toestand: w.datum < vandaag ? 'weg' : null,
     inhoud: lijstTekst ? `<p class="klein">${lijstTekst}</p>` : '',
     acties: `<div class="vast"><span class="vast-knoppen">
       <button type="button" class="stil" data-eigenwijzig="${w.id}">Wijzigen</button>

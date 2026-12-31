@@ -127,7 +127,7 @@ export function ledenHtml(html) {
 
 /** Waar leden, ouders, coaches en officials hun teksten vandaan krijgen. Het beheer blijft in het Nederlands. */
 export const LEDEN = {
-  scherm: ['afdruk', 'afspraak', 'antwoord-tekst', 'antwoord', 'api', 'app', 'contact', 'contactvelden', 'hulp', 'kaart', 'navigatie', 'officials-hulp', 'paneel', 'privacy-tekst', 'privacy', 'vraag',
+  scherm: ['afdruk', 'afspraak', 'antwoord-tekst', 'antwoord', 'api', 'app', 'contact', 'contactvelden', 'hulp', 'iconen', 'kaart', 'navigatie', 'officials-hulp', 'paneel', 'privacy-tekst', 'privacy', 'vraag',
     ...['aanduidingen', 'aanmelden', 'aanvullen', 'aanwezigheid-beheer', 'activiteiten', 'afwezig', 'agenda-weergave', 'agenda', 'agendalink', 'berichten', 'blijven', 'bondaccount', 'wisselschema', 'verloop', 'documenten', 'gezin',
       'herinner', 'lidkaart', 'meelezen', 'melden', 'meldingen', 'mijn-gegevens', 'mijn-ploegen', 'mijn-vergoeding', 'mijnclub', 'nota', 'officials-voorkeuren', 'offline', 'opkomst', 'ploeg-bericht', 'ploeg-spelers',
       'ploeg', 'ploegen', 'regio', 'rondleiding', 'sleutels', 'toestellen', 'toestemming', 'training-wijzigen', 'trainingen', 'vervoer', 'voorkeuren'].map((n) => `schermen/${n}`)].map((n) => `public/js/${n}.js`),

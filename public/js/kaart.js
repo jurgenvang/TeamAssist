@@ -15,6 +15,7 @@
 import { veilig } from './hulp.js';
 import { dagVan, maandLabel, forfaitTekst } from './officials-hulp.js';
 import { afspraakTekst } from './afspraak.js';
+import { typeIcoon, wedstrijdtype } from './iconen.js';
 
 export const SOORTEN = {
   training: 'Training',
@@ -30,6 +31,15 @@ export const kaartlink = (plaats) => `https://www.google.com/maps/search/?api=1&
 /** Een eigen wedstrijd (GUID 'HAND-…', 0.52.0) heeft geen wedstrijdblad bij de bond. */
 export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null : `https://vblweb.wisseq.eu/Home/MatchDetail?wedguid=${encodeURIComponent(guid)}`;
 
+/** De GUID uit de link van het blad: zo krijgt elke lijst het type, zonder nog een veld van de server. */
+function typeVan(k) {
+  if (!k.tegenstander) return null;
+  // null is een eigen wedstrijd: die heeft geen blad. Niets meegegeven is iets anders: dan weten we het niet.
+  if (k.blad === null) return 'eigen';
+  const guid = /[?&]wedguid=([^&]+)/.exec(k.blad ?? '')?.[1];
+  return guid ? wedstrijdtype(decodeURIComponent(guid)) : null;
+}
+
 /**
  * Eén kaart.
  *
@@ -43,7 +53,7 @@ export const wedstrijdblad = (guid) => String(guid).startsWith('HAND-') ? null :
  * @param {boolean|null} [k.thuis] true/false toont 'thuis'/'uit'; null of afwezig toont niets
  * @param {string} [k.cat]        categorie, als klein label
  * @param {string} [k.locatie]    zaal; met een kaartlink
- * @param {string} [k.blad]       URL van het wedstrijdblad
+ * @param {string|null} [k.blad]  URL van het wedstrijdblad, null bij een eigen wedstrijd; geeft ook het type
  * @param {string} [k.uitslag]
  * @param {boolean} [k.deel]      een knop om ploeg, uur en zaal door te sturen
  * @param {string} [k.forfait]    'thuis' | 'uit' | 'beide'
@@ -99,7 +109,7 @@ export function kaart(k) {
     <div class="wed-datum"><span class="dag">${d.dag}</span><span class="nr">${d.nr}</span>${k.uur ? `<span class="uur">${veilig(k.uur)}</span>` : ''}</div>
     <div class="wed-lijf">
       ${labels ? `<div class="wed-labels">${labels}</div>` : ''}
-      <div class="wed-ploegen">${ploegen}${uitslag ? ` <span class="uitslag">${veilig(uitslag)}</span>` : ''}${k.forfait ? `<span class="forfait-label">${veilig(forfaitTekst(k.forfait))}</span>` : ''}</div>
+      <div class="wed-ploegen">${typeIcoon(typeVan(k))}${ploegen}${uitslag ? ` <span class="uitslag">${veilig(uitslag)}</span>` : ''}${k.forfait ? `<span class="forfait-label">${veilig(forfaitTekst(k.forfait))}</span>` : ''}</div>
       ${meta ? `<div class="wed-meta">${meta}</div>` : ''}
       ${k.inhoud ?? ''}
       ${k.acties ?? ''}

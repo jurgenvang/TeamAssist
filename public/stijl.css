@@ -728,6 +728,14 @@ textarea {
 @media (prefers-color-scheme: dark) { [data-modus="systeem"] .soort-label, [data-modus="systeem"] .botsing { color: var(--inkt); } }
 .voor-label { background: var(--vlak); color: var(--gedempt); border: 1px solid var(--lijn); }
 .wed-ploegen { font-weight: 600; font-size: .97rem; overflow-wrap: anywhere; }
+/* Iconen (0.99.1): competitie valt niet op, want dat is het gewone; beker en oefen wel. */
+.icoon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+/* Het getal 24 moet leesbaar zijn, dus breder dan een tekening. */
+.icoon[data-breed] { width: 1.75em; height: 1.3em; vertical-align: -.3em; }
+button > .icoon, li > .icoon, td > .icoon, .ref-plaats > .icoon { margin-right: .4em; }
+.type-icoon { margin-right: .35em; color: var(--gedempt); }
+.type-icoon[data-type="beker"] { color: var(--amber-tekst); }
+.type-icoon[data-type="oefen"] { color: var(--blauw-tekst); }
 .wed-ploegen .tegen { color: var(--gedempt); font-weight: 400; }
 .wed-ploegen .uitslag { margin-left: .4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .forfait-label { display: inline-block; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;

@@ -190,6 +190,10 @@ db._sqlite.exec(`
   UPDATE personen SET tel_gsm = '0471 22 23 (werk)' WHERE id = 'yara';
   UPDATE personen SET lid_nr = '1' || substr('00000' || rowid * 7919, -5) WHERE id <> 'nul';
   UPDATE personen SET verborgen_tabs = '[]', donkere_modus = '${modus}' WHERE 1;
+  -- Als laatste, want hierboven heten ze nog M1: codes zoals de bond ze geeft, voor het icoon (0.99.1).
+  UPDATE wedstrijden SET wedstrijd_guid = 'BVBL26279140BVBG1208' || wedstrijd_guid WHERE wedstrijd_guid IN ('M1', 'M5');
+  UPDATE wedstrijden SET wedstrijd_guid = 'BVBL26271053OR000660' || wedstrijd_guid WHERE wedstrijd_guid = 'M3';
+  UPDATE wedstrijden SET wedstrijd_guid = 'BVBL26279170ING1231C' || wedstrijd_guid WHERE wedstrijd_guid NOT LIKE 'BVBL%' AND wedstrijd_guid NOT LIKE 'HAND-%';
 `);
 
 // ALS=<persoon> doorloopt aanmelden als (0.51.0): het keuzescherm, en dan alles

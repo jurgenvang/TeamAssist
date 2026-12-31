@@ -2081,4 +2081,9 @@ dat kan enkel voor jezelf of je kind|c'est possible uniquement pour toi-même ou
 dat kan enkel vanuit het huidige seizoen|c'est possible uniquement depuis la saison en cours|this is only possible from the current season
 antwoorden kan niet meer in de app; vraag het aan de club|il n'est plus possible de répondre dans l'app ; adresse-toi au club|answering in the app is no longer possible; ask the club
 die vraag is er niet voor deze persoon|cette question ne concerne pas cette personne|this question is not for this person
+Competitie|Championnat|League
+Beker|Coupe|Cup
+Oefenwedstrijd|Match amical|Friendly
+Oefenwedstrijd of toernooi|Match amical ou tournoi|Friendly or tournament
+seconden|secondes|seconds
 `;

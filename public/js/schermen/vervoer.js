@@ -6,6 +6,7 @@
 
 import { api } from '../api.js';
 import { veilig } from '../hulp.js';
+import { icoon } from '../iconen.js';
 import { bevestig } from '../vraag.js';
 
 const plaatsen = (n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`;
@@ -15,7 +16,7 @@ export function vervoerKnop(it) {
   if (!it.vervoer) return '';
   const { autos, vrij, geregeld } = it.vervoer;
   const stand = geregeld ? 'geregeld' : !autos ? 'nog niemand rijdt' : vrij ? `${plaatsen(vrij)} vrij` : 'alles bezet';
-  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" aria-expanded="false">Vervoer: ${stand}</button><div data-vervoervak hidden></div></div>`;
+  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" aria-expanded="false">${icoon('auto')}<span>Vervoer: ${stand}</span></button><div data-vervoervak hidden></div></div>`;
 }
 
 /** Zuiver, zodat het zonder browser te testen is. */

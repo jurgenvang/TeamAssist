@@ -433,8 +433,8 @@ test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders
   assert.deepEqual(await klaar('p-ouder2'), [[]]);
 
   const html = vrijeTakenHtml({ geregelde_taken: [{ wie: '<An>', naam: 'Tijdopnemer' }, { ik: true, naam: '24 seconden' }] });
-  assert.match(html, /Tijdopnemer: <b translate="no">&lt;An&gt;<\/b>/);
-  assert.match(html, /24 seconden: <b>jij<\/b>/);
+  assert.match(html, /Tijdopnemer<\/span>: <b translate="no">&lt;An&gt;<\/b>/);
+  assert.match(html, /24 <\/span>seconden<\/span>: <b>jij<\/b>/);
   assert.doesNotMatch(html, /Nog iemand nodig/);
   assert.equal(vrijeTakenHtml({ vrije_taken: [], geregelde_taken: [] }), '');
 });
@@ -509,10 +509,10 @@ test('dezelfde wedstrijd staat er één keer, met de taak en haar knoppen erop (
   const samen = metTaken(alles);
   assert.equal(samen.filter((i) => i.soort === 'taak').length, 0);
   const html = item(samen.find((i) => i.voor.ik), true);
-  assert.match(html, /TAAK<\/span>Tijdopnemer/);
+  assert.match(html, /TAAK<\/span><svg[^>]*>.*?<\/svg><span>Tijdopnemer/);
   assert.match(html, /data-taak-terug="1"/);
   assert.match(html, /Probleem melden/);
-  assert.match(html, /24 seconden: nog niemand/);
+  assert.match(html, /24 <\/span>seconden<\/span>: nog niemand/);
   assert.doesNotMatch(html, /Tijdopnemer: /);
   // Zonder de wedstrijd ernaast (gefilterd, of een andere ploeg) blijft het een eigen kaart.
   assert.equal(metTaken(alles.filter((i) => i.soort === 'taak')).length, 1);
