@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.100.0">
+<meta name="versie" content="0.101.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -85,7 +85,8 @@
     <img id="clublogo" class="topbalk-logo" alt="" hidden>
     <div class="topbalk-merk">
       <h1 class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></h1>
-      <div class="merk-club" id="clubnaam" translate="no"></div>
+      <!-- Het seizoen valt weg als er naast de clubnaam geen plaats is (S97, 0.101.0). -->
+      <div class="merk-club"><span id="clubnaam" translate="no"></span><span id="topbalkseizoen" class="merk-seizoen" hidden></span></div>
     </div>
     <div class="topbalk-ik" id="topbalkik" hidden>
       <button type="button" class="topbalk-ik-knop" id="naammenuknop" aria-haspopup="menu" aria-expanded="false">
@@ -981,8 +982,45 @@
       </details>
     </section>
 
+    <!-- Trainingen plannen (S96, 0.101.0) -->
+    <section id="tab-planning" translate="no" aria-label="Trainingen plannen" hidden>
+      <div class="planseizoenen" id="planseizoenen" role="group" aria-label="Welk seizoen plan je?"></div>
+      <div id="planmelding" class="melding" role="status" hidden></div>
+      <div id="planbalk" class="planbalk"></div>
+      <div id="plannazien" class="plannazien" hidden></div>
+      <div id="planwerk" class="planwerk">
+        <div class="planzij">
+          <div id="plankies" class="plankies" aria-live="polite"></div>
+          <div id="planploegen" class="planploegen"></div>
+          <!-- Bij de ploegen, want daar is ze altijd bereikbaar tijdens het slepen. -->
+          <div id="plandagen" class="plandagen" role="group" aria-label="Dag"></div>
+        </div>
+        <div class="planvlak">
+          <div id="plandagkoppen" class="plandagkoppen" aria-hidden="true"></div>
+          <div id="planraster" class="planraster"></div>
+          <div class="blokknoppen planonder">
+            <button type="button" class="stil" id="planleeg">Raster leegmaken</button>
+            <button type="button" class="stil" id="planherbegin" hidden></button>
+          </div>
+          <details id="plannodig">
+            <summary id="plannodigkop">Trainingen per week en duur</summary>
+            <p class="klein">Zo weet de app hoeveel blokjes elke ploeg krijgt, en hoelang een training duurt.</p>
+            <form>
+              <label class="veld">Voor alle ploegen <select id="planallesaantal" aria-label="Trainingen per week, alle ploegen"><option value="0">0 per week</option><option value="1">1 per week</option><option value="2" selected>2 per week</option><option value="3">3 per week</option><option value="4">4 per week</option><option value="5">5 per week</option><option value="6">6 per week</option><option value="7">7 per week</option></select></label>
+              <select id="planallesduur" aria-label="Duur, alle ploegen"><option value="45">45 min</option><option value="60">1 uur</option><option value="75">1 u 15</option><option value="90" selected>1 u 30</option><option value="105">1 u 45</option><option value="120">2 uur</option></select>
+              <button type="button" class="stil" id="planoveral">Overal invullen</button>
+            </form>
+            <table class="stapel">
+              <thead><tr><th>Ploeg</th><th>Aantal</th><th>Duur</th><th>Nu</th></tr></thead>
+              <tbody id="plannodiglijf"></tbody>
+            </table>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-zaalbeheer" translate="no" aria-label="Zaalbeheer" hidden>
-      <h2 class="beheerkop" data-recht="zalen.beheren">Zalen en uren</h2>
+      <h2 class="beheerkop" data-recht="zalen.beheren">Zalen en uren <span class="klein" data-seizoennaam></span></h2>
       <details open data-recht="zalen.beheren">
         <summary>Zalen</summary>
         <label class="veld zaalkiezer"><span>Toon</span> <select id="zaalfilter"></select></label>
@@ -1057,7 +1095,8 @@
         <div id="zaalsjabloonplan" class="melding" hidden></div>
       </details>
 
-      <h2 class="beheerkop" data-recht="trainingen.plannen">Trainingen</h2>
+      <h2 class="beheerkop" data-recht="trainingen.plannen">Trainingen <span class="klein" data-seizoennaam></span></h2>
+      <p class="klein" data-recht="trainingen.plannen">Welke ploeg wanneer in welke zaal traint, sleep je op een raster bij <b>Trainingen plannen</b>.</p>
       <!-- Vanaf welke dag elke ploeg traint (0.87.0) -->
       <details data-recht="trainingen.plannen">
         <summary>Begin van de trainingen</summary>

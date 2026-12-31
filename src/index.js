@@ -114,6 +114,7 @@ import {
   reeksenTonen, reeksAanmaken, reeksStoppen, reeksGenereren, trainingenTonen,
 } from './routes/admin/trainingsreeksen.js';
 import { reeksToekennen, reeksWeghalen } from './routes/admin/reekstoekennen.js';
+import { planTonen, planToepassen, planWijzigen } from './routes/admin/trainingsplan.js';
 import { vraagBeantwoorden, vragenTonen } from './routes/clubvragen.js';
 import { appMeldingenExtern, appMeldingenTonen, appMeldingZetten, meldingenVanMij, meldingMaken } from './routes/appmeldingen.js';
 import { trainingsstartTonen, trainingsstartBewaren } from './routes/admin/trainingsstart.js';
@@ -508,6 +509,10 @@ export const ROUTES = [
   // Vanuit Zaalbeheer: een ploeg op een blok, naar een ander of eraf (S38, 0.89.0).
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/toekennen', recht: 'trainingen.plannen', doe: reeksToekennen },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/weghalen', recht: 'trainingen.plannen', doe: reeksWeghalen },
+  // Alle trainingen op een raster (S96, 0.101.0).
+  { methode: 'GET', pad: '/api/admin/trainingsplan', recht: 'trainingen.plannen', doe: planTonen },
+  { methode: 'POST', pad: '/api/admin/trainingsplan', recht: 'trainingen.plannen', doe: planWijzigen },
+  { methode: 'POST', pad: '/api/admin/trainingsplan/toepassen', recht: 'trainingen.plannen', doe: planToepassen },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/stoppen', recht: 'trainingen.plannen', doe: reeksStoppen },
   {
     methode: 'POST',

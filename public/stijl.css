@@ -125,7 +125,12 @@
   .versie:empty { display: none; }
   .merk-club { font-size: .72rem; opacity: .7; letter-spacing: .01em; }
   /* Komt van de databank van de club. De regel houdt haar plaats, anders verspringt alles eronder. */
-  .merk-club:empty::before { content: '\00a0'; }
+  #clubnaam:empty::before { content: '\00a0'; }
+  /* Eén regel: past het seizoen er niet meer naast, dan valt het op de tweede en is het weg (S97). */
+  .merk-club { display: flex; flex-wrap: wrap; height: 1.6em; overflow: hidden; }
+  #clubnaam { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .merk-seizoen { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .merk-seizoen::before { content: '\00a0·\00a0'; }
 
   /* De naam is zelf de menuknop: je eigen naam is de plek waar mensen hun
      eigen dingen verwachten. Het pijltje zegt dat er iets openklapt. */
@@ -285,7 +290,9 @@
     border-radius: var(--radius);
     padding: .1rem .5rem;
     font-size: .82rem;
-    white-space: nowrap;
+    /* Een blok met drie terreinen heeft veel vrije uren: op een telefoon breekt dat af (0.101.0). */
+    max-width: 100%;
+    box-sizing: border-box;
   }
   /* Bij één gekozen zaal is een blokje zelf de knop (0.61.0): groot genoeg voor
      een duim, en de kleur van het blokje blijft zichtbaar. */
@@ -1562,3 +1569,91 @@ button.kruisje { width: 44px; min-height: 44px; margin: -14px -12px; padding: 0;
 .zaal-kop .veld-rij { margin-left: auto; }
 .zaal-kop .veld-rij + button { margin-left: 0; }
 .veld-rij select { width: auto; margin: 0; }
+
+/* Trainingen plannen (S96, 0.101.0): links de ploegen die nog een plaats moeten krijgen, rechts het
+   raster met de zalen onder elkaar en de dagen naast elkaar. Op een telefoon één dag tegelijk, met de
+   ploegen in een strook bovenaan die blijft staan. */
+.planseizoenen { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; }
+.planseizoen { flex: 1 1 9rem; margin: 0; min-height: 44px; background: var(--achtergrond); color: var(--inkt); border: 1px solid var(--lijn); }
+.planseizoen span { font-size: .8rem; opacity: .85; }
+.planseizoen[aria-pressed="true"] { background: var(--blauw); border-color: var(--blauw); color: #fff; }
+.voorbereiding .planseizoen[aria-pressed="true"] { background: var(--paars); border-color: var(--paars); }
+.planbalk { position: sticky; top: var(--boven, 5rem); z-index: 12; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .55rem .8rem; margin: 0 0 .8rem;
+  border-left: 4px solid var(--blauw); border-radius: var(--radius); background: var(--blauw-zacht); color: var(--blauw-tekst); font-size: .9rem; }
+.planbalk p { flex: 1 1 14rem; max-width: none; margin: 0; }
+.planbalk button { margin: 0; }
+.voorbereiding .planbalk { border-left-color: var(--paars); background: var(--paars-zacht); color: var(--paars-tekst); }
+.bezig .planwerk { opacity: .6; pointer-events: none; }
+.plankies { min-height: 4.2rem; font-size: .9rem; }
+.plankies p { margin: 0 0 .4rem; }
+.plankies form { margin: 0; }
+.plankies .blokknoppen { margin: 0 0 .4rem; }
+.plankies .blokknoppen button { min-height: 40px; padding: .25rem .7rem; font-size: .85rem; }
+.planploegen h3 { margin: .2rem 0 .3rem; font-size: 1rem; }
+.planrij, .planblok ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.planploeg { margin: 0; min-height: 44px; padding: .25rem .6rem; border: 1px solid var(--lijn); border-left: 4px solid var(--blauw); border-radius: var(--radius); background: var(--kaart); color: var(--inkt);
+  text-align: left; line-height: 1.25; cursor: grab; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.planploeg span, .planploeg i { display: block; font-size: .76rem; color: var(--gedempt); font-style: normal; font-weight: 400; }
+.planploeg i { color: var(--amber-tekst); }
+.planploeg.anders { border-left-color: var(--amber); background: var(--amber-zacht); }
+.planploeg.mis { border-left-color: var(--rood); }
+.planploeg[aria-pressed="true"] { outline: 3px solid var(--blauw); outline-offset: 1px; }
+.planploeg.opgenomen { opacity: .35; }
+.planploeg.vers { animation: planvers 1.6s ease-out; }
+@keyframes planvers { from { box-shadow: 0 0 0 4px var(--groen); } to { box-shadow: 0 0 0 0 transparent; } }
+.planspook { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / .3); opacity: .95; }
+.sleept, .sleept * { cursor: grabbing !important; }
+.planraster { display: grid; gap: .5rem; }
+.planzaal { margin: .7rem 0 0; font-size: 1rem; border-top: 1px solid var(--lijn); padding-top: .6rem; }
+.plandag { display: grid; gap: .5rem; align-content: start; min-width: 0; }
+.planblok { padding: .45rem; border: 1px dashed var(--lijn); border-radius: var(--radius); background: var(--vlak); min-width: 0; }
+.planblok.volzet { border-style: solid; }
+.planblok.tevol { border: 2px solid var(--rood); }
+.planblok.tevol .planvrij { color: var(--rood-tekst); font-weight: 700; }
+.planblok-kop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; margin-bottom: .3rem; font-size: .85rem; }
+.planblok-kop span { font-size: .76rem; color: var(--gedempt); }
+.planblok-kop .alslink { margin: 0 0 0 auto; min-height: 32px; font-size: .78rem; }
+.planvrij { margin: .3rem 0 0; font-size: .76rem; color: var(--gedempt); }
+.planhier { width: 100%; margin: .35rem 0 0; min-height: 40px; padding: .2rem .3rem; font-size: .85rem; background: var(--blauw-zacht); border: 1px solid var(--blauw); color: var(--blauw-tekst); }
+.kiest .planblok { cursor: pointer; border-color: var(--blauw); }
+.planblok.erop, .planploegen.erop { outline: 3px solid var(--groen); outline-offset: 1px; background: var(--groen-zacht); }
+.plandag .planerbij { justify-self: start; margin: 0; min-height: 32px; font-size: .8rem; }
+.plandagen { display: flex; gap: .3rem; margin: .4rem 0 0; }
+.plandagen button { flex: 1 1 0; margin: 0; min-height: 44px; padding: 0; background: var(--achtergrond); color: var(--inkt); border: 1px solid var(--lijn); }
+.plandagen button[aria-pressed="true"] { background: var(--blauw); border-color: var(--blauw); color: #fff; }
+.plandagen button.erop { outline: 3px solid var(--groen); }
+.planonder { margin: 1.2rem 0; }
+.planregels .klein { margin-left: .3rem; }
+.plannazien .let { background: var(--amber-zacht); color: var(--amber-tekst); }
+#planvan { width: auto; }
+#plannodig form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#plannodig form > * { margin: 0; }
+.plandagkoppen { display: none; }
+/* Een telefoon op zijn kant: te weinig hoogte om iets te laten staan. */
+@media (max-height: 30rem) { #tab-planning .planzij, #tab-planning .planbalk { position: static; } }
+@media (max-width: 59.99rem) {
+  .plandag:not(.nu), .planzaal:not(.nu) { display: none; }
+  .planzij { position: sticky; top: var(--boven, 5rem); z-index: 11; margin: 0 -1.25rem .6rem; padding: .5rem 1.25rem; background: var(--achtergrond); border-bottom: 1px solid var(--lijn); }
+  .planbalk { position: static; }
+  .planseizoen span { display: block; }
+  /* De balk met het seizoen schuift hier weg; de strook met de ploegen draagt dan de naam en de kleur. */
+  .planzij { border-top: 3px solid var(--blauw); }
+  .voorbereiding .planzij { border-top-color: var(--paars); }
+  .plankies { min-height: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; }
+  .plankies p { margin: 0; }
+  .planrij { flex-wrap: nowrap; overflow-x: auto; padding: 4px 4px 6px; margin: 0 -4px; }
+  .planrij li { flex: none; }
+  .planploegen > p:last-child:not(:only-child) { display: none; }
+}
+@media (min-width: 60rem) {
+  .planwerk:not([hidden]) { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0 1.2rem; align-items: start; }
+  .planbalk { min-height: 3.7rem; box-sizing: border-box; }
+  .planzij { position: sticky; top: calc(var(--boven, 5rem) + 3.9rem); max-height: calc(100vh - var(--boven, 5rem) - 4.8rem); overflow-y: auto; padding: 4px; }
+  .planrij .planploeg, .planrij li { width: 100%; }
+  .plandagen { display: none; }
+  .planraster, .plandagkoppen { display: grid; gap: .5rem; grid-template-columns: repeat(var(--dagen, 5), minmax(0, 1fr)); }
+  .plandagkoppen { position: sticky; top: calc(var(--boven, 5rem) + 3.7rem); z-index: 10; padding: .4rem 0; background: var(--achtergrond); font-weight: 700; font-size: .85rem; text-transform: capitalize; }
+  .planzaal, .planform { grid-column: 1 / -1; }
+  .planblok ul { display: grid; }
+  .planblok .planploeg { width: 100%; padding: .25rem .4rem; }
+}

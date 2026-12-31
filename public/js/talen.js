@@ -2102,4 +2102,6 @@ fluiten om {}|siffler à {}|officiating at {}
 training om {}|entraînement à {}|practice at {}
 wedstrijd om {}|match à {}|game at {}
 taak om {}|tâche à {}|task at {}
+Trainingen plannen|Planifier les entraînements|Plan practices
+seizoen {}|saison {}|season {}
 `;

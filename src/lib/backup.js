@@ -23,6 +23,7 @@ export const CLUBTABELLEN = {
   coach_tarieven: {},
   periodes: {},
   trainingsreeksen: {},
+  trainingsplannen: {},
   trainingen: { opmerking: 'vrije tekst, daar kan een naam in staan' },
   wedstrijden: {},
   officials_categorieen: {},

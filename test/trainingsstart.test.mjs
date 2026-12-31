@@ -145,7 +145,8 @@ test('het scherm zegt per ploeg wat er gebeurt', () => {
 test('migratie-0.87.0.sql geeft het schema van nu, en een tweede keer faalt', () => {
   const maak = (sql) => { const db = new DatabaseSync(':memory:'); db.exec(sql); return db; };
   const vorm = (db) => db.prepare(`PRAGMA table_info(teams)`).all().map((k) => `${k.name} ${k.type} ${k.notnull} ${k.dflt_value}`);
-  const nieuw = lees('schema.sql');
+  // Wat na 0.87.0 kwam, hoort niet bij deze stap.
+  const nieuw = lees('schema.sql').replace(/^\s*(trainingen_per_week|training_minuten) [^\n]*\n/gm, '');
   const db = maak(nieuw.replace(/^\s*trainingen_vanaf [^\n]*\n/m, ''));
   assert.notDeepEqual(vorm(db), vorm(maak(nieuw)));
   db.exec(lees('migratie-0.87.0.sql'));

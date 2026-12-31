@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.100.0-8b49190e';
+const SET = 'toestel-0.101.0-a40f329a';
 const BESTANDEN = {
- "/": "5865b6e3a34a8b0b",
+ "/": "d51dd48a91ff0ada",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "dce9a17d96514d8c",
- "/js/app.js": "3c7d6df97456404e",
+ "/js/app.js": "e0f3d735059dc813",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
@@ -46,7 +46,7 @@ const BESTANDEN = {
  "/js/iconen.js": "db7b1fbf9145ab0a",
  "/js/kaart.js": "07b782458060a50f",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
- "/js/navigatie.js": "292c166c6ff331c9",
+ "/js/navigatie.js": "a8413ad1e46d9d08",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
  "/js/offline.js": "c88ecfbd24df1865",
  "/js/paneel.js": "8fa51edd5a22bfef",
@@ -119,7 +119,7 @@ const BESTANDEN = {
  "/js/schermen/rollen.js": "51b383465d2b12b3",
  "/js/schermen/rondleiding.js": "fd681b6e11b1ef4f",
  "/js/schermen/samenvoegen.js": "d74b18cf182a53c4",
- "/js/schermen/seizoen.js": "df12f386e409e3da",
+ "/js/schermen/seizoen.js": "f5fb91db8d30eea3",
  "/js/schermen/sleutels.js": "e4a2c5cd94b1818f",
  "/js/schermen/testgegevens.js": "bb45d85420ebb705",
  "/js/schermen/testrol.js": "5e1a654f5f15861e",
@@ -128,6 +128,7 @@ const BESTANDEN = {
  "/js/schermen/toestemming.js": "702f65374d61dc76",
  "/js/schermen/training-wijzigen.js": "62f7e007131b4ae7",
  "/js/schermen/trainingen.js": "1531c4fbe75f62be",
+ "/js/schermen/trainingsplan.js": "d3ea55ad6f3be5eb",
  "/js/schermen/trainingsstart.js": "8979fe47f6114b6d",
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "5b85d9433b5f8d0b",
@@ -143,7 +144,7 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "728b3d75bceae746",
+ "/js/talen.js": "fecb674cb6edcee7",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",
@@ -151,9 +152,9 @@ const BESTANDEN = {
  "/js/vraag.js": "59d87d0c9853a0cb",
  "/js/wedstrijden-tekst.js": "c85b51983c83839b",
  "/js/wedstrijden.js": "c66624d5964392ec",
- "/js/werk.js": "d300cc4bbf1c337d",
+ "/js/werk.js": "36a297c4ea8e37f9",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "26ad1fe33a65d018"
+ "/stijl.css": "e5804555903d5903"
 };
 // bestanden:einde
 

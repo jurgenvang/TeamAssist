@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS trainingsplannen;
 DROP TABLE IF EXISTS blijfantwoorden;
 DROP TABLE IF EXISTS blijfvragen;
 DROP TABLE IF EXISTS clubvragen;
@@ -227,6 +228,8 @@ CREATE TABLE teams (
   herinnering_opgave INTEGER NOT NULL DEFAULT 0 CHECK (herinnering_opgave IN (0, 1)),
   afspraak_minuten INTEGER NOT NULL DEFAULT 45 CHECK (afspraak_minuten BETWEEN 0 AND 180),
   trainingen_vanaf TEXT,
+  trainingen_per_week INTEGER NOT NULL DEFAULT 2 CHECK (trainingen_per_week BETWEEN 0 AND 7),
+  training_minuten INTEGER NOT NULL DEFAULT 90 CHECK (training_minuten BETWEEN 30 AND 240),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -1146,3 +1149,10 @@ CREATE TABLE blijfantwoorden (
 );
 
 CREATE INDEX idx_blijfantwoorden_persoon ON blijfantwoorden (persoon_id);
+
+CREATE TABLE trainingsplannen (
+  seizoen   TEXT PRIMARY KEY,
+  inhoud    TEXT NOT NULL CHECK (json_valid(inhoud)),
+  versie    INTEGER NOT NULL DEFAULT 1,
+  gewijzigd TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -23,7 +23,7 @@ export const alsUur = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${S
 export const eindeWedstrijd = (begin) => alsUur(Math.min(minuten(begin) + WEDSTRIJD_DUUR, 23 * 60 + 59));
 
 /** Hoeveel van deze reeksen samen lopen: een van september en een van januari delen een terrein. */
-function samen(lijst) {
+export function samen(lijst) {
   if (!lijst.some((x) => x.van && x.tot)) return lijst.length;
   return Math.max(0, ...lijst.map((i) => lijst.filter((j) => j.van <= i.van && j.tot >= i.van).length));
 }

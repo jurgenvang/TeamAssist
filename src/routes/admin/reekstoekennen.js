@@ -12,6 +12,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { brusselDatum, dagTekst, isDatum, plusDagen } from '../../lib/klok.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { verhuis, watVervalt } from '../../lib/reekswissel.js';
 import { genereerTrainingen } from '../../lib/trainingsgenerator.js';
 import { ZAAL_TERREINEN, alsUur, minuten, terreinstand } from '../../lib/zaalgebruik.js';
 import { contextVoorReeks, grenzenVanSeizoen } from './trainingsreeksen.js';
@@ -41,9 +42,7 @@ const reeksTekst = (r) => `${DAG[r.weekdag]} ${r.begin}-${r.einde}, ${r.zaal ?? 
  * antwoord verdwijnt een training; wie al antwoordde, hoort te zien dat ze niet doorgaat.
  */
 function stopReeks(db, reeks, vanaf, trainingen, reden) {
-  const weg = trainingen.filter((t) => !t.handmatig_gewijzigd);
-  const wissen = weg.filter((t) => !t.antwoorden);
-  const afgelasten = weg.filter((t) => t.antwoorden && t.status !== 'afgelast');
+  const { wissen, afgelasten, behouden } = watVervalt(trainingen);
   const opdrachten = [
     vanaf <= reeks.van
       ? db.prepare(`UPDATE trainingsreeksen SET actief = 0 WHERE id = ?`).bind(reeks.id)
@@ -57,7 +56,7 @@ function stopReeks(db, reeks, vanaf, trainingen, reden) {
     );
   }
   if (afgelasten.length) opdrachten.push(db.prepare(`UPDATE trainingen SET status = 'afgelast', opmerking = ? WHERE id IN (SELECT value FROM json_each(?))`).bind(reden, ids(afgelasten)));
-  return { opdrachten, vervallen: wissen.length, afgelast: afgelasten.length, behouden: trainingen.length - weg.length };
+  return { opdrachten, vervallen: wissen.length, afgelast: afgelasten.length, behouden };
 }
 
 /**
@@ -108,15 +107,9 @@ export async function reeksToekennen(ctx) {
   const blokken = await alle(db, `SELECT *, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ?`, blok.zaal_id, seizoen.code);
   const stand = terreinstand(venster, zelfdeDag(blok, blokken), anderen);
 
-  // Traint de ploeg al op die dag van de week, dan verhuist de training zelf mee, met de antwoorden.
   const bestaand = oud ? await trainingenVanaf(db, oud, van) : [];
-  const opDag = new Map(bestaand.map((t) => [t.datum, t]));
-  const mee = plan.nieuw.filter((t) => opDag.has(t.datum));
-  const verzet = mee.filter((t) => opDag.get(t.datum).handmatig_gewijzigd);
-  const verhuist = mee.filter((t) => !opDag.get(t.datum).handmatig_gewijzigd).map((t) => ({ ...t, id: opDag.get(t.datum).id }));
-  const erbij = plan.nieuw.filter((t) => !opDag.has(t.datum));
-  const blijftBij = new Set(verhuist.map((t) => t.id));
-  const einde1 = oud ? stopReeks(db, oud, van, bestaand.filter((t) => !blijftBij.has(t.id)), `${ploeg.naam} traint vanaf ${dagTekst(van)} op een ander uur.`) : null;
+  const { verzet, verhuist, erbij, over } = verhuis(plan.nieuw, bestaand);
+  const einde1 = oud ? stopReeks(db, oud, van, over, `${ploeg.naam} traint vanaf ${dagTekst(van)} op een ander uur.`) : null;
 
   const antwoord = {
     ploeg: ploeg.naam, zaal: blok.zaal, weekdag: blok.weekdag, begin, einde, van, tot,

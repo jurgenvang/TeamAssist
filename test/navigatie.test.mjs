@@ -21,7 +21,7 @@ const { GROEPEN, TABBLADEN, zichtbareTabbladen, tabbalkTabbladen, groepenVan } =
 
 // { fluiten: ['aanduidingen', …], … }, zoals het op het scherm staat.
 const indeling = (rechten, extra) => Object.fromEntries(groepenVan(tabbalkTabbladen(rechten, extra)).map((g) => [g.id, g.tabs.map((t) => t.id)]));
-const BEHEER = ['berichtenbeheer', 'wedstrijdbeheer', 'logboek', 'personen', 'rollen', 'vergoedingen', 'cijfers', 'configuratie', 'zaalbeheer'];
+const BEHEER = ['berichtenbeheer', 'wedstrijdbeheer', 'logboek', 'personen', 'rollen', 'vergoedingen', 'cijfers', 'configuratie', 'zaalbeheer', 'planning'];
 
 const J16 = 'BVBL1125J16  2';
 

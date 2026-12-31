@@ -6,6 +6,7 @@
 --
 -- De volgorde van de DROP's is omgekeerd aan die van de foreign keys.
 
+DROP TABLE IF EXISTS trainingsplannen;
 DROP TABLE IF EXISTS blijfantwoorden;
 DROP TABLE IF EXISTS blijfvragen;
 DROP TABLE IF EXISTS clubvragen;
@@ -343,6 +344,10 @@ CREATE TABLE teams (
   -- Vanaf welke dag de ploeg dit seizoen traint (0.87.0), 'jjjj-mm-dd'. NULL: niet
   -- gekozen, dan zegt de vroegste reeks het.
   trainingen_vanaf TEXT,
+  -- Hoe vaak de ploeg per week traint, en hoelang (S96, 0.101.0). Enkel voor het plannen
+  -- van de trainingen: ze zeggen hoeveel blokjes er nog te plaatsen zijn, en hoe groot.
+  trainingen_per_week INTEGER NOT NULL DEFAULT 2 CHECK (trainingen_per_week BETWEEN 0 AND 7),
+  training_minuten INTEGER NOT NULL DEFAULT 90 CHECK (training_minuten BETWEEN 30 AND 240),
   PRIMARY KEY (guid, seizoen),
   FOREIGN KEY (seizoen) REFERENCES seizoenen (code)
 );
@@ -1700,3 +1705,17 @@ CREATE TABLE blijfantwoorden (
 );
 
 CREATE INDEX idx_blijfantwoorden_persoon ON blijfantwoorden (persoon_id);
+
+-- ---------------------------------------------------------------------------
+-- Trainingen plannen (S96, 0.101.0)
+-- ---------------------------------------------------------------------------
+-- Het ontwerp van een seizoen, tot het toegepast is. Voor dit seizoen enkel wat anders is dan
+-- nu; voor volgend seizoen, dat nog niet bestaat, ook de zaaluren en wat elke ploeg nodig heeft.
+-- Daarom geen verwijzing naar seizoenen. `versie` telt elke wijziging: wie toepast, past toe
+-- wat hij zag, ook als er iemand anders mee plant.
+CREATE TABLE trainingsplannen (
+  seizoen   TEXT PRIMARY KEY,
+  inhoud    TEXT NOT NULL CHECK (json_valid(inhoud)),
+  versie    INTEGER NOT NULL DEFAULT 1,
+  gewijzigd TEXT NOT NULL DEFAULT (datetime('now'))
+);

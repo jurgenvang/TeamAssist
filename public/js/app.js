@@ -100,6 +100,10 @@ function toonApp(gegevens) {
 
   el('emailadres').textContent = gegevens.persoon.email ? `Aangemeld met ${gegevens.persoon.email}` : '';
   el('seizoenregel').textContent = `Seizoen ${gegevens.seizoen.naam}`;
+  // Voor iedereen in de balk, en bij de zaaluren, die per seizoen gelden (S97, 0.101.0).
+  el('topbalkseizoen').textContent = gegevens.seizoen.naam;
+  el('topbalkseizoen').hidden = false;
+  for (const plek of document.querySelectorAll('[data-seizoennaam]')) plek.textContent = `seizoen ${gegevens.seizoen.naam}`;
 
   const rollen = gegevens.rollen ?? [];
   el('rollenlijst').innerHTML = rollen.map((r) => `<li>${veilig(rolNaam(r))}</li>`).join('');

@@ -17,7 +17,7 @@ export function seizoenStappen({ stand: s }) {
     { klaar: s.leden, tekst: 'Spelers en staf ophalen', waar: 'Ploegen', extra: s.leden ? '' : 'pas als de bond de nieuwe ploegen kent' },
     { klaar: s.vakanties, tekst: 'Schoolvakanties ophalen', waar: 'Zaalbeheer' },
     { klaar: s.zaaluren, tekst: 'Zalen en hun uren', waar: 'Zaalbeheer' },
-    { klaar: s.gevolgd > 0 && !s.zonder_training, tekst: 'Trainingen', waar: 'Zaalbeheer en Ploegen', extra: s.zonder_training ? `${aantal(s.zonder_training, 'ploeg', 'ploegen')} zonder training` : '' },
+    { klaar: s.gevolgd > 0 && !s.zonder_training, tekst: 'Trainingen', waar: 'Trainingen plannen', extra: s.zonder_training ? `${aantal(s.zonder_training, 'ploeg', 'ploegen')} zonder training` : '' },
     { klaar: s.gevolgd > 0 && !s.zonder_coach, tekst: 'Coaches', waar: 'Personen', extra: s.zonder_coach ? `${aantal(s.zonder_coach, 'ploeg', 'ploegen')} zonder coach` : '' },
   ];
 }
@@ -26,7 +26,7 @@ const keuze = (naam, tekst, uitleg, aan) =>
   `<label class="vinkje"><input type="checkbox" data-mee="${naam}"${aan ? ' checked' : ''}><span>${tekst}<br><span class="klein">${uitleg}</span></span></label>`;
 
 export function seizoenHtml(uit) {
-  const { huidig, volgend, vorig, mee, nog } = uit;
+  const { huidig, volgend, vorig, mee, nog, planning: plan } = uit;
   const stappen = seizoenStappen(uit).map((s) =>
     `<li>${s.klaar ? '✓' : '○'} ${s.klaar ? veilig(s.tekst) : `<b>${veilig(s.tekst)}</b>`}<span class="klein"> ` +
     `${s.klaar ? 'klaar' : `nog te doen, bij ${veilig(s.waar)}`}${s.extra ? ` · ${veilig(s.extra)}` : ''}</span></li>`).join('');
@@ -44,9 +44,11 @@ export function seizoenHtml(uit) {
       `<h3>Seizoen ${veilig(volgend.naam)} starten</h3>${verdwijnt}` +
       `<p>${aantal(mee.ploegen, 'ploeg komt', 'ploegen komen')} altijd mee, met hun instellingen. Spelers niet: die haal je op bij de bond` +
       `${mee.spelers_club ? `. ${aantal(mee.spelers_club, 'speler die', 'spelers die')} de club zelf toevoegde, voeg je opnieuw toe` : ''}.</p><p>Kies wat er nog meekomt:</p>` +
-      keuze('zaaluren', `Zaaluren (${mee.zaaluren})`, 'Wanneer de club welke zaal heeft.', true) +
+      keuze('zaaluren', `Zaaluren (${plan ? plan.zaaluren : mee.zaaluren})`, `Wanneer de club welke zaal heeft${plan ? ', zoals je het voor volgend seizoen plande' : ''}.`, true) +
       keuze('coordinatoren', `Coördinatoren (${mee.coordinatoren})`, 'Zij zien dan meteen dezelfde ploegen.', true) +
-      keuze('trainingsuren', `Trainingsuren (${mee.trainingsuren})`, 'De vaste uren per ploeg, een jaar later. De trainingen zelf maak je daarna per ploeg aan.', false) +
+      (plan?.trainingen
+        ? `<p class="melding">Je plande al ${aantal(plan.trainingen, 'training', 'trainingen')} voor ${veilig(volgend.naam)}. Die blijven klaarstaan. Pas ze na de start toe bij Trainingen plannen.</p>${plan.elders ? keuze('trainingsuren', `Trainingsuren buiten de zalen (${plan.elders})`, 'De vaste uren op een andere plaats, een jaar later.', true) : ''}`
+        : keuze('trainingsuren', `Trainingsuren (${mee.trainingsuren})`, 'De vaste uren per ploeg, een jaar later. De trainingen zelf maak je daarna per ploeg aan.', false)) +
       keuze('begeleiding', `Coaches en ploegverantwoordelijken die de club zelf aanduidde (${mee.begeleiding})`, 'Zij krijgen toegang tot de gegevens van de nieuwe spelers in die ploeg. Coaches van de bond komen vanzelf.', false);
   }
   const knop = uit.mag_starten ? `<button type="button" id="seizoenstart">Seizoen ${veilig(volgend.naam)} starten</button>` : '';

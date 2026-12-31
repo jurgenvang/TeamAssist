@@ -24,6 +24,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.100.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
+**Voor 0.101.0**
+- `migratie-0.101.0.sql` uitvoeren in D1 (`teamassist`), daarna `schema-controle.sql`: bovenaan hoort `ALLES OK`. Dan pas naar `main`.
+
 **Vóór de leden uitgenodigd worden (M14)**
 - **M2** proefperiode met twee ploegen. Jurgen, 31 december 2026: 'Nog niet'.
 - **M16** `leuvenbears.clubassist.org` toevoegen bij Cloudflare en als adres van de app kiezen (README, *De app naar een ander adres*).
@@ -66,6 +69,23 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 ### Planning
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
+
+### Gebouwd in 0.101.0 (S96 en S97) — 31 december 2026
+Gevraagd door Jurgen. Met SQL (`migratie-0.101.0.sql`: twee kolommen bij `teams`, één tabel).
+- **S96** *Trainingen plannen* onder Beheer: een raster met alle zaalblokken, en blokjes van de ploegen die je erop sleept. Per ploeg een aantal trainingen per week (standaard twee) en een duur
+  (standaard 90 minuten). Beslist door Jurgen:
+  - de training begint op het eerste vrije uur in het blok; het uur is daarna aan te passen;
+  - alles samen toepassen, na een overzicht van wat er verandert. Het ontwerp staat in de databank, zodat verschillende beheerders eraan werken;
+  - ook voor volgend seizoen, nog voor dat gestart is;
+  - de bestaande zaalblokken en trainingen staan er al bij het openen. Voor volgend seizoen vertrekt het van die van nu;
+  - het moet altijd duidelijk zijn welk seizoen je aan het invullen bent.
+  Besluiten bij het bouwen: een volzet blok is een waarschuwing en geen weigering, zoals bij *Ploeg toekennen*; er vertrekt geen bericht; naast slepen kan je ook tikken (ploeg, dan blok); het ontwerp
+  bewaart enkel wat anders is dan nu, zodat een wijziging elders er gewoon in verschijnt; de zaaluren van volgend seizoen zijn in de wizard aan te passen en komen mee als dat seizoen start.
+  Slepen op een telefoon begint na een kwart seconde drukken, want anders kan je er niet scrollen; blijf je boven een dagknop hangen, dan toont het raster die dag. Toepassen telt maar één keer, ook als
+  twee beheerders het tegelijk doen. Bij het starten van het seizoen komen de zaaluren uit de planning; de trainingen pas je daarna toe, en een ploeg die de bond nog niet kende, vindt haar plaats terug
+  op naam. Een vaste training buiten de zalen staat niet op het raster en komt zoals vroeger mee.
+- **S97** het seizoen staat voor iedereen in de kopbalk, naast de club. Gemeten: het past vanaf 390 pixels, en valt op een smaller scherm weg. Ook in de titel bij *Zaalbeheer*.
+- Onderweg gevonden: bij *Zaalbeheer* schoof de pagina op een telefoon opzij zodra een blok met veel terreinen meerdere ploegen had. Hersteld.
 
 ### Gebouwd in 0.100.0 (S89 tot S95) — 31 december 2026
 Alles gevraagd door Jurgen. Met SQL (`migratie-0.100.0.sql`, één kolom).
@@ -735,6 +755,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.101.0 | Klaar voor `main`. S96 en S97, gevraagd door Jurgen (31 december 2026): *Trainingen plannen*, een raster met alle zaalblokken waar je de ploegen op sleept, voor dit seizoen en het volgende, en het seizoen in de kopbalk. Details bij *Gebouwd in 0.101.0*. SQL: `migratie-0.101.0.sql`. 1987 tests. |
 | 0.100.0 | Staat op `main`. S89 tot S95, gevraagd door Jurgen (31 december 2026): terreinen per zaal, meldingen waar je bezig bent, een korte samenvatting bij het vervoer, een tablet als icoon, alle schermen nagekeken, en één breedte op een computer. Details bij *Gebouwd in 0.100.0*. SQL: `migratie-0.100.0.sql`. |
 | 0.99.3 | Staat op `main`. S88, gevraagd door Jurgen (31 december 2026). Op de kaart van een wedstrijd staan de taken en het vervoer elk in een eigen, even breed vak, in vaste volgorde (`takenHtml` in `agenda.js`). Doet iemand de taak, dan enkel het icoon met de naam; de taak zelf blijft er voor een schermlezer. Geldt ook voor het vervoer. *Ploegafgevaardigde* wordt *Ploegafg.* waar er weinig plaats is. Ook in deze versie: de documentatie nagekeken, en verzonnen gegevens in alle voorbeelden. Geen SQL. |
 | 0.99.2 | Staat op `main`. S87, gevraagd door Jurgen (31 december 2026). De rol `YOPLUS` heet overal *Youth Official Plus* in plaats van *Youth Official, ook vanaf U14*: rollen, fiche, handleiding, vertalingen en de fout bij het aanduiden. Ook de topbalk maakt nu het verschil; daar stond voor beide rollen *Youth Official*. De code, de rechten en de korte namen YO en YO+ in de commentaar blijven. |

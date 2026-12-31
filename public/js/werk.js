@@ -29,6 +29,7 @@ import {
 } from './schermen/trainingen.js';
 import { koppelTrainingsstart, laadTrainingsstart } from './schermen/trainingsstart.js';
 import { laadZalen, koppelZaalbeheer } from './schermen/zaalbeheer.js';
+import { koppelPlanning, laadPlanning } from './schermen/trainingsplan.js';
 import { koppelZaalweek } from './schermen/zaalweek.js';
 import { koppelReistijden } from './schermen/reistijden.js';
 import { laadWelkom } from './schermen/welkom.js';
@@ -120,6 +121,9 @@ export function laadWerk(tab, rechten) {
     if (mag('wedstrijden.beheren')) openEigenWedstrijden();
     if (mag('systeem.beheren') || mag('officials.beheren')) laadThuisdagen();
   }
+  if (tab === 'planning') {
+    laadPlanning();
+  }
   if (tab === 'zaalbeheer') {
     if (mag('zalen.beheren')) laadZalen();
     // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
@@ -133,6 +137,7 @@ export function koppelWerk(gaNaar) {
   koppelAandacht(gaNaar);
   koppelThuisdag();
   koppelIndeling();
+  koppelPlanning();
   koppelAppMeldingen();
   koppelClubvragen();
   koppelOpkomst();

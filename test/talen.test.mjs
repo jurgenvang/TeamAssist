@@ -27,7 +27,7 @@ test('elke tekst voor leden is vertaald, of staat bij wat Nederlands blijft', ()
 test('elk scherm staat bij dat van de leden, of met naam bij het beheer', () => {
   const BEHEER = ['aandacht', 'aanmelden-als', 'aanmeldingen', 'appmeldingen', 'backup', 'bereik', 'blijven-beheer', 'cijfers', 'clubinfo', 'cluboverzicht', 'clubvragen', 'diagnose', 'eigen-wedstrijden', 'indeling', 'instellingen', 'ledenbestand',
     'ledentoewijzen', 'logboek', 'mails', 'mededeling-beheer', 'meekijken', 'modules', 'nachtbackup', 'officials-beheer', 'oudervragen', 'personen', 'persoon', 'privacy', 'reistijden', 'rollen', 'samenvoegen', 'seizoen', 'testgegevens', 'testrol',
-    'thuisdag', 'trainingsstart', 'vergoeding-coaches', 'vergoedingen-club', 'website', 'welkom', 'zaalbeheer', 'zaaltoekennen', 'zaalweek'];
+    'thuisdag', 'trainingsplan', 'trainingsstart', 'vergoeding-coaches', 'vergoedingen-club', 'website', 'welkom', 'zaalbeheer', 'zaaltoekennen', 'zaalweek'];
   const alle = readdirSync(new URL('../public/js/schermen', import.meta.url)).map((f) => f.replace('.js', ''));
   assert.deepEqual(alle.filter((f) => !BEHEER.includes(f)).sort(), LEDEN.scherm.filter((f) => f.includes('schermen/')).map((f) => f.replace(/.*\/|\.js/g, '')).sort());
 });

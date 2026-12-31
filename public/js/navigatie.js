@@ -80,6 +80,8 @@ export const TABBLADEN = [
   { id: 'cijfers', groep: 'beheer', deel: 'Geld', naam: 'Cijfers', recht: 'financieel.bekijken' },
   { id: 'configuratie', groep: 'beheer', deel: 'Instellen', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
   { id: 'zaalbeheer', groep: 'beheer', deel: 'Instellen', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
+  // Welke ploeg wanneer in welke zaal (S96, 0.101.0): een raster heeft de hele breedte nodig.
+  { id: 'planning', groep: 'beheer', deel: 'Instellen', naam: 'Trainingen plannen', recht: 'trainingen.plannen' },
 ];
 
 /**

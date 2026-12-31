@@ -94,6 +94,8 @@ export async function kuisRedenenOp(db, vandaag = brusselDatum()) {
     `DELETE FROM activiteit_notas WHERE soort = 'wedstrijd' AND NOT EXISTS (SELECT 1 FROM wedstrijden w WHERE w.id = activiteit_id AND w.datum >= ?)`,
     // Een indeling voor een seizoen dat al gedaan is.
     `DELETE FROM indeling_ploegen WHERE seizoen < substr(?, 1, 4)`,
+    // Een planning van de trainingen die nooit toegepast werd (S96).
+    `DELETE FROM trainingsplannen WHERE seizoen < substr(?, 1, 4)`,
     // Wie zou blijven (S77, 0.99.0): dat weet je zodra dat seizoen bezig is. Een jaar vroeger dan de indeling dus.
     `DELETE FROM blijfantwoorden WHERE substr(seizoen, 1, 4) <= substr(?, 1, 4)`,
     `DELETE FROM blijfvragen WHERE substr(seizoen, 1, 4) <= substr(?, 1, 4)`,

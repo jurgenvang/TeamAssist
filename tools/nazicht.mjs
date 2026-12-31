@@ -317,7 +317,7 @@ const meet = async (naam) => {
     const uit = [];
     const zichtbaar = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && e.getClientRects().length; };
     for (const e of document.querySelectorAll('body *')) {
-      if (!zichtbaar(e) || e.closest('nav#navigatie') || e.closest('[hidden]') || e.closest('.naar-inhoud')) continue;
+      if (!zichtbaar(e) || e.closest('nav#navigatie, .planrij') || e.closest('[hidden]') || e.closest('.naar-inhoud')) continue;
       const k = e.getBoundingClientRect();
       if (k.width && (k.right > breed + 1 || k.left < -1)) {
         uit.push(`${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.className && typeof e.className === 'string' ? `.${e.className.split(' ').join('.')}` : ''} [${Math.round(k.left)}..${Math.round(k.right)}]`);
@@ -636,6 +636,30 @@ for (const t of tabs) {
   await foto(`tab-${t}`);
   // Elk scherm even breed (S95): op een computer sprong alles opzij bij het wisselen.
   plekken.add(await p.evaluate(() => ['main', '.topbalk-rij', '#navigatie'].map((k) => { const r = document.querySelector(k)?.getBoundingClientRect(); return r ? `${Math.round(r.left)}-${Math.round(r.right)}` : ''; }).join(' ')));
+  if (t === 'planning') {
+    // Trainingen plannen (S96): slepen, tikken, een ander uur, nakijken en toepassen; dan volgend seizoen.
+    const stand = async (stap) => { await p.waitForTimeout(500); console.log(`  plan ${stap}: ${(await p.$eval('#planbalk', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 90)} — ${await p.$$eval('#planraster [data-training]', (x) => x.map((y) => y.innerText.replace(/\s+/g, ' ')).join(' | '))}`); };
+    const dagvan = async (d) => { if (await p.isVisible('#plandagen')) await p.click(`#plandagen [data-dagkeuze="${d}"]`); };
+    const sleep = async (van, naar) => {
+      await p.locator(naar).first().scrollIntoViewIfNeeded(); await p.locator(van).first().scrollIntoViewIfNeeded();
+      const a = await p.locator(van).first().boundingBox(); await p.mouse.move(a.x + 20, a.y + 15); await p.mouse.down(); await p.mouse.move(a.x + 40, a.y + 30, { steps: 3 });
+      const c = await p.locator(naar).first().boundingBox(); await p.mouse.move(c.x + 30, c.y + 20, { steps: 6 }); await p.waitForTimeout(60);
+      const erop = await p.$$eval('.erop', (x) => x.length); await p.mouse.up(); if (!erop) fouten.push('plan: het blok licht niet op bij het slepen');
+    };
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    await stand('open'); await dagvan(2);
+    await sleep('#planploegen [data-ploeg*="G14"]', '#planraster .plandag:nth-child(n) [data-blok="2"]'); await stand('gesleept');
+    await p.click('#planploegen [data-ploeg*="HSE"]'); await dagvan(4); await foto('plan-kiezen'); await p.click('#planraster [data-hier="3"]'); await stand('getikt');
+    await dagvan(2); await p.click('#planraster [data-training]:has-text("U14 A")'); await p.click('[data-plan=uur]'); await p.fill('#plankies [data-veld=begin]', '20:30'); await p.keyboard.press('Enter'); await stand('ander uur');
+    await p.click('[data-plan=nazien]'); await p.waitForSelector('#plannazien h3'); await foto('plan-nakijken');
+    await p.click('[data-plan=toepassen]'); await stand('toegepast');
+    await p.click('[data-seizoen=volgend]'); await stand('volgend seizoen'); await foto('plan-volgend');
+    await dagvan(4); await p.click('#planraster [data-blokwijzig="3"]'); await p.fill('#planraster form [data-veld=einde]', '20:00'); await foto('plan-zaaluur'); await p.click('#planraster form [type=submit]'); await stand('zaaluur');
+    await sleep('#planraster [data-training]:visible', '#planploegen'); await stand('eraf');
+    await p.click('#planleeg'); await stand('leeg'); await p.click('#planherbegin'); await stand('opnieuw');
+    await p.click('[data-seizoen=nu]'); await p.waitForTimeout(300);
+    p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+  }
   if (t === 'zaalbeheer' && !uitgezet.has('zalen')) {
     // De rijtijd zelf invullen (0.82.0).
     const zeg = async (stap) => { await p.waitForTimeout(400); console.log(`  rijtijd ${stap}: ${await p.$eval('#reistijdmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
