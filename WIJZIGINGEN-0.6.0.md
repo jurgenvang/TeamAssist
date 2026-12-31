@@ -51,7 +51,7 @@ voornaam met een spatie. Dat is de plek waar je het rechtzet, en daarna houdt de
 bron-vlag het zo.
 
 De sortering gebeurt nu **hoofdletterongevoelig**. SQLite zette anders
-`van Geijstelen` na `Muñiz`, en een Nederlandstalige ledenlijst staat vol
+`van Testeren` na `Núñez`, en een Nederlandstalige ledenlijst staat vol
 tussenvoegsels.
 
 ## Gewijzigde bestanden

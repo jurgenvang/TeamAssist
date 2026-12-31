@@ -15,7 +15,7 @@ function zetKlaar() {
     INSERT INTO teams (guid, seizoen, naam, categorie)
          VALUES ('BVBL1125J16  2', '2026-27', 'J16 B', 'J16');
     INSERT INTO personen (id, voornaam, achternaam, email)
-         VALUES ('p1', 'Dries', 'van Geijstelen Forier', 'dries@example.org');
+         VALUES ('p1', 'Arne', 'van Testeren Vos', 'arne@example.org');
   `);
   return db;
 }
@@ -89,7 +89,7 @@ test('twee personen met hetzelfde e-mailadres kan niet', () => {
   assert.throws(() =>
     db._sqlite.exec(
       `INSERT INTO personen (id, voornaam, achternaam, email)
-            VALUES ('p2', 'Ander', 'Persoon', 'dries@example.org')`
+            VALUES ('p2', 'Ander', 'Persoon', 'arne@example.org')`
     )
   );
 });
@@ -99,7 +99,7 @@ test('meerdere personen zonder e-mailadres kan wel', () => {
   // niet over vallen.
   const db = zetKlaar();
   db._sqlite.exec(`
-    INSERT INTO personen (id, voornaam, achternaam) VALUES ('p2', 'Max', 'Cuyvers');
+    INSERT INTO personen (id, voornaam, achternaam) VALUES ('p2', 'Max', 'Claesen');
     INSERT INTO personen (id, voornaam, achternaam) VALUES ('p3', 'Arno', 'Daniels');
   `);
   const aantal = db._sqlite.prepare(`SELECT count(*) AS n FROM personen`).get();
@@ -109,12 +109,12 @@ test('meerdere personen zonder e-mailadres kan wel', () => {
 test('een relatie-GUID kan maar bij één persoon horen', () => {
   const db = zetKlaar();
   db._sqlite.exec(
-    `UPDATE personen SET rel_guid = 'REL-717331' WHERE id = 'p1'`
+    `UPDATE personen SET rel_guid = 'REL-900001' WHERE id = 'p1'`
   );
   assert.throws(() =>
     db._sqlite.exec(
       `INSERT INTO personen (id, voornaam, achternaam, rel_guid)
-            VALUES ('p2', 'Dubbel', 'Ingelezen', 'REL-717331')`
+            VALUES ('p2', 'Dubbel', 'Ingelezen', 'REL-900001')`
     )
   );
 });
@@ -139,11 +139,11 @@ test('een account verwijst naar een bestaande persoon', () => {
 test('één persoon kan niet aan twee aanmeldidentiteiten hangen', () => {
   const db = zetKlaar();
   db._sqlite.exec(
-    `INSERT INTO accounts (sub, persoon_id, email) VALUES ('sub-1', 'p1', 'dries@example.org')`
+    `INSERT INTO accounts (sub, persoon_id, email) VALUES ('sub-1', 'p1', 'arne@example.org')`
   );
   assert.throws(() =>
     db._sqlite.exec(
-      `INSERT INTO accounts (sub, persoon_id, email) VALUES ('sub-2', 'p1', 'dries@example.org')`
+      `INSERT INTO accounts (sub, persoon_id, email) VALUES ('sub-2', 'p1', 'arne@example.org')`
     )
   );
 });

@@ -1,6 +1,6 @@
 // Namen van de bond.
 //
-// De bond geeft één veld: `Dries van Geijstelen Forier`, `Otto Muñiz Espinoza`.
+// De bond geeft één veld: `Arne van Testeren Vos`, `Igor Núñez Voorbeeld`.
 // De splitsing gebeurt op de **eerste** spatie — het eerste woord is de
 // voornaam, de rest de achternaam. Op de dertien spelers van de nagekeken ploeg
 // klopt dat overal, ook bij een tussenvoegsel en bij een dubbele achternaam.

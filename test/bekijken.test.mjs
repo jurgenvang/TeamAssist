@@ -24,10 +24,10 @@ function zetKlaar() {
       ('${G12}', '2026-27', 'G12 A', 'G12', 1);
 
     INSERT INTO personen (id, voornaam, achternaam, naam_vbl, naam_bron, lid_nr, geboortedatum, email) VALUES
-      ('p1', 'Dries', 'van Geijstelen Forier', 'Dries van Geijstelen Forier', 'afgeleid', '717331', '2010-03-17', NULL),
-      ('p2', 'Otto', 'Muñiz Espinoza', 'Otto Muñiz Espinoza', 'afgeleid', '730885', '2010-11-02', NULL),
-      ('p3', 'Max', 'Cuyvers', 'Max Cuyvers', 'afgeleid', '725314', '2010-06-25', NULL),
-      ('pc', 'Dieter', 'Devroey', 'Dieter Devroey', 'afgeleid', '48713', NULL, 'coach@example.org'),
+      ('p1', 'Arne', 'van Testeren Vos', 'Arne van Testeren Vos', 'afgeleid', '900001', '2010-04-12', NULL),
+      ('p2', 'Igor', 'Núñez Voorbeeld', 'Igor Núñez Voorbeeld', 'afgeleid', '900002', '2010-10-05', NULL),
+      ('p3', 'Max', 'Claesen', 'Max Claesen', 'afgeleid', '900003', '2010-07-20', NULL),
+      ('pc', 'Bram', 'Dekkers', 'Bram Dekkers', 'afgeleid', '90004', NULL, 'coach@example.org'),
       ('pw', 'Weg', 'Gegaan', NULL, 'club', NULL, NULL, NULL);
     UPDATE personen SET actief = 0 WHERE id = 'pw';
 
@@ -72,17 +72,17 @@ test('een beheerder ziet de geboortedata', async () => {
   const uit = await leden(zetKlaar(), adminRechten);
   assert.equal(uit.body.toont_persoonsgegevens, true);
   assert.equal(uit.body.spelers.length, 2);
-  const dries = uit.body.spelers.find((s) => s.voornaam === 'Dries');
-  assert.equal(dries.geboortedatum, '2010-03-17');
+  const arne = uit.body.spelers.find((s) => s.voornaam === 'Arne');
+  assert.equal(arne.geboortedatum, '2010-04-12');
 });
 
 test('de lijst sorteert hoofdletterongevoelig op achternaam', async () => {
-  // Zonder lower() komt 'van Geijstelen' na 'Muñiz', en een Nederlandstalige
+  // Zonder lower() komt 'van Testeren' na 'Núñez', en een Nederlandstalige
   // ledenlijst staat vol tussenvoegsels.
   const uit = await leden(zetKlaar(), adminRechten);
   assert.deepEqual(
     uit.body.spelers.map((s) => s.voornaam),
-    ['Otto', 'Dries']
+    ['Igor', 'Arne']
   );
 });
 
@@ -128,9 +128,9 @@ test('zonder ploeg volgt een 400', async () => {
 
 test('de naamherkomst komt mee, zodat een foute splitsing opvalt', async () => {
   const uit = await leden(zetKlaar(), adminRechten);
-  const dries = uit.body.spelers.find((s) => s.voornaam === 'Dries');
-  assert.equal(dries.naam_bron, 'afgeleid');
-  assert.equal(dries.naam_vbl, 'Dries van Geijstelen Forier');
+  const arne = uit.body.spelers.find((s) => s.voornaam === 'Arne');
+  assert.equal(arne.naam_bron, 'afgeleid');
+  assert.equal(arne.naam_vbl, 'Arne van Testeren Vos');
 });
 
 async function zoek(db, term) {
@@ -143,23 +143,23 @@ async function zoek(db, term) {
 }
 
 test('zoeken op een deel van de achternaam werkt', async () => {
-  const uit = await zoek(zetKlaar(), 'cuyv');
+  const uit = await zoek(zetKlaar(), 'clae');
   assert.equal(uit.body.aantal, 1);
   assert.equal(uit.body.personen[0].voornaam, 'Max');
 });
 
 test('zoeken werkt over de volledige naam heen', async () => {
-  const uit = await zoek(zetKlaar(), 'dries van geij');
+  const uit = await zoek(zetKlaar(), 'arne van test');
   assert.equal(uit.body.aantal, 1);
 });
 
 test('zoeken op lidnummer werkt', async () => {
-  const uit = await zoek(zetKlaar(), '48713');
-  assert.equal(uit.body.personen[0].achternaam, 'Devroey');
+  const uit = await zoek(zetKlaar(), '90004');
+  assert.equal(uit.body.personen[0].achternaam, 'Dekkers');
 });
 
 test('de ploegen van een persoon komen mee', async () => {
-  const uit = await zoek(zetKlaar(), 'muñiz');
+  const uit = await zoek(zetKlaar(), 'núñez');
   assert.deepEqual(uit.body.personen[0].ploegen, ['J16 B']);
 });
 

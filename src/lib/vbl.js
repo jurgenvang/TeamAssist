@@ -314,7 +314,7 @@ export function vatPloegSamen(data) {
       aantal: staf.length,
       tvCaC: tel(staf.map((s) => s.tvCaC)),
       // tvNr is geen volgnummer maar een samengestelde sleutel die het
-      // lidnummer bevat (51125J162_601903). Tellen levert dus enkel eenlingen
+      // lidnummer bevat (90000J162_900005). Tellen levert dus enkel eenlingen
       // op; een paar voorbeelden zeggen meer.
       tvNr_voorbeelden: staf.map((s) => s.tvNr).filter(Boolean).slice(0, 3),
     },

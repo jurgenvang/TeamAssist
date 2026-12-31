@@ -20,7 +20,7 @@ daarmee vast; ze staan in hoofdstuk 7 van de architectuur.
 | `sGebDat` | `dd-mm-jjjj` |
 | `sAanslDat` | `dd-mm-jjjj uu:mm` — een ander formaat in hetzelfde record |
 | `ma` | leeg bij alle dertien spelers; wordt niet ingelezen |
-| `tvNr` | samengestelde sleutel (`51125J162_601903`), geen volgnummer |
+| `tvNr` | samengestelde sleutel (`90000J162_900005`), geen volgnummer |
 
 **`sAanslDat` is niet de datum waarop iemand lid werd.** Alle spelers staan op
 dezelfde dag, binnen enkele minuten van elkaar: het moment waarop de ploeg werd

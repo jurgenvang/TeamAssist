@@ -4,7 +4,7 @@
 //
 // Het keuzebestand (sinds 0.32.0) zegt per YOAssist-adres dat van een ouder
 // is, wie die ouder is:
-//   { "ruud@voorbeeld.be": { "ouder": { "voornaam": "Ruud", "achternaam": "Cuyvers" } } }
+//   { "ruud@voorbeeld.be": { "ouder": { "voornaam": "Rudy", "achternaam": "Claesen" } } }
 //
 // Zonder --sql enkel het rapport: wie bij wie terechtkomt, wat er meegaat en
 // wat niet. Altijd eerst dat lezen. Met --sql komt er ook het script voor de
@@ -74,7 +74,7 @@ export function kanaalVoorkeur(u) {
  * Een adres dat niet bij de naam past, is mogelijk dat van een ouder (in
  * YOAssist vult een ouder vaak in voor zijn kind). Past: de voornaam staat
  * erin, of de achternaam met de eerste letter van de voornaam vooraan
- * (tlauwers voor Tim Lauwers, niet ruudcuyvers voor Max Cuyvers). Enkel een
+ * (ttesters voor Tim Testers, niet rudyclaesen voor Max Claesen). Enkel een
  * signaal in het rapport: zodra het ouderadres via het personensjabloon bij
  * de ouder komt, botst het met de UNIQUE op personen.email.
  */

@@ -22,9 +22,9 @@ function zetKlaar() {
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO teams (guid, seizoen, naam) VALUES ('${T1}', '2026-27', 'J16 B');
     INSERT INTO personen (id, voornaam, achternaam, naam_vbl, lid_nr, geboortedatum)
-         VALUES ('p1', 'Dries', 'van Geijstelen Forier', 'Dries van Geijstelen Forier', '717331', '2010-03-17');
+         VALUES ('p1', 'Arne', 'van Testeren Vos', 'Arne van Testeren Vos', '900001', '2010-04-12');
     INSERT INTO personen (id, voornaam, achternaam, lid_nr, geboortedatum)
-         VALUES ('p2', 'Otto', 'Muñiz Espinoza', '730885', '2010-11-02');
+         VALUES ('p2', 'Igor', 'Núñez Voorbeeld', '900002', '2010-10-05');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES
       ('p1', '${T1}', '2026-27'), ('p2', '${T1}', '2026-27');
     INSERT INTO personen (id, voornaam, achternaam) VALUES ('p-admin', 'Beheer', 'der');
@@ -69,11 +69,11 @@ test('de export bevat de spelers vooraf ingevuld, met een lege naam een verrassi
   const uit = await exporteer(db);
   const rijen = csvLezen(uit.tekst);
   assert.equal(rijen.length, 2);
-  const dries = rijen.find((r) => r.voornaam === 'Dries');
-  assert.equal(dries.lidnummer, '717331');
-  assert.equal(dries.naam_bond, 'Dries van Geijstelen Forier');
-  assert.equal(dries.geboortedatum, '2010-03-17');
-  assert.equal(dries.email_speler, '', 'nog niet ingevuld, dus leeg');
+  const arne = rijen.find((r) => r.voornaam === 'Arne');
+  assert.equal(arne.lidnummer, '900001');
+  assert.equal(arne.naam_bond, 'Arne van Testeren Vos');
+  assert.equal(arne.geboortedatum, '2010-04-12');
+  assert.equal(arne.email_speler, '', 'nog niet ingevuld, dus leeg');
 });
 
 test('exporteren voor een onbestaande ploeg geeft 404', async () => {
@@ -86,7 +86,7 @@ test('een droogloop bij het importeren schrijft niets weg', async () => {
   const db = zetKlaar();
   const uit = await exporteer(db);
   const rijen = csvLezen(uit.tekst);
-  rijen[0].email_speler = 'dries@example.org';
+  rijen[0].email_speler = 'arne@example.org';
   const csv = uit.tekst.split('\r\n')[0] + '\r\n' +
     rijen.map((r) => Object.values(r).join(',')).join('\r\n');
 
@@ -106,8 +106,8 @@ test('rondtrip: exporteren, een veld wijzigen, importeren met uitvoeren', async 
   // volgt.
   const csv =
     'id,lidnummer,naam_bond,voornaam,achternaam,geboortedatum,email_speler,email_ouder,tel_vast,tel_gsm,straat,nummer,bus,postcode,gemeente\r\n' +
-    'p1,717331,Dries van Geijstelen Forier,Dries,van Geijstelen Forier,2010-03-17,dries@example.org,ouder@example.org,,0470123456,,,,,\r\n' +
-    'p2,730885,Otto Muñiz Espinoza,Otto,Muñiz Espinoza,2010-11-02,,,,,,,,,\r\n';
+    'p1,900001,Arne van Testeren Vos,Arne,van Testeren Vos,2010-04-12,arne@example.org,ouder@example.org,,0470123456,,,,,\r\n' +
+    'p2,900002,Igor Núñez Voorbeeld,Igor,Núñez Voorbeeld,2010-10-05,,,,,,,,,\r\n';
 
   const droogloop = await importeer(db, csv);
   assert.equal(droogloop.body.spelerwijzigingen.length, 1);
@@ -115,9 +115,9 @@ test('rondtrip: exporteren, een veld wijzigen, importeren met uitvoeren', async 
 
   await importeer(db, csv, { uitvoeren: true });
 
-  const dries = db._sqlite.prepare(`SELECT * FROM personen WHERE id = 'p1'`).get();
-  assert.equal(dries.email, 'dries@example.org');
-  assert.equal(dries.tel_gsm, '+32 470 12 34 56');
+  const arne = db._sqlite.prepare(`SELECT * FROM personen WHERE id = 'p1'`).get();
+  assert.equal(arne.email, 'arne@example.org');
+  assert.equal(arne.tel_gsm, '+32 470 12 34 56');
   const nogEens = await importeer(db, csv);
   assert.equal(nogEens.body.spelerwijzigingen.length, 0, 'hetzelfde bestand opnieuw is geen wijziging');
 
@@ -145,7 +145,7 @@ test('een tweede import op hetzelfde bestand maakt geen dubbele ouderkoppeling',
   const db = zetKlaar();
   const csv =
     'id,lidnummer,naam_bond,voornaam,achternaam,geboortedatum,email_speler,email_ouder,tel_vast,tel_gsm,straat,nummer,bus,postcode,gemeente\r\n' +
-    'p1,717331,Dries van Geijstelen Forier,Dries,van Geijstelen Forier,2010-03-17,,ouder@example.org,,,,,,,\r\n';
+    'p1,900001,Arne van Testeren Vos,Arne,van Testeren Vos,2010-04-12,,ouder@example.org,,,,,,,\r\n';
 
   await importeer(db, csv, { uitvoeren: true });
   await importeer(db, csv, { uitvoeren: true });
@@ -158,7 +158,7 @@ test('een koppeling die uit het bestand verdwijnt, wordt gesignaleerd maar niet 
   const db = zetKlaar();
   const metOuder =
     'id,lidnummer,naam_bond,voornaam,achternaam,geboortedatum,email_speler,email_ouder,tel_vast,tel_gsm,straat,nummer,bus,postcode,gemeente\r\n' +
-    'p1,717331,Dries van Geijstelen Forier,Dries,van Geijstelen Forier,2010-03-17,,ouder@example.org,,,,,,,\r\n';
+    'p1,900001,Arne van Testeren Vos,Arne,van Testeren Vos,2010-04-12,,ouder@example.org,,,,,,,\r\n';
   await importeer(db, metOuder, { uitvoeren: true });
 
   const zonderOuder = metOuder.replace('ouder@example.org', '');
@@ -185,7 +185,7 @@ test('elke uitvoering met resultaat komt in het logboek', async () => {
   const db = zetKlaar();
   const csv =
     'id,lidnummer,naam_bond,voornaam,achternaam,geboortedatum,email_speler,email_ouder,tel_vast,tel_gsm,straat,nummer,bus,postcode,gemeente\r\n' +
-    'p1,717331,Dries van Geijstelen Forier,Dries,van Geijstelen Forier,2010-03-17,dries@example.org,,,,,,,,\r\n';
+    'p1,900001,Arne van Testeren Vos,Arne,van Testeren Vos,2010-04-12,arne@example.org,,,,,,,,\r\n';
   await importeer(db, csv, { uitvoeren: true });
   const regel = db._sqlite.prepare(`SELECT * FROM logboek ORDER BY id DESC LIMIT 1`).get();
   assert.match(regel.wat, /sjabloon ingelezen/);

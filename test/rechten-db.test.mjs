@@ -22,10 +22,10 @@ function zetKlaar() {
     INSERT INTO teams (guid, seizoen, naam, categorie) VALUES ('${J16}', '2025-26', 'J16 B', 'J16');
 
     INSERT INTO personen (id, voornaam, achternaam, email) VALUES
-      ('coach',  'Dieter', 'Devroey',   'dieter@example.org'),
+      ('coach',  'Bram', 'Dekkers',   'bram@example.org'),
       ('ouder',  'Ann',    'Peeters',   'ann@example.org'),
-      ('kind1',  'Simon',  'Roels',     NULL),
-      ('kind2',  'Otto',   'Muniz',     NULL),
+      ('kind1',  'Stan',  'Smets',     NULL),
+      ('kind2',  'Igor',   'Nunez',     NULL),
       ('vreemde','Jos',    'Vreemd',    'jos@example.org');
 
     INSERT INTO rollen (persoon_id, rol, team_guid, seizoen)

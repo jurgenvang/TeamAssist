@@ -132,9 +132,9 @@ test('seizoenscode, kanaal en id', () => {
 });
 
 test('een adres dat niet bij de naam past, is mogelijk dat van een ouder', () => {
-  assert.equal(mogelijkOuderadres('ruudcuyvers@gmail.com', 'Max', 'Cuyvers'), true);
-  assert.equal(mogelijkOuderadres('tlauwers@hotmail.com', 'Tim', 'Lauwers'), false);
-  assert.equal(mogelijkOuderadres('jonas.boeykens@hotmail.com', 'Jonas', 'Boeykens'), false);
+  assert.equal(mogelijkOuderadres('rudyclaesen@gmail.com', 'Max', 'Claesen'), true);
+  assert.equal(mogelijkOuderadres('ttesters@hotmail.com', 'Tim', 'Testers'), false);
+  assert.equal(mogelijkOuderadres('jan.janssens@hotmail.com', 'Jan', 'Janssens'), false);
 });
 
 test('koppelen: e-mail, dan naam zonder e-mail; een naamgenoot met een ander adres of twee naamgenoten is twijfel', () => {

@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { maakLedenplan, zoekPersoon, velden } from '../src/lib/ledensync.js';
 
 const speler = (over = {}) => ({
-  lidNr: '717331',
+  lidNr: '900001',
   relGuid: 'REL-1',
-  naam: 'Dries van Geijstelen Forier',
-  sGebDat: '17-03-2010',
+  naam: 'Arne van Testeren Vos',
+  sGebDat: '12-04-2010',
   sAanslDat: '11-08-2026 13:40',
   ma: null,
   ...over,
@@ -20,13 +20,13 @@ const speler = (over = {}) => ({
 
 const persoon = (over = {}) => ({
   id: 'p1',
-  voornaam: 'Dries',
-  achternaam: 'van Geijstelen Forier',
-  naam_vbl: 'Dries van Geijstelen Forier',
+  voornaam: 'Arne',
+  achternaam: 'van Testeren Vos',
+  naam_vbl: 'Arne van Testeren Vos',
   naam_bron: 'afgeleid',
   rel_guid: null,
   lid_nr: null,
-  geboortedatum: '2010-03-17',
+  geboortedatum: '2010-04-12',
   geboortedatum_bron: 'club',
   ...over,
 });
@@ -64,17 +64,17 @@ test('iemand met een andere relatie-GUID wordt nooit gekoppeld', () => {
 });
 
 test('accenten en dubbele spaties maken bij het matchen niet uit', () => {
-  const lid = speler({ relGuid: null, naam: 'Otto  Muñiz Espinoza', sGebDat: '02-11-2010' });
-  const p = persoon({ id: 'p9', voornaam: 'Otto', achternaam: 'Muniz Espinoza', geboortedatum: '2010-11-02' });
+  const lid = speler({ relGuid: null, naam: 'Igor  Núñez Voorbeeld', sGebDat: '05-10-2010' });
+  const p = persoon({ id: 'p9', voornaam: 'Igor', achternaam: 'Nunez Voorbeeld', geboortedatum: '2010-10-05' });
   assert.equal(zoekPersoon(lid, [p]).persoon.id, 'p9');
 });
 
 test('de velden worden afgeleid zoals afgesproken', () => {
   const v = velden(speler());
-  assert.equal(v.voornaam, 'Dries');
-  assert.equal(v.achternaam, 'van Geijstelen Forier');
-  assert.equal(v.geboortedatum, '2010-03-17');
-  assert.equal(v.naam_vbl, 'Dries van Geijstelen Forier');
+  assert.equal(v.voornaam, 'Arne');
+  assert.equal(v.achternaam, 'van Testeren Vos');
+  assert.equal(v.geboortedatum, '2010-04-12');
+  assert.equal(v.naam_vbl, 'Arne van Testeren Vos');
 });
 
 test('een onleesbare geboortedatum wordt gemeld, niet stil genegeerd', () => {
@@ -112,7 +112,7 @@ test('een handmatig rechtgezette naam wordt niet overschreven', () => {
 
 test('een geboortedatum met bron club blijft staan', () => {
   const plan = maakLedenplan({
-    spelers: [speler({ sGebDat: '18-03-2010' })],
+    spelers: [speler({ sGebDat: '13-04-2010' })],
     personen: [persoon({ rel_guid: 'REL-1', geboortedatum_bron: 'club' })],
   });
   assert.ok(
@@ -123,7 +123,7 @@ test('een geboortedatum met bron club blijft staan', () => {
 
 test('een geboortedatum van de bond wordt wel bijgewerkt', () => {
   const plan = maakLedenplan({
-    spelers: [speler({ sGebDat: '18-03-2010' })],
+    spelers: [speler({ sGebDat: '13-04-2010' })],
     personen: [persoon({ rel_guid: 'REL-1', geboortedatum_bron: 'vbl' })],
   });
   assert.ok(plan.bijwerken[0].verschillen.includes('geboortedatum'));
@@ -173,7 +173,7 @@ test('één speler minder wordt wel doorgevoerd', () => {
 
 test('staf komt als eigen soort in het plan', () => {
   const plan = maakLedenplan({
-    staf: [{ lidNr: '48713', relGuid: 'REL-C1', naam: 'Dieter Devroey', tvCaC: 'Coach' }],
+    staf: [{ lidNr: '90004', relGuid: 'REL-C1', naam: 'Bram Dekkers', tvCaC: 'Coach' }],
   });
   assert.equal(plan.nieuw.length, 1);
   assert.equal(plan.nieuw[0].soort, 'staf');
@@ -182,7 +182,7 @@ test('staf komt als eigen soort in het plan', () => {
 
 test('een handmatig toegevoegde coach wordt nooit weggesynchroniseerd', () => {
   const plan = maakLedenplan({
-    staf: [{ relGuid: 'REL-C1', naam: 'Dieter Devroey' }],
+    staf: [{ relGuid: 'REL-C1', naam: 'Bram Dekkers' }],
     rollen: [
       { persoon_id: 'p20', rel_guid: 'REL-C9', bron: 'club' },
       { persoon_id: 'p21', rel_guid: 'REL-C8', bron: 'vbl' },

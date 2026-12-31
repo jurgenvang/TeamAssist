@@ -8,22 +8,25 @@ versie toevoegt, staat in de bijhorende `WIJZIGINGEN-x.y.z.md`.
 
 Broncode: https://github.com/jurgenvang/TeamAssist — uitgebracht onder de EUPL-1.2, zie `LICENSE`.
 
-## Wat er staat
+## Wat de app doet
 
-- Het schema voor personen, accounts, rollen, ploegen, spelers,
-  ouder-kindkoppelingen, logboek, instellingen en taken.
-- Aanmelden met een code of een link uit een mail, sinds 0.96.0 in eigen beheer: de code en de
-  aanmelding staan in de eigen databank, als afdruk. `/api/aanmeldlink` kijkt eerst na of het adres
-  bij een actieve persoon hoort — anders kan iedereen via de app mails laten sturen naar
-  willekeurige adressen, op ons quota. Sinds 0.98.0 ook met Face ID of een vingerafdruk.
-- De rechtenlaag: één functie die zegt wat iemand mag, met een testreeks die
-  voor elke rol en elk recht zowel bewijst dat het mag als dat het niet mag.
-- De uurplanner, met elke dag een hartslag: zo valt het op als de planner zelf stilvalt.
-- Ploegen ophalen bij Basketbal Vlaanderen en aanvinken welke de club beheert.
-- Spelers en staf van elke gevolgde ploeg ophalen, met matching op de
-  relatie-GUID en een lijst twijfelgevallen die niemand automatisch samenvoegt.
-- Eén scherm: wie ben je, wat mag je, en voor een beheerder de ploegen en een
-  venster op de ruwe gegevens van de bond.
+Voor de leden:
+- **Agenda en aanwezigheid**: trainingen, wedstrijden, andere activiteiten en taken van het hele gezin; antwoorden kan ook vanuit
+  de mail. Een ouder handelt voor zijn kind.
+- **Rond een wedstrijd**: taken, vervoer, uur van afspraak en vertrek, selectie, en het wedstrijdverloop.
+- **Berichten** per mail en als melding op het toestel, in het Nederlands, Frans of Engels.
+- **Aanmelden** met een code of een link uit een mail, of met Face ID of een vingerafdruk.
+
+Voor de begeleiding en de club:
+- Ploegen, leden en wedstrijden komen van Basketbal Vlaanderen; een beheerder kiest welke ploegen de club volgt.
+- Zalen en trainingsuren, ploegindeling van volgend seizoen, youth officials aanduiden, en de vergoedingen van officials en coaches.
+- Een logboek, een backup met en zonder persoonsgegevens, en een privacyverklaring.
+
+Hoe het in elkaar zit:
+- Eén Worker bij Cloudflare met een D1-databank per club (`src/clubs.js`). De schermen staan in `public/`, zonder bouwstap en zonder pakketten.
+- Wat iemand mag, komt enkel uit `src/lib/rechten.js`. De tests bewijzen per rol wat mag en wat niet.
+- Onderdelen die een club niet gebruikt, zet ze uit als module (`src/lib/modules.js`).
+- Elk uur loopt een planner (`src/lib/planner.js`), met een hartslag: zo valt het op als hij zelf stilvalt.
 
 Alles wat gegevens aanmaakt of wegzet, is eerst een droogloop.
 
@@ -60,10 +63,10 @@ INSERT INTO seizoenen (code, naam, actief)
 VALUES ('2026-27', '2026-2027', 1);
 
 INSERT INTO personen (id, voornaam, achternaam, email)
-VALUES ('p-jurgen', 'Jurgen', 'van Geijstelen', 'jurgenvang@gmail.com');
+VALUES ('p-beheerder', 'Voornaam', 'Achternaam', 'adres@example.org');
 
 INSERT INTO rollen (persoon_id, rol)
-VALUES ('p-jurgen', 'ADMIN');
+VALUES ('p-beheerder', 'ADMIN');
 ```
 
 Dit is enkel voor het allereerste seizoen. Elk volgend seizoen start je in de app, bij *Configuratie → Nieuw
@@ -71,7 +74,7 @@ seizoen* (0.67.0).
 
 Waar het bij de rol op aankomt: `team_guid` en `seizoen` blijven leeg. ADMIN
 geldt clubbreed en over seizoenen heen, en het schema weigert de rij als er toch
-een ploeg bij staat. `p-jurgen` is enkel een interne sleutel; die mag alles zijn
+een ploeg bij staat. `p-beheerder` is enkel een interne sleutel; die mag alles zijn
 zolang hij uniek is.
 
 Waar het bij het adres op aankomt: het moet **letterlijk** overeenkomen met wat
@@ -257,7 +260,7 @@ paar minuten een adres opvraagt, zoals UptimeRobot of Better Stack:
 - Elke 5 minuten, met een mail naar twee mensen.
 
 Het adres antwoordt 200 als alles loopt, en 503 als de databank niet antwoordt of de
-geplande taken al meer dan twee uur stilliggen. Er staat niets in over de club.
+geplande taken al meer dan twee en een half uur stilliggen. Er staat niets in over de club.
 
 ### De kalender op de clubwebsite (sinds 0.88.0)
 
@@ -355,10 +358,6 @@ maakt elk ingeschreven toestel ongeldig. De sleutels van YOAssist kunnen ook,
 maar het abonnement hangt aan het domein — officials schrijven zich op
 `teamassist.clubassist.org` hoe dan ook opnieuw in.
 
-De publishable key is geen geheim — ze staat in de pagina, zoals bedoeld. Ze gaat
-hier toch als secret mee, omdat wat in `wrangler.toml` staat bij elke deploy
-overschreven wordt.
-
 De D1-databank heet `teamassist` en heeft id
 `0180e02c-f331-4f75-9e29-3f8f004ca1b5`; dat staat al ingevuld in
 `wrangler.toml`. Het is geen geheim maar een verwijzing — zonder toegang tot het
@@ -432,7 +431,7 @@ Een YOAssist-adres dat eigenlijk van een ouder is, zet je in een keuzebestand
 en geef je mee met `--keuzes keuzes.json`:
 
 ```json
-{ "ruud@voorbeeld.be": { "ouder": { "voornaam": "Ruud", "achternaam": "Cuyvers" } } }
+{ "ouder@example.org": { "ouder": { "voornaam": "Voornaam", "achternaam": "Achternaam" } } }
 ```
 
 Het adres gaat dan naar de ouder, het kind blijft zonder adres, en ze worden
@@ -485,6 +484,25 @@ erin zat er de volgende keer gewoon weer bij.
 De handleiding voor de gebruikers is `public/handleiding.html`.
 De privacyverklaring staat in `src/lib/privacy.js`; `public/privacy.html` toont ze pas na publicatie.
 
+## Alle sleutels en koppelingen
+
+Een sleutel (*Secret*) zet je bij Cloudflare: Workers & Pages → `teamassist` → *Settings* → *Variables and Secrets*. Zet er nooit een in de
+code of in `wrangler.toml`.
+
+| Naam | Waarvoor | Nodig? |
+|---|---|---|
+| `RESEND_API_KEY` | mails versturen, ook de aanmeldcode | ja |
+| `VAPID_PUBLIEK`, `VAPID_PRIVE`, `VAPID_CONTACT` | meldingen op het toestel | anders gaat alles per mail |
+| `BOND_SLEUTEL` | het eigen account van Basketbal Vlaanderen versleuteld bewaren | enkel daarvoor |
+| `REISTIJD_SLEUTEL` | de rijtijd naar uitwedstrijden opzoeken | anders vult een beheerder ze in |
+| `RESEND_WEBHOOK_SECRET` | zien welke mails niet aankomen | naar keuze |
+| `MELDINGEN_SLEUTEL` | problemen en ideeën over de app uitlezen | naar keuze |
+| `EXTERN_API_SLEUTEL` | de externe API van de officials | naar keuze |
+| `SUPABASE_…` | wie voor 0.96.0 aangemeld was, omzetten | mag weg na de overstap |
+
+Koppelingen (*bindings*) staan in `wrangler.toml`: `DB` (de databank) en `ASSETS` (de schermen) altijd; `NACHTBACKUP` (een bucket),
+`MAIL` (mails via Cloudflare) en `PLATFORM` (vanaf een tweede club) naar keuze.
+
 ## Bij een volgende versie
 
 `schema-controle.sql` wordt gegenereerd uit `schema.sql` en niet met de hand
@@ -497,6 +515,22 @@ node tools/genereer-schemas.mjs
 
 Het tweede bouwt `schema-alles-in-een.sql` en `schema-kaal.sql` opnieuw op
 (sinds 0.28.0; daarvoor met de hand).
+
+Er staat een test op die faalt zodra ze uit elkaar lopen. In YOAssist bleef
+de backuplijst jarenlang achter op het schema, telkens wanneer er een tabel
+bijkwam, precies omdat zo'n test er niet was.
+
+Na elke wijziging in `public/`:
+
+```
+node tools/genereer-preload.mjs
+```
+
+Dat vernieuwt de lijst van bestanden in `index.html` en de controlegetallen in `sw.js`. Zonder neemt een toestel de
+nieuwe versie niet over.
+
+Een nieuwe tekst voor leden krijgt een vertaling in `public/js/talen.js`, of een regel met de reden in
+`tools/talen-niet.txt`. `node tools/teksten.mjs --nieuw` toont wat ontbreekt.
 
 Een scherm nakijken zoals een gebruiker het ziet (sinds 0.46.1):
 
@@ -513,9 +547,9 @@ antwoorden met status 400 of hoger en alles wat buiten het scherm valt, en
 bewaart schermafdrukken. Het vraagt Playwright en hoort niet bij `npm test`.
 De personen staan bovenaan in het script.
 
-Er staat een test op die faalt zodra de twee uit elkaar lopen. In YOAssist bleef
-de backuplijst jarenlang achter op het schema, telkens wanneer er een tabel
-bijkwam, precies omdat zo'n test er niet was.
+Twee delen zijn ook apart te starten: `tools/nazicht-schil.mjs` (opent de app altijd in de nieuwste versie, en ook zonder
+internet?) en `tools/nazicht-vast.mjs` (werkt ze nog als de service worker vastloopt?). `tools/nazicht-aanmelden.mjs`,
+het aanmeldscherm, loopt mee met `nazicht.mjs`. Op GitHub lopen de tests en dit nazicht bij een push (`.github/workflows/`).
 
 ## Hoe lang je aangemeld blijft (sinds 0.39.2)
 
@@ -601,11 +635,6 @@ tikken levert dus één mail op.
 
 Het tabblad *Logboek* toont bovenaan elke geplande taak met haar laatste run, en daaronder wat er gebeurde. Wat aandacht
 vraagt, blijft staan onder *Enkel open* tot iemand het afvinkt.
-
-## Gekende fouten
-
-Geen openstaande. De laatste, V44 (een woensdagmail zonder link werd als fout
-gelezen), is opgelost in 0.39.1 — zie `WIJZIGINGEN-0.39.1.md`.
 
 ## Een club erbij (sinds 0.85.0)
 

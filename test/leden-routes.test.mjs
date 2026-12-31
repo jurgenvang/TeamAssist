@@ -19,10 +19,10 @@ const lid = (relGuid, vnaam, naam, gebdat, teams, lidNr = null) => ({
   relGuid, vnaam, naam, gebdat, lidNr, teams: teams.map(([teamGuid, info]) => ({ teamGuid, naam: 'x', info, speelNivo: null })),
 });
 const LEDEN = [
-  lid('REL-1', 'Dries', 'van Geijstelen Forier', '17-03-2010', [[J16, 'Speler']], '717331'),
-  lid('REL-2', 'Otto', 'Muñiz Espinoza', '02-11-2010', [[J16, 'Speler'], ['BVBL9999J16  1', 'Speler']], '730885'),
-  lid('REL-3', 'Max', 'Cuyvers', '25-06-2010', [[J16, 'Speler']], '725314'),
-  lid('REL-C1', 'Dieter', 'Devroey', '01-01-1980', [[J16, 'Coach']], '48713'),
+  lid('REL-1', 'Arne', 'van Testeren Vos', '12-04-2010', [[J16, 'Speler']], '900001'),
+  lid('REL-2', 'Igor', 'Núñez Voorbeeld', '05-10-2010', [[J16, 'Speler'], ['BVBL9999J16  1', 'Speler']], '900002'),
+  lid('REL-3', 'Max', 'Claesen', '20-07-2010', [[J16, 'Speler']], '900003'),
+  lid('REL-C1', 'Bram', 'Dekkers', '01-01-1980', [[J16, 'Coach']], '90004'),
   lid('REL-G', 'Gust', 'Nietgevolgd', '01-01-2015', [[G12, 'Speler']]),
   lid('REL-X', 'Xavier', 'Zonderploeg', '01-01-1960', []),
 ];
@@ -32,7 +32,7 @@ function zetKlaar() {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO personen (id, voornaam, achternaam, email)
-         VALUES ('p-admin', 'Jurgen', 'van Geijstelen', 'a@b.c');
+         VALUES ('p-admin', 'Bea', 'Baas', 'a@b.c');
     INSERT INTO teams (guid, seizoen, naam, categorie, gevolgd)
          VALUES ('${J16}', '2026-27', 'J16 B', 'J16', 1);
     INSERT INTO teams (guid, seizoen, naam, categorie, gevolgd)
@@ -96,11 +96,11 @@ test('de naam wordt op de eerste spatie gesplitst en de VBL-naam bewaard', async
   const db = zetKlaar();
   await sync(db, '?uitvoeren=1');
   const rij = db._sqlite.prepare(`SELECT * FROM personen WHERE rel_guid = 'REL-1'`).get();
-  assert.equal(rij.voornaam, 'Dries');
-  assert.equal(rij.achternaam, 'van Geijstelen Forier');
-  assert.equal(rij.naam_vbl, 'Dries van Geijstelen Forier');
+  assert.equal(rij.voornaam, 'Arne');
+  assert.equal(rij.achternaam, 'van Testeren Vos');
+  assert.equal(rij.naam_vbl, 'Arne van Testeren Vos');
   assert.equal(rij.naam_bron, 'afgeleid');
-  assert.equal(rij.geboortedatum, '2010-03-17');
+  assert.equal(rij.geboortedatum, '2010-04-12');
 });
 
 test('een tweede synchronisatie maakt geen dubbels', async () => {
@@ -133,11 +133,11 @@ test('een bestaande persoon wordt gekoppeld in plaats van gedupliceerd', async (
   // keer in de databank belanden.
   const db = zetKlaar();
   db._sqlite.exec(
-    `UPDATE personen SET voornaam = 'Dieter', achternaam = 'Devroey' WHERE id = 'p-admin'`
+    `UPDATE personen SET voornaam = 'Bram', achternaam = 'Dekkers' WHERE id = 'p-admin'`
   );
   const uit = await sync(db, '?uitvoeren=1');
   assert.equal(uit.body.totalen.koppelen, 1);
-  assert.equal(tel(db, 'personen'), 4, 'geen dubbele Dieter');
+  assert.equal(tel(db, 'personen'), 4, 'geen dubbele Bram');
 
   const rij = db._sqlite.prepare(`SELECT rel_guid, email FROM personen WHERE id = 'p-admin'`).get();
   assert.equal(rij.rel_guid, 'REL-C1');

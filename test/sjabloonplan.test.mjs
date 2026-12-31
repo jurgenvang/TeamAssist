@@ -10,9 +10,9 @@ import { maakSjabloonplan } from '../src/lib/sjabloonplan.js';
 
 const speler = (over = {}) => ({
   id: 'p1',
-  voornaam: 'Dries',
-  achternaam: 'van Geijstelen Forier',
-  geboortedatum: '2010-03-17',
+  voornaam: 'Arne',
+  achternaam: 'van Testeren Vos',
+  geboortedatum: '2010-04-12',
   tel_vast: null,
   tel_gsm: null,
   straat: null,
@@ -26,11 +26,11 @@ const speler = (over = {}) => ({
 
 const rij = (over = {}) => ({
   id: 'p1',
-  lidnummer: '717331',
-  naam_bond: 'Dries van Geijstelen Forier',
-  voornaam: 'Dries',
-  achternaam: 'van Geijstelen Forier',
-  geboortedatum: '2010-03-17',
+  lidnummer: '900001',
+  naam_bond: 'Arne van Testeren Vos',
+  voornaam: 'Arne',
+  achternaam: 'van Testeren Vos',
+  geboortedatum: '2010-04-12',
   email_speler: '',
   email_ouder: '',
   tel_vast: '',
@@ -50,7 +50,7 @@ test('een rij zonder wijzigingen levert niets op', () => {
 });
 
 test('een ingevuld e-mailadres wordt herkend als wijziging', () => {
-  const plan = maakSjabloonplan([rij({ email_speler: 'dries@example.org' })], [speler()], [], []);
+  const plan = maakSjabloonplan([rij({ email_speler: 'arne@example.org' })], [speler()], [], []);
   assert.equal(plan.spelerwijzigingen.length, 1);
   assert.deepEqual(plan.spelerwijzigingen[0].gewijzigde_velden, ['email']);
 });
@@ -90,7 +90,7 @@ test('een dubbele id in het bestand wordt gemeld', () => {
 test('een ongeldig e-mailadres wordt geweigerd met de naam erbij', () => {
   const plan = maakSjabloonplan([rij({ email_speler: 'geen adres' })], [speler()], [], []);
   assert.equal(plan.rijfouten.length, 1);
-  assert.match(plan.rijfouten[0].reden, /Dries/);
+  assert.match(plan.rijfouten[0].reden, /Arne/);
 });
 
 test('een nieuw ouderadres wordt voorgesteld als koppeling', () => {
@@ -160,10 +160,10 @@ test('hoofdletters in een e-mailadres maken voor het matchen niet uit', () => {
 });
 
 test('meerdere spelers in hetzelfde bestand worden onafhankelijk verwerkt', () => {
-  const spelers = [speler(), speler({ id: 'p2', voornaam: 'Otto', achternaam: 'Muñiz' })];
+  const spelers = [speler(), speler({ id: 'p2', voornaam: 'Igor', achternaam: 'Núñez' })];
   const rijen = [
-    rij({ email_speler: 'dries@example.org' }),
-    rij({ id: 'p2', voornaam: 'Otto', achternaam: 'Muñiz', email_speler: 'otto@example.org' }),
+    rij({ email_speler: 'arne@example.org' }),
+    rij({ id: 'p2', voornaam: 'Igor', achternaam: 'Núñez', email_speler: 'igor@example.org' }),
   ];
   const plan = maakSjabloonplan(rijen, spelers, [], []);
   assert.equal(plan.spelerwijzigingen.length, 2);

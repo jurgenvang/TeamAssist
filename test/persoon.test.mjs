@@ -23,9 +23,9 @@ function zetKlaar() {
     INSERT INTO personen (id, voornaam, achternaam, naam_vbl, naam_bron, rel_guid, lid_nr,
                           geboortedatum, geboortedatum_bron, email)
          VALUES ('p1', 'Anna', 'Maria Peeters', 'Anna Maria Peeters', 'afgeleid', 'REL-1',
-                 '717331', '2011-01-01', 'vbl', NULL);
+                 '900001', '2011-01-01', 'vbl', NULL);
     INSERT INTO personen (id, voornaam, achternaam, email)
-         VALUES ('p-admin', 'Jurgen', 'van Geijstelen', 'a@b.c');
+         VALUES ('p-admin', 'Bea', 'Baas', 'a@b.c');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen)
          VALUES ('p1', 'BVBL1125J16  2', '2026-27');
   `);
@@ -128,7 +128,7 @@ test('velden van de bond zijn niet aanpasbaar', async () => {
   assert.equal(uit.status, 400, 'er valt niets aanpasbaars te wijzigen');
   const rij = lees(db);
   assert.equal(rij.rel_guid, 'REL-1');
-  assert.equal(rij.lid_nr, '717331');
+  assert.equal(rij.lid_nr, '900001');
 });
 
 test('een leeg veld wordt null en geen lege tekst', async () => {

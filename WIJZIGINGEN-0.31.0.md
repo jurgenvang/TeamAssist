@@ -76,9 +76,9 @@ De tweede keer veranderde niets; `foreign_key_check` bleef leeg. Alle 210
 wedstrijden en 33 ploegen stonden al in TeamAssist.
 
 Uit het rapport, voor wie het moet weten:
-- Jurgen op e-mailadres; Max Cuyvers, Jonas Boeykens en Jaro Vanmontfort op
+- Jurgen op e-mailadres; Max Claesen, Jan Janssens en Sam Sels op
   naam; Fluppe, Mike, Tim, Rhune en Thiebe worden nieuwe personen.
-- Max Cuyvers heeft in YOAssist het adres `ruudcuyvers@…` — mogelijk dat van
+- Max Claesen heeft in YOAssist het adres `rudyclaesen@…` — mogelijk dat van
   een ouder. Komt het via het personensjabloon ook bij de ouder, dan botst
   het (personen.email is uniek). Vóór de overschakeling beslissen.
 - De tabel `ouder_kind` bestaat niet in de echte YOAssist-databank (zat er

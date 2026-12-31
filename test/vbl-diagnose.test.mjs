@@ -13,8 +13,8 @@ import { vblDiagnose } from '../src/routes/admin/vbl-diagnose.js';
 const PLOEG = [
   {
     guid: 'BVBL1125J16  2',
-    spelers: [{ lidNr: '1', naam: 'Simon Roels', sGebDat: '17-03-2010', ma: 'N' }],
-    tvlijst: [{ lidNr: '2', naam: 'Dieter Devroey', tvCaC: 'Coach' }],
+    spelers: [{ lidNr: '1', naam: 'Stan Smets', sGebDat: '12-04-2010', ma: 'N' }],
+    tvlijst: [{ lidNr: '2', naam: 'Bram Dekkers', tvCaC: 'Coach' }],
   },
 ];
 
@@ -23,7 +23,7 @@ function zetKlaar() {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO personen (id, voornaam, achternaam, email)
-         VALUES ('p-admin', 'Jurgen', 'van Geijstelen', 'a@b.c');
+         VALUES ('p-admin', 'Bea', 'Baas', 'a@b.c');
   `);
   return db;
 }
@@ -56,7 +56,7 @@ test('een ploeg opvragen geeft een samenvatting zonder namen', async () => {
   const uit = await roep(db, '?team=BVBL1125J16%20%202', ok);
   assert.equal(uit.status, 200);
   assert.equal(uit.body.spelers.aantal, 1);
-  assert.ok(!JSON.stringify(uit.body).includes('Simon'), 'geen namen in de standaarduitvoer');
+  assert.ok(!JSON.stringify(uit.body).includes('Stan'), 'geen namen in de standaarduitvoer');
 });
 
 test('zonder ploeg komt de ploegenlijst van de club', async () => {
@@ -70,7 +70,7 @@ test('zonder ploeg komt de ploegenlijst van de club', async () => {
 test('met ruw=1 komt het volledige antwoord mee', async () => {
   const db = zetKlaar();
   const uit = await roep(db, '?team=BVBL1125J16%20%202&ruw=1', ok);
-  assert.ok(JSON.stringify(uit.body.ruw).includes('Simon'));
+  assert.ok(JSON.stringify(uit.body.ruw).includes('Stan'));
 });
 
 test('het ruw opvragen wordt apart gelogd', async () => {

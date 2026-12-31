@@ -22,7 +22,7 @@ function zetKlaar() {
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO teams (guid, seizoen, naam, selectie_aan) VALUES ('${T1}', '2026-27', 'J16 B', 1);
     INSERT INTO personen (id, voornaam, achternaam) VALUES
-      ('p1', 'Dries', 'van Geijstelen'), ('p2', 'Otto', 'Muñiz'), ('p-coach', 'Coach', 'Naam');
+      ('p1', 'Arne', 'van Testeren'), ('p2', 'Igor', 'Núñez'), ('p-coach', 'Coach', 'Naam');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES
       ('p1', '${T1}', '2026-27'), ('p2', '${T1}', '2026-27');
     INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde, locatie_tekst)
@@ -213,8 +213,8 @@ test('aanwezigheidTonen toont de klad-selectie enkel via het selectie-veld, en d
 test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel of niet geselecteerd is', async () => {
   const db = zetKlaar();
   db._sqlite.exec(`
-    UPDATE personen SET email = 'dries@example.org' WHERE id = 'p1';
-    UPDATE personen SET email = 'otto@example.org' WHERE id = 'p2';
+    UPDATE personen SET email = 'arne@example.org' WHERE id = 'p1';
+    UPDATE personen SET email = 'igor@example.org' WHERE id = 'p2';
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
   const wed = db._sqlite.prepare(`SELECT id FROM wedstrijden`).get();
@@ -242,8 +242,8 @@ test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel o
   }
 
   assert.equal(opgevangenMails.length, 2, 'beide spelers krijgen een mail, geselecteerd of niet');
-  const voorDries = opgevangenMails.find((m) => m.to === 'dries@example.org');
-  const voorOtto = opgevangenMails.find((m) => m.to === 'otto@example.org');
+  const voorDries = opgevangenMails.find((m) => m.to === 'arne@example.org');
+  const voorOtto = opgevangenMails.find((m) => m.to === 'igor@example.org');
   assert.match(voorDries.text, /Je staat op de selectie/);
   assert.match(voorOtto.text, /niet bij/);
 
@@ -254,8 +254,8 @@ test('publiceren verwittigt elke speler, met een andere boodschap voor wie wel o
 test('publiceren verwittigt enkel spelers van de eigen ploeg, geen begeleiding', async () => {
   const db = zetKlaar();
   db._sqlite.exec(`
-    UPDATE personen SET email = 'dries@example.org' WHERE id = 'p1';
-    UPDATE personen SET email = 'otto@example.org' WHERE id = 'p2';
+    UPDATE personen SET email = 'arne@example.org' WHERE id = 'p1';
+    UPDATE personen SET email = 'igor@example.org' WHERE id = 'p2';
     UPDATE personen SET email = 'coach@example.org' WHERE id = 'p-coach';
     INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('p-coach', 'COACH', '${T1}', '2026-27');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';

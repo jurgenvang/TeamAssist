@@ -31,11 +31,11 @@ function zetKlaar() {
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
     INSERT INTO personen (id, voornaam, achternaam, email, geboortedatum) VALUES
-      ('max', 'Max', 'Cuyvers', 'max@x.be', '${geboren(14)}'),
-      ('lies', 'Lies', 'Cuyvers', 'lies@x.be', '${geboren(20)}'),
-      ('tom', 'Tom', 'Cuyvers', NULL, '${geboren(10)}'),
-      ('mama', 'Mama', 'Cuyvers', 'mama@x.be', NULL),
-      ('papa', 'Papa', 'Cuyvers', 'papa@x.be', NULL),
+      ('max', 'Max', 'Claesen', 'max@x.be', '${geboren(14)}'),
+      ('lies', 'Lies', 'Claesen', 'lies@x.be', '${geboren(20)}'),
+      ('tom', 'Tom', 'Claesen', NULL, '${geboren(10)}'),
+      ('mama', 'Mama', 'Claesen', 'mama@x.be', NULL),
+      ('papa', 'Papa', 'Claesen', 'papa@x.be', NULL),
       ('vreemde', 'Vreemde', 'X', 'v@x.be', NULL),
       ('beheer', 'Beheer', 'B', 'beheer@x.be', NULL);
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES
@@ -120,7 +120,7 @@ test('een minderjarige: het bericht gaat naar hem en naar elke ouder, en staat Ã
   assert.deepEqual(mails.map((m) => m.to).sort(), ['mama@x.be', 'max@x.be', 'papa@x.be']);
   const kopie = mails.find((m) => m.to === 'mama@x.be');
   assert.equal(kopie.subject, 'Voor Max: Je fluit zaterdag');
-  assert.match(kopie.text, /^Dit bericht is voor Max Cuyvers\./);
+  assert.match(kopie.text, /^Dit bericht is voor Max Claesen\./);
   assert.deepEqual(db._sqlite.prepare(`SELECT persoon_id FROM berichten`).all().map((r) => r.persoon_id), ['max']);
 });
 
@@ -171,7 +171,7 @@ test('een ouder ziet de berichten van zijn kind, met voor wie; verwijderen kan e
   await metMails(() => verwittig({ db, env: {} }, { persoon_id: 'max', onderwerp: 'Voor Max', inhoud: 'y' }));
   const lijst = await (await berichtenTonen(ctx(db, 'mama'))).json();
   assert.equal(lijst.berichten.length, 1);
-  assert.equal(lijst.berichten[0].voor, 'Max Cuyvers');
+  assert.equal(lijst.berichten[0].voor, 'Max Claesen');
   assert.equal((await (await berichtenOngelezen(ctx(db, 'mama'))).json()).ongelezen, 1);
 
   const id = lijst.berichten[0].id;

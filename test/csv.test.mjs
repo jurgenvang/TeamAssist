@@ -15,12 +15,12 @@ const KOLOMMEN = [
 ];
 
 test('een gewoon veld komt zonder aanhalingstekens terug', () => {
-  const csv = csvSchrijven([{ naam: 'Dries', adres: 'Kerkstraat 5' }], KOLOMMEN);
+  const csv = csvSchrijven([{ naam: 'Arne', adres: 'Kerkstraat 5' }], KOLOMMEN);
   assert.ok(!csv.includes('"'), 'geen onnodige aanhalingstekens');
 });
 
 test('een komma in een veld breekt de kolomindeling niet', () => {
-  const rijen = [{ naam: 'Dries', adres: 'Bondgenotenlaan 1, bus 2' }];
+  const rijen = [{ naam: 'Arne', adres: 'Bondgenotenlaan 1, bus 2' }];
   const csv = csvSchrijven(rijen, KOLOMMEN);
   const terug = csvLezen(csv);
   assert.equal(terug.length, 1, 'de komma mag geen tweede rij aanmaken');
@@ -28,22 +28,22 @@ test('een komma in een veld breekt de kolomindeling niet', () => {
 });
 
 test('een aanhalingsteken in een veld komt er correct uit', () => {
-  const rijen = [{ naam: 'Otto "O" Muñiz', adres: 'Kerkstraat 5' }];
+  const rijen = [{ naam: 'Igor "O" Núñez', adres: 'Kerkstraat 5' }];
   const csv = csvSchrijven(rijen, KOLOMMEN);
   const terug = csvLezen(csv);
-  assert.equal(terug[0].Naam, 'Otto "O" Muñiz');
+  assert.equal(terug[0].Naam, 'Igor "O" Núñez');
 });
 
 test('een rondtrip van schrijven en lezen levert dezelfde waarden op', () => {
   const rijen = [
-    { naam: 'Dries', adres: 'Bondgenotenlaan 1, bus 2' },
+    { naam: 'Arne', adres: 'Bondgenotenlaan 1, bus 2' },
     { naam: 'Anna Maria', adres: 'Kerkstraat 5' },
     { naam: 'Zonder adres', adres: '' },
   ];
   const csv = csvSchrijven(rijen, KOLOMMEN);
   const terug = csvLezen(csv);
   assert.equal(terug.length, 3);
-  assert.equal(terug[0].Naam, 'Dries');
+  assert.equal(terug[0].Naam, 'Arne');
   assert.equal(terug[2].Adres, '');
 });
 
@@ -80,7 +80,7 @@ test('waarden worden getrimd', () => {
 });
 
 test('een regeleinde binnen een aangehaald veld blijft binnen dat veld', () => {
-  const terug = csvLezen('Naam,Adres\r\n"Dries\nDe Speler",Kerkstraat 5\r\n');
+  const terug = csvLezen('Naam,Adres\r\n"Arne\nDe Speler",Kerkstraat 5\r\n');
   assert.equal(terug.length, 1);
-  assert.equal(terug[0].Naam, 'Dries\nDe Speler');
+  assert.equal(terug[0].Naam, 'Arne\nDe Speler');
 });

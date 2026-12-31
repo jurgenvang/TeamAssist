@@ -47,7 +47,7 @@ test('de woordenlijst: drie kolommen, elke tekst één keer, en even veel gaten'
 });
 
 test('namen, ploegen en zalen blijven zoals ze zijn', () => {
-  for (const t of ['Jurgen van Geijstelen', 'Op de Beeck', 'Max Voor', 'Jan van den Bergh en Piet De Smet', 'An De Wedstrijd', 'Mei Van Dag', 'U12 A – Voor', 'Sporthal Ter Bank', 'Gastploeg', 'wat de coach zelf typt over de bus']) {
+  for (const t of ['Arne van Testeren', 'Op de Beeck', 'Max Voor', 'Jan van den Bergh en Piet De Smet', 'An De Wedstrijd', 'Mei Van Dag', 'U12 A – Voor', 'Sporthal Ter Bank', 'Gastploeg', 'wat de coach zelf typt over de bus']) {
     for (const taal of ['fr', 'en']) assert.equal(vertaal(t, taal), t);
   }
   assert.equal(vertaal('Selectie', 'nl'), 'Selectie');

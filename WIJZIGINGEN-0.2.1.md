@@ -21,7 +21,7 @@ drie tabellen samen bepalen of iemand binnen raakt.
 Twee valkuilen staan er expliciet bij. Bij de rol ADMIN blijven `team_guid` en
 `seizoen` leeg — het schema weigert de rij anders. En het e-mailadres moet
 letterlijk overeenkomen met wat bij Supabase gebruikt wordt: Gmail negeert punten
-vóór het apenstaartje, TeamAssist niet, dus `jurgen.vang@` en `jurgenvang@`
+vóór het apenstaartje, TeamAssist niet, dus `voornaam.naam@` en `voornaamnaam@`
 komen bij Gmail op hetzelfde uit maar hier niet.
 
 ## Gewijzigde bestanden

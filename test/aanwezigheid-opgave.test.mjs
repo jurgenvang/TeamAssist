@@ -18,8 +18,8 @@ function zetKlaar() {
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO teams (guid, seizoen, naam) VALUES ('${T1}', '2026-27', 'J16 B');
     INSERT INTO personen (id, voornaam, achternaam) VALUES
-      ('p-speler', 'Dries', 'van Geijstelen'),
-      ('p-ouder', 'Ouder', 'van Dries'),
+      ('p-speler', 'Arne', 'van Testeren'),
+      ('p-ouder', 'Ouder', 'van Arne'),
       ('p-vreemde', 'Iemand', 'Anders');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('p-speler', '${T1}', '2026-27');
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('p-ouder', 'p-speler');
@@ -160,13 +160,13 @@ test('mijnOpgaven geeft de naam van voor wie de activiteit is', async () => {
     db, persoon: { id: 'p-ouder' }, seizoen: { code: '2026-27', naam: '2026-2027' },
   });
   const body = await res.json();
-  assert.equal(body.activiteiten[0].voor_voornaam, 'Dries');
+  assert.equal(body.activiteiten[0].voor_voornaam, 'Arne');
 });
 
 test('twee kinderen in dezelfde ploeg krijgen elk hun eigen rij, niet één gedeelde', async () => {
   const db = zetKlaar();
   db._sqlite.exec(`
-    INSERT INTO personen (id, voornaam, achternaam) VALUES ('p-speler2', 'Otto', 'Muñiz');
+    INSERT INTO personen (id, voornaam, achternaam) VALUES ('p-speler2', 'Igor', 'Núñez');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('p-speler2', '${T1}', '2026-27');
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('p-ouder', 'p-speler2');
   `);

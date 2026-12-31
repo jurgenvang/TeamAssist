@@ -26,10 +26,10 @@ Antwoord in het Nederlands.
   `ALTER TABLE ... ADD COLUMN`, of is er een heropbouw nodig? Lever het
   script mee (`migratie-<versie>.sql`), getoetst tegen het schema van de
   vorige versie.
-- **Eerst de migratie, dan de push naar `main`.** Cloudflare deployt vanaf
+- **Eerst de SQL, dan de push naar `main`.** Cloudflare deployt vanaf
   `main`. Nieuwe code tegen een oud schema geeft `no such column`; oude code
-  tegen een nieuw schema werkt meestal verder. Naar `main` pushen mag (Jurgen,
-  26 oktober 2026) — maar pas nadat Jurgen zegt dat de migratie gedaan is.
+  tegen een nieuw schema werkt meestal verder. Naar `main` enkel na een uitdrukkelijk akkoord van Jurgen, elke keer
+  opnieuw, ook zonder SQL. Is er SQL, vraag dan eerst het resultaat van `schema-controle.sql`, en pas daarna het akkoord.
 
 ## Kwaliteitseisen
 
@@ -41,14 +41,18 @@ Antwoord in het Nederlands.
 - **Controleer elke tekstvervanging**: `assert t.count(oud) == 1`.
 - **Wijzig je de vorm van een API-respons**, zoek dan in `public/js/` en
   `test/` naar de oude veldnamen.
+- **Wijzig je iets in `public/`**: `node tools/genereer-preload.mjs`, en open de app één keer in het nazicht. Een nieuwe tekst voor leden
+  krijgt een vertaling (`public/js/talen.js`), een gewijzigde knop of uitleg ook de handleiding.
 - **Schrijf commentaar dat het waarom uitlegt**, niet het wat. Nederlands.
 - **Getoetst tegen echte gegevens waar het kan.** Een backup van de Worker
   (Beheer → Configuratie → Backup) mag in het gesprek gebruikt worden, maar
   hoort nooit in de repo: er staan persoonsgegevens in, ook van minderjarigen.
+- **De repo is publiek.** Voorbeelden en tests krijgen verzonnen namen, adressen en lidnummers, nooit die van een lid. Een gat in de beveiliging dat nog
+  openstaat, beschrijf je enkel in de online backlog.
 
 ## Vaste regels van de applicatie
 
-- De gebruiker komt altijd uit het geverifieerde token, nooit uit de request
+- De gebruiker komt altijd uit de sessie (de cookie, sinds 0.96.0), nooit uit de request
   body. Namens iemand anders handelen kan enkel als ouder, gecontroleerd tegen
   `ouder_kind` (`src/lib/namens.js`). De frontend verbergt knoppen voor het
   gemak; de backend weigert voor de veiligheid.

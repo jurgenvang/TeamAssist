@@ -31,7 +31,7 @@ leest `personen.ouders_meelezen`.
 - De ouder krijgt een kopie volgens zijn eigen voorkeur (mail, push of
   beide), met *Voor Max:* in het onderwerp. In `berichten` staat het bericht
   één keer, bij het kind; de ouder ziet het in zijn eigen Mijn berichten, met
-  *Voor Max Cuyvers* erbij, en het telt mee in zijn bolletje. Verwijderen kan
+  *Voor Max Claesen* erbij, en het telt mee in zijn bolletje. Verwijderen kan
   enkel het kind. Staat het uit, dan ziet de ouder ook de oudere berichten
   van dat kind niet meer.
 - Belangrijk nieuws krijgt geen kopie: de ouders zitten zelf in de doelgroep.
@@ -60,7 +60,7 @@ gebruikt door de aanwezigheden en straks door de officials (3b).
 dat van een ouder is: wie die ouder is. Het adres gaat naar de ouder (een
 bestaande persoon op adres of naam, of een nieuwe), het kind blijft zonder
 adres, en ze worden gekoppeld. Getoetst op de echte backups met
-`ruudcuyvers@…` → Ruud Cuyvers: Ruud werd herkend op naam en krijgt het
+`rudyclaesen@…` → Rudy Claesen: Rudy werd herkend op naam en krijgt het
 adres, Max blijft zonder adres, ze zijn gekoppeld; geen foreign-keyfout.
 
 ## Ook: de uitslag van een gewijzigde wedstrijd

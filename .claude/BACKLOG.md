@@ -21,161 +21,70 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.99.2 (Youth Official Plus)** — staat op `main`. Geen SQL.
-- **0.99.1 (iconen op de kaarten)** — staat op `main`. Geen SQL.
-- **0.99.0 (blijf je volgend seizoen, Beheer herschikt, testgegevens wissen)** — SQL uitgevoerd, staat op `main`. Nog: in het logboek zien dat *standen* weer lukt. De vraag zelf stelt een clubbeheerder in het voorjaar, bij *Ploegen → Volgend seizoen*.
-- **0.98.6 (één taak per persoon, wie een taak doet is er)** — staat op `main`. Geen SQL.
-- **0.98.5 (namen bij de taken)** — staat op `main`. Geen SQL. Staat de privacyverklaring al gepubliceerd, kijk dan de regel over taken na: de ploeg ziet nu wie een taak doet.
-- **0.98.4 (eerst het net, de kopie enkel zonder antwoord)** — staat op `main`. Geen SQL. Nog: een iPhone die op 0.98.2 bleef hangen, moet daar één keer zelf af (herstarten, of de websitedata wissen en opnieuw op het beginscherm).
-- **0.98.3 (App blijft hangen bij het openen op een iPhone)** — staat op `main`. Geen SQL. HTTP/3 van Cloudflare staat uit, en het gebeurde daarna nog. Dat was dus niet de (enige) oorzaak. Sinds 0.88.0 ging elk verzoek langs de service worker; zit die vast, dan komt er nooit een antwoord. Nagespeeld met `tools/nazicht-vast.mjs`. Opgelost in 0.98.3, maar dat dit is wat er op de iPhone van Jurgen gebeurt, is niet bewezen. Nog: 0.98.3 gebruiken en melden of het wegblijft.
-- **0.98.2 (niet blijven laden, nieuwe versie, Face ID)** — staat op `main`. Geen SQL. Nog: Face ID instellen bij *Mijn voorkeuren* op een echte iPhone, en na enkele dagen in het logboek kijken of er *openen duurde lang* of *Face ID instellen mislukt* staat.
-- **0.98.1 (een nieuwe versie sneller zien)** — staat op `main`. Geen SQL. Nog: op een echte iPhone zien of de volgende versie vanzelf in de balk verschijnt.
-- **0.98.0 (vragen aan de club, Face ID, zaaluren, wisselschema U10, Give & Go)** — SQL uitgevoerd, staat op `main`. Nog: Face ID instellen op een echte iPhone.
-- **0.97.0 (gezin, coach, beheer, handleiding)** — staat op `main`. Geen SQL. Nog: bij *Configuratie → Documenten en contactpersonen* het aanspreekpunt integriteit en de eigen documenten invullen, en op een echte iPhone kijken naar het cijfer op het icoon en de knop *delen*.
-- **0.96.0 (aanmelden zonder Supabase, minder lezen)** — SQL uitgevoerd, staat op `main`. Een testbericht van de app kwam aan (29 december 2026; de sleutel van
-  Resend was ongeldig en is vernieuwd). Aanmelden op een ander toestel lukt op de live site (Jurgen, zelfde dag). Nog: in Supabase nieuwe accounts en de eigen mailserver uitzetten, en na een maand het project en de vijf secrets weg (README, *Overstappen van Supabase*).
-- **0.95.2 (zwart scherm, meldingen aanzetten)** — staat op `main`. Geen SQL. Nog: de app van het beginscherm halen, in Safari openen, wachten tot ze er staat en opnieuw
-  toevoegen; dan aanmelden met de code en meldingen aanzetten. Lukt dat niet, dan staat de stap in het logboek (*meldingen aanzetten mislukt*).
-- **0.95.1 (aanmelden, geen internet, vier gaten)** — staat op `main`. Geen SQL. Nog: op een echte iPhone aanmelden in
-  de app op het beginscherm, met de code. De sjablonen bij Supabase hoeven niet meer: vervalt met 0.96.0.
-- **0.95.0 (senioren zonder account, één keer vragen wat ontbreekt)** — staat op `main`. Geen SQL. Nog: op een eigen iPhone kijken of *Meldingen aanzetten* ook vanuit *Nog even aanvullen* lukt.
-- **0.94.0 (het wedstrijdverloop)** — staat op `main`. Geen SQL. Nog: het eigen account van de bond invullen bij *Mijn gegevens* en het verloop van een jeugdwedstrijd openen; dat is nog nooit met een echt account gelopen.
-- **0.93.0 (doorloop van de backlog: S43 tot S64, C42 tot C45, C48 tot C52)** — SQL uitgevoerd, staat op `main`. Naar keuze: mails via Cloudflare (README).
-- **0.92.0 (keuzelijst met spelers zonder ploeg)** — staat op `main`. Geen SQL.
-- **0.91.0 (agenda filteren op soort)** — staat op `main`. Geen SQL.
-- **0.89.0 (terreinen, toekennen, meldingen)** — SQL uitgevoerd, staat op `main`. Nog: het aantal
-  terreinen per blok invullen bij *Zaalbeheer*, en een proefmelding sturen. `MELDINGEN_SLEUTEL`
-  staat op beide plaatsen en is getest met een lege lijst (28 december 2026).
-- **0.88.1 (handleiding, nieuw adres van openrouteservice)** — staat op `main`. Geen SQL.
-- **0.88.0 (alles in één versie)** — SQL uitgevoerd, staat op `main`. Licentie: EUPL-1.2, zoals YOAssist (Jurgen, 28 december 2026).
-  Naar keuze, stappen in `README.md`: bucket voor de nachtelijke backup, de webhook van
-  Resend met `RESEND_WEBHOOK_SECRET`, een dienst die `/api/gezond` opvraagt, de kalender op de clubwebsite.
-- **0.87.0** — SQL uitgevoerd, staat op `main`. Nog: de eerste dag per ploeg nakijken bij *Zaalbeheer → Begin van de trainingen*.
-- **0.86.0 (platform)** — niets te doen tot er een tweede club komt; dan README, *Het platform*. Geen SQL in de databank van de club. Voor de
-  rijtijd (0.82.0) kan de sleutel van openrouteservice.org uit de app whats4dinner ook hier dienen.
-- **0.85.0 (databank per club)** — niets te doen tot er een tweede club komt (README, *Een club erbij*). Geen SQL.
-- **0.84.0 (modules)** — kijken bij *Configuratie → Modules*. Alles staat aan; niets te doen als dat zo mag blijven. Geen SQL.
-- **0.83.0 (losse training en zaalbeheerder)** — SQL uitgevoerd, staat op `main`. Nog: bij *Personen* iemand de rol *Zaalbeheerder* geven; tot dan krijgen de clubbeheerders die berichten.
-- **0.82.0 (afspraak en rijtijd)** — SQL uitgevoerd, staat op `main`. Nog: de *Vertrekplaats* invullen bij
-  Instellingen, en een sleutel van openrouteservice (account.heigit.org) als *Secret* `REISTIJD_SLEUTEL` (stappen in `README.md`). Dan *Zaalbeheer → Rijtijd naar
-  uitwedstrijden → Nu opzoeken* en een paar tijden nakijken: de dienst is nog nooit met een echte sleutel geprobeerd.
-- **0.81.0 (taken door ouders)** — laten nakijken door een ouder: *Mijn agenda*, onder een wedstrijd *Nog iemand nodig voor*. Geen SQL.
-- **0.80.0 (gsm-nummers en berichten)** — nakijken bij *Ploegen → Spelers*. Staat de privacyverklaring al gepubliceerd, zeg de leden dan dat ze
-  wijzigde: de begeleiding ziet nu gsm-nummers. Geen SQL.
-- **0.79.0 (verplaatste wedstrijd)** — niets te doen; pas te zien als de bond een wedstrijd wijzigt. Geen SQL.
-- **0.78.0 (nieuw adres)** — `leuvenbears.clubassist.org` toevoegen bij Cloudflare, daar aanmelden en bij *Configuratie →
-  Instellingen → Adres van de app* de knop kiezen (stappen in `README.md`, *De app naar een ander adres*). Geen SQL.
-- **0.77.1 (testbericht)** — twee keer na elkaar *Testbericht sturen*: komen er twee meldingen? Daarna *Uitzetten* en weer aan. Geen SQL.
-- **0.77.0 (ledenbestand)** — na het live zetten: *Personen → Ledenbestand* downloaden, één rij aanpassen in Excel, bewaren als CSV en
-  *Bestand nakijken*. Geen SQL.
-- **Testadres** — *Beheer → Configuratie → Instellingen → Testadres* invullen: zonder vertrekt er geen enkele mail zolang
-  berichten omgeleid worden (28 december 2026).
-- **0.76.0 (telefoon en adres, Rollen)** — na het live zetten: *Personen → Telefoonnummers en adressen gelijkzetten → Bekijken*,
-  dan *Gelijkzetten*. Geen SQL.
-- **0.75.0 (IT-beheerder)** — SQL uitgevoerd, staat op `main`. Jezelf bij *Personen* ook de rol IT-beheerder geven, vóór
-  iemand anders ze krijgt.
-- **0.73.0 (eigen account van de bond)** — SQL uitgevoerd, staat op `main`. Zelf het eerste account proberen, in de app: stap 3
-  en 4 van het aanmelden zijn nog nooit met een echt account gelopen. Vraagt `BOND_SLEUTEL` als *Secret*.
-- **I1 (pushmeldingen)** — aanzetten lukte op 28 december 2026 op de iPhone van Jurgen, maar duurde lang. Nog: kijken of het
-  testbericht als melding aankomt; dat kijkt `VAPID_PRIVE` en `VAPID_CONTACT` na.
-- **0.71.0 (bundelen en herinneren)** — op een iPhone nakijken of de balk bovenaan nu onder het uur en de batterij begint
-  (vanaf het beginscherm: de app zo nodig één keer verwijderen en opnieuw toevoegen). Geen SQL.
-- **0.69.0 (daggrens van de mails)** — SQL uitgevoerd, staat op `main`. Bij een betalend plan van Resend: *Hoogstens
-  zoveel mails per dag* hoger zetten.
-- **0.67.0 (nieuw seizoen)** — *Configuratie → Nieuw seizoen* bekijken: klopt de stand van 2026-2027? Starten
-  kan pas vanaf 1 mei 2027. Geen SQL.
-- **0.66.0 (antwoorden vanuit de mail)** — bij één ploeg de herinnering aanzetten en met het testadres
-  de mail en de knoppen nakijken. Geen SQL.
-- **0.65.0 (privacyverklaring)** — het ontwerp bij *Configuratie → Privacyverklaring* kopiëren en laten nalezen door
-  het bestuur, het contactadres en de naam van de vereniging invullen, en dan pas publiceren. Geen SQL.
-- **0.61.0 (Zaalbeheer)** — nakijken op de telefoon: een zaal kiezen, een blok wijzigen. Geen SQL.
-- **0.64.0 (backup)** — SQL uitgevoerd op 26 december 2026. Nog: jezelf de rol BACKUP geven, een volledige
-  backup nemen, het wachtwoord apart bewaren, en de oude onversleutelde backups verwijderen.
-- **0.63.0 (bewaren)** — *Personen → Wie hoort nergens meer bij?* nalopen, en bij *Instellingen* de
-  opkuisdag nakijken (1 augustus). Geen SQL.
-- **0.62.0 (Mijn gegevens)** — één keer zelf een nieuw e-mailadres proberen: een adres dat Supabase
-  nog niet kent, krijgt het sjabloon *Confirm signup*, dus ook daar moet `{{ .Token }}` in staan. Geen SQL.
-- **0.60.1 (ophalingen)** — staat op `main`. In het logboek zien of *Wedstrijden voor
-  de officials ophalen* na 0, 6, 12 of 18 uur weer lukt.
-- **0.60.0 (navigatie)** — op een iPhone nakijken of de tabbladen onderaan vrij blijven van
-  het streepje. Staat op `main`.
-- **0.58.0 (ploeg in drie delen)** — per ploeg bij *Ploegen → Instellingen* nakijken tot
-  wanneer spelers kunnen antwoorden (staat overal op 1 uur vooraf) en of ze met een
-  selectie werkt. Staat op `main`.
-- **0.56.0 (training en herinnering)** — SQL gedaan, ook die van 0.57.0. Bij *Ploegen →
-  Instellingen* per ploeg beslissen of de herinnering aan mag; bij veel ploegen telt de
-  grens van honderd mails per dag bij Resend. Staat op `main`.
-- **0.54.0 (topbalk)** — *Configuratie → Instellingen → `clubkleur_topbalk` →
-  Standaard* voor de donkere balk van YOAssist. Daarna *Mijn voorkeuren →
-  Testbericht sturen*: zegt of de mail werkt, nuttig vóór de overschakeling.
-  Geen migratie.
-- **0.53.0 (welkomstmail)** — de tekst nalezen via *Dagelijks beheer →
-  Welkomstmail → Voorbereiden*, en de handleiding. Echt versturen kan pas met het
-  afzenderdomein bij Resend en `bericht_modus` op `normaal`. Geen migratie.
-- **0.50.0 (V43)** — migratie gedaan, staat op `main`. De ochtend nadien bij *Dagelijks beheer → Aanduidingen van de bond* kijken of
-  alle clubs aan de beurt kwamen (ongeveer 248).
-- **0.49.0 (leden)** — *Ploegen → Spelers en staf ophalen*, de droogloop nakijken
-  en uitvoeren. Tot dan wacht de nachtelijke ophaling. Geen migratie.
-- **GDPR, buiten de app** — verwerkersovereenkomsten (Cloudflare, Supabase, Resend) en in welke regio
-  de gegevens staan; een register van verwerkingen; een contactadres voor privacy; wie wat doet bij
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.99.0 is uitgevoerd. Wat hier wegviel, stond
+al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
+
+**Vóór de leden uitgenodigd worden (M14)**
+- **M2** proefperiode met twee ploegen. Jurgen, 31 december 2026: 'Nog niet'.
+- **M16** `leuvenbears.clubassist.org` toevoegen bij Cloudflare en als adres van de app kiezen (README, *De app naar een ander adres*).
+- **M6** jezelf de rol BACKUP geven, een volledige backup nemen, het wachtwoord apart bewaren, en ze één keer testen met *Bekijk wat er verandert*.
+  De oude onversleutelde backups verwijderen.
+- **M7** privacyverklaring: contactadres en naam van de vereniging invullen, laten nalezen door het bestuur, publiceren.
+- **M3** *Berichten gaan naar* op normaal, pas als de club start. Tot dan moet het testadres ingevuld zijn.
+- **M15** een tweede persoon met toegang tot Cloudflare, Resend, GitHub en het domein.
+- **S83** `main` beschermen op GitHub, en bij een mail in Gmail nakijken of SPF, DKIM en DMARC slagen.
+- De welkomstmail nalezen (*Berichten → Welkomstmail*), en per ploeg bij *Ploegen → Instellingen* de antwoordtermijn, de selectie en de herinnering.
+
+**Instellen in de app of bij Cloudflare**
+- *Personen*: de rol IT-beheerder (eerst jezelf) en Zaalbeheerder geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
+- *Zaalbeheer*: het aantal terreinen per blok, en *Begin van de trainingen* per ploeg.
+- *Configuratie*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit), en *Modules* bekijken.
+- Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
+- Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
+
+**Nakijken op een echt toestel**
+- iPhone: Face ID instellen en ermee aanmelden, het cijfer op het icoon, de knop *delen*, het icoon op het beginscherm, en of de app nog blijft
+  hangen bij het openen (0.98.3 en 0.98.4; de oorzaak op het toestel zelf is niet bewezen).
+- **M5, V32** komt elk testbericht aan, en opent een tik erop *Mijn berichten*?
+- Het eigen account van de bond invullen en het verloop van een jeugdwedstrijd openen (T25): nog nooit met een echt account gelopen.
+- *Mijn gegevens*: één keer een nieuw e-mailadres proberen.
+
+**In het logboek zien**
+- *standen* lukt weer sinds 0.99.0. **AA**: de ophaling van de schoolvakanties lukt op maandag.
+
+**Supabase sluiten**
+- Nu: nieuwe accounts en *Custom SMTP* uitzetten. Eind januari 2027: het project verwijderen en de secrets `SUPABASE_…` weg (README, *Overstappen
+  van Supabase*). Daarna gaan `overzetten.js` en `accountswissen.js` uit de code.
+
+**Buiten de app**
+- **GDPR**: verwerkersovereenkomsten met Cloudflare en Resend (en Supabase tot het project weg is), een register van verwerkingen, en wie wat doet bij
   een datalek (melden binnen 72 uur). Tekst en termijnen laten nalezen door iemand die dit kent.
-- **N** — de bond bevestiging vragen voor de ledenlijst. Dringender sinds 0.49.0:
-  de app haalt nu de lijst van de hele club op.
-- **0.48.0 (logboek)** — het tabblad *Logboek* openen: staat bij de ping
-  'wakker, geschreven'? Geen migratie.
-- **Supabase Pro** — beslissen vóór de overschakeling (I1 fase 5): enkel een
-  betalend plan wordt zeker niet gepauzeerd.
-- **0.47.0 (T23)** — laten nakijken door een ouder (*Mijn ploegen*
-  openklappen: enkel namen) en door een coach (*Als coach* in Mijn agenda,
-  en de link naar de aanwezigheid). Geen migratie, staat op `main`.
-- **0.46.1 (nazicht)** — het tabblad *Ploegen* laten nakijken door een coach
-  die geen beheerder is (tot nu toe was het voor hem leeg), en kijken of de
-  thuisploeg vooraan bij een uitwedstrijd goed leest. Geen migratie, staat
-  op `main`.
-- **0.46.0 (T7)** — Mijn club nakijken op de telefoon, en een ploeg op de
-  hoogte houden om het bericht na een ophaling te zien. Migratie gedaan,
-  staat op `main`.
-- **0.43.0 (T21)** — nakijken op de telefoon: *Overzicht → Mijn agenda*,
-  Aanduidingen, Cluboverzicht, Regio en bij Ploegen de wedstrijden,
-  trainingen en aanwezigheid. Geen migratie, staat op `main`.
-- **0.44.0 (T18)** — bij Zaalbeheer nakijken of de vrije blokken kloppen
-  met wat je weet van de zaaluren.
-- **0.45.0 (T22)** — de tabbalk op je telefoon: schuift ze vlot, en staat
-  het gekozen tabblad altijd in beeld?
-- **0.33.0** — een droogloop van de nieuwe officials-sync op de echte Worker
-  (`POST /api/admin/officials/sync`, zonder `uitvoeren=1`): komt `gevonden`
-  in de buurt van de 210 wedstrijden uit YOAssist?
-- **AA** — een droogloop op de echte Worker (`POST /api/admin/periodes/sync`)
-  om de OpenHolidays-fix te bevestigen.
-- **AB** — `{{ .Token }}` in **twee** mailsjablonen van Supabase: *Magic
-  Link* én *Confirm signup* (die laatste krijgt wie zich de eerste keer
-  aanmeldt). Zie README.
-- **V32** — op een echte telefoon testen of tikken op een pushmelding naar
-  Mijn berichten gaat.
-- **I1** — `clubassist.org` bij Resend als afzenderdomein verifiëren (de
-  standaardafzender is sinds 0.28.0 `noreply@clubassist.org`), en de Worker
-  als eigen domein aan `teamassist.clubassist.org` hangen.
-- **I1** — de VAPID-secrets bij de Worker zetten (`node tools/maak-vapid.mjs`,
-  zie README); zonder blijft alles per mail.
-- **V44** — in het cluboverzicht van YOAssist de wedstrijden met reden
-  'woensdag' wegnemen die de terugval van 28 oktober om 20 uur erin zette.
-  (v1.17.1 staat sinds 10 november op `main`.)
+- **N** de bond bevestiging vragen voor de ledenlijst: sinds 0.49.0 haalt de app die van de hele club op.
+- **C58** de regels voor de subsidie van nieuwe officials opvragen (artikel CD201).
+- **V44** in het cluboverzicht van YOAssist de wedstrijden met reden 'woensdag' wegnemen die de terugval van 28 oktober erin zette, als ze er nog staan.
 
-### Planning — voorstel van 24 december 2026
-V43 stond na de overschakeling; Jurgen wilde het zo snel mogelijk (24 december
-2026), dus kwam het eerst. Officials zien het pas in gebruik na 1.0.0.
-Eén pakket per versie; na elk pakket vragen of het verder mag.
+### Planning
+Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
+TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-| Versie | Wat | Hangt af van |
-|---|---|---|
-| Te kiezen | Het account bij Supabase mee verwijderen (ook het oude na een nieuw e-mailadres). Kan enkel met `SUPABASE_SECRET_KEY`, en die staat bewust niet bij de Worker (README). Tot dan met de hand in Supabase | keuze van Jurgen |
-| Te kiezen | Voorstel: zaalplanning per week voor de beheerder; vervoer naar uitwedstrijden; een ruil tussen officials; de rangschikking bij Mijn club | — |
-| 1.0.0 | I1 fase 5: YOAssist gaat over naar TeamAssist | alles hierboven, en de acties van Jurgen |
-| 1.2.0 | T24: wie krijgt pushmeldingen, op welk toestel | 1.0.0 |
-
-Daarna, eerst uit te klaren: T5/V30 (demo-omgeving), T2 (financieel), T3/V29
-(evaluatie). Overschakelen doen we best net nadat een maand van de vergoedingen
-is afgesloten, en niet in een druk weekend.
+### Idee: partners van de club (C62) — nog niet bouwen
+Gevraagd door Jurgen, 31 december 2026: 'nu nog niet doen'. Elke club heeft sponsors; hoe tonen we ze, hoe stelt een club ze in, en wie mag dat?
+Hieronder een **voorstel**, nog niet beslist. De partnerpagina van de club (`leuvenbears.be/onze-partners`) was vanuit de ontwikkelomgeving niet te
+openen: de indeling die de club daar gebruikt, moet nog naast dit voorstel gelegd worden.
+- **Benaming**: *partners*, zoals op de website van de club. De rol heet *Partnerbeheerder* (code `PARTNERADM`, recht `partners.beheren`, ook voor ADMIN). Ze
+  geeft geen toegang tot leden, ploegen of berichten. Vraagt een heropbouw van `rollen` (CHECK), zoals bij ZAALADM.
+- **Tonen**: een scherm *Onze partners* in het naammenu, per niveau, met logo, naam, een regel tekst en een link. En één rustige regel onderaan
+  *Overzicht*, *Met de steun van*, met één partner per keer openen, zonder beweging. Een hoger niveau komt vaker aan de beurt.
+- **Nooit** in mails, meldingen, *Mijn berichten* of tussen de kaarten van de agenda. Dat was W10, en dat blijft: ouders moeten kunnen vertrouwen dat een
+  bericht van de club over hun kind gaat.
+- **Instellen**: een scherm bij *Beheer* met niveaus (naam en volgorde vrij, bijvoorbeeld hoofdpartner, partner, jeugdpartner), en per partner naam, logo, website, tekst, niveau,
+  van en tot (dan verdwijnt hij vanzelf), en voor de hele club of voor enkele ploegen (een shirtsponsor). Eerst een voorbeeld, licht en donker.
+- **Logo's in de eigen databank**, opgeladen en in de browser verkleind, niet via het webadres van een ander: anders ziet de server van die partner wie de app
+  opent (IP-adres), en breekt het beeld als hun site wijzigt. Op een wit vlak, want veel logo's zijn niet op donker gemaakt.
+- **Privacy**: geen telling per persoon van wie iets zag of aantikte, geen gegevens naar de partner. Een totaal per maand zou kunnen, later.
+- Een aparte module *Partners* (standaard uit), zodat een club zonder sponsors er niets van merkt. Met SQL.
+- **Te beslissen**: ook iets voor een jeugdploeg tonen, en zo ja welke soorten partners niet (alcohol, gokken)? Een bier- of gokmerk bij minderjarigen ligt gevoelig;
+  de regels daarover zijn niet nagekeken. Voorstel: per partner een vinkje *niet bij de jeugd tonen*.
 
 ### Nazicht van functies en gebruiksgemak — 28 december 2026
 Gevraagd door Jurgen. Bekeken: alle schermen als ouder, speler, coach, coördinator, official, officialsbeheerder, financieel beheerder en
@@ -310,6 +219,7 @@ Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96
   - **C57** trainingen per week zijn een gemiddelde over de weken waarin de ploeg traint. Nieuwe spelers vanaf U14 vraagt twee seizoenen in de app.
 
 ### Klaar om te bouwen
+Niets: alles hieronder is gebouwd of bewust niet gekozen. Het blijft staan om de beslissingen erbij.
 - **0.88.0 bundelt alles wat goedgekeurd is — gebouwd** (Jurgen, 28 december 2026: 'Alles in één versie'): S3, S4, S8, S9, S10, S11, S13, S14, S21, S23, S24,
   S25, S26, S27, S28, S34, C4, C8, C11, C17, C19 tot en met C23, C25, C26, C27, C29, C31, C32, C34 tot en met C38. Eén SQL-bestand.
   Keuzes bij het bouwen, na te lezen door Jurgen:
@@ -415,13 +325,13 @@ Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96
     (3.000 mails in het plan van 5 dollar, nog in bèta, daggrens van een nieuwe account onbekend) en Amazon SES (0,10 tot 0,16 dollar per
     duizend). Resend blijft het voorstel. Opnieuw bekijken als Cloudflare uit bèta komt; alles van Resend zit in `src/lib/mailer.js`, en
     daarnaast de SMTP-gegevens in Supabase en de webhook.
-- **T37** — vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
+- **T37** — **gebouwd in 0.88.0.** Vergoeding van coaches, gevraagd door Jurgen (28 december 2026), online S34; goedgekeurd. Beslist: per coach een vast
   bedrag of een tarief volgens diploma (Geen, Initiator, Instructeur B, Trainer B, Trainer A), aparte tarieven voor assistent-coaches, ook volgens diploma, alles per
   maand (niet per training: dan hoeft de app niet te weten of een coach er was), en alles per club te bepalen. Hoort bij de module Vergoedingen (T36). Wat de app nog niet kent: een diploma, en het verschil tussen coach en
   assistent (`rollen` kent enkel COACH). Voorstel: tarieven met een ingangsdatum, een
   momentopname bij het afsluiten van de maand zoals bij de officials, en een nieuw recht naast `officials.vergoedingen`. Open vragen, met
   een voorstel, in de online backlog onder *Vergoeding van coaches*.
-- **T36** — meerdere clubs, gevraagd door Jurgen (28 december 2026), plan aanvaard voor de backlog, nog niet vrijgegeven om te bouwen (online:
+- **T36** — **gebouwd in 0.84.0 tot 0.86.0**, op de democlub en de tweede club na. Meerdere clubs, gevraagd door Jurgen (28 december 2026) (online:
   M16, M17, S31 tot S33). Vervangt 'elke club een eigen installatie' en de aparte Worker van V30.
   - **Eén Worker, een D1 per club**, gekozen op het subdomein. Niet alles in één databank met een `club_id`: 47 tabellen en elke query, en één
     vergeten filter toont kinderen van een andere club. `env.DB` komt enkel voor in `src/index.js`, dus de keuze zit op één plaats.
@@ -443,21 +353,18 @@ Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96
 - **T35** — gevraagd door Jurgen (28 december 2026), S30 in de online backlog: een presentatie om de app voor te stellen aan het
   clubbestuur. Zeker erin: de beperkingen van de diensten waarop de app draait (Supabase, Resend, ook Cloudflare), wat de club daarvan
   merkt, en wat het kost om ze weg te nemen. De prijzen pas bij het maken opzoeken, met datum en bron. Afgewerkt op 28 december 2026.
-- **T34** — gevonden bij het nalopen van de code (28 december 2026), nog niet beslist; de volledige lijst staat in de online backlog
+- **T34** — **beslist en gebouwd in 0.79.0 tot 0.88.0.** Gevonden bij het nalopen van de code (28 december 2026); de volledige lijst staat in de online backlog
   (nummers M13 tot M15, S17 tot S29, C24 tot C38). De belangrijkste: verplaatst de bond een wedstrijd, dan krijgt enkel de begeleiding
   bericht en blijven de antwoorden van spelers staan (`wedstrijden.js`); de begeleiding ziet geen enkel gsm-nummer, hoewel punt F dat
   besliste (`persoonsgegevens.bekijken` is enkel voor ADMIN, `personen.gsm_delen` wordt nergens gebruikt); een zaalsluiting melden
   verwittigt niemand; een losse training toevoegen kan niet.
-- **T33** — voorstel, gevraagd door Jurgen (28 december 2026), nog niet beslist: het lidnummer van wie bij een andere club aangesloten is.
+- **T33** — **gebouwd in 0.88.0 (S23).** Gevraagd door Jurgen (28 december 2026): het lidnummer van wie bij een andere club aangesloten is.
   Een beheerder vult op de fiche het lidnummer en de club in; de ophaling van de bond laat dat met rust. Wie zijn eigen account van de
   bond koppelt, krijgt het nummer vanzelf en bewezen (het zit in het antwoord bij het aanmelden). Niet de ledenlijst van een andere club
   ophalen: dat zijn gegevens van honderden mensen die niets met de club te maken hebben. Vraagt een kolom voor de club.
-- **T31** — voorstel, gevraagd door Jurgen (28 december 2026), nog niet beslist: weergaven voor *Mijn agenda*. *Lijst* (zoals nu), *Week*
+- **T31** — **gebouwd in 0.88.0 (S21).** Gevraagd door Jurgen (28 december 2026): weergaven voor *Mijn agenda*. *Lijst* (zoals nu), *Week*
   (zeven dagen met vorige/volgende, compacte regels) en *Maand* (een rooster met stippen per soort, tik op een dag voor de kaarten).
   De keuze per persoon onthouden; Lijst blijft de standaard. Geen apart raster met uren: op een telefoon onleesbaar.
-- Uit de doorlichting van 25 december 2026, nog niet beslist: leesbare namen bij
-  Instellingen.
-- Niets meer vóór de overschakeling (I1 fase 5).
 
 ### Nog uit te klaren vóór er gebouwd kan worden
 - **T2** — financiële module (FINADM). Hangt na I1 samen met de vergoedingen
@@ -471,7 +378,7 @@ Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96
 
 ## I1 — YOAssist en TeamAssist worden één app
 
-**Beslist, nog niet gebouwd.** Eén Worker, één D1-databank, één aanmelding.
+**Gebouwd (fase 1 tot en met 4, 0.27.0 tot 0.42.0).** Enkel fase 5, het overschakelen, wacht op Jurgen. Eén Worker, één D1-databank, één aanmelding.
 
 ### Beslist
 
@@ -486,7 +393,7 @@ Voorstel voor de volgorde (goedgekeurd om te bouwen op 29 december 2026): **0.96
   tabbladen die per stuk uit te zetten zijn. De schermen van TeamAssist
   krijgen die schil; welke tabbladen en menu-items iemand ziet, blijft volgen
   uit de rechten die de backend teruggeeft.
-- **Aanmelden via Supabase** (magic link + cijfercode), voor iedereen, ook
+- **Aanmelden via Supabase** (vervangen door aanmelden in eigen beheer, M19, 0.96.0) (magic link + cijfercode), voor iedereen, ook
   beheerders. Cloudflare Access verdwijnt, en daarmee het handmatig gelijk
   houden van de Access-policy en de gebruikerslijst.
 - **TeamAssist draait nog niet met echte gegevens.** Het TeamAssist-schema mag
@@ -533,7 +440,6 @@ is, zou zich dan twee keer moeten aanmelden.
 - Pushmeldingen hangen vast aan het domein van de service worker: officials
   zetten ze na de overstap één keer opnieuw aan. De oude abonnementen worden
   bij de migratie niet overgenomen.
-- In Supabase moeten beide adressen bij de Redirect URLs.
 
 ### Datamodel — **beslist, schema gebouwd in 0.30.0**
 
@@ -659,7 +565,7 @@ rapport. Verder:
      blijft altijd. Kolom `personen.verborgen_tabs` (ALTER). Beslist met
      Jurgen, 10 november 2026.
 5. **Parallel draaien** op een testadres, daarna overschakelen: migratie
-   uitvoeren, officials uitnodigen via Supabase, `yoassist.org` laten
+   uitvoeren, officials uitnodigen, `yoassist.org` laten
    doorverwijzen. Ook: Email Routing van het adres van de woensdaglijst naar
    de TeamAssist-Worker, en `officials_automatisch` aanzetten (Beheer →
    Configuratie) — pas dan lopen woensdagregel, terugval, avondcontrole, de
@@ -672,8 +578,8 @@ Tot de overstap blijft YOAssist live en krijgt het enkel bugfixes.
 ### Ouder en kind — **beslist** (Jurgen, 26 oktober 2026), **gebouwd in 0.32.0**
 
 Waarom nu: een deel van de officials is minderjarig, en in YOAssist vult een
-ouder vaak in voor zijn kind. De migratie toonde het al: Max Cuyvers staat in
-YOAssist met `ruudcuyvers@…`, vermoedelijk het adres van zijn vader.
+ouder vaak in voor zijn kind. De migratie toonde het al: een official van veertien staat in
+YOAssist met een adres dat vermoedelijk van een ouder is.
 
 **Hoe het vandaag zit.**
 - *YOAssist*: het kind is een gewone gebruiker met een eigen, uniek
@@ -893,7 +799,8 @@ rechtzetten kost een veelvoud.
 
 ## TeamAssist — beslist
 
-Deze punten liggen vast en zijn verwerkt in `TEAMASSIST-ARCHITECTUUR.md`.
+Deze punten liggen vast. Ze stonden ook in `TEAMASSIST-ARCHITECTUUR.md`, een document van vóór deze repo dat er niet in zit; een verwijzing
+naar een hoofdstuk van *de architectuur* gaat daarover.
 
 **A — Het sjabloon.** Naam, voornaam, geboortedatum en lidnummer komen van de
 bond en hoeven niet ingetypt te worden; het sjabloon wordt per ploeg vooraf
@@ -935,10 +842,10 @@ enkel de namen. Gsm-nummers zijn standaard zichtbaar voor ADMIN, COORD, COACH en
 PLOEGV, met een instelling per persoon om ze breder te delen met iedereen van het
 team; bij een minderjarige zet zijn ouder die instelling.
 
-**G — Mail.** Er wordt uitgegaan van een betalend abonnement bij Resend. Het
+**G — Mail.** *(Achterhaald: sinds 0.69.0 bewaakt de app de daggrens van het gratis plan.)* Er wordt uitgegaan van een betalend abonnement bij Resend. Het
 volume is dus geen ontwerpbeperking meer.
 
-**H — Supabase.** Enkel Auth, met magic link. De gegevens blijven in D1, geen
+**H — Supabase.** *(Achterhaald door M19, 0.96.0.)* Enkel Auth, met magic link. De gegevens blijven in D1, geen
 RLS, geen client-side queries.
 
 **I — Domein.** Een eigen domein voor TeamAssist, niet als subdomein onder
@@ -960,7 +867,7 @@ handmatige wijziging zet dat gegeven op 'club' en de synchronisatie laat het dan
 met rust, met een regel in het logboek. Geldt ook voor de ploegtoewijzing en voor
 handmatig toegevoegde coaches.
 
-**K — Supabase op het gratis plan, ook voor productie.** Met als gevolg dat een
+**K — Supabase op het gratis plan, ook voor productie.** *(Achterhaald door M19, 0.96.0.)* Met als gevolg dat een
 project na een week zonder databankactiviteit gepauzeerd wordt en niemand meer
 binnen raakt. Opgevangen door een dagelijkse `supabase-ping` in de bestaande
 uurcron, met een test, een logboekregel en een bericht aan de beheerders bij twee

@@ -26,7 +26,7 @@ function zetKlaar() {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO personen (id, voornaam, achternaam, email)
-         VALUES ('p-admin', 'Jurgen', 'van Geijstelen', 'a@b.c');
+         VALUES ('p-admin', 'Bea', 'Baas', 'a@b.c');
   `);
   return db;
 }

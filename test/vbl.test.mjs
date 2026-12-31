@@ -22,13 +22,13 @@ const PLOEGANTWOORD = [
     guid: J16,
     naam: 'J16 B',
     spelers: [
-      { lidNr: '717331', relGuid: 'REL-1', naam: 'Dries van Geijstelen Forier', sGebDat: '17-03-2010', sAanslDat: '11-08-2026 13:40', ma: null },
-      { lidNr: '730885', relGuid: 'REL-2', naam: 'Otto Muñiz Espinoza', sGebDat: '02-11-2010', sAanslDat: '01-09-2021', ma: 'J' },
-      { lidNr: '725314', relGuid: 'REL-3', naam: 'Max Cuyvers', sGebDat: '25-06-2010', sAanslDat: '01-09-2019', ma: 'N' },
+      { lidNr: '900001', relGuid: 'REL-1', naam: 'Arne van Testeren Vos', sGebDat: '12-04-2010', sAanslDat: '11-08-2026 13:40', ma: null },
+      { lidNr: '900002', relGuid: 'REL-2', naam: 'Igor Núñez Voorbeeld', sGebDat: '05-10-2010', sAanslDat: '01-09-2021', ma: 'J' },
+      { lidNr: '900003', relGuid: 'REL-3', naam: 'Max Claesen', sGebDat: '20-07-2010', sAanslDat: '01-09-2019', ma: 'N' },
     ],
     tvlijst: [
-      { lidNr: '48713', relGuid: 'REL-C1', naam: 'Dieter Devroey', tvCaC: 'Coach', tvNr: '51125J162_48713' },
-      { lidNr: '601903', relGuid: 'REL-C2', naam: 'Mathias Vanduffel', tvCaC: 'Coach', tvNr: '51125J162_601903' },
+      { lidNr: '90004', relGuid: 'REL-C1', naam: 'Bram Dekkers', tvCaC: 'Coach', tvNr: '90000J162_90004' },
+      { lidNr: '900005', relGuid: 'REL-C2', naam: 'Wout Wouters', tvCaC: 'Coach', tvNr: '90000J162_900005' },
     ],
   },
 ];
@@ -100,14 +100,14 @@ test('de samenvatting telt waarden zonder namen te tonen', () => {
   // Dit is de kern: hier gaan gegevens van minderjarigen over de lijn, dus er
   // hoort geen naam in te zitten.
   const tekst = JSON.stringify(s);
-  assert.ok(!tekst.includes('Dries'), 'geen namen in de samenvatting');
-  assert.ok(!tekst.includes('Muñiz'));
-  assert.ok(!tekst.includes('Devroey'));
+  assert.ok(!tekst.includes('Arne'), 'geen namen in de samenvatting');
+  assert.ok(!tekst.includes('Núñez'));
+  assert.ok(!tekst.includes('Dekkers'));
 });
 
 test('de samenvatting geeft voorbeelden van velden met een onbekend formaat', () => {
   const s = vatPloegSamen(PLOEGANTWOORD);
-  assert.equal(s.spelers.gebdat_voorbeelden[0], '17-03-2010');
+  assert.equal(s.spelers.gebdat_voorbeelden[0], '12-04-2010');
   assert.ok(s.spelers.aansldat_voorbeelden.length > 0);
 });
 

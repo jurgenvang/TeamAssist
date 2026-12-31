@@ -87,6 +87,8 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   het een week stil. In december 2026 lag het project een maand stil zonder
   dat de app iemand bereikte (0.47.1).
 
+## Bond, berichten en synchronisatie (sinds 0.49.0)
+
 - **Een opvraging bij de bond kan van de ene dag op de andere niets meer geven,
   met status 200.** `TeamDetailByGuid` geeft sinds 24 november 2026 `null` voor
   elke ploeg. `haalVbl()` maakt daar sinds 0.49.0 een fout van. Bij een nieuwe bron
@@ -412,4 +414,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een wedstrijd-GUID kan spaties bevatten**, ook tussen de reeks en de laatste twee tekens (korte reekscodes zoals ORRBAB). `PouleByGuid` met die spaties geeft `[]`, zonder ze de reeks (0.99.0).
 - **`skipWaiting()` is geen belofte.** Een nieuwe service worker kan toch blijven wachten tot de vorige klaar is. Stuur werk naar `waiting ?? active`, niet enkel naar `active` (0.99.0).
 - **Groene tests zeggen niet dat de app opent.** Een ontbrekende `import` in een scherm viel in geen enkele van de 1927 tests op, want die roepen de losse functies aan en niet `koppel…()`. Open na elke wijziging in `public/js` de app één keer in het nazicht (0.99.0).
+- **Verzin namen, geboortedatums en lidnummers in tests en voorbeelden meteen bij het schrijven**, ook als je van een echt antwoord vertrekt: de repo is publiek (0.99.2).
 - **De reekscode van de bond zegt wat voor wedstrijd het is.** Na `BVBL`, seizoen en regio: `OR…` is oefen, `B` + regio is een beker, `IN…P…` een peanuts-event, de rest competitie (0.99.1).

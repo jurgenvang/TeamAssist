@@ -65,8 +65,8 @@ lezen valt. Een onleesbare datum komt in het plan te staan in plaats van stil al
 'geen geboortedatum' door te gaan.
 
 `src/lib/naam.js` splitst op de **eerste** spatie. Op de dertien spelers van de
-nagekeken ploeg klopt dat overal, ook bij `van Geijstelen Forier` en `Muñiz
-Espinoza`; splitsen op de laatste spatie zou daar juist misgaan.
+nagekeken ploeg klopt dat overal, ook bij `van Testeren Vos` en `Núñez
+Voorbeeld`; splitsen op de laatste spatie zou daar juist misgaan.
 
 ## Gewijzigde bestanden
 
