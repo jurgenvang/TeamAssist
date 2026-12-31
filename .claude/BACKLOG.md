@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.99.3** (op `main` sinds 31 december 2026)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.100.0** (op `main` sinds 31 december 2026)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.99.0 is uitgevoerd; `migratie-0.100.0.sql` nog niet. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.100.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -37,7 +37,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 
 **Instellen in de app of bij Cloudflare**
 - *Personen*: de rol IT-beheerder (eerst jezelf) en Zaalbeheerder geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
-- *Zaalbeheer*: het aantal terreinen per zaal (vanaf 0.100.0 in de lijst van alle zalen), en *Begin van de trainingen* per ploeg.
+- *Zaalbeheer*: het aantal terreinen per zaal invullen, in de lijst van alle zalen, en *Begin van de trainingen* per ploeg.
 - *Configuratie*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit), en *Modules* bekijken.
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
@@ -67,8 +67,8 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-### In opbouw voor de volgende versie, 0.100.0 (S89 tot S95) — 31 december 2026
-Alles gevraagd door Jurgen, gebouwd op de werktak. Met SQL (`migratie-0.100.0.sql`, één kolom). Nog niet op `main`.
+### Gebouwd in 0.100.0 (S89 tot S95) — 31 december 2026
+Alles gevraagd door Jurgen. Met SQL (`migratie-0.100.0.sql`, één kolom).
 - **S89** terreinen per zaal (`zalen.terreinen`, NULL = nog niet ingevuld). Kiezen kan in de lijst van alle zalen. Elk blok met het vorige aantal volgt, dit seizoen en later; een blok waar
   bewust iets anders staat, blijft en toont dat. Bij een blok heet het nu *Uur en terreinen wijzigen*. Besluit bij het bouwen: het aantal staat niet dubbel bij het blok, 'afwijken' is
   gewoon een ander getal dan de zaal. Overlappende blokken tellen niet meer op boven het aantal van de zaal, zolang dat ingevuld is.
@@ -735,7 +735,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.100.0 | Klaar op de werktak, wacht op de SQL en op akkoord. S89 tot S95, gevraagd door Jurgen (31 december 2026): terreinen per zaal, meldingen waar je bezig bent, een korte samenvatting bij het vervoer, een tablet als icoon, alle schermen nagekeken, en één breedte op een computer. Details bij *In opbouw*. SQL: `migratie-0.100.0.sql`. |
+| 0.100.0 | Staat op `main`. S89 tot S95, gevraagd door Jurgen (31 december 2026): terreinen per zaal, meldingen waar je bezig bent, een korte samenvatting bij het vervoer, een tablet als icoon, alle schermen nagekeken, en één breedte op een computer. Details bij *Gebouwd in 0.100.0*. SQL: `migratie-0.100.0.sql`. |
 | 0.99.3 | Staat op `main`. S88, gevraagd door Jurgen (31 december 2026). Op de kaart van een wedstrijd staan de taken en het vervoer elk in een eigen, even breed vak, in vaste volgorde (`takenHtml` in `agenda.js`). Doet iemand de taak, dan enkel het icoon met de naam; de taak zelf blijft er voor een schermlezer. Geldt ook voor het vervoer. *Ploegafgevaardigde* wordt *Ploegafg.* waar er weinig plaats is. Ook in deze versie: de documentatie nagekeken, en verzonnen gegevens in alle voorbeelden. Geen SQL. |
 | 0.99.2 | Staat op `main`. S87, gevraagd door Jurgen (31 december 2026). De rol `YOPLUS` heet overal *Youth Official Plus* in plaats van *Youth Official, ook vanaf U14*: rollen, fiche, handleiding, vertalingen en de fout bij het aanduiden. Ook de topbalk maakt nu het verschil; daar stond voor beide rollen *Youth Official*. De code, de rechten en de korte namen YO en YO+ in de commentaar blijven. |
 | 0.99.1 | Staat op `main`. S86, gevraagd door Jurgen (31 december 2026). Voor de ploegen van een wedstrijd staat een icoon: competitie (rangschikking), beker of oefenwedstrijd (handdruk). Het type komt uit de code van de bond, zonder extra veld: een reeks die met OR begint is oefen, met B een beker. Nagekeken op 4.667 wedstrijden van 21 clubs tegen de naam van de reeks. Een peanuts-event of een onbekende code krijgt geen icoon; een eigen wedstrijd krijgt dat van oefen, want de app weet niet of het een toernooi is. Ook iconen bij de taken en het vervoer; bij de 24 seconden is het icoon het getal zelf (Jurgen). Ploegafgevaardigde kreeg er ook een, zodat de rij niet half is. Geen SQL. |
