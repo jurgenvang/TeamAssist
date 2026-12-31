@@ -1,4 +1,4 @@
-// Vragen aan de club (S81, 0.98.0), bij Dagelijks beheer: wat leden vroegen, en het antwoord.
+// Vragen aan de club (S81, 0.98.0), bij Beheer: wat leden vroegen, en het antwoord.
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';

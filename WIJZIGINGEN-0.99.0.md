@@ -19,6 +19,13 @@
 - Het menu onder je naam staat in vier delen, met een lijn ertussen: beheer, van jezelf, algemeen en afmelden. Op een kleine telefoon kan je erin schuiven.
 - De knoppen van *Beheer* staan op een computer in dezelfde volgorde als de keuzelijst op een telefoon.
 
+- *Dagelijks beheer* is opgesplitst: *Berichten* (vragen, nieuws, welkomstmail, meldingen over de app, mails) en *Wedstrijden* (eigen wedstrijden, activiteiten, en wat van de bond komt). *Configuratie* en *Zaalbeheer* kregen tussentitels.
+
+## Testgegevens wissen
+- *Beheer → Configuratie → Testgegevens wissen*, voor de club echt begint. Je ziet eerst hoeveel, kiest wat weg mag en tikt WISSEN in.
+- Leden, ouders, rollen, ploegen, zalen, trainingen, wedstrijden en instellingen blijven staan. Niemand krijgt bericht.
+- Het kan enkel na een volledige backup van hoogstens een dag oud. Die zet alles terug, behalve wie een taak deed.
+
 ## Zonder internet
 - De kopie op je toestel wordt nu ook vernieuwd als de vorige versie nog bezig is. Vroeger kon ze dan oud blijven.
 

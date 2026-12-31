@@ -1424,6 +1424,13 @@ body[data-tab]:not([data-tab="mij"]) .mededelingen { display: none; }
   background: var(--achtergrond); color: var(--inkt); }
 .vraagknoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .8rem; }
 .vraagknoppen button { min-height: 44px; margin: 0; }
+/* De tussentitels in de schermen van Beheer (S84, 0.99.0). */
+.beheerkop { margin: 2.6rem 0 0; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gedempt); }
+.beheerkop:first-child { margin-top: .5rem; }
+.beheerkop + details { border-top: 0; margin-top: .7rem; padding-top: 0; }
+.testkeuze { border: 0; margin: 0; padding: 0; }
+.testkeuze .vinkje { align-items: flex-start; margin: .8rem 0; }
+.testkeuze input { margin-top: .25rem; }
 button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 
 /* Aandacht (S58, S59 en C48, 0.93.0) */

@@ -56,15 +56,17 @@ export const TABBLADEN = [
   //
   // Zalen, periodes en de sjablonen staan samen onder Zaalbeheer — vakanties,
   // examens en feestdagen sturen rechtstreeks wat een zaal-gebonden
-  // trainingsreeks genereert. Dagelijks beheer is voor wat je vaak even wil
+  // trainingsreeks genereert. Berichten en Wedstrijden zijn voor wat je vaak even wil
   // checken (de bond bekijken), Configuratie voor wat zelden wijzigt.
   // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
   // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
   { id: 'aandacht', groep: 'beheer', deel: 'Elke dag', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
-  // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
+  // Wedstrijden en Configuratie: ook voor wie enkel de officials beheert
   // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
   // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  { id: 'dagelijksbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
+  // Tot 0.98.6 samen als Dagelijks beheer: dertien delen door elkaar (S84, 0.99.0).
+  { id: 'berichtenbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Berichten', recht: ['systeem.beheren', 'techniek.beheren', 'personen.beheren'] },
+  { id: 'wedstrijdbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
   // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
   // standaard aan: een probleem dat openstaat, moet iemand zien.
   { id: 'logboek', groep: 'beheer', deel: 'Elke dag', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },

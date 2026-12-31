@@ -47,6 +47,7 @@ import { koppelAppMeldingen, laadAppMeldingen } from './schermen/appmeldingen.js
 import { koppelClubvragen, laadClubvragen } from './schermen/clubvragen.js';
 import { koppelOpkomst } from './schermen/opkomst.js';
 import { koppelOudervragen, laadOudervragen } from './schermen/oudervragen.js';
+import { koppelTestgegevens } from './schermen/testgegevens.js';
 import { koppelAandacht, laadAandacht, werkTeller } from './schermen/aandacht.js';
 import { koppelIndeling, laadIndeling } from './schermen/indeling.js';
 import { koppelThuisdag, laadThuisdagen } from './schermen/thuisdag.js';
@@ -95,7 +96,7 @@ export function laadWerk(tab, rechten) {
   if (tab === 'indeling') {
     laadIndeling();
   }
-  // Dagelijks beheer en Configuratie zijn er voor twee soorten beheerders:
+  // Wedstrijden en Configuratie zijn er voor twee soorten beheerders:
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
   if (tab === 'configuratie') {
     if (mag('techniek.beheren')) laadModules();
@@ -106,13 +107,15 @@ export function laadWerk(tab, rechten) {
     if (mag('systeem.beheren')) laadClubinfo();
     if (mag('officials.beheren')) laadConfiguratieOfficials();
   }
-  if (tab === 'dagelijksbeheer') {
+  if (tab === 'berichtenbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
-    if (mag('trainingen.plannen')) laadClubActiviteiten();
     if (mag('techniek.beheren')) laadMails();
     if (mag('personen.beheren')) laadClubvragen();
     if (mag('techniek.beheren')) laadAppMeldingen();
     if (mag('personen.beheren')) laadWelkom();
+  }
+  if (tab === 'wedstrijdbeheer') {
+    if (mag('trainingen.plannen')) laadClubActiviteiten();
     if (mag('officials.beheren')) laadDagelijksOfficials();
     if (mag('wedstrijden.beheren')) openEigenWedstrijden();
     if (mag('systeem.beheren') || mag('officials.beheren')) laadThuisdagen();
@@ -140,6 +143,7 @@ export function koppelWerk(gaNaar) {
   koppelMededelingBeheer();
   koppelClubActiviteiten();
   koppelModules();
+  koppelTestgegevens();
   koppelTrainingsstart();
   el('ploegstartbewaren').addEventListener('click', wijzigPloegstart);
   koppelMeekijken();

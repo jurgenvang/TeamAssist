@@ -41,7 +41,7 @@ test('niemand zet een paneel nog rechtstreeks open of dicht', () => {
 });
 
 test('de beheerschermen zijn tabbladen, geen panelen meer (0.60.0)', () => {
-  for (const id of ['dagelijksbeheer', 'vergoedingen', 'configuratie', 'zaalbeheer']) {
+  for (const id of ['berichtenbeheer', 'wedstrijdbeheer', 'vergoedingen', 'configuratie', 'zaalbeheer']) {
     const s = sectie(`tab-${id}`);
     assert.doesNotMatch(s.slice(0, s.indexOf('>')), /paneel|dialog/, id);
     assert.ok(!s.includes('data-sluit'), id);

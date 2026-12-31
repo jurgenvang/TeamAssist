@@ -67,7 +67,7 @@ export async function meldingMaken(ctx) {
       try {
         await verwittig(ctx, {
           persoon_id: id, soort: 'systeem', onderwerp: 'Probleem met de app gemeld', kort: `Probleem met de app: ${titel}`,
-          inhoud: `Iemand kan niet verder in de app:\n\n${titel}\n\nJe vindt de melding in de app, bij Dagelijks beheer, onder 'Meldingen over de app'.`,
+          inhoud: `Iemand kan niet verder in de app:\n\n${titel}\n\nJe vindt de melding in de app, bij Beheer, Berichten, onder 'Meldingen over de app'.`,
           vrij: titel,
         });
       } catch {

@@ -121,7 +121,7 @@ async function meldGrens(db) {
     .bind(
       'Een deel van de mails vertrekt later',
       'De app verstuurt bijna zoveel mails als er per dag kunnen. Wat er niet bij kan, vertrekt vanzelf zodra er plaats is. Dringende berichten, zoals een afgelasting, gaan voor.\n\n' +
-        'Hoeveel er wachten, zie je bij Beheer, Dagelijks beheer, onder Mails. Gebeurt dit vaak, dan is een betalend plan bij Resend de oplossing.',
+        'Hoeveel er wachten, zie je bij Beheer, Berichten, onder Mails. Gebeurt dit vaak, dan is een betalend plan bij Resend de oplossing.',
       JSON.stringify(await techniekbeheerders(db))
     )
     .run();

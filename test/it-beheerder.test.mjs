@@ -76,7 +76,7 @@ test('een IT-beheerder komt aan geen enkele route met personen, ploegen of rolle
     'POST /api/admin/modules',
   ]);
   const beheer = zichtbareTabbladen(ivo.overzicht()).filter((t) => t.groep === 'beheer').map((t) => t.id);
-  assert.deepEqual(beheer, ['aandacht', 'dagelijksbeheer', 'logboek', 'configuratie']);
+  assert.deepEqual(beheer, ['aandacht', 'berichtenbeheer', 'logboek', 'configuratie']);
 });
 
 test('technische instellingen zijn van de IT-beheerder, de rest van de club', async () => {

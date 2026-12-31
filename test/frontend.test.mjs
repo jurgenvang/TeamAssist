@@ -143,26 +143,26 @@ test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', ()
   assert.ok(html.includes('id="topbalkrollen"'), 'rol(len) hoort onder de naam te staan, zoals bij YOAssist');
 });
 
-test('de beheerschermen: Dagelijks beheer en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
+test('de beheerschermen: Wedstrijden en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
   const nav = lees('../public/js/navigatie.js');
-  assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] }"));
+  assert.ok(nav.includes("naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] }"));
   assert.ok(nav.includes("naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] }"));
   assert.ok(nav.includes("naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] }"));
-  for (const id of ['dagelijksbeheer', 'configuratie', 'zaalbeheer']) assert.ok(html.includes(`id="tab-${id}"`));
+  for (const id of ['berichtenbeheer', 'wedstrijdbeheer', 'configuratie', 'zaalbeheer']) assert.ok(html.includes(`id="tab-${id}"`));
 });
 
 test('zalen, periodes en de sjablonen staan samen onder zaalbeheer, niet meer verspreid', () => {
   const start = html.indexOf('id="tab-zaalbeheer"');
-  const eind = html.indexOf('id="tab-dagelijksbeheer"');
-  assert.ok(start !== -1 && eind !== -1 && start < eind, 'zaalbeheer moet vóór dagelijksbeheer in de HTML staan');
+  const eind = html.indexOf('id="tab-berichtenbeheer"');
+  assert.ok(start !== -1 && eind !== -1 && start < eind, 'zaalbeheer moet vóór Berichten in de HTML staan');
   const zaalbeheerBlok = html.slice(start, eind);
   for (const id of ['zalenlijf', 'sluitingzaal', 'zaalsjabloondownload', 'reeksensjabloondownload', 'periodeslijf', 'periodesoort']) {
     assert.ok(zaalbeheerBlok.includes(`id="${id}"`), `${id} hoort binnen tab-zaalbeheer te staan`);
   }
 });
 
-test('dagelijks beheer bevat enkel nog de VBL-diagnose, geen periodes meer', () => {
-  const start = html.indexOf('id="tab-dagelijksbeheer"');
+test('Wedstrijden heeft de diagnose van de bond, geen periodes', () => {
+  const start = html.indexOf('id="tab-wedstrijdbeheer"');
   const eind = html.indexOf('<script', start);
   const blok = html.slice(start, eind === -1 ? undefined : eind);
   assert.ok(blok.includes('id="diagnoseteam"'));
@@ -368,9 +368,9 @@ test('de dichtstbevolkte secties zijn samenvouwbaar met <details>, geen kale <h2
   assert.match(configBlok, /<summary>Instellingen<\/summary>/);
 
   const zaalStart = html.indexOf('id="tab-zaalbeheer"');
-  const zaalEind = html.indexOf('id="tab-dagelijksbeheer"');
+  const zaalEind = html.indexOf('id="tab-berichtenbeheer"');
   const zaalBlok = zonderKop(html.slice(zaalStart, zaalEind));
-  assert.ok(!zaalBlok.includes('<h2>') && !zaalBlok.includes('<h3>'), 'Zaalbeheer hoort geen kale koppen meer te hebben');
+  assert.ok(!zaalBlok.includes('<h2>') && !zaalBlok.includes('<h3>'), 'Zaalbeheer hoort geen kale koppen meer te hebben, enkel tussentitels met een recht');
   assert.match(zaalBlok, /<summary>Zalen<\/summary>/);
   assert.match(zaalBlok, /<summary>Schoolvakanties en examens<\/summary>/);
 });

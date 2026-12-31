@@ -833,7 +833,8 @@ for (const t of tabs) {
       if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
     }
   }
-  if (t === 'dagelijksbeheer') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); await eigenWedstrijden(); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
+  if (t === 'wedstrijdbeheer') await eigenWedstrijden();
+  if (t === 'berichtenbeheer') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');

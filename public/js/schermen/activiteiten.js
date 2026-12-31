@@ -1,6 +1,6 @@
 // Andere activiteiten maken en opvolgen (S4, 0.88.0): een ploegfeest, een stage, een
 // vergadering. Op twee plaatsen hetzelfde vak: bij het programma van een ploeg (de
-// coach, voor zijn ploeg) en bij Dagelijks beheer (clubbreed of voor een groep).
+// coach, voor zijn ploeg) en bij Beheer (clubbreed of voor een groep).
 //
 // Twee stappen: eerst zien wie het krijgt, dan pas bewaren.
 
@@ -171,7 +171,7 @@ export async function tikActiviteit(knop, { activiteiten, ploegen = [], clubbree
   return true;
 }
 
-// --- Dagelijks beheer: clubbreed ----------------------------------------------
+// --- Beheer, Wedstrijden: clubbreed ----------------------------------------------
 
 let stand = null;
 

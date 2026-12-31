@@ -1,4 +1,4 @@
-// De welkomstmail (0.53.0): naar een groep vanuit Dagelijks beheer, of naar
+// De welkomstmail (0.53.0): naar een groep vanuit Beheer, of naar
 // één persoon vanuit zijn fiche. Dezelfde route en hetzelfde voorbeeld.
 //
 // Altijd eerst voorbereiden: je ziet wie ze krijgt, wie niet en waarom, en de

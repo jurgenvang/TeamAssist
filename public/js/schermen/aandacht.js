@@ -14,13 +14,13 @@ let gaNaar = () => {};
 const aantal = (n, een, meer) => `${Number(n)} ${Number(n) === 1 ? een : meer}`;
 /** Per onderwerp: de tekst, het tabblad en het deel dat opengaat. */
 export const PUNTEN = {
-  clubvragen: { tekst: (n) => aantal(n, 'vraag van een lid wacht op antwoord', 'vragen van leden wachten op antwoord'), tab: 'dagelijksbeheer', deel: 'clubvragenblok' },
+  clubvragen: { tekst: (n) => aantal(n, 'vraag van een lid wacht op antwoord', 'vragen van leden wachten op antwoord'), tab: 'berichtenbeheer', deel: 'clubvragenblok' },
   oudervragen: { tekst: (n) => aantal(n, 'ouder om goed te keuren', 'ouders om goed te keuren'), tab: 'personen', deel: 'oudervragen' },
   aanmeldingen: { tekst: (n) => aantal(n, 'persoon raakt niet binnen', 'personen raken niet binnen'), tab: 'personen', deel: 'aanmeldingen' },
   mails: { tekst: (n) => aantal(n, 'persoon krijgt geen mails: het adres werd geweigerd', 'personen krijgen geen mails: hun adres werd geweigerd'), tab: 'personen', deel: 'bereik' },
   officials: { tekst: (n) => aantal(n, 'probleem gemeld door een official', 'problemen gemeld door officials'), tab: 'cluboverzicht' },
   botsingen: { tekst: (n) => aantal(n, 'training botst met een thuiswedstrijd', 'trainingen botsen met een thuiswedstrijd'), tab: 'zaalbeheer' },
-  appmeldingen: { tekst: (n) => aantal(n, 'nieuwe melding over de app', 'nieuwe meldingen over de app'), tab: 'dagelijksbeheer', deel: 'appmeldingenblok' },
+  appmeldingen: { tekst: (n) => aantal(n, 'nieuwe melding over de app', 'nieuwe meldingen over de app'), tab: 'berichtenbeheer', deel: 'appmeldingenblok' },
   logboek: { tekst: (n) => aantal(n, 'probleem staat open in het logboek', 'problemen staan open in het logboek'), tab: 'logboek' },
 };
 
@@ -96,6 +96,7 @@ export const ZOEKWOORDEN = {
   Zalen: 'sporthal terrein blok uren',
   'Extern lezen': 'api sleutel',
   Tarieven: 'bedrag vergoeding',
+  'Testgegevens wissen': 'leegmaken reset opnieuw beginnen verwijderen',
 };
 
 const plat = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();

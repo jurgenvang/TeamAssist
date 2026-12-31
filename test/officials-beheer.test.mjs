@@ -58,16 +58,20 @@ test('een YOADM ziet Regio en zijn beheerschermen, een coach niets daarvan', () 
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
   assert.ok(tabbalkTabbladen(yoadm).some((t) => t.id === 'regio'));
   const beheer = (r) => tabbalkTabbladen(r).filter((t) => t.groep === 'beheer').map((t) => t.id);
-  assert.deepEqual(beheer(yoadm), ['aandacht', 'dagelijksbeheer', 'vergoedingen', 'configuratie']);
+  assert.deepEqual(beheer(yoadm), ['aandacht', 'wedstrijdbeheer', 'vergoedingen', 'configuratie']);
   const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: 'BVBL1125J16  1' }] }).overzicht();
   assert.ok(!tabbalkTabbladen(coach).some((t) => t.id === 'regio'));
   assert.deepEqual(beheer(coach), []);
 });
 
-test('elke sectie van Dagelijks beheer en Configuratie zegt voor wie ze is', () => {
-  for (const id of ['tab-dagelijksbeheer', 'tab-configuratie']) {
+test('elke sectie en elke tussentitel van Berichten, Wedstrijden en Configuratie zegt voor wie ze is', () => {
+  for (const id of ['tab-berichtenbeheer', 'tab-wedstrijdbeheer', 'tab-configuratie']) {
     const s = html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section>', html.indexOf(`<section id="${id}"`)));
     const secties = s.match(/<details[^>]*>/g) ?? [];
+    // Een tussentitel staat er voor wie iets eronder mag, en voor niemand anders (S84).
+    for (const [, r, onder] of s.matchAll(/<h2 class="beheerkop" data-recht="([^"]+)">[^<]+<\/h2>([\s\S]*?)(?=<h2 class="beheerkop"|$)/g)) {
+      assert.deepEqual(r.split(' ').sort(), [...new Set([...onder.matchAll(/<details[^>]*data-recht="([^"]+)"/g)].flatMap((m) => m[1].split(' ')))].sort(), id);
+    }
     assert.ok(secties.length >= 4, id);
     for (const d of secties) assert.match(d, /data-recht="((systeem|techniek|officials|personen|wedstrijden)\.beheren|persoonsgegevens\.backup|instellingen\.wijzigen|trainingen\.plannen)[ "]/, `${id}: ${d}`);
   }

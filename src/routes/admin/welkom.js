@@ -1,6 +1,6 @@
 // De welkomstmail versturen (0.53.0, uit YOAssist).
 //
-// Eén route voor twee knoppen: een groep vanuit Dagelijks beheer, of één
+// Eén route voor twee knoppen: een groep vanuit Beheer, of één
 // persoon vanuit zijn fiche. Altijd eerst een droogloop, met de tekst zoals de
 // eerste ontvanger hem krijgt — een beheerder hoort te zien wat er vertrekt.
 

@@ -368,7 +368,6 @@ daarvan staan|dont sont|of which are
 daarvan staat|dont est|of which is
 Dag{},|Bonjour{},|Hi{},
 Dag|Jour|Day
-Dagelijks beheer|Gestion quotidienne|Daily admin
 Dames senioren|Dames seniors|Women's seniors
 Dan open je TeamAssist zoals elke andere app.{}|Tu ouvres alors TeamAssist comme n'importe quelle autre app.{}|You then open TeamAssist like any other app.{}
 dat e-mailadres staat al bij iemand anders|cette adresse e-mail appartient déjà à quelqu'un d'autre|that email address already belongs to someone else
@@ -954,7 +953,7 @@ Je veilig laten aanmelden zonder wachtwoord.|Te laisser te connecter en sécurit
 Je vergoeding als coach voor {}:|Ton indemnité de coach pour {} :|Your coaching allowance for {}:
 Je vergoeding als coach voor {}|Ton indemnité de coach pour {}|Your coaching allowance for {}
 Je vergoeding voor {}|Ton indemnité pour {}|Your allowance for {}
-Je vindt de melding in de app, bij Dagelijks beheer, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Dagelijks beheer, dans 'Meldingen over de app'.|You find the report in the app, at Dagelijks beheer, under 'Meldingen over de app'.
+Je vindt de melding in de app, bij Beheer, Berichten, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Beheer, Berichten, dans 'Meldingen over de app'.|You find the report in the app, at Beheer, Berichten, under 'Meldingen over de app'.
 Je vindt dit ook terug in de app bij Mijn vergoeding.|Tu retrouves ceci aussi dans l'app sous Mon indemnité.|You can also find this in the app under My allowance.
 Je voornaam en naam|Ton prénom et ton nom|Your first and last name
 Je vraag|Ta question|Your question

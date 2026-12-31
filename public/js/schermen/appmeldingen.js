@@ -1,4 +1,4 @@
-// Meldingen over de app (S37, 0.89.0), bij Dagelijks beheer: status, prioriteit en
+// Meldingen over de app (S37, 0.89.0), bij Beheer: status, prioriteit en
 // een antwoord. Van wie een melding komt, staat er bewust niet bij.
 
 import { api } from '../api.js';

@@ -1,4 +1,4 @@
-// Mails (0.69.0), bij Dagelijks beheer: hoeveel er vertrokken, en wat wacht.
+// Mails (0.69.0), bij Beheer: hoeveel er vertrokken, en wat wacht.
 
 import { api } from '../api.js';
 import { el, stappen, veilig } from '../hulp.js';

@@ -277,7 +277,7 @@ Enkel nodig als een andere toepassing `GET /api/extern/aanduidingen` leest
 ### De meldingen over de app uitlezen (sinds 0.89.0)
 
 Leden geven via *naammenu → Vraag, probleem of idee* problemen en ideeën over de app
-door. Zonder sleutel zie je ze enkel in de app, bij *Dagelijks beheer → Meldingen over
+door. Zonder sleutel zie je ze enkel in de app, bij *Beheer → Berichten → Meldingen over
 de app*. Met een sleutel kan ook Claude ze lezen, en enkel lezen:
 
 1. Maak een lange, willekeurige sleutel, bijvoorbeeld met een wachtwoordbeheerder (40
@@ -470,7 +470,7 @@ Of de lijst binnenkomt: `GET /api/admin/officials/woensdaglijst`.
 
 ## Mensen uitnodigen (sinds 0.53.0)
 
-*Dagelijks beheer → Welkomstmail*, of onderaan de fiche van één persoon. Eerst
+*Beheer → Berichten → Welkomstmail*, of onderaan de fiche van één persoon. Eerst
 *Voorbereiden*, dan *Versturen*. Vooraf nodig: het afzenderdomein bij Resend, en
 `bericht_modus` op `normaal`.
 Op `omleiden` gaat er één voorbeeld naar het omleidadres, en telt het niet mee.

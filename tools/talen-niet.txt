@@ -532,7 +532,7 @@ InvalidStateError
 Enter
 Antwoord binnen een maand
 Antwoord
-{} in de app, bij Beheer, Dagelijks beheer, onder 'Vragen aan de club'. Dan zien de andere beheerders dat het gebeurd is.
+{} in de app, bij Beheer, Berichten, onder 'Vragen aan de club'. Dan zien de andere beheerders dat het gebeurd is.
 schrijf eerst een antwoord
 die vraag bestaat niet
 {} handelde deze vraag al af

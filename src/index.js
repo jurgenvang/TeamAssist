@@ -104,6 +104,7 @@ import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/
 import { aandachtTonen, stappenWeg } from './routes/admin/aandacht.js';
 import { thuisdag } from './routes/admin/thuisdag.js';
 import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from './routes/admin/logboek.js';
+import { testgegevensTonen, testgegevensWissen } from './routes/admin/testgegevens.js';
 import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
   zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalmaand, zaalweek, zetOpenOpFeestdagen,
@@ -452,6 +453,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/instellingen', recht: 'instellingen.wijzigen', doe: instellingBewaren },
   // Backup (T14, 0.64.0). Zonder persoonsgegevens voor wie de techniek doet; de
   // volledige enkel met de rol BACKUP, en nooit terwijl je als iemand anders werkt.
+  { methode: 'GET', pad: '/api/admin/testgegevens', recht: 'systeem.beheren', doe: testgegevensTonen },
+  { methode: 'POST', pad: '/api/admin/testgegevens', recht: 'systeem.beheren', enkelZelf: true, doe: testgegevensWissen },
   { methode: 'GET', pad: '/api/admin/backup', recht: 'techniek.beheren', doe: clubInhoud },
   { methode: 'GET', pad: '/api/admin/backup/tabel', recht: 'techniek.beheren', doe: clubBlad },
   { methode: 'POST', pad: '/api/admin/backup/terugzetten', recht: 'techniek.beheren', enkelZelf: true, doe: clubTerugzetten },

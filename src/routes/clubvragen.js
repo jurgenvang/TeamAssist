@@ -43,7 +43,7 @@ export async function stelVraag(ctx, { soort, tekst: ruw, over = null }) {
     try {
       await verwittig(ctx, {
         persoon_id: id, soort: 'systeem', onderwerp, kort: soort === 'gegevens' ? `${onderwerp} van ${wie}` : onderwerp,
-        inhoud: `${kop}\n\n${tekst}\n\n${slot} in de app, bij Beheer, Dagelijks beheer, onder 'Vragen aan de club'. Dan zien de andere beheerders dat het gebeurd is.`,
+        inhoud: `${kop}\n\n${tekst}\n\n${slot} in de app, bij Beheer, Berichten, onder 'Vragen aan de club'. Dan zien de andere beheerders dat het gebeurd is.`,
         vrij: tekst,
       });
     } catch {

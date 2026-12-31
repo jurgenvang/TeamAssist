@@ -1,5 +1,5 @@
 // Eigen wedstrijden (0.52.0): oefenwedstrijden en toernooien die niet bij de
-// bond staan. Een blok in Dagelijks beheer, voor wie de officials beheert.
+// bond staan. Een blok in Beheer, voor wie de officials beheert.
 //
 // Hetzelfde formulier voegt toe en wijzigt. De ploeg en thuis/uit liggen vast
 // zodra de wedstrijd bestaat: de taken en de officials hangen eraan.

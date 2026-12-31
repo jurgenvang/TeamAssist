@@ -1,6 +1,6 @@
 // De beheerdelen van de module Officials (0.41.0, I1 fase 4d, uit YOAssist).
 //
-// Ze staan in de panelen Dagelijks beheer en Configuratie, zoals in YOAssist,
+// Ze staan in de panelen Wedstrijden en Configuratie, zoals in YOAssist,
 // en zijn er ook voor een YOADM die de rest van die panelen niet ziet
 // (data-recht in index.html, app.js). Elke route vraagt zelf officials.beheren.
 //
@@ -20,7 +20,7 @@ const LIJST_STATUS = {
   dubbel: 'dubbel: dezelfde lijst kwam al binnen',
 };
 
-// --- Dagelijks beheer ---------------------------------------------------------
+// --- Beheer, Wedstrijden ---------------------------------------------------------
 
 async function laadWoensdaglijst() {
   const doel = el('woensdaglijststatus');

@@ -1,4 +1,4 @@
-// Belangrijk nieuws plaatsen, bij Dagelijks beheer (0.28.0).
+// Belangrijk nieuws plaatsen, bij Beheer (0.28.0).
 //
 // Altijd eerst een droogloop: 'Voorbereiden' toont hoeveel mensen het zouden
 // krijgen, pas 'Plaatsen' doet het. Dit kan naar de hele club tegelijk gaan.

@@ -21,7 +21,7 @@ const { GROEPEN, TABBLADEN, zichtbareTabbladen, tabbalkTabbladen, groepenVan } =
 
 // { fluiten: ['aanduidingen', …], … }, zoals het op het scherm staat.
 const indeling = (rechten, extra) => Object.fromEntries(groepenVan(tabbalkTabbladen(rechten, extra)).map((g) => [g.id, g.tabs.map((t) => t.id)]));
-const BEHEER = ['dagelijksbeheer', 'logboek', 'personen', 'rollen', 'vergoedingen', 'cijfers', 'configuratie', 'zaalbeheer'];
+const BEHEER = ['berichtenbeheer', 'wedstrijdbeheer', 'logboek', 'personen', 'rollen', 'vergoedingen', 'cijfers', 'configuratie', 'zaalbeheer'];
 
 const J16 = 'BVBL1125J16  2';
 
@@ -99,9 +99,9 @@ test('een hoofdtabblad zonder schermen staat er niet', () => {
 
 test('wie de officials beheert, krijgt YO en zijn deel van Beheer', () => {
   const yoadm = bouwRechten({ rollen: [{ rol: 'YOADM', team_guid: null }] }).overzicht();
-  // Dagelijks beheer en Configuratie, maar enkel met de secties van de
+  // Wedstrijden en Configuratie, maar enkel met de secties van de
   // officials (data-recht); Zaalbeheer niet (0.41.0).
-  assert.deepEqual(indeling(yoadm), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['cluboverzicht', 'regio'], beheer: ['aandacht', 'dagelijksbeheer', 'vergoedingen', 'configuratie'] });
+  assert.deepEqual(indeling(yoadm), { overzicht: ['mij'], club: ['mijnclub'], fluiten: ['cluboverzicht', 'regio'], beheer: ['aandacht', 'wedstrijdbeheer', 'vergoedingen', 'configuratie'] });
   // De penningmeester sluit de maand af, maar beheert de officials niet.
   const finadm = bouwRechten({ rollen: [{ rol: 'FINADM', team_guid: null }] }).overzicht();
   assert.deepEqual(indeling(finadm), { overzicht: ['mij'], club: ['mijnclub'], beheer: ['vergoedingen', 'cijfers'] });

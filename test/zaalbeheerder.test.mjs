@@ -74,7 +74,7 @@ test('de zaalbeheerder raakt aan de zalen, en aan geen personen, ploegen of trai
 
 test('het scherm vraagt van een zaalbeheerder niets wat geweigerd wordt', () => {
   const html = lees('public/index.html');
-  const blok = html.slice(html.indexOf('id="tab-zaalbeheer"'), html.indexOf('id="tab-dagelijksbeheer"'));
+  const blok = html.slice(html.indexOf('id="tab-zaalbeheer"'), html.indexOf('id="tab-berichtenbeheer"'));
   for (const kop of ['Trainingsuren-sjabloon', 'Schoolvakanties', 'Handmatig een periode']) {
     assert.match(blok, new RegExp(`<details[^>]* data-recht="trainingen\\.plannen">\\s*<summary>${kop}`), kop);
   }
