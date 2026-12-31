@@ -47,16 +47,9 @@ export const TABBLADEN = [
   { id: 'ploegen', groep: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
   // De ploegen van volgend seizoen (C45, 0.93.0): enkel een paar weken per jaar in gebruik, dus zelf te verbergen.
   { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: 'team.indeling.beheren', verbergbaar: true },
-  // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
-  // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
-  { id: 'aandacht', groep: 'beheer', deel: 'Elke dag', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
-  { id: 'personen', groep: 'beheer', deel: 'Leden', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
-  // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
-  { id: 'rollen', groep: 'beheer', deel: 'Leden', naam: 'Rollen', recht: 'personen.beheren' },
-  // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
-  // standaard aan: een probleem dat openstaat, moet iemand zien.
-  { id: 'logboek', groep: 'beheer', deel: 'Elke dag', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
-  // Tot 0.59.0 openden de volgende vier als paneel uit het naammenu. Nu er een
+  // Beheer: in de volgorde van de delen (`deel`), zodat de knoppen op een computer dezelfde
+  // volgorde hebben als de keuzelijst op een telefoon (0.99.0).
+  // Tot 0.59.0 openden Dagelijks beheer, Vergoedingen, Configuratie en Zaalbeheer als paneel uit het naammenu. Nu er een
   // hoofdtabblad Beheer is, staan ze daar naast Personen en Logboek: al het
   // beheer op één plaats, en het naammenu blijft voor wat van jezelf is. Niet te
   // verbergen: wie ze nodig heeft, vindt ze anders nergens meer.
@@ -65,15 +58,24 @@ export const TABBLADEN = [
   // examens en feestdagen sturen rechtstreeks wat een zaal-gebonden
   // trainingsreeks genereert. Dagelijks beheer is voor wat je vaak even wil
   // checken (de bond bekijken), Configuratie voor wat zelden wijzigt.
+  // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
+  // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
+  { id: 'aandacht', groep: 'beheer', deel: 'Elke dag', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
+  // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
+  // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
+  // voor wie is, staat op de sectie zelf (data-recht, app.js).
+  { id: 'dagelijksbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
+  // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
+  // standaard aan: een probleem dat openstaat, moet iemand zien.
+  { id: 'logboek', groep: 'beheer', deel: 'Elke dag', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
+  { id: 'personen', groep: 'beheer', deel: 'Leden', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
+  // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
+  { id: 'rollen', groep: 'beheer', deel: 'Leden', naam: 'Rollen', recht: 'personen.beheren' },
   // Vergoedingen club (0.40.0): onder Beheer, zoals in YOAssist — het werk
   // van één keer per maand. Ook voor FINADM, die verder niets beheert.
   { id: 'vergoedingen', groep: 'beheer', deel: 'Geld', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
   // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
   { id: 'cijfers', groep: 'beheer', deel: 'Geld', naam: 'Cijfers', recht: 'financieel.bekijken' },
-  // Dagelijks beheer en Configuratie: ook voor wie enkel de officials beheert
-  // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
-  // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  { id: 'dagelijksbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
   { id: 'configuratie', groep: 'beheer', deel: 'Instellen', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
   { id: 'zaalbeheer', groep: 'beheer', deel: 'Instellen', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
 ];

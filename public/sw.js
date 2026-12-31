@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.99.0-82432088';
+const SET = 'toestel-0.99.0-b6670a48';
 const BESTANDEN = {
- "/": "48b4bcff68e2eed2",
+ "/": "dd14c0e2ecbf6627",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "dce9a17d96514d8c",
- "/js/app.js": "2036845f4522b71f",
+ "/js/app.js": "5992713f28d60a25",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
@@ -45,7 +45,7 @@ const BESTANDEN = {
  "/js/hulp.js": "337b75986c5f8173",
  "/js/kaart.js": "4b6746be266ac3a2",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
- "/js/navigatie.js": "2e59a25c6e81d87e",
+ "/js/navigatie.js": "e2f7b85abc80353d",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
  "/js/offline.js": "c88ecfbd24df1865",
  "/js/paneel.js": "8fa51edd5a22bfef",
@@ -151,7 +151,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "d04c0ed730df04c5",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "5e1bd8e193d4aa05"
+ "/stijl.css": "0e44d5122027bbe4"
 };
 // bestanden:einde
 

@@ -241,7 +241,7 @@ function toonBeheerInMenu(rechten, testrolMogelijk) {
 
 function toonAlsInMenu(aan) {
   el('naammenu-als').hidden = !aan;
-  el('naammenu-scheiding').hidden = !aan && el('naammenu-testrol').hidden;
+  el('naammenu-scheiding').hidden = ['naammenu-testrol', 'naammenu-als', 'naammenu-platform'].every((id) => el(id).hidden);
 }
 
 /**

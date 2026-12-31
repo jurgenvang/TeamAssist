@@ -148,7 +148,7 @@ test('de beheerschermen: Dagelijks beheer en Configuratie ook voor wie de offici
   assert.ok(nav.includes("naam: 'Dagelijks beheer', recht: ['systeem.beheren', 'techniek.beheren', 'officials.beheren', 'wedstrijden.beheren'] }"));
   assert.ok(nav.includes("naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] }"));
   assert.ok(nav.includes("naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] }"));
-  for (const id of ['dagelijksbeheer', 'zaalbeheer', 'configuratie']) assert.ok(html.includes(`id="tab-${id}"`));
+  for (const id of ['dagelijksbeheer', 'configuratie', 'zaalbeheer']) assert.ok(html.includes(`id="tab-${id}"`));
 });
 
 test('zalen, periodes en de sjablonen staan samen onder zaalbeheer, niet meer verspreid', () => {
@@ -428,13 +428,16 @@ test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wa
   // De beheerschermen staan sinds 0.60.0 bij het tabblad Beheer.
   const menu = html.slice(html.indexOf('id="naammenu"'), html.indexOf('</header>'));
   const ids = [...menu.matchAll(/id="(naammenu-\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
-    'naammenu-lidkaart', 'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-melden', 'naammenu-handleiding', 'naammenu-platform', 'naammenu-privacy', 'naammenu-over', 'naammenu-afmelden']);
+  assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-platform', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
+    'naammenu-lidkaart', 'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-melden', 'naammenu-handleiding', 'naammenu-privacy', 'naammenu-over', 'naammenu-afmelden']);
   for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als', 'naammenu-platform']) {
     const start = html.indexOf(`id="${id}"`);
     assert.match(html.slice(start, html.indexOf('>', start)), /hidden/, id);
   }
-  assert.match(app, /naammenu-scheiding'\)\.hidden = !aan && el\('naammenu-testrol'\)\.hidden/, 'geen streep boven niets');
+  assert.match(app, /naammenu-scheiding'\)\.hidden = \['naammenu-testrol', 'naammenu-als', 'naammenu-platform'\]\.every/, 'geen streep boven niets');
+  // Vier delen met een lijn ertussen (0.99.0).
+  const delen = menu.split('role="separator"').map((d) => [...d.matchAll(/id="naammenu-(\w+)"/g)].map((m) => m[1]).filter((x) => x !== 'scheiding'));
+  assert.deepEqual(delen.map((d) => [d[0], d.at(-1)]), [['testrol', 'platform'], ['berichten', 'voorkeuren'], ['documenten', 'over'], ['afmelden', 'afmelden']]);
 });
 
 test('Kijken als … staat enkel in het menu als de backend zegt dat het werkt', () => {
@@ -670,4 +673,10 @@ test('de VAPID-sleutel wordt correct omgezet naar bytes', async () => {
 
 test('de iPhone-uitleg over het beginscherm staat in het scherm', () => {
   assert.match(html, /id="meldingeniphone" hidden>[\s\S]{0,200}Zet op beginscherm/);
+});
+
+test('Beheer: de knoppen staan in de volgorde van de delen, zoals de keuzelijst op een telefoon', async () => {
+  const { TABBLADEN } = await import('../public/js/navigatie.js');
+  const delen = TABBLADEN.filter((t) => t.groep === 'beheer').map((t) => t.deel);
+  assert.deepEqual(delen.filter((d, i) => d !== delen[i - 1]), [...new Set(delen)], 'geen deel twee keer');
 });

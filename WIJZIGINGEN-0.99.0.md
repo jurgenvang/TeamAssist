@@ -15,6 +15,10 @@
 - De antwoorden staan per ploeg, per coach en bij elke speler, met een filter. Een coördinator ziet enkel zijn eigen ploegen.
 - Wie stopt, gaat niet mee als je iedereen samen in een ploeg zet.
 
+## Menu's
+- Het menu onder je naam staat in vier delen, met een lijn ertussen: beheer, van jezelf, algemeen en afmelden. Op een kleine telefoon kan je erin schuiven.
+- De knoppen van *Beheer* staan op een computer in dezelfde volgorde als de keuzelijst op een telefoon.
+
 ## Zonder internet
 - De kopie op je toestel wordt nu ook vernieuwd als de vorige versie nog bezig is. Vroeger kon ze dan oud blijven.
 
