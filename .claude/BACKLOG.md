@@ -67,6 +67,13 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
+### Voorstel: terreinen per zaal (S89) — wacht op akkoord
+Gemeld door Jurgen, 31 december 2026: hij vond *Terreinen* niet bij een blok (het zit in *Het blok zelf wijzigen*), en vulde liever per zaal in, met een uitzondering per blok.
+- **Per zaal** een aantal terreinen (`zalen.terreinen`, standaard 1), op het scherm van de zaal. Elk blok volgt dat, tenzij er bij het blok iets anders staat. Met SQL.
+- **Zichtbaar**: het aantal staat op elk blok, en de knop heet *Uur en terreinen wijzigen*.
+- **Overlappende blokken** tellen niet meer op boven het aantal van de zaal. Nu geven 17:30-19:00 en 18:00-19:30 met elk 3 terreinen er samen 6 tussen 18 en 19 uur
+  (`stukken` in `zaalgebruik.js`): de waarschuwing *volzet* komt dan te laat, en *Uren per maand* telt te veel. Twee gelijke blokken van 1 terrein blijven twee terreinen, tot het aantal van de zaal.
+
 ### Idee: partners van de club (C62) — nog niet bouwen
 Gevraagd door Jurgen, 31 december 2026: 'nu nog niet doen'. Elke club heeft sponsors; hoe tonen we ze, hoe stelt een club ze in, en wie mag dat?
 Hieronder een **voorstel**, nog niet beslist. De partnerpagina van de club (`leuvenbears.be/onze-partners`) was vanuit de ontwikkelomgeving niet te
