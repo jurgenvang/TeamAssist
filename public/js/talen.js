@@ -1175,10 +1175,9 @@ nog geen toegang|pas encore d'accès|no access yet
 Nog geen vervoer:|Encore sans transport :|No ride yet:
 nog geen|pas encore de|no
 nog gezocht|encore recherché|still needed
-Nog iemand nodig voor:|Encore quelqu'un nécessaire pour :|Someone still needed for:
+Kan jij een taak doen? Tik erop.|Tu peux t'en charger ? Appuie dessus.|Can you do one of these? Tap it.
 nog maar één scheidsrechter aangeduid{}|un seul arbitre désigné pour l'instant{}|only one referee assigned so far{}
 Nog niemand koos of foto's mogen. Dat kan bij Mijn gegevens.|Personne n'a encore choisi si les photos sont permises. C'est possible dans Mes données.|Nobody has chosen yet whether photos are fine. That can be done in My details.
-nog niemand rijdt|encore personne ne conduit|nobody is driving yet
 Nog niemand.|Encore personne.|Nobody yet.
 nog niemand|encore personne|nobody yet
 nog niet afgesloten — kan nog wijzigen|pas encore clôturé — peut encore changer|not closed yet — can still change
@@ -2086,4 +2085,5 @@ Beker|Coupe|Cup
 Oefenwedstrijd|Match amical|Friendly
 Oefenwedstrijd of toernooi|Match amical ou tournoi|Friendly or tournament
 seconden|secondes|seconds
+Ploegafg.|Délégué|Delegate
 `;

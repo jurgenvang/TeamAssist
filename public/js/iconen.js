@@ -39,10 +39,18 @@ const TAAK = { Tijdopnemer: 'klok', '24 seconden': '24seconden', 'DWF/aantekenaa
  * wedstrijdtaken.js). Bij de 24 seconden is het icoon zelf het getal: ernaast staat enkel
  * 'seconden', en een schermlezer krijgt het hele woord.
  */
-export function taakHtml(naam) {
-  const tekst = naam === '24 seconden' ? '<span class="alleen-voorlezen">24 </span>seconden' : veilig(naam);
-  return `${icoon(TAAK[naam])}<span>${tekst}</span>`;
+export function taakHtml(naam, { erna = '', kort = false } = {}) {
+  const tekst = naam === '24 seconden' ? '<span class="alleen-voorlezen">24 </span>seconden' : kort && KORT[naam] ? `<span class="alleen-voorlezen">${veilig(naam)}</span><span aria-hidden="true">${KORT[naam]}</span>` : veilig(naam);
+  return `${icoon(TAAK[naam])}<span><span>${tekst}</span>${erna}</span>`;
 }
+
+/** Wat in een smal vak niet op één regel past (Jurgen, 0.99.3). */
+const KORT = { Ploegafgevaardigde: 'Ploegafg.' };
+
+export const TAAKVOLGORDE = Object.keys(TAAK);
+
+/** Enkel het icoon, voor als erbij staat wie de taak doet. Een schermlezer krijgt de naam van de taak. */
+export const taakIcoon = (naam) => `${icoon(TAAK[naam])}<span class="alleen-voorlezen">${veilig(naam)}: </span>`;
 
 export const WEDSTRIJDTYPES = { competitie: 'Competitie', beker: 'Beker', oefen: 'Oefenwedstrijd', eigen: 'Oefenwedstrijd of toernooi' };
 

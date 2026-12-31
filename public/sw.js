@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.99.2-c2c9375b';
+const SET = 'toestel-0.99.3-2972a3f6';
 const BESTANDEN = {
- "/": "e6921602eb946790",
+ "/": "2d9a56a8d0c86ec8",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -43,7 +43,7 @@ const BESTANDEN = {
  "/js/handleiding.js": "c06b5b381482d0e8",
  "/js/huisstijl.js": "a82f6c0f2acc148e",
  "/js/hulp.js": "ffdf6211e22f3e48",
- "/js/iconen.js": "846bde9df49669d5",
+ "/js/iconen.js": "5d1d1c091825a2c5",
  "/js/kaart.js": "71b5e8b2a3f19012",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "292c166c6ff331c9",
@@ -65,7 +65,7 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "73a0035bf068cad5",
  "/js/schermen/afwezig.js": "3442202f48ec1d0c",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "836381f08a52bed5",
+ "/js/schermen/agenda.js": "7dde025866bded73",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "494fb8f0fe6d24aa",
  "/js/schermen/backup.js": "bcb6af1be6c42c5a",
@@ -132,7 +132,7 @@ const BESTANDEN = {
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "5b85d9433b5f8d0b",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
- "/js/schermen/vervoer.js": "d301e93dd5049f00",
+ "/js/schermen/vervoer.js": "a3350075a1fca8b4",
  "/js/schermen/voorkeuren.js": "b6d7ef9a60781cc0",
  "/js/schermen/website.js": "f768b979d4b26280",
  "/js/schermen/welkom.js": "b39fe69a59d2b10a",
@@ -143,7 +143,7 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "97b6fcb03436a742",
- "/js/talen.js": "f819370cc218179a",
+ "/js/talen.js": "2b9b2cc2067af4f7",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",
@@ -153,7 +153,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "d300cc4bbf1c337d",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "41a05ea4a0e0495a"
+ "/stijl.css": "e80f1f5d28a28471"
 };
 // bestanden:einde
 

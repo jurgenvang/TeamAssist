@@ -16,7 +16,7 @@ import {
 import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
-import { acties, item, vrijeTakenHtml } from '../public/js/schermen/agenda.js';
+import { acties, item, takenHtml } from '../public/js/schermen/agenda.js';
 import { metTaken } from '../public/js/schermen/gezin.js';
 import { opgaveZetten } from '../src/routes/aanwezigheid-opgave.js';
 import { afwezigheidOpgeven } from '../src/routes/afwezigheid.js';
@@ -409,8 +409,8 @@ test('Mijn agenda vraagt het aan een ouder, bij elk kind (hij kan op één kind 
   assert.deepEqual([taak.teruggeven, taak.voor.ik], [true, true]);
   assert.match(acties(taak), /Teruggeven/);
   assert.doesNotMatch(acties({ ...taak, teruggeven: false }), /Teruggeven/);
-  assert.match(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: '<b>' }] }), /data-taak-neem="3".*&lt;b&gt;/s);
-  assert.equal(vrijeTakenHtml({ vrije_taken: [{ id: 3, naam: 'x' }], status: 'afgelast' }), '');
+  assert.match(takenHtml({ vrije_taken: [{ id: 3, naam: '<b>' }] }), /data-taak-neem="3".*&lt;b&gt;/s);
+  assert.equal(takenHtml({ vrije_taken: [{ id: 3, naam: 'x' }], status: 'afgelast' }), '');
 });
 
 test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders (0.98.5)', async () => {
@@ -432,11 +432,15 @@ test('wie een taak opnam, ziet heel de ploeg bij de wedstrijd, en niemand anders
   z.db._sqlite.exec("UPDATE wedstrijdtaken SET probleem_gemeld = 0, probleem_reden = NULL WHERE id = 1; UPDATE personen SET actief = 0 WHERE id = 'p-ouder'");
   assert.deepEqual(await klaar('p-ouder2'), [[]]);
 
-  const html = vrijeTakenHtml({ geregelde_taken: [{ wie: '<An>', naam: 'Tijdopnemer' }, { ik: true, naam: '24 seconden' }] });
-  assert.match(html, /Tijdopnemer<\/span>: <b translate="no">&lt;An&gt;<\/b>/);
-  assert.match(html, /24 <\/span>seconden<\/span>: <b>jij<\/b>/);
-  assert.doesNotMatch(html, /Nog iemand nodig/);
-  assert.equal(vrijeTakenHtml({ vrije_taken: [], geregelde_taken: [] }), '');
+  const html = takenHtml({ geregelde_taken: [{ wie: '<An>', naam: 'Tijdopnemer' }, { ik: true, naam: '24 seconden' }] });
+  assert.match(html, /^<div class="taakvakken"><span class="taakvak" title="Tijdopnemer"><svg.*?<span class="alleen-voorlezen">Tijdopnemer: <\/span><b translate="no">&lt;An&gt;<\/b><\/span>/);
+  assert.match(html, /<span class="taakvak ik" title="24 seconden"><svg.*?24 seconden: <\/span><b>Jij<\/b><\/span>/);
+  assert.doesNotMatch(html, /Tik erop|nog niemand/);
+  // Wie er ook iets doet: de volgorde blijft, en het vervoer staat in dezelfde rij (0.99.3).
+  const rij = takenHtml({ vrije_taken: [{ id: 1, naam: 'Tijdopnemer' }], geregelde_taken: [{ wie: 'An', naam: '24 seconden' }, { vrij: true, naam: 'Ploegafgevaardigde' }] }, '<i>auto</i>');
+  assert.match(rij, /Tik erop.*<button[^>]*data-naam="Tijdopnemer".*nog niemand.*title="24 seconden".*class="taakvak leeg".*Ploegafgevaardigde.*<i>auto<\/i><\/div>$/s);
+  assert.equal(takenHtml({ status: 'afgelast', geregelde_taken: [{ wie: 'An', naam: 'Tijdopnemer' }] }), '');
+  assert.equal(takenHtml({ vrije_taken: [], geregelde_taken: [] }), '');
 });
 
 /** p-ouder zit ook zelf in de ploeg, zoals een coach of een lid dat aan de ploeg hangt. */
@@ -509,11 +513,11 @@ test('dezelfde wedstrijd staat er één keer, met de taak en haar knoppen erop (
   const samen = metTaken(alles);
   assert.equal(samen.filter((i) => i.soort === 'taak').length, 0);
   const html = item(samen.find((i) => i.voor.ik), true);
-  assert.match(html, /TAAK<\/span><svg[^>]*>.*?<\/svg><span>Tijdopnemer/);
+  assert.match(html, /taakvak ik" title="Tijdopnemer"/);
   assert.match(html, /data-taak-terug="1"/);
   assert.match(html, /Probleem melden/);
-  assert.match(html, /24 <\/span>seconden<\/span>: nog niemand/);
-  assert.doesNotMatch(html, /Tijdopnemer: /);
+  assert.match(html, /24 <\/span>seconden<\/span> <span class="stand">nog niemand/);
+  assert.equal(html.split('title="Tijdopnemer"').length, 2, 'één keer');
   // Zonder de wedstrijd ernaast (gefilterd, of een andere ploeg) blijft het een eigen kaart.
   assert.equal(metTaken(alles.filter((i) => i.soort === 'taak')).length, 1);
 });

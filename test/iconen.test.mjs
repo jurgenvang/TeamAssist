@@ -29,7 +29,10 @@ test('elke lijst met een blad toont het type, met een naam voor wie het icoon ni
 test('elke taak heeft een icoon, en de 24 is het getal zelf', () => {
   for (const naam of Object.values(TAAKNAMEN)) assert.match(taakHtml(naam), /^<svg /, naam);
   assert.match(taakHtml('24 seconden'), /<span class="alleen-voorlezen">24 <\/span>seconden/);
-  assert.equal(taakHtml('<b>'), '<span>&lt;b&gt;</span>');
+  // Kort in een vak, voluit voor een schermlezer (0.99.3).
+  assert.match(taakHtml('Ploegafgevaardigde', { kort: true }), /voorlezen">Ploegafgevaardigde<\/span><span aria-hidden="true">Ploegafg\.</);
+  assert.doesNotMatch(taakHtml('Ploegafgevaardigde'), /Ploegafg\./);
+  assert.equal(taakHtml('<b>'), '<span><span>&lt;b&gt;</span></span>');
   assert.ok(vervoerKnop({ id: 1, vervoer: { autos: 0, vrij: 0 } }).includes(icoon('auto')));
 });
 

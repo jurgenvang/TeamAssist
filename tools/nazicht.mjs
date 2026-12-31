@@ -65,7 +65,7 @@ db._sqlite.exec(`
     ('${C}G10  2', '2026-27', 'AB InBev Leuven Bears G10 B', 'U10 B', 'G10', 0, 1),
     ('${C}M12  1', '2026-27', 'AB InBev Leuven Bears M12 A', 'M12 A', 'M12', 0, 1);
   INSERT INTO personen (id, voornaam, achternaam, email, tel_gsm, geboortedatum) VALUES
-    ('jurgen', 'Bram', 'Beheerder', 'j@x.be', '0470123456', '1975-01-01'),
+    ('jurgen', 'Koen', 'Beheerder', 'j@x.be', '0470123456', '1975-01-01'),
     ('ann', 'Anna', 'Voorbeeld', 'ann@x.be', '0471222333', '2005-01-01'),
     ('max', 'Milan', 'Voorbeeld', 'max@x.be', NULL, '2013-05-05'),
     ('petra', 'Petra', 'Van den Broeck-Vandersmissen', 'petra@x.be', NULL, '1980-01-01'),

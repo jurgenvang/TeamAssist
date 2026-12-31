@@ -23,7 +23,7 @@
 import { api, netstand } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
-import { taakHtml } from '../iconen.js';
+import { taakHtml, taakIcoon, TAAKVOLGORDE } from '../iconen.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, notaRegel, gaatNietDoor, dagTitel } from '../kaart.js';
 import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
@@ -278,12 +278,10 @@ function samenloop(it, metNaam) {
 
 const isErbij = (it) => it.geselecteerd !== false && !it.uitgesloten;
 
-const taakBalk = (t, metNaam = false) => `<div class="wed-refs"><span class="ref-plaats gevuld${t.voor.ik ? ' ik' : ''}"><span class="ref-nr">TAAK</span>${metNaam && !t.voor.ik ? `<span translate="no">${veilig(wieTekst(t.voor))}</span>: ` : ''}${taakHtml(t.taak_naam)}</span></div>`;
-
 export function item(it, gezin) {
   const leden = it.leden ?? [it];
   const inhoud = [];
-  if (it.soort === 'taak') inhoud.push(taakBalk(it));
+  if (it.soort === 'taak') inhoud.push(`<div class="taakvakken los"><span class="taakvak${it.voor.ik ? ' ik' : ''}">${taakHtml(it.taak_naam)}</span></div>`);
   if (it.soort === 'activiteit') inhoud.push(activiteitTekst(it));
   inhoud.push(statusRegel(it));
   // Wie er niet bij is, hoeft geen uur te onthouden.
@@ -310,7 +308,7 @@ export function item(it, gezin) {
     toestand: toestandSamen(leden),
     data: merk(it.sleutel),
     inhoud: inhoud.join(''),
-    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + vrijeTakenHtml(it) + (leden.some(isErbij) ? vervoerKnop(it) : ''),
+    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + takenHtml(it, leden.some(isErbij) ? vervoerKnop(it) : ''),
   });
 }
 
@@ -354,16 +352,26 @@ async function schrijf(it, aan) {
   el('agendamelding').scrollIntoView({ block: 'center' });
 }
 
-/** Wat nog niemand doet bij deze wedstrijd, als vraag aan de ouder, en wie de rest doet. Onder het antwoord voor het kind. */
-export function vrijeTakenHtml(it) {
-  const vrij = it.vrije_taken ?? [];
-  // Wat het gezin zelf doet, staat als balk met zijn knoppen, dus niet nog eens in de lijst.
+/**
+ * De taken en het vervoer bij een wedstrijd, elk in een eigen vak op één rij (0.99.3, Jurgen).
+ * Doet iemand de taak, dan volstaat het icoon met de naam; anders staat er welke taak het is.
+ * Altijd in dezelfde volgorde, zodat een taak niet verspringt als iemand ze neemt.
+ */
+export function takenHtml(it, erbij = '') {
   const eigen = it.taken ?? [];
-  const klaar = (it.geregelde_taken ?? []).filter((t) => !eigen.some((e) => e.taak_naam === t.naam));
-  if ((!vrij.length && !klaar.length && !eigen.length) || gaatNietDoor(it)) return '';
-  return `<div class="vrije-taken">${eigen.length ? `<div class="eigen-taken">${eigen.map((t) => taakBalk(t, true) + acties(t)).join('')}</div>` : ''}${klaar.length ? `<ul class="klein geregeld">${klaar.map((t) => `<li>${taakHtml(t.naam)}: ${t.vrij ? 'nog niemand' : t.ik ? '<b>jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</li>`).join('')}</ul>` : ''}
-    ${vrij.length ? '<span class="klein">Nog iemand nodig voor:</span>' : ''}
-    ${vrij.map((t) => `<button type="button" class="stil" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${taakHtml(t.naam)}</button>`).join('')}</div>`;
+  const vakken = gaatNietDoor(it) ? [] : [
+    ...eigen.map((t) => ({ naam: t.taak_naam, wie: t.voor.ik ? null : wieTekst(t.voor), ik: t.voor.ik })),
+    // Wat het gezin zelf doet, staat er al.
+    ...(it.geregelde_taken ?? []).filter((t) => !eigen.some((e) => e.taak_naam === t.naam)),
+    ...(it.vrije_taken ?? []).map((t) => ({ ...t, vrij: true })),
+  ].sort((a, b) => TAAKVOLGORDE.indexOf(a.naam) - TAAKVOLGORDE.indexOf(b.naam));
+  if (!vakken.length && !erbij) return '';
+  const vak = (t) => {
+    if (!t.vrij) return `<span class="taakvak${t.ik ? ' ik' : ''}" title="${veilig(t.naam)}">${taakIcoon(t.naam)}${t.ik ? '<b>Jij</b>' : `<b translate="no">${veilig(t.wie)}</b>`}</span>`;
+    const binnen = `${taakHtml(t.naam, { erna: ' <span class="stand">nog niemand</span>', kort: true })}`;
+    return t.id ? `<button type="button" class="stil taakvak" title="${veilig(t.naam)}" data-taak-neem="${Number(t.id)}" data-naam="${veilig(t.naam)}">${binnen}</button>` : `<span class="taakvak leeg" title="${veilig(t.naam)}">${binnen}</span>`;
+  };
+  return `<div class="taakvakken">${vakken.some((t) => t.vrij && t.id) ? '<p class="klein">Kan jij een taak doen? Tik erop.</p>' : ''}${vakken.map(vak).join('')}${erbij}${vakken.length ? eigen.map((t) => acties(t)).join('') : ''}</div>`;
 }
 
 /** Een regel per persoon. De termijn is voor iedereen dezelfde, en staat er dus één keer onder. */

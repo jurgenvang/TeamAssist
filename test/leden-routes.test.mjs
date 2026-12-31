@@ -22,7 +22,7 @@ const LEDEN = [
   lid('REL-1', 'Arne', 'van Testeren Vos', '12-04-2010', [[J16, 'Speler']], '900001'),
   lid('REL-2', 'Igor', 'Núñez Voorbeeld', '05-10-2010', [[J16, 'Speler'], ['BVBL9999J16  1', 'Speler']], '900002'),
   lid('REL-3', 'Max', 'Claesen', '20-07-2010', [[J16, 'Speler']], '900003'),
-  lid('REL-C1', 'Bram', 'Dekkers', '01-01-1980', [[J16, 'Coach']], '90004'),
+  lid('REL-C1', 'Koen', 'Dekkers', '01-01-1980', [[J16, 'Coach']], '90004'),
   lid('REL-G', 'Gust', 'Nietgevolgd', '01-01-2015', [[G12, 'Speler']]),
   lid('REL-X', 'Xavier', 'Zonderploeg', '01-01-1960', []),
 ];
@@ -133,11 +133,11 @@ test('een bestaande persoon wordt gekoppeld in plaats van gedupliceerd', async (
   // keer in de databank belanden.
   const db = zetKlaar();
   db._sqlite.exec(
-    `UPDATE personen SET voornaam = 'Bram', achternaam = 'Dekkers' WHERE id = 'p-admin'`
+    `UPDATE personen SET voornaam = 'Koen', achternaam = 'Dekkers' WHERE id = 'p-admin'`
   );
   const uit = await sync(db, '?uitvoeren=1');
   assert.equal(uit.body.totalen.koppelen, 1);
-  assert.equal(tel(db, 'personen'), 4, 'geen dubbele Bram');
+  assert.equal(tel(db, 'personen'), 4, 'geen dubbele Koen');
 
   const rij = db._sqlite.prepare(`SELECT rel_guid, email FROM personen WHERE id = 'p-admin'`).get();
   assert.equal(rij.rel_guid, 'REL-C1');

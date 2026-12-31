@@ -27,7 +27,7 @@ function zetKlaar() {
       ('p1', 'Arne', 'van Testeren Vos', 'Arne van Testeren Vos', 'afgeleid', '900001', '2010-04-12', NULL),
       ('p2', 'Igor', 'Núñez Voorbeeld', 'Igor Núñez Voorbeeld', 'afgeleid', '900002', '2010-10-05', NULL),
       ('p3', 'Max', 'Claesen', 'Max Claesen', 'afgeleid', '900003', '2010-07-20', NULL),
-      ('pc', 'Bram', 'Dekkers', 'Bram Dekkers', 'afgeleid', '90004', NULL, 'coach@example.org'),
+      ('pc', 'Koen', 'Dekkers', 'Koen Dekkers', 'afgeleid', '90004', NULL, 'coach@example.org'),
       ('pw', 'Weg', 'Gegaan', NULL, 'club', NULL, NULL, NULL);
     UPDATE personen SET actief = 0 WHERE id = 'pw';
 

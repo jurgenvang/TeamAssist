@@ -14,7 +14,7 @@ const PLOEG = [
   {
     guid: 'BVBL1125J16  2',
     spelers: [{ lidNr: '1', naam: 'Stan Smets', sGebDat: '12-04-2010', ma: 'N' }],
-    tvlijst: [{ lidNr: '2', naam: 'Bram Dekkers', tvCaC: 'Coach' }],
+    tvlijst: [{ lidNr: '2', naam: 'Koen Dekkers', tvCaC: 'Coach' }],
   },
 ];
 

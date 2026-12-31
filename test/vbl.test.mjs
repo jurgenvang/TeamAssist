@@ -27,7 +27,7 @@ const PLOEGANTWOORD = [
       { lidNr: '900003', relGuid: 'REL-3', naam: 'Max Claesen', sGebDat: '20-07-2010', sAanslDat: '01-09-2019', ma: 'N' },
     ],
     tvlijst: [
-      { lidNr: '90004', relGuid: 'REL-C1', naam: 'Bram Dekkers', tvCaC: 'Coach', tvNr: '90000J162_90004' },
+      { lidNr: '90004', relGuid: 'REL-C1', naam: 'Koen Dekkers', tvCaC: 'Coach', tvNr: '90000J162_90004' },
       { lidNr: '900005', relGuid: 'REL-C2', naam: 'Wout Wouters', tvCaC: 'Coach', tvNr: '90000J162_900005' },
     ],
   },

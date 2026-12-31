@@ -173,7 +173,7 @@ test('één speler minder wordt wel doorgevoerd', () => {
 
 test('staf komt als eigen soort in het plan', () => {
   const plan = maakLedenplan({
-    staf: [{ lidNr: '90004', relGuid: 'REL-C1', naam: 'Bram Dekkers', tvCaC: 'Coach' }],
+    staf: [{ lidNr: '90004', relGuid: 'REL-C1', naam: 'Koen Dekkers', tvCaC: 'Coach' }],
   });
   assert.equal(plan.nieuw.length, 1);
   assert.equal(plan.nieuw[0].soort, 'staf');
@@ -182,7 +182,7 @@ test('staf komt als eigen soort in het plan', () => {
 
 test('een handmatig toegevoegde coach wordt nooit weggesynchroniseerd', () => {
   const plan = maakLedenplan({
-    staf: [{ relGuid: 'REL-C1', naam: 'Bram Dekkers' }],
+    staf: [{ relGuid: 'REL-C1', naam: 'Koen Dekkers' }],
     rollen: [
       { persoon_id: 'p20', rel_guid: 'REL-C9', bron: 'club' },
       { persoon_id: 'p21', rel_guid: 'REL-C8', bron: 'vbl' },

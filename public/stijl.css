@@ -820,8 +820,6 @@ ul.lijst li.fout b { color: var(--accent); }
 .reistijden form > span .klein { display: block; }
 .reistijden input { width: 5rem; margin: 0; padding: .5rem; font: inherit; color: var(--inkt); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 8px; }
 .reistijden button { width: auto; margin: 0; }
-.vrije-taken { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--lijn); }
-.vrije-taken button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
 .keuze { flex: 1; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
   border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); white-space: nowrap; }
 [data-samen] { display: inline-block; }
@@ -1164,13 +1162,20 @@ section.paneel details.toevoegen { border-top: 0; }
 
 /* Vervoer en andere activiteiten (0.88.0). */
 .vervoer { margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--lijn); }
-/* Onder de taken is vervoer gewoon de volgende knop, op dezelfde afstand (Jurgen, 0.98.5). En na de
-   lijn onder de laatste naam van een gezin is een tweede lijn te veel. */
-.vrije-taken .geregeld { flex-basis: 100%; list-style: none; margin: 0; padding: 0; }
-.vrije-taken > span, .vrije-taken .eigen-taken { flex-basis: 100%; }
-.vrije-taken + .vervoer { margin-top: .5rem; padding-top: 0; border-top: 0; }
-.gezinsrijen + :is(.vrije-taken, .vervoer) { margin-top: 0; border-top: 0; }
-.vervoer > button { width: auto; margin: 0; padding: .4rem .7rem; font-size: .88rem; min-height: 44px; }
+/* De taken en het vervoer: elk een even breed vak, onder of naast elkaar (Jurgen, 0.99.3). Een vak
+   zonder iemand is gestreept, en wat je kan aantikken heeft een donkere rand. */
+.taakvakken { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .5rem; margin-top: .7rem; padding-top: .7rem; border-top: 1px dashed var(--lijn); }
+.taakvakken.los, .gezinsrijen + .taakvakken { margin-top: 0; border-top: 0; }
+.taakvakken > :is(p, .vast) { grid-column: 1 / -1; margin: 0; }
+.taakvakken > .vervoer { display: contents; }
+.taakvakken > .vervoer > [data-vervoervak] { grid-column: 1 / -1; }
+.taakvakken .taakvak, .vervoer > button { display: inline-flex; align-items: center; gap: .4rem; box-sizing: border-box; width: auto; max-width: 100%; min-height: 44px; margin: 0; padding: .4rem .7rem; border: 1px solid var(--lijn); border-radius: 8px; font-size: .88rem; font-weight: 400; line-height: 1.3; text-align: left; overflow-wrap: anywhere; }
+.taakvakken button.taakvak, .vervoer > button { border-color: var(--inkt); }
+.taakvakken .icoon { flex: none; margin: 0; }
+.taakvak b { font-weight: 600; }
+.taakvak.leeg { border-style: dashed; color: var(--gedempt); }
+.taakvak.ik { background: var(--groen); border-color: var(--groen); color: #fff; }
+.stand { color: var(--gedempt); white-space: nowrap; }
 .vervoer p { margin: .3rem 0; }
 .vervoer .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
 .vervoer .knoppen button { width: auto; margin: 0; }
