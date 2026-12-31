@@ -26,6 +26,10 @@
 - Leden, ouders, rollen, ploegen, zalen, trainingen, wedstrijden en instellingen blijven staan. Niemand krijgt bericht.
 - Het kan enkel na een volledige backup van hoogstens een dag oud. Die zet alles terug, behalve wie een taak deed.
 
+## Rangschikkingen
+- De taak *standen* mislukte telkens als er enkel nog een oefenreeks met een korte code op te halen was, zoals in de kerstvakantie. Opgelost.
+- Mislukt een taak die meerdere dingen ophaalt, dan staat de reden nu in het bericht en in het logboek.
+
 ## Zonder internet
 - De kopie op je toestel wordt nu ook vernieuwd als de vorige versie nog bezig is. Vroeger kon ze dan oud blijven.
 

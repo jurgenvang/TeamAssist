@@ -14,7 +14,9 @@ import { brusselDatum } from './klok.js';
 export const PER_RONDE = 20;
 
 export const pouleUrl = (guid, basis = VBL_BASIS) => `${basis}/PouleByGuid?pouleguid=${encodeURIComponent(guid)}`;
-const POULE = `substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2)`;
+// Een korte code vult de bond in de wedstrijd aan met spaties. Met die spaties erbij geeft hij een
+// lege lijst, en zo mislukte de taak zodra er enkel nog zo'n reeks overbleef (0.99.0).
+const POULE = `rtrim(substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2))`;
 
 const getal = (v) => Number.parseInt(String(v ?? '').trim(), 10) || 0;
 

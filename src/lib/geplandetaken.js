@@ -74,6 +74,13 @@ function heeftMislukteploeg(body) {
   return Array.isArray(body?.ploegen) && body.ploegen.some((p) => p?.status === 'fout');
 }
 
+/** Waarom het mislukte. Een taak die meer dan één ding ophaalt, geeft een lijst: tot 0.98.6 bleef de melding dan leeg. */
+function redenVan(body) {
+  if (body?.fout) return body.fout;
+  const lijst = Array.isArray(body?.fouten) ? body.fouten : [];
+  return lijst.map((f) => (typeof f === 'string' ? f : JSON.stringify(f))).join('; ').slice(0, 500) || 'geen reden bekend';
+}
+
 async function voerTaakUit(db, env, taaknaam, fn) {
   let uitslag;
   try {
@@ -89,7 +96,7 @@ async function voerTaakUit(db, env, taaknaam, fn) {
       const mislukt = body.ploegen.filter((p) => p.status === 'fout');
       uitslag = { ok: false, melding: `${mislukt.length} ploeg(en) mislukt: ${[...new Set(mislukt.map((p) => p.melding))].join('; ')}` };
     } else {
-      uitslag = { ok: false, melding: `status ${res.status}: ${body?.fout ?? ''}` };
+      uitslag = { ok: false, melding: `status ${res.status}: ${redenVan(body)}` };
     }
   } catch (e) {
     uitslag = { ok: false, melding: String(e?.message || e) };

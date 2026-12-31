@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
+import { voerGeplandeTakenUit } from '../src/lib/geplandetaken.js';
 import { haalStanden, leesStand, PER_RONDE, pouleUrl } from '../src/lib/standen.js';
 import { mijnclubStanden } from '../src/routes/mijnclub.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
@@ -55,6 +56,24 @@ test('enkel de reeksen van gevolgde ploegen, één keer, en pas opnieuw als er w
   sql(`UPDATE standen SET opgehaald = datetime('now', '-6 hours'); UPDATE wedstrijden SET datum = '${plusDagen(vandaag, -10)}'`);
   assert.equal((await haalStanden(ctx, fetcher())).opgehaald, 0);
   assert.equal(db._sqlite.prepare('SELECT count(*) AS n FROM standen').get().n, 2);
+});
+
+test('een korte reekscode met spaties erachter vragen we zonder die spaties', async () => {
+  const { ctx, fetcher, gevraagd, sql, db } = zetKlaar();
+  sql(`DELETE FROM wedstrijden; INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, bron) VALUES ('BVBL26279160ORXXX  GF', 'T1', 'S', '${vandaag}', '10:00', 1, 'vbl')`);
+  // Zo antwoordt de bond: met spaties een lege lijst.
+  assert.deepEqual(await haalStanden(ctx, fetcher((u) => (u.endsWith('=BVBL26279160ORXXX') ? REEKS : []))), { opgehaald: 1, fouten: [] });
+  assert.equal(gevraagd.length, 1);
+  assert.equal(db._sqlite.prepare('SELECT poule_guid FROM standen').get().poule_guid, 'BVBL26279160ORXXX');
+});
+
+test('mislukt het, dan staat de reden in de melding', async (t) => {
+  const { db } = zetKlaar();
+  t.mock.method(globalThis, 'fetch', async () => new Response('stuk', { status: 500 }));
+  await voerGeplandeTakenUit(['standen'], db, {});
+  const r = db._sqlite.prepare(`SELECT status, melding FROM taak_runs WHERE taak = 'standen'`).get();
+  assert.equal(r.status, 'fout');
+  assert.match(r.melding, /^status 502: .*VBL gaf status 500/);
 });
 
 test('nooit meer oproepen dan een Worker mag, en een storing laat staan wat er was', async () => {
