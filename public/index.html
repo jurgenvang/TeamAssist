@@ -127,6 +127,9 @@
   </div>
 </header>
 
+<!-- Zegt of iets gelukt is, onderaan het scherm; zie meldKort in js/hulp.js (S91) -->
+<div id="flits" role="status"></div>
+
 <main id="inhoud" tabindex="-1">
   <!-- Geen internet, of iets dat nog wacht (C23 en C34); gevuld door schermen/offline.js -->
   <p id="offlinebalk" class="testbalk" role="status" hidden></p>
@@ -391,7 +394,6 @@
            fluit. -->
       <div id="agendablok" hidden>
         <h2>Mijn agenda</h2>
-        <div id="agendamelding" class="melding" role="status" hidden></div>
         <div id="agendalijst"></div>
         <!-- Vakantie of blessure van datum tot datum (0.72.0). Onderaan sinds 0.76.2: je
              hebt het zelden nodig, en wie op Afwezig tikt, krijgt er een link naartoe. -->

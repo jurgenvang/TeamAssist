@@ -7,6 +7,55 @@ export function toon(id, tekst, foutief = false) {
   vak.textContent = tekst;
   vak.classList.toggle('fout', foutief);
   vak.hidden = false;
+  if (vak.getBoundingClientRect) setTimeout(() => merkOp(vak, tekst, foutief), 120);
+}
+
+let tik = 0;
+let klok = null;
+
+/** Staat dit echt op het scherm, en niet onder de topbalk, de tabbalk of een paneel? */
+function inBeeld(vak) {
+  const r = vak.getBoundingClientRect();
+  const op = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20));
+  return Boolean(op) && (vak.contains(op) || op.contains(vak));
+}
+
+/**
+ * Een melding boven aan een lijst zag niemand die verderop bezig was, en de app schoof er dan
+ * naartoe: weg van waar je was (gemeld door Jurgen, S91). Nu blijft de pagina staan. Wie de
+ * melding niet kan zien, krijgt ze onderaan het scherm; een lange tekst komt zelf in beeld.
+ */
+function merkOp(vak, tekst, foutief) {
+  if (vak.hidden || vak.textContent !== String(tekst) || !vak.getClientRects().length) return;
+  if (inBeeld(vak)) {
+    vak.classList.remove('vers');
+    void vak.offsetWidth; // anders begint de beweging geen tweede keer
+    vak.classList.add('vers');
+  } else if (Date.now() - tik < 20_000) {
+    // Zonder tik ervoor is het iets van bij het laden, en dan heeft niemand iets gedaan.
+    if (vak.textContent.length > 200) vak.scrollIntoView({ block: 'nearest' });
+    else meldKort(tekst, foutief);
+  }
+}
+
+/**
+ * Zegt onderaan het scherm of iets gelukt is, waar je ook op de pagina bent (S91). Verdwijnt
+ * vanzelf; een fout blijft tot iemand ze sluit, en 'Bezig …' tot er een antwoord is.
+ */
+export function meldKort(tekst, foutief = false) {
+  const vak = el('flits');
+  if (!vak) return;
+  clearTimeout(klok);
+  klok = null;
+  const bezig = /…$/.test(tekst);
+  vak.innerHTML = `<div class="flits-in${foutief ? ' fout' : ''}"><span class="flits-teken" aria-hidden="true">${foutief ? '!' : bezig ? '…' : '✓'}</span><span>${veilig(tekst)}</span><button type="button" data-flits-weg aria-label="Melding sluiten">×</button></div>`;
+  if (!foutief && !bezig) klok = setTimeout(() => { vak.innerHTML = ''; }, Math.max(6000, tekst.length * 90));
+}
+
+/** Eén keer, bij het starten. */
+export function koppelFlits() {
+  for (const soort of ['pointerdown', 'keydown']) document.addEventListener(soort, () => { tik = Date.now(); }, true);
+  el('flits').addEventListener('click', (e) => { if (e.target.closest('[data-flits-weg]')) el('flits').innerHTML = ''; });
 }
 
 /**

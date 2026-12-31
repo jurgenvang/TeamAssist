@@ -128,7 +128,6 @@ async function verstuur(e) {
     toon('meldenmelding', club ? 'Verstuurd naar de beheerders van de club. Hun antwoord komt hieronder te staan.' : 'Bedankt. Hieronder zie je wat ermee gebeurt.');
     laadLijst();
   }
-  el('meldenmelding').scrollIntoView({ block: 'center' });
 }
 
 export function koppelMelden() {

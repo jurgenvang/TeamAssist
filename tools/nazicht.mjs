@@ -533,7 +533,7 @@ if (await p.$('[data-samen]')) {
   await p.click('[data-samen-nee]'); await foto('gezin-samen');
   if (await p.isChecked('[data-samen-item]')) fouten.push('een uitgevinkte rij staat na hertekenen weer aan');
   await p.click('[data-samen-nee]'); await p.click('[data-samen-ja]'); await p.waitForTimeout(700);
-  console.log(`  samen: ${await p.$eval('#agendamelding', (x) => x.innerText)} — nog ${await p.$eval('#agendalijst .teller b', (x) => x.innerText)}`);
+  console.log(`  samen: ${await p.$eval('#flits', (x) => x.innerText)} — nog ${await p.$eval('#agendalijst .teller b', (x) => x.innerText)}`);
   await foto('gezin-na');
 }
 // Een langere afwezigheid (0.72.0): bekijken, bevestigen, wijzigen en weer schrappen.
@@ -557,15 +557,15 @@ if (await p.$('[data-af-vorm]')) {
   await p.click('[data-af-bekijk]'); await p.waitForTimeout(500); await foto('afwezig-proef');
   console.log(`  afwezig: ${await p.$eval('#afwezigproef', (x) => x.innerText.replace(/\s+/g, ' '))}`);
   await p.click('[data-af-bevestig]'); await p.waitForTimeout(900);
-  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  console.log(`    ${await p.$eval('#flits', (x) => x.innerText)}`);
   await p.click('[data-periode-open]'); await p.fill('[data-periode-tot]', straks(8)); await foto('afwezig-periode');
   await p.click('[data-periode-bewaar]'); await p.waitForTimeout(900);
-  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  console.log(`    ${await p.$eval('#flits', (x) => x.innerText)}`);
   await p.click('[data-periode-open]');
   p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept());
   await p.click('[data-periode-schrap]'); await p.waitForTimeout(900);
   p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
-  console.log(`    ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  console.log(`    ${await p.$eval('#flits', (x) => x.innerText)}`);
   if (await p.$('.afwezig-periode')) fouten.push('een geschrapte afwezigheid staat er nog');
 }
 // Mijn gegevens (0.62.0): aanpassen, inkijken, en voor een kind.
@@ -604,14 +604,19 @@ if (await p.$('#agendalijst [data-taak-neem]')) {
   await foto('taak-vrij');
   await meet('taak-vrij');
   await p.evaluate(() => { window.confirm = () => true; });
+  const plek = () => p.evaluate(() => Math.round(scrollY));
+  const zichtbaar = () => p.$eval('.flits-in', (x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && x.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).catch(() => false);
+  const waar = await plek();
   await p.click('#agendalijst [data-taak-neem]'); await p.waitForTimeout(500);
-  console.log(`  taak: ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+  if (!(await zichtbaar())) fouten.push('de melding na een taak is niet te zien');
+  if (Math.abs((await plek()) - waar) > 60) fouten.push(`na een taak springt de pagina van ${waar} naar ${await plek()}`);
+  console.log(`  taak: ${await p.$eval('#flits', (x) => x.innerText)}`);
   await foto('taak-genomen');
   if (await p.$('#agendalijst [data-taak-terug]')) {
     await p.click('#agendalijst [data-taak-terug]'); await p.waitForTimeout(500);
-    console.log(`  taak: ${await p.$eval('#agendamelding', (x) => x.innerText)}`);
+    console.log(`  taak: ${await p.$eval('#flits', (x) => x.innerText)}`);
   }
-  await p.evaluate(() => { document.getElementById('agendamelding').hidden = true; });
+  await p.evaluate(() => { document.getElementById('flits').innerHTML = ''; });
 }
 // Mijn ploegen open (T23), en van Mijn agenda naar de aanwezigheid.
 if (await p.$('#mijnploegenlijst details')) {

@@ -3,7 +3,7 @@
 import {
   api, haalConfig, leesLink, testrol, afmelden, alsKeuze, bewaarAls, config, vergeetGemist, serverVersie,
 } from './api.js';
-import { el, toon, veilig, rolKort, rolNaam } from './hulp.js';
+import { el, koppelFlits, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
 import { koppelTerug } from './terug.js';
@@ -487,6 +487,7 @@ koppelMijnPloegen();
 koppelVerloop();
 koppelMijnClub();
 koppelPanelen();
+koppelFlits();
 koppelTerug();
 koppelOfficialsVoorkeuren();
 koppelAllesAgenda();

@@ -23,7 +23,7 @@ import { takenVoorWedstrijd } from '../../lib/wedstrijdtaken.js';
 import { werkTakenBij } from '../../lib/taakaanwezig.js';
 import { seizoenVanWedstrijd } from '../../lib/seizoensgrens.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
-import { vervoerKort } from '../vervoer.js';
+import { vervoerKort, vervoerVoor } from '../vervoer.js';
 import { kanVerloop, verloopStand } from '../verloop.js';
 import { afspraakVan } from '../../../public/js/afspraak.js';
 import { onthoudZalen } from '../../lib/reistijd.js';
@@ -317,7 +317,7 @@ export async function wedstrijdenTonen(ctx) {
   return json({
     verloop: await verloopStand(ctx),
     wedstrijden: (rijen.results ?? []).map(({ afspraak_minuten, reistijd, ...w }) => ({
-      ...w, verloop: kanVerloop(w), vervoer: vervoer.has(w.id) ? { ...vervoer.get(w.id), geregeld: false } : null, afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }),
+      ...w, verloop: kanVerloop(w), vervoer: vervoerVoor(vervoer.get(w.id), ctx.persoon?.id), afspraak: afspraakVan({ ...w, afspraak_minuten, reistijd }),
     })),
   });
 }

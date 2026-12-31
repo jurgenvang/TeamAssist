@@ -14,20 +14,39 @@ const plaatsen = (n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`;
 /** De knop op de kaart, met wat er al is. Rijdt er iemand, dan volstaat het icoon, zoals bij de taken (0.99.3). */
 export function vervoerKnop(it) {
   if (!it.vervoer) return '';
-  const { autos, vrij, geregeld } = it.vervoer;
-  const stand = geregeld ? 'geregeld' : vrij ? `${plaatsen(vrij)} vrij` : 'alles bezet';
-  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" aria-expanded="false">${icoon('auto')}${autos ? `<span class="alleen-voorlezen">Vervoer</span><span>${stand}</span>` : '<span><span>Vervoer</span> <span class="stand">nog niemand</span></span>'}</button><div data-vervoervak hidden></div></div>`;
+  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" aria-expanded="false">${standHtml(it.vervoer)}</button><div data-vervoervak hidden></div></div>`;
+}
+
+/** Wat er al is, in enkele woorden (S93): 'geregeld' zei niet wat er geregeld was. */
+export function standHtml({ autos, vrij, ik, met }) {
+  if (!autos) return `${icoon('auto')}<span><span>Vervoer</span> <span class="stand">nog niemand</span></span>`;
+  const plek = `<span class="stand">${vrij ? `${plaatsen(vrij)} vrij` : 'alles bezet'}</span>`;
+  const wat = ik ? `<b>Jij rijdt</b> · ${plek}`
+    : met ? `<span>Mee met</span> <b translate="no">${veilig(met)}</b>`
+      : `<span>${autos === 1 ? '1 auto' : `${Number(autos)} auto's`}</span> · ${plek}`;
+  return `${icoon('auto')}<span class="alleen-voorlezen">Vervoer</span><span>${wat}</span>`;
+}
+
+/** Hetzelfde, uit wat het open vak toont: na een wijziging klopt de knop erboven dan meteen (S92). */
+export function standVan({ autos, eigen }) {
+  const plek = eigen.find((p) => p.auto_id)?.auto_id;
+  return { autos: autos.length, vrij: autos.reduce((n, a) => n + a.vrij, 0), ik: autos.some((a) => a.ik), met: autos.find((a) => a.id === plek)?.wie ?? null };
 }
 
 /** Zuiver, zodat het zonder browser te testen is. */
 export function vervoerHtml({ autos, eigen, zonder, reed, wijzigen }) {
   const mee = eigen.filter((p) => p.komt || p.auto_id);
-  const knoppen = (a) => (!wijzigen ? '' : mee.map((p) => (p.auto_id === a.id
-    ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="">${p.ik ? 'Ik rijd niet mee' : `${veilig(p.naam)} rijdt niet mee`}</button>`
-    : a.vrij > 0 && !(p.ik && a.ik) ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="${Number(a.id)}">${p.ik ? 'Plaats voor mij' : `Plaats voor ${veilig(p.naam)}`}</button>` : '')).join(''));
+  // Wie al meerijdt, haal je weg met het kruisje bij zijn naam: een grote knop trok te veel aandacht (Jurgen, S92).
+  const weg = (m) => {
+    const p = wijzigen && m.id && eigen.find((x) => x.id === m.id);
+    if (!p) return veilig(m.naam);
+    const zin = p.ik ? 'Ik rijd niet mee' : `${veilig(p.naam)} rijdt niet mee`;
+    return `<span class="meerijder">${veilig(m.naam)}<button type="button" class="kruisje" data-plaats="${veilig(p.id)}" data-auto="" aria-label="${zin}" title="${zin}">×</button></span>`;
+  };
+  const knoppen = (a) => (!wijzigen ? '' : mee.map((p) => (p.auto_id !== a.id && a.vrij > 0 && !(p.ik && a.ik) ? `<button type="button" data-plaats="${veilig(p.id)}" data-auto="${Number(a.id)}">${p.ik ? 'Plaats voor mij' : `Plaats voor ${veilig(p.naam)}`}</button>` : '')).join(''));
   const lijst = autos.map((a) => `<li><p><b>${a.ik ? 'Jij rijdt' : veilig(a.wie)}</b> · ${a.vrij ? `nog ${plaatsen(a.vrij)} vrij` : 'vol'}${a.vertrek ? ` · vertrekt om ${veilig(a.vertrek)}` : ''}</p>
       ${a.nota ? `<p class="klein" translate="no">${veilig(a.nota)}</p>` : ''}
-      ${a.mee.length ? `<p class="klein">Rijdt mee: ${a.mee.map((m) => veilig(m.naam)).join(', ')}</p>` : ''}
+      ${a.mee.length ? `<p class="klein">Rijdt mee: ${a.mee.map(weg).join(', ')}</p>` : ''}
       <div class="knoppen">${knoppen(a)}</div></li>`).join('');
   const mijn = autos.find((a) => a.ik);
   const vorm = !wijzigen ? '' : `<details${autos.length ? '' : ' open'}><summary>${mijn ? 'Mijn auto aanpassen' : 'Ik kan rijden'}</summary>
@@ -74,6 +93,7 @@ export async function schakelVervoer(knop, klaar = () => {}) {
     for (const k of vak.querySelectorAll('button')) k.disabled = false;
     if (uit.status === 200) vak.dataset.gewijzigd = '1';
     toon(uit);
+    if (uit.status === 200) knop.innerHTML = standHtml(standVan(uit.body));
   };
   vak.onclick = async (e) => {
     const b = e.target.closest('button');

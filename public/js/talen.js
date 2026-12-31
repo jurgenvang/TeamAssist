@@ -2086,4 +2086,10 @@ Oefenwedstrijd|Match amical|Friendly
 Oefenwedstrijd of toernooi|Match amical ou tournoi|Friendly or tournament
 seconden|secondes|seconds
 Ploegafg.|Délégué|Delegate
+Melding sluiten|Fermer le message|Close message
+Mee met|Avec|Riding with
+{} auto|{} voiture|{} car
+{} auto's|{} voitures|{} cars
+1 plaats vrij|1 place libre|1 seat free
+{} plaatsen vrij|{} places libres|{} seats free
 `;

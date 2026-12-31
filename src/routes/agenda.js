@@ -29,7 +29,7 @@ import { afspraakVan } from '../../public/js/afspraak.js';
 import { ploegVolgendSeizoen } from './admin/indeling.js';
 import { blijfOpOverzicht } from './blijven.js';
 import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
-import { vervoerKort } from './vervoer.js';
+import { vervoerKort, vervoerVoor } from './vervoer.js';
 import { notasBij } from './admin/nota.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
 
@@ -119,7 +119,6 @@ const antwoord = (r) => {
   return { antwoord_kan: mag, antwoord_tot: sluit ? `${brusselDatum(sluit)} ${brusselTijd(sluit)}` : null };
 };
 const heeftVervoer = (w) => w.thuis === 0 && !GAAT_NIET_DOOR.includes(w.status) && !w.forfait;
-const vervoerVoor = (v, wie = null) => (v ? { autos: v.autos, vrij: v.vrij, geregeld: v.geregeld.includes(wie) } : null);
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
 
 // In deze volgorde op het scherm.
@@ -136,7 +135,7 @@ export const FUNCTIES = ['COACH', 'COORD', 'PLOEGV'];
  * (json_each), dus de grens van honderd parameters speelt niet, ook niet voor
  * een coördinator van de hele jeugd.
  */
-async function begeleidingVan(db, rechten, seizoen, vandaag) {
+async function begeleidingVan(db, persoon_id, rechten, seizoen, vandaag) {
   const functies = FUNCTIES.map((functie) => ({ functie, ploegen: rechten.ploegenAls(functie) })).filter((f) => f.ploegen.length);
   if (!functies.length) return [];
   const guids = JSON.stringify([...new Set(functies.flatMap((f) => f.ploegen))]);
@@ -181,7 +180,7 @@ async function begeleidingVan(db, rechten, seizoen, vandaag) {
       soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
       tegenstander: r.tegenstander, thuis: r.thuis === 1, locatie: r.locatie_tekst, status: r.status,
       uitslag: r.uitslag ?? null, forfait: r.forfait ?? null, wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid), afspraak: metPloeg ? afspraakVan(r) : null,
-      vervoer: vervoerVoor(vervoer.get(r.id)),
+      vervoer: vervoerVoor(vervoer.get(r.id), persoon_id),
     })),
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.ploeg.localeCompare(b.ploeg));
 
@@ -392,7 +391,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
         // null: er is (nog) geen selectie bekend (0.58.0).
         geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
         afspraak: afspraakVan(r),
-        vervoer: vervoerVoor(vervoer.get(r.id), r.persoon_id),
+        vervoer: vervoerVoor(vervoer.get(r.id), persoon.id, r.persoon_id),
       } : { opgave_status: null, uitgesloten: false, antwoord_kan: false, antwoord_tot: null, geselecteerd: null, afspraak: null }),
       vrije_taken: vrijeTaken.get(r.id) ?? [],
       geregelde_taken: geregeld.get(r.id) ?? [],
@@ -420,7 +419,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
 
   markeerBotsingen(items);
   markeerTegelijk(items);
-  const begeleiding = await begeleidingVan(db, rechten, seizoen.code, vandaag);
+  const begeleiding = await begeleidingVan(db, persoon.id, rechten, seizoen.code, vandaag);
   // Wat de begeleiding erbij schreef (S52, 0.93.0).
   if (metPloeg) {
     const alle = [...items.filter((it) => it.opgave_status !== undefined), ...begeleiding.flatMap((b) => b.agenda)];

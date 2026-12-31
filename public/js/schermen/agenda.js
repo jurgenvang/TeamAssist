@@ -21,7 +21,7 @@
 // hier staat ze enkel bij beide kaarten.
 
 import { api, netstand } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, meldKort, veilig } from '../hulp.js';
 import { grensMaand } from '../officials-hulp.js';
 import { taakHtml, taakIcoon, TAAKVOLGORDE } from '../iconen.js';
 import { kaart, gegroepeerd, sectieKop, statusRegel, afspraakRegel, notaRegel, gaatNietDoor, dagTitel } from '../kaart.js';
@@ -348,8 +348,7 @@ async function schrijf(it, aan) {
   if (uit.status !== 200) return zeg(uit.body?.fout ?? 'Dat lukte niet: geen verbinding.');
   await laadAgenda();
   const { plaats } = uit.body;
-  toon('agendamelding', !aan ? 'Je bent uitgeschreven.' : plaats > 0 ? `Alle plaatsen zijn weg. Je staat op de wachtlijst, nummer ${plaats}. Komt er een plaats vrij, dan krijg je een bericht.` : 'Je bent ingeschreven.');
-  el('agendamelding').scrollIntoView({ block: 'center' });
+  meldKort(!aan ? 'Je bent uitgeschreven.' : plaats > 0 ? `Alle plaatsen zijn weg. Je staat op de wachtlijst, nummer ${plaats}. Komt er een plaats vrij, dan krijg je een bericht.` : 'Je bent ingeschreven.');
 }
 
 /**
@@ -483,15 +482,13 @@ async function geefSamenOp(status, reden = null, toelichting = null) {
     status, reden, toelichting, items: items.map((it) => ({ soort: it.soort, activiteit_id: it.id, persoon_id: it.voor.id })),
   }).catch(() => ({ status: 0 }));
   if (uit.status !== 200) {
-    toon('agendamelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
+    meldKort(`Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     return;
   }
   staat.samen = null;
-  toon('agendamelding', samenTekst(uit.body), uit.body.overgeslagen.length > 0);
+  meldKort(samenTekst(uit.body), uit.body.overgeslagen.length > 0);
   // Opnieuw ophalen: wat overgeslagen werd, kan intussen anders zijn.
   await laadAgenda();
-  // Het formulier is weg en de lijst dus korter: terug naar boven, bij de melding.
-  el('agendamelding').scrollIntoView({ block: 'center' });
 }
 
 async function meldProbleem(it) {
@@ -504,7 +501,7 @@ async function meldProbleem(it) {
     await zeg(uit.body?.fout);
     return;
   }
-  await zeg('Gemeld.');
+  meldKort('Gemeld.');
   // Na een probleem met een taak kan iemand weer zelf zeggen of hij komt (0.98.6).
   if (it.soort === 'taak') await laadAgenda();
   else teken();
@@ -514,8 +511,9 @@ async function taak(pad, id, gelukt) {
   const uit = await api(pad, 'POST', { wedstrijdtaak_id: id }).catch(() => ({ status: 0 }));
   // Ook na een weigering opnieuw ophalen: iemand anders was misschien net voor.
   await laadAgenda();
-  toon('agendamelding', uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
-  el('agendamelding').scrollIntoView({ block: 'center' });
+  meldKort(uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
+  // De kaart is hertekend: wie met het toetsenbord werkt, blijft bij dezelfde taak.
+  el('agendalijst').querySelector(`[data-taak-neem="${id}"], [data-taak-terug="${id}"]`)?.focus({ preventScroll: true });
 }
 
 /** Meteen tonen, en onthouden voor de volgende keer, ook op een ander toestel. */
@@ -571,7 +569,6 @@ export function koppelAgenda(opties = {}) {
       teken();
       el('agendalijst').querySelector('[data-soortkeuze][aria-pressed="true"]')?.focus({ preventScroll: true });
     } else if ('samen' in d) {
-      el('agendamelding').hidden = true;
       // Alles aangevinkt: meestal komt iemand, en het gaat om de uitzondering.
       staat.samen = staat.samen ? null : { gekozen: new Set(teAntwoorden().map((it) => it.sleutel)), afwezig: false };
       teken();

@@ -416,3 +416,4 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Groene tests zeggen niet dat de app opent.** Een ontbrekende `import` in een scherm viel in geen enkele van de 1927 tests op, want die roepen de losse functies aan en niet `koppel…()`. Open na elke wijziging in `public/js` de app één keer in het nazicht (0.99.0).
 - **Verzin namen, geboortedatums en lidnummers in tests en voorbeelden meteen bij het schrijven**, ook als je van een echt antwoord vertrekt: de repo is publiek (0.99.2).
 - **De reekscode van de bond zegt wat voor wedstrijd het is.** Na `BVBL`, seizoen en regio: `OR…` is oefen, `B` + regio is een beker, `IN…P…` een peanuts-event, de rest competitie (0.99.1).
+- **Schuif na een actie nooit naar een melding.** Wie verderop bezig is, verliest zijn plaats. `toon()` zet de tekst vanzelf onderaan het scherm als het vak buiten beeld staat; zonder vak: `meldKort()` (S91).

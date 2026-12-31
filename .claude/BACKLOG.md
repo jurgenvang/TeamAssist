@@ -74,9 +74,13 @@ Gemeld door Jurgen, 31 december 2026: hij vond *Terreinen* niet bij een blok (he
 - **Overlappende blokken** tellen niet meer op boven het aantal van de zaal. Nu geven 17:30-19:00 en 18:00-19:30 met elk 3 terreinen er samen 6 tussen 18 en 19 uur
   (`stukken` in `zaalgebruik.js`): de waarschuwing *volzet* komt dan te laat, en *Uren per maand* telt te veel. Twee gelijke blokken van 1 terrein blijven twee terreinen, tot het aantal van de zaal.
 
-### Voorstel: tablet als icoon voor DWF/aantekenaar (S90) — wacht op keuze
-Gevraagd door Jurgen, 31 december 2026. Drie tekeningen getoond: A tablet staand, B tablet liggend, C tablet met pen. Aanbevolen: C, want een lege tablet lijkt op een
-telefoon en het klembord met pen van nu zegt enkel 'schrijven'. Enkel `iconen.js` en de legende in de handleiding. Geen SQL. Kan samen met S89.
+### In opbouw voor de volgende versie (S90 tot S93) — 31 december 2026
+Alle vier gevraagd door Jurgen, gebouwd op de werktak, zonder SQL. Nog niet op `main`.
+- **S90** het icoon van DWF/aantekenaar is een liggende tablet. Jurgen koos B uit drie tekeningen.
+- **S91** een melding na een actie komt onderaan het scherm (`meldKort` in `hulp.js`), en de pagina springt niet meer naar boven. Gelukt verdwijnt na zes seconden, een
+  fout blijft staan tot je ze sluit. `toon()` doet hetzelfde als zijn vak buiten beeld staat, op elk scherm.
+- **S92** wie meerijdt, haal je weg met een rood kruisje naast de naam, zonder grote knop. De knop *Vervoer* op de kaart klopt meteen na een wijziging.
+- **S93** bij het vervoer staat kort wat er is in plaats van *geregeld*: *Jij rijdt · 2 plaatsen vrij*, *Mee met* en een naam, of *1 auto · 2 plaatsen vrij*.
 
 ### Idee: partners van de club (C62) — nog niet bouwen
 Gevraagd door Jurgen, 31 december 2026: 'nu nog niet doen'. Elke club heeft sponsors; hoe tonen we ze, hoe stelt een club ze in, en wie mag dat?

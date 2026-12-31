@@ -1,6 +1,6 @@
 // De iconen op de kaarten (0.99.1): wat voor wedstrijd, welke taak, en wie rijdt.
 //
-// De tekeningen komen uit Lucide 1.98.0 (https://lucide.dev), behalve de 24.
+// De tekeningen komen uit Lucide 1.98.0 (https://lucide.dev), behalve de 24 en de tablet.
 // ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
 // Permission to use, copy, modify, and/or distribute this software for any purpose
 // with or without fee is hereby granted, provided that the above copyright notice
@@ -21,7 +21,8 @@ const TEKENING = {
   klok: '<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
   // De shotklok is het getal zelf (Jurgen, 31 december 2026). Als lijnen, zodat het in elk lettertype gelijk is.
   '24seconden': '<rect x="1" y="4" width="22" height="16" rx="3"/><path d="M5 9.5a2 2 0 0 1 4 0c0 2-4 3-4 5.5h4.5M16.8 16V8l-3.8 5.5h5.6"/>',
-  tablet: '<path d="M16 4h2a2 2 0 0 1 2 2v2M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506zM8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  // Een tablet, want daarop vult de aantekenaar het DWF in (gekozen door Jurgen, S90).
+  tablet: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M18.5 12h.01M6 9h8M6 13h5"/>',
   ploegafgevaardigde: '<path d="m16 11 2 2 4-4M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
   auto: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
 };

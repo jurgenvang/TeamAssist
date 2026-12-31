@@ -3,7 +3,7 @@
 // eerst wat het zou doen, en schrijft pas na Bevestigen.
 
 import { api } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, meldKort, veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 import { REDENEN, redenKeuzes, wieTekst, zonderPloegTekst } from './gezin.js';
 import { bevestig } from '../vraag.js';
@@ -101,15 +101,14 @@ export function koppelAfwezig(herlaad) {
   const klaar = async (tekst) => {
     Object.assign(staat, { vorm: false, periode: null });
     await herlaad();
-    toon('agendamelding', tekst);
-    el('agendamelding').scrollIntoView({ block: 'center' });
+    meldKort(tekst);
   };
   const stuur = async (knop, pad, body, tekst) => {
     knop.disabled = true;
     const uit = await api(pad, 'POST', body).catch(() => ({ status: 0 }));
     knop.disabled = false;
     if (uit.status === 200) await klaar(tekst(uit.body));
-    else toon('agendamelding', fouten(uit), true);
+    else meldKort(fouten(uit), true);
   };
 
   blok.addEventListener('click', async (e) => {
@@ -118,7 +117,6 @@ export function koppelAfwezig(herlaad) {
     const d = knop.dataset;
     if ('afVorm' in d) {
       Object.assign(staat, { vorm: !staat.vorm, wie: null });
-      el('agendamelding').hidden = true;
       toonAfwezig();
     } else if (d.periodeOpen) {
       staat.periode = staat.periode === Number(d.periodeOpen) ? null : Number(d.periodeOpen);

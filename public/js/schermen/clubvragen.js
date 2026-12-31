@@ -38,7 +38,6 @@ async function handelAf(form, body, gelukt) {
   if (uit.status !== 200 && uit.status !== 409) for (const k of knoppen) k.disabled = false;
   else await laadClubvragen();
   toon('clubvragenmelding', uit.status === 200 ? gelukt(uit.body) : `Niet verstuurd: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
-  el('clubvragenmelding').scrollIntoView({ block: 'center' });
 }
 
 export function koppelClubvragen() {

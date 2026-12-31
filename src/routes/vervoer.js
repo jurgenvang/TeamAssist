@@ -121,7 +121,7 @@ async function antwoord(ctx, w) {
     wijzigen: teLaat(w) === null && !persoon.is_testpersoon,
     autos: autos.map((a) => ({
       id: a.id, wie: naam(a), ik: a.persoon_id === persoon.id, plaatsen: a.plaatsen, vrij: Math.max(0, a.plaatsen - a.mee.length),
-      vertrek: a.vertrek, nota: a.nota, mee: a.mee.map((m) => ({ naam: naam(m), eigen: mijn.has(m.persoon_id) })),
+      vertrek: a.vertrek, nota: a.nota, mee: a.mee.map((m) => ({ naam: naam(m), id: mijn.has(m.persoon_id) ? m.persoon_id : null })),
     })),
     eigen: eigen.map((p) => ({ id: p.id, naam: p.id === persoon.id ? 'jij' : p.voornaam || naam(p), ik: p.id === persoon.id, auto_id: plaatsVan(p.id), komt: spelers.some((s) => s.id === p.id) })),
     // Enkel voor de begeleiding: een ouder hoeft niet te zien bij wie het nog niet rond is.
@@ -220,27 +220,32 @@ export async function vervoerPlaats(ctx) {
   return antwoord(ctx, w);
 }
 
-/** Voor Mijn agenda: per uitwedstrijd hoeveel plaatsen er vrij zijn, en wie van het gezin al een plaats heeft. */
+/** Per uitwedstrijd de auto's met wie rijdt en hoeveel plaatsen er vrij zijn, en in welke auto deze personen zitten. */
 export async function vervoerKort(db, wedstrijdIds, personen) {
   if (!wedstrijdIds.length) return new Map();
   const lijst = JSON.stringify(wedstrijdIds);
   const autos = (
     await db
       .prepare(
-        `SELECT v.wedstrijd_id AS w, v.persoon_id, max(0, v.plaatsen - (SELECT count(*) FROM vervoer_passagiers m WHERE m.auto_id = v.id AND ${KOMT('m.persoon_id', 'v.wedstrijd_id')})) AS vrij
-           FROM vervoer_autos v WHERE v.wedstrijd_id IN (SELECT value FROM json_each(?))`
+        `SELECT v.wedstrijd_id AS w, v.id, v.persoon_id, p.voornaam, p.achternaam, max(0, v.plaatsen - (SELECT count(*) FROM vervoer_passagiers m WHERE m.auto_id = v.id AND ${KOMT('m.persoon_id', 'v.wedstrijd_id')})) AS vrij
+           FROM vervoer_autos v JOIN personen p ON p.id = v.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+          WHERE v.wedstrijd_id IN (SELECT value FROM json_each(?)) ORDER BY v.id`
       )
       .bind(lijst)
       .all()
   ).results ?? [];
   const mee = (
     await db
-      .prepare(`SELECT wedstrijd_id AS w, persoon_id FROM vervoer_passagiers WHERE wedstrijd_id IN (SELECT value FROM json_each(?1)) AND persoon_id IN (SELECT value FROM json_each(?2))`)
+      .prepare(`SELECT wedstrijd_id AS w, persoon_id, auto_id FROM vervoer_passagiers WHERE wedstrijd_id IN (SELECT value FROM json_each(?1)) AND persoon_id IN (SELECT value FROM json_each(?2))`)
       .bind(lijst, JSON.stringify(personen))
       .all()
   ).results ?? [];
-  return new Map(wedstrijdIds.map((id) => {
-    const hier = autos.filter((a) => a.w === id);
-    return [id, { autos: hier.length, vrij: hier.reduce((n, a) => n + a.vrij, 0), geregeld: [...mee, ...hier].filter((m) => m.w === id && personen.includes(m.persoon_id)).map((m) => m.persoon_id) }];
-  }));
+  return new Map(wedstrijdIds.map((id) => [id, { autos: autos.filter((a) => a.w === id), mee: mee.filter((m) => m.w === id) }]));
+}
+
+/** Kort voor op de kaart (S93): rijd je zelf, met wie rijdt deze speler mee, en anders hoeveel auto's en plaatsen er zijn. */
+export function vervoerVoor(v, kijker, speler = null) {
+  if (!v) return null;
+  const auto = v.autos.find((a) => a.id === v.mee.find((m) => m.persoon_id === speler)?.auto_id);
+  return { autos: v.autos.length, vrij: v.autos.reduce((n, a) => n + a.vrij, 0), ik: v.autos.some((a) => a.persoon_id === kijker), met: auto ? naam(auto) : null };
 }

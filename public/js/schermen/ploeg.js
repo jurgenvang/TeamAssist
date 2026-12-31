@@ -183,7 +183,6 @@ export function voorbeeldTraining({ trainingen = [], zalen = [] }) {
 async function naWijziging(tekst) {
   await laadProgramma();
   toon('programmamelding', tekst);
-  el('programmamelding').scrollIntoView({ block: 'center' });
 }
 
 // --- Instellingen --------------------------------------------------------------

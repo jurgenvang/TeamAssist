@@ -10,9 +10,9 @@ import { agendaVan } from '../src/routes/agenda.js';
 import { afspraken } from '../src/routes/agendalink.js';
 import { opgaveZetten, opgavenZetten } from '../src/routes/aanwezigheid-opgave.js';
 import { voorkeurenBewaren } from '../src/routes/voorkeuren.js';
-import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerKort } from '../src/routes/vervoer.js';
+import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerKort, vervoerVoor } from '../src/routes/vervoer.js';
 import { activiteitAfgelasten, activiteitBewaren, activiteitenTonen, activiteitWie } from '../src/routes/activiteiten.js';
-import { vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
+import { standHtml, standVan, vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
 import { formulier, voorbeeld, wieHtml } from '../public/js/schermen/activiteiten.js';
 import { acties, inschrijfRegel, openstaand } from '../public/js/schermen/agenda.js';
 import { maandagVan, maandHtml, maandPlus, perDag, weekHtml } from '../public/js/schermen/agenda-weergave.js';
@@ -73,7 +73,7 @@ test('wie rijdt geeft plaatsen op, zijn kind zit er meteen in, en een ander neem
   // Kim is ziek: haar plaats is weer vrij, zonder dat iemand iets doet.
   z.s.exec(`INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status) VALUES ('wedstrijd', 1, 'T1', 'S', 'kim', 'OUVO', 'afwezig')`);
   assert.equal((await z.doe(vervoerPlaats, 'gus', { wedstrijd_id: 1, auto_id: auto })).status, 200);
-  assert.deepEqual((await vervoerKort(z.db, [1], ['gus'])).get(1), { autos: 1, vrij: 0, geregeld: ['gus'] });
+  assert.deepEqual(vervoerVoor((await vervoerKort(z.db, [1], ['gus'])).get(1), 'gus', 'gus'), { autos: 1, vrij: 0, ik: false, met: 'Mia Mama' });
   assert.deepEqual((await z.doe(vervoerTonen, 'coach', null, '?wedstrijd=1')).body.zonder, []);
 });
 
@@ -125,12 +125,26 @@ test('op een andere dag begint het vervoer opnieuw', async () => {
 test('Mijn agenda toont het enkel bij een uitwedstrijd', async () => {
   const z = zetKlaar();
   const van = async () => (await z.agenda('mia')).agenda.filter((x) => x.soort === 'wedstrijd').map((x) => x.vervoer);
-  assert.deepEqual(await van(), [{ autos: 0, vrij: 0, geregeld: false }, null]);
+  assert.deepEqual(await van(), [{ autos: 0, vrij: 0, ik: false, met: null }, null]);
   await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 3 });
-  assert.deepEqual((await van())[0], { autos: 1, vrij: 2, geregeld: true });
-  assert.deepEqual((await z.agenda('coach')).begeleiding[0].agenda.find((x) => x.id === 1).vervoer, { autos: 1, vrij: 2, geregeld: false });
+  assert.deepEqual((await van())[0], { autos: 1, vrij: 2, ik: true, met: 'Mia Mama' });
+  assert.deepEqual((await z.agenda('coach')).begeleiding[0].agenda.find((x) => x.id === 1).vervoer, { autos: 1, vrij: 2, ik: false, met: null });
   assert.equal(vervoerKnop({ id: 2, vervoer: null }), '');
-  assert.match(vervoerKnop({ id: 1, vervoer: { autos: 1, vrij: 1, geregeld: false } }), /1 plaats vrij/);
+  assert.match(vervoerKnop({ id: 1, vervoer: { autos: 1, vrij: 1, ik: false, met: null } }), /1 auto<\/span> · <span class="stand">1 plaats vrij/);
+  assert.match(standHtml({ autos: 2, vrij: 0, ik: false, met: '<i>Pol' }), /Mee met<\/span> <b translate="no">&lt;i&gt;Pol/);
+  assert.match(standHtml({ autos: 2, vrij: 0, ik: false, met: null }), /2 auto's.*alles bezet/);
+});
+
+test('na een wijziging klopt de knop op de kaart, en enkel je eigen kind heeft een id', async () => {
+  const z = zetKlaar();
+  const auto = (await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 3 })).body;
+  // Precies wat de agenda bij een volgende keer openen zegt.
+  assert.deepEqual(standVan(auto), (await z.agenda('mia')).agenda.find((x) => x.id === 1 && x.soort === 'wedstrijd').vervoer);
+  assert.match(standHtml(standVan(auto)), /Jij rijdt<\/b> · <span class="stand">2 plaatsen vrij/);
+  assert.match(standHtml({ autos: 0, vrij: 0 }), /nog niemand/);
+  await z.doe(vervoerPlaats, 'pol', { wedstrijd_id: 1, persoon_id: 'bo', auto_id: auto.autos[0].id });
+  const mee = async (wie) => (await z.doe(vervoerTonen, wie, null, '?wedstrijd=1')).body.autos[0].mee[0].id;
+  assert.deepEqual([await mee('pol'), await mee('mia')], ['bo', null]);
 });
 
 test('het vak: wie iets kan doen, ziet de knop, en namen zijn veilig', () => {
@@ -141,6 +155,11 @@ test('het vak: wie iets kan doen, ziet de knop, en namen zijn veilig', () => {
   assert.match(html, /data-plaats="kim" data-auto="4">Plaats voor Kim/);
   assert.doesNotMatch(vervoerHtml({ ...basis, autos: [{ ...a, vrij: 0 }] }), /Plaats voor/);
   assert.doesNotMatch(vervoerHtml({ ...basis, wijzigen: false, autos: [a] }), /<button/);
+  // Wie meerijdt: een kruisje bij de naam, geen knop eronder, en niet bij het kind van een ander (S92).
+  const mee = vervoerHtml({ ...basis, eigen: [{ ...basis.eigen[0], auto_id: 4 }], autos: [{ ...a, mee: [{ naam: 'Kim Groot', id: 'kim' }, { naam: 'Gus Klein', id: null }] }] });
+  assert.match(mee, /Kim Groot<button type="button" class="kruisje" data-plaats="kim" data-auto="" aria-label="Kim rijdt niet mee"/);
+  assert.match(mee, /, Gus Klein<\/p>/);
+  assert.match(mee, /<div class="knoppen"><\/div>/);
   assert.match(vervoerHtml({ ...basis, zonder: ['Gus'], autos: [] }), /Nog geen vervoer:<\/b> Gus/);
 });
 

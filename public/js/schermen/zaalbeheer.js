@@ -144,10 +144,8 @@ function kies(id) {
   teken();
 }
 
-// Boven de lijst, dus op een telefoon misschien buiten beeld.
 function meld(tekst, foutief) {
   toon('zalenmelding', tekst, foutief);
-  el('zalenmelding').scrollIntoView({ block: 'center' });
 }
 
 /** Verstuurt, meldt het en herlaadt. Bij een fout blijft het formulier staan. */
@@ -158,7 +156,6 @@ async function doe(pad, body, klaar) {
   if (gelukt) {
     staat.open = null;
     await laadZalen();
-    el('zalenmelding').scrollIntoView({ block: 'center' });
   }
   return gelukt;
 }
