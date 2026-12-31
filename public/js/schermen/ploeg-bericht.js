@@ -4,7 +4,7 @@
 // hoe het eruitziet, dan pas versturen.
 
 import { api } from '../api.js';
-import { el, veilig } from '../hulp.js';
+import { el, veilig, waarom } from '../hulp.js';
 import { momentTekst } from '../kaart.js';
 
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
@@ -59,7 +59,7 @@ export function uitslag({ berichten: b }) {
   const delen = [];
   if (b.verstuurd) delen.push(`${meervoud(b.verstuurd, 'persoon is', 'personen zijn')} verwittigd.`);
   if (b.uitgesteld) delen.push(`Bij ${meervoud(b.uitgesteld, 'persoon', 'personen')} vertrekt een mail later, want de daggrens is bereikt.`);
-  if (b.niet) delen.push(`${meervoud(b.niet, 'persoon kreeg', 'personen kregen')} geen bericht${b.reden ? ` (${b.reden})` : ''}${b.namen?.length ? `: ${b.namen.join(', ')}` : ''}.`);
+  if (b.niet) delen.push(`${meervoud(b.niet, 'persoon kreeg', 'personen kregen')} geen bericht${waarom(b.reden)}${b.namen?.length ? `: ${b.namen.join(', ')}` : ''}.`);
   return delen.join(' ');
 }
 

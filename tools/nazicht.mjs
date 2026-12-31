@@ -629,10 +629,13 @@ if (await p.$('#agendalijst [data-naar-aanwezigheid]')) {
   console.log(`  naar aanwezigheid: ${await p.$eval('#aanwezigheidscherm', (x) => (x.hidden || !x.getClientRects().length ? 'NIET OPEN' : 'open'))}, ${await p.$$eval('#aanwezigheidactiviteit .wed', (x) => x.length)} activiteit`);
   await foto('mij-naar-aanwezigheid');
 }
+const plekken = new Set();
 for (const t of tabs) {
   await naarTab(t);
   if (groepVan[t] === 'beheer') await p.$$eval(`#tab-${t} details`, (d) => d.forEach((x) => { if (!x.hidden) x.open = true; }));
   await foto(`tab-${t}`);
+  // Elk scherm even breed (S95): op een computer sprong alles opzij bij het wisselen.
+  plekken.add(await p.evaluate(() => ['main', '.topbalk-rij', '#navigatie'].map((k) => { const r = document.querySelector(k)?.getBoundingClientRect(); return r ? `${Math.round(r.left)}-${Math.round(r.right)}` : ''; }).join(' ')));
   if (t === 'zaalbeheer' && !uitgezet.has('zalen')) {
     // De rijtijd zelf invullen (0.82.0).
     const zeg = async (stap) => { await p.waitForTimeout(400); console.log(`  rijtijd ${stap}: ${await p.$eval('#reistijdmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
@@ -642,6 +645,8 @@ for (const t of tabs) {
     // Eén zaal kiezen, een blok wijzigen, er een bijzetten en weer weghalen (0.61.0).
     const meld = async (stap) => { await p.waitForTimeout(400); console.log(`  zaal ${stap}: ${await p.$eval('#zalenmelding', (x) => (x.hidden ? '(geen melding)' : x.innerText))}`); };
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
+    // Eén aantal per zaal, vanuit de lijst (S89): het blok met een eigen aantal blijft.
+    await p.selectOption('#zalenlijf [data-terreinen="tb"]', '3'); await meld('terreinen'); await foto('zaal-terreinen');
     await p.click('#zalenlijf [data-zaal="tb"]');
     await p.locator('#zalenlijf [data-blok]').first().click();
     await p.$$eval('#zalenlijf .blokzelf', (d) => d.forEach((x) => { x.open = true; }));
@@ -984,6 +989,7 @@ if (await p.$('#naammenuknop')) {
   await p.waitForSelector('h1'); await foto('handleiding');
   console.log(`  handleiding: ${await p.$eval('h1', (x) => x.textContent)}, modus ${await p.$eval('html', (x) => x.dataset.modus)}`);
 }
+if (plekken.size > 1) fouten.push(`niet elk scherm is even breed: ${[...plekken].join(' / ')}`);
 console.log(`  fouten: ${JSON.stringify(fouten)}`);
 console.log(`  foute antwoorden: ${JSON.stringify([...new Set(slecht)])}`);
 console.log(`  schermafdrukken: ${UIT}`);

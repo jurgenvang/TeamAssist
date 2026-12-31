@@ -20,7 +20,7 @@ import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { ploegOntvangers, bereik } from '../../lib/ploegontvangers.js';
 import { brusselMoment, dagTekst, isDatum } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
-import { minuten, terreinstand, WEDSTRIJD_DUUR } from '../../lib/zaalgebruik.js';
+import { ZAAL_TERREINEN, minuten, terreinstand, WEDSTRIJD_DUUR } from '../../lib/zaalgebruik.js';
 import { meldZaalbeheer, zaalbeheerders } from '../../lib/zaalbeheer.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
@@ -141,7 +141,7 @@ export async function waarschuwingenVoor(db, training, na) {
   for (const t of trainingen.filter((x) => x.team_guid === training.team_guid)) uit.push(`De ploeg heeft dan al een andere training (${t.begin}–${t.einde}).`);
   const anderen = trainingen.filter((x) => x.team_guid !== training.team_guid);
   if (anderen.length) {
-    const blokken = (await db.prepare(`SELECT begin, einde, terreinen FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? AND weekdag = ?`).bind(na.zaal_id, training.seizoen, isoWeekdag(na.datum)).all()).results ?? [];
+    const blokken = (await db.prepare(`SELECT begin, einde, terreinen, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? AND weekdag = ?`).bind(na.zaal_id, training.seizoen, isoWeekdag(na.datum)).all()).results ?? [];
     // Buiten de zaaluren weet de app het niet: dan is er één terrein.
     const { terreinen, piek } = terreinstand(na, blokken, anderen);
     if (terreinen > 1 && piek >= terreinen) uit.push(`Alle ${terreinen} terreinen zijn bezet: ${[...new Set(anderen.map(ploegNaam))].join(', ')}.`);

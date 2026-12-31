@@ -417,3 +417,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Verzin namen, geboortedatums en lidnummers in tests en voorbeelden meteen bij het schrijven**, ook als je van een echt antwoord vertrekt: de repo is publiek (0.99.2).
 - **De reekscode van de bond zegt wat voor wedstrijd het is.** Na `BVBL`, seizoen en regio: `OR…` is oefen, `B` + regio is een beker, `IN…P…` een peanuts-event, de rest competitie (0.99.1).
 - **Schuif na een actie nooit naar een melding.** Wie verderop bezig is, verliest zijn plaats. `toon()` zet de tekst vanzelf onderaan het scherm als het vak buiten beeld staat; zonder vak: `meldKort()` (S91).
+- **Een `data-`naam die op twee plaatsen iets anders betekent, wordt door beide luisteraars opgepikt.** `data-deel` was al van de onderdelen van een ploeg toen *delen* erbij kwam, en die luisterde op het hele document: elke tik op *Spelers* opende het deelvenster. Een luisteraar op `document` krijgt een eigen, unieke naam (S94).
+- **Een breedte per tabblad doet alles verspringen.** `main` en `.topbalk-rij` hebben één breedte; het nazicht vergelijkt ze per scherm. Ook een schuifbalk die er niet altijd is, verschuift de pagina op Windows (S95).
+- **`overflow` op `html` neemt `body.paneel-open` zijn werking af**: dan schuift de pagina achter een paneel mee. Gebruik `scrollbar-gutter` (S95).

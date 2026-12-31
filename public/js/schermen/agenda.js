@@ -39,7 +39,7 @@ import { bevestig, vraagTekst, zeg } from '../vraag.js';
 // meerdere tegelijk te beantwoorden, of null als het dicht is.
 // `soort` (S41): trainingen, wedstrijden, … (null = alles); niet onthouden, zodat niemand morgen iets mist.
 // `weergave` (S21): lijst, week of maand, met waar je in de week of maand staat.
-const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, eerste: null, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set(), wijs: null, wijzig: null };
+const staat = { gegevens: null, alles: new Set(), afwezig: null, wie: null, soort: null, filter: false, samen: null, weergave: null, maandag: null, maand: null, dag: null, open: new Set(), wijs: null, wijzig: null };
 /** De kaart waar iemand vanuit een bericht naartoe kwam (S48), krijgt een rand. */
 const merk = (sleutel) => ({ sleutel, wijs: staat.wijs === sleutel ? 'ja' : null });
 
@@ -170,7 +170,6 @@ function teken() {
     <span>te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
     <button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button></span></p>`));
   if (tellers.some(Boolean)) delen.push(`<div class="tellers">${tellers.join('')}</div>`);
-  staat.eerste = eerstvolgende(mijne)?.sleutel ?? null;
 
   if (staat.weergave !== 'lijst') {
     el('agendalijst').innerHTML = delen.join('') + kalender(gezin && !wie ? perActiviteit(mijne) : mijne, ploegen.map((b) => ({ ...b, agenda: b.agenda.filter(past) })), gezin && !wie);
@@ -216,11 +215,6 @@ export async function toonInAgenda(activiteit) {
   if (!vak) return false;
   vak.scrollIntoView({ block: 'center' });
   return true;
-}
-
-/** Wat eerst komt en doorgaat: daar kijkt iemand naar als hij de app opent (0.93.0). */
-export function eerstvolgende(items, nu = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16)) {
-  return items.find((it) => !gaatNietDoor(it) && !it.forfait && !it.uitgesloten && it.geselecteerd !== false && it.opgave_status !== 'afwezig' && `${it.datum} ${it.uur ?? '23:59'}` >= nu);
 }
 
 /** Week of maand: alles samen, ook van de ploegen die je begeleidt, maar niets dubbel. */
@@ -271,8 +265,8 @@ export function ploegItem(it, ploegwerking = true) {
 
 /** Wat enkel deze persoon aangaat: valt er iets samen? Met een naam als de kaart voor meer dan één is. */
 function samenloop(it, metNaam) {
-  const naam = metNaam ? `<b translate="no">${veilig(wieTekst(it.voor))}</b> ` : '';
-  return (it.botsingen?.length ? `<p class="botsing">${naam}<span>Valt kort op: ${it.botsingen.map(veilig).join('; ')}. Laat de club weten als het niet lukt.</span></p>` : '')
+  const naam = !metNaam ? '' : it.voor.ik ? '<b>Jij</b> · ' : `<b translate="no">${veilig(wieTekst(it.voor))}</b> · `;
+  return (it.botsingen?.length ? `<p class="botsing">${naam}<span>Past moeilijk samen met ${it.botsingen.map(veilig).join(' en ')}. Laat de club weten als het niet lukt.</span></p>` : '')
     + (it.tegelijk ?? []).map((t) => `<p class="tegelijk">${naam}<span>Tegelijk met <b translate="no">${veilig(t.wie)}</b>: ${veilig(t.wat)}${t.waar ? `, <span translate="no">${veilig(t.waar)}</span>` : ''}</span></p>`).join('');
 }
 
@@ -304,7 +298,6 @@ export function item(it, gezin) {
     forfait: it.forfait,
     deel: !gaatNietDoor(it),
     voor: gezin && !it.leden ? wieTekst(it.voor) : null,
-    eerst: staat.weergave === 'lijst' && leden.some((l) => l.sleutel === staat.eerste),
     toestand: toestandSamen(leden),
     data: merk(it.sleutel),
     inhoud: inhoud.join(''),

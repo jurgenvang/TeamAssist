@@ -20,7 +20,7 @@ const KOLOMMEN = [
 ];
 
 async function alleZalen(db) {
-  const rijen = await db.prepare(`SELECT id, naam FROM zalen WHERE actief = 1`).all();
+  const rijen = await db.prepare(`SELECT id, naam, terreinen FROM zalen WHERE actief = 1`).all();
   return rijen.results ?? [];
 }
 

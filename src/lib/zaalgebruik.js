@@ -28,6 +28,9 @@ function samen(lijst) {
   return Math.max(0, ...lijst.map((i) => lijst.filter((j) => j.van <= i.van && j.tot >= i.van).length));
 }
 
+/** Bij elk blok het aantal van zijn zaal, voor stukken(). */
+export const ZAAL_TERREINEN = `(SELECT z.terreinen FROM zalen z WHERE z.id = zaal_blokken.zaal_id) AS zaal_terreinen`;
+
 /** Van begin tot einde in stukken waarin niets verandert, met het aantal terreinen en hoeveel er in gebruik zijn. */
 function stukken(begin, einde, blokken, bezet) {
   const van = minuten(begin);
@@ -37,7 +40,11 @@ function stukken(begin, einde, blokken, bezet) {
   return knippen.slice(0, -1).map((m, i) => {
     const opDit = (x) => minuten(x.begin) <= m && minuten(x.einde) > m;
     // Twee blokken op hetzelfde uur zijn twee terreinen: zo gaf een club het in voor 0.89.0.
-    const terreinen = blokken.filter(opDit).reduce((som, b) => som + (b.terreinen ?? 1), 0);
+    // Maar nooit meer dan de zaal er heeft (S89): blokken die elkaar deels overlappen, zijn dezelfde terreinen.
+    const nu = blokken.filter(opDit);
+    const som = nu.reduce((n, b) => n + (b.terreinen ?? 1), 0);
+    const grens = nu[0]?.zaal_terreinen;
+    const terreinen = grens ? Math.min(som, Math.max(grens, ...nu.map((b) => b.terreinen ?? 1))) : som;
     const erop = bezet.filter(opDit);
     // Een wedstrijd neemt de hele zaal in (S38).
     const gebruikt = erop.some((x) => x.soort === 'wedstrijd') ? Math.max(terreinen, samen(erop)) : samen(erop);
@@ -105,7 +112,7 @@ async function dagenVan(db, van, aantal, seizoen, { behalve = 0 } = {}) {
   const vraag = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results ?? [];
   const [zalen, blokken, sluitingen, trainingen, wedstrijden, feestdagen] = await Promise.all([
     vraag(`SELECT id, naam, vbl_acc_guid, open_op_feestdagen FROM zalen WHERE actief = ? ORDER BY naam`, 1),
-    vraag(`SELECT zaal_id, weekdag, begin, einde, terreinen FROM zaal_blokken WHERE seizoen = ?`, seizoen),
+    vraag(`SELECT zaal_id, weekdag, begin, einde, terreinen, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE seizoen = ?`, seizoen),
     vraag(`SELECT zaal_id, van, tot, reden FROM zaal_sluitingen WHERE van <= ? AND tot >= ?`, tot, van),
     vraag(
       `SELECT tr.zaal_id, tr.datum, tr.begin, tr.einde, tr.status, ${PLOEG} AS ploeg FROM trainingen tr

@@ -57,7 +57,6 @@ function typeVan(k) {
  * @param {string} [k.uitslag]
  * @param {boolean} [k.deel]      een knop om ploeg, uur en zaal door te sturen
  * @param {string} [k.forfait]    'thuis' | 'uit' | 'beide'
- * @param {boolean} [k.eerst]     dit is het eerste wat komt
  * @param {string} [k.voor]       'Max' of 'jij', in een lijst voor het hele gezin
  * @param {string} [k.toestand]   zet de kleur van de rand (data-toestand)
  * @param {string} [k.inhoud]     HTML onder de kop (scheidsrechters, botsing, …)
@@ -71,7 +70,7 @@ export function netteUitslag(ruw) {
   return m ? `${Number(m[1])}-${Number(m[2])}` : s || null;
 }
 
-/** Wat 'delen' doorgeeft (C55, 0.97.0): ploeg, uur en zaal. Nooit een naam, ook niet voor wie de kaart is. */
+/** Wat 'doorsturen' doorgeeft (C55, 0.97.0): ploeg, uur en zaal. Nooit een naam, ook niet voor wie de kaart is. */
 export function deelTekst(k) {
   const uitslag = netteUitslag(k.uitslag);
   const ploegen = !k.tegenstander ? k.ploeg : k.thuis === false ? `${k.tegenstander} – ${k.ploeg}` : `${k.ploeg} – ${k.tegenstander}`;
@@ -86,7 +85,6 @@ export function kaart(k) {
     .map(([s, v]) => ` data-${s}="${veilig(String(v))}"`)
     .join('');
   const labels = [
-    k.eerst ? '<span class="eerst-label">Eerstvolgende</span>' : '',
     k.label && k.soort ? `<span class="soort-label" data-soort="${veilig(k.soort)}">${veilig(SOORTEN[k.soort] ?? k.soort)}</span>` : '',
     k.voor ? `<span class="voor-label">${veilig(k.voor)}</span>` : '',
   ].join('');
@@ -103,7 +101,7 @@ export function kaart(k) {
     plaats,
     k.locatie ? `<a href="${kaartlink(k.locatie)}" target="_blank" rel="noopener noreferrer">${veilig(k.locatie)} ↗</a>` : '',
     k.blad ? `<a class="blad" href="${veilig(k.blad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a>` : '',
-    k.deel ? `<button type="button" class="alslink deelknop" data-deel="${veilig(deelTekst(k))}" aria-label="Deze activiteit delen">delen</button>` : '',
+    k.deel ? `<button type="button" class="alslink deelknop" data-doorsturen="${veilig(deelTekst(k))}" aria-label="Ploeg, uur en zaal doorsturen">doorsturen</button>` : '',
   ].filter(Boolean).join(' ');
   return `<article class="wed"${data}>
     <div class="wed-datum"><span class="dag">${d.dag}</span><span class="nr">${d.nr}</span>${k.uur ? `<span class="uur">${veilig(k.uur)}</span>` : ''}</div>

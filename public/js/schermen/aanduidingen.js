@@ -53,6 +53,8 @@ export function namensKeuzeHtml(id) {
     ...(staat.ik?.official ? [{ id: '', naam: `${staat.ik.naam} (ikzelf)` }] : []),
     ...staat.kinderen.map((k) => ({ id: k.id, naam: k.naam })),
   ];
+  // Eén kind: niets te kiezen, maar het scherm zegt overal 'je' (S94).
+  if (keuzes.length === 1 && keuzes[0].id) return `<p class="klein">Voor <b translate="no">${veilig(keuzes[0].naam)}</b></p>`;
   if (keuzes.length < 2) return '';
   return `<label class="veld"><span>Invullen voor</span><select id="${id}">${keuzes
     .map((k) => `<option value="${veilig(k.id)}" ${(staat.namens ?? '') === k.id ? 'selected' : ''}>${veilig(k.naam)}</option>`)

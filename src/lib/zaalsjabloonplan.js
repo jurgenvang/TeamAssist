@@ -69,7 +69,7 @@ export function maakZaalsjabloonplan(csvRijen, bestaandeZalen, bestaandeBlokken)
     } else if (bestaand) {
       ongewijzigd.push(bestaand);
     } else {
-      nieuweBlokken.push({ zaal_naam: zaalNaam, zaal_id: zaal?.id ?? null, weekdag, begin, einde, seizoen, terreinen: terreinen ?? 1 });
+      nieuweBlokken.push({ zaal_naam: zaalNaam, zaal_id: zaal?.id ?? null, weekdag, begin, einde, seizoen, terreinen: terreinen ?? zaal?.terreinen ?? 1 });
     }
   });
 

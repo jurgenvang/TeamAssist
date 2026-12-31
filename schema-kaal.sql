@@ -407,6 +407,7 @@ CREATE TABLE zalen (
   vbl_acc_guid TEXT,
   actief       INTEGER NOT NULL DEFAULT 1 CHECK (actief IN (0, 1)),
   open_op_feestdagen INTEGER NOT NULL DEFAULT 0 CHECK (open_op_feestdagen IN (0, 1)),
+  terreinen    INTEGER CHECK (terreinen BETWEEN 1 AND 6),
   aangemaakt   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

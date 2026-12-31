@@ -13,7 +13,7 @@ import { agenda } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import { filterHtml, personenIn, perActiviteit, kiezerHtml, soortHtml, soortenIn, vanSoort, wachtendHtml, samenTekst, wieTekst, MAX_SAMEN as MAX_SCHERM } from '../public/js/schermen/gezin.js';
-import { acties, eerstvolgende, gezinsrijen, item, openstaand, toestandSamen } from '../public/js/schermen/agenda.js';
+import { acties, gezinsrijen, item, openstaand, toestandSamen } from '../public/js/schermen/agenda.js';
 import { dagKop } from '../public/js/kaart.js';
 import { rolNaam } from '../public/js/hulp.js';
 
@@ -227,13 +227,6 @@ test('de filter zit achter één knop die zegt wat er gekozen is', () => {
   assert.match(open.knop, /gekozen[\s\S]*<span>Jan<\/span> · <span>Wedstrijden<\/span>/);
   assert.match(open.vak, /data-wie="j" aria-pressed="true"[\s\S]*data-soortkeuze="wedstrijd" aria-pressed="true"/);
   assert.deepEqual(filterHtml({ personen: [personen[0]], wie: null, soorten: ['training'], soort: null, open: true }), { knop: '', vak: '' }, 'niets te kiezen, dan geen knop');
-});
-
-test('Eerstvolgende is wat doorgaat, nog moet komen en waar je bij bent', () => {
-  const it = (sleutel, datum, uur, over = {}) => ({ sleutel, datum, uur, soort: 'training', status: 'gepland', ...over });
-  const lijst = [it('voorbij', '2026-01-10', '09:00'), it('afgelast', '2026-01-10', '18:00', { status: 'afgelast' }), it('weg', '2026-01-11', '18:00', { opgave_status: 'afwezig' }), it('ja', '2026-01-12', '18:00')];
-  assert.equal(eerstvolgende(lijst, '2026-01-10 12:00').sleutel, 'ja');
-  assert.equal(eerstvolgende(lijst.slice(0, 3), '2026-01-10 12:00'), undefined);
 });
 
 test('boven een groep staat Vandaag of Morgen, en verder enkel de dag', () => {

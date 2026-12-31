@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.99.0 is uitgevoerd. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.99.0 is uitgevoerd; `migratie-0.100.0.sql` nog niet. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -37,7 +37,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 
 **Instellen in de app of bij Cloudflare**
 - *Personen*: de rol IT-beheerder (eerst jezelf) en Zaalbeheerder geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
-- *Zaalbeheer*: het aantal terreinen per blok, en *Begin van de trainingen* per ploeg.
+- *Zaalbeheer*: het aantal terreinen per zaal (vanaf 0.100.0 in de lijst van alle zalen), en *Begin van de trainingen* per ploeg.
 - *Configuratie*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit), en *Modules* bekijken.
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
@@ -67,20 +67,31 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-### Voorstel: terreinen per zaal (S89) — wacht op akkoord
-Gemeld door Jurgen, 31 december 2026: hij vond *Terreinen* niet bij een blok (het zit in *Het blok zelf wijzigen*), en vulde liever per zaal in, met een uitzondering per blok.
-- **Per zaal** een aantal terreinen (`zalen.terreinen`, standaard 1), op het scherm van de zaal. Elk blok volgt dat, tenzij er bij het blok iets anders staat. Met SQL.
-- **Zichtbaar**: het aantal staat op elk blok, en de knop heet *Uur en terreinen wijzigen*.
-- **Overlappende blokken** tellen niet meer op boven het aantal van de zaal. Nu geven 17:30-19:00 en 18:00-19:30 met elk 3 terreinen er samen 6 tussen 18 en 19 uur
-  (`stukken` in `zaalgebruik.js`): de waarschuwing *volzet* komt dan te laat, en *Uren per maand* telt te veel. Twee gelijke blokken van 1 terrein blijven twee terreinen, tot het aantal van de zaal.
-
-### In opbouw voor de volgende versie (S90 tot S93) — 31 december 2026
-Alle vier gevraagd door Jurgen, gebouwd op de werktak, zonder SQL. Nog niet op `main`.
+### In opbouw voor de volgende versie, 0.100.0 (S89 tot S95) — 31 december 2026
+Alles gevraagd door Jurgen, gebouwd op de werktak. Met SQL (`migratie-0.100.0.sql`, één kolom). Nog niet op `main`.
+- **S89** terreinen per zaal (`zalen.terreinen`, NULL = nog niet ingevuld). Kiezen kan in de lijst van alle zalen. Elk blok met het vorige aantal volgt, dit seizoen en later; een blok waar
+  bewust iets anders staat, blijft en toont dat. Bij een blok heet het nu *Uur en terreinen wijzigen*. Besluit bij het bouwen: het aantal staat niet dubbel bij het blok, 'afwijken' is
+  gewoon een ander getal dan de zaal. Overlappende blokken tellen niet meer op boven het aantal van de zaal, zolang dat ingevuld is.
 - **S90** het icoon van DWF/aantekenaar is een liggende tablet. Jurgen koos B uit drie tekeningen.
 - **S91** een melding na een actie komt onderaan het scherm (`meldKort` in `hulp.js`), en de pagina springt niet meer naar boven. Gelukt verdwijnt na zes seconden, een
   fout blijft staan tot je ze sluit. `toon()` doet hetzelfde als zijn vak buiten beeld staat, op elk scherm.
 - **S92** wie meerijdt, haal je weg met een rood kruisje naast de naam, zonder grote knop. De knop *Vervoer* op de kaart klopt meteen na een wijziging.
 - **S93** bij het vervoer staat kort wat er is in plaats van *geregeld*: *Jij rijdt · 2 plaatsen vrij*, *Mee met* en een naam, of *1 auto · 2 plaatsen vrij*.
+- **S94** alle schermen per rol nagekeken op onduidelijkheden. Hersteld: een onderdeel van een ploeg kiezen (*Programma*, *Spelers*) opende sinds 0.97.0 ook het deelvenster van de telefoon; *delen* heet
+  *doorsturen*, en zegt op een computer dat de tekst gekopieerd is; het label *Eerstvolgende* is weg (de lijst begint er al mee, met *Vandaag* of *Morgen* erboven); geen groen vinkje bij 'nog niets
+  gewijzigd'; een melding verdwijnt als je verder tikt; *modus uit* werd *de club verstuurt nog geen berichten*; *Valt kort op* werd *Past moeilijk samen met*; bij YO staat voor welk kind het is; geen
+  tweede knop *Sluiten* naast het kruisje; pijltjes die op een telefoon half buiten beeld vielen; het kruisje van belangrijk nieuws rechtsboven.
+- **S95** op een computer is elk scherm even breed (64rem), met een vaste plaats voor de schuifbalk. Het nazicht meet dat voortaan.
+
+### Idee: rijtijd vanaf je eigen adres (C63) — nog niet bouwen
+Vraag van Jurgen, 31 december 2026: kan elk lid op basis van zijn eigen adres de rijtijd naar een uitwedstrijd laten berekenen? **Haalbaar.** Voorstel:
+- Vrijwillig, bij *Mijn voorkeuren*: *Bereken mijn vertrekuur vanaf mijn adres*, standaard uit. Het adres uit *Mijn gegevens* of een ander vertrekpunt.
+- Op de kaart dan een persoonlijk uur: *Vertrek thuis om 13.05 uur*, naast het uur van de ploeg.
+- Eén keer het adres opzoeken en één oproep voor alle zalen samen, daarna uit de databank. Pas opnieuw bij een nieuw adres of een nieuwe zaal. Dezelfde dienst als S18 (openrouteservice), gratis binnen
+  een daggrens: volgens hun pagina 500 tabellen per dag. Voor de adressen vonden we geen grens: na te kijken.
+- **Privacy**: een thuisadres gaat naar een dienst in Duitsland. Dus enkel met toestemming, zonder naam, afgerond op de straat, niet zichtbaar voor de coach, weg als iemand het uitzet, en in de privacyverklaring.
+- **Eerst nodig**: `REISTIJD_SLEUTEL` instellen en S18 één keer met een echte sleutel zien werken. Met SQL. Zonder files, zoals S18.
+- Zonder bouwen kan al: tik op de zaal, dan opent Google Maps en die rekent vanaf waar je bent, met het verkeer.
 
 ### Idee: partners van de club (C62) — nog niet bouwen
 Gevraagd door Jurgen, 31 december 2026: 'nu nog niet doen'. Elke club heeft sponsors; hoe tonen we ze, hoe stelt een club ze in, en wie mag dat?
@@ -332,6 +343,8 @@ Niets: alles hieronder is gebouwd of bewust niet gekozen. Het blijft staan om de
     inbegrepen, daarna 0,35 dollar per duizend), met Resend als terugval. Nagekeken bij Cloudflare: naar elk adres versturen kan enkel in het
     betalende plan, het is nog in bèta, de daggrens van een nieuwe account staat nergens vermeld maar een hogere kan gevraagd worden, en SMTP
     bestaat ook, dus de aanmeldcodes van Supabase kunnen mee over.
+    Vernieuwd op 31 december 2026 (0.99.2): wat vandaag gratis is en wat later iets kost, in euro; beveiliging, privacy, de koppeling met de bond, alle rollen, gratis op het beginscherm in
+    plaats van een app in de winkels, en meer schermafbeeldingen achteraan. Wat eruit ging, staat in een tweede presentatie als reserve.
     Nagekeken bij 0.95.0 (28 december 2026): nieuwe schermafbeeldingen zonder versienummer, een slide *Voor het clubbeheer* erbij, de opties
     voor de mails achteraan als bijlage (slide 12), en overal verbeterd dat de app al via Cloudflare kan versturen.
   - **S63** (nieuw) mails versturen via Cloudflare, met Resend als terugval: `mailer.js` krijgt een tweede weg. Volgt uit het voorstel hierboven.
@@ -678,6 +691,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | Versie | Wat |
 |---|---|
 | 0.1.0 | Fundament: schema, aanmelden via Supabase, de rechtenlaag met haar testreeks, de uurplanner met de dagelijkse `supabase-ping`, en één scherm dat toont wie je bent en wat daaruit volgt. Plus `schema-controle.sql`, gegenereerd uit het schema, die in de D1-console zegt of alles werkelijk is aangemaakt. 85 tests, zonder netwerk en zonder dependencies. |
+| 0.1.2 tot 0.1.4 | De installatie rechtgezet: stappen, de bevestigingslink van Supabase die naar localhost ging, en de eerste beheerder. Achteraf toegevoegd bij het nalopen op 31 december 2026. |
 | 0.2.x | Aanmeldlink via de eigen route: `/api/aanmeldlink` kijkt eerst of het adres bij een actieve persoon hoort en antwoordt altijd hetzelfde, zodat de route niet te gebruiken is om de ledenlijst af te tasten. Wachttijd van een minuut per persoon. Plus de installatiedocumentatie: de eerste beheerder, de redirect-instellingen, en Resend als SMTP-server. 103 tests. |
 | 0.3.x | `src/lib/vbl.js`: de client voor Basketbal Vlaanderen, met de diagnoseroute `/api/admin/vbl-diagnose` om echte antwoorden te bekijken vanuit de Worker — nodig omdat een kantoornetwerk en de ontwikkelomgeving `vblcb.wisseq.eu` niet bereiken. Bevindingen over `sGebDat`, `sAanslDat`, `ma` en `tvNr` vastgelegd in de architectuur. |
 | 0.4.0 | Ploegen laden bij de bond: `/api/admin/teams/sync`, standaard een droogloop. Categorie uit de GUID, niet uit de naam. Een nieuwe ploeg start op niet-volgen. Een leeg of sterk geslonken antwoord zet niets weg (veiligheidsrem op een derde). 149 tests. |
@@ -721,7 +735,8 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.99.3 | Staat op `main`. S88, gevraagd door Jurgen (31 december 2026). Op de kaart van een wedstrijd staan de taken en het vervoer elk in een eigen, even breed vak, in vaste volgorde (`takenHtml` in `agenda.js`). Doet iemand de taak, dan enkel het icoon met de naam; de taak zelf blijft er voor een schermlezer. Geldt ook voor het vervoer. Ook in deze versie: de documentatie nagekeken. Geen SQL. |
+| 0.100.0 | Klaar op de werktak, wacht op de SQL en op akkoord. S89 tot S95, gevraagd door Jurgen (31 december 2026): terreinen per zaal, meldingen waar je bezig bent, een korte samenvatting bij het vervoer, een tablet als icoon, alle schermen nagekeken, en één breedte op een computer. Details bij *In opbouw*. SQL: `migratie-0.100.0.sql`. |
+| 0.99.3 | Staat op `main`. S88, gevraagd door Jurgen (31 december 2026). Op de kaart van een wedstrijd staan de taken en het vervoer elk in een eigen, even breed vak, in vaste volgorde (`takenHtml` in `agenda.js`). Doet iemand de taak, dan enkel het icoon met de naam; de taak zelf blijft er voor een schermlezer. Geldt ook voor het vervoer. *Ploegafgevaardigde* wordt *Ploegafg.* waar er weinig plaats is. Ook in deze versie: de documentatie nagekeken, en verzonnen gegevens in alle voorbeelden. Geen SQL. |
 | 0.99.2 | Staat op `main`. S87, gevraagd door Jurgen (31 december 2026). De rol `YOPLUS` heet overal *Youth Official Plus* in plaats van *Youth Official, ook vanaf U14*: rollen, fiche, handleiding, vertalingen en de fout bij het aanduiden. Ook de topbalk maakt nu het verschil; daar stond voor beide rollen *Youth Official*. De code, de rechten en de korte namen YO en YO+ in de commentaar blijven. |
 | 0.99.1 | Staat op `main`. S86, gevraagd door Jurgen (31 december 2026). Voor de ploegen van een wedstrijd staat een icoon: competitie (rangschikking), beker of oefenwedstrijd (handdruk). Het type komt uit de code van de bond, zonder extra veld: een reeks die met OR begint is oefen, met B een beker. Nagekeken op 4.667 wedstrijden van 21 clubs tegen de naam van de reeks. Een peanuts-event of een onbekende code krijgt geen icoon; een eigen wedstrijd krijgt dat van oefen, want de app weet niet of het een toernooi is. Ook iconen bij de taken en het vervoer; bij de 24 seconden is het icoon het getal zelf (Jurgen). Ploegafgevaardigde kreeg er ook een, zodat de rij niet half is. Geen SQL. |
 | 0.99.0 | Staat op `main`. S77, gekozen door Jurgen (30 december 2026). Een clubbeheerder vraagt één keer per jaar wie er blijft, met een laatste dag (minstens een week, voor 1 juli). Elke speler en elke coach van een gevolgde ploeg antwoordt op het Overzicht *blijft*, *stopt* of *weet het nog niet*, een ouder voor zijn kind; wie speelt en coacht, antwoordt twee keer. Besluiten: één automatische herinnering, een week voor de laatste dag en nooit binnen drie dagen na de vraag, enkel naar wie niet antwoordde (twijfelen is een antwoord); daarna enkel met de hand, hoogstens één per dag. De antwoorden zien enkel de beheerders en de coördinator, die laatste voor zijn eigen ploegen. Ze staan bij de ploegindeling (C45) en zijn er te filteren; wie stopt, gaat niet mee bij *samen zetten* en telt niet als 'staat nog nergens'. Geen vrije tekst, dus geen redenen. De antwoorden gaan weg bij de opkuis zodra dat seizoen bezig is. SQL: `migratie-0.99.0.sql` (`blijfvragen`, `blijfantwoorden`). Het naammenu in vier delen met een lijn ertussen (beheer, van jezelf, algemeen, afmelden), en de knoppen van *Beheer* in de volgorde van de keuzelijst (vraag van Jurgen, 31 december 2026). *Dagelijks beheer* werd *Berichten* en *Wedstrijden*, met tussentitels bij *Configuratie* en *Zaalbeheer* (S84). *Testgegevens wissen* (S85). De taak *standen* struikelde over een reekscode met spaties, en een mislukte taak zei niet waarom: opgelost. Ook opgelost: het nazicht dat in 0.98.5 en nu op GitHub faalde. Een nieuwe `sw.js` bleef er wachten tot de vorige klaar was, en de app vroeg de kopie voor zonder internet aan de vorige; die had de hare en deed niets. `js/schil.js` vraagt ze nu aan de wachtende. Waarom ze daar wacht, is niet gevonden. 1938 tests. |

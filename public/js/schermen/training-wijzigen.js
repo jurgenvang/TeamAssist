@@ -8,7 +8,7 @@
 // moet opnieuw bekijken: het voorbeeld vervangt het formulier.
 
 import { api } from '../api.js';
-import { veilig } from '../hulp.js';
+import { veilig, waarom } from '../hulp.js';
 import { dagTitel } from '../kaart.js';
 
 const meervoud = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
@@ -99,7 +99,7 @@ export function uitslag(b) {
   if (verstuurd) delen.push(`${meervoud(verstuurd, 'persoon is', 'personen zijn')} verwittigd.`);
   if (uitgesteld) delen.push(`Bij ${uitgesteld === 1 ? '1 persoon' : `${uitgesteld} personen`} vertrekt minstens één mail later, want de daggrens is bereikt. Is het dringend, bel dan.`);
   if (omgeleid) delen.push(`${meervoud(omgeleid, 'bericht ging', 'berichten gingen')} naar het testadres, niet naar de mensen zelf.`);
-  if (niet) delen.push(`${meervoud(niet, 'persoon kreeg', 'personen kregen')} geen bericht${reden ? ` (${reden})` : ''}: verwittig hen zelf.`);
+  if (niet) delen.push(`${meervoud(niet, 'persoon kreeg', 'personen kregen')} geen bericht${waarom(reden)}: verwittig hen zelf.`);
   return delen.join(' ');
 }
 

@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.99.3">
+<meta name="versie" content="0.100.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -449,7 +449,7 @@
         <div id="ploegenbeheer" hidden>
           <p>Vink aan welke ploegen TeamAssist beheert. Een nieuwe ploeg staat standaard uit.</p>
           <form>
-            <button type="button" id="ploegenladen">Lijst verversen</button>
+            <button type="button" class="stil" id="ploegenladen">Lijst verversen</button>
             <button type="button" class="stil" id="ploegensync">Ploegen ophalen bij de bond</button>
             <button type="button" class="stil" id="ledensync" data-recht="leden.beheren">Spelers en staf ophalen</button>
           </form>
@@ -1043,7 +1043,8 @@
       <details data-recht="zalen.beheren">
         <summary>Zaaluren-sjabloon</summary>
         <p class="klein">
-          Eén rij per blok: zaal, weekdag, begin, einde, seizoen. Een onbekende zaalnaam wordt
+          Eén rij per blok: zaal, weekdag, begin, einde, seizoen, en naar keuze terreinen. Blijft
+          dat laatste leeg, dan telt het aantal van de zaal. Een onbekende zaalnaam wordt
           als nieuwe zaal aangemaakt bij het uitvoeren.
         </p>
         <form>
@@ -1357,7 +1358,6 @@
         <select id="testrolrol" aria-label="Rol"></select>
         <span id="testrolteamveld" hidden><select id="testrolteam" aria-label="Ploeg"></select></span>
         <button type="button" id="testrolstart">Zo kijken</button>
-        <button type="button" class="stil" id="testrolsluiten">Sluiten</button>
       </form>
       <p id="testrolmelding" class="klein"></p>
     </section>
@@ -1482,7 +1482,6 @@
       </p>
       <form>
         <button type="button" class="stil" id="berichtenallesgelezen">Alles gelezen</button>
-        <button type="button" class="stil" id="berichtensluiten">Sluiten</button>
       </form>
       <div id="berichtenmelding" class="melding" hidden></div>
       <div id="berichtenlijst"></div>
@@ -1547,7 +1546,6 @@
       <div class="paneel-kop"><h2>Mijn vergoeding</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <div id="vergoedingnamens"></div>
       <div id="vergoedinglijst"></div>
-      <form><button type="button" class="stil" id="vergoedingsluiten">Sluiten</button></form>
     </section>
 
     <!-- Mijn voorkeuren, bereikbaar via het naammenu -->
@@ -1599,7 +1597,7 @@
 
         <!-- Berichten ook naar de ouders (0.32.0); gevuld door meelezen.js -->
         <div id="meelezen" hidden>
-          <h3>Berichten aan je ouders</h3>
+          <h3>Berichten aan ouders</h3>
           <div id="meelezenzelf"></div>
           <div id="meelezenkinderen"></div>
           <div id="meelezenmelding" class="melding" hidden></div>

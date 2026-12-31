@@ -9,7 +9,7 @@ import { terreinstand, vrijeUren } from '../src/lib/zaalgebruik.js';
 import { maakZaalsjabloonplan } from '../src/lib/zaalsjabloonplan.js';
 import { reeksToekennen, reeksWeghalen } from '../src/routes/admin/reekstoekennen.js';
 import { waarschuwingenVoor } from '../src/routes/admin/trainingwijzigen.js';
-import { blokAanmaken, blokWijzigen, vrijeBlokken, zalenTonen } from '../src/routes/admin/zalen.js';
+import { blokAanmaken, blokWijzigen, vrijeBlokken, zalenTonen, zetTerreinen } from '../src/routes/admin/zalen.js';
 import { zalenHtml } from '../public/js/schermen/zaalbeheer.js';
 import { planTekst, vrijTekst, wegTekst } from '../public/js/schermen/zaaltoekennen.js';
 
@@ -38,7 +38,7 @@ function zetKlaar() {
   const zalen = async (mag = true) => (await zalenTonen({ db, seizoen, rechten: { mag: () => mag } })).json();
   const blok = async (id) => (await zalen()).zalen.flatMap((z) => z.blokken).find((b) => b.id === id);
   const dagen = (team, tot = '2026-09-30') => alle(`SELECT datum, begin, einde, zaal_id, status FROM trainingen WHERE team_guid = ? AND datum <= ? ORDER BY datum`, team, tot).map((t) => `${t.datum} ${t.begin}-${t.einde} ${t.zaal_id}${t.status === 'gepland' ? '' : ` ${t.status}`}`);
-  return { db, alle, zalen, blok, dagen, ken: doe(reeksToekennen), weg: doe(reeksWeghalen), maak: doe(blokAanmaken), wijzig: doe(blokWijzigen) };
+  return { db, alle, doe, zalen, blok, dagen, ken: doe(reeksToekennen), weg: doe(reeksWeghalen), maak: doe(blokAanmaken), wijzig: doe(blokWijzigen) };
 }
 
 test('terreinen tellen op, een wedstrijd neemt alles, en wie na elkaar traint deelt er een', () => {
@@ -209,7 +209,7 @@ test('het scherm: vrij per terrein, het paneel van een blok, en niets daarvan vo
   const { zalen, toekennen } = await k.zalen();
   assert.match(zalenHtml({ zalen, gekozen: '', open: null }), /U12 A<\/span> <span class="blok-vrij">nog 1 van 2 vrij/);
   const paneel = zalenHtml({ zalen, gekozen: 'z', open: { id: 1, reeks: 1 }, toekennen });
-  assert.match(paneel, /data-verplaatsen="1".*Weghalen.*Ploeg toekennen.*Het blok zelf wijzigen.*data-veld="terreinen"[^>]*value="2"/s);
+  assert.match(paneel, /data-verplaatsen="1".*Weghalen.*Ploeg toekennen.*Uur en terreinen wijzigen.*data-veld="terreinen".*zoals de zaal \(1\).*<option value="2" selected>/s);
   assert.match(zalenHtml({ zalen, gekozen: 'z', open: { id: 1, reeks: 'nieuw' }, toekennen }), /data-toekennen="1".*<option value="B">U14 A/s);
   assert.doesNotMatch(zalenHtml({ zalen, gekozen: 'z', open: { id: 1 }, toekennen: null }), /toekennen/i);
   assert.equal(vrijTekst({ bezet: true, stand: { terreinen: 2, vrij: 0 } }), 'volzet');
@@ -218,4 +218,46 @@ test('het scherm: vrij per terrein, het paneel van een blok, en niets daarvan vo
   assert.match(planTekst(p), /U12 A: elke dinsdag van 20:00 tot 22:00, Ter Bank\.[\s\S]*Nu: dinsdag 18:00-20:00, Ter Bank\. Dat stopt\.[\s\S]*geen bericht/);
   assert.match(planTekst({ ...p, volzet: { terreinen: 1, ploegen: ['U14 A'] } }), /Let op: U14 A traint dan ook al/);
   assert.match(wegTekst((await k.weg({ reeks_id: 1 })).body), /U12 A stopt op dit blok[\s\S]*trainingen verdwijnen\./);
+});
+
+test('één aantal per zaal: de blokken volgen, wie afwijkt blijft, en overlappende blokken tellen niet op', async () => {
+  const k = zetKlaar();
+  const zet = k.doe(zetTerreinen);
+  k.db._sqlite.exec(`INSERT INTO seizoenen (code, naam) VALUES ('2025-26', 'vorig'), ('2027-28', 'volgend');
+    INSERT INTO zaal_blokken (id, zaal_id, seizoen, weekdag, begin, einde, terreinen) VALUES
+      (10, 'z', '2025-26', 2, '18:00', '20:00', 1), (11, 'z', '2027-28', 2, '18:00', '20:00', 1), (12, 'z', '2026-27', 2, '19:00', '21:00', 1)`);
+  const aantallen = () => Object.fromEntries(k.alle(`SELECT id, terreinen FROM zaal_blokken WHERE zaal_id = 'z' ORDER BY id`).map((b) => [b.id, b.terreinen]));
+  assert.equal((await k.blok(12)).stand.terreinen, 2);
+  assert.equal(terreinstand({ begin: '19:00', einde: '20:00' }, (await k.zalen()).zalen.find((z) => z.id === 'z').blokken, []).terreinen, 3, 'nog niets ingevuld: optellen, zoals vroeger');
+
+  assert.deepEqual((await zet({ zaal_id: 'z', terreinen: 3 })).body, { zaal_id: 'z', terreinen: 3, anders: 1 });
+  assert.deepEqual(aantallen(), { 1: 2, 2: 3, 10: 1, 11: 3, 12: 3 }, 'niet het blok met 2, en niet het vorige seizoen');
+  const blokken = (await k.zalen()).zalen.find((z) => z.id === 'z').blokken;
+  assert.equal(terreinstand({ begin: '20:00', einde: '21:00' }, blokken, []).terreinen, 3, 'niet zes');
+  assert.match(k.alle(`SELECT details FROM logboek WHERE wat LIKE 'aantal terreinen%'`)[0].details, /Ter Bank: niet ingevuld → 3, 3 blokken mee/);
+
+  // Weer zoals de zaal: het blok volgt daarna mee.
+  const uur = { weekdag: 2, begin: '18:00', einde: '20:00' };
+  assert.equal((await k.doe(blokWijzigen)({ id: 1, ...uur, terreinen: null })).status, 200);
+  assert.equal(aantallen()[1], 3);
+  assert.equal((await zet({ zaal_id: 'z', terreinen: 2 })).body.anders, 0);
+  assert.equal((await k.doe(blokAanmaken)({ zaal_id: 'z', weekdag: 5, begin: '18:00', einde: '19:00', terreinen: null })).status, 200);
+  assert.deepEqual([...new Set(k.alle(`SELECT terreinen FROM zaal_blokken WHERE zaal_id = 'z' AND seizoen = '2026-27'`).map((b) => b.terreinen))], [2]);
+  for (const fout of [0, 7, 1.5, '2', null]) assert.equal((await zet({ zaal_id: 'z', terreinen: fout })).status, 400, String(fout));
+  assert.equal((await zet({ zaal_id: 'weg', terreinen: 2 })).status, 404);
+});
+
+test('het scherm van een zaal: het aantal naast de naam, en enkel bij een blok dat afwijkt', async () => {
+  const k = zetKlaar();
+  const leeg = zalenHtml({ zalen: (await k.zalen()).zalen, gekozen: '', open: null });
+  assert.match(leeg, /data-terreinen="z"[^>]*><option value="" selected>kies/);
+  assert.doesNotMatch(leeg, /\(\d terrein/, 'zonder aantal voor de zaal wijkt er niets af');
+  await k.doe(zetTerreinen)({ zaal_id: 'z', terreinen: 3 });
+  const { zalen } = await k.zalen();
+  const lijst = zalenHtml({ zalen, gekozen: '', open: null });
+  assert.match(lijst, /data-terreinen="z"[^>]*>(?!<option value="" )[\s\S]*?<option value="3" selected>/);
+  assert.doesNotMatch(lijst, /\(\d terrein/, '2 terreinen vrij zegt het al');
+  await k.wijzig({ id: 2, weekdag: 2, begin: '20:00', einde: '22:00', terreinen: 1 });
+  assert.match(zalenHtml({ zalen: (await k.zalen()).zalen, gekozen: '', open: null }), /vrij<\/span> <span class="klein">\(1 terrein\)/);
+  assert.equal(maakZaalsjabloonplan([{ zaal: 'Ter Bank', weekdag: '5', begin: '18:00', einde: '20:00', seizoen: '2026-27' }], zalen, []).nieuweBlokken[0].terreinen, 3);
 });

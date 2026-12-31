@@ -13,7 +13,7 @@ import { werkAfwezighedenBij } from '../../lib/afwezigheid.js';
 import { brusselDatum, dagTekst, isDatum, plusDagen } from '../../lib/klok.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { genereerTrainingen } from '../../lib/trainingsgenerator.js';
-import { alsUur, minuten, terreinstand } from '../../lib/zaalgebruik.js';
+import { ZAAL_TERREINEN, alsUur, minuten, terreinstand } from '../../lib/zaalgebruik.js';
 import { contextVoorReeks, grenzenVanSeizoen } from './trainingsreeksen.js';
 import { actieveReeksen, DAG, reeksenOpBlok, zelfdeDag } from './zalen.js';
 
@@ -105,7 +105,7 @@ export async function reeksToekennen(ctx) {
   const plan = genereerTrainingen({ reeks: nieuw, ...(await contextVoorReeks(db, { ...nieuw, id: 0 })) });
   const venster = { ...blok, begin, einde };
   const anderen = reeksenOpBlok(venster, reeksen);
-  const blokken = await alle(db, `SELECT * FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ?`, blok.zaal_id, seizoen.code);
+  const blokken = await alle(db, `SELECT *, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ?`, blok.zaal_id, seizoen.code);
   const stand = terreinstand(venster, zelfdeDag(blok, blokken), anderen);
 
   // Traint de ploeg al op die dag van de week, dan verhuist de training zelf mee, met de antwoorden.

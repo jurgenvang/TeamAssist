@@ -5,7 +5,7 @@ import {
 } from './api.js';
 import { el, koppelFlits, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
-import { openPaneel, sluitPaneel, koppelPanelen } from './paneel.js';
+import { openPaneel, koppelPanelen } from './paneel.js';
 import { koppelTerug } from './terug.js';
 import { gekozenBijAanmelden, koppelTaalknoppen, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
@@ -381,9 +381,6 @@ el('berichtenbadge').addEventListener('click', (e) => {
   toonBerichten();
 });
 el('berichtenallesgelezen').addEventListener('click', allesGelezen);
-el('berichtensluiten').addEventListener('click', () => {
-  sluitPaneel();
-});
 koppelMededelingen();
 el('meldingenaan').addEventListener('click', zetMeldingenAan);
 el('meldingenuit').addEventListener('click', zetMeldingenUit);
@@ -448,9 +445,6 @@ el('naammenu-gegevens').addEventListener('click', () => {
 });
 koppelMijnGegevens();
 koppelAfdruk();
-el('vergoedingsluiten').addEventListener('click', () => {
-  sluitPaneel();
-});
 
 el('naammenu-afmelden').addEventListener('click', async () => {
   await afmelden();
@@ -461,9 +455,6 @@ el('naammenu-testrol').addEventListener('click', () => {
   sluitNaammenu();
   openPaneel('testrolscherm');
   vulTestrolkeuze();
-});
-el('testrolsluiten').addEventListener('click', () => {
-  sluitPaneel();
 });
 
 koppelVoorkeuren();

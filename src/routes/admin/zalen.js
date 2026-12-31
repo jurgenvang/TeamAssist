@@ -8,7 +8,7 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { csvSchrijven } from '../../lib/csv.js';
 import { brusselDatum, isDatum, plusDagen } from '../../lib/klok.js';
 import { isoWeekdag } from '../../lib/trainingsgenerator.js';
-import { gevolgenSluiting, maandVan, stuurSluiting, tekstSluiting, terreinstand, weekVan } from '../../lib/zaalgebruik.js';
+import { ZAAL_TERREINEN, gevolgenSluiting, maandVan, stuurSluiting, tekstSluiting, terreinstand, weekVan } from '../../lib/zaalgebruik.js';
 import { grenzenVanSeizoen } from './trainingsreeksen.js';
 
 export const DAG = ['', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
@@ -56,7 +56,7 @@ export async function zalenTonen(ctx) {
     .prepare(`SELECT * FROM zalen WHERE actief = 1 ORDER BY naam`)
     .all();
   const blokken = await db
-    .prepare(`SELECT * FROM zaal_blokken WHERE seizoen = ? ORDER BY weekdag, begin`)
+    .prepare(`SELECT *, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE seizoen = ? ORDER BY weekdag, begin`)
     .bind(seizoen.code)
     .all();
   const sluitingen = await db
@@ -109,13 +109,15 @@ export async function zaalAanmaken(ctx) {
 
 const UUR = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+const isAantal = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
+
 /** Waarom dit geen geldig blok is, of null. */
 function bezwaarTegenBlok({ weekdag, begin, einde, terreinen } = {}) {
   if (!weekdag || !begin || !einde) return 'weekdag, begin en einde zijn verplicht';
   if (!Number.isInteger(weekdag) || weekdag < 1 || weekdag > 7) return 'weekdag moet 1 (maandag) tot 7 (zondag) zijn';
   if (!UUR.test(begin) || !UUR.test(einde)) return 'begin en einde moeten een uur zijn, zoals 18:30';
   if (einde <= begin) return 'einde moet na begin liggen';
-  if (terreinen !== undefined && (!Number.isInteger(terreinen) || terreinen < 1 || terreinen > 6)) return 'het aantal terreinen moet 1 tot 6 zijn';
+  if (terreinen != null && !isAantal(terreinen)) return 'het aantal terreinen moet 1 tot 6 zijn';
   return null;
 }
 
@@ -134,11 +136,13 @@ export async function blokWijzigen(ctx) {
   if (bezwaar) return fout(400, bezwaar);
 
   const oud = await db
-    .prepare(`SELECT b.*, z.naam FROM zaal_blokken b JOIN zalen z ON z.id = b.zaal_id WHERE b.id = ? AND b.seizoen = ?`)
+    .prepare(`SELECT b.*, z.naam, z.terreinen AS zaal_terreinen FROM zaal_blokken b JOIN zalen z ON z.id = b.zaal_id WHERE b.id = ? AND b.seizoen = ?`)
     .bind(body.id, seizoen.code)
     .first();
   if (!oud) return fout(404, 'dat blok bestaat niet meer');
-  const { weekdag, begin, einde, terreinen = oud.terreinen } = body;
+  const { weekdag, begin, einde } = body;
+  // null: zoals de zaal (S89). Niets meegegeven: laten wat er staat.
+  const terreinen = body.terreinen === undefined ? oud.terreinen : body.terreinen ?? oud.zaal_terreinen ?? 1;
   await db.prepare(`UPDATE zaal_blokken SET weekdag = ?, begin = ?, einde = ?, terreinen = ? WHERE id = ?`).bind(weekdag, begin, einde, terreinen, oud.id).run();
 
   const reeksen = await actieveReeksen(db, seizoen.code, oud.zaal_id);
@@ -154,13 +158,14 @@ export async function blokWijzigen(ctx) {
 export async function blokAanmaken(ctx) {
   const { db, persoon, request, seizoen } = ctx;
   const body = await leesJson(request);
-  const { zaal_id, weekdag, begin, einde, terreinen = 1 } = body ?? {};
+  const { zaal_id, weekdag, begin, einde } = body ?? {};
   if (!zaal_id) return fout(400, 'zaal_id ontbreekt');
   const bezwaar = bezwaarTegenBlok(body);
   if (bezwaar) return fout(400, bezwaar);
 
-  const zaal = await db.prepare(`SELECT id FROM zalen WHERE id = ?`).bind(zaal_id).first();
+  const zaal = await db.prepare(`SELECT id, terreinen FROM zalen WHERE id = ?`).bind(zaal_id).first();
   if (!zaal) return fout(404, 'die zaal bestaat niet');
+  const terreinen = body.terreinen ?? zaal.terreinen ?? 1;
 
   const uit = await db
     .prepare(
@@ -200,7 +205,7 @@ export async function vrijeBlokken(ctx) {
   if (!zaalId) return fout(400, 'zaal ontbreekt');
 
   const blokken = await db
-    .prepare(`SELECT * FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? ORDER BY weekdag, begin`)
+    .prepare(`SELECT *, ${ZAAL_TERREINEN} FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? ORDER BY weekdag, begin`)
     .bind(zaalId, seizoen.code)
     .all();
 
@@ -332,4 +337,31 @@ export async function zetOpenOpFeestdagen(ctx) {
     details: zaal.naam,
   });
   return json({ zaal_id, open_op_feestdagen: Boolean(waarde) });
+}
+
+/**
+ * POST /api/admin/zalen/terreinen  { zaal_id, terreinen }  (S89, vraag van Jurgen)
+ *
+ * Eén aantal voor de zaal. Elk blok dat het vorige aantal had, volgt mee; een blok
+ * waar bewust iets anders staat, blijft. Een seizoen dat voorbij is, verandert niet:
+ * daar hangen de uren per maand aan vast.
+ */
+export async function zetTerreinen(ctx) {
+  const { db, persoon, request, seizoen } = ctx;
+  const { zaal_id, terreinen } = (await leesJson(request)) ?? {};
+  if (!zaal_id) return fout(400, 'zaal_id ontbreekt');
+  if (!isAantal(terreinen)) return fout(400, 'het aantal terreinen moet 1 tot 6 zijn');
+  const zaal = await db.prepare(`SELECT id, naam, terreinen FROM zalen WHERE id = ?`).bind(zaal_id).first();
+  if (!zaal) return fout(404, 'die zaal bestaat niet');
+
+  const [, volgden] = await db.batch([
+    db.prepare(`UPDATE zalen SET terreinen = ? WHERE id = ?`).bind(terreinen, zaal_id),
+    db.prepare(`UPDATE zaal_blokken SET terreinen = ?1 WHERE zaal_id = ?2 AND seizoen >= ?3 AND terreinen = ?4`).bind(terreinen, zaal_id, seizoen.code, zaal.terreinen ?? 1),
+  ]);
+  const anders = await db.prepare(`SELECT count(*) AS n FROM zaal_blokken WHERE zaal_id = ? AND seizoen = ? AND terreinen <> ?`).bind(zaal_id, seizoen.code, terreinen).first();
+  await logSchrijf(db, {
+    soort: 'beheer', wie: persoon.id, wat: 'aantal terreinen van een zaal gewijzigd',
+    details: `${zaal.naam}: ${zaal.terreinen ?? 'niet ingevuld'} → ${terreinen}, ${volgden.meta?.changes ?? 0} blokken mee`,
+  });
+  return json({ zaal_id, terreinen, anders: anders.n });
 }

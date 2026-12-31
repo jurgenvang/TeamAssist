@@ -107,7 +107,7 @@ import { logboekTonen, logboekAfvinken, logboekAllesAfvinken, takenTonen } from 
 import { testgegevensTonen, testgegevensWissen } from './routes/admin/testgegevens.js';
 import { clubInhoud, clubBlad, clubTerugzetten, volledigInhoud, volledigBlad, volledigTerugzetten } from './routes/admin/backup.js';
 import {
-  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalmaand, zaalweek, zetOpenOpFeestdagen,
+  zalenTonen, zaalAanmaken, blokAanmaken, blokWijzigen, blokVerwijderen, vrijeBlokken, sluitingAanmaken, sluitingIntrekken, zaalmaand, zaalweek, zetTerreinen, zetOpenOpFeestdagen,
 } from './routes/admin/zalen.js';
 import { reistijdenTonen, reistijdBewaren, reistijdenOpzoeken } from './routes/admin/reistijden.js';
 import {
@@ -493,6 +493,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/zalen/week', recht: 'zalen.beheren', doe: zaalweek },
   { methode: 'GET', pad: '/api/admin/zalen/maand', recht: 'zalen.beheren', doe: zaalmaand },
   { methode: 'POST', pad: '/api/admin/zalen/feestdagen', recht: 'zalen.beheren', doe: zetOpenOpFeestdagen },
+  { methode: 'POST', pad: '/api/admin/zalen/terreinen', recht: 'zalen.beheren', doe: zetTerreinen },
 
   // Trainingsreeksen: bekijken op de eigen ploeg, aanmaken enkel op club- of
   // coördinatieniveau — anders ontstaat er een race om de goede zaaluren.

@@ -5,7 +5,7 @@
 // Twee stappen: eerst zien wie het krijgt, dan pas bewaren.
 
 import { api } from '../api.js';
-import { el, toon, veilig } from '../hulp.js';
+import { el, toon, veilig, waarom } from '../hulp.js';
 import { kaart, dagTitel, gegroepeerd, gaatNietDoor, statusRegel } from '../kaart.js';
 import { bevestig, zeg } from '../vraag.js';
 
@@ -56,7 +56,7 @@ export function uitslag(b, wat = 'De activiteit is bewaard.') {
   const x = b.berichten;
   if (!x) return wat;
   if (x.omgeleid) return `${wat} De berichten gingen naar het testadres, niet naar de mensen zelf.`;
-  return `${wat} ${meervoud(x.verstuurd, 'persoon is', 'personen zijn')} verwittigd.${x.uitgesteld ? ` Bij ${x.uitgesteld} vertrekt een mail later, want de daggrens is bereikt.` : ''}${x.niet ? ` ${meervoud(x.niet, 'persoon kreeg', 'personen kregen')} geen bericht${x.reden ? ` (${x.reden})` : ''}.` : ''}`;
+  return `${wat} ${meervoud(x.verstuurd, 'persoon is', 'personen zijn')} verwittigd.${x.uitgesteld ? ` Bij ${x.uitgesteld} vertrekt een mail later, want de daggrens is bereikt.` : ''}${x.niet ? ` ${meervoud(x.niet, 'persoon kreeg', 'personen kregen')} geen bericht${waarom(x.reden)}.` : ''}`;
 }
 
 const VOOR = { iedereen: 'de hele club', begeleiding: 'de begeleiding', officials: 'de officials' };

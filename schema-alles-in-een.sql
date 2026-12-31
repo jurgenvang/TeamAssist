@@ -657,6 +657,9 @@ CREATE TABLE zalen (
   -- team voor een echte vakantieweek, dit is een fysieke beperking van de
   -- locatie zelf.
   open_op_feestdagen INTEGER NOT NULL DEFAULT 0 CHECK (open_op_feestdagen IN (0, 1)),
+  -- Hoeveel terreinen de zaal heeft (S89). NULL = nog niet ingevuld. Een blok krijgt dit
+  -- aantal, en wijkt af als er bij het blok iets anders staat.
+  terreinen    INTEGER CHECK (terreinen BETWEEN 1 AND 6),
   aangemaakt   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

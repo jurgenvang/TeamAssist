@@ -12,6 +12,7 @@ export function toon(id, tekst, foutief = false) {
 
 let tik = 0;
 let klok = null;
+let getoond = 0;
 
 /** Staat dit echt op het scherm, en niet onder de topbalk, de tabbalk of een paneel? */
 function inBeeld(vak) {
@@ -48,14 +49,24 @@ export function meldKort(tekst, foutief = false) {
   clearTimeout(klok);
   klok = null;
   const bezig = /…$/.test(tekst);
-  vak.innerHTML = `<div class="flits-in${foutief ? ' fout' : ''}"><span class="flits-teken" aria-hidden="true">${foutief ? '!' : bezig ? '…' : '✓'}</span><span>${veilig(tekst)}</span><button type="button" data-flits-weg aria-label="Melding sluiten">×</button></div>`;
+  // Een groen vinkje bij 'Er is nog niets gewijzigd' of 'kreeg geen bericht' zegt het verkeerde (S94).
+  const letOp = !foutief && !bezig && /\b(niets|niet|geen)\b/i.test(tekst);
+  getoond = Date.now();
+  vak.innerHTML = `<div class="flits-in${foutief ? ' fout' : letOp ? ' let' : ''}"><span class="flits-teken" aria-hidden="true">${foutief ? '!' : bezig ? '…' : letOp ? 'i' : '✓'}</span><span>${veilig(tekst)}</span><button type="button" data-flits-weg aria-label="Melding sluiten">×</button></div>`;
   if (!foutief && !bezig) klok = setTimeout(() => { vak.innerHTML = ''; }, Math.max(6000, tekst.length * 90));
 }
+
+/** Waarom iemand geen bericht kreeg, in gewone woorden: 'modus uit' zegt een coach niets (S94). */
+export const waarom = (reden) => (reden ? ` (${{ 'modus uit': 'de club verstuurt nog geen berichten', 'geen omleidadres': 'er is geen testadres ingevuld' }[reden] ?? reden})` : '');
 
 /** Eén keer, bij het starten. */
 export function koppelFlits() {
   for (const soort of ['pointerdown', 'keydown']) document.addEventListener(soort, () => { tik = Date.now(); }, true);
   el('flits').addEventListener('click', (e) => { if (e.target.closest('[data-flits-weg]')) el('flits').innerHTML = ''; });
+  // Wie verder tikt, heeft ze gelezen: dan staat ze niet meer over de volgende knop (S94). Een fout en 'Bezig …' blijven.
+  document.addEventListener('click', (e) => {
+    if (klok && Date.now() - getoond > 1500 && !el('flits').contains(e.target)) el('flits').innerHTML = '';
+  }, true);
 }
 
 /**

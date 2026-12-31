@@ -52,7 +52,10 @@
   }
 
   /* Een toestel met een inkeping, liggend: de tekst blijft ernaast (viewport-fit=cover). */
-  main { max-width: 44rem; margin: 0 auto; padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left)); }
+  /* Eén breedte voor elk scherm (Jurgen, S95): op een computer sprong alles opzij bij het wisselen. De
+     schuifbalk houdt haar plaats, ook op een scherm dat er geen heeft. */
+  @media (min-width: 60rem) { html { scrollbar-gutter: stable; } }
+  main { max-width: 64rem; margin: 0 auto; padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left)); }
 
   /* De kopstrook van YOAssist (I1): een donkere strook over de volle breedte,
      appnaam met de club eronder links, naam met de rol(len) eronder rechts.
@@ -84,7 +87,7 @@
     display: flex;
     align-items: center;
     gap: .75rem;
-    max-width: 41.5rem;
+    max-width: 61.5rem; /* zo breed als main, zonder de marges */
     margin: 0 auto;
     position: relative;
   }
@@ -234,7 +237,7 @@
     font-weight: 600;
     cursor: pointer;
     padding: .2rem 0;
-    list-style-position: outside;
+    list-style-position: inside; /* ernaast viel het pijltje op een telefoon half buiten beeld (S94) */
   }
   summary:hover { color: var(--gedempt); }
   details > *:not(summary) { margin-top: .8rem; }
@@ -625,6 +628,9 @@ details.deel > summary { padding: .5rem 0; }
   padding: 0 .2rem;
 }
 .sluit-klein:hover { opacity: 1; }
+/* Altijd rechtsboven: op een computer viel het kruisje op een lege tweede regel (S94). */
+.mededeling { position: relative; padding-right: 2.9rem; }
+.mededeling .sluit-klein { position: absolute; top: 0; right: 0; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; }
 
 /* Mijn berichten */
 .bericht {
@@ -820,7 +826,7 @@ ul.lijst li.fout b { color: var(--accent); }
 .reistijden form > span .klein { display: block; }
 .reistijden input { width: 5rem; margin: 0; padding: .5rem; font: inherit; color: var(--inkt); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 8px; }
 .reistijden button { width: auto; margin: 0; }
-.keuze { flex: 1; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
+.keuze { flex: 1; max-width: 16rem; padding: .5rem .4rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
   border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); white-space: nowrap; }
 [data-samen] { display: inline-block; }
 .keuze[data-keuze="ja"][aria-pressed="true"] { background: var(--groen-zacht); border-color: var(--groen); color: var(--groen-tekst); }
@@ -830,7 +836,8 @@ ul.lijst li.fout b { color: var(--accent); }
 .vast-knoppen { display: flex; flex-wrap: wrap; gap: .8rem; }
 /* Wat zelden nodig is, achter Meer (S74): open staat het op een eigen regel eronder. */
 .kaartmeer, .programmaknoppen > details, .programmaknoppen > details + details { margin: 0; padding: 0; border: 0; }
-.kaartmeer > summary { padding: 0; cursor: pointer; font-size: .8rem; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+.kaartmeer > summary::-webkit-details-marker { display: none; }
+.kaartmeer > summary { list-style: none; padding: 0; cursor: pointer; font-size: .8rem; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .kaartmeer[open] { flex-basis: 100%; }
 /* Boven het programma van een ploeg: twee knoppen op één rij, wat opengaat krijgt de volle breedte. */
 .programmaknoppen { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin: 0 0 1rem; }
@@ -1388,7 +1395,6 @@ button.meldkeuze[aria-pressed="true"] { border-color: var(--accent); box-shadow:
 .tellers .teller b { font-size: 1.1rem; }
 .tellers > .samen { flex: 1 1 100%; margin: 0; }
 .dag-dicht { color: var(--inkt); }
-.eerst-label { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .4rem; border-radius: 4px; background: var(--inkt); color: var(--achtergrond); }
 
 /* Twee kinderen tegelijk (S53): een ouder moet kiezen of iets regelen. */
 .tegelijk { margin: .4rem 0 0; padding: .3rem .5rem; border-radius: 6px; background: var(--amber-zacht); color: var(--amber-tekst); font-size: .85rem; }
@@ -1464,25 +1470,18 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 
 /* Beheer op een computer (C42, 0.93.0): tot dan stond alles in de smalle kolom van de telefoon. */
 @media (min-width: 68rem) {
-  body[data-tab="cluboverzicht"] main { max-width: 58rem; }
-  /* Elk scherm van een groep even breed (S73, 0.97.0): de kopstrook en de knoppen bleven niet staan
-     tussen Personen en de rest. Wat minder plaats nodig heeft, blijft zelf smaller. */
-  body:is([data-groep="beheer"], [data-groep="ploegen"]) main { max-width: 74rem; }
-  body[data-groep="beheer"] main section[id^="tab-"]:not(#tab-personen) { max-width: 58rem; }
-  /* Een regel tekst van 58rem leest niet: enkel tabellen en lijsten worden breder. */
+  /* Een regel tekst van 64rem leest niet: enkel kaarten, tabellen en lijsten worden breder. */
   main p { max-width: 44rem; }
-  #tab-personen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 32rem; gap: 0 2.5rem; align-items: start; }
+  #tab-personen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 28rem; gap: 0 2rem; align-items: start; }
   #tab-personen > .kolom { min-width: 0; }
   #tab-personen > section.paneel.naast { position: sticky; top: 6rem; width: auto; max-height: calc(100vh - 7rem); z-index: auto; grid-column: 2; padding: 0 0 2rem 1.2rem; border-left: 1px solid var(--lijn); box-shadow: none; }
   #tab-personen:has(> .paneel.naast:not([hidden])) > .kolom + .kolom { display: none; }
-  #tab-ploegen[data-lijst="1"]:not([hidden]) { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
+  #tab-ploegen[data-lijst="1"]:not([hidden]) { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 0 2rem; align-items: start; }
   #tab-ploegen[data-lijst="1"] #ploegenoverzicht { display: block !important; grid-column: 1; }
   #tab-ploegen[data-lijst="1"] > :not(#ploegenoverzicht) { grid-column: 2; grid-row: 1; min-width: 0; }
   #tab-ploegen[data-lijst="1"][data-laag="lijst"] #kiesploeg { display: block; margin-top: 3rem; }
   #tab-ploegen[data-lijst="1"] #ploegterug { display: none; }
   #tab-ploegen[data-lijst="1"] h2 { margin-top: 1rem; }
-  body:is([data-groep="beheer"], [data-groep="ploegen"]) .topbalk-rij { max-width: 71.5rem; }
-  body[data-tab="cluboverzicht"] .topbalk-rij { max-width: 55.5rem; }
   #ploegenlijf button[aria-current="true"] { font-weight: 700; text-decoration: none; }
 }
 
@@ -1546,6 +1545,7 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 #flits { position: fixed; left: 0; right: 0; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 60; display: flex; justify-content: center; padding: 0 1rem; pointer-events: none; }
 .flits-in { pointer-events: auto; display: flex; align-items: center; gap: .7rem; max-width: 34rem; padding: .6rem .6rem .6rem .9rem; border-radius: var(--radius); background: #14532d; color: #fff; font-weight: 600; box-shadow: 0 6px 24px rgba(18, 22, 28, .4), 0 0 0 1px rgba(255, 255, 255, .25); animation: flits-op .2s ease-out; }
 .flits-in.fout { background: #8f1d1d; }
+.flits-in.let { background: #2b3442; }
 .flits-teken { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; }
 .flits-in button { flex: none; width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: #fff; font-size: 1.4rem; }
 .flits-in button:focus-visible { outline-color: #fff; }
@@ -1557,3 +1557,8 @@ button.gevaar { background: #a4232b; border-color: #a4232b; color: #fff; }
 /* Een kruisje bij een naam (S92): rood en klein om te zien, 44 px om te raken. */
 .meerijder { white-space: nowrap; }
 button.kruisje { width: 44px; min-height: 44px; margin: -14px -12px; padding: 0; border: 0; background: none; color: var(--rood-tekst); font-size: 1.35rem; font-weight: 700; line-height: 1; vertical-align: middle; }
+/* Eén aantal terreinen per zaal, naast haar naam (S89). */
+.veld-rij { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; }
+.zaal-kop .veld-rij { margin-left: auto; }
+.zaal-kop .veld-rij + button { margin-left: 0; }
+.veld-rij select { width: auto; margin: 0; }

@@ -30,7 +30,7 @@ const heeftPlaats = (b) => (b.stand ? b.stand.vrij > 0 : !b.bezet);
  */
 function blokHtml(b, wijzigbaar) {
   const vrij = vrijTekst(b);
-  const inhoud = `${uren(b)} ${b.bezet ? `<span class="blok-wie">${veilig(wie(b))}</span> ` : ''}${vrij ? `<span class="${vrij === 'volzet' ? 'klein' : 'blok-vrij'}">${vrij}</span>` : ''}`;
+  const inhoud = `${uren(b)} ${b.bezet ? `<span class="blok-wie">${veilig(wie(b))}</span> ` : ''}${vrij ? `<span class="${vrij === 'volzet' ? 'klein' : 'blok-vrij'}">${vrij}</span>` : ''}${wijktAf(b) && !/\d/.test(vrij) ? ` <span class="klein">(${velden(b.terreinen)})</span>` : ''}`;
   return `<li class="${heeftPlaats(b) ? 'vrij' : 'bezet'}">${wijzigbaar
     ? `<button type="button" data-blok="${b.id}" aria-label="${veilig(`Blok ${b.begin}-${b.einde} wijzigen`)}">${inhoud}</button>`
     : inhoud}</li>`;
@@ -54,21 +54,33 @@ function telling(z) {
   return vrij ? `${alle}, waarvan ${vrij} ${z.blokken.some((b) => b.stand?.terreinen > 1) ? 'met plaats' : 'vrij'}` : `${alle}, allemaal bezet`;
 }
 
+const velden = (n) => `${n} ${n === 1 ? 'terrein' : 'terreinen'}`;
+const AANTALLEN = [1, 2, 3, 4, 5, 6];
+
+/** Eén aantal voor de zaal; de blokken volgen (S89). Ook in de lijst, zodat ze allemaal na elkaar in te vullen zijn. */
+const terreinenHtml = (z) => `<label class="veld-rij">Terreinen <select data-terreinen="${veilig(z.id)}" aria-label="${veilig(`Aantal terreinen in ${z.naam}`)}">${
+  z.terreinen ? '' : '<option value="" selected>kies</option>'}${AANTALLEN.map((n) => `<option value="${n}"${n === z.terreinen ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+
+/** Wijkt dit blok af van zijn zaal? Dan staat het erbij, tenzij 'nog 1 van 2 vrij' het al zegt. */
+const wijktAf = (b) => b.zaal_terreinen && b.terreinen !== b.zaal_terreinen;
+
 function overzichtHtml(z) {
   return `<section class="zaal">
     <div class="zaal-kop"><b>${veilig(z.naam)}</b> <span class="klein">${telling(z)}${z.open_op_feestdagen ? ' · open op feestdagen' : ''}</span>
-      <button type="button" class="stil" data-zaal="${veilig(z.id)}" aria-label="${veilig(z.naam)} wijzigen">Wijzigen</button></div>
+      ${terreinenHtml(z)}<button type="button" class="stil" data-zaal="${veilig(z.id)}" aria-label="${veilig(z.naam)} wijzigen">Wijzigen</button></div>
     ${DAGEN.filter((d) => opDag(z, d).length).map((d) => dagHtml(d, opDag(z, d), false)).join('')}
   </section>`;
 }
 
-export function formulierHtml(blok, dag, begin = '') {
+export function formulierHtml(blok, dag, begin = '', zaal = null) {
+  const eigen = blok && blok.terreinen !== (zaal?.terreinen ?? 1) ? blok.terreinen : null;
   return `<form class="blokformulier" data-blokformulier="${blok?.id ?? ''}">
     <label class="veld">Dag <select data-veld="weekdag">${DAGEN.map((d) =>
     `<option value="${d}"${d === dag ? ' selected' : ''}>${DAGNAMEN[d]}</option>`).join('')}</select></label>
     <label class="veld">Van <input type="time" data-veld="begin" value="${veilig(blok?.begin ?? begin)}"></label>
     <label class="veld">Tot <input type="time" data-veld="einde" value="${veilig(blok?.einde ?? '')}"></label>
-    <label class="veld">Terreinen <input type="number" data-veld="terreinen" min="1" max="6" inputmode="numeric" value="${blok?.terreinen ?? 1}"></label>
+    <label class="veld">Terreinen <select data-veld="terreinen"><option value="">zoals de zaal (${zaal?.terreinen ?? 1})</option>${AANTALLEN.map((n) =>
+    `<option value="${n}"${n === eigen ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="blokknoppen"><button type="submit">${blok ? 'Bewaren' : 'Toevoegen'}</button>
       ${blok ? '<button type="button" class="stil" data-verwijder>Verwijderen</button>' : ''}
       <button type="button" class="stil" data-annuleer>Annuleren</button></div>
@@ -76,21 +88,23 @@ export function formulierHtml(blok, dag, begin = '') {
 }
 
 /** Eerst wie er traint, dan de uren van het blok zelf: die zijn van iedereen erop. */
-function blokpaneel(blok, dag, zalen, toekennen, reeks) {
-  if (!toekennen) return formulierHtml(blok, dag);
-  return `${ploegenHtml(blok, zalen, toekennen, reeks)}<details class="deel blokzelf"><summary>Het blok zelf wijzigen</summary>
-    <p class="klein">De trainingsuren van een ploeg veranderen hier niet door.</p>${formulierHtml(blok, dag)}</details>`;
+function blokpaneel(blok, dag, zalen, toekennen, reeks, zaal) {
+  if (!toekennen) return formulierHtml(blok, dag, '', zaal);
+  return `${ploegenHtml(blok, zalen, toekennen, reeks)}<details class="deel blokzelf"><summary>Uur en terreinen wijzigen</summary>
+    <p class="klein">De trainingsuren van een ploeg veranderen hier niet door.</p>${formulierHtml(blok, dag, '', zaal)}</details>`;
 }
 
 function wijzigHtml(z, open, zalen, toekennen) {
   return `<section class="zaal">
+    ${terreinenHtml(z)}
+    <p class="klein">Elk blok krijgt dat aantal. Kan er op een bepaald uur maar een deel gebruikt worden, wijzig het dan bij dat blok.</p>
     <p class="klein">${toekennen ? 'Tik op een blok om er een ploeg op te zetten, of om het blok zelf te wijzigen.' : 'Tik op een blok om het te wijzigen. De trainingsuren van een ploeg veranderen daar niet door.'}</p>
     ${DAGEN.map((d) => {
     const blokken = opDag(z, d);
     const blok = open?.id ? blokken.find((b) => b.id === open.id) : null;
     // Een nieuw blok sluit meestal aan op het vorige.
-    const onder = blok ? blokpaneel(blok, d, zalen, toekennen, open.reeks)
-      : open?.dag === d ? formulierHtml(null, d, blokken.map((b) => b.einde).sort().pop()) : '';
+    const onder = blok ? blokpaneel(blok, d, zalen, toekennen, open.reeks, z)
+      : open?.dag === d ? formulierHtml(null, d, blokken.map((b) => b.einde).sort().pop(), z) : '';
     return dagHtml(d, blokken, true, onder);
   }).join('')}
     <label class="veld-vink"><input type="checkbox" id="zaalfeestdagen"${z.open_op_feestdagen ? ' checked' : ''}> Open op feestdagen</label>
@@ -168,7 +182,7 @@ export function bewaardTekst({ los = [] }) {
 
 async function bewaarBlok(form) {
   const waarde = (veld) => form.querySelector(`[data-veld="${veld}"]`).value;
-  const body = { weekdag: Number(waarde('weekdag')), begin: waarde('begin'), einde: waarde('einde'), terreinen: Number(waarde('terreinen')) };
+  const body = { weekdag: Number(waarde('weekdag')), begin: waarde('begin'), einde: waarde('einde'), terreinen: Number(waarde('terreinen')) || null };
   if (!body.begin || !body.einde) {
     meld('Vul in van wanneer tot wanneer.', true);
     return;
@@ -326,6 +340,13 @@ export function koppelZaalbeheer() {
   });
   lijf.addEventListener('change', async (e) => {
     if (e.target.dataset.veld === 'blok') volgBlok(e.target.form);
+    if (e.target.dataset.terreinen && e.target.value) {
+      const zaal = staat.zalen.find((z) => z.id === e.target.dataset.terreinen);
+      const gelukt = await doe('/api/admin/zalen/terreinen', { zaal_id: zaal.id, terreinen: Number(e.target.value) }, (b) =>
+        `${zaal.naam}: ${velden(b.terreinen)}.${b.anders ? ` ${b.anders === 1 ? 'Eén blok heeft' : `${b.anders} blokken hebben`} een ander aantal.` : ''}`);
+      if (!gelukt) teken();
+      return;
+    }
     if (e.target.id !== 'zaalfeestdagen') return;
     const open = e.target.checked;
     if (!(await doe('/api/admin/zalen/feestdagen', { zaal_id: staat.gekozen, open }, () => (open ? 'De zaal is open op feestdagen.' : 'De zaal is dicht op feestdagen.')))) {

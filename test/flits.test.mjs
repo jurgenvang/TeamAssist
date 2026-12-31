@@ -17,7 +17,7 @@ function vak(zichtbaar = false) {
 const luister = {};
 let vakken;
 globalThis.document = { getElementById: (id) => vakken[id], elementFromPoint: (x, y) => (y > 0 ? 'hier' : null), addEventListener: (s, f) => { luister[s] = f; } };
-const { koppelFlits, meldKort, toon } = await import('../public/js/hulp.js');
+const { koppelFlits, meldKort, toon, waarom } = await import('../public/js/hulp.js');
 
 test('een melding buiten beeld komt onderaan het scherm, en de pagina blijft staan', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
@@ -64,4 +64,28 @@ test('gelukt verdwijnt vanzelf, een fout blijft tot iemand ze sluit', (t) => {
 test('geen scherm schuift nog naar zijn melding', () => {
   const map = new URL('../public/js/schermen/', import.meta.url);
   for (const f of readdirSync(map)) assert.doesNotMatch(readFileSync(new URL(f, map), 'utf8'), /el\('\w*melding'\)\.scrollIntoView/, f);
+});
+
+test('een groen vinkje enkel als er iets gelukt is, en verder tikken haalt de melding weg', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 9_000_000 });
+  vakken = { flits: vak() };
+  koppelFlits();
+  meldKort('Er is nog niets gewijzigd.');
+  assert.match(vakken.flits.innerHTML, /flits-in let[\s\S]*>i</);
+  meldKort('Bewaard.');
+  assert.match(vakken.flits.innerHTML, />✓</);
+  luister.click({ target: 'elders' });
+  assert.match(vakken.flits.innerHTML, /Bewaard/, 'niet door de tik die ze opriep');
+  t.mock.timers.tick(2000);
+  luister.click({ target: 'elders' });
+  assert.equal(vakken.flits.innerHTML, '');
+  meldKort('Dat lukte.', true);
+  t.mock.timers.tick(2000);
+  luister.click({ target: 'elders' });
+  assert.match(vakken.flits.innerHTML, /Dat lukte/, 'een fout blijft tot je ze sluit');
+});
+
+test('wie geen bericht kreeg: de reden in gewone woorden', () => {
+  assert.equal(waarom('modus uit'), ' (de club verstuurt nog geen berichten)');
+  assert.equal(waarom(null), '');
 });

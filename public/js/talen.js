@@ -316,7 +316,7 @@ Bericht van de club|Message du club|Message from the club
 Bericht|Message|Message
 Berichten aan {} gaan enkel naar {}.|Les messages à {} ne vont qu'à {}.|Messages to {} only go to {}.
 Berichten aan {} gaan ook naar de ouders.|Les messages à {} vont aussi aux parents.|Messages to {} also go to the parents.
-Berichten aan je ouders|Messages à tes parents|Messages to your parents
+Berichten aan ouders|Messages aux parents|Messages to parents
 berichten gingen|messages sont allés|messages went
 Berichten van de club gaan enkel naar jou, niet naar {}.|Les messages du club ne vont qu'à toi, pas à {}.|Messages from the club only go to you, not to {}.
 Berichten van de club gaan ook naar {}.|Les messages du club vont aussi à {}.|Messages from the club also go to {}.
@@ -974,7 +974,6 @@ Jij rijdt|Tu conduis|You are driving
 Jij ziet je gebruikersnaam. Het wachtwoord toont de app aan niemand.|Toi, tu vois ton nom d'utilisateur. L'app ne montre le mot de passe à personne.|You see your username. The app shows the password to nobody.
 Jij, en je ouders als zij meelezen.|Toi, et tes parents s'ils lisent aussi.|You, and your parents if they read along.
 jij|toi|you
-Jij|Toi|You
 jijzelf of je ouder|toi-même ou ton parent|you or your parent
 Jouw rollen|Tes rôles|Your roles
 jouw@adres.be|ton@adresse.be|you@address.com
@@ -1491,7 +1490,7 @@ uitzicht|apparence|appearance
 uur|heure|time
 Uur|Heure|Time
 Vaak nuttig|Souvent utile|Often useful
-Valt kort op: {}. Laat de club weten als het niet lukt.|C'est serré : {}. Préviens le club si ça ne va pas.|Tight schedule: {}. Let the club know if it does not work out.
+Past moeilijk samen met {}. Laat de club weten als het niet lukt.|Difficile à combiner avec {}. Préviens le club si ça ne va pas.|Hard to combine with {}. Let the club know if it does not work out.
 van {} tot en met {}|du {} au {} inclus|from {} up to and including {}
 van {}|de {}|from {}
 Van Basketbal Vlaanderen: je naam, lidnummer, geboortedatum, ploeg, en de wedstrijden die je speelt of fluit.|De Basketbal Vlaanderen : ton nom, numéro de membre, date de naissance, équipe, et les matchs que tu joues ou siffles.|From Basketbal Vlaanderen: your name, member number, date of birth, team, and the games you play or officiate.
@@ -1692,7 +1691,6 @@ Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.|Cet écra
 Ouder|Parent|Parent
 Lid|Membre|Member
 dat bestand is te groot|ce fichier est trop volumineux|that file is too large
-Eerstvolgende|Prochaine|Next up
 Melden|Signaler|Report
 Gaat niet door|Annuler|Cancel it
 Ik doe het|Je m'en charge|I'll do it
@@ -1947,8 +1945,6 @@ Voor coaches en ploegverantwoordelijken|Pour les coachs et les responsables d'é
 Vertrouwelijk: je belt of mailt rechtstreeks. De beheerders zien dit niet.|Confidentiel : tu appelles ou écris directement. Les gestionnaires ne voient rien.|Confidential: you call or email directly. The admins do not see this.
 Bij wie kan je terecht?|À qui peux-tu t'adresser ?|Who can you turn to?
 Knoppen|Boutons|Buttons
-Deze activiteit delen|Partager cette activité|Share this activity
-delen|partager|share
 gekopieerd|copié|copied
 De beheerders zien je naam. Hun antwoord krijg je als bericht, en het staat hieronder.|Les responsables voient ton nom. Tu reçois leur réponse par message, et elle apparaît ci-dessous.|The administrators see your name. You get their answer as a message, and it appears below.
 Wat je aan de club vroeg|Ce que tu as demandé au club|What you asked the club
@@ -2092,4 +2088,18 @@ Mee met|Avec|Riding with
 {} auto's|{} voitures|{} cars
 1 plaats vrij|1 place libre|1 seat free
 {} plaatsen vrij|{} places libres|{} seats free
+de club verstuurt nog geen berichten|le club n'envoie pas encore de messages|the club does not send messages yet
+er is geen testadres ingevuld|aucune adresse de test n'est renseignée|no test address has been set
+doorsturen|envoyer|send on
+Ploeg, uur en zaal doorsturen|Envoyer l'équipe, l'heure et la salle|Send on the team, time and venue
+Ploeg, uur en zaal zijn gekopieerd. Plak ze in een bericht.|L'équipe, l'heure et la salle sont copiées. Colle-les dans un message.|Team, time and venue are copied. Paste them into a message.
+Jij|Toi|You
+{} personen kregen geen bericht{}: verwittig hen zelf.|{} personnes n'ont pas reçu de message{} : préviens-les toi-même.|{} people got no message{}: notify them yourself.
+{} persoon kreeg geen bericht{}: verwittig hen zelf.|{} personne n'a pas reçu de message{} : préviens-la toi-même.|{} person got no message{}: notify them yourself.
+{} personen kregen geen bericht{}.|{} personnes n'ont pas reçu de message{}.|{} people got no message{}.
+{} persoon kreeg geen bericht{}.|{} personne n'a pas reçu de message{}.|{} person got no message{}.
+fluiten om {}|siffler à {}|officiating at {}
+training om {}|entraînement à {}|practice at {}
+wedstrijd om {}|match à {}|game at {}
+taak om {}|tâche à {}|task at {}
 `;
