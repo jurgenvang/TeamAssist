@@ -131,11 +131,11 @@ export function watJeDoet(rij, uitgezet = new Set()) {
   }
   if (k.itadm) uit.push('Als IT-beheerder: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.');
   if (k.admin) {
-    uit.push('Als beheerder: onder je naam rechtsboven staat "Beheer".');
+    uit.push('Als beheerder: alles voor de club staat in het tabblad "Beheer".');
   } else {
     if (k.zaaladm) uit.push('Als zaalbeheerder: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.');
     if (k.yoadm) uit.push('Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.');
-    if (k.finadm) uit.push('Voor de vergoedingen: onder je naam rechtsboven staat "Vergoedingen club".');
+    if (k.finadm) uit.push('Voor de vergoedingen: die staan in het tabblad "Beheer", bij "Vergoedingen".');
   }
   return uit;
 }

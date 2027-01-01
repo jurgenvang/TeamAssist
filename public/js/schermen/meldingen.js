@@ -246,7 +246,7 @@ export function testberichtTekst({ modus, mail, push }, uur = new Date().toLocal
     omgeleid: 'Mail: verstuurd, maar naar het testadres van de club. Berichten worden nog omgeleid.',
     mislukt: 'Mail: mislukt. De reden staat in het logboek van de beheerder.',
     'geen adres': 'Mail: niet verstuurd, want de club heeft geen e-mailadres van je.',
-    'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Configuratie, Instellingen: Testadres.',
+    'geen omleidadres': 'Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Club, Instellingen: Testadres.',
     uitgesteld: 'Mail: vertrekt later. Er zijn vandaag al bijna zoveel mails verstuurd als er kunnen.',
     'te veel': 'Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.',
   }[mail];

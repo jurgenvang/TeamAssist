@@ -1,4 +1,4 @@
-// Beheer → Configuratie → Nieuw seizoen (0.67.0): zien wat er meekomt, starten,
+// Beheer → Volgend seizoen → Nieuw seizoen (0.67.0): zien wat er meekomt, starten,
 // en daarna wat er nog moet gebeuren. De backend beslist of het mag.
 
 import { api } from '../api.js';
@@ -15,9 +15,9 @@ export function seizoenStappen({ stand: s }) {
     { klaar: s.ploegen, tekst: 'Ploegen ophalen bij de bond', waar: 'Ploegen' },
     { klaar: s.gevolgd > 0, tekst: 'Aanvinken welke ploegen de app volgt', waar: 'Ploegen', extra: s.gevolgd ? `${s.gevolgd} gevolgd` : '' },
     { klaar: s.leden, tekst: 'Spelers en staf ophalen', waar: 'Ploegen', extra: s.leden ? '' : 'pas als de bond de nieuwe ploegen kent' },
-    { klaar: s.vakanties, tekst: 'Schoolvakanties ophalen', waar: 'Zaalbeheer' },
-    { klaar: s.zaaluren, tekst: 'Zalen en hun uren', waar: 'Zaalbeheer' },
-    { klaar: s.gevolgd > 0 && !s.zonder_training, tekst: 'Trainingen', waar: 'Trainingen plannen', extra: s.zonder_training ? `${aantal(s.zonder_training, 'ploeg', 'ploegen')} zonder training` : '' },
+    { klaar: s.vakanties, tekst: 'Schoolvakanties ophalen', waar: 'Trainingen' },
+    { klaar: s.zaaluren, tekst: 'Zalen en hun uren', waar: 'Zalen' },
+    { klaar: s.gevolgd > 0 && !s.zonder_training, tekst: 'Trainingen', waar: 'Trainingen', extra: s.zonder_training ? `${aantal(s.zonder_training, 'ploeg', 'ploegen')} zonder training` : '' },
     { klaar: s.gevolgd > 0 && !s.zonder_coach, tekst: 'Coaches', waar: 'Personen', extra: s.zonder_coach ? `${aantal(s.zonder_coach, 'ploeg', 'ploegen')} zonder coach` : '' },
   ];
 }
@@ -47,7 +47,7 @@ export function seizoenHtml(uit) {
       keuze('zaaluren', `Zaaluren (${plan ? plan.zaaluren : mee.zaaluren})`, `Wanneer de club welke zaal heeft${plan ? ', zoals je het voor volgend seizoen plande' : ''}.`, true) +
       keuze('coordinatoren', `Coördinatoren (${mee.coordinatoren})`, 'Zij zien dan meteen dezelfde ploegen.', true) +
       (plan?.trainingen
-        ? `<p class="melding">Je plande al ${aantal(plan.trainingen, 'training', 'trainingen')} voor ${veilig(volgend.naam)}. Die blijven klaarstaan. Pas ze na de start toe bij Trainingen plannen.</p>${plan.elders ? keuze('trainingsuren', `Trainingsuren buiten de zalen (${plan.elders})`, 'De vaste uren op een andere plaats, een jaar later.', true) : ''}`
+        ? `<p class="melding">Je plande al ${aantal(plan.trainingen, 'training', 'trainingen')} voor ${veilig(volgend.naam)}. Die blijven klaarstaan. Pas ze na de start toe bij Trainingen.</p>${plan.elders ? keuze('trainingsuren', `Trainingsuren buiten de zalen (${plan.elders})`, 'De vaste uren op een andere plaats, een jaar later.', true) : ''}`
         : keuze('trainingsuren', `Trainingsuren (${mee.trainingsuren})`, 'De vaste uren per ploeg, een jaar later. De trainingen zelf maak je daarna per ploeg aan.', false)) +
       keuze('begeleiding', `Coaches en ploegverantwoordelijken die de club zelf aanduidde (${mee.begeleiding})`, 'Zij krijgen toegang tot de gegevens van de nieuwe spelers in die ploeg. Coaches van de bond komen vanzelf.', false);
   }

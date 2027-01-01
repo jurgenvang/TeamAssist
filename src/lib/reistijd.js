@@ -121,7 +121,7 @@ async function zoekAdressen(db) {
   return { clubs: clubs.length, mislukt };
 }
 
-/** De geplande taak, en de knop bij Zaalbeheer. Geeft `wacht`: één zin voor het logboek. */
+/** De geplande taak, en de knop bij Zalen. Geeft `wacht`: één zin voor het logboek. */
 export async function zoekReistijden({ db, env }) {
   const { clubs, mislukt } = await zoekAdressen(db);
   if (clubs && clubs === mislukt) throw new Error('de bond gaf van geen enkele club de adressen');

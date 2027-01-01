@@ -1,4 +1,4 @@
-// Trainingen plannen (S96, 0.101.0): een raster met alle zaalblokken, en blokjes van de ploegen
+// Trainingen plannen, bij Beheer onder Trainingen (S96, 0.101.0): een raster met alle zaalblokken, en blokjes van de ploegen
 // die je erop sleept.
 //
 // Alles gebeurt in een ontwerp op de server; pas bij Toepassen verandert er iets voor de leden.
@@ -96,7 +96,7 @@ function blokHtml(x, b, kies, wie) {
 
 /** Zalen onder elkaar, dagen naast elkaar. Op een telefoon één dag tegelijk (`nu`). */
 export function rasterHtml(b, { kies = null, dag = null, blok = null } = {}) {
-  if (!b.blokken.length && b.welk === 'nu') return '<p class="klein">Er zijn nog geen zaaluren. Vul ze eerst in bij Zaalbeheer.</p>';
+  if (!b.blokken.length && b.welk === 'nu') return '<p class="klein">Er zijn nog geen zaaluren. Vul ze eerst in bij Zalen.</p>';
   const volgend = b.welk === 'volgend';
   const dagen = dagenVan(b);
   const wie = kies ? (b.ploegen.find((p) => p.sleutel === kies.ploeg) ?? b.trainingen.find((t) => t.id === kies.training))?.naam ?? '' : '';
@@ -161,9 +161,9 @@ export function nazienHtml(p, vandaag) {
 
 /** Tekent alles opnieuw, en zet het toetsenbord terug op de knop of keuze waar het stond. */
 function teken() {
-  const had = document.activeElement?.closest?.('#tab-planning') ? document.activeElement : null;
+  const had = document.activeElement?.closest?.('#planner') ? document.activeElement : null;
   const { b, kies } = staat;
-  const tab = el('tab-planning');
+  const tab = el('planner');
   tab.classList.toggle('voorbereiding', b.welk === 'volgend');
   tab.classList.toggle('kiest', Boolean(kies));
   const dagen = dagenVan(b);
@@ -214,10 +214,10 @@ let bezig = false;
 async function doe(wat, body = {}, klaar = null) {
   if (bezig) return false;
   bezig = true;
-  el('tab-planning').classList.add('bezig');
+  el('planner').classList.add('bezig');
   const uit = await api(PAD, 'POST', { seizoen: staat.welk, doe: wat, ...body }).catch(() => ({ status: 0 }));
   bezig = false;
-  el('tab-planning').classList.remove('bezig');
+  el('planner').classList.remove('bezig');
   if (uit.status !== 200) {
     meldKort(`Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
     return false;
@@ -241,7 +241,7 @@ function neemOp(kies) {
   Object.assign(staat, { kies: zelfde ? null : kies, uur: false });
   const [veld, waarde] = Object.entries(kies)[0];
   teken();
-  [...document.querySelectorAll(`#tab-planning [data-${veld}]`)].find((x) => x.dataset[veld] === waarde)?.focus({ preventScroll: true });
+  [...document.querySelectorAll(`#planner [data-${veld}]`)].find((x) => x.dataset[veld] === waarde)?.focus({ preventScroll: true });
 }
 
 async function kijkNa(van) {
@@ -381,7 +381,7 @@ async function bewaarBlok(form) {
 }
 
 export function koppelPlanning() {
-  const tab = el('tab-planning');
+  const tab = el('planner');
   koppelSlepen(tab);
   tab.addEventListener('click', async (e) => {
     const knop = e.target.closest('button');

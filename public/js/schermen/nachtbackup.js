@@ -1,4 +1,4 @@
-// Elke nacht een backup (S25, 0.88.0), bij Configuratie, onder Backup.
+// Elke nacht een backup (S25, 0.88.0), bij Techniek, onder Backup.
 
 import { api, apiBytes } from '../api.js';
 import { el, stappen, toon, veilig } from '../hulp.js';

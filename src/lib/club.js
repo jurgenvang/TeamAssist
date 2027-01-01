@@ -6,7 +6,7 @@ const lees = (db, sleutel) => db.prepare(`SELECT waarde FROM instellingen WHERE 
 /** Het clubnummer bij de bond. Gooit als het er niet is: zonder kan er niets opgehaald worden. */
 export async function clubGuid(db) {
   const waarde = String((await lees(db, 'club_guid')) ?? '').trim();
-  if (!waarde) throw new Error('het clubnummer bij de bond is niet ingevuld (Configuratie, Instellingen)');
+  if (!waarde) throw new Error('het clubnummer bij de bond is niet ingevuld (Beheer, Club, Instellingen)');
   return waarde;
 }
 

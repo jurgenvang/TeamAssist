@@ -49,7 +49,7 @@ export async function laadRegio() {
   const { aantal_clubs: clubs, wedstrijden } = uit.body;
   const clubTekst = `${clubs} gevolgde ${clubs === 1 ? 'club' : 'clubs'}`;
   if (!clubs) {
-    doel.innerHTML = '<p class="melding">Nog geen clubs om te volgen. Voeg ze toe bij Beheer → Configuratie → Regio.</p>';
+    doel.innerHTML = '<p class="melding">Nog geen clubs om te volgen. Voeg ze toe bij YO → Instellingen → Regio.</p>';
     return;
   }
   if (!wedstrijden.length) {

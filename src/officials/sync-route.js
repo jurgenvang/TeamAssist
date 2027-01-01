@@ -187,7 +187,7 @@ export async function officialsSync(ctx) {
   // er valt niets op te halen tot een beheerder het nieuwe seizoen start.
   const vandaag = brusselDatum();
   if (isVoorbij(seizoen.code, vandaag) && !records.some((r) => seizoenVanWedstrijd(r?.guid) === seizoen.code)) {
-    const melding = `het seizoen ${seizoen.naam ?? seizoen.code} is voorbij: start het nieuwe bij Configuratie`;
+    const melding = `het seizoen ${seizoen.naam ?? seizoen.code} is voorbij: start het nieuwe bij Volgend seizoen`;
     return persoon?.id ? fout(409, melding) : json({ wacht: melding });
   }
 

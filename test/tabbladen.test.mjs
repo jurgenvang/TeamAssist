@@ -38,16 +38,17 @@ test('van YOAssist: de standaard blijft de standaard, een keuze gaat mee', () =>
 test('backend en tabbalk kennen dezelfde tabbladen', () => {
   assert.deepEqual(TABBLADEN.filter((t) => t.verbergbaar).map((t) => t.id).sort(), [...VERBERGBAAR].sort());
   assert.deepEqual(TABBLADEN.filter((t) => t.standaardUit).map((t) => t.id), STANDAARD_VERBORGEN);
-  for (const id of ['berichtenbeheer', 'wedstrijdbeheer', 'vergoedingen', 'lidgeld', 'cijfers', 'configuratie', 'zaalbeheer', 'planning']) assert.ok(!TABBLADEN.find((t) => t.id === id).verbergbaar, id);
+  for (const id of ['berichtenbeheer', 'wedstrijdbeheer', 'vergoedingen', 'lidgeld', 'cijfers', 'configuratie', 'techniek', 'yobeheer', 'zaalbeheer', 'planning']) assert.ok(!TABBLADEN.find((t) => t.id === id).verbergbaar, id);
 });
 
 test('de tabbalk laat weg wat verborgen is, maar nooit Overzicht', () => {
   const admin = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] }).overzicht();
-  const geld = ['vergoedingen', 'lidgeld', 'cijfers', 'configuratie', 'zaalbeheer', 'planning'];
   const ids = (extra) => tabbalkTabbladen(admin, extra).map((t) => t.id);
-  assert.deepEqual(ids({ verborgen: ['regio'] }), ['mij', 'mijnclub', 'cluboverzicht', 'aandacht', 'berichtenbeheer', 'wedstrijdbeheer', 'logboek', 'ploegen', 'indeling', 'personen', 'rollen', ...geld]);
-  assert.deepEqual(ids({ verborgen: ['mij', 'mijnclub', 'ploegen', 'indeling', 'logboek', 'cluboverzicht', 'regio', 'personen'] }), ['mij', 'aandacht', 'berichtenbeheer', 'wedstrijdbeheer', 'rollen', ...geld]);
-  assert.deepEqual(verbergbareTabbladen(admin).map((t) => t.id), ['mijnclub', 'cluboverzicht', 'regio', 'logboek', 'ploegen', 'indeling', 'personen']);
+  const rest = ['rollen', 'wedstrijdbeheer', 'planning', 'zaalbeheer', 'lidgeld', 'vergoedingen', 'cijfers', 'configuratie', 'techniek'];
+  assert.deepEqual(ids({ verborgen: ['regio'] }), ['mij', 'mijnclub', 'cluboverzicht', 'yobeheer', 'aandacht', 'berichtenbeheer', 'logboek', 'personen', 'ploegen', 'indeling', ...rest]);
+  // Volgend seizoen blijft staan: daar start de clubbeheerder een nieuw seizoen (S111).
+  assert.deepEqual(ids({ verborgen: ['mij', 'mijnclub', 'ploegen', 'indeling', 'logboek', 'cluboverzicht', 'regio', 'personen'] }), ['mij', 'yobeheer', 'aandacht', 'berichtenbeheer', 'indeling', ...rest]);
+  assert.deepEqual(verbergbareTabbladen(admin).map((t) => t.id), ['mijnclub', 'cluboverzicht', 'regio', 'logboek', 'personen', 'ploegen']);
   // Een coach kan Regio niet aanzetten: hij ziet het niet eens in de keuze.
   const coach = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: 'BVBL1125J16  1' }] }).overzicht();
   assert.ok(!verbergbareTabbladen(coach).some((t) => t.id === 'regio'));

@@ -319,8 +319,80 @@
       <div id="regiolijst"></div>
     </section>
 
-    <!-- Vergoedingen club (0.40.0), bij Beheer -->
-    <section id="tab-vergoedingen" translate="no" aria-label="Vergoedingen club" hidden>
+    <!-- Alles om de officials in te stellen, bij YO (S111, 0.104.0; vroeger bij Configuratie en Wedstrijden). -->
+    <section id="tab-yobeheer" translate="no" aria-label="Instellingen" hidden>
+      <details data-recht="officials.beheren">
+        <summary>Woensdaglijst van de bond</summary>
+        <p class="klein">
+          De lijsten die de laatste weken binnenkwamen. Staat er niets, dan bereikt de mail van de
+          bond de app niet. <a href="https://github.com/jurgenvang/TeamAssist#de-woensdaglijst-van-de-bond-sinds-0340" target="_blank" rel="noopener">Zo stel je dat in</a>
+        </p>
+        <div id="woensdaglijststatus"></div>
+      </details>
+
+      <details data-recht="officials.beheren">
+        <summary>Synchronisatie van de officials</summary>
+        <p class="klein">
+          Haalt de thuiswedstrijden bij de bond op, met de scheidsrechters en forfaits. Gebeurt vanzelf
+          vier keer per dag; hier eerst zien wat er zou veranderen, dan uitvoeren.
+        </p>
+        <form><button type="button" class="stil" id="officialssyncproef">Bekijk wat er zou veranderen</button></form>
+        <div id="officialssyncmelding"></div>
+      </details>
+
+      <details data-recht="officials.beheren">
+        <summary>Aanduidingen van de bond</summary>
+        <p class="klein">
+          Wedstrijden waarvoor Basketbal Vlaanderen onze officials aanduidt, bij eender welke club.
+          Elke nacht kijkt de app alle clubs na. De knop haalt nu de volgende 45 op.
+        </p>
+        <p id="bondstatus" class="klein"></p>
+        <form><button type="button" class="stil" id="bondsync">Nu ophalen</button></form>
+        <div id="bondmelding"></div>
+        <p class="klein">Vindt de app iemand niet, zet dan hier de naam zoals de bond ze schrijft.</p>
+        <div id="bondofficials"></div>
+      </details>
+
+      <details data-recht="officials.beheren">
+        <summary>Regio</summary>
+        <p class="klein">
+          Clubs waarvan je wil zien welke wedstrijden krap zitten (nul of één scheidsrechter), ook al
+          doet de app zelf niets voor die club. Verschijnt in het tabblad Regio.
+        </p>
+        <label class="veld"><span>Club-GUID</span><input type="text" id="volgclubguid" placeholder="bv. BVBL1053"></label>
+        <form>
+          <button type="button" id="volgclubtoevoegen">Toevoegen</button>
+          <button type="button" class="stil" id="volgclubsync">Nu synchroniseren</button>
+          <button type="button" class="stil" id="volgclubwis">Wedstrijdenlijst leegmaken</button>
+        </form>
+        <div id="volgclubmelding"></div>
+        <div id="volgclublijst"></div>
+      </details>
+
+      <details data-recht="officials.beheren">
+        <summary>Forfait</summary>
+        <p class="klein">
+          Wat er gebeurt met een eigen aanduiding als de bond een forfait meldt. Een forfait dat pas op
+          de wedstrijddag zelf of achteraf bekend wordt, wordt nooit automatisch vrijgegeven: de
+          official kan al naar de wedstrijd gekomen zijn.
+        </p>
+        <label class="veld"><span>Bij een forfait</span>
+          <select id="instforfait"><option value="vrijgeven">Automatisch vrijgeven</option><option value="melden">Enkel de beheerders verwittigen</option></select>
+        </label>
+      </details>
+
+      <details data-recht="officials.beheren">
+        <summary>Extern lezen</summary>
+        <p class="klein">Welke namen de externe API en de agendafeed tonen.</p>
+        <label class="veld"><span>Namen</span>
+          <select id="instextern"><option value="initialen">Enkel initialen</option><option value="volledig">Volledige namen</option></select>
+        </label>
+        <div id="officialsinstmelding"></div>
+      </details>
+    </section>
+
+    <!-- Vergoedingen (0.40.0), bij Beheer -->
+    <section id="tab-vergoedingen" translate="no" aria-label="Vergoedingen" hidden>
       <div data-recht="officials.vergoedingen">
       <h2>Officials</h2>
       <p class="klein">
@@ -483,6 +555,14 @@
 
     <!-- De ploegen van volgend seizoen (C45, 0.93.0): voor de clubbeheerder en de coördinatoren. -->
     <section id="tab-indeling" translate="no" hidden>
+      <!-- Een nieuw seizoen starten is voor de clubbeheerder; de verdeling ook voor een coordinator. -->
+      <details data-recht="systeem.beheren" id="seizoenblok">
+        <summary>Nieuw seizoen</summary>
+        <div id="seizoenlijf"></div>
+        <div id="seizoenmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <div data-recht="team.indeling.beheren">
       <h2 id="indelingkop">Ploegen voor volgend seizoen</h2>
       <p class="klein">Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.</p>
       <div id="indelingmelding" class="melding" hidden></div>
@@ -504,6 +584,7 @@
         </div>
         <div id="indsamen" class="indsamen" hidden><label><span id="indsamentekst"></span> <select id="indsamenploeg"></select></label> <button type="button" class="stil" id="indsamenknop">Zetten</button></div>
         <div id="indelinglijst"></div>
+      </div>
       </div>
     </section>
 
@@ -850,8 +931,7 @@
     </section>
 
     <!-- Beheer -->
-    <section id="tab-configuratie" translate="no" aria-label="Configuratie" hidden>
-      <h2 class="beheerkop" data-recht="instellingen.wijzigen systeem.beheren">Club</h2>
+    <section id="tab-configuratie" translate="no" aria-label="Club" hidden>
       <details data-recht="instellingen.wijzigen">
         <summary>Instellingen</summary>
         <!-- Gevuld door instellingen.js, met de namen uit de backend -->
@@ -872,12 +952,6 @@
         <div id="brandingvoorstel" class="melding" hidden></div>
       </details>
 
-      <details data-recht="systeem.beheren" id="seizoenblok">
-        <summary>Nieuw seizoen</summary>
-        <div id="seizoenlijf"></div>
-        <div id="seizoenmelding" class="melding" role="status" hidden></div>
-      </details>
-
       <!-- De kalender op de clubwebsite (C17, 0.88.0) -->
       <details id="website" data-recht="systeem.beheren">
         <summary>Clubwebsite</summary>
@@ -889,7 +963,6 @@
         <div id="websitemelding" class="melding" role="status" hidden></div>
       </details>
 
-      <h2 class="beheerkop" data-recht="systeem.beheren">Privacy en documenten</h2>
       <details data-recht="systeem.beheren">
         <summary>Privacyverklaring</summary>
         <p id="privacystand"></p>
@@ -926,46 +999,10 @@
         </form>
         <div id="clubcontactmelding" class="melding" role="status" hidden></div>
       </details>
+    </section>
 
-      <h2 class="beheerkop" data-recht="officials.beheren">Officials</h2>
-      <details data-recht="officials.beheren">
-        <summary>Regio</summary>
-        <p class="klein">
-          Clubs waarvan je wil zien welke wedstrijden krap zitten (nul of één scheidsrechter), ook al
-          doet de app zelf niets voor die club. Verschijnt in het tabblad Regio.
-        </p>
-        <label class="veld"><span>Club-GUID</span><input type="text" id="volgclubguid" placeholder="bv. BVBL1053"></label>
-        <form>
-          <button type="button" id="volgclubtoevoegen">Toevoegen</button>
-          <button type="button" class="stil" id="volgclubsync">Nu synchroniseren</button>
-          <button type="button" class="stil" id="volgclubwis">Wedstrijdenlijst leegmaken</button>
-        </form>
-        <div id="volgclubmelding"></div>
-        <div id="volgclublijst"></div>
-      </details>
-
-      <details data-recht="officials.beheren">
-        <summary>Forfait</summary>
-        <p class="klein">
-          Wat er gebeurt met een eigen aanduiding als de bond een forfait meldt. Een forfait dat pas op
-          de wedstrijddag zelf of achteraf bekend wordt, wordt nooit automatisch vrijgegeven: de
-          official kan al naar de wedstrijd gekomen zijn.
-        </p>
-        <label class="veld"><span>Bij een forfait</span>
-          <select id="instforfait"><option value="vrijgeven">Automatisch vrijgeven</option><option value="melden">Enkel de beheerders verwittigen</option></select>
-        </label>
-      </details>
-
-      <details data-recht="officials.beheren">
-        <summary>Extern lezen</summary>
-        <p class="klein">Welke namen de externe API en de agendafeed tonen.</p>
-        <label class="veld"><span>Namen</span>
-          <select id="instextern"><option value="initialen">Enkel initialen</option><option value="volledig">Volledige namen</option></select>
-        </label>
-        <div id="officialsinstmelding"></div>
-      </details>
-
-      <h2 class="beheerkop" data-recht="techniek.beheren personen.beheren persoonsgegevens.backup systeem.beheren">Techniek</h2>
+    <!-- Techniek (S111, 0.104.0): wat de app draaiende houdt, los van wat de club zelf kiest. -->
+    <section id="tab-techniek" translate="no" aria-label="Techniek" hidden>
       <!-- Wat gebruikt deze club? (0.84.0); gevuld door modules.js -->
       <details data-recht="techniek.beheren">
         <summary>Modules</summary>
@@ -974,13 +1011,10 @@
         <div id="modulesmelding" class="melding" role="status" hidden></div>
       </details>
 
-      <!-- De platformbeheerder laten meekijken (0.86.0); gevuld door meekijken.js, en enkel als er een platform is -->
-      <details id="meekijkblok" data-recht="personen.beheren" hidden>
-        <summary>Platformbeheerder laten meekijken</summary>
-        <p class="klein">Wie het platform beheert, ziet geen leden van de club. Vraag je hulp, dan kan je die tijdelijk laten meekijken: diegene ziet dan wat jij ziet, ook gegevens van leden, maar kan niets wijzigen en geen ledenlijst downloaden. Het staat in het logboek en stopt vanzelf.</p>
-        <p id="meekijkstand"></p>
-        <form id="meekijkform"></form>
-        <div id="meekijkmelding" class="melding" role="status" hidden></div>
+      <!-- De daggrens van de mails (0.69.0) -->
+      <details data-recht="techniek.beheren" id="mailsblok">
+        <summary>Mails</summary>
+        <div id="mailslijf"></div>
       </details>
 
       <details data-recht="techniek.beheren persoonsgegevens.backup">
@@ -1038,6 +1072,39 @@
         <div id="backupterugmelding" class="melding" role="status" hidden></div>
       </details>
 
+      <!-- Wat er over de app zelf doorgegeven werd (S37, 0.89.0) -->
+      <details data-recht="techniek.beheren" id="appmeldingenblok">
+        <summary>Meldingen over de app</summary>
+        <p class="klein">Problemen en ideeën over de app zelf. Van wie ze komen, staat er niet bij. Een antwoord krijgt de melder als bericht.</p>
+        <div id="appmeldingenmelding" class="melding" role="status" hidden></div>
+        <label class="veld"><span>Toon</span> <select id="appmeldingenfilter"><option value="open">Nog open</option><option value="alles">Alles</option></select></label>
+        <div id="appmeldingenlijf"></div>
+      </details>
+
+      <details data-recht="systeem.beheren">
+      <summary>Gegevens van de bond bekijken</summary>
+      <p class="klein">
+        Laat leeg voor de ploegenlijst van de club, of vul een ploeg-GUID in zoals
+        <code>BVBL1125J16&nbsp;&nbsp;2</code> — met twee spaties. Het volledige antwoord bevat
+        namen en geboortedata; het wordt apart gelogd.
+      </p>
+      <form>
+        <input type="text" id="diagnoseteam" placeholder="ploeg-GUID (optioneel)" aria-label="Ploeg-GUID">
+        <button type="button" id="diagnoseknop">Ophalen</button>
+        <button type="button" class="stil" id="diagnoseruw">Volledig antwoord</button>
+      </form>
+      <pre id="diagnoseuitvoer" hidden></pre>
+      </details>
+
+      <!-- De platformbeheerder laten meekijken (0.86.0); gevuld door meekijken.js, en enkel als er een platform is -->
+      <details id="meekijkblok" data-recht="personen.beheren" hidden>
+        <summary>Platformbeheerder laten meekijken</summary>
+        <p class="klein">Wie het platform beheert, ziet geen leden van de club. Vraag je hulp, dan kan je die tijdelijk laten meekijken: diegene ziet dan wat jij ziet, ook gegevens van leden, maar kan niets wijzigen en geen ledenlijst downloaden. Het staat in het logboek en stopt vanzelf.</p>
+        <p id="meekijkstand"></p>
+        <form id="meekijkform"></form>
+        <div id="meekijkmelding" class="melding" role="status" hidden></div>
+      </details>
+
       <!-- Voor de club begint (S85, 0.99.0); gevuld door testgegevens.js -->
       <details id="testblok" data-recht="systeem.beheren">
         <summary>Testgegevens wissen</summary>
@@ -1048,7 +1115,8 @@
     </section>
 
     <!-- Trainingen plannen (S96, 0.101.0) -->
-    <section id="tab-planning" translate="no" aria-label="Trainingen plannen" hidden>
+    <section id="tab-planning" translate="no" aria-label="Trainingen" hidden>
+      <div id="planner">
       <div class="planseizoenen" id="planseizoenen" role="group" aria-label="Welk seizoen plan je?"></div>
       <div id="planmelding" class="melding" role="status" hidden></div>
       <div id="planbalk" class="planbalk"></div>
@@ -1083,9 +1151,86 @@
           </div>
         </div>
       </div>
+      </div>
+
+      <!-- Wat bepaalt welke trainingen er zijn, staat bij het raster (S111, 0.104.0). -->
+      <!-- Vanaf welke dag elke ploeg traint (0.87.0) -->
+      <details data-recht="trainingen.plannen">
+        <summary>Begin van de trainingen</summary>
+        <p class="klein">Vanaf welke dag elke ploeg dit seizoen traint. Trainingen voor die dag verdwijnen; schuif je de dag naar voren, dan komen ze erbij.</p>
+        <p class="klein" id="startleeg" hidden>De club volgt nog geen ploegen. Kies ze bij Ploegen.</p>
+        <div id="startblok">
+          <form>
+            <label class="veld">Voor alle ploegen <input type="date" id="startalle"></label>
+            <button type="button" class="stil" id="startinvullen">Overal invullen</button>
+          </form>
+          <table class="stapel">
+            <thead><tr><th>Ploeg</th><th>Eerste dag</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
+            <tbody id="startlijf"></tbody>
+          </table>
+          <form><button type="button" id="startbewaren">Nakijken en bewaren</button></form>
+        </div>
+        <div id="startmelding" class="melding" role="status" hidden></div>
+      </details>
+
+      <details data-recht="trainingen.plannen">
+        <summary>Schoolvakanties en examens</summary>
+        <table>
+          <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
+          <tbody id="periodeslijf"></tbody>
+        </table>
+        <form>
+          <button type="button" id="vakantiesync">Vakanties ophalen bij OpenHolidays</button>
+          <button type="button" class="stil" id="feestdagensync">Feestdagen ophalen bij OpenHolidays</button>
+        </form>
+        <div id="periodesplan" class="melding" hidden></div>
+      </details>
+
+      <details data-recht="trainingen.plannen">
+        <summary>Handmatig een periode toevoegen</summary>
+        <p class="klein">
+          Voor examenperiodes, of een correctie op een opgehaalde vakantie. Vakanties komen
+          automatisch binnen via de knop hierboven; examens moet je hier zelf ingeven.
+        </p>
+        <form>
+          <input type="text" id="periodenaam" placeholder="naam, bv. Examens januari" aria-label="Naam van de periode">
+          <label class="veld">Van <input type="date" id="periodevan"></label>
+          <label class="veld">Tot <input type="date" id="periodetot"></label>
+        </form>
+        <form>
+          <select id="periodesoort" aria-label="Soort periode">
+            <option value="vakantie">vakantie</option>
+            <option value="examens">examens</option>
+            <option value="feestdag">feestdag</option>
+          </select>
+          <select id="periodedoelgroep" aria-label="Voor wie">
+            <option value="iedereen">iedereen</option>
+            <option value="secundair">secundair</option>
+            <option value="hoger">hoger onderwijs</option>
+          </select>
+          <button type="button" id="periodemaken">Toevoegen</button>
+        </form>
+      </details>
+
+      <details data-recht="trainingen.plannen">
+        <summary>Trainingsuren-sjabloon</summary>
+        <p class="klein">
+          Eén rij per team per tijdslot: team_naam, zaal, weekdag, begin, einde, seizoen, en
+          optioneel van/tot. Een team dat de bond nog niet kent (bijvoorbeeld een recreatieve
+          reeks) wordt gerapporteerd en overgeslagen, niet als fout behandeld.
+        </p>
+        <form>
+          <button type="button" class="stil" id="reeksensjabloondownload">Sjabloon downloaden</button>
+        </form>
+        <form>
+          <input type="file" id="reeksensjabloonbestand" aria-label="Bestand met trainingsreeksen" accept=".csv,text/csv">
+          <button type="button" id="reeksensjabloonupload">Inlezen</button>
+        </form>
+        <div id="reeksensjabloonplan" class="melding" hidden></div>
+      </details>
     </section>
 
-    <section id="tab-zaalbeheer" translate="no" aria-label="Zaalbeheer" hidden>
+    <section id="tab-zaalbeheer" translate="no" aria-label="Zalen" hidden>
       <h2 class="beheerkop" data-recht="zalen.beheren">Zalen en uren <span class="klein" data-seizoennaam></span></h2>
       <details open data-recht="zalen.beheren">
         <summary>Zalen</summary>
@@ -1159,84 +1304,6 @@
           <button type="button" id="zaalsjabloonupload">Inlezen</button>
         </form>
         <div id="zaalsjabloonplan" class="melding" hidden></div>
-      </details>
-
-      <h2 class="beheerkop" data-recht="trainingen.plannen">Trainingen <span class="klein" data-seizoennaam></span></h2>
-      <p class="klein" data-recht="trainingen.plannen">Welke ploeg wanneer in welke zaal traint, sleep je op een raster bij <b>Trainingen plannen</b>.</p>
-      <!-- Vanaf welke dag elke ploeg traint (0.87.0) -->
-      <details data-recht="trainingen.plannen">
-        <summary>Begin van de trainingen</summary>
-        <p class="klein">Vanaf welke dag elke ploeg dit seizoen traint. Trainingen voor die dag verdwijnen; schuif je de dag naar voren, dan komen ze erbij.</p>
-        <p class="klein" id="startleeg" hidden>De club volgt nog geen ploegen. Kies ze bij Ploegen.</p>
-        <div id="startblok">
-          <form>
-            <label class="veld">Voor alle ploegen <input type="date" id="startalle"></label>
-            <button type="button" class="stil" id="startinvullen">Overal invullen</button>
-          </form>
-          <table class="stapel">
-            <thead><tr><th>Ploeg</th><th>Eerste dag</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
-            <tbody id="startlijf"></tbody>
-          </table>
-          <form><button type="button" id="startbewaren">Nakijken en bewaren</button></form>
-        </div>
-        <div id="startmelding" class="melding" role="status" hidden></div>
-      </details>
-
-      <details data-recht="trainingen.plannen">
-        <summary>Trainingsuren-sjabloon</summary>
-        <p class="klein">
-          Eén rij per team per tijdslot: team_naam, zaal, weekdag, begin, einde, seizoen, en
-          optioneel van/tot. Een team dat de bond nog niet kent (bijvoorbeeld een recreatieve
-          reeks) wordt gerapporteerd en overgeslagen, niet als fout behandeld.
-        </p>
-        <form>
-          <button type="button" class="stil" id="reeksensjabloondownload">Sjabloon downloaden</button>
-        </form>
-        <form>
-          <input type="file" id="reeksensjabloonbestand" aria-label="Bestand met trainingsreeksen" accept=".csv,text/csv">
-          <button type="button" id="reeksensjabloonupload">Inlezen</button>
-        </form>
-        <div id="reeksensjabloonplan" class="melding" hidden></div>
-      </details>
-
-      <h2 class="beheerkop" data-recht="trainingen.plannen">Vakanties en examens</h2>
-      <details open data-recht="trainingen.plannen">
-        <summary>Schoolvakanties en examens</summary>
-        <table>
-          <thead><tr><th>Naam</th><th>Periode</th><th>Soort</th><th>Doelgroep</th><th>Bron</th><th><span class="alleen-lezer">Knoppen</span></th></tr></thead>
-          <tbody id="periodeslijf"></tbody>
-        </table>
-        <form>
-          <button type="button" id="vakantiesync">Vakanties ophalen bij OpenHolidays</button>
-          <button type="button" class="stil" id="feestdagensync">Feestdagen ophalen bij OpenHolidays</button>
-        </form>
-        <div id="periodesplan" class="melding" hidden></div>
-      </details>
-
-      <details data-recht="trainingen.plannen">
-        <summary>Handmatig een periode toevoegen</summary>
-        <p class="klein">
-          Voor examenperiodes, of een correctie op een opgehaalde vakantie. Vakanties komen
-          automatisch binnen via de knop hierboven; examens moet je hier zelf ingeven.
-        </p>
-        <form>
-          <input type="text" id="periodenaam" placeholder="naam, bv. Examens januari" aria-label="Naam van de periode">
-          <label class="veld">Van <input type="date" id="periodevan"></label>
-          <label class="veld">Tot <input type="date" id="periodetot"></label>
-        </form>
-        <form>
-          <select id="periodesoort" aria-label="Soort periode">
-            <option value="vakantie">vakantie</option>
-            <option value="examens">examens</option>
-            <option value="feestdag">feestdag</option>
-          </select>
-          <select id="periodedoelgroep" aria-label="Voor wie">
-            <option value="iedereen">iedereen</option>
-            <option value="secundair">secundair</option>
-            <option value="hoger">hoger onderwijs</option>
-          </select>
-          <button type="button" id="periodemaken">Toevoegen</button>
-        </form>
       </details>
 
       <h2 class="beheerkop" data-recht="zalen.beheren">Uitwedstrijden</h2>
@@ -1322,24 +1389,9 @@
         <div id="welkomplan" class="melding" hidden></div>
       </details>
 
-      <!-- Wat er over de app zelf doorgegeven werd (S37, 0.89.0) -->
-      <details data-recht="techniek.beheren" id="appmeldingenblok">
-        <summary>Meldingen over de app</summary>
-        <p class="klein">Problemen en ideeën over de app zelf. Van wie ze komen, staat er niet bij. Een antwoord krijgt de melder als bericht.</p>
-        <div id="appmeldingenmelding" class="melding" role="status" hidden></div>
-        <label class="veld"><span>Toon</span> <select id="appmeldingenfilter"><option value="open">Nog open</option><option value="alles">Alles</option></select></label>
-        <div id="appmeldingenlijf"></div>
-      </details>
-
-      <!-- De daggrens van de mails (0.69.0) -->
-      <details data-recht="techniek.beheren" id="mailsblok">
-        <summary>Mails</summary>
-        <div id="mailslijf"></div>
-      </details>
     </section>
 
     <section id="tab-wedstrijdbeheer" translate="no" aria-label="Wedstrijden" hidden>
-      <h2 class="beheerkop" data-recht="wedstrijden.beheren systeem.beheren officials.beheren trainingen.plannen">Wedstrijden en activiteiten</h2>
       <details data-recht="wedstrijden.beheren">
         <summary>Eigen wedstrijden</summary>
         <p class="klein">
@@ -1401,53 +1453,6 @@
         <div id="clubactlijst"></div>
       </details>
 
-      <h2 class="beheerkop" data-recht="officials.beheren systeem.beheren">Van de bond</h2>
-      <details data-recht="officials.beheren">
-        <summary>Woensdaglijst van de bond</summary>
-        <p class="klein">
-          De lijsten die de laatste weken binnenkwamen. Staat er niets, dan bereikt de mail van de
-          bond de app niet. <a href="https://github.com/jurgenvang/TeamAssist#de-woensdaglijst-van-de-bond-sinds-0340" target="_blank" rel="noopener">Zo stel je dat in</a>
-        </p>
-        <div id="woensdaglijststatus"></div>
-      </details>
-
-      <details data-recht="officials.beheren">
-        <summary>Synchronisatie van de officials</summary>
-        <p class="klein">
-          Haalt de thuiswedstrijden bij de bond op, met de scheidsrechters en forfaits. Gebeurt vanzelf
-          vier keer per dag; hier eerst zien wat er zou veranderen, dan uitvoeren.
-        </p>
-        <form><button type="button" class="stil" id="officialssyncproef">Bekijk wat er zou veranderen</button></form>
-        <div id="officialssyncmelding"></div>
-      </details>
-
-      <details data-recht="officials.beheren">
-        <summary>Aanduidingen van de bond</summary>
-        <p class="klein">
-          Wedstrijden waarvoor Basketbal Vlaanderen onze officials aanduidt, bij eender welke club.
-          Elke nacht kijkt de app alle clubs na. De knop haalt nu de volgende 45 op.
-        </p>
-        <p id="bondstatus" class="klein"></p>
-        <form><button type="button" class="stil" id="bondsync">Nu ophalen</button></form>
-        <div id="bondmelding"></div>
-        <p class="klein">Vindt de app iemand niet, zet dan hier de naam zoals de bond ze schrijft.</p>
-        <div id="bondofficials"></div>
-      </details>
-
-      <details data-recht="systeem.beheren">
-      <summary>Gegevens van de bond bekijken</summary>
-      <p class="klein">
-        Laat leeg voor de ploegenlijst van de club, of vul een ploeg-GUID in zoals
-        <code>BVBL1125J16&nbsp;&nbsp;2</code> — met twee spaties. Het volledige antwoord bevat
-        namen en geboortedata; het wordt apart gelogd.
-      </p>
-      <form>
-        <input type="text" id="diagnoseteam" placeholder="ploeg-GUID (optioneel)" aria-label="Ploeg-GUID">
-        <button type="button" id="diagnoseknop">Ophalen</button>
-        <button type="button" class="stil" id="diagnoseruw">Volledig antwoord</button>
-      </form>
-      <pre id="diagnoseuitvoer" hidden></pre>
-      </details>
     </section>
 
     <!-- Kijken als …, bereikbaar via het naammenu. Enkel daar

@@ -13,7 +13,7 @@ export function aandacht(c) {
   if (c.ontbreekt) uit.push(`Ontbreekt: ${c.ontbreekt.slice(0, 5).join(', ')}${c.ontbreekt.length > 5 ? ` en ${c.ontbreekt.length - 5} meer` : ''}. Voer de SQL uit in de databank van deze club.`);
   if (c.mis) return uit;
   if (c.stil) uit.push('De automatische taken lopen niet. Kijk het uurwerk van deze club na.');
-  if (c.adres_onbekend) uit.push('Het adres in de mails hoort niet bij deze club. Zet het goed bij Configuratie, Instellingen.');
+  if (c.adres_onbekend) uit.push('Het adres in de mails hoort niet bij deze club. Zet het goed bij Club, Instellingen.');
   if (c.mislukt.length) uit.push(`Laatste keer mislukt: ${c.mislukt.join(', ')}.`);
   return uit;
 }

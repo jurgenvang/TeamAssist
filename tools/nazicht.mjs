@@ -511,12 +511,18 @@ const groepVan = {};
 const groepen = !(await p.isVisible('#navigatie')) ? [] : await p.$$eval('#navigatie button', (x) => x.map((y) => y.dataset.groep));
 for (const g of groepen) {
   await p.click(`#navigatie [data-groep="${g}"]`); await p.waitForTimeout(150);
-  let ids = await p.$$eval('#subnavigatie [data-tab]', (x) => x.map((y) => y.dataset.tab));
+  // Met thema's (S111) toont de rij er één tegelijk; de keuzelijst kent ze allemaal, ook op een computer.
+  let ids = await p.$$eval('#subnavigatie select option', (x) => x.map((y) => y.value));
+  if (!ids.length) ids = await p.$$eval('#subnavigatie [data-tab]', (x) => x.map((y) => y.dataset.tab));
   if (!ids.length) ids = [await p.evaluate(() => [...document.querySelectorAll('section[id^=tab-]')].find((x) => !x.hidden).id.slice(4))];
   for (const id of ids) { tabs.push(id); groepVan[id] = g; }
 }
 const naarTab = async (t) => {
   await p.click(`#navigatie [data-groep="${groepVan[t]}"]`);
+  for (const thema of await p.$$eval('#subnavigatie [data-thema]', (x) => x.map((y) => y.dataset.thema))) {
+    if (await p.$(`#subnavigatie [data-tab="${t}"]`) || !(await p.isVisible('#subnavigatie [data-thema]'))) break;
+    await p.click(`#subnavigatie [data-thema="${thema}"]`);
+  }
   if (await p.isVisible(`#subnavigatie [data-tab="${t}"]`)) await p.click(`#subnavigatie [data-tab="${t}"]`);
   // Veel schermen op een telefoon: een keuzelijst (S73).
   else if (await p.isVisible('#subnavigatie select')) await p.selectOption('#subnavigatie select', t);
@@ -767,7 +773,7 @@ for (const t of tabs) {
     console.log(`    ${await p.$eval('#zonderploegmelding', (x) => x.innerText)} — nog ${(await p.$$('#zonderploeglijst li')).length}`);
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
-  if (await p.isVisible('#startlijf') || (t === 'zaalbeheer' && await p.$('#startlijf tr'))) {
+  if (await p.isVisible('#startlijf') || (t === 'planning' && await p.$('#startlijf tr'))) {
     // Vanaf welke dag elke ploeg traint (0.87.0).
     await p.evaluate(() => { document.querySelector('#startlijf').closest('details').open = true; });
     if (await p.isVisible('#startbewaren')) {
@@ -780,7 +786,7 @@ for (const t of tabs) {
       console.log(`  trainingsstart: ${(await p.$eval('#startmelding', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 300)}`);
     }
   }
-  if (t === 'configuratie' && await p.isVisible('#moduleslijst')) {
+  if (t === 'techniek' && await p.isVisible('#moduleslijst')) {
     // Een module uit en weer aan (0.84.0), en wat de vraag zegt.
     p.removeAllListeners('dialog'); p.on('dialog', (d) => { console.log(`    vraag: ${d.message()}`); d.accept(); });
     const zet = async (code) => { await p.click(`#moduleslijst [data-module=${code}]`); await p.waitForTimeout(300); console.log(`  modules: ${await p.$eval('#modulesmelding', (x) => x.innerText)}`); };
@@ -792,7 +798,7 @@ for (const t of tabs) {
     } else await p.locator('details:has(> #moduleslijst)').screenshot({ path: `${UIT}/modules.png` });
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
   }
-  if (t === 'configuratie' && await p.isVisible('#seizoenblok')) {
+  if (t === 'indeling' && await p.isVisible('#seizoenblok')) {
     // Nieuw seizoen (0.67.0): eerst zoals het nu is, dan alsof het 1 mei voorbij is.
     const echt = async () => { await p.waitForSelector('#seizoenlijf h3', { state: 'attached' }); await p.$eval('#seizoenblok', (d) => { d.open = true; }); await p.locator('#seizoenblok').scrollIntoViewIfNeeded(); };
     await echt(); await p.locator('#seizoenblok').screenshot({ path: `${UIT}/seizoen.png` });
@@ -801,6 +807,8 @@ for (const t of tabs) {
     await p.evaluate(async () => (await import('/js/schermen/seizoen.js')).laadSeizoen()); await p.waitForSelector('#seizoenstart'); await p.locator('#seizoenblok').screenshot({ path: `${UIT}/seizoen-start.png` });
     await p.evaluate(() => { window.confirm = () => true; }); await p.click('#seizoenstart'); await p.waitForSelector('#seizoenmelding:not([hidden])'); console.log(`    te vroeg: ${await p.$eval('#seizoenmelding', (x) => x.innerText)}`);
     await p.unroute('**/api/admin/seizoen');
+  }
+  if (t === 'configuratie' && await p.isVisible('#clubinfoblok')) {
     // De privacyverklaring (0.65.0): eerst geweigerd, dan ingevuld en gepubliceerd.
     const stand = () => p.$eval('#privacystand', (x) => x.innerText);
     const na = async () => { await p.waitForTimeout(500); return p.$eval('#instellingmelding', (x) => x.innerText); };
@@ -812,6 +820,14 @@ for (const t of tabs) {
     const q = await b.newPage({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' }); await q.goto(new URL('/privacy.html', p.url()).href); await q.waitForSelector('#privacytekst h2');
     await q.screenshot({ path: `${UIT}/privacy.png`, fullPage: true });
     console.log(`    pagina: ${(await q.$$('h2')).length} delen, breder dan het scherm: ${await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`); await q.close();
+    const [dagKeuze, maandKeuze] = await p.$$('[data-dagmaand] select');
+    await maandKeuze.selectOption('02'); await dagKeuze.selectOption('30'); await p.waitForTimeout(300);
+    console.log(`  opkuisdag 30 februari: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
+    await maandKeuze.selectOption('09'); await p.waitForTimeout(300);
+    console.log(`    30 september: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
+    await p.locator('[data-dagmaand]').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/opkuisdag.png` });
+  }
+  if (t === 'techniek' && await p.isVisible('#testblok')) {
     // De backup (0.64.0): downloaden, iets wijzigen, terugzetten.
     const melding = async (id, tot) => { await p.waitForFunction(([i, m]) => new RegExp(m).test(document.getElementById(i).innerText), [id, tot], { timeout: 20000 }); return p.$eval(`#${id}`, (x) => x.innerText); };
     const neem = async (knop) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(knop)]); const pad = `${UIT}/${d.suggestedFilename()}`; await d.saveAs(pad); return pad; };
@@ -844,12 +860,6 @@ for (const t of tabs) {
       await p.click('#backupterug'); console.log(`    ${await melding('backupterugmelding', 'Klaar|lukte niet')}`);
     }
     p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
-    const [dagKeuze, maandKeuze] = await p.$$('[data-dagmaand] select');
-    await maandKeuze.selectOption('02'); await dagKeuze.selectOption('30'); await p.waitForTimeout(300);
-    console.log(`  opkuisdag 30 februari: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
-    await maandKeuze.selectOption('09'); await p.waitForTimeout(300);
-    console.log(`    30 september: ${await p.$eval('#instellingmelding', (x) => x.innerText)}`);
-    await p.locator('[data-dagmaand]').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${UIT}/opkuisdag.png` });
   }
   if (t === 'ploegen') {
     for (const k of await p.$$('#ploegenlijf button[data-toon]')) {
@@ -920,7 +930,8 @@ for (const t of tabs) {
     console.log(`    lidgeld: ${await p.$$eval('.lidgeldrij', (x) => x.length)} leden, code ${await p.$$eval('#tab-lidgeld svg.qr', (x) => x.length)}`);
   }
   if (t === 'wedstrijdbeheer') await eigenWedstrijden();
-  if (t === 'berichtenbeheer') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
+  if (t === 'techniek') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); }
+  if (t === 'berichtenbeheer') { if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');

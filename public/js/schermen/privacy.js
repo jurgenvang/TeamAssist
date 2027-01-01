@@ -1,4 +1,4 @@
-// Beheer → Configuratie → Privacyverklaring (0.65.0): het ontwerp nalezen en
+// Beheer → Club → Privacyverklaring (0.65.0): het ontwerp nalezen en
 // doorsturen. Invullen en publiceren gebeurt bij Instellingen.
 
 import { api } from '../api.js';

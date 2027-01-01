@@ -1,8 +1,7 @@
 // De beheerdelen van de module Officials (0.41.0, I1 fase 4d, uit YOAssist).
 //
-// Ze staan in de panelen Wedstrijden en Configuratie, zoals in YOAssist,
-// en zijn er ook voor een YOADM die de rest van die panelen niet ziet
-// (data-recht in index.html, app.js). Elke route vraagt zelf officials.beheren.
+// Sinds 0.104.0 (S111) samen in één scherm bij YO, Instellingen; tot dan stonden ze
+// verspreid over Wedstrijden en Configuratie. Elke route vraagt zelf officials.beheren.
 //
 // Alles wat iets wijzigt of wist, toont eerst wat er zou gebeuren.
 
@@ -20,7 +19,7 @@ const LIJST_STATUS = {
   dubbel: 'dubbel: dezelfde lijst kwam al binnen',
 };
 
-// --- Beheer, Wedstrijden ---------------------------------------------------------
+// --- Woensdaglijst, synchronisatie en de bond ---------------------------------------------------------
 
 async function laadWoensdaglijst() {
   const doel = el('woensdaglijststatus');
@@ -129,7 +128,7 @@ export async function laadDagelijksOfficials() {
   await Promise.all([laadWoensdaglijst(), laadBond()]);
 }
 
-// --- Configuratie ----------------------------------------------------------------
+// --- Regio, forfait en extern lezen ----------------------------------------------------------------
 
 async function laadVolgClubs() {
   const uit = await api('/api/admin/officials/volg-clubs');

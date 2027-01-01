@@ -2,7 +2,7 @@
 //
 // Voor dit seizoen bewaart het ontwerp enkel wat anders is dan nu: `weg` zijn vaste trainingen die
 // stoppen, `trainingen` zijn nieuwe of verplaatste (`reeks_id`). Verandert er intussen iets bij
-// Zaalbeheer of bij een ploeg, dan staat dat er dus gewoon in.
+// Zalen of bij een ploeg, dan staat dat er dus gewoon in.
 //
 // Volgend seizoen bestaat nog niet in de databank. Het vertrekt van de zaaluren en de trainingen
 // van nu (vraag van Jurgen), en houdt die dan zelf bij, met wat elke ploeg nodig heeft.
@@ -203,7 +203,7 @@ function haalWeg(plan, toestand, { training }) {
 
 /** De zaaluren van volgend seizoen: enkel in het ontwerp, want dat seizoen bestaat nog niet. */
 function zetBlok(plan, toestand, { blok = {} }) {
-  if (!toestand.volgend) stop('de zaaluren van dit seizoen wijzig je bij Zaalbeheer');
+  if (!toestand.volgend) stop('de zaaluren van dit seizoen wijzig je bij Zalen');
   const { id = null, zaal_id: zaal, weekdag, begin, einde, weg = false } = blok;
   const oud = id === null ? null : plan.blokken.find((b) => b.id === id);
   if (id !== null && !oud) stop('dat blok bestaat niet meer', 404);

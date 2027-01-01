@@ -208,7 +208,7 @@ test('twee keer testen geeft twee keer een ander uur', () => {
 
 test('geen testadres: de melding zegt waar het moet', () => {
   const { tekst, fout } = testberichtTekst({ modus: 'omleiden', mail: 'geen omleidadres', push: { verstuurd: 0, verlopen: 0, toestellen: 0 } });
-  assert.match(tekst, /Beheer, Configuratie, Instellingen: Testadres/);
+  assert.match(tekst, /Beheer, Club, Instellingen: Testadres/);
   assert.equal(fout, true);
 });
 

@@ -22,7 +22,7 @@ function nieuwId() {
  * op dezelfde weekdag, die het blok overlapt. Niet enkel bij hetzelfde uur:
  * binnen zijn blok mag een coach het uur verfijnen (U2) — een training van
  * 18u30 tot 19u45 in een blok van 18 tot 20 uur gebruikt dat blok.
- * Eén plaats voor de regel, zodat de blokjes bij Zaalbeheer en
+ * Eén plaats voor de regel, zodat de blokjes bij Zalen en
  * /api/admin/zalen/vrij hetzelfde zeggen.
  */
 export function reeksenOpBlok(blok, reeksen) {
@@ -63,7 +63,7 @@ export async function zalenTonen(ctx) {
     .prepare(`SELECT * FROM zaal_sluitingen WHERE tot >= date('now') ORDER BY van`)
     .all();
 
-  // Per blok wie erop traint (T18): zo toont Zaalbeheer welke uren nog vrij
+  // Per blok wie erop traint (T18): zo toont Zalen welke uren nog vrij
   // zijn in de blokjes zelf, zonder tweede lijst ernaast.
   const reeksen = await actieveReeksen(db, seizoen.code);
   const perZaal = new Map();

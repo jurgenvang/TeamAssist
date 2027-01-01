@@ -1,4 +1,4 @@
-// Vergoedingen club (0.40.0, I1 fase 4c, uit YOAssist).
+// Vergoedingen, bij Beheer (0.40.0, I1 fase 4c, uit YOAssist).
 //
 // Een maand afsluiten gaat altijd langs het voorbeeld: eerst zien wat er
 // betaald wordt, per official met de wedstrijden erbij, en pas dan afsluiten.

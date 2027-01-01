@@ -1,5 +1,5 @@
 // De privacyverklaring als HTML (0.65.0): voor de publieke pagina en voor het
-// ontwerp bij Configuratie.
+// ontwerp bij Club.
 
 import { veilig } from './hulp.js';
 

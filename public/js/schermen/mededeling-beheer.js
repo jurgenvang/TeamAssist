@@ -106,7 +106,7 @@ export async function plaatsMededeling() {
   toon(
     'mededelingplan',
     b.omgeleid
-      ? 'Geplaatst. De berichten gingen enkel naar het testadres (Configuratie → Instellingen).'
+      ? 'Geplaatst. De berichten gingen enkel naar het testadres (Club → Instellingen).'
       : `Geplaatst. ${b.verstuurd} verstuurd${b.uitgesteld ? `, ${b.uitgesteld} ${b.uitgesteld === 1 ? 'vertrekt' : 'vertrekken'} later (daggrens van de mails)` : ''}${b.mislukt ? `, ${b.mislukt} mislukt (zie logboek)` : ''}.`,
     Boolean(b.mislukt)
   );

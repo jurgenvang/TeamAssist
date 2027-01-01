@@ -1,4 +1,4 @@
-// De platformbeheerder laten meekijken (0.86.0), bij Configuratie.
+// De platformbeheerder laten meekijken (0.86.0), bij Techniek.
 //
 // Enkel als er een platform is. Hoe lang het mag, kiest de backend; de knoppen volgen.
 

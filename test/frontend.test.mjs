@@ -143,30 +143,47 @@ test('de topbalk toont clubnaam en logo, geen hardcoded clubnaam meer in JS', ()
   assert.ok(html.includes('id="topbalkrollen"'), 'rol(len) hoort onder de naam te staan, zoals bij YOAssist');
 });
 
-test('de beheerschermen: Wedstrijden en Configuratie ook voor wie de officials beheert (0.41.0)', () => {
-  const nav = lees('../public/js/navigatie.js');
-  assert.ok(nav.includes("naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] }"));
-  assert.ok(nav.includes("naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] }"));
-  assert.ok(nav.includes("naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] }"));
-  for (const id of ['berichtenbeheer', 'wedstrijdbeheer', 'configuratie', 'zaalbeheer']) assert.ok(html.includes(`id="tab-${id}"`));
-});
+/** De HTML van één scherm. */
+const schermHtml = (id) => html.slice(html.indexOf(`<section id="tab-${id}"`), html.indexOf('</section>', html.indexOf(`<section id="tab-${id}"`)));
 
-test('zalen, periodes en de sjablonen staan samen onder zaalbeheer, niet meer verspreid', () => {
-  const start = html.indexOf('id="tab-zaalbeheer"');
-  const eind = html.indexOf('id="tab-berichtenbeheer"');
-  assert.ok(start !== -1 && eind !== -1 && start < eind, 'zaalbeheer moet vóór Berichten in de HTML staan');
-  const zaalbeheerBlok = html.slice(start, eind);
-  for (const id of ['zalenlijf', 'sluitingzaal', 'zaalsjabloondownload', 'reeksensjabloondownload', 'periodeslijf', 'periodesoort']) {
-    assert.ok(zaalbeheerBlok.includes(`id="${id}"`), `${id} hoort binnen tab-zaalbeheer te staan`);
+test('elk beheerdeel staat in het scherm waar je het zoekt (S111)', () => {
+  const WAAR = {
+    configuratie: ['instellingenlijf', 'brandingvoorstel', 'website', 'clubinfoblok', 'privacyontwerp'],
+    techniek: ['moduleslijst', 'mailslijf', 'backupdownload', 'appmeldingenlijf', 'diagnoseteam', 'meekijkblok', 'testblok'],
+    yobeheer: ['woensdaglijststatus', 'officialssyncproef', 'bondsync', 'volgclublijst', 'instforfait', 'instextern'],
+    planning: ['planraster', 'startlijf', 'periodeslijf', 'periodesoort', 'reeksensjabloondownload'],
+    zaalbeheer: ['zalenlijf', 'sluitingzaal', 'zaalsjabloondownload', 'reistijddeel', 'zaalweekdeel', 'zaalmaanddeel'],
+    berichtenbeheer: ['clubvragenblok', 'welkomplan'],
+    wedstrijdbeheer: ['eigenformulier', 'thuisdag', 'clubactlijst'],
+    indeling: ['seizoenblok', 'indelinglijst'],
+  };
+  for (const [tab, ids] of Object.entries(WAAR)) for (const id of ids) {
+    assert.ok(schermHtml(tab).includes(`id="${id}"`), `${id} hoort bij ${tab}`);
+    assert.equal(html.split(`id="${id}"`).length, 2, `${id} staat er precies één keer`);
   }
 });
 
-test('Wedstrijden heeft de diagnose van de bond, geen periodes', () => {
-  const start = html.indexOf('id="tab-wedstrijdbeheer"');
-  const eind = html.indexOf('<script', start);
-  const blok = html.slice(start, eind === -1 ? undefined : eind);
-  assert.ok(blok.includes('id="diagnoseteam"'));
-  assert.ok(!blok.includes('id="periodeslijf"'), 'periodes zijn verhuisd naar zaalbeheer');
+test('elk tabblad heeft een scherm, en elk scherm een tabblad', async () => {
+  const { TABBLADEN } = await import('../public/js/navigatie.js');
+  assert.deepEqual([...html.matchAll(/<section id="tab-(\w+)"/g)].map((m) => m[1]).sort(), TABBLADEN.map((t) => t.id).sort());
+});
+
+test('wat bij de verdeling hoort, staat er enkel voor wie verdeelt; een seizoen starten enkel voor de clubbeheerder (S111)', () => {
+  const s = schermHtml('indeling');
+  assert.match(s, /<details data-recht="systeem\.beheren" id="seizoenblok">/);
+  assert.ok(s.indexOf('data-recht="team.indeling.beheren"') < s.indexOf('id="indelingkop"') && s.indexOf('id="seizoenblok"') < s.indexOf('data-recht="team.indeling.beheren"'));
+  const werk = lees('../public/js/werk.js');
+  assert.match(werk, /if \(mag\('team\.indeling\.beheren'\)\) laadIndeling\(\);\s*if \(mag\('systeem\.beheren'\)\) laadSeizoen\(\);/);
+});
+
+test('het raster luistert enkel naar zichzelf, niet naar de vakanties eronder (S111)', () => {
+  const s = schermHtml('planning');
+  assert.ok(s.indexOf('id="planner"') < s.indexOf('id="planraster"'));
+  const na = s.slice(s.indexOf('id="planner"'));
+  // Het vak van het raster is dicht voor het eerste andere deel begint.
+  const tot = na.slice(0, na.indexOf('<summary>Begin van de trainingen'));
+  assert.equal((tot.match(/<div/g) ?? []).length + 1, (tot.match(/<\/div>/g) ?? []).length);
+  assert.doesNotMatch(lees('../public/js/schermen/trainingsplan.js'), /tab-planning/);
 });
 
 test('de huisstijl-fetch loopt via api.js, net als de aanmeldlink', () => {
@@ -358,29 +375,14 @@ test('feestdagen ophalen toont eerst een droogloop', () => {
   assert.ok(bron.match(/synchroniseerFeestdagen[\s\S]*?bevestig\(/));
 });
 
-test('de dichtstbevolkte secties zijn samenvouwbaar met <details>, geen kale <h2>/<h3> meer in die twee tabbladen', () => {
-  const configStart = html.indexOf('id="tab-configuratie"');
-  const configEind = html.indexOf('id="tab-zaalbeheer"');
-  // De kop van het paneel (het scherm zelf) telt niet: het gaat om de secties erin.
-  const zonderKop = (blok) => blok.replace(/<div class="paneel-kop">[\s\S]*?<\/div>/, '');
-  const configBlok = zonderKop(html.slice(configStart, configEind));
-  assert.ok(!configBlok.includes('<h2>'), 'Configuratie hoort geen kale h2 meer te hebben, enkel <summary>');
-  assert.match(configBlok, /<summary>Instellingen<\/summary>/);
-
-  const zaalStart = html.indexOf('id="tab-zaalbeheer"');
-  const zaalEind = html.indexOf('id="tab-berichtenbeheer"');
-  const zaalBlok = zonderKop(html.slice(zaalStart, zaalEind));
-  assert.ok(!zaalBlok.includes('<h2>') && !zaalBlok.includes('<h3>'), 'Zaalbeheer hoort geen kale koppen meer te hebben, enkel tussentitels met een recht');
-  assert.match(zaalBlok, /<summary>Zalen<\/summary>/);
-  assert.match(zaalBlok, /<summary>Schoolvakanties en examens<\/summary>/);
-});
-
-test('Zalen staat open, de rest dicht; Configuratie opent als een lijst van onderwerpen (S73)', () => {
-  const html2 = html;
-  const config = html.slice(html.indexOf('id="tab-configuratie"'), html.indexOf('id="tab-zaalbeheer"'));
-  assert.doesNotMatch(config, /<details open/);
-  assert.match(html2, /<details open data-recht="zalen.beheren">\s*<summary>Zalen<\/summary>/);
-  assert.match(html2, /<details data-recht="zalen.beheren">\s*<summary>Zaaluren-sjabloon<\/summary>/);
+test('de beheerschermen zijn een lijst van onderwerpen: samenvouwbaar, zonder losse koppen (S73, S111)', () => {
+  for (const tab of ['configuratie', 'techniek', 'yobeheer', 'wedstrijdbeheer', 'zaalbeheer']) {
+    assert.ok(!schermHtml(tab).includes('<h2>'), tab);
+    assert.ok((schermHtml(tab).match(/<summary>/g) ?? []).length >= 3, tab);
+  }
+  for (const tab of ['configuratie', 'techniek', 'yobeheer', 'planning']) assert.doesNotMatch(schermHtml(tab), /<details open/, tab);
+  assert.match(schermHtml('zaalbeheer'), /<details open data-recht="zalen.beheren">\s*<summary>Zalen<\/summary>/);
+  assert.match(schermHtml('zaalbeheer'), /<details data-recht="zalen.beheren">\s*<summary>Zaaluren-sjabloon<\/summary>/);
 });
 
 test('het persoonsscherm toont de ploegen van iemand, met een koppel- en ontkoppelmogelijkheid', () => {
@@ -443,9 +445,8 @@ test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wa
 test('Kijken als … staat enkel in het menu als de backend zegt dat het werkt', () => {
   assert.match(app, /toonBeheerInMenu\(rechten, gegevens\.testrol_mogelijk === true\)/);
   assert.match(app, /naammenu-testrol'\)\.hidden = !testrolMogelijk/);
-  // Niet meer bij Configuratie: daar blijft enkel de instelling zelf.
-  const configBlok = html.slice(html.indexOf('id="tab-configuratie"'), html.indexOf('id="tab-zaalbeheer"'));
-  assert.ok(!configBlok.includes('id="testrolrol"'));
+  // Niet bij de instellingen: daar blijft enkel de instelling zelf.
+  for (const tab of ['configuratie', 'techniek']) assert.ok(!schermHtml(tab).includes('id="testrolrol"'));
   assert.ok(html.includes('id="testrolscherm"'));
 });
 

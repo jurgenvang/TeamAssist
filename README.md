@@ -69,7 +69,7 @@ INSERT INTO rollen (persoon_id, rol)
 VALUES ('p-beheerder', 'ADMIN');
 ```
 
-Dit is enkel voor het allereerste seizoen. Elk volgend seizoen start je in de app, bij *Configuratie → Nieuw
+Dit is enkel voor het allereerste seizoen. Elk volgend seizoen start je in de app, bij *Volgend seizoen → Nieuw
 seizoen* (0.67.0).
 
 Waar het bij de rol op aankomt: `team_guid` en `seizoen` blijven leeg. ADMIN
@@ -155,7 +155,7 @@ nieuw binnen; wie al aangemeld is, blijft dat. Dit moet dus in orde zijn vóór 
 1. **Resend**: *Domains → Add domain*, de DNS-records laten zetten, en wachten tot *Verified*.
 2. **Cloudflare** → *Workers & Pages* → de Worker → *Settings → Variables and Secrets → Add*: type
    *Secret*, naam `RESEND_API_KEY`.
-3. **De app** → *Configuratie → Instellingen*: de afzender, als `Naam van de club <adres@domein>`, op dat
+3. **De app** → *Club → Instellingen*: de afzender, als `Naam van de club <adres@domein>`, op dat
    domein. Leeg gebruikt ze `noreply@clubassist.org`.
 4. **Nakijken**: meld je af en weer aan, of vraag een code in een venster dat niets onthoudt.
 
@@ -219,7 +219,7 @@ dan vertrekt hij via Resend.
    van je afzender en laat de DNS-records toevoegen. Wacht tot het domein klaarstaat.
 3. Haal in `wrangler.toml` de `#` weg voor de twee regels van `MAIL`, onderaan, en zet dat
    op `main`.
-4. In de app: *Configuratie → Instellingen → Mails vertrekken via*: kies Cloudflare. Stuur
+4. In de app: *Club → Instellingen → Mails vertrekken via*: kies Cloudflare. Stuur
    daarna een testbericht vanuit *Mijn voorkeuren*.
 5. Zet *Hoogstens zoveel mails per dag* pas hoger als dat enkele dagen goed gaat. Cloudflare
    heeft een eigen daggrens, die je op hun pagina ziet.
@@ -239,7 +239,7 @@ dertig dagen gaat het weg. Het is versleuteld: de app kan het maken, maar niet l
 3. Haal in `wrangler.toml` de `#` weg voor de regels van `NACHTBACKUP`, onderaan, en zet dat
    op `main`. Doe dit niet vóór stap 2: zonder bucket mislukt elke deploy. Koppel de bucket
    ook niet in het dashboard, want dat verdwijnt bij de volgende deploy.
-4. In de app, met de rol *Volledige backup*: *Configuratie → Backup → Elke nacht een
+4. In de app, met de rol *Volledige backup*: *Techniek → Backup → Elke nacht een
    backup → Sleutelbestand maken*. Bewaar het bestand en het wachtwoord op twee
    verschillende plaatsen, en geef ze ook aan een tweede persoon. **Zonder die twee kan
    niemand een backup nog openen.**
@@ -264,7 +264,7 @@ geplande taken al meer dan twee en een half uur stilliggen. Er staat niets in ov
 
 ### De kalender op de clubwebsite (sinds 0.88.0)
 
-*Configuratie → Instellingen → Kalender voor de clubwebsite* aanzetten, en daarna bij
+*Club → Instellingen → Kalender voor de clubwebsite* aanzetten, en daarna bij
 *Clubwebsite* de code kopiëren en op de website plakken. Alleen `wedstrijden.html` mag in
 een kader op een andere site staan; de rest van de app niet (`public/_headers`).
 
@@ -280,7 +280,7 @@ Enkel nodig als een andere toepassing `GET /api/extern/aanduidingen` leest
 ### De meldingen over de app uitlezen (sinds 0.89.0)
 
 Leden geven via *naammenu → Vraag, probleem of idee* problemen en ideeën over de app
-door. Zonder sleutel zie je ze enkel in de app, bij *Beheer → Berichten → Meldingen over
+door. Zonder sleutel zie je ze enkel in de app, bij *Beheer → Techniek → Meldingen over
 de app*. Met een sleutel kan ook Claude ze lezen, en enkel lezen:
 
 1. Maak een lange, willekeurige sleutel, bijvoorbeeld met een wachtwoordbeheerder (40
@@ -312,7 +312,7 @@ onleesbaar en moet iedereen het zijne opnieuw invullen.
 ### De rijtijd naar een uitwedstrijd (sinds 0.82.0)
 
 Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
-*Zaalbeheer → Rijtijd naar uitwedstrijden*. Met een sleutel zoekt de app ze op:
+*Zalen → Rijtijd naar uitwedstrijden*. Met een sleutel zoekt de app ze op:
 
 1. Maak een gratis account op https://openrouteservice.org en daar een sleutel
    (*API key*) voor het gratis plan. Heb je er al een voor een andere app, dan mag je die ook
@@ -320,9 +320,9 @@ Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
    nieuwe adres `api.heigit.org`; een bestaande sleutel werkt daar gewoon.
 2. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
    Secrets* → *Add*: type *Secret*, naam `REISTIJD_SLEUTEL`, waarde de sleutel.
-3. In de app: *Configuratie → Instellingen → Vertrekplaats voor een
+3. In de app: *Club → Instellingen → Vertrekplaats voor een
    uitwedstrijd*, een volledig adres.
-4. *Zaalbeheer → Rijtijd naar uitwedstrijden → Nu opzoeken*. Daarna doet de app
+4. *Zalen → Rijtijd naar uitwedstrijden → Nu opzoeken*. Daarna doet de app
    het vier keer per dag zelf, een paar zalen per keer.
 
 Naar buiten gaan enkel de vertrekplaats en de adressen van sporthallen, nooit
@@ -413,7 +413,7 @@ Voorbeeld: `leuvenbears.clubassist.org`. Het oude adres blijft werken.
    Add → *Custom domain* → `leuvenbears.clubassist.org`. Wachten tot het
    certificaat *Active* is.
 2. **De app** openen op het nieuwe adres en aanmelden.
-3. **Beheer → Configuratie → Instellingen → Adres van de app**: de knop met het
+3. **Beheer → Club → Instellingen → Adres van de app**: de knop met het
    nieuwe adres. Vanaf dan staat het in elke mail, en toont het oude adres waar
    de app nu is.
 4. Op elk toestel: meldingen uitzetten op het oude adres, de app van het
@@ -470,7 +470,7 @@ de overstap (fase 5), want tot dan komt ze bij YOAssist binnen:
    het logboek bij *mail genegeerd* welk adres het stuurde. Sinds 0.96.0 moet Cloudflare
    bovendien bevestigen dat de mail echt van dat domein komt (DMARC of DKIM). Lukt dat niet, dan
    staat *afzender niet bewezen* in het logboek, met het oordeel van Cloudflare erbij.
-3. Beheer → Configuratie: *Automatische taken voor de officials* aanzetten
+3. Beheer → Club, *Instellingen*: *Automatische taken voor de officials* aanzetten
    (`officials_automatisch`). Zonder lopen de
    woensdagregel om 14 uur, de terugval om 20 uur en de avondcontrole niet.
 
@@ -687,7 +687,7 @@ ziet hij niet.
    alle mails in die databank, en zonder de tabellen vertrekt er geen enkele.
 4. De app openen: onder je naam staat *Platformbeheer* (`/platform.html`, op het adres van elke club).
 
-Meekijken bij een club kan enkel als een clubbeheerder dat toelaat, bij *Configuratie → Platformbeheerder laten meekijken*: één, drie
+Meekijken bij een club kan enkel als een clubbeheerder dat toelaat, bij *Techniek → Platformbeheerder laten meekijken*: één, drie
 of zeven dagen, zonder iets te wijzigen, en het staat in beide logboeken. Ben je zelf lid van die club, dan geldt dat niet: je bent er
 dan wie je bent, met de rollen die je er hebt.
 

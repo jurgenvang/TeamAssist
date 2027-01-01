@@ -1,4 +1,4 @@
-// Het stukje code voor de website van de club (C17, 0.88.0), bij Configuratie.
+// Het stukje code voor de website van de club (C17, 0.88.0), bij Club.
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';

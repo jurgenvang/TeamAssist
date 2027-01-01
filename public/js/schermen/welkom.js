@@ -41,8 +41,8 @@ export function planHtml(b) {
 
 /** Wat er gebeurd is, in één zin. */
 export function uitkomstTekst(b) {
-  if (b.reden === 'modus uit') return { tekst: 'Er is niets verstuurd: berichten gaan nu naar niemand (Beheer → Configuratie → Instellingen).', fout: true };
-  if (b.reden === 'geen omleidadres') return { tekst: 'Er is niets verstuurd: berichten gaan enkel naar het testadres, maar er is er geen ingevuld (Beheer → Configuratie → Instellingen).', fout: true };
+  if (b.reden === 'modus uit') return { tekst: 'Er is niets verstuurd: berichten gaan nu naar niemand (Beheer → Club → Instellingen).', fout: true };
+  if (b.reden === 'geen omleidadres') return { tekst: 'Er is niets verstuurd: berichten gaan enkel naar het testadres, maar er is er geen ingevuld (Beheer → Club → Instellingen).', fout: true };
   if (b.omgeleid) {
     return { tekst: 'Eén voorbeeld ging naar het testadres: berichten gaan nog niet naar de leden zelf. De ontvangers kregen niets, en tellen dus nog mee voor een volgende keer.', fout: false };
   }

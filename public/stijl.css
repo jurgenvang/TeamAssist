@@ -511,6 +511,14 @@ nav button[aria-current='true'] {
   background: transparent; color: var(--inkt); font: inherit; font-size: .84rem; cursor: pointer;
 }
 .subtabs button[aria-current='true'] { background: var(--inkt); border-color: var(--inkt); color: var(--achtergrond); font-weight: 600; }
+/* De thema's van Beheer (S111, 0.104.0): een rij met een streep eronder, zodat ze niet op de schermen zelf lijken. */
+.themas { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; width: 100%; margin: 0 0 .5rem; border-bottom: 1px solid var(--lijn); }
+.subtabs .themas button {
+  margin: 0 0 -1px; padding: .45rem .1rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: none; color: var(--gedempt); font-size: .92rem; font-weight: 600;
+}
+.subtabs .themas button:hover { color: var(--inkt); }
+.subtabs .themas button[aria-current='true'] { border-bottom-color: var(--blauw); background: none; color: var(--inkt); }
 
 @media (max-width: 40rem) {
   nav {
@@ -528,7 +536,7 @@ nav button[aria-current='true'] {
   .subtabs { margin-top: 1rem; gap: .4rem; }
   .subtabs button { min-height: 44px; }
   /* Negen knoppen over drie rijen duwden het scherm zelf uit beeld (S73, 0.97.0). */
-  .subtabs.metkeuze > button { display: none; }
+  .subtabs.metkeuze > button, .subtabs.metkeuze > .themas { display: none; }
   .subtabs .schermkeuze { display: block; position: relative; width: 100%; margin: 0; }
   /* Alleen de naam met een pijltje leek een titel (vraag van Jurgen, 0.98.3): dus wat je ermee doet,
      en een vak in kleur met de pijl. De lijst zelf is die van het toestel. */

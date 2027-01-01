@@ -40,7 +40,7 @@ async function leesToestand(ctx, welk) {
   const seizoen = volgend ? volgendSeizoen(huidig.code) : huidig;
   if (!seizoen) return { fout: fout(409, 'van dit seizoen is het volgende niet af te leiden') };
   if (volgend && (await db.prepare(`SELECT 1 AS ja FROM seizoenen WHERE code = ?`).bind(seizoen.code).first())) {
-    return { fout: fout(409, `seizoen ${seizoen.naam} is al gestart. Zet het aan bij Configuratie, en plan daar verder`) };
+    return { fout: fout(409, `seizoen ${seizoen.naam} is al gestart. Zet het aan bij Volgend seizoen, en plan daar verder`) };
   }
   const vandaag = brusselDatum();
   const [zalen, blokken, reeksen, teams, indeling, bewaard] = await Promise.all([

@@ -37,7 +37,7 @@ export const INSTELBAAR = {
   // Vanaf hier telt de rijtijd naar een uitwedstrijd (0.82.0, src/lib/reistijd.js).
   vertrekplaats: {
     soort: 'tekst', groep: 'Club', naam: 'Vertrekplaats voor een uitwedstrijd',
-    uitleg: 'Het volledige adres van de sporthal of parking, met postcode. Vanaf daar rekent de app de rijtijd. De lijst staat bij Zaalbeheer.',
+    uitleg: 'Het volledige adres van de sporthal of parking, met postcode. Vanaf daar rekent de app de rijtijd. De lijst staat bij Zalen.',
   },
   // De kalender op de website van de club (0.88.0, src/routes/website.js).
   website_kalender: { soort: 'vlag', groep: 'Club', naam: 'Kalender voor de clubwebsite', uitleg: 'Datum, ploegen, zaal en uitslag, zoals bij de bond. Iedereen kan ze dan lezen. Het stukje code voor de website staat bij Clubwebsite.' },

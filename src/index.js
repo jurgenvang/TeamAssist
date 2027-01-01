@@ -517,7 +517,7 @@ export const ROUTES = [
     doe: reeksenTonen,
   },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen', recht: 'trainingen.plannen', doe: reeksAanmaken },
-  // Vanuit Zaalbeheer: een ploeg op een blok, naar een ander of eraf (S38, 0.89.0).
+  // Vanuit Zalen: een ploeg op een blok, naar een ander of eraf (S38, 0.89.0).
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/toekennen', recht: 'trainingen.plannen', doe: reeksToekennen },
   { methode: 'POST', pad: '/api/admin/trainingsreeksen/weghalen', recht: 'trainingen.plannen', doe: reeksWeghalen },
   // Alle trainingen op een raster (S96, 0.101.0).

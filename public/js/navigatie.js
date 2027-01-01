@@ -43,65 +43,67 @@ export const TABBLADEN = [
   // Regio (0.41.0): krappe wedstrijden bij clubs die de club volgt, zoals in
   // YOAssist. Standaard uit, zoals daar: wie de regio opvolgt, zet het zelf aan.
   { id: 'regio', groep: 'fluiten', naam: 'Regio', recht: 'officials.beheren', verbergbaar: true, standaardUit: true },
+  // Alles om de officials in te stellen (S111, 0.104.0): stond verspreid over Configuratie en Wedstrijden.
+  { id: 'yobeheer', groep: 'fluiten', naam: 'Instellingen', recht: 'officials.beheren' },
   // Het scherm van de begeleiding (spelers, wedstrijden, aanwezigheid). Een
   // speler of ouder heeft team.bekijken, maar geen van de routes erachter
   // geeft hem iets: tot 0.46.0 kreeg hij een leeg tabblad.
   { id: 'ploegen', groep: 'ploegen', naam: 'Ploegen', recht: 'team.spelers.bekijken', verbergbaar: true },
   // De ploegen van volgend seizoen (C45, 0.93.0): enkel een paar weken per jaar in gebruik, dus zelf te verbergen.
-  { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: 'team.indeling.beheren', verbergbaar: true },
-  // Beheer: in de volgorde van de delen (`deel`), zodat de knoppen op een computer dezelfde
-  // volgorde hebben als de keuzelijst op een telefoon (0.99.0).
+  // Een nieuw seizoen starten staat er ook: dat blijft nodig als de club zonder ploegwerking werkt.
+  { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: ['team.indeling.beheren', 'systeem.beheren'], verbergbaar: true },
+  // Beheer in vijf thema's (`deel`, S111, 0.104.0): op een computer een rij met thema's en daaronder
+  // enkel de schermen van dat thema, op een telefoon de titels in de keuzelijst. Tot dan stonden er
+  // dertien knoppen door elkaar. De id's bleven wat ze waren.
   // Tot 0.59.0 openden Dagelijks beheer, Vergoedingen, Configuratie en Zaalbeheer als paneel uit het naammenu. Nu er een
   // hoofdtabblad Beheer is, staan ze daar naast Personen en Logboek: al het
   // beheer op één plaats, en het naammenu blijft voor wat van jezelf is. Niet te
   // verbergen: wie ze nodig heeft, vindt ze anders nergens meer.
   //
-  // Zalen, periodes en de sjablonen staan samen onder Zaalbeheer — vakanties,
-  // examens en feestdagen sturen rechtstreeks wat een zaal-gebonden
-  // trainingsreeks genereert. Berichten en Wedstrijden zijn voor wat je vaak even wil
-  // checken (de bond bekijken), Configuratie voor wat zelden wijzigt.
+  // Zalen is wat de club huurt, Trainingen wat ze ermee doet: vakanties, examens en de begindag
+  // bepalen welke trainingen er zijn, en staan dus bij het raster.
   // Wat vraagt aandacht, zoeken en de eerste stappen (S58, S60 en C48, 0.93.0): vooraan, want
   // hier begint wie iets beheert. Wie enkel de vergoedingen of de zalen doet, heeft het niet nodig.
-  { id: 'aandacht', groep: 'beheer', deel: 'Elke dag', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
-  // Wedstrijden en Configuratie: ook voor wie enkel de officials beheert
-  // (0.41.0). Die ziet er enkel de secties van de officials; welke sectie
-  // voor wie is, staat op de sectie zelf (data-recht, app.js).
-  // Tot 0.98.6 samen als Dagelijks beheer: dertien delen door elkaar (S84, 0.99.0).
-  { id: 'berichtenbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Berichten', recht: ['systeem.beheren', 'techniek.beheren', 'personen.beheren'] },
-  { id: 'wedstrijdbeheer', groep: 'beheer', deel: 'Elke dag', naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
+  { id: 'aandacht', groep: 'beheer', deel: 'Opvolging', naam: 'Aandacht', recht: ['systeem.beheren', 'personen.beheren', 'techniek.beheren', 'officials.beheren'] },
+  // Welke sectie voor wie is, staat op de sectie zelf (data-recht, app.js).
+  { id: 'berichtenbeheer', groep: 'beheer', deel: 'Opvolging', naam: 'Berichten', recht: ['systeem.beheren', 'personen.beheren'] },
   // Logboek (0.48.0): in de tabbalk, zoals in YOAssist. Anders dan daar
   // standaard aan: een probleem dat openstaat, moet iemand zien.
-  { id: 'logboek', groep: 'beheer', deel: 'Elke dag', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
-  { id: 'personen', groep: 'beheer', deel: 'Leden', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
+  { id: 'logboek', groep: 'beheer', deel: 'Opvolging', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
+  { id: 'personen', groep: 'beheer', deel: 'Leden en ploegen', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
   // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
-  { id: 'rollen', groep: 'beheer', deel: 'Leden', naam: 'Rollen', recht: 'personen.beheren' },
-  // Vergoedingen club (0.40.0): onder Beheer, zoals in YOAssist — het werk
-  // van één keer per maand. Ook voor FINADM, die verder niets beheert.
-  { id: 'vergoedingen', groep: 'beheer', deel: 'Geld', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
-  // Lidgeld (C64 tot C67, 0.104.0): bedragen, wie betaalde, en het bankbestand.
-  { id: 'lidgeld', groep: 'beheer', deel: 'Geld', naam: 'Lidgeld', recht: 'lidgeld.beheren' },
-  // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
-  { id: 'cijfers', groep: 'beheer', deel: 'Geld', naam: 'Cijfers', recht: 'financieel.bekijken' },
-  { id: 'configuratie', groep: 'beheer', deel: 'Instellen', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },
-  { id: 'zaalbeheer', groep: 'beheer', deel: 'Instellen', naam: 'Zaalbeheer', recht: ['zalen.beheren', 'trainingen.plannen'] },
+  { id: 'rollen', groep: 'beheer', deel: 'Leden en ploegen', naam: 'Rollen', recht: 'personen.beheren' },
+  // Ook voor wie enkel de officials beheert: die zet er een oefenwedstrijd in (0.41.0).
+  { id: 'wedstrijdbeheer', groep: 'beheer', deel: 'Kalender en zalen', naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
   // Welke ploeg wanneer in welke zaal (S96, 0.101.0): een raster heeft de hele breedte nodig.
-  { id: 'planning', groep: 'beheer', deel: 'Instellen', naam: 'Trainingen plannen', recht: 'trainingen.plannen' },
+  { id: 'planning', groep: 'beheer', deel: 'Kalender en zalen', naam: 'Trainingen', recht: 'trainingen.plannen' },
+  { id: 'zaalbeheer', groep: 'beheer', deel: 'Kalender en zalen', naam: 'Zalen', recht: 'zalen.beheren' },
+  // Lidgeld (C64 tot C67, 0.104.0): bedragen, wie betaalde, en het bankbestand.
+  { id: 'lidgeld', groep: 'beheer', deel: 'Financieel', naam: 'Lidgeld', recht: 'lidgeld.beheren' },
+  // Vergoedingen (0.40.0): onder Beheer, zoals in YOAssist — het werk
+  // van één keer per maand. Ook voor FINADM, die verder niets beheert.
+  { id: 'vergoedingen', groep: 'beheer', deel: 'Financieel', naam: 'Vergoedingen', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
+  // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
+  { id: 'cijfers', groep: 'beheer', deel: 'Financieel', naam: 'Cijfers', recht: 'financieel.bekijken' },
+  // Wat de club kiest, en wat de app draaiende houdt (tot 0.103.0 samen als Configuratie).
+  { id: 'configuratie', groep: 'beheer', deel: 'Instellingen', naam: 'Club', recht: ['instellingen.wijzigen', 'systeem.beheren'] },
+  { id: 'techniek', groep: 'beheer', deel: 'Instellingen', naam: 'Techniek', recht: ['techniek.beheren', 'systeem.beheren', 'personen.beheren', 'persoonsgegevens.backup'] },
 ];
-
-// De delen van Beheer, in de volgorde van de keuzelijst.
-const DELEN = ['Elke dag', 'Leden', 'Geld', 'Instellen'];
 
 /**
  * Wie alle ploegen mag openen, vindt ze bij Beheer: zo staat al het werk voor de club samen
  * (Jurgen, 1 januari 2027, S106). Een coach houdt Ploegen als eigen tabblad: dat is zijn
- * dagelijks werk, en hij heeft verder geen Beheer.
+ * dagelijks werk, en hij heeft verder geen Beheer. Volgend seizoen is daar niet te verbergen:
+ * een nieuw seizoen start je daar, en dat moet altijd te vinden zijn.
  */
 function bijBeheer(tabs, rechten) {
   const clubbreed = (t) => t.groep === 'ploegen' && [].concat(t.recht).some((r) => rechten?.[r] === '*');
-  const verhuisd = tabs.filter(clubbreed).map((t) => ({ ...t, groep: 'beheer', deel: 'Leden' }));
+  const verhuisd = tabs.filter(clubbreed).map((t) => ({ ...t, groep: 'beheer', deel: 'Leden en ploegen', verbergbaar: t.id !== 'indeling' }));
   const rest = tabs.filter((t) => !clubbreed(t));
   if (!verhuisd.length) return rest;
-  const plek = rest.findIndex((t) => t.groep === 'beheer' && DELEN.indexOf(t.deel) >= DELEN.indexOf('Leden'));
+  // Na Personen, voor Rollen. Mag iemand die niet zien, dan voor de kalender.
+  const personen = TABBLADEN.findIndex((t) => t.id === 'personen');
+  const plek = rest.findIndex((t) => TABBLADEN.indexOf(t) > personen);
   return plek < 0 ? [...rest, ...verhuisd] : [...rest.slice(0, plek), ...verhuisd, ...rest.slice(plek)];
 }
 
@@ -142,8 +144,20 @@ export function groepenVan(tabs) {
 let huidig = null;
 const laatst = new Map();
 
+// Wat er nu in de tabbalk staat, met alle thema's samen: op een computer toont de rij er maar één.
+let inBeeld = [];
+export const schermenInBeeld = () => inBeeld;
+
+/** Waar een scherm staat, voor wie ernaar verwijst: "Beheer, Club". Enkel de naam als het tabblad maar één scherm heeft. */
+export function plaatsVan(id) {
+  // Ploegen en Volgend seizoen staan voor een clubbeheerder bij Beheer: kijk dus eerst wat er nu staat.
+  const t = [...inBeeld, ...TABBLADEN].find((x) => x.id === id);
+  if (!t) return null;
+  return ['beheer', 'fluiten'].includes(t.groep) ? `${GROEPEN.find((g) => g.id === t.groep).naam}, ${t.naam}` : t.naam;
+}
+
 /** De naam van het scherm dat nu open staat, voor bij een melding over de app (S37). */
-export const huidigScherm = () => TABBLADEN.find((t) => t.id === huidig)?.naam ?? null;
+export const huidigScherm = () => plaatsVan(huidig);
 
 // Meer dan dit past op een telefoon niet op één rij: dan komt er een keuzelijst (S73, 0.97.0).
 const OP_EEN_RIJ = 3;
@@ -158,6 +172,22 @@ export function schermkeuzeHtml(tabs, id) {
     .join('')}</select></label>`;
 }
 
+/** De thema's van een hoofdtabblad. Leeg als er niets te kiezen valt: één thema, of zo weinig schermen dat ze op één rij passen. */
+export function themasVan(tabs) {
+  const delen = [...new Set(tabs.map((t) => t.deel).filter(Boolean))];
+  return tabs.length > OP_EEN_RIJ && delen.length > 1 ? delen : [];
+}
+
+/** Op een computer: een rij met thema's, en daaronder de schermen van het thema waar je bent (S111). */
+export function schermrijHtml(tabs, id) {
+  const themas = themasVan(tabs);
+  const open = tabs.find((t) => t.id === id)?.deel;
+  const rij = themas.length
+    ? `<div class="themas" role="group" aria-label="Thema's">${themas.map((d) => `<button type="button" data-thema="${d}" aria-current="${d === open}">${d}</button>`).join('')}</div>`
+    : '';
+  return rij + tabs.filter((t) => !themas.length || t.deel === open).map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}">${t.naam}</button>`).join('');
+}
+
 /** Hoeveel er op Beheer aandacht vraagt (S58): een getal op de knop van Beheer. */
 let teller = 0;
 const tellerHtml = () => (teller ? `<b class="navteller"><span class="alleen-lezer">: vraagt aandacht: </span>${teller}</b>` : '');
@@ -170,6 +200,7 @@ export function zetBeheerTeller(n) {
 
 export function bouwNavigatie(rechten, bijWissel, extra) {
   const tabs = tabbalkTabbladen(rechten, extra);
+  inBeeld = tabs;
   const groepen = groepenVan(tabs);
   const nav = el('navigatie');
   const sub = el('subnavigatie');
@@ -189,8 +220,9 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     huidig = id;
     // Voor wat maar op één tabblad hoort: belangrijk nieuws staat enkel op Overzicht (S47).
     document.body.dataset.tab = id;
-    const groep = (tabs.find((t) => t.id === id) ?? TABBLADEN.find((t) => t.id === id)).groep;
+    const { groep, deel } = tabs.find((t) => t.id === id) ?? TABBLADEN.find((t) => t.id === id);
     laatst.set(groep, id);
+    laatst.set(`${groep} ${deel}`, id);
     // De breedte op een computer hangt aan de groep, niet aan het scherm: anders springt alles (S73).
     document.body.dataset.groep = groep;
     for (const tab of TABBLADEN) {
@@ -207,7 +239,7 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     sub.hidden = !g || (g.tabs.length < 2 && groep !== 'beheer');
     sub.innerHTML = sub.hidden
       ? ''
-      : schermkeuzeHtml(g.tabs, id) + g.tabs.map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}">${t.naam}</button>`).join('');
+      : schermkeuzeHtml(g.tabs, id) + schermrijHtml(g.tabs, id);
     sub.classList?.toggle('metkeuze', !sub.hidden && g.tabs.length > OP_EEN_RIJ);
     if (lijst) sub.querySelector('select')?.focus({ preventScroll: true });
     // De balk staat onderaan het scherm: zonder dit begint een nieuw scherm
@@ -229,11 +261,14 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
   };
   sub.onchange = (e) => kies(e.target.value);
   sub.onclick = (e) => {
-    const knop = e.target.closest('button[data-tab]');
-    if (!knop) return;
-    kies(knop.dataset.tab);
+    const { tab, thema } = e.target.closest('button')?.dataset ?? {};
+    if (!tab && !thema) return;
+    // Een thema opent het scherm dat je er het laatst open had, en anders het eerste.
+    const van = tabs.filter((t) => t.groep === document.body.dataset.groep && t.deel === thema);
+    const vorig = laatst.get(`${document.body.dataset.groep} ${thema}`);
+    kies(tab ?? (van.some((t) => t.id === vorig) ? vorig : van[0].id));
     // De rij is opnieuw getekend: de focus terug op de gekozen knop.
-    sub.querySelector(`[data-tab="${huidig}"]`)?.focus({ preventScroll: true });
+    sub.querySelector(tab ? `[data-tab="${huidig}"]` : `[data-thema="${thema}"]`)?.focus({ preventScroll: true });
   };
 
   // Na een wijziging bij Mijn voorkeuren blijf je staan waar je was.

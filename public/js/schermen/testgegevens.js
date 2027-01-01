@@ -1,4 +1,4 @@
-// Beheer → Configuratie → Testgegevens wissen (S85, 0.99.0): eerst zien hoeveel, dan pas wissen.
+// Beheer → Techniek → Testgegevens wissen (S85, 0.99.0): eerst zien hoeveel, dan pas wissen.
 
 import { api } from '../api.js';
 import { el, toon } from '../hulp.js';
@@ -8,7 +8,7 @@ export const GROEPEN = {
   antwoorden: ['Antwoorden, selecties, taken en vervoer', 'Ook langere afwezigheden, de aanwezigheid die een coach aantikte en zijn nota\'s. Wie een taak deed, komt ook met een backup niet terug.', true],
   berichten: ['Berichten', 'Wat bij Mijn berichten staat, ook wat een coach aan zijn ploeg stuurde. Dat iemand de welkomstmail kreeg, blijft bewaard.', true],
   activiteiten: ['Activiteiten', 'Feesten, stages en vergaderingen, met de antwoorden. Ook wat nog moet komen.', true],
-  officials: ['Beschikbaarheid en aanduidingen van officials', 'Afgesloten maanden bij Vergoedingen club blijven staan.', false],
+  officials: ['Beschikbaarheid en aanduidingen van officials', 'Afgesloten maanden bij Vergoedingen blijven staan.', false],
   seizoen: ['Volgend seizoen', 'De ploegindeling, en wie blijft of stopt.', false],
   lidgeld: ['Betaald lidgeld', 'Iedereen staat daarna weer op open. De bedragen per ploeg blijven staan.', false],
 };

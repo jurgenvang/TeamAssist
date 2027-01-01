@@ -5,7 +5,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
-import { TABBLADEN, zetBeheerTeller } from '../navigatie.js';
+import { TABBLADEN, plaatsVan, schermenInBeeld, zetBeheerTeller } from '../navigatie.js';
 import { vraagPloeg } from './ploegen.js';
 import { zoekPersonen } from './personen.js';
 
@@ -20,7 +20,7 @@ export const PUNTEN = {
   mails: { tekst: (n) => aantal(n, 'persoon krijgt geen mails: het adres werd geweigerd', 'personen krijgen geen mails: hun adres werd geweigerd'), tab: 'personen', deel: 'bereik' },
   officials: { tekst: (n) => aantal(n, 'probleem gemeld door een official', 'problemen gemeld door officials'), tab: 'cluboverzicht' },
   botsingen: { tekst: (n) => aantal(n, 'training botst met een thuiswedstrijd', 'trainingen botsen met een thuiswedstrijd'), tab: 'zaalbeheer' },
-  appmeldingen: { tekst: (n) => aantal(n, 'nieuwe melding over de app', 'nieuwe meldingen over de app'), tab: 'berichtenbeheer', deel: 'appmeldingenblok' },
+  appmeldingen: { tekst: (n) => aantal(n, 'nieuwe melding over de app', 'nieuwe meldingen over de app'), tab: 'techniek', deel: 'appmeldingenblok' },
   logboek: { tekst: (n) => aantal(n, 'probleem staat open in het logboek', 'problemen staan open in het logboek'), tab: 'logboek' },
 };
 
@@ -32,9 +32,9 @@ export const STAPPEN = {
   leden: ['Spelers en staf ophalen', 'ploegen'],
   coaches: ['Elke ploeg een coach geven', 'personen'],
   zalen: ['De zalen, met hun uren', 'zaalbeheer', 'Zalen'],
-  trainingen: ['De vaste trainingen per ploeg', 'zaalbeheer', 'Trainingsuren-sjabloon'],
+  trainingen: ['De vaste trainingen per ploeg', 'planning'],
   privacy: ['De privacyverklaring nalezen en publiceren', 'configuratie', 'Privacyverklaring'],
-  backup: ['Elke nacht een backup', 'configuratie', 'Backup'],
+  backup: ['Elke nacht een backup', 'techniek', 'Backup'],
   berichten: ['Als laatste: berichten echt versturen', 'configuratie', 'Instellingen'],
 };
 
@@ -112,15 +112,17 @@ export function zoekInBeheer(bron, vraag, hoogstens = 8) {
   return bron.map((b) => ({ ...b, punt: punt(b) })).filter((b) => b.punt !== null).sort((a, b) => b.punt - a.punt).slice(0, hoogstens);
 }
 
+// Alles van Beheer, en wat van de officials in te stellen is: dat stond vroeger ook hier (S111).
+const TE_DOORZOEKEN = (t) => t.id !== 'aandacht' && (t.groep === 'beheer' || t.id === 'yobeheer');
+
 /** Alles wat openklapt in de schermen die deze persoon heeft. */
 function verzamel() {
   const bron = [];
-  for (const k of document.querySelectorAll('#subnavigatie [data-tab]')) {
-    const tab = k.dataset.tab;
+  for (const { id: tab, naam: titel } of schermenInBeeld().filter(TE_DOORZOEKEN)) {
     const sectie = el(`tab-${tab}`);
-    if (tab === 'aandacht' || !sectie) continue;
-    const naam = TABBLADEN.find((t) => t.id === tab).naam;
-    bron.push({ tab, titel: naam, tekst: '' });
+    if (!sectie) continue;
+    const naam = plaatsVan(tab);
+    bron.push({ tab, titel, tekst: '' });
     for (const d of sectie.querySelectorAll('details')) {
       const dicht = d.closest('[hidden]');
       const titel = d.querySelector(':scope > summary')?.textContent.trim();
@@ -152,7 +154,7 @@ export function koppelAandacht(naar) {
   el('beheerzoek').addEventListener('input', () => {
     const vraag = el('beheerzoek').value.trim();
     treffers = zoekInBeheer(verzamel(), vraag);
-    const personen = document.querySelector('#subnavigatie [data-tab="personen"]') && vraag.length > 1;
+    const personen = schermenInBeeld().some((t) => t.id === 'personen') && vraag.length > 1;
     lijst.innerHTML = treffers.map((t, i) => `<li><button type="button" class="alslink" data-treffer="${i}">${veilig(t.titel)}</button>${t.naam ? ` <span class="klein">bij ${veilig(t.naam)}</span>` : ''}</li>`).join('')
       + (personen ? `<li><button type="button" class="alslink" data-persoonzoek>Zoek een persoon met “${veilig(vraag)}”</button></li>` : '')
       + (vraag.length > 1 && !treffers.length && !personen ? '<li class="klein">Niets gevonden.</li>' : '');

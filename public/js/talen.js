@@ -249,7 +249,6 @@ Alles van deze en volgende maand is beantwoord.|Tout est répondu pour ce mois e
 Alles van jezelf|Tout ce qui te concerne|Everything about you
 Alles voor beheerders staat bij|Tout pour les gestionnaires se trouve sous|Everything for admins is under
 Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.|Comme gestionnaire des officiels : dans l'onglet « Désignations », tu désignes qui siffle quel match.|As officials admin: in the "Assignments" tab you assign who officiates which game.
-Als beheerder: onder je naam rechtsboven staat "Beheer".|Comme gestionnaire : « Gestion » se trouve parmi tes onglets.|As an admin: "Admin" is among your tabs.
 Als coach of coördinator: in het tabblad "Ploegen" zie je wie er komt, stel je de aanwezigheden vast en maak je de selectie.|Comme coach ou coordinateur : dans l'onglet « Équipes », tu vois qui vient, tu notes les présences et tu fais la sélection.|As a coach or coordinator: in the "Teams" tab you see who is coming, record attendance and make the selection.
 Als coach|En tant que coach|As coach
 Als coördinator|En tant que coordinateur|As coordinator
@@ -358,7 +357,6 @@ Beschikbaarheden|Disponibilités|Availability
 Coach|Coach|Coach
 code uit de mail|code reçu par e-mail|code from the email
 Code uit de mail|Code reçu par e-mail|Code from the email
-Configuratie|Configuration|Configuration
 coördinator|coordinateur|coordinator
 Coördinator|Coordinateur|Coordinator
 correctie {}: {} × {}|correction {} : {} × {}|correction {}: {} × {}
@@ -952,7 +950,6 @@ Je veilig laten aanmelden zonder wachtwoord.|Te laisser te connecter en sécurit
 Je vergoeding als coach voor {}:|Ton indemnité de coach pour {} :|Your coaching allowance for {}:
 Je vergoeding als coach voor {}|Ton indemnité de coach pour {}|Your coaching allowance for {}
 Je vergoeding voor {}|Ton indemnité pour {}|Your allowance for {}
-Je vindt de melding in de app, bij Beheer, Berichten, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Beheer, Berichten, dans 'Meldingen over de app'.|You find the report in the app, at Beheer, Berichten, under 'Meldingen over de app'.
 Je vindt dit ook terug in de app bij Mijn vergoeding.|Tu retrouves ceci aussi dans l'app sous Mon indemnité.|You can also find this in the app under My allowance.
 Je voornaam en naam|Ton prénom et ton nom|Your first and last name
 Je vraag|Ta question|Your question
@@ -1066,7 +1063,6 @@ mail die nog vertrekt|e-mail encore à envoyer|email still to be sent
 Mail: mislukt. De reden staat in het logboek van de beheerder.|E-mail : échec. La raison figure dans le journal du gestionnaire.|Email: failed. The reason is in the admin's log.
 Mail: niet verstuurd, want de club heeft geen e-mailadres van je.|E-mail : pas envoyé, car le club n'a pas d'adresse e-mail de toi.|Email: not sent, because the club has no email address for you.
 Mail: niet verstuurd, want je vroeg er al te veel. Probeer het over een uur opnieuw.|E-mail : pas envoyé, car tu en as déjà demandé trop. Réessaie dans une heure.|Email: not sent, because you already asked for too many. Try again in an hour.
-Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Configuratie, Instellingen: Testadres.|E-mail : pas envoyé. Les messages sont redirigés, mais aucune adresse de test n'est indiquée. Un gestionnaire du club la remplit dans Gestion, Configuration, Réglages.|Email: not sent. Messages are being redirected, but no test address has been entered. A club admin enters it at Admin, Configuration, Settings.
 Mail: verstuurd, maar naar het testadres van de club. Berichten worden nog omgeleid.|E-mail : envoyé, mais à l'adresse de test du club. Les messages sont encore redirigés.|Email: sent, but to the club's test address. Messages are still being redirected.
 Mail: verstuurd. Kijk ook bij je ongewenste mail.|E-mail : envoyé. Regarde aussi dans tes courriers indésirables.|Email: sent. Also check your spam folder.
 Mail: vertrekt later. Er zijn vandaag al bijna zoveel mails verstuurd als er kunnen.|E-mail : part plus tard. Presque tous les e-mails possibles aujourd'hui ont déjà été envoyés.|Email: goes out later. Almost as many emails as possible have already been sent today.
@@ -1163,7 +1159,6 @@ nog {} scheidsrechter{} nodig|encore {1} arbitre(s) nécessaire(s)|{1} more refe
 nog {} vrij|encore {} libre(s)|{} left
 Nog een bericht|Encore un message|Another message
 Nog geen aanwezigheden op training dit seizoen.|Pas encore de présences aux entraînements cette saison.|No practice attendance yet this season.
-Nog geen clubs om te volgen. Voeg ze toe bij Beheer → Configuratie → Regio.|Pas encore de clubs à suivre. Ajoute-les dans Gestion → Configuration → Région.|No clubs to follow yet. Add them at Admin → Configuration → Region.
 nog geen gsm-nummer|pas encore de numéro de GSM|no mobile number yet
 Nog geen lidnummer bij Basketbal Vlaanderen.|Pas encore de numéro de membre chez Basketbal Vlaanderen.|No member number at Basketbal Vlaanderen yet.
 Nog geen scheidsrechters voor {} wedstrijd(en)|Pas encore d'arbitres pour {} match(s)|No referees yet for {} game(s)
@@ -1506,7 +1501,6 @@ Vaste telefoon|Téléphone fixe|Landline
 Vaste trainingen|Entraînements fixes|Regular practices
 Vastgesteld: {}|Constaté : {}|Recorded: {}
 Vergoeding als coach|Indemnité de coach|Coaching allowance
-Vergoedingen club|Indemnités du club|Club allowances
 Vergoedingen|Indemnités|Allowances
 verloren|perdus|lost
 Verplaats of schrap de training bij je ploeg.|Déplace ou supprime l'entraînement dans ton équipe.|Move or cancel the practice at your team.
@@ -1546,7 +1540,6 @@ voor {} om {}|avant {} à {}|before {} at {}
 Voor {} van het komende weekend zijn er|Pour {} du week-end prochain, il n'y a|For {} this coming weekend there are
 Voor {}: {}|Pour {} : {}|For {}: {}
 Voor {}|Pour {}|For {}
-Voor de vergoedingen: onder je naam rechtsboven staat "Vergoedingen club".|Pour les indemnités : sous ton nom en haut à droite se trouve « Indemnités du club ».|For the allowances: under your name at the top right is "Club allowances".
 Voor de zalen krijgt ook bericht: {}.|Pour les salles, reçoit aussi un message : {}.|For the venues, also gets a message: {}.
 voor deze activiteit hoef je niet te antwoorden|pour cette activité, tu ne dois pas répondre|you do not need to answer for this event
 Voor deze wedstrijd van het komende weekend zijn er nog niet genoeg scheidsrechters:|Il n'y a pas encore assez d'arbitres pour ce match du week-end prochain :|There are not enough referees yet for this game next weekend:
@@ -1933,7 +1926,6 @@ Nieuw bij {}: {}.|Nouveau dans {} : {}.|New in {}: {}.
 Niet meer bij {} volgens Basketbal Vlaanderen: {}. In de app blijft die naam staan.|Plus dans {} selon Basketbal Vlaanderen : {}. Dans l'app, ce nom reste affiché.|No longer in {} according to Basketbal Vlaanderen: {}. The name stays in the app.
 Niet meer bij {}: {}.|Plus dans {} : {}.|No longer in {}: {}.
 Klopt dat niet? Laat het weten aan een beheerder van de club.|Ce n'est pas correct ? Préviens un administrateur du club.|Is that not right? Tell a club administrator.
-Elke dag|Tous les jours|Every day
 Leden|Membres|Members
 Geld|Argent|Money
 Instellen|Réglages|Set up
@@ -2099,7 +2091,6 @@ fluiten om {}|siffler à {}|officiating at {}
 training om {}|entraînement à {}|practice at {}
 wedstrijd om {}|match à {}|game at {}
 taak om {}|tâche à {}|task at {}
-Trainingen plannen|Planifier les entraînements|Plan practices
 seizoen {}|saison {}|season {}
 Wie brengt {}?|Qui amène {} ?|Who is taking {}?
 Wie brengt jou?|Qui t'amène ?|Who is taking you?
@@ -2177,4 +2168,17 @@ Hoeveel lidgeld je moet betalen, en wat je wanneer betaalde. Nooit je rekeningnu
 Weten wie betaalde, en je tonen hoe je betaalt.|Savoir qui a payé, et te montrer comment payer.|Knowing who paid, and showing you how to pay.
 Er is nog geen rangschikking voor je ploegen. Bij de U8, U10 en U12 houdt Basketbal Vlaanderen er geen bij.|Il n'y a pas encore de classement pour tes équipes. Pour les U8, U10 et U12, Basketbal Vlaanderen n'en tient pas.|There are no standings for your teams yet. Basketbal Vlaanderen does not keep any for U8, U10 and U12.
 nog niet begonnen|pas encore commencé|not started yet
+Nieuw seizoen|Nouvelle saison|New season
+Opvolging|Suivi|Follow-up
+Kalender en zalen|Calendrier et salles|Calendar and venues
+Leden en ploegen|Membres et équipes|Members and teams
+Zalen|Salles|Venues
+Financieel|Finances|Finances
+Techniek|Technique|Technical
+Thema's|Thèmes|Themes
+Nog geen clubs om te volgen. Voeg ze toe bij YO → Instellingen → Regio.|Pas encore de clubs à suivre. Ajoute-les dans YO → Réglages → Région.|No clubs to follow yet. Add them at YO → Settings → Region.
+Als beheerder: alles voor de club staat in het tabblad "Beheer".|Comme gestionnaire : tout pour le club se trouve dans l'onglet « Gestion ».|As an admin: everything for the club is in the "Admin" tab.
+Voor de vergoedingen: die staan in het tabblad "Beheer", bij "Vergoedingen".|Pour les indemnités : elles se trouvent dans l'onglet « Gestion », sous « Indemnités ».|For the allowances: they are in the "Admin" tab, under "Allowances".
+Je vindt de melding in de app, bij Beheer, Techniek, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Beheer, Techniek, dans 'Meldingen over de app'.|You find the report in the app, at Beheer, Techniek, under 'Meldingen over de app'.
+Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Club, Instellingen: Testadres.|E-mail : pas envoyé. Les messages sont redirigés, mais aucune adresse de test n'est indiquée. Un gestionnaire du club la remplit dans Gestion, Club, Réglages.|Email: not sent. Messages are being redirected, but no test address has been entered. A club admin enters it at Admin, Club, Settings.
 `;

@@ -23,10 +23,10 @@ export async function herinnerAanSeizoen(ctx, vandaag = brusselDatum()) {
     const uit = await verwittig(ctx, {
       persoon_id: id, soort: 'systeem',
       onderwerp: `Seizoen ${seizoen.naam} is voorbij`,
-      kort: `Start ${volgend.naam} bij Configuratie, Nieuw seizoen`,
+      kort: `Start ${volgend.naam} bij Volgend seizoen`,
       inhoud:
         `Het seizoen ${seizoen.naam} is voorbij, maar staat nog altijd aan. Tot je ${volgend.naam} start, komen er ` +
-        `geen nieuwe wedstrijden binnen.\n\nStarten doe je bij Beheer, Configuratie, Nieuw seizoen. Je ziet eerst ` +
+        `geen nieuwe wedstrijden binnen.\n\nStarten doe je bij Beheer, Volgend seizoen, onder Nieuw seizoen. Je ziet eerst ` +
         `wat er meekomt, en je kan nog terug tot de eerste leden antwoorden.\n\nZolang het niet gebeurd is, krijg je dit bericht elke maandag.`,
     });
     if (uit.verstuurd) verwittigd += 1;

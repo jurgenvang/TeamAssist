@@ -99,40 +99,43 @@ export function laadWerk(tab, rechten) {
     if (['trainingen.plannen', 'zalen.beheren'].every((r) => Object.hasOwn(rechten ?? {}, r))) laadZalen();
   }
   if (tab === 'indeling') {
-    laadIndeling();
+    if (mag('team.indeling.beheren')) laadIndeling();
+    if (mag('systeem.beheren')) laadSeizoen();
   }
-  // Wedstrijden en Configuratie zijn er voor twee soorten beheerders:
+  // Een scherm is er soms voor meer dan één soort beheerder:
   // elk deel laadt enkel voor wie het mag, anders volgt een 403.
   if (tab === 'configuratie') {
-    if (mag('techniek.beheren')) laadModules();
-    if (mag('personen.beheren')) laadMeekijken();
     if (mag('instellingen.wijzigen')) laadInstellingen();
     if (mag('systeem.beheren')) laadPrivacy();
-    if (mag('systeem.beheren')) laadSeizoen();
     if (mag('systeem.beheren')) laadClubinfo();
-    if (mag('officials.beheren')) laadConfiguratieOfficials();
+  }
+  if (tab === 'techniek') {
+    if (mag('techniek.beheren')) laadModules();
+    if (mag('techniek.beheren')) laadMails();
+    if (mag('techniek.beheren')) laadAppMeldingen();
+    if (mag('personen.beheren')) laadMeekijken();
+  }
+  if (tab === 'yobeheer') {
+    laadDagelijksOfficials();
+    laadConfiguratieOfficials();
   }
   if (tab === 'berichtenbeheer') {
     if (mag('systeem.beheren')) laadMededelingBeheer();
-    if (mag('techniek.beheren')) laadMails();
     if (mag('personen.beheren')) laadClubvragen();
-    if (mag('techniek.beheren')) laadAppMeldingen();
     if (mag('personen.beheren')) laadWelkom();
   }
   if (tab === 'wedstrijdbeheer') {
     if (mag('trainingen.plannen')) laadClubActiviteiten();
-    if (mag('officials.beheren')) laadDagelijksOfficials();
     if (mag('wedstrijden.beheren')) openEigenWedstrijden();
     if (mag('systeem.beheren') || mag('officials.beheren')) laadThuisdagen();
   }
   if (tab === 'planning') {
     laadPlanning();
+    laadPeriodes();
+    laadTrainingsstart();
   }
   if (tab === 'zaalbeheer') {
-    if (mag('zalen.beheren')) laadZalen();
-    // De periodes sturen de trainingen van elke ploeg: enkel voor de clubbeheerder.
-    if (mag('trainingen.plannen')) laadPeriodes();
-    if (mag('trainingen.plannen')) laadTrainingsstart();
+    laadZalen();
   }
 }
 

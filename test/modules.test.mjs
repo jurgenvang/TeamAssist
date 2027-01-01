@@ -205,11 +205,12 @@ test('/api/mij: geen kind als official en geen tabblad Mijn club als die modules
   assert.deepEqual(tabs(yoadm.modules_uit, yoadm.rechten), ['mij', 'wedstrijdbeheer'], 'enkel nog de eigen wedstrijden');
 });
 
-test('zonder Zaalbeheer blijven vakanties bereikbaar, zonder allebei is het tabblad weg', () => {
+test('zonder Zaalbeheer blijven vakanties bereikbaar, bij Trainingen; zonder allebei is er niets van over', () => {
   const tabs = (uit) => zichtbareTabbladen(bouwRechten({ rollen: [{ rol: 'ADMIN' }], modulesUit: effectiefUit(uit) }).overzicht()).map((t) => t.id);
-  assert.ok(tabs(['zalen']).includes('zaalbeheer'));
-  assert.ok(!tabs(['zalen', 'ploegwerking']).includes('zaalbeheer'));
-  assert.ok(tabs(['officials']).includes('wedstrijdbeheer') && !tabs(['officials']).includes('cluboverzicht'));
+  assert.ok(tabs(['zalen']).includes('planning') && !tabs(['zalen']).includes('zaalbeheer'));
+  assert.ok(tabs(['ploegwerking']).includes('zaalbeheer') && !tabs(['ploegwerking']).includes('planning'));
+  assert.ok(!tabs(['zalen', 'ploegwerking']).some((t) => ['zaalbeheer', 'planning'].includes(t)));
+  assert.ok(tabs(['officials']).includes('wedstrijdbeheer') && !tabs(['officials']).some((t) => ['cluboverzicht', 'yobeheer'].includes(t)));
 });
 
 // --- wat vanzelf loopt ---------------------------------------------------------

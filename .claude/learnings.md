@@ -444,3 +444,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een verwijzing van de bank is niet altijd uniek.** Het kenmerk van een storting telt daarom ook rekening, dag, bedrag en mededeling mee, en het hoeveelste gelijke exemplaar het is.
 - **Een `input` zonder `type="text"` krijgt geen opmaak**: de stijl kiest op het type. Een test ziet dat niet, een schermafdruk wel.
 - **Een keuzelijst met een eerste naam die al klaarstaat, wijst vroeg of laat de verkeerde toe.** Weet de app het niet, begin dan met *Kies een lid*.
+
+## Een scherm verhuizen (S111, 0.104.0)
+- **Verhuis per onderdeel, en laat de test zeggen waar het hoort**: `frontend.test.mjs` heeft een lijst van scherm naar onderdelen, en `officials-beheer.test.mjs` leidt uit de onderdelen af wie het tabblad moet hebben. Zo verliest geen enkele rol iets.
+- **Een luisteraar op een heel tabblad pikt ook op wat er later bij komt.** Het raster van *Trainingen* luistert daarom op `#planner`, niet op `#tab-planning`: een knop met `data-ploeg` of `data-training` in een deel eronder zou anders iets op het raster doen.
+- **Wat een scherm noemt, staat ook in mails en foutmeldingen.** Zoek na een nieuwe naam in `src/`, `public/js/`, de handleiding en de README. Twee zinnen in de welkomstmail wezen al sinds 0.60.0 naar een menu dat er niet meer was.
+- **Een scherm dat iemand kan verbergen, mag niet de enige plaats zijn voor iets dat nodig is**: kijk ernaar als je er iets bij zet.

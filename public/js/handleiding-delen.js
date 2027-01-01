@@ -6,7 +6,7 @@ const ALTIJD = ['beginnen', 'iedereen', 'problemen'];
 /** Welk hoofdstuk hoort bij welk tabblad? Wie het tabblad heeft, krijgt het hoofdstuk. */
 const BIJ_TAB = {
   aanduidingen: 'official', ploegen: 'begeleiding', cluboverzicht: 'officialsbeheer', vergoedingen: 'vergoedingen', cijfers: 'vergoedingen', lidgeld: 'vergoedingen',
-  personen: 'beheer', logboek: 'beheer', zaalbeheer: 'beheer',
+  personen: 'beheer', logboek: 'beheer', zaalbeheer: 'beheer', techniek: 'beheer', configuratie: 'beheer', yobeheer: 'officialsbeheer',
 };
 
 /** Het adres van de handleiding voor deze persoon. Enkel namen van hoofdstukken, dus niets persoonlijks. */

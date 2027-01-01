@@ -1,4 +1,4 @@
-// Documenten en contactpersonen van de club zelf, bij Configuratie (S82, 0.97.0).
+// Documenten en contactpersonen van de club zelf, bij Club (S82, 0.97.0).
 
 import { api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';

@@ -1,4 +1,4 @@
-// Beheer → Configuratie → Backup (0.64.0).
+// Beheer → Techniek → Backup (0.64.0).
 //
 // De gewone backup vraagt `techniek.beheren`, de volledige enkel met de rol BACKUP
 // (data-recht in index.html; de server weigert het zelf ook).

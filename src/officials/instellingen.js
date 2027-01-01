@@ -3,7 +3,7 @@
 // Een eigen route naast /api/admin/instellingen, omdat die systeem.beheren
 // vraagt: een YOADM beheert de officials zonder beheerder van de hele club te
 // zijn, en moet deze twee toch kunnen zetten, zoals in YOAssist bij
-// Configuratie. Enkel deze twee sleutels: de route kan geen andere
+// Instellingen bij YO. Enkel deze twee sleutels: de route kan geen andere
 // instelling schrijven, ook niet met een gemaakt verzoek.
 //
 // Niet hier: `officials_automatisch`. Die zet de woensdagregel en de

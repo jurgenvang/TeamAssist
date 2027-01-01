@@ -14,7 +14,7 @@ function misHtml(n) {
 
 export function mailsHtml(b) {
   const stand = `<p><strong>${b.gebruikt} van ${b.grens}</strong> mails in de laatste 24 uur.</p>` +
-    `<p class="klein">Gewone berichten vertrekken tot ${b.gewoon}, dringende tot ${b.dringend}. De rest blijft vrij voor aanmeldcodes. De grens pas je aan bij Configuratie.</p>${misHtml(b.niet_aangekomen)}`;
+    `<p class="klein">Gewone berichten vertrekken tot ${b.gewoon}, dringende tot ${b.dringend}. De rest blijft vrij voor aanmeldcodes. De grens pas je aan bij Club.</p>${misHtml(b.niet_aangekomen)}`;
   if (!b.wacht) return `${stand}<p class="klein">Er wacht niets.</p>`;
   const rijen = b.onderwerpen
     .map((o) => `<li>${veilig(o.onderwerp)}<br><span class="klein"><strong>${o.aantal} ${o.aantal === 1 ? 'mail' : 'mails'}</strong>, ${o.dringend ? 'dringend, ' : ''}heeft zin tot ${moment(o.geldig_tot)}</span></li>`)

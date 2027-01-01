@@ -1,4 +1,4 @@
-// Zaalbeheer: de zalen, hun blokken en hun sluitingen.
+// Het scherm Zalen: de zalen, hun blokken en hun sluitingen.
 //
 // Sinds 0.61.0 (vraag van Jurgen): alle zalen onder elkaar om te kijken, en één
 // gekozen zaal om te wijzigen. Zo staan er geen verwijderkruisjes in een lange

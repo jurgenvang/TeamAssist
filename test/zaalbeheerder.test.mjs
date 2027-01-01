@@ -74,11 +74,13 @@ test('de zaalbeheerder raakt aan de zalen, en aan geen personen, ploegen of trai
 
 test('het scherm vraagt van een zaalbeheerder niets wat geweigerd wordt', () => {
   const html = lees('public/index.html');
-  const blok = html.slice(html.indexOf('id="tab-zaalbeheer"'), html.indexOf('id="tab-berichtenbeheer"'));
-  for (const kop of ['Trainingsuren-sjabloon', 'Schoolvakanties', 'Handmatig een periode']) {
-    assert.match(blok, new RegExp(`<details[^>]* data-recht="trainingen\\.plannen">\\s*<summary>${kop}`), kop);
-  }
-  assert.match(lees('public/js/werk.js'), /if \(mag\('trainingen\.plannen'\)\) laadPeriodes\(\);/);
+  const van = html.indexOf('<section id="tab-zaalbeheer"');
+  const blok = html.slice(van, html.indexOf('</section>', van));
+  // Vakanties, begindag en trainingsuren staan sinds S111 bij Trainingen: een ander tabblad, met een ander recht.
+  const rechten = [...blok.matchAll(/data-recht="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(rechten.length > 5);
+  assert.deepEqual([...new Set(rechten)], ['zalen.beheren']);
+  assert.match(lees('public/js/werk.js'), /if \(tab === 'zaalbeheer'\) \{\s*laadZalen\(\);\s*\}/);
 });
 
 test('de rol vraagt een e-mailadres: anders komt er nooit een bericht aan', async () => {

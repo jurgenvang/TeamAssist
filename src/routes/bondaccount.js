@@ -21,7 +21,7 @@ export const VERLOOP_PER_DAG = 25;
 const VERLOOP = 'wedstrijdverloop gevraagd met het account van Basketbal Vlaanderen';
 const FUNCTIES = ['COACH', 'COORD', 'PLOEGV'];
 
-/** Wie mag dit instellen (Configuratie → Instellingen)? */
+/** Wie mag dit instellen (Club → Instellingen)? */
 export async function magHet({ db, rechten }) {
   const wie = await instellingLezen(db, 'bond_account', 'begeleiding');
   if (wie === 'iedereen') return true;

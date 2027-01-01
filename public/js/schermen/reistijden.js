@@ -1,11 +1,11 @@
-// Zaalbeheer: hoe ver zijn de zalen waar we op verplaatsing spelen (0.82.0)?
+// Zalen: hoe ver zijn de zalen waar we op verplaatsing spelen (0.82.0)?
 
 import { api } from '../api.js';
 import { el, stappen, toon, veilig } from '../hulp.js';
 
 /** Wat ontbreekt er nog voor de app zelf kan opzoeken? Als HTML. */
 export function standTekst({ vertrekplaats, sleutel }) {
-  if (!vertrekplaats) return 'Vul eerst de vertrekplaats in bij Configuratie → Instellingen.';
+  if (!vertrekplaats) return 'Vul eerst de vertrekplaats in bij Club → Instellingen.';
   return `Vertrekplaats: ${veilig(vertrekplaats)}.${sleutel ? '' : ' De app kan nog niet zelf opzoeken: daarvoor is een sleutel nodig. Zelf invullen kan wel.'}${sleutel ? '' : ` ${stappen('rijtijd', 'Zo vraag je een sleutel')}`}`;
 }
 

@@ -1,4 +1,4 @@
-// Modules (S31, 0.84.0), bij Configuratie: wat gebruikt deze club?
+// Modules (S31, 0.84.0), bij Techniek: wat gebruikt deze club?
 //
 // Voor wie de techniek doet. Uitzetten vraagt een bevestiging: het raakt iedereen
 // in de club. De tabbladen volgen pas als de app opnieuw laadt, ook die van jezelf.
