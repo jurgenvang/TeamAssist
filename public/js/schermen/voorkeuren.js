@@ -13,6 +13,7 @@ import { alsKeuze, api } from '../api.js';
 import { el, toon, veilig } from '../hulp.js';
 import { toonMeldingenstatus } from './meldingen.js';
 import { toonMeelezen } from './meelezen.js';
+import { koppelHeenEnTerug, toonHeenEnTerug } from './heenenterug.js';
 import { koppelSleutels, sluitSleutels } from './sleutels.js';
 
 const OPSLAG_MODUS = 'teamassist.donkere_modus';
@@ -47,6 +48,7 @@ export function toonVoorkeuren(persoon) {
   // Wie als iemand anders werkt, stelt voor die persoon niets in op zijn eigen toestel.
   sluitSleutels(!alsKeuze()?.id);
   toonMeelezen();
+  toonHeenEnTerug();
 }
 
 function vulKeuzes() {
@@ -82,8 +84,9 @@ async function bewaar(veld, waarde, melding) {
   return true;
 }
 
-export function koppelVoorkeuren() {
+export function koppelVoorkeuren({ ververs } = {}) {
   koppelSleutels();
+  koppelHeenEnTerug(ververs);
   el('voorkeurkanaal').addEventListener('change', () => bewaar('kanaal_voorkeur', el('voorkeurkanaal').value, 'voorkeurkanaalmelding'));
   el('voorkeurmodus').addEventListener('change', async () => {
     const modus = el('voorkeurmodus').value;

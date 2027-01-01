@@ -1361,6 +1361,21 @@ CREATE TABLE gezinsgewoonten (
 
 CREATE INDEX idx_gezinsgewoonten_ouder ON gezinsgewoonten (ouder_id);
 
+-- Wat bij elke training van dit kind geldt (S119, 0.106.0), in elke ploeg en elk seizoen. 'voet'
+-- betekent sinds 0.106.0 in deze drie tabellen: zelf. Zie src/lib/gezinsvervoer.js.
+CREATE TABLE gezinsstandaard (
+  kind_id  TEXT NOT NULL,
+  richting TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe      TEXT NOT NULL CHECK (hoe IN ('voet', 'ouder', 'ander')),
+  ouder_id TEXT,
+  PRIMARY KEY (kind_id, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsstandaard_ouder ON gezinsstandaard (ouder_id);
+
 -- ---------------------------------------------------------------------------
 -- Andere activiteiten (S4, 0.88.0)
 -- ---------------------------------------------------------------------------

@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.105.0-6254595d';
+const SET = 'toestel-0.106.0-5c220b1b';
 const BESTANDEN = {
- "/": "4f850c49f9341dde",
+ "/": "0c2923de2531ee65",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "dce9a17d96514d8c",
- "/js/app.js": "bd9627a8cdb5cb7d",
+ "/js/app.js": "6f1fbb0ed92e05d2",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bankbestand.js": "d93815252b5f448d",
  "/js/bestand.js": "2a63bcde65f31988",
@@ -45,7 +45,7 @@ const BESTANDEN = {
  "/js/handleiding.js": "c06b5b381482d0e8",
  "/js/huisstijl.js": "fc9425250011f507",
  "/js/hulp.js": "2cde5920e8cf735d",
- "/js/iconen.js": "8199799aed728b87",
+ "/js/iconen.js": "13581e77675b456f",
  "/js/kaart.js": "c1772cd75b7d8f44",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "983d1d5e533c50cd",
@@ -85,6 +85,7 @@ const BESTANDEN = {
  "/js/schermen/documenten.js": "6caa80d17327e7e4",
  "/js/schermen/eigen-wedstrijden.js": "e9b166f6723c792a",
  "/js/schermen/gezin.js": "cdb311c3c32240f7",
+ "/js/schermen/heenenterug.js": "ebd12feff1d4378b",
  "/js/schermen/herinner.js": "e224a86b7d4e3dbd",
  "/js/schermen/indeling.js": "710e4a165f0dfc8e",
  "/js/schermen/instellingen.js": "fcd57fb1454c8112",
@@ -138,8 +139,8 @@ const BESTANDEN = {
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "849d5b76a74546ad",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
- "/js/schermen/vervoer.js": "5fde6de9b7829cc8",
- "/js/schermen/voorkeuren.js": "900394a84f068100",
+ "/js/schermen/vervoer.js": "7ff0372ff67406e6",
+ "/js/schermen/voorkeuren.js": "e0a93e007c78efc8",
  "/js/schermen/vrijespelers.js": "f93e34a6c685afe0",
  "/js/schermen/website.js": "7f5b13fa84cb5b32",
  "/js/schermen/welkom.js": "becfbe29fb6dda3d",
@@ -150,7 +151,7 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "12cfcdbcadffafa3",
- "/js/talen.js": "6494551563b84f65",
+ "/js/talen.js": "a53e4ba30527b275",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",

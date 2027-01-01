@@ -23,6 +23,7 @@ DROP TABLE IF EXISTS standen;
 DROP TABLE IF EXISTS activiteit_antwoorden;
 DROP TABLE IF EXISTS activiteit_ploegen;
 DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS gezinsstandaard;
 DROP TABLE IF EXISTS gezinsgewoonten;
 DROP TABLE IF EXISTS gezinsritten;
 DROP TABLE IF EXISTS vervoer_gezin;
@@ -961,6 +962,19 @@ CREATE TABLE gezinsgewoonten (
 );
 
 CREATE INDEX idx_gezinsgewoonten_ouder ON gezinsgewoonten (ouder_id);
+
+CREATE TABLE gezinsstandaard (
+  kind_id  TEXT NOT NULL,
+  richting TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe      TEXT NOT NULL CHECK (hoe IN ('voet', 'ouder', 'ander')),
+  ouder_id TEXT,
+  PRIMARY KEY (kind_id, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsstandaard_ouder ON gezinsstandaard (ouder_id);
 
 CREATE TABLE activiteiten (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

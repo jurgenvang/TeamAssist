@@ -473,7 +473,7 @@ el('naammenu-testrol').addEventListener('click', () => {
   vulTestrolkeuze();
 });
 
-koppelVoorkeuren();
+koppelVoorkeuren({ ververs: laadAgenda });
 
 koppelMeelezen();
 koppelAanduidingen();

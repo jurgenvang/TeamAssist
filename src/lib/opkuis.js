@@ -221,6 +221,7 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM vervoer_passagiers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM vervoer_autos WHERE persoon_id = ?`).bind(id).run();
     for (const tabel of ['vervoer_gezin', 'gezinsritten', 'gezinsgewoonten']) await db.prepare(`DELETE FROM ${tabel} WHERE kind_id = ? OR ouder_id = ?`).bind(id, id).run();
+    await db.prepare(`DELETE FROM gezinsstandaard WHERE kind_id = ? OR ouder_id = ?`).bind(id, id).run();
     await db.prepare(`DELETE FROM activiteit_antwoorden WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE activiteit_antwoorden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE activiteiten SET gemaakt_door = NULL WHERE gemaakt_door = ?`).bind(id).run();

@@ -15,7 +15,7 @@ const TOT_VERTREK = 'Tot 180 dagen nadat de club je als vertrokken aanduidt.';
 const DAARNA_ZONDER_NAAM = `${TOT_VERTREK} Daarna blijft het zonder je naam bewaard, voor de statistieken.`;
 const jaNee = (kolom) => `CASE ${kolom} WHEN 1 THEN 'ja' WHEN 0 THEN 'nee' END`;
 const WEDSTRIJD = `w.datum || ' ' || w.begin || ' tegen ' || coalesce(w.tegenstander, '?')`;
-const HOE = `CASE g.hoe WHEN 'ouder' THEN CASE WHEN g.ouder_id = ?1 THEN 'jij rijdt' ELSE 'een ouder rijdt' END WHEN 'fiets' THEN 'met de fiets' WHEN 'bus' THEN 'met de bus' WHEN 'voet' THEN 'te voet' WHEN 'ander' THEN 'met iemand anders' ELSE 'nog open' END`;
+const HOE = `CASE g.hoe WHEN 'ouder' THEN CASE WHEN g.ouder_id = ?1 THEN 'jij rijdt' ELSE 'een ouder rijdt' END WHEN 'ander' THEN 'met iemand anders' WHEN 'open' THEN 'nog open' ELSE 'zelf' END`;
 
 /** Kolommen van `personen` die niet getoond worden, met de reden. */
 export const NIET_GETOOND = {
@@ -126,11 +126,12 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
-    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen.',
+    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'gezinsstandaard', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen. Wat bij elke training geldt: tot je het weghaalt of de club verlaat.',
     sql: `SELECT ${WEDSTRIJD} AS wanneer, g.richting, ${HOE} AS hoe FROM gezinsritten g JOIN wedstrijden w ON w.id = g.activiteit_id WHERE g.soort = 'wedstrijd' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
           UNION ALL SELECT t.datum || ' training', g.richting, ${HOE} FROM gezinsritten g JOIN trainingen t ON t.id = g.activiteit_id WHERE g.soort = 'training' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
           UNION ALL SELECT 'elke ' || CASE g.weekdag WHEN 1 THEN 'maandag' WHEN 2 THEN 'dinsdag' WHEN 3 THEN 'woensdag' WHEN 4 THEN 'donderdag' WHEN 5 THEN 'vrijdag' WHEN 6 THEN 'zaterdag' ELSE 'zondag' END || ', training', g.richting, ${HOE}
             FROM gezinsgewoonten g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
+          UNION ALL SELECT 'elke training', g.richting, ${HOE} FROM gezinsstandaard g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
           ORDER BY 1 DESC, 2`,
   },
   {

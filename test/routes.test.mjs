@@ -158,6 +158,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/vervoer/auto',
       '/api/vervoer/gezin',
       '/api/vervoer/gewoonte',
+      '/api/vervoer/standaard',
+      '/api/vervoer/standaard',
       // Lid bij een andere club (S117, 0.105.0): namen van clubs, en enkel je eigen gegevens.
       '/api/mij/clubs',
       '/api/mij/andere-club',

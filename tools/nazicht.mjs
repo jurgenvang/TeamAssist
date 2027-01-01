@@ -578,7 +578,8 @@ if (await gezinsvervoer.count()) {
   const gekozen = p.locator('#agendalijst .ritkeuze [aria-pressed="true"]');
   const wacht = async (n) => { for (let k = 0; k < 40 && (await gekozen.count()) !== n; k += 1) await p.waitForTimeout(100); if ((await gekozen.count()) !== n) fouten.push(`vervoer in het gezin: ${await gekozen.count()} gekozen in plaats van ${n}`); };
   await knop.click();
-  await aan('heen', 'fiets').click(); await wacht(1);
+  const kindVanKaart = await aan('heen', 'zelf').getAttribute('data-kind');
+  await aan('heen', 'zelf').click(); await wacht(1);
   await p.locator('#agendalijst [data-terug-ook]').first().click(); await wacht(2);
   await p.locator('#agendalijst [data-gewoonte="aan"]').first().click();
   await p.locator('#agendalijst [data-gewoonte="uit"]').first().waitFor({ timeout: 4000 }).catch(() => fouten.push('vervoer in het gezin: elke week zo lukt niet'));
@@ -592,6 +593,30 @@ if (await gezinsvervoer.count()) {
   await gekozen.first().click(); await wacht(1);
   await gekozen.first().click(); await wacht(0);
   await knop.click(); await p.waitForTimeout(600);
+  // De standaard (S119): in Mijn voorkeuren kiezen; bij het sluiten volgt de agenda. Daarna weer weg.
+  const openVast = async () => {
+    await p.evaluate(() => document.getElementById('naammenu-voorkeuren').click());
+    await p.locator('#heenterugdeel:not([hidden])').waitFor({ timeout: 4000 }).catch(() => fouten.push('de standaard voor heen en terug staat niet in Mijn voorkeuren'));
+    if ((await p.locator('#heenterugdeel').getAttribute('open')) === null) await p.locator('#heenterugdeel > summary').click();
+  };
+  await openVast();
+  const vak = `#heenterug [data-kind="${kindVanKaart}"]`;
+  const vast = p.locator(`${vak}[aria-pressed="true"]`);
+  const vastWacht = async (n) => { for (let k = 0; k < 40 && (await vast.count()) !== n; k += 1) await p.waitForTimeout(100); if ((await vast.count()) !== n) fouten.push(`standaard heen en terug: ${await vast.count()} gekozen in plaats van ${n}`); };
+  await p.locator(`${vak}[data-rit="heen"][data-hoe="zelf"]`).click(); await vastWacht(1);
+  await p.locator(`${vak}[data-terug-ook]`).click(); await vastWacht(2);
+  await p.locator('#heenterugdeel').scrollIntoViewIfNeeded();
+  await meet('heen-en-terug'); await p.screenshot({ path: `${UIT}/heen-en-terug.png` });
+  const sluitVast = async (nogNiet) => {
+    await p.locator('#voorkeuren [data-sluit]').click();
+    for (let n = 0; n < 40 && nogNiet.test(await knop.innerText()); n += 1) await p.waitForTimeout(100);
+    if (nogNiet.test(await knop.innerText())) fouten.push(`standaard heen en terug: de agenda volgt niet (${await knop.innerText()})`);
+  };
+  await sluitVast(/^(?![^]*terug)/);
+  await openVast();
+  await vast.first().click(); await vastWacht(1);
+  await vast.first().click(); await vastWacht(0);
+  await sluitVast(/heen/);
 }
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
 // Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.

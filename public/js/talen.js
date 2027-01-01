@@ -2172,8 +2172,6 @@ Als beheerder: alles voor de club staat in het tabblad "Beheer".|Comme gestionna
 Voor de vergoedingen: die staan in het tabblad "Beheer", bij "Vergoedingen".|Pour les indemnités : elles se trouvent dans l'onglet « Gestion », sous « Indemnités ».|For the allowances: they are in the "Admin" tab, under "Allowances".
 Je vindt de melding in de app, bij Beheer, Techniek, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Beheer, Techniek, dans 'Meldingen over de app'.|You find the report in the app, at Beheer, Techniek, under 'Meldingen over de app'.
 Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een Club Admin vult het in bij Beheer, Club, Instellingen: Testadres.|E-mail : pas envoyé. Les messages sont redirigés, mais aucune adresse de test n'est indiquée. Un Admin club la remplit dans Gestion, Club, Réglages.|Email: not sent. Messages are being redirected, but no test address has been entered. A Club Admin enters it at Admin, Club, Settings.
-Fiets|Vélo|Bike
-Te voet|À pied|On foot
 Iemand anders|Quelqu'un d'autre|Someone else
 Hoe gaat {}?|Comment va {} ?|How is {} going?
 Hoe ga je?|Comment y vas-tu ?|How are you going?
@@ -2181,8 +2179,13 @@ En terug?|Et le retour ?|And back?
 En {} terug?|Et {} au retour ?|And {} back?
 Dit geldt elke week op deze dag.|Ceci vaut chaque semaine, ce jour-là.|This applies every week on this day.
 Niet meer elke week|Plus chaque semaine|No longer every week
-Anders dan elke week op deze dag:|Différent des autres semaines, ce jour-là :|Different from every week on this day:
-Elke week zo|Comme ça chaque semaine|Like this every week
+Anders dan gewoonlijk:|Différent de d'habitude :|Different from usual:
+Elke week op deze dag zo|Comme ça chaque semaine, ce jour-là|Like this every week on this day
+Altijd zo|Toujours comme ça|Always like this
+Zo gaat het bij elke training. Dat wijzig je in Mijn voorkeuren.|C'est ainsi à chaque entraînement. Tu modifies cela dans Mes préférences.|This applies to every practice. You change it in My preferences.
+Zelf|Autonome|Alone
+Heen en terug naar de training|Aller et retour pour l'entraînement|To and from practice
+Zo gaat het bij elke training. Is het één keer anders, kies dat dan bij die training in Mijn agenda. Enkel je gezin ziet dit.|C'est ainsi à chaque entraînement. Si c'est différent une fois, choisis-le à cet entraînement dans Mon agenda. Seule ta famille voit ceci.|This applies to every practice. If it's different once, choose that at that practice in My calendar. Only your family sees this.
 Terug op dezelfde manier|Retour de la même façon|Back the same way
 Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.|La famille. Pour un match, l'encadrement voit seulement que c'est arrangé, pas comment.|The family. For a game, the staff only see that it is arranged, not how.
 Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt.|Comment tu vas à un entraînement ou à un match et comment tu en reviens, et quel parent conduit.|How you get to and from a practice or game, and which parent drives.

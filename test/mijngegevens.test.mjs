@@ -234,6 +234,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, '${p}', 1);
       INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe) VALUES ('wedstrijd', ${p === 'mama' ? 1 : 2}, '${p}', 'heen', 'fiets');
       INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('${p}', 'T1', 'S', 3, 'terug', 'ouder', '${p}');
+      INSERT INTO gezinsstandaard (kind_id, richting, hoe) VALUES ('${p}', 'heen', 'ander');
       INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
@@ -261,7 +262,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   }
   assert.ok(!tekst.includes('onleesbaar'), 'zelfs het versleutelde wachtwoord gaat niet mee');
   const van = (naam) => groepen.find((g) => g.naam === naam).rijen;
-  assert.deepEqual(van('Vervoer in het gezin'), [{ wanneer: 'elke woensdag, training', richting: 'terug', hoe: 'jij rijdt' }, { wanneer: '2026-10-01 10:00 tegen Diest', richting: 'heen', hoe: 'met de fiets' }]);
+  assert.deepEqual(van('Vervoer in het gezin'), [{ wanneer: 'elke woensdag, training', richting: 'terug', hoe: 'jij rijdt' }, { wanneer: 'elke training', richting: 'heen', hoe: 'met iemand anders' }, { wanneer: '2026-10-01 10:00 tegen Diest', richting: 'heen', hoe: 'zelf' }]);
   assert.equal(van('Vergoedingen')[0].euro, 12.5);
   assert.deepEqual(van('Selecties'), [{ wedstrijd: '2026-10-01 10:00 tegen Diest' }], 'een klad hoor je niet hier te lezen');
   assert.equal(van('Familie').length, 2, 'niet de andere ouder van je kind');

@@ -22,7 +22,7 @@ import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
 import { andereClubZelf, clubsTonen } from './routes/andereclub.js';
-import { vervoerTonen, vervoerAuto, vervoerPlaats, vervoerGezin, vervoerGewoonte } from './routes/vervoer.js';
+import { vervoerTonen, vervoerAuto, vervoerPlaats, vervoerGezin, vervoerGewoonte, standaardTonen, standaardBewaren } from './routes/vervoer.js';
 import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelasten } from './routes/activiteiten.js';
 import { ploeggenoten, ploegSeizoen } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
@@ -369,6 +369,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/vervoer/plaats', doe: vervoerPlaats },
   { methode: 'POST', pad: '/api/vervoer/gezin', enkelZelf: true, doe: vervoerGezin },
   { methode: 'POST', pad: '/api/vervoer/gewoonte', enkelZelf: true, doe: vervoerGewoonte },
+  { methode: 'GET', pad: '/api/vervoer/standaard', doe: standaardTonen },
+  { methode: 'POST', pad: '/api/vervoer/standaard', enkelZelf: true, doe: standaardBewaren },
   // Andere activiteiten (S4, 0.88.0): voor één ploeg of clubbreed, dat hangt van de
   // activiteit af en kijkt de route zelf na (team.activiteit.beheren).
   // De ploegen van volgend seizoen (C45, 0.93.0). Tonen en plaatsen ook voor een coördinator:
