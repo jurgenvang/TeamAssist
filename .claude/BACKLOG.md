@@ -67,6 +67,17 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
+### S100 Vervoer binnen het gezin — gevraagd door Jurgen, 1 januari 2027 (voor 0.103.0, met SQL)
+"Een ouder moet kunnen aangeven dat hij voor het vervoer van zijn kind zorgt, maar enkel zichtbaar binnen het gezin. Het verschil met rijden en plaatsen die met iedereen gedeeld worden, moet
+duidelijk zijn. Is het met iedereen gedeeld, dan is het binnen het gezin niet meer nodig." Voorstel, nog niet gebouwd:
+
+- Een eigen tabel `vervoer_gezin` (wedstrijd, kind, ouder die brengt), los van `vervoer_autos`: zo kan een lijst voor de ploeg ze nooit per ongeluk tonen.
+- Het vak *Vervoer* krijgt twee delen: *Voor je gezin* ("enkel jullie zien dit": wie brengt het kind) en *Voor de ploeg* ("iedereen van de ploeg ziet dit": auto met plaatsen).
+- Rijdt een ouder voor de ploeg met het eigen kind erin, of rijdt het kind met iemand anders mee, dan vervalt de keuze in het gezin vanzelf en staat ze er niet meer.
+- Op de kaart van het gezin: *Jij brengt Lotte* of *Papa brengt Lotte* (met de naam), met een ander woord en icoon dan *Jij rijdt · 2 plaatsen vrij*.
+- Te beslissen: (1) de coach ziet *Nog geen vervoer*. Aanbevolen: een kind dat het gezin zelf brengt, staat niet meer in die lijst, zonder te zeggen wie brengt; anders loopt de coach achter iemand aan die
+  het al geregeld heeft. (2) Ook bij een thuiswedstrijd? Aanbevolen: ja, in het gezin is dat evengoed een vraag; het deel voor de ploeg blijft enkel bij een uitwedstrijd.
+
 ### Gebouwd in 0.102.0 (S98 en S99) — 1 januari 2027
 Gevraagd door Jurgen, met een schermafdruk van de fiche: "dit kan overzichtelijker, logischer ordenen met duidelijkere afscheiding". Zonder SQL.
 
