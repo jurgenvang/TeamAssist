@@ -452,4 +452,4 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een scherm dat iemand kan verbergen, mag niet de enige plaats zijn voor iets dat nodig is**: kijk ernaar als je er iets bij zet.
 
 ## Cloudflare kan de pagina zelf wijzigen (1 januari 2027)
-- **Kijk na elke push of de live bestanden nog dezelfde zijn als in de repo.** Met *Bot Fight Mode* zet Cloudflare een script in de HTML van `/` (`__CF$cv$params`). Onze CSP houdt dat script tegen, maar het controlegetal in `sw.js` klopt dan niet en het toestel bewaart geen kopie.
+- **Kijk na elke push of de live bestanden nog dezelfde zijn als in de repo.** Met *Bot Fight Mode* zet Cloudflare een script in elke HTML-pagina (`__CF$cv$params`), en dat blijft staan als je *Bot Fight Mode* weer uitzet: `enable_js` is een aparte instelling. Onze CSP houdt dat script tegen, maar het controlegetal in `sw.js` klopt dan niet en het toestel bewaart geen kopie.

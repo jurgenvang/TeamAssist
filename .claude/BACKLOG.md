@@ -44,8 +44,9 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
 
 **Bij Cloudflare**
-- *Bot Fight Mode* uitzetten (gezien op 1 januari 2027, na 0.104.0; bij 0.103.0 was het er nog niet). Cloudflare voegt dan een script toe aan de startpagina. De app werkt, maar een toestel kan geen kopie voor zonder internet meer maken, want het
-  controlegetal van `/` klopt niet. Het kan ook agenda's, de webhook van Resend en `/api/gezond` tegenhouden. Blijft het nodig, dan `cache-control: no-transform` voor `/` in `_headers`: volgens Cloudflare laten ze de pagina dan met rust.
+- Jurgen zette op 1 januari 2027 *Bot fight mode*, *AI Labyrinth* en *Email Address Obfuscation* uit. Het script van Cloudflare (*JavaScript Detections*) staat daarna nog in elke pagina: het heeft een eigen schakelaar (`enable_js`), die
+  op het gratis plan mee aangaat en niet vanzelf weer uit. Te zien bij *Security*, *Settings*, *Bot traffic*, of enkel via hun API (`/zones/<id>/bot_management`). Gevolg: de app werkt, maar een toestel bewaart geen nieuwe kopie voor zonder internet.
+- Voorstel, nog niet beslist: `sw.js` haalt precies dat script uit `/` voor het controlegetal berekend wordt. Niet met `cache-control: no-transform`: dan comprimeert Cloudflare de pagina niet meer (116 kB in plaats van 26 kB).
 
 **Nakijken op een echt toestel**
 - iPhone: Face ID instellen en ermee aanmelden, het cijfer op het icoon, de knop *delen*, het icoon op het beginscherm, en of de app nog blijft
