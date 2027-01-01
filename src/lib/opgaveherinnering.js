@@ -18,7 +18,7 @@ import { appAdres } from './adres.js';
 import { verwittigBundel } from './verwittigen.js';
 import { alsTijd } from './maildienst.js';
 import { logSchrijf } from './logboek.js';
-import { opgaveSluit } from './aanwezigheidregels.js';
+import { FORFAIT, opgaveSluit } from './aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, dagTekst, plusDagen } from './klok.js';
 
 // Meer kan het gratis plan van Resend op één dag niet versturen. Wat erboven zit,
@@ -82,7 +82,7 @@ async function activiteitenDieSluiten(db, seizoen, vandaag) {
            JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
           WHERE w.seizoen = ?1 AND w.datum > ?2 AND w.datum <= ?3 AND w.status IN ('gepland', 'verplaatst')
-            AND w.bij_bond = 1 AND o.forfait IS NULL
+            AND w.bij_bond = 1 AND ${FORFAIT} IS NULL
             AND t.herinnering_opgave = 1 AND t.opgave_toegelaten_wedstrijd = 1
           ORDER BY 4, 5`
       )

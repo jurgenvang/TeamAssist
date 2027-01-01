@@ -38,5 +38,5 @@ test('elke taak heeft een icoon, en de 24 is het getal zelf', () => {
 
 test('de handleiding toont dezelfde tekeningen als de app', () => {
   const html = readFileSync(new URL('../public/handleiding.html', import.meta.url), 'utf8');
-  for (const n of ['competitie', 'beker', 'oefen', 'klok', '24seconden', 'tablet', 'ploegafgevaardigde', 'auto']) assert.ok(html.includes(icoon(n)), n);
+  for (const n of ['competitie', 'beker', 'oefen', 'klok', '24seconden', 'tablet', 'ploegafgevaardigde', 'auto', 'gezin']) assert.ok(html.includes(icoon(n)), n);
 });

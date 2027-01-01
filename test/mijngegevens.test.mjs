@@ -231,6 +231,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO mijnclub_ploegen (persoon_id, team_guid, tonen) VALUES ('${p}', 'T1', 1);
       INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen, nota) VALUES (${p === 'mama' ? 1 : 2}, 1, '${p}', 3, 'auto ${p}');
       INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, '${p}', 1);
+      INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id) VALUES (${p === 'mama' ? 1 : 2}, '${p}', '${p}');
       INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);

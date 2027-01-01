@@ -6,7 +6,7 @@ const dagTekst = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('nl-BE
 
 const rij = (w) => {
   const [a, b] = w.thuis ? [w.ploeg, w.tegenstander] : [w.tegenstander, w.ploeg];
-  const stand = w.status === 'afgelast' ? 'afgelast' : w.uitslag ? w.uitslag.replace(/\s/g, '').replace('-', ' - ') : '';
+  const stand = w.status === 'afgelast' ? 'uitgesteld' : w.uitslag ? w.uitslag.replace(/\s/g, '').replace('-', ' - ') : '';
   return `<li><span class="website-uur">${veilig(w.begin)}</span><span><strong>${veilig(a ?? '')} - ${veilig(b ?? '')}</strong>${stand ? ` <span class="website-uitslag">${veilig(stand)}</span>` : ''}${w.plaats ? `<br><span class="klein">${veilig(w.plaats)}</span>` : ''}</span></li>`;
 };
 

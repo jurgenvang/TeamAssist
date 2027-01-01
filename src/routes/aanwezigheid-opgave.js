@@ -7,7 +7,7 @@
 
 import { magNamens } from '../lib/namens.js';
 import { json, fout, leesJson } from '../lib/http.js';
-import { magOpgaveZetten, bouwOpgave, intussenNieuwer } from '../lib/aanwezigheidregels.js';
+import { FORFAIT, magOpgaveZetten, bouwOpgave, intussenNieuwer } from '../lib/aanwezigheidregels.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { eigenTaak } from '../lib/taakaanwezig.js';
 import { TAAKNAMEN } from './admin/wedstrijdtaken.js';
@@ -309,7 +309,8 @@ export async function mijnOpgaven(ctx) {
          JOIN personen p ON p.id = ts.persoon_id
          LEFT JOIN aanwezigheden a
            ON a.soort = 'wedstrijd' AND a.activiteit_id = w.id AND a.persoon_id = ts.persoon_id
-        WHERE w.seizoen = ? AND w.status IN ('gepland', 'verplaatst') AND w.datum >= date('now')`
+         LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
+        WHERE w.seizoen = ? AND w.status IN ('gepland', 'verplaatst') AND w.datum >= date('now') AND w.bij_bond = 1 AND ${FORFAIT} IS NULL`
     )
     .bind(...veilig, seizoen.code)
     .all();

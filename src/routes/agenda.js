@@ -20,7 +20,7 @@
 
 import { json } from '../lib/http.js';
 import { brusselDatum, brusselMoment, brusselTijd } from '../lib/klok.js';
-import { GAAT_NIET_DOOR, magNogOpgeven } from '../lib/aanwezigheidregels.js';
+import { FORFAIT, GAAT_NIET_DOOR, magNogOpgeven } from '../lib/aanwezigheidregels.js';
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
@@ -115,10 +115,12 @@ const wijziging = (r) => ({ opmerking: r.opmerking ?? null, oorspronkelijke_datu
 // in te stellen, dus het scherm moet het zeggen in plaats van een knop te tonen
 // die niet meer werkt. `antwoord_tot` is null als de ploeg niets vraagt.
 const antwoord = (r) => {
+  if (!gaatDoor(r)) return { antwoord_kan: false, antwoord_tot: null };
   const { mag, sluit } = magNogOpgeven({ datum: r.datum, begin: r.begin }, r);
   return { antwoord_kan: mag, antwoord_tot: sluit ? `${brusselDatum(sluit)} ${brusselTijd(sluit)}` : null };
 };
-const heeftVervoer = (w) => w.thuis === 0 && !GAAT_NIET_DOOR.includes(w.status) && !w.forfait;
+const gaatDoor = (w) => !GAAT_NIET_DOOR.includes(w.status) && !w.forfait;
+const heeftVervoer = (w) => w.thuis === 0 && gaatDoor(w);
 const ploegNaam = (r) => r.naam_kort || r.ploeg_naam || '';
 
 // In deze volgorde op het scherm.
@@ -158,7 +160,7 @@ async function begeleidingVan(db, persoon_id, rechten, seizoen, vandaag) {
     await db
       .prepare(
         `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.status, w.thuis, w.tegenstander,
-                w.locatie_tekst, w.uitslag, o.forfait, tm.naam AS ploeg_naam, tm.naam_kort, tm.afspraak_minuten, rt.minuten AS reistijd
+                w.locatie_tekst, w.uitslag, ${FORFAIT} AS forfait, tm.naam AS ploeg_naam, tm.naam_kort, tm.afspraak_minuten, rt.minuten AS reistijd
            FROM wedstrijden w
            JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -285,7 +287,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     await db
       .prepare(
         `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.status, w.thuis, w.tegenstander, w.locatie_tekst,
-                w.vbl_acc_guid AS acc, w.uitslag, o.forfait, tm.naam AS ploeg_naam, tm.naam_kort, tm.afspraak_minuten, rt.minuten AS reistijd, ts.persoon_id,
+                w.vbl_acc_guid AS acc, w.uitslag, ${FORFAIT} AS forfait, tm.naam AS ploeg_naam, tm.naam_kort, tm.afspraak_minuten, rt.minuten AS reistijd, ts.persoon_id,
                 a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden,
                 tm.opgave_toegelaten_wedstrijd AS opgave_toegelaten, tm.opgave_termijn_wedstrijd_uren AS opgave_termijn_uren,
                 CASE WHEN tm.selectie_aan = 1 AND w.selectie_gepubliceerd = 1
@@ -306,14 +308,14 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   const fluiten = (
     !metOfficials ? geen : await db
       .prepare(
-        `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc,
+        `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc, w.status,
                 w.uitslag, o.forfait, c.label AS cat_label, tm.naam AS ploeg_naam, tm.naam_kort, a.persoon_id
            FROM officials_aanduidingen a
            JOIN wedstrijden w ON w.id = a.wedstrijd_id
            JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
            LEFT JOIN officials_categorieen c ON c.code = o.cat_code
-          WHERE a.status = 'toegewezen' AND a.persoon_id IN (${plek}) AND w.seizoen = ? AND w.datum >= ?`
+          WHERE a.status = 'toegewezen' AND a.persoon_id IN (${plek}) AND w.seizoen = ? AND w.datum >= ? AND w.bij_bond = 1`
       )
       .bind(...ids, seizoen.code, vandaag)
       .all()
@@ -323,11 +325,12 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     !metPloeg ? geen : await db
       .prepare(
         `SELECT k.id AS taak_id, k.taak, k.probleem_gemeld, k.toegewezen_door, w.id, w.wedstrijd_guid, w.datum, w.begin, w.thuis,
-                w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc, tm.naam AS ploeg_naam, tm.naam_kort, k.persoon_id
+                w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc, tm.naam AS ploeg_naam, tm.naam_kort, k.persoon_id, w.status, ${FORFAIT} AS forfait
            FROM wedstrijdtaken k
            JOIN wedstrijden w ON w.id = k.wedstrijd_id
            JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
-          WHERE k.persoon_id IN (${plek}) AND w.seizoen = ? AND w.datum >= ?`
+           LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
+          WHERE k.persoon_id IN (${plek}) AND w.seizoen = ? AND w.datum >= ? AND w.bij_bond = 1`
       )
       .bind(...ids, seizoen.code, vandaag)
       .all()
@@ -336,7 +339,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   // Wat bij een wedstrijd van een kind nog niemand doet (S7, 0.81.0). Enkel voor
   // een ouder, en niet als hij daar al een taak heeft.
   const eigenTaak = new Set(taken.filter((t) => t.persoon_id === persoon.id).map((t) => t.id));
-  const gaanDoor = new Map(wedstrijden.filter((w) => !GAAT_NIET_DOOR.includes(w.status)).map((w) => [w.id, w]));
+  const gaanDoor = new Map(wedstrijden.filter(gaatDoor).map((w) => [w.id, w]));
   // Wie iets doet bij de wedstrijd van zijn eigen ploeg, is er: geen vraag meer (0.98.6).
   const doet = new Set(taken.filter((t) => !t.probleem_gemeld).map((t) => `${t.id}-${t.persoon_id}`));
   const vrijeTaken = new Map();
@@ -367,8 +370,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   }
 
   const activiteiten = !metPloeg ? [] : await activiteitenVan(db, ids, seizoen.code, vandaag);
-  // Vervoer (S3): enkel waar het nog om iets gaat.
-  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(heeftVervoer).map((w) => w.id))], ids);
+  // Vervoer (S3): enkel waar het nog om iets gaat. Thuis enkel binnen het gezin (S100).
+  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(gaatDoor).map((w) => w.id))], ids);
 
   const bond = !metOfficials ? [] : await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 
@@ -391,14 +394,17 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
         // null: er is (nog) geen selectie bekend (0.58.0).
         geselecteerd: r.geselecteerd === null ? null : r.geselecteerd === 1,
         afspraak: afspraakVan(r),
-        vervoer: vervoerVoor(vervoer.get(r.id), persoon.id, r.persoon_id),
+        vervoer: vervoerVoor(vervoer.get(r.id), persoon.id, r.persoon_id, {
+          thuis: r.thuis === 1,
+          komt: r.uitgesloten !== 1 && r.geselecteerd !== 0 && r.opgave_status !== 'afwezig',
+        }),
       } : { opgave_status: null, uitgesloten: false, antwoord_kan: false, antwoord_tot: null, geselecteerd: null, afspraak: null }),
       vrije_taken: vrijeTaken.get(r.id) ?? [],
       geregelde_taken: geregeld.get(r.id) ?? [],
     })),
     ...fluiten.map((r) => ({
       soort: 'fluiten', sleutel: `fluiten-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
-      datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: true,
+      datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: true, status: r.status,
       locatie: r.locatie_tekst, acc: r.acc ?? null, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       cat_label: r.cat_label ?? null, opkomst: opkomstUur(r.begin), wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
     })),
@@ -412,7 +418,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     ...taken.map((r) => ({
       soort: 'taak', sleutel: `taak-${r.taak_id}`, id: r.taak_id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
       datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: r.thuis === 1,
-      locatie: r.locatie_tekst, acc: r.acc ?? null, taak: r.taak, taak_naam: TAAKNAMEN[r.taak] ?? r.taak,
+      locatie: r.locatie_tekst, acc: r.acc ?? null, status: r.status, forfait: r.forfait ?? null, taak: r.taak, taak_naam: TAAKNAMEN[r.taak] ?? r.taak,
       probleem_gemeld: r.probleem_gemeld === 1, teruggeven: magTeruggeven(r, persoon.id, vandaag), wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
     })),
   ].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`) || a.voor.naam.localeCompare(b.voor.naam));

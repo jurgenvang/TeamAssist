@@ -8,6 +8,7 @@
 // Wie het is, komt uit het token; geen `namens` — het is een voorkeur van wie
 // aangemeld is, ook een ouder die voor zijn kinderen kijkt.
 
+import { FORFAIT } from '../lib/aanwezigheidregels.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum } from '../lib/klok.js';
 import { mijnclubVenster, toonPloegen, netteUitslag } from '../lib/mijnclub.js';
@@ -65,7 +66,7 @@ export async function mijnclubTonen(ctx) {
   const r = await db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.thuis, w.tegenstander,
-              w.locatie_tekst, w.uitslag, w.status, o.forfait
+              w.locatie_tekst, w.uitslag, w.status, ${FORFAIT} AS forfait
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id

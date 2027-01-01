@@ -98,6 +98,11 @@ export function volgerRegels(ploeg, plan) {
       regels.push({ team_guid: ploeg.guid, tekst: `${affiche(naam, w)} (${kortDatum(w.datum)}): ${netteUitslag(w.uitslag)}` });
     }
   }
+  // Wat niet doorgaat, of toch weer wel (S101, 0.103.0).
+  const NIET = { weg: 'staat niet meer op de kalender', uitgesteld: 'is uitgesteld, nieuwe datum nog niet gekend', forfait: 'gaat niet door, er is forfait gegeven' };
+  for (const t of plan.toestanden ?? []) {
+    if (t.nieuws) regels.push({ team_guid: ploeg.guid, tekst: `${affiche(naam, t)} (${kortDatum(t.datum)}) ${NIET[t.wat] ?? 'gaat toch door'}` });
+  }
   for (const w of plan.uitslag_bijgewerkt ?? []) {
     // Enkel een echt nieuwe uitslag, niet dezelfde in een andere vorm.
     if (w.uitslag && netteUitslag(w.was?.uitslag) !== netteUitslag(w.uitslag)) {

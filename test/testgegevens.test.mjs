@@ -29,6 +29,7 @@ function zetKlaar({ backup = true } = {}) {
     INSERT INTO wedstrijdtaken (wedstrijd_id, taak) VALUES (1, 'klok');
     INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen) VALUES (1, 1, 'baas', 3);
     INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, 'kim', 1);
+    INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id) VALUES (1, 'kim', 'baas');
     INSERT INTO activiteit_notas (soort, activiteit_id, tekst) VALUES ('training', 1, 'ballen mee');
     INSERT INTO berichten (persoon_id, kanaal, onderwerp, inhoud, soort) VALUES ('kim', 'mail', 'Test', 'x', 'ploeg'), ('kim', 'mail', 'Test', 'x', NULL), ('kim', 'mail', 'Welkom', 'x', 'welkom');
     INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst, ontvangers) VALUES ('T1', 'S1', 'baas', 'iedereen', 'a', 'b', 1);
@@ -54,7 +55,7 @@ const totaal = async (o, groepen) => totaalVan((await o.toon()).aantallen, groep
 
 test('eerst zie je hoeveel, en dat wijzigt niets', async () => {
   const o = zetKlaar(); const voor = o.stand();
-  assert.deepEqual(await o.toon(), { aantallen: { antwoorden: 7, berichten: 3, activiteiten: 1, officials: 3, seizoen: 4 }, backup: true, echt: false });
+  assert.deepEqual(await o.toon(), { aantallen: { antwoorden: 8, berichten: 3, activiteiten: 1, officials: 3, seizoen: 4 }, backup: true, echt: false });
   assert.deepEqual(o.stand(), voor);
 });
 
@@ -62,14 +63,14 @@ test('alles aangevinkt: enkel deze tabellen wijzigen, leden, ploegen en wedstrij
   const o = zetKlaar(); const voor = o.stand();
   const r = await o.wis({ groepen: ALLES, woord: 'WISSEN', totaal: await totaal(o, ALLES) });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual(r.body, { gewist: 18, aantallen: { antwoorden: 0, berichten: 0, activiteiten: 0, officials: 0, seizoen: 0 } });
+  assert.deepEqual(r.body, { gewist: 19, aantallen: { antwoorden: 0, berichten: 0, activiteiten: 0, officials: 0, seizoen: 0 } });
   assert.deepEqual(o.gewijzigd(voor), ['aanwezigheden', 'activiteit_antwoorden', 'activiteit_notas', 'activiteit_ploegen', 'activiteiten', 'afwezigheden', 'berichten', 'blijfantwoorden', 'blijfvragen',
-    'indeling_ploegen', 'indeling_spelers', 'officials_aanduidingen', 'officials_beschikbaarheid', 'officials_problemen', 'ploegberichten', 'vervoer_autos', 'vervoer_passagiers', 'wedstrijden', 'wedstrijdselecties', 'wedstrijdtaken']);
+    'indeling_ploegen', 'indeling_spelers', 'officials_aanduidingen', 'officials_beschikbaarheid', 'officials_problemen', 'ploegberichten', 'vervoer_autos', 'vervoer_gezin', 'vervoer_passagiers', 'wedstrijden', 'wedstrijdselecties', 'wedstrijdtaken']);
   const rij = (q) => o.s.prepare(q).all().map((x) => ({ ...x }));
   assert.deepEqual(rij(`SELECT id, selectie_gepubliceerd AS s FROM wedstrijden`), [{ id: 1, s: 0 }], 'de wedstrijd zelf blijft');
   assert.deepEqual(rij(`SELECT taak, persoon_id FROM wedstrijdtaken ORDER BY id`), [{ taak: 'ploegafgevaardigde', persoon_id: null }, { taak: 'klok', persoon_id: null }], 'de plaatsen blijven vrij staan');
   assert.deepEqual(rij(`SELECT onderwerp FROM berichten`), [{ onderwerp: 'Welkom' }], 'anders krijgt iedereen de welkomstmail nog eens');
-  assert.match(rij(`SELECT details FROM logboek WHERE wat = 'testgegevens wissen'`)[0].details, /antwoorden: 7/);
+  assert.match(rij(`SELECT details FROM logboek WHERE wat = 'testgegevens wissen'`)[0].details, /antwoorden: 8/);
 });
 
 test('elke groep apart raakt enkel haar eigen tabellen', async () => {
@@ -118,7 +119,7 @@ test('enkel de clubbeheerder, en niet als hij als iemand anders werkt', () => {
 
 test('het scherm kent elke groep, waarschuwt als leden al berichten krijgen, en vraagt eerst een backup', () => {
   assert.deepEqual(Object.keys(SCHERM), ALLES);
-  const aantallen = { antwoorden: 7, berichten: 0, activiteiten: 1, officials: 3, seizoen: 4 };
+  const aantallen = { antwoorden: 8, berichten: 0, activiteiten: 1, officials: 3, seizoen: 4 };
   const uit = testgegevensHtml({ aantallen, backup: true, echt: false });
   assert.match(uit, /value="antwoorden" checked>/);
   assert.match(uit, /value="berichten" disabled>/);

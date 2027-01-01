@@ -14,7 +14,7 @@
 import { json, fout } from '../../lib/http.js';
 import { csvSchrijven } from '../../lib/csv.js';
 import { logSchrijf } from '../../lib/logboek.js';
-import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
+import { FORFAIT, GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { brusselDatum, brusselTijd, plusDagen } from '../../lib/klok.js';
 import { isHuidigSeizoen } from '../../lib/seizoen.js';
 
@@ -61,7 +61,7 @@ async function ophalen(db, team, seizoen, nu) {
        FROM wedstrijden w
        JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
        LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
-      WHERE w.team_guid = ?1 AND w.seizoen = ?2 AND w.datum <= ?3 AND w.bij_bond = 1 AND o.forfait IS NULL`,
+      WHERE w.team_guid = ?1 AND w.seizoen = ?2 AND w.datum <= ?3 AND w.bij_bond = 1 AND ${FORFAIT} IS NULL`,
     team, seizoen, vandaag
   );
   const rijen = await alle(

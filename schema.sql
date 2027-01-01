@@ -762,6 +762,21 @@ CREATE TABLE wedstrijden (
 
 CREATE INDEX idx_wedstrijden_team ON wedstrijden (team_guid, seizoen, datum);
 
+-- Wat de bond met een wedstrijd deed waardoor ze niet doorgaat zoals gepland
+-- (S101, 0.103.0): van de kalender gehaald, de datum weggehaald, of forfait (en
+-- wie het gaf). Hier staat ook of het al gemeld is: zo krijgt niemand hetzelfde
+-- twee keer, en hoort wie het wist het ook als ze toch doorgaat. De officials
+-- hebben hun eigen kolom, officials_wedstrijd.forfait, maar die kent geen
+-- uitwedstrijden.
+CREATE TABLE wedstrijd_toestand (
+  wedstrijd_id INTEGER PRIMARY KEY,
+  wat          TEXT NOT NULL CHECK (wat IN ('weg', 'uitgesteld', 'forfait')),
+  forfait_van  TEXT CHECK (forfait_van IN ('thuis', 'uit', 'beide')),
+  gemeld       INTEGER NOT NULL DEFAULT 0 CHECK (gemeld IN (0, 1)),
+  sinds        TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE
+);
+
 -- ---------------------------------------------------------------------------
 -- Aanwezigheden
 -- ---------------------------------------------------------------------------
@@ -1291,6 +1306,21 @@ CREATE TABLE vervoer_passagiers (
 );
 
 CREATE INDEX idx_vervoer_passagiers_auto ON vervoer_passagiers (auto_id);
+
+-- Welke ouder zijn kind zelf brengt (S100, 0.103.0). Los van vervoer_autos, want enkel het
+-- gezin ziet dit: zo kan een lijst voor de ploeg het nooit per ongeluk tonen.
+CREATE TABLE vervoer_gezin (
+  wedstrijd_id INTEGER NOT NULL,
+  kind_id      TEXT NOT NULL,
+  ouder_id     TEXT NOT NULL,
+  aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (wedstrijd_id, kind_id),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE,
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_vervoer_gezin_ouder ON vervoer_gezin (ouder_id);
 
 -- ---------------------------------------------------------------------------
 -- Andere activiteiten (S4, 0.88.0)

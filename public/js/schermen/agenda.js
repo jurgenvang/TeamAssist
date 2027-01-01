@@ -270,6 +270,13 @@ function samenloop(it, metNaam) {
     + (it.tegelijk ?? []).map((t) => `<p class="tegelijk">${naam}<span>Tegelijk met <b translate="no">${veilig(t.wie)}</b>: ${veilig(t.wat)}${t.waar ? `, <span translate="no">${veilig(t.waar)}</span>` : ''}</span></p>`).join('');
 }
 
+/** Eén knop voor het hele gezin: van elk kind hoort erbij wie het brengt. */
+function vervoerSamen(leden) {
+  const met = leden.filter((l) => l.vervoer);
+  if (!met.length) return leden[0];
+  return { ...leden[0], vervoer: { ...met[0].vervoer, met: met.map((l) => l.vervoer.met).find(Boolean) ?? null, gezin: met.flatMap((l) => l.vervoer.gezin ?? []) } };
+}
+
 const isErbij = (it) => it.geselecteerd !== false && !it.uitgesloten;
 
 export function item(it, gezin) {
@@ -301,7 +308,7 @@ export function item(it, gezin) {
     toestand: toestandSamen(leden),
     data: merk(it.sleutel),
     inhoud: inhoud.join(''),
-    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + takenHtml(it, leden.some(isErbij) ? vervoerKnop(it) : ''),
+    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + takenHtml(it, leden.some(isErbij) ? vervoerKnop(vervoerSamen(leden)) : ''),
   });
 }
 

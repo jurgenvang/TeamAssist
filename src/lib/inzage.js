@@ -125,6 +125,11 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
+    naam: 'Vervoer in het gezin', tabellen: ['vervoer_gezin'], wie: 'Het gezin. De begeleiding ziet enkel dat het geregeld is, niet wie brengt.', hoelang: 'Tot {opkuis} na het seizoen.',
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, CASE WHEN g.ouder_id = ?1 THEN 'jij brengt' ELSE 'jij wordt gebracht' END AS wat
+            FROM vervoer_gezin g JOIN wedstrijden w ON w.id = g.wedstrijd_id WHERE g.ouder_id = ?1 OR g.kind_id = ?1 ORDER BY w.datum DESC`,
+  },
+  {
     naam: 'Activiteiten', tabellen: ['activiteit_antwoorden'], wie: 'Wie de activiteit maakte, de begeleiding van je ploeg en de beheerders.', hoelang: 'Tot {opkuis} na het seizoen.',
     sql: `SELECT a.datum, a.naam AS activiteit, ${jaNee('x.komt')} AS 'komt' FROM activiteit_antwoorden x JOIN activiteiten a ON a.id = x.activiteit_id
            WHERE x.persoon_id = ?1 ORDER BY a.datum DESC`,

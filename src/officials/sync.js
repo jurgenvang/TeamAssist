@@ -79,6 +79,7 @@ export function maakOfficialsplan(records, { ploegen, bestaand, seizoen, autoSco
     nieuweForfaits: [],
     wachtOpSync: [], // gevolgde ploeg, maar de gewone sync maakte de rij nog niet
     verdwenen: [],
+    terug: [],
     genegeerdVerdwenen: [],
     gevonden: 0,
     status: 'ok',
@@ -116,6 +117,8 @@ export function maakOfficialsplan(records, { ploegen, bestaand, seizoen, autoSco
     if (!ploeg.gevolgd && oud.wijzigingshash !== rij.hash) {
       plan.basisGewijzigd.push({ ...rij, id: oud.id, was: oud, toekomst: rij.datum >= vandaag });
     }
+    // Weg geweest en terug (S101): tot 0.102.0 bleef ze dan voor altijd verborgen.
+    if (!ploeg.gevolgd && oud.bij_bond === 0) plan.terug.push({ id: oud.id, oud });
     if (!oud.heeft_officials) {
       plan.officialsNieuw.push({ ...rij, id: oud.id, scope: autoScope.has(ploeg.categorie) });
       continue;
@@ -143,7 +146,7 @@ export function maakOfficialsplan(records, { ploegen, bestaand, seizoen, autoSco
     return {
       ...plan,
       nieuweWedstrijden: [], basisGewijzigd: [], officialsNieuw: [], officialsBijwerken: [],
-      nieuweForfaits: [], verdwenen: [], status: 'mislukt',
+      nieuweForfaits: [], verdwenen: [], terug: [], status: 'mislukt',
       melding: 'De bond gaf nul wedstrijden terug terwijl er bewaard zijn; er is niets gewijzigd.',
     };
   }

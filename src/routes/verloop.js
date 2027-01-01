@@ -9,6 +9,7 @@
 // nodig (0.95.0), melden we niet aan, en delen de kijkers één kopie. Bij alle andere reeksen meldt de app aan in naam van de kijker,
 // en is de kopie enkel van hem.
 
+import { FORFAIT } from '../lib/aanwezigheidregels.js';
 import { json, fout } from '../lib/http.js';
 import { BondFout } from '../lib/bondlogin.js';
 import { bondSessie, haalVerslag, heeftVerloop, isOpenbaar, leesVerloop } from '../lib/bondverloop.js';
@@ -61,7 +62,7 @@ export async function wedstrijdVerloop(ctx) {
   if (!team || !Number.isInteger(id)) return fout(400, 'team of wedstrijd ontbreekt');
   const w = await db
     .prepare(
-      `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.thuis, w.uitslag, w.bron, w.tegenstander, o.forfait, coalesce(t.naam_kort, t.naam) AS ploeg
+      `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.thuis, w.uitslag, w.bron, w.tegenstander, ${FORFAIT} AS forfait, coalesce(t.naam_kort, t.naam) AS ploeg
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id

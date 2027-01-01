@@ -6,6 +6,12 @@
 //
 // Wie het ziet: wie de namen van de ploeg mag zien. Er staat geen telefoonnummer bij.
 // Je rijdt altijd zelf, en neemt een plaats voor jezelf of voor je eigen kind.
+//
+// Binnen het gezin (S100, 0.103.0) staat daar los van: welke ouder brengt het kind, ook
+// bij een thuiswedstrijd. Dat ziet enkel het kind en zijn ouders. De begeleiding ziet enkel
+// dat dit kind geen vervoer meer zoekt, niet wie brengt. Krijgt het kind een plaats in een
+// auto van de ploeg, dan is de keuze in het gezin niet meer nodig en valt ze weg. Een ouder die
+// voor de ploeg rijdt, staat er ook niet meer bij: zijn kind neemt dan een plaats in die auto.
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselMoment, dagTekst } from '../lib/klok.js';
@@ -24,6 +30,11 @@ const naam = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 // 'afwezig' kan langs drie wegen binnenkomen (app, mail, langere afwezigheid).
 const KOMT = (persoon, wedstrijd) => `NOT EXISTS (SELECT 1 FROM aanwezigheden a WHERE a.soort = 'wedstrijd' AND a.activiteit_id = ${wedstrijd}
   AND a.persoon_id = ${persoon} AND (a.opgave_status = 'afwezig' OR a.uitgesloten = 1))`;
+
+// Wie een kind brengt, zolang hij nog een ouder is en nog in de app zit. Op één plek: een
+// losgekoppelde ouder mag nergens blijven staan.
+const BRENGT = `vervoer_gezin g JOIN ouder_kind ok ON ok.ouder_id = g.ouder_id AND ok.kind_id = g.kind_id
+  JOIN personen o ON o.id = g.ouder_id AND o.actief = 1 AND o.is_testpersoon = 0`;
 
 async function wedstrijdVan(db, id) {
   return db
@@ -67,7 +78,8 @@ export async function vervoerVan(db, w) {
       .bind(w.team_guid, w.seizoen, w.id, w.selectie_aan === 1 && w.selectie_gepubliceerd === 1 ? 1 : 0)
       .all()
   ).results ?? [];
-  const geregeld = new Set([...mee.map((m) => m.persoon_id), ...autos.map((a) => a.persoon_id)]);
+  const gebracht = (await db.prepare(`SELECT g.kind_id FROM ${BRENGT} WHERE g.wedstrijd_id = ?`).bind(w.id).all()).results ?? [];
+  const geregeld = new Set([...mee.map((m) => m.persoon_id), ...autos.map((a) => a.persoon_id), ...gebracht.map((g) => g.kind_id)]);
   return { autos: autos.map((a) => ({ ...a, mee: mee.filter((m) => m.auto_id === a.id) })), spelers, zonder: spelers.filter((s) => !geregeld.has(s.id)) };
 }
 
@@ -85,12 +97,34 @@ async function eigenSpelers(db, persoon_id, w) {
   ).results ?? [];
 }
 
+/** Per eigen speler met een ouder in de app: welke ouders, en wie van hen brengt. Nooit voor een ander dan het gezin zelf. */
+async function gezinVan(db, w, eigen, kijker) {
+  const ids = JSON.stringify(eigen.map((p) => p.id));
+  const ouders = (
+    await db
+      .prepare(
+        `SELECT ok.kind_id, o.id, o.voornaam, o.achternaam, g.ouder_id IS NOT NULL AS brengt
+           FROM ouder_kind ok JOIN personen o ON o.id = ok.ouder_id AND o.actief = 1 AND o.is_testpersoon = 0
+            AND NOT EXISTS (SELECT 1 FROM vervoer_autos v WHERE v.wedstrijd_id = ?1 AND v.persoon_id = o.id)
+           LEFT JOIN vervoer_gezin g ON g.wedstrijd_id = ?1 AND g.kind_id = ok.kind_id AND g.ouder_id = o.id
+          WHERE ok.kind_id IN (SELECT value FROM json_each(?2)) ORDER BY o.id = ?3 DESC, lower(o.voornaam), o.id`
+      )
+      .bind(w.id, ids, kijker)
+      .all()
+  ).results ?? [];
+  return eigen
+    .map((p) => ({ ...p, ouders: ouders.filter((o) => o.kind_id === p.id) }))
+    .filter((p) => p.ouders.length);
+}
+
 function bezwaar(ctx, w) {
   if (!w) return fout(404, 'die wedstrijd bestaat niet');
   if (!magBijActiviteit(ctx, 'team.spelers.namen', w)) return fout(403, 'geen recht op deze ploeg');
-  if (w.thuis === 1) return fout(400, 'vervoer is er enkel bij een uitwedstrijd');
   return null;
 }
+/** Een auto met plaatsen voor de ploeg is er enkel bij een uitwedstrijd. */
+const nietThuis = (w) => (w.thuis === 1 ? fout(400, 'vervoer is er enkel bij een uitwedstrijd') : null);
+
 /** Wie van deze ploeg reed dit seizoen al, zonder deze wedstrijd (S79, 0.97.0)? Wie het vaakst reed eerst. */
 async function reedAl(db, w) {
   return (
@@ -116,9 +150,16 @@ async function antwoord(ctx, w) {
   const mijn = new Set(eigen.map((p) => p.id));
   const begeleiding = magBijActiviteit(ctx, 'team.spelers.bekijken', w);
   const plaatsVan = (id) => autos.find((a) => a.mee.some((m) => m.persoon_id === id))?.id ?? null;
+  // Heeft het kind een plaats, dan valt er in het gezin niets meer af te spreken.
+  const gezin = (await gezinVan(db, w, eigen, persoon.id)).filter((p) => spelers.some((s) => s.id === p.id) && !plaatsVan(p.id));
   return json({
     wedstrijd: { id: w.id, ploeg: w.ploeg, tegenstander: w.tegenstander, datum: w.datum, uur: w.begin, locatie: w.locatie_tekst },
     wijzigen: teLaat(w) === null && !persoon.is_testpersoon,
+    ploeg: w.thuis !== 1,
+    gezin: gezin.map((p) => ({
+      id: p.id, naam: roepnaam(p), ik: p.id === persoon.id,
+      ouders: p.ouders.map((o) => ({ id: o.id, naam: roepnaam(o), ik: o.id === persoon.id, brengt: o.brengt === 1 })),
+    })),
     autos: autos.map((a) => ({
       id: a.id, wie: naam(a), ik: a.persoon_id === persoon.id, plaatsen: a.plaatsen, vrij: Math.max(0, a.plaatsen - a.mee.length),
       vertrek: a.vertrek, nota: a.nota, mee: a.mee.map((m) => ({ naam: naam(m), id: mijn.has(m.persoon_id) ? m.persoon_id : null })),
@@ -137,6 +178,45 @@ export async function vervoerTonen(ctx) {
 }
 
 /**
+ * POST /api/vervoer/gezin { wedstrijd_id, kind_id, ouder_id } — `ouder_id: null` haalt de keuze weg.
+ * Een ouder mag ook de andere ouder aanduiden, en het kind zelf mag het ook: het gezin spreekt
+ * dit onderling af. Daarom ook geen bericht.
+ */
+export async function vervoerGezin(ctx) {
+  const { db, persoon } = ctx;
+  const body = (await leesJson(ctx.request)) ?? {};
+  const w = await wedstrijdVan(db, body.wedstrijd_id);
+  const nee = bezwaar(ctx, w) ?? teLaat(w);
+  if (nee) return nee;
+  if (persoon.is_testpersoon) return fout(400, 'de testpersoon rijdt niet: die komt in de echte lijsten');
+  const kind = String(body.kind_id ?? '');
+  if (!(await magNamens(db, persoon.id, kind))) return fout(403, 'je kan dit enkel voor jezelf of je kind regelen');
+  if (!(await eigenSpelers(db, persoon.id, w)).some((p) => p.id === kind)) return fout(400, 'die speelt niet in deze ploeg');
+  if (body.ouder_id === null || body.ouder_id === undefined) {
+    await db.prepare(`DELETE FROM vervoer_gezin WHERE wedstrijd_id = ? AND kind_id = ?`).bind(w.id, kind).run();
+    return antwoord(ctx, w);
+  }
+  const ouder = String(body.ouder_id);
+  const isOuder = await db
+    .prepare(`SELECT 1 AS ja FROM ouder_kind ok JOIN personen o ON o.id = ok.ouder_id AND o.actief = 1 AND o.is_testpersoon = 0 WHERE ok.ouder_id = ? AND ok.kind_id = ?`)
+    .bind(ouder, kind)
+    .first();
+  if (!isOuder) return fout(400, 'dat is geen ouder van dit kind');
+  // In de opdracht zelf: de andere ouder kan intussen een plaats bij de ploeg genomen hebben.
+  const uit = await db
+    .prepare(
+      `INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id)
+       SELECT ?1, ?2, ?3 WHERE NOT EXISTS (SELECT 1 FROM vervoer_passagiers m WHERE m.wedstrijd_id = ?1 AND m.persoon_id = ?2)
+          AND NOT EXISTS (SELECT 1 FROM vervoer_autos v WHERE v.wedstrijd_id = ?1 AND v.persoon_id = ?3)
+       ON CONFLICT (wedstrijd_id, kind_id) DO UPDATE SET ouder_id = excluded.ouder_id`
+    )
+    .bind(w.id, kind, ouder)
+    .run();
+  if (!uit.meta?.changes) return fout(409, 'dat is intussen al geregeld met een auto van de ploeg');
+  return antwoord(ctx, w);
+}
+
+/**
  * POST /api/vervoer/auto { wedstrijd_id, plaatsen, vertrek?, nota? } — `plaatsen: 0`: ik rijd niet meer.
  * Je eigen kinderen krijgen vanzelf een plaats, als ze er nog geen hadden.
  */
@@ -144,7 +224,7 @@ export async function vervoerAuto(ctx) {
   const { db, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const w = await wedstrijdVan(db, body.wedstrijd_id);
-  const nee = bezwaar(ctx, w) ?? teLaat(w);
+  const nee = bezwaar(ctx, w) ?? nietThuis(w) ?? teLaat(w);
   if (nee) return nee;
   if (persoon.is_testpersoon) return fout(400, 'de testpersoon rijdt niet: die komt in de echte lijsten');
   const plaatsen = Number(body.plaatsen);
@@ -183,6 +263,7 @@ export async function vervoerAuto(ctx) {
     )
     .bind(w.id, persoon.id, plaatsen, vertrek, nota)
     .first('id');
+  await db.prepare(`DELETE FROM vervoer_gezin WHERE wedstrijd_id = ? AND ouder_id = ?`).bind(w.id, persoon.id).run();
   if (!mijn) for (const kind of (await eigenSpelers(db, persoon.id, w)).filter((p) => p.id !== persoon.id)) await neemPlaats(db, w.id, kind.id, auto, false);
   return antwoord(ctx, w);
 }
@@ -199,7 +280,9 @@ async function neemPlaats(db, wedstrijd_id, persoon_id, auto_id, verhuis = true)
     )
     .bind(wedstrijd_id, persoon_id, auto_id)
     .run();
-  return Boolean(uit.meta?.changes);
+  const gelukt = Boolean(uit.meta?.changes);
+  if (gelukt) await db.prepare(`DELETE FROM vervoer_gezin WHERE wedstrijd_id = ? AND kind_id = ?`).bind(wedstrijd_id, persoon_id).run();
+  return gelukt;
 }
 
 /** POST /api/vervoer/plaats { wedstrijd_id, persoon_id, auto_id } — `auto_id: null` geeft de plaats terug. */
@@ -207,7 +290,7 @@ export async function vervoerPlaats(ctx) {
   const { db, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
   const w = await wedstrijdVan(db, body.wedstrijd_id);
-  const nee = bezwaar(ctx, w) ?? teLaat(w);
+  const nee = bezwaar(ctx, w) ?? nietThuis(w) ?? teLaat(w);
   if (nee) return nee;
   const wie = String(body.persoon_id ?? persoon.id);
   if (!(await magNamens(db, persoon.id, wie))) return fout(403, 'je kan enkel een plaats nemen voor jezelf of je kind');
@@ -220,7 +303,10 @@ export async function vervoerPlaats(ctx) {
   return antwoord(ctx, w);
 }
 
-/** Per uitwedstrijd de auto's met wie rijdt en hoeveel plaatsen er vrij zijn, en in welke auto deze personen zitten. */
+/**
+ * Per wedstrijd de auto's met wie rijdt en hoeveel plaatsen er vrij zijn, in welke auto deze
+ * personen zitten, en welke ouder hen brengt. Zonder personen komt er niets van het gezin mee.
+ */
 export async function vervoerKort(db, wedstrijdIds, personen) {
   if (!wedstrijdIds.length) return new Map();
   const lijst = JSON.stringify(wedstrijdIds);
@@ -240,12 +326,33 @@ export async function vervoerKort(db, wedstrijdIds, personen) {
       .bind(lijst, JSON.stringify(personen))
       .all()
   ).results ?? [];
-  return new Map(wedstrijdIds.map((id) => [id, { autos: autos.filter((a) => a.w === id), mee: mee.filter((m) => m.w === id) }]));
+  const spelers = JSON.stringify(personen);
+  const [brengt, metOuder] = !personen.length ? [[], []] : (await Promise.all([
+    db.prepare(`SELECT g.wedstrijd_id AS w, g.kind_id, o.id, o.voornaam, o.achternaam FROM ${BRENGT}
+                 WHERE g.wedstrijd_id IN (SELECT value FROM json_each(?1)) AND g.kind_id IN (SELECT value FROM json_each(?2))`).bind(lijst, spelers).all(),
+    db.prepare(`SELECT k.id, k.voornaam, k.achternaam, o.id AS ouder FROM ouder_kind ok JOIN personen k ON k.id = ok.kind_id
+                  JOIN personen o ON o.id = ok.ouder_id AND o.actief = 1 AND o.is_testpersoon = 0 WHERE ok.kind_id IN (SELECT value FROM json_each(?1))`).bind(spelers).all(),
+  ])).map((r) => r.results ?? []);
+  return new Map(wedstrijdIds.map((id) => [id, {
+    autos: autos.filter((a) => a.w === id), mee: mee.filter((m) => m.w === id), brengt: brengt.filter((g) => g.w === id),
+    metOuder: metOuder.filter((k) => !autos.some((a) => a.w === id && a.persoon_id === k.ouder)),
+  }]));
 }
 
-/** Kort voor op de kaart (S93): rijd je zelf, met wie rijdt deze speler mee, en anders hoeveel auto's en plaatsen er zijn. */
-export function vervoerVoor(v, kijker, speler = null) {
+/**
+ * Kort voor op de kaart (S93): rijd je zelf, met wie rijdt deze speler mee, en anders hoeveel auto's en plaatsen er zijn.
+ * `gezin` (S100): welke ouder hem brengt, of dat dit nog open staat. Enkel voor een speler van het
+ * eigen gezin die komt en nog geen plaats heeft. Thuis is er niets anders: dan `thuis: true`.
+ */
+export function vervoerVoor(v, kijker, speler = null, { thuis = false, komt = true } = {}) {
   if (!v) return null;
   const auto = v.autos.find((a) => a.id === v.mee.find((m) => m.persoon_id === speler)?.auto_id);
-  return { autos: v.autos.length, vrij: v.autos.reduce((n, a) => n + a.vrij, 0), ik: v.autos.some((a) => a.persoon_id === kijker), met: auto ? naam(auto) : null };
+  const kind = speler && komt && !auto ? v.metOuder.find((k) => k.id === speler) : null;
+  const ouder = kind && v.brengt.find((g) => g.kind_id === speler);
+  const gezin = kind ? [gezinKort(kind, ouder, kijker)] : [];
+  if (thuis) return gezin.length ? { thuis: true, gezin } : null;
+  return { autos: v.autos.length, vrij: v.autos.reduce((n, a) => n + a.vrij, 0), ik: v.autos.some((a) => a.persoon_id === kijker), met: auto ? naam(auto) : null, ...(speler ? { gezin } : {}) };
 }
+
+const roepnaam = (p) => p.voornaam || naam(p);
+const gezinKort = (kind, ouder, kijker) => ({ kind: kind.id === kijker ? null : roepnaam(kind), wie: ouder ? roepnaam(ouder) : null, ik: ouder?.id === kijker });

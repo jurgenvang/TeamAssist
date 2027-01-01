@@ -10,7 +10,7 @@
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { magBijActiviteit } from '../../lib/rechten.js';
-import { magOpgaveZetten } from '../../lib/aanwezigheidregels.js';
+import { FORFAIT, magOpgaveZetten } from '../../lib/aanwezigheidregels.js';
 import { activiteitNaam, stuurOpgave, wieNietAntwoordde } from '../../lib/opgaveherinnering.js';
 import { brusselTijd, brusselDatum, dagTekst } from '../../lib/klok.js';
 import { mailstand } from '../../lib/maildienst.js';
@@ -29,7 +29,7 @@ const haal = (db, soort, id) => (soort === 'training'
     `SELECT 'wedstrijd' AS soort, w.id, w.team_guid, w.seizoen, w.datum, w.begin, w.status, w.locatie_tekst AS plaats, w.tegenstander,
             t.naam AS ploeg_naam, t.naam_kort, t.opgave_toegelaten_wedstrijd AS opgave_toegelaten, t.opgave_termijn_wedstrijd_uren AS opgave_termijn_uren,
             CASE WHEN t.selectie_aan = 1 AND w.selectie_gepubliceerd = 1 THEN 1 ELSE 0 END AS selectie,
-            CASE WHEN w.bij_bond = 0 OR o.forfait IS NOT NULL THEN 1 ELSE 0 END AS weg
+            CASE WHEN w.bij_bond = 0 OR ${FORFAIT} IS NOT NULL THEN 1 ELSE 0 END AS weg
        FROM wedstrijden w JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
       WHERE w.id = ?`
   )).bind(id).first();

@@ -2104,4 +2104,47 @@ wedstrijd om {}|match à {}|game at {}
 taak om {}|tâche à {}|task at {}
 Trainingen plannen|Planifier les entraînements|Plan practices
 seizoen {}|saison {}|season {}
+Wie brengt {}?|Qui amène {} ?|Who is taking {}?
+Wie brengt jou?|Qui t'amène ?|Who is taking you?
+Jij brengt {}|Tu amènes {}|You are taking {}
+{} brengt {}|{} amène {}|{} is taking {}
+{} brengt jou|{} t'amène|{} is taking you
+Niets afgesproken.|Rien de convenu.|Nothing arranged.
+Ik|Moi|Me
+Voor je gezin|Pour ta famille|For your family
+Voor de ploeg|Pour l'équipe|For the team
+enkel jullie zien dit|vous seuls le voyez|only you can see this
+iedereen van de ploeg ziet dit|toute l'équipe le voit|everyone in the team can see this
+Tik nog eens op je keuze om ze weg te halen.|Touche encore ton choix pour le retirer.|Tap your choice again to clear it.
+Is er plaats voor andere spelers? Zet je auto dan hieronder, voor de ploeg.|Il y a de la place pour d'autres joueurs ? Ajoute ta voiture ci-dessous, pour l'équipe.|Room for other players? Add your car below, for the team.
+Vervoer in het gezin|Transport en famille|Transport within the family
+Het gezin. De begeleiding ziet enkel dat het geregeld is, niet wie brengt.|La famille. L'encadrement voit seulement que c'est arrangé, pas qui amène.|The family. The staff only see that it is arranged, not who is driving.
+Welke ouder je naar een wedstrijd brengt.|Quel parent t'amène à un match.|Which parent takes you to a game.
+Binnen het gezin afspreken wie rijdt.|Convenir en famille de qui conduit.|Agreeing within the family who drives.
+je kan dit enkel voor jezelf of je kind regelen|tu ne peux le faire que pour toi ou ton enfant|you can only arrange this for yourself or your child
+dat is geen ouder van dit kind|ce n'est pas un parent de cet enfant|that is not a parent of this child
+dat is intussen al geregeld met een auto van de ploeg|c'est entre-temps déjà arrangé avec une voiture de l'équipe|this has been arranged with a team car in the meantime
+nog {} plaatsen vrij|encore {} places libres|{} seats still free
+nog 1 plaats vrij|encore 1 place libre|1 seat still free
+vol|complet|full
+uitgesteld, nieuwe datum nog niet gekend|reporté, nouvelle date pas encore connue|postponed, new date not known yet
+beide ploegen|les deux équipes|both teams
+de tegenstander|l'adversaire|the opponent
+Uitgesteld: {}, {}|Reporté : {}, {}|Postponed: {}, {}
+Er is forfait gegeven door {}. De wedstrijd gaat niet door.|Forfait déclaré par {}. Le match n'a pas lieu.|Forfeit by {}. The game will not be played.
+Ze gaat niet door op dit moment. Een nieuwe datum is er nog niet: je krijgt bericht zodra Basketbal Vlaanderen er een doorgeeft.|Le match n'a pas lieu à ce moment-là. Il n'y a pas encore de nouvelle date : tu recevras un message dès que Basketbal Vlaanderen en communique une.|The game will not be played at this time. There is no new date yet: you will get a message as soon as Basketbal Vlaanderen announces one.
+Basketbal Vlaanderen haalde deze wedstrijd van de kalender.|Basketbal Vlaanderen a retiré ce match du calendrier.|Basketbal Vlaanderen removed this game from the calendar.
+Er staat wel een andere op tegen dezelfde ploeg: {}.|Un autre match contre la même équipe y figure bien : {}.|There is another game against the same team: {}.
+Eerder kreeg je bericht dat ze niet doorging. Ze staat nu toch weer op de kalender.|Tu avais reçu un message disant qu'il n'avait pas lieu. Il est à nouveau au calendrier.|You were told earlier that it was off. It is back on the calendar now.
+Kijk na of je antwoord nog klopt: {}|Vérifie si ta réponse est encore correcte : {}|Check whether your answer is still right: {}
+Je taak bij deze wedstrijd telt dus opnieuw. Lukt dat niet, meld het in de app.|Ta tâche lors de ce match est donc de nouveau valable. Si tu ne peux pas, signale-le dans l'app.|So your job at this game counts again. If you can't make it, report it in the app.
+Je aanduiding als official telt dus opnieuw. Lukt dat niet, meld het in de app.|Ta désignation comme officiel est donc de nouveau valable. Si tu ne peux pas, signale-le dans l'app.|So your assignment as an official counts again. If you can't make it, report it in the app.
+Je taak bij deze wedstrijd vervalt.|Ta tâche lors de ce match est annulée.|Your job at this game is no longer needed.
+Je hoeft niet te komen als official.|Tu ne dois pas venir comme officiel.|You don't need to come as an official.
+{} wedstrijden: gaan niet door of zijn uitgesteld|{} matchs : annulés ou reportés|{} games: cancelled or postponed
+UITGESTELD: {}|REPORTÉ : {}|POSTPONED: {}
+Gaat toch door: {}|A quand même lieu : {}|Going ahead after all: {}
+staat niet meer op de kalender|n'est plus au calendrier|is no longer on the calendar
+is uitgesteld, nieuwe datum nog niet gekend|est reporté, nouvelle date pas encore connue|has been postponed, new date not known yet
+gaat niet door, er is forfait gegeven|n'a pas lieu, forfait|is cancelled because of a forfeit
 `;

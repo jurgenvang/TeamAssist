@@ -11,6 +11,7 @@ import { isVoorbij, seizoenVanWedstrijd } from '../lib/seizoensgrens.js';
 import { maakOfficialsplan, orgMatchesUrl } from './sync.js';
 import { meldWedstrijden } from '../lib/wedstrijdbericht.js';
 import { verwerkForfaits } from './forfait.js';
+import { isNieuws, verwerkToestanden } from '../routes/admin/wedstrijden.js';
 import { brusselDatum } from '../lib/klok.js';
 
 async function lees(db, seizoen) {
@@ -22,10 +23,12 @@ async function lees(db, seizoen) {
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.team_guid, w.datum, w.begin, w.locatie_tekst, w.tegenstander,
               w.wijzigingshash, w.bij_bond, w.bron, t.naam AS ploeg_naam, t.naam_kort,
-              o.wedstrijd_id IS NOT NULL AS heeft_officials, o.forfait
+              o.wedstrijd_id IS NOT NULL AS heeft_officials, o.forfait,
+              z.wat AS toestand, z.gemeld AS toestand_gemeld
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
+         LEFT JOIN wedstrijd_toestand z ON z.wedstrijd_id = w.id
         WHERE w.seizoen = ? AND w.thuis = 1 AND t.officials = 1 AND w.bron = 'vbl'`
     )
     .bind(seizoen)
@@ -135,10 +138,6 @@ async function voerUit(db, seizoen, plan) {
     }
   }
 
-  for (const w of plan.verdwenen) {
-    opdrachten.push(db.prepare(`UPDATE wedstrijden SET bij_bond = 0 WHERE id = ?`).bind(w.id));
-  }
-
   await voerBundelUit(db, opdrachten);
   await logSchrijfAlle(db, logregels);
 
@@ -222,6 +221,18 @@ export async function officialsSync(ctx) {
     await meldWedstrijden(ctx, verschoven.map((w) => ({ ...w, ploeg: { guid: w.team_guid, naam: w.was.ploeg_naam, naam_kort: w.was.naam_kort } })))
       .catch((e) => logSchrijf(db, { soort: 'fout', wat: 'gewijzigde wedstrijden melden mislukt', details: String(e?.message ?? e), afgehandeld: 0 }));
   }
+  // Van de kalender gehaald, of terug (S101). Een gevolgde ploeg meldt de gewone ophaling.
+  const automatisch = (await instellingLezen(db, 'officials_automatisch', '0')) === '1';
+  const verzet = new Set(verschoven.map((w) => w.id));
+  const stand = (wat) => ({ id, oud }) => {
+    const t = {
+      id, wat, wie: null, was: oud.toestand ?? null, was_gemeld: oud.toestand_gemeld === 1, vervangen: null, thuis: true, antwoorden: false,
+      wedstrijd_guid: oud.wedstrijd_guid, datum: oud.datum, begin: oud.begin, tegenstander: oud.tegenstander, locatie_tekst: oud.locatie_tekst,
+      ploeg: { guid: oud.team_guid, naam: oud.ploeg_naam, naam_kort: oud.naam_kort }, meldbaar: automatisch && !verzet.has(id),
+    };
+    return { ...t, nieuws: isNieuws(t) };
+  };
+  await verwerkToestanden(ctx, [...plan.verdwenen.map((w) => ({ id: w.id, oud: w })).map(stand('weg')), ...plan.terug.map(stand(null))], { officials: true });
   await logSchrijf(db, {
     soort: 'sync',
     wie: persoon?.id ?? null,

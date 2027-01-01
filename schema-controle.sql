@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.102.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.103.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -63,6 +63,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_trainingen_reeks'),
   ('index', 'idx_trainingen_team'),
   ('index', 'idx_trainingsreeksen_team'),
+  ('index', 'idx_vervoer_gezin_ouder'),
   ('index', 'idx_vervoer_passagiers_auto'),
   ('index', 'idx_wedstrijden_team'),
   ('index', 'idx_wedstrijdtaken_persoon'),
@@ -138,7 +139,9 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'trainingsplannen'),
   ('table', 'trainingsreeksen'),
   ('table', 'vervoer_autos'),
+  ('table', 'vervoer_gezin'),
   ('table', 'vervoer_passagiers'),
+  ('table', 'wedstrijd_toestand'),
   ('table', 'wedstrijden'),
   ('table', 'wedstrijdselecties'),
   ('table', 'wedstrijdtaken'),
@@ -690,10 +693,19 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('vervoer_autos', 'vertrek'),
   ('vervoer_autos', 'nota'),
   ('vervoer_autos', 'aangemaakt'),
+  ('vervoer_gezin', 'wedstrijd_id'),
+  ('vervoer_gezin', 'kind_id'),
+  ('vervoer_gezin', 'ouder_id'),
+  ('vervoer_gezin', 'aangemaakt'),
   ('vervoer_passagiers', 'wedstrijd_id'),
   ('vervoer_passagiers', 'persoon_id'),
   ('vervoer_passagiers', 'auto_id'),
   ('vervoer_passagiers', 'aangemaakt'),
+  ('wedstrijd_toestand', 'wedstrijd_id'),
+  ('wedstrijd_toestand', 'wat'),
+  ('wedstrijd_toestand', 'forfait_van'),
+  ('wedstrijd_toestand', 'gemeld'),
+  ('wedstrijd_toestand', 'sinds'),
   ('wedstrijden', 'id'),
   ('wedstrijden', 'wedstrijd_guid'),
   ('wedstrijden', 'team_guid'),
@@ -771,7 +783,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.102.0' AS naam
+       'structuur versie 0.103.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

@@ -14,9 +14,9 @@ const TEGELIJK = 4;
 const NAMEN = {
   seizoenen: 'Seizoenen', teams: 'Ploegen', instellingen: 'Instellingen', zalen: 'Zalen', zaal_blokken: 'Zaalblokken',
   zaal_sluitingen: 'Sluitingen van een zaal', periodes: 'Vakanties en examens', trainingsreeksen: 'Trainingsreeksen', trainingen: 'Trainingen',
-  wedstrijden: 'Wedstrijden', officials_categorieen: 'Tarieven', officials_wedstrijd: 'Wedstrijden voor de officials',
+  wedstrijden: 'Wedstrijden', wedstrijd_toestand: 'Wedstrijden die niet doorgaan', officials_categorieen: 'Tarieven', officials_wedstrijd: 'Wedstrijden voor de officials',
   officials_volg_clubs: 'Gevolgde clubs', personen: 'Personen', accounts: 'Aanmeldingen', rollen: 'Rollen', team_spelers: 'Spelers in een ploeg',
-  vervoer_autos: 'Vervoer', vervoer_passagiers: 'Wie meerijdt', activiteiten: 'Activiteiten', activiteit_ploegen: 'Ploegen bij een activiteit', activiteit_antwoorden: 'Antwoorden op een activiteit',
+  vervoer_autos: 'Vervoer', vervoer_passagiers: 'Wie meerijdt', vervoer_gezin: 'Vervoer in het gezin', activiteiten: 'Activiteiten', activiteit_ploegen: 'Ploegen bij een activiteit', activiteit_antwoorden: 'Antwoorden op een activiteit',
   coach_tarieven: 'Tarieven van coaches', coach_vast: 'Vaste bedragen van coaches', coach_maanden: 'Afgesloten maanden van coaches', coach_vergoeding_regels: 'Vergoedingen van coaches',
   ouder_vragen: 'Vragen van ouders', reistijden: 'Rijtijden', standen: 'Rangschikkingen',
   ouder_kind: 'Ouders en kinderen', ouder_toestemming: 'Toestemmingen van ouders', aanwezigheden: 'Aanwezigheden', afwezigheden: 'Langere afwezigheden', berichten: 'Berichten',

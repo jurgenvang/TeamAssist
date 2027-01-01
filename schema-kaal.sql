@@ -20,6 +20,7 @@ DROP TABLE IF EXISTS standen;
 DROP TABLE IF EXISTS activiteit_antwoorden;
 DROP TABLE IF EXISTS activiteit_ploegen;
 DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS vervoer_gezin;
 DROP TABLE IF EXISTS vervoer_passagiers;
 DROP TABLE IF EXISTS vervoer_autos;
 DROP TABLE IF EXISTS reistijden;
@@ -46,6 +47,7 @@ DROP TABLE IF EXISTS bond_controles;
 DROP TABLE IF EXISTS bond_accounts;
 DROP TABLE IF EXISTS afwezigheden;
 DROP TABLE IF EXISTS aanwezigheden;
+DROP TABLE IF EXISTS wedstrijd_toestand;
 DROP TABLE IF EXISTS wedstrijden;
 DROP TABLE IF EXISTS trainingen;
 DROP TABLE IF EXISTS trainingsreeksen;
@@ -532,6 +534,15 @@ CREATE TABLE wedstrijden (
 
 CREATE INDEX idx_wedstrijden_team ON wedstrijden (team_guid, seizoen, datum);
 
+CREATE TABLE wedstrijd_toestand (
+  wedstrijd_id INTEGER PRIMARY KEY,
+  wat          TEXT NOT NULL CHECK (wat IN ('weg', 'uitgesteld', 'forfait')),
+  forfait_van  TEXT CHECK (forfait_van IN ('thuis', 'uit', 'beide')),
+  gemeld       INTEGER NOT NULL DEFAULT 0 CHECK (gemeld IN (0, 1)),
+  sinds        TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE
+);
+
 CREATE TABLE aanwezigheden (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
   soort               TEXT NOT NULL CHECK (soort IN ('training', 'wedstrijd')),
@@ -899,6 +910,19 @@ CREATE TABLE vervoer_passagiers (
 );
 
 CREATE INDEX idx_vervoer_passagiers_auto ON vervoer_passagiers (auto_id);
+
+CREATE TABLE vervoer_gezin (
+  wedstrijd_id INTEGER NOT NULL,
+  kind_id      TEXT NOT NULL,
+  ouder_id     TEXT NOT NULL,
+  aangemaakt   TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (wedstrijd_id, kind_id),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE,
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_vervoer_gezin_ouder ON vervoer_gezin (ouder_id);
 
 CREATE TABLE activiteiten (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

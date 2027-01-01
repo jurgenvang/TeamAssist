@@ -428,3 +428,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Probeer de tests ook op een andere dag**: `apt-get install faketime`, dan `faketime '2027-07-01 12:00:00' node --test test/*.test.mjs`. Dat vond op 1 januari vier tests die faalden in een stille periode, na een vaste datum of in de zomer. Lastige dagen: 1 januari, half februari, 1 juli, de avond voor de zomertijd.
 
 - **Een standaardwaarde zegt niet dat iemand ze koos (0.102.0).** `personen.taal` is NOT NULL met 'nl': wie Nederlands koos en wie niets koos, zien er hetzelfde uit. Een nieuwe standaard voor de club mag dus niet over iedereen heen. Zelfde val in de browser: 'nl' werd bewaard als leeg, en dan wint de standaard bij het volgende openen.
+- **Wat maar enkelen mogen zien, krijgt een eigen tabel (0.103.0).** Een kolom 'privé' bij `vervoer_autos` vraagt van elke query, nu en later, dat ze eraan denkt. `vervoer_gezin` staat los: geen enkele lijst
+  van de ploeg leest ze, behalve om een kind uit *Nog geen vervoer* te halen. De test zoekt de naam in het hele antwoord van elke andere kijker, niet in één veld.
+- **Een test die zegt 'dit wordt gemarkeerd', zegt niet dat iemand het hoort (0.103.0).** Verdwenen wedstrijden en forfaits waren getest, maar enkel in de databank: niemand kreeg bericht. Bij een vraag 'krijgt iedereen
+  bericht als …' eerst de lijst van gevallen maken, en per geval de plaats zoeken die verstuurt.
+- **Wat weg gaat, moet ook kunnen terugkomen (0.103.0).** `bij_bond = 0` werd enkel teruggezet als er ook iets wijzigde. Kwam een wedstrijd onveranderd terug, dan bleef ze verborgen.
+- **`db.batch()` geeft in de tests geen rijen terug**, bij D1 wel (`test/d1.mjs` voert enkel uit). Lees je iets, gebruik dan `Promise.all` met `.all()` (0.103.0).

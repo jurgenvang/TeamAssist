@@ -8,7 +8,7 @@
 
 import { api } from '../api.js';
 import { el, veilig } from '../hulp.js';
-import { kaart, gegroepeerd, dagTitel, momentTekst } from '../kaart.js';
+import { kaart, gaatNietDoor, gegroepeerd, dagTitel, momentTekst, statusRegel } from '../kaart.js';
 
 /** De toestand voor de rand: een gespeelde wedstrijd groen, een forfait of afgelaste grijs. */
 export function toestandMijnClub(w) {
@@ -48,8 +48,9 @@ function tekenWedstrijden(gegevens) {
     blad: w.wedstrijdblad,
     uitslag: w.uitslag,
     forfait: w.forfait,
-    deel: !w.forfait,
+    deel: !gaatNietDoor(w),
     toestand: toestandMijnClub(w),
+    inhoud: statusRegel(w),
   }));
 }
 

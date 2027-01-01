@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.102.0">
+<meta name="versie" content="0.103.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -999,6 +999,20 @@
       <div id="planmelding" class="melding" role="status" hidden></div>
       <div id="planbalk" class="planbalk"></div>
       <div id="plannazien" class="plannazien" hidden></div>
+      <!-- Boven het raster (vraag van Jurgen, 0.103.0): dit vul je eerst in. -->
+      <details id="plannodig">
+        <summary id="plannodigkop">Trainingen per week en duur</summary>
+        <p class="klein">Zo weet de app hoeveel blokjes elke ploeg krijgt, en hoelang een training duurt.</p>
+        <form>
+          <label class="veld">Voor alle ploegen <select id="planallesaantal" aria-label="Trainingen per week, alle ploegen"><option value="0">0 per week</option><option value="1">1 per week</option><option value="2" selected>2 per week</option><option value="3">3 per week</option><option value="4">4 per week</option><option value="5">5 per week</option><option value="6">6 per week</option><option value="7">7 per week</option></select></label>
+          <select id="planallesduur" aria-label="Duur, alle ploegen"><option value="45">45 min</option><option value="60">1 uur</option><option value="75">1 u 15</option><option value="90" selected>1 u 30</option><option value="105">1 u 45</option><option value="120">2 uur</option></select>
+          <button type="button" class="stil" id="planoveral">Overal invullen</button>
+        </form>
+        <table class="stapel">
+          <thead><tr><th>Ploeg</th><th>Aantal</th><th>Duur</th><th>Nu</th></tr></thead>
+          <tbody id="plannodiglijf"></tbody>
+        </table>
+      </details>
       <div id="planwerk" class="planwerk">
         <div class="planzij">
           <div id="plankies" class="plankies" aria-live="polite"></div>
@@ -1013,19 +1027,6 @@
             <button type="button" class="stil" id="planleeg">Raster leegmaken</button>
             <button type="button" class="stil" id="planherbegin" hidden></button>
           </div>
-          <details id="plannodig">
-            <summary id="plannodigkop">Trainingen per week en duur</summary>
-            <p class="klein">Zo weet de app hoeveel blokjes elke ploeg krijgt, en hoelang een training duurt.</p>
-            <form>
-              <label class="veld">Voor alle ploegen <select id="planallesaantal" aria-label="Trainingen per week, alle ploegen"><option value="0">0 per week</option><option value="1">1 per week</option><option value="2" selected>2 per week</option><option value="3">3 per week</option><option value="4">4 per week</option><option value="5">5 per week</option><option value="6">6 per week</option><option value="7">7 per week</option></select></label>
-              <select id="planallesduur" aria-label="Duur, alle ploegen"><option value="45">45 min</option><option value="60">1 uur</option><option value="75">1 u 15</option><option value="90" selected>1 u 30</option><option value="105">1 u 45</option><option value="120">2 uur</option></select>
-              <button type="button" class="stil" id="planoveral">Overal invullen</button>
-            </form>
-            <table class="stapel">
-              <thead><tr><th>Ploeg</th><th>Aantal</th><th>Duur</th><th>Nu</th></tr></thead>
-              <tbody id="plannodiglijf"></tbody>
-            </table>
-          </details>
         </div>
       </div>
     </section>

@@ -74,7 +74,7 @@ export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
         // Een stage van drie dagen is één afspraak, tot de laatste dag.
         tot: it.tot ?? null,
         einde: it.einde ?? null,
-        titel: `${weg ? (it.forfait ? 'FORFAIT: ' : it.status === 'afgelast' ? 'AFGELAST: ' : 'GEEN ZAAL: ') : ''}${titel(it)}${namen.length ? ` (${namen.join(', ')})` : ''}`,
+        titel: `${weg ? (it.forfait ? 'FORFAIT: ' : it.status === 'afgelast' ? (it.soort === 'training' || it.soort === 'activiteit' ? 'AFGELAST: ' : 'UITGESTELD: ') : 'GEEN ZAAL: ') : ''}${titel(it)}${namen.length ? ` (${namen.join(', ')})` : ''}`,
         locatie: it.locatie ?? null,
         uitleg,
         vrij: [it.opmerking, it.uitleg, it.nota, it.soort === 'activiteit' && it.ploeg].filter(Boolean).join('\n'),

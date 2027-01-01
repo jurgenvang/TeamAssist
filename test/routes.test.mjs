@@ -151,6 +151,7 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // Vervoer (0.88.0): de ploeg volgt uit de wedstrijd. Activiteiten: voor een ploeg of clubbreed.
       '/api/vervoer',
       '/api/vervoer/auto',
+      '/api/vervoer/gezin',
       '/api/vervoer/plaats',
       '/api/admin/activiteiten',
       '/api/admin/activiteiten',

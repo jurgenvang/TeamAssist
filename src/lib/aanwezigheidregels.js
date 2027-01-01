@@ -13,6 +13,12 @@ import { brusselMoment } from './klok.js';
 export const GAAT_NIET_DOOR = ['afgelast', 'zaal_niet_beschikbaar'];
 
 /**
+ * Wie forfait gaf bij wedstrijd `w`, met `o` als LEFT JOIN op officials_wedstrijd: 'thuis', 'uit', 'beide' of NULL.
+ * De officials kennen enkel thuiswedstrijden; een forfait op verplaatsing staat in wedstrijd_toestand (S101, 0.103.0).
+ */
+export const FORFAIT = `coalesce(o.forfait, (SELECT z.forfait_van FROM wedstrijd_toestand z WHERE z.wedstrijd_id = w.id AND z.wat = 'forfait'))`;
+
+/**
  * Wanneer sluit het opgeven voor een activiteit: het tijdstip waarop begin
  * en datum vallen, min de termijn van de ploeg. In Brusselse tijd: tot 0.56.0
  * werd het uur als UTC gelezen, en sloot het opgeven een of twee uur te laat.

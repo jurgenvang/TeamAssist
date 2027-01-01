@@ -83,6 +83,7 @@ export function bijAndereDag(db, w) {
     db.prepare(`UPDATE wedstrijden SET selectie_gepubliceerd = 0 WHERE id = ?`).bind(w.id),
     // Wie zaterdag kon rijden, kan dat zondag misschien niet (0.88.0). De plaatsen gaan mee weg.
     db.prepare(`DELETE FROM vervoer_autos WHERE wedstrijd_id = ?`).bind(w.id),
+    db.prepare(`DELETE FROM vervoer_gezin WHERE wedstrijd_id = ?`).bind(w.id),
   ];
 }
 
@@ -112,6 +113,98 @@ async function betrokkenen(db, ids, { officials, taken }) {
     wie.get(r.persoon_id).add(r.als);
   }
   return uit;
+}
+
+const forfaitVan = (w) => (w.wie === 'beide' ? 'beide ploegen' : (w.wie === 'thuis') === Boolean(w.thuis) ? ploegNaam(w) : w.tegenstander || 'de tegenstander');
+/** Voluit per geval: de vertaling herkent hele zinnen. */
+function kopToestand(w, moment = wanneer(w)) {
+  if (w.wat === 'forfait') return `Gaat niet door (forfait): ${duel(w)}, ${moment}`;
+  if (w.wat === 'uitgesteld') return `Uitgesteld: ${duel(w)}, ${moment}`;
+  return w.wat ? `Gaat niet door: ${duel(w)}, ${moment}` : `Gaat toch door: ${duel(w)}, ${moment}`;
+}
+
+function uitlegToestand(w) {
+  if (w.wat === 'forfait') return `Er is forfait gegeven door ${forfaitVan(w)}. De wedstrijd gaat niet door.`;
+  if (w.wat === 'uitgesteld') return 'Ze gaat niet door op dit moment. Een nieuwe datum is er nog niet: je krijgt bericht zodra Basketbal Vlaanderen er een doorgeeft.';
+  if (w.wat === 'weg') {
+    const weg = 'Basketbal Vlaanderen haalde deze wedstrijd van de kalender.';
+    return w.vervangen ? `${weg}\nEr staat wel een andere op tegen dezelfde ploeg: ${regel(w.vervangen)}.` : weg;
+  }
+  return 'Eerder kreeg je bericht dat ze niet doorging. Ze staat nu toch weer op de kalender.';
+}
+
+function teDoenToestand(w, als, app) {
+  const uit = [];
+  if (!w.wat) {
+    if (als.has('speler') && w.antwoorden) uit.push(`Kijk na of je antwoord nog klopt: ${app}`);
+    if (als.has('taak')) uit.push('Je taak bij deze wedstrijd telt dus opnieuw. Lukt dat niet, meld het in de app.');
+    if (als.has('official')) uit.push('Je aanduiding als official telt dus opnieuw. Lukt dat niet, meld het in de app.');
+  } else {
+    if (als.has('taak')) uit.push('Je taak bij deze wedstrijd vervalt.');
+    if (als.has('official')) uit.push('Je hoeft niet te komen als official.');
+  }
+  return uit;
+}
+
+/** Het bericht voor één persoon over wat niet doorgaat, of toch weer wel (S101, 0.103.0). */
+export function tekstToestanden(lijst, app) {
+  const een = lijst.length === 1;
+  const onderwerp = een ? kopToestand(lijst[0].w) : `${lijst.length} wedstrijden: gaan niet door of zijn uitgesteld`;
+  const stuk = ({ w, als }) => [kopToestand(w, regel(w)), uitlegToestand(w), ...teDoenToestand(w, als, app)].join('\n');
+  return { onderwerp, kort: onderwerp, inhoud: lijst.map(stuk).join('\n\n') };
+}
+
+/** Een wedstrijd die al niet doorging, hoeft dat om een andere reden niet nog eens te laten weten. */
+export const toestandIsNieuws = (w) => (w.wat ? !(w.was_gemeld && w.was !== 'uitgesteld' && w.wat !== 'uitgesteld') : w.was_gemeld);
+
+/** Alles wat in de databank verandert als een wedstrijd niet doorgaat, of weer wel. */
+export function bewaarToestand(db, { id, wat, wie = null, gemeld }) {
+  return [
+    db.prepare(`UPDATE wedstrijden SET bij_bond = ?, status = ? WHERE id = ? AND bron = 'vbl'`).bind(wat === 'weg' ? 0 : 1, wat === 'uitgesteld' ? 'afgelast' : 'gepland', id),
+    wat
+      ? db.prepare(`INSERT OR REPLACE INTO wedstrijd_toestand (wedstrijd_id, wat, forfait_van, gemeld) VALUES (?, ?, ?, ?)`).bind(id, wat, wie, gemeld ? 1 : 0)
+      : db.prepare(`DELETE FROM wedstrijd_toestand WHERE wedstrijd_id = ?`).bind(id),
+  ];
+}
+
+/**
+ * De berichten als wedstrijden niet doorgaan: van de kalender gehaald,
+ * uitgesteld of forfait, en ook als ze toch weer doorgaan. Tot 0.102.0 hoorde
+ * enkel een aangeduide official het bij een forfait, en niemand de rest.
+ *
+ * @param {Array} lijst  `id`, `wat` (null: gaat toch door), `wie`, het gekende moment, `thuis`, `tegenstander`, `ploeg`, `vervangen`, `antwoorden`
+ * @param {{officials?: boolean, ploegwerking?: boolean}} opties  zoals bij meldWedstrijden. Bij een forfait krijgt
+ *   een official zijn bericht altijd van officials/forfait.js, dat ook zijn aanduiding vrijgeeft.
+ */
+export async function meldToestanden(ctx, lijst, { officials = true, ploegwerking = true } = {}) {
+  const { db } = ctx;
+  const wie = await betrokkenen(db, lijst.map((w) => w.id), { officials, taken: ploegwerking });
+  const per = new Map();
+  const vanPersoon = new Map();
+  for (const ruw of lijst) {
+    const w = ploegwerking ? ruw : { ...ruw, antwoorden: false };
+    const mensen = wie.get(w.id);
+    for (const [persoon, als] of mensen) {
+      if (w.wat === 'forfait') als.delete('official');
+      if (!als.size) mensen.delete(persoon);
+      else vanPersoon.set(persoon, [...(vanPersoon.get(persoon) ?? []), { w, als }]);
+    }
+    per.set(w.id, mensen.size);
+  }
+  if (!vanPersoon.size) return { per, verstuurd: 0 };
+  const app = await appAdres(db);
+  const berichten = [...vanPersoon].map(([persoon_id, van]) => {
+    // Wat van de kalender is, staat ook niet meer in de agenda: geen knop ernaartoe.
+    const opKalender = van.find(({ w }) => w.wat !== 'weg');
+    return {
+      persoon_id,
+      ...tekstToestanden(van, app),
+      ...(opKalender ? { activiteit: `wedstrijd:${opKalender.w.id}` } : {}),
+      geldigTot: van.map(({ w }) => totActiviteit(w.datum, w.begin)).sort()[0],
+    };
+  });
+  const uit = await verwittigBundel(ctx, berichten, { soort: 'wedstrijd' });
+  return { per, verstuurd: uit.verstuurd + (uit.omgeleid ?? 0) };
 }
 
 /**

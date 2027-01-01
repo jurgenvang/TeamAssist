@@ -101,7 +101,8 @@ export async function logboekTonen({ db, request, rechten }) {
          LEFT JOIN wedstrijden w ON w.id = (
            SELECT min(x.id) FROM wedstrijden x WHERE x.wedstrijd_guid = CASE
              WHEN l.wat LIKE 'wedstrijd gewijzigd: %' THEN substr(l.wat, 22)
-             WHEN l.wat LIKE 'forfait: %' THEN substr(l.wat, 10) END)
+             WHEN l.wat LIKE 'forfait: %' THEN substr(l.wat, 10)
+             WHEN l.wat LIKE 'gaat niet door: %' OR l.wat LIKE 'gaat toch door: %' THEN substr(l.wat, 17) END)
          LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
         WHERE ${waar.join(' AND ')}
         ORDER BY l.id DESC LIMIT ${LIMIET + 1}`

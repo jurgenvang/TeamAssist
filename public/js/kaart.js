@@ -115,17 +115,19 @@ export function kaart(k) {
   </article>`;
 }
 
+// De bond haalde de datum weg (S101). Dat is bij een wedstrijd de enige manier om 'afgelast' te worden.
+const UITGESTELD = 'uitgesteld, nieuwe datum nog niet gekend';
 const STATUS = { afgelast: 'afgelast', verplaatst: 'verplaatst', zaal_niet_beschikbaar: 'zaal niet beschikbaar' };
 
-/** Gaat deze activiteit niet door? 'verplaatst' gaat wel door, op het nieuwe moment (0.56.0). */
-export const gaatNietDoor = (a) => Boolean(a.status) && a.status !== 'gepland' && a.status !== 'verplaatst';
+/** Gaat deze activiteit niet door? 'verplaatst' gaat wel door, op het nieuwe moment (0.56.0). Een forfait niet (0.103.0). */
+export const gaatNietDoor = (a) => Boolean(a.forfait) || (Boolean(a.status) && a.status !== 'gepland' && a.status !== 'verplaatst');
 
 /** De regel met de status, als HTML: 'verplaatst van di 5 januari — zaal bezet'. Leeg als alles gewoon doorgaat. */
 export function statusRegel(a) {
   if (!a.status || a.status === 'gepland') return '';
   const van = a.status === 'verplaatst' && a.oorspronkelijke_datum && a.oorspronkelijke_datum !== a.datum
     ? ` van ${dagTitel(a.oorspronkelijke_datum)}` : '';
-  const tekst = `${STATUS[a.status] ?? a.status}${van}`;
+  const tekst = a.status === 'afgelast' && a.tegenstander !== undefined ? UITGESTELD : `${STATUS[a.status] ?? a.status}${van}`;
   return `<p class="${gaatNietDoor(a) ? 'gaat-niet-door' : 'verplaatst'}">${veilig(tekst)}${a.opmerking ? `<span translate="no"> — ${veilig(a.opmerking)}</span>` : ''}</p>`;
 }
 

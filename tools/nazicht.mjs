@@ -537,6 +537,22 @@ if (await p.isVisible('#topbalktaal')) {
   console.log(`  taal in de kopbalk: ${fr}, ${nl}`);
   if (fr !== 'fr FR' || nl !== 'nl NL') fouten.push(`de taal in de kopbalk: ${fr}, ${nl}`);
 } else if (p.viewportSize().width > 352) fouten.push('geen taalkeuze in de kopbalk');
+// Vervoer binnen het gezin (S100, 0.103.0): kiezen, en de knop op de kaart zegt het meteen.
+const gezinsvervoer = p.locator('#agendalijst [data-vervoer][data-met-gezin]').filter({ hasText: 'Wie brengt' }).first();
+if (await gezinsvervoer.count()) {
+  const knop = p.locator(`#agendalijst [data-vervoer="${await gezinsvervoer.getAttribute('data-vervoer')}"]`).first();
+  await knop.click();
+  await p.locator('#agendalijst [data-brengt]').first().click();
+  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().waitFor().catch(() => null);
+  const stand = (await knop.innerText()).replace(/\s+/g, ' ');
+  console.log(`  vervoer in het gezin: ${stand}`);
+  if (!/brengt (?!.*\?)/.test(stand)) fouten.push(`vervoer in het gezin: ${stand}`);
+  await meet('vervoer-gezin'); await p.screenshot({ path: `${UIT}/vervoer-gezin.png` });
+  // Nog eens tikken haalt het weg; dan dicht, zodat de rest van het nazicht de gewone agenda ziet.
+  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().click();
+  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().waitFor({ state: 'detached' }).catch(() => fouten.push('vervoer in het gezin: de keuze gaat niet weg'));
+  await knop.click(); await p.waitForTimeout(600);
+}
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
 // Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.
 if (await p.$('.wie-knop')) {

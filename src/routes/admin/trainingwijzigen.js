@@ -11,6 +11,7 @@
 // terreinen trainen drie ploegen op hetzelfde uur. Sinds 0.89.0 kent de app het
 // aantal terreinen van een blok, en zwijgt ze tot die op zijn. Hetzelfde principe als bij de botsingen in Mijn agenda.
 
+import { FORFAIT } from '../../lib/aanwezigheidregels.js';
 import { totActiviteit } from '../../lib/maildienst.js';
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -158,7 +159,7 @@ export async function waarschuwingenVoor(db, training, na) {
            FROM wedstrijden w
            LEFT JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
-          WHERE w.datum = ?1 AND w.bij_bond = 1 AND w.status <> 'afgelast' AND o.forfait IS NULL
+          WHERE w.datum = ?1 AND w.bij_bond = 1 AND w.status <> 'afgelast' AND ${FORFAIT} IS NULL
             AND ((?2 IS NOT NULL AND w.vbl_acc_guid = ?2) OR (w.team_guid = ?3 AND w.seizoen = ?4))
           ORDER BY w.begin`
       )

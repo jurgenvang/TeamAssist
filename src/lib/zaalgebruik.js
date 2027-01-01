@@ -5,6 +5,7 @@
 // weekoverzicht van alle zalen (S9), de waarschuwing bij een thuiswedstrijd die botst met een training (S10), en het bericht bij een
 // zaalsluiting (S27).
 
+import { FORFAIT } from './aanwezigheidregels.js';
 import { brusselDatum, brusselMoment, dagTekst, plusDagen } from './klok.js';
 import { isoWeekdag } from './trainingsgenerator.js';
 import { verwittigBundel } from './verwittigen.js';
@@ -84,7 +85,7 @@ export function vrijeUren(blokken, bezet, minstens = 30) {
 
 const PLOEG = `coalesce(t.naam_kort, t.naam, '?')`;
 // Een wedstrijd die niet doorgaat, neemt geen zaal in.
-const GAAT_DOOR = `w.bij_bond = 1 AND w.status <> 'afgelast' AND o.forfait IS NULL`;
+const GAAT_DOOR = `w.bij_bond = 1 AND w.status <> 'afgelast' AND ${FORFAIT} IS NULL`;
 
 /** De thuiswedstrijden van een periode, elke wedstrijd één keer (twee eigen ploegen: twee rijen). */
 async function thuiswedstrijden(db, van, tot) {

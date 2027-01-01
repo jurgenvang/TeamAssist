@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.101.0 is uitgevoerd. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.101.0 is uitgevoerd. Nog uit te voeren: `migratie-0.103.0.sql`, voor 0.103.0 op `main` gaat. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -67,16 +67,76 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-### S100 Vervoer binnen het gezin — gevraagd door Jurgen, 1 januari 2027 (voor 0.103.0, met SQL)
-"Een ouder moet kunnen aangeven dat hij voor het vervoer van zijn kind zorgt, maar enkel zichtbaar binnen het gezin. Het verschil met rijden en plaatsen die met iedereen gedeeld worden, moet
-duidelijk zijn. Is het met iedereen gedeeld, dan is het binnen het gezin niet meer nodig." Voorstel, nog niet gebouwd:
+### Financiën: wat kan er? (C64 tot C69) — onderzocht 1 januari 2027, niets beslist
+Gevraagd door Jurgen: "lidgeld per ploeg instellen, een financieel beheerder laten aanduiden of er betaald is, eventueel een betaalbestand in een standaard bankformaat opladen en laten verwerken maar zeker
+niet opslaan, en eventueel online betalen met de Bancontact-app, maar de kosten en risico's moeten duidelijk zijn". Eerst bekijken, niets bouwen. Status: *Idee*. Hoort bij de module Financiën (C12), die een club kan uitzetten.
+
+**Voorstel: in deze volgorde, elk deel werkt ook zonder het volgende.**
+- **C64 Lidgeld instellen** (M, SQL). Een bedrag per ploeg en per seizoen, met een standaard per categorie, overal in te vullen zoals bij *Trainingen per week en duur*. Uitzonderingen per persoon: tweede kind, halfweg
+  het seizoen, vrijgesteld, een eigen bedrag. De reden van een lager bedrag bewaren we niet: dat zegt al snel iets over iemands geldzorgen. Speelt iemand in twee ploegen, dan telt standaard het hoogste bedrag.
+- **C65 Betalingen opvolgen** (M, SQL). Per lid *open*, *deels*, *betaald* of *vrijgesteld*, met bedrag en datum. De financieel beheerder (`FINADM`) vinkt aan, ook meerdere samen. Lid en ouders zien enkel hun eigen stand;
+  de coach ziet niets, tenzij de club dat wil. Herinneren: eerst zien wie het krijgt, pas dan versturen, zoals elders. Lijst voor de boekhouder als CSV. De app is geen boekhouding.
+- **C66 Betaalvraag met QR-code** (S, SQL). Elk lid krijgt een eigen gestructureerde mededeling (+++000/0000/00000+++) en een QR-code in de Europese standaard (EPC). Bankapps lezen die en vullen bedrag, rekening en
+  mededeling in. Geen kost, geen contract, geen tussenpartij. De Bancontact-app leest die code niet; de bankapp wel. Nodig: het rekeningnummer van de club (niet dat van leden).
+- **C67 Bankbestand inlezen zonder te bewaren** (M, SQL). CODA (Belgische banken, tekst van 128 tekens per lijn) en CAMT.053 (Europees, XML). Voor CODA vonden we geen einddatum; Belfius noemt CAMT.053 de opvolger. CSV
+  verschilt per bank: niet doen. **Het bestand verlaat de computer niet**: de browser leest het, en stuurt enkel mededeling, bedrag en datum van de bijschrijvingen naar de app. Namen, rekeningnummers en alle andere
+  verrichtingen blijven in het geheugen van dat tabblad. Wat op de mededeling past, staat klaar om te bevestigen; de rest wijst de beheerder zelf toe. Bewaard wordt enkel *betaald, bedrag, datum*, en een
+  onomkeerbare vingerafdruk per verrichting zodat hetzelfde bestand twee keer inlezen niets dubbel telt. Vraagt C65 en werkt pas goed met C66.
+- **C68 Online betalen met Bancontact** (L, SQL). Zie hieronder. Advies: pas als C66 en C67 niet volstaan.
+- **C69 Fiscaal attest voor kampen** (M, SQL). Stages en kampen voor kinderen jonger dan 14 kunnen fiscaal aftrekbaar zijn (attest 281.86), gewoon lidgeld niet. De club moet daarvoor in aanmerking komen en het vraagt het
+  rijksregisternummer: dat willen we niet in de app. Eerst nagaan of de club dit nu al doet.
+
+**Wat online betalen kost** (opgezocht via zoekmachines, want de tariefpagina's zelf zijn van hieruit niet te openen: na te kijken voor een beslissing). Voorbeeld: 250 leden die elk één keer 250 euro betalen, zonder btw:
+
+| Hoe | Per betaling | Per jaar voor 250 betalingen |
+|---|---|---|
+| Overschrijving met QR-code (C66) | niets | 0 euro |
+| Bancontact Pay, ter plaatse een QR-code | 0,07 euro, en 18 euro per jaar | ongeveer 36 euro |
+| Bancontact Pay, online | 0,21 euro, en 18 euro per jaar | ongeveer 71 euro |
+| Mollie, Bancontact | 0,33 tot 0,39 euro volgens de meeste bronnen; een andere zegt 1,40 % en 0,25 euro | ongeveer 83 tot 98 euro, of 938 euro |
+| Stripe, Bancontact | 0,24 euro en 0,2 % | ongeveer 185 euro |
+
+In schijven betalen vermenigvuldigt dat. Een vereniging zonder btw-nummer krijgt de btw niet terug. De bedragen van Bancontact Pay stegen op 1 januari 2027 met één cent.
+
+**De risico's van online betalen**
+- Het geld mag nooit langs TeamAssist of langs Jurgen passeren: wie geld voor een ander ontvangt, kan een vergunning als betaaldienst nodig hebben, en staat in voor wat misloopt. Elke club sluit dus zelf een contract af, op naam van de vzw, met statuten en
+  identiteit van bestuurders, en met haar eigen sleutel. Bij meerdere clubs: één contract en één sleutel per club.
+- Terugbetalen blijft werk, en de kost van de eerste betaling is meestal weg. Een Bancontact-betaling kan de betaler zelf niet terugdraaien.
+- Valse betaalvragen: wie gewoon is om via een link te betalen, trapt makkelijker in een valse mail. Nooit een betaallink in een mail: enkel in de app, na aanmelden. Dat geldt ook voor het rekeningnummer van de club.
+- De melding van de betaaldienst moet de app zelf bij die dienst navragen; anders zet iemand zichzelf op betaald. Het bedrag komt van de server, nooit van het scherm.
+- Nog een partij die gegevens van leden ziet: overeenkomst, privacyverklaring en register aanpassen. Wie niet betaalt, is gevoelige informatie, zeker bij gescheiden ouders: wie ziet wat, moet vooraf vastliggen.
+- Valt de dienst weg of verandert het tarief, dan moet overschrijven altijd blijven werken. Online betalen is dus nooit de enige weg.
+
+**Advies**: C64, C65 en C66 samen in één versie, dan C67. Dat geeft bijna alles (wie betaalde wat, zonder overtypen) zonder kost per betaling en zonder contract. C68 daarna opnieuw bekijken, met echte cijfers.
+
+**Eerst te beslissen door de club**: (1) hoe gebeurt het nu, en in welk programma; (2) één bedrag of schijven; (3) per ploeg, per categorie of per leeftijd; (4) korting voor een tweede kind; (5) wie ziet of iemand betaald heeft;
+(6) welke bank, en kan de club daar CODA of CAMT.053 downloaden; (7) gebeurt er iets als iemand niet betaalt: enkel een herinnering, of meer? Voorstel: enkel een herinnering, nooit automatisch uitsluiten.
+
+### Gebouwd in 0.103.0 (S100, S101 en S102) — 1 januari 2027
+**S101 Wat niet doorgaat.** Jurgen: "In het geval van een forfait, geannuleerde, verplaatste wedstrijd moet er zeker een bericht zijn. Is dat het geval?" Het antwoord was neen: enkel bij een verplaatsing. Een forfait hoorde
+enkel een aangeduide official, en van een wedstrijd die de bond schrapte of waarvan hij de datum weghaalde, hoorde niemand iets. Nu krijgen spelers, ouders, begeleiding en wie een taak heeft bericht, en wie de ploeg volgt in *Club*.
+- Drie gevallen: van de kalender van de bond, *uitgesteld* (de bond haalde de datum weg) en *forfait* (en wie het gaf), thuis en op verplaatsing. Gaat ze toch door, dan horen ze dat ook.
+- Een eigen tabel `wedstrijd_toestand`: één keer melden, en weten wie het al hoorde. Een uitgestelde wedstrijd staat in de databank op `afgelast`, zodat alles wat daarnaar kijkt vanzelf klopt (herinneringen, vervoer, zaal).
+- Een nieuwe datum na *uitgesteld* wordt altijd gemeld, ook in een stille periode: dat beloofde het bericht.
+- Maakt de bond de wedstrijd opnieuw aan onder een andere code op hetzelfde moment, dan vertrekt er niets. Op een ander moment staat het nieuwe erbij.
+- Ontbreekt bij een ploeg meer dan een derde van de datums of wedstrijden, dan is het een storing en gebeurt er niets. Over wat voorbij is, vertrekt niets.
+- Officials krijgen dit pas na de overstap van YOAssist, zoals al de rest. Bij een forfait blijft hun bericht van `officials/forfait.js` komen.
+- De app kijkt vier keer per dag bij de bond (0, 6, 12 en 18 uur). Wordt iets de avond zelf afgebeld, dan is *Bericht* aan de ploeg sneller.
+- Onderweg gevonden: een wedstrijd die even van de kalender was en onveranderd terugkwam, bleef voor altijd verborgen. En een taak bij een geschrapte wedstrijd bleef in de agenda staan. Allebei hersteld.
+
+**S102** Bij *Trainingen plannen* staat *Trainingen per week en duur* boven het raster in plaats van eronder (vraag van Jurgen: hij vond het niet).
+
+**S100**
+Gevraagd door Jurgen: "Een ouder moet kunnen aangeven dat hij voor het vervoer van zijn kind zorgt, maar enkel zichtbaar binnen het gezin. Het verschil met rijden en plaatsen die met iedereen
+gedeeld worden, moet duidelijk zijn. Is het met iedereen gedeeld, dan is het binnen het gezin niet meer nodig." Met SQL (`migratie-0.103.0.sql`: twee tabellen, samen met S101).
 
 - Een eigen tabel `vervoer_gezin` (wedstrijd, kind, ouder die brengt), los van `vervoer_autos`: zo kan een lijst voor de ploeg ze nooit per ongeluk tonen.
-- Het vak *Vervoer* krijgt twee delen: *Voor je gezin* ("enkel jullie zien dit": wie brengt het kind) en *Voor de ploeg* ("iedereen van de ploeg ziet dit": auto met plaatsen).
-- Rijdt een ouder voor de ploeg met het eigen kind erin, of rijdt het kind met iemand anders mee, dan vervalt de keuze in het gezin vanzelf en staat ze er niet meer.
-- Op de kaart van het gezin: *Jij brengt Lotte* of *Papa brengt Lotte* (met de naam), met een ander woord en icoon dan *Jij rijdt · 2 plaatsen vrij*.
-- Te beslissen: (1) de coach ziet *Nog geen vervoer*. Aanbevolen: een kind dat het gezin zelf brengt, staat niet meer in die lijst, zonder te zeggen wie brengt; anders loopt de coach achter iemand aan die
-  het al geregeld heeft. (2) Ook bij een thuiswedstrijd? Aanbevolen: ja, in het gezin is dat evengoed een vraag; het deel voor de ploeg blijft enkel bij een uitwedstrijd.
+- Het vak *Vervoer* heeft twee delen: *Voor je gezin* ("enkel jullie zien dit") en *Voor de ploeg* ("iedereen van de ploeg ziet dit"). Op de kaart staat *Jij brengt Lotte* met een huisje,
+  tegenover *Jij rijdt · 2 plaatsen vrij* met een auto.
+- Een ouder kan ook de andere ouder aanduiden, en een kind met een eigen aanmelding kan het ook. Het gezin spreekt dat onderling af: er vertrekt geen bericht.
+- Krijgt het kind een plaats in een auto van de ploeg, dan valt de keuze in het gezin weg. Een ouder die voor de ploeg rijdt, staat niet meer bij de keuze in het gezin.
+- Beslist zoals aanbevolen (Jurgen, 1 januari 2027): (1) de begeleiding ziet het kind niet meer bij *Nog geen vervoer*, en ook niet wie brengt; (2) het deel voor het gezin is er ook bij een thuiswedstrijd.
+- Weg bij een andere dag, bij de opkuis van het seizoen, bij het verwijderen van een persoon en bij *Testgegevens wissen*. Staat in *Wat de app over je bewaart*.
 
 ### Gebouwd in 0.102.0 (S98 en S99) — 1 januari 2027
 Gevraagd door Jurgen, met een schermafdruk van de fiche: "dit kan overzichtelijker, logischer ordenen met duidelijkere afscheiding". Zonder SQL.
@@ -776,6 +836,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.103.0 | Klaar voor `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. 2013 tests. |
 | 0.102.0 | Staat op `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
 | 0.101.1 | Zit in 0.102.0. *Trainingen plannen* ging live niet open ("er is geen actief seizoen ingesteld"): het scherm vroeg `?seizoen=nu`, en dat leest de app overal als een seizoenscode. Gemeld door Jurgen (1 januari 2027). Ook vier tests die op sommige dagen faalden, en twee tests voor berichten die nog geen test hadden (aanduiding ingetrokken, ouder weigert het uitzetten van de kopie): elke plaats die een bericht stuurt, is nu bewaakt. Zonder SQL. 1988 tests. |
 | 0.101.0 | Staat op `main`. S96 en S97, gevraagd door Jurgen (31 december 2026): *Trainingen plannen*, een raster met alle zaalblokken waar je de ploegen op sleept, voor dit seizoen en het volgende, en het seizoen in de kopbalk. Details bij *Gebouwd in 0.101.0*. SQL: `migratie-0.101.0.sql`. 1986 tests. |
@@ -1582,8 +1643,8 @@ Het gratis plan van Supabase staat twee actieve projecten toe, dus de ruimte
 ervoor blijft bestaan.
 
 ### T2 — Financiële module
-FINADM bestaat als rol maar heeft nog geen scherm. Nog volledig te bepalen wat
-eronder valt: lidgeld, boetes, onkosten?
+Lidgeld en betalingen: uitgezocht op 1 januari 2027, zie *Financiën: wat kan er?* (C64 tot C69). Nog te
+bepalen: boetes en onkosten.
 
 ### T3 — Evaluatie en opvolging van spelers
 Verwant met V29 (evaluatie van officials); bij het uitklaren samen bekijken.

@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.102.0-c1eb5f64';
+const SET = 'toestel-0.103.0-595f7315';
 const BESTANDEN = {
- "/": "26ad2c996eda02f0",
+ "/": "3520051e9c3c32aa",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -43,8 +43,8 @@ const BESTANDEN = {
  "/js/handleiding.js": "c06b5b381482d0e8",
  "/js/huisstijl.js": "fc9425250011f507",
  "/js/hulp.js": "be7666e04de5782b",
- "/js/iconen.js": "db7b1fbf9145ab0a",
- "/js/kaart.js": "07b782458060a50f",
+ "/js/iconen.js": "102facb81f53d8c2",
+ "/js/kaart.js": "c1772cd75b7d8f44",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "a8413ad1e46d9d08",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
@@ -65,10 +65,10 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "112b4157d4f540e7",
  "/js/schermen/afwezig.js": "3c5596c877b13238",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "7ee3fbd6c6da7480",
+ "/js/schermen/agenda.js": "1fb67b4a39d98f09",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "494fb8f0fe6d24aa",
- "/js/schermen/backup.js": "bcb6af1be6c42c5a",
+ "/js/schermen/backup.js": "2858427b745c18b6",
  "/js/schermen/bereik.js": "5f642589595cb585",
  "/js/schermen/berichten.js": "20e47adf81508624",
  "/js/schermen/blijven-beheer.js": "dde55bbe514c4729",
@@ -98,7 +98,7 @@ const BESTANDEN = {
  "/js/schermen/mijn-gegevens.js": "dab0a873f9b819dc",
  "/js/schermen/mijn-ploegen.js": "ee9b67f5b0070ec0",
  "/js/schermen/mijn-vergoeding.js": "efb550db0a939acd",
- "/js/schermen/mijnclub.js": "f21d212db8c5274f",
+ "/js/schermen/mijnclub.js": "40cbdf49d7137d58",
  "/js/schermen/modules.js": "d9ff784b55543775",
  "/js/schermen/nachtbackup.js": "b2a6da735aad3a85",
  "/js/schermen/nota.js": "143c6ff4494cea66",
@@ -133,7 +133,7 @@ const BESTANDEN = {
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "5b85d9433b5f8d0b",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
- "/js/schermen/vervoer.js": "406cbe50c5ea33a7",
+ "/js/schermen/vervoer.js": "7598ed2bd9563c02",
  "/js/schermen/voorkeuren.js": "900394a84f068100",
  "/js/schermen/website.js": "f768b979d4b26280",
  "/js/schermen/welkom.js": "b39fe69a59d2b10a",
@@ -144,17 +144,17 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "12cfcdbcadffafa3",
- "/js/talen.js": "fecb674cb6edcee7",
+ "/js/talen.js": "e0a18568cd3c2c73",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",
  "/js/vertaal.js": "9ddb97019debd26b",
  "/js/vraag.js": "59d87d0c9853a0cb",
- "/js/wedstrijden-tekst.js": "c85b51983c83839b",
+ "/js/wedstrijden-tekst.js": "aa8eb979346c07e9",
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "36a297c4ea8e37f9",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "43a15f5059358ad5"
+ "/stijl.css": "13cb44ddaf019aaf"
 };
 // bestanden:einde
 
