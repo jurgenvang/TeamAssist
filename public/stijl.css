@@ -1130,6 +1130,26 @@ details.toevoegen > summary { font-size: .92rem; padding: .4rem 0; }
 .koppelrijen li:last-child { border-bottom: 0; }
 section.paneel details.toevoegen { border-top: 0; }
 
+/* De fiche (S98, 0.102.0): elk onderwerp in een eigen vak, en iets toevoegen ziet eruit als een knop. */
+.fichevak { margin: 1rem 0 0; padding: .9rem 1rem 1rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); }
+.fichevak > h3 { margin: 0 0 .4rem; color: var(--inkt); font-size: 1.05rem; }
+.fichevak .koppelrijen button.stil { min-height: 40px; padding: .35rem .7rem; font-size: .88rem; }
+.fichevak > button { margin-bottom: 0; }
+.fichevak details.toevoegen { margin: .6rem 0 0; padding: 0; }
+.fichevak details.toevoegen > summary { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .9rem; border: 1px solid var(--lijn); border-radius: var(--radius); background: var(--vlak); list-style: none; font-weight: 600; }
+.fichevak summary::-webkit-details-marker { display: none; }
+.fichevak details.toevoegen > summary::before { content: '+'; font-size: 1.2rem; line-height: 1; }
+.fichevak details.toevoegen[open] > summary::before { content: '\2212'; }
+.fiche-acties > h3 { margin-bottom: 0; }
+.fiche-acties details.deel + details.deel { border-top: 1px solid var(--lijn); }
+.fiche-acties details.deel:first-of-type { border-top: 0; }
+.fiche-acties details.deel > summary { position: relative; padding-right: 1.8rem; list-style: none; }
+.fiche-acties details.deel > summary .klein { display: block; margin-top: .1rem; font-weight: 400; }
+.fiche-acties details.deel > summary::after { content: ''; position: absolute; right: .4rem; top: 50%; width: .5rem; height: .5rem; margin-top: -.4rem; border: solid var(--gedempt); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fiche-acties details.deel[open] > summary::after { margin-top: -.1rem; transform: rotate(225deg); }
+.fiche-weg { border-left: 4px solid var(--rood); }
+.fiche-weg > h3 { color: var(--rood-tekst); }
+
 /* Rollen (0.76.0): elke rol met wie ze heeft; namen naast elkaar waar het past. */
 .roldeel { padding: .75rem 0; border-bottom: 1px solid var(--lijn); }
 .roldeel h3 { margin: 0; color: var(--inkt); }

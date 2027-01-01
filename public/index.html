@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.101.1">
+<meta name="versie" content="0.102.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -1758,99 +1758,112 @@
     <section id="persoon" translate="no" class="paneel" role="dialog" aria-modal="true" aria-labelledby="persoonkop" hidden>
       <div class="paneel-kop"><h2 id="persoonkop"></h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <div id="persoonmelding" class="melding persoonmelding" role="status" hidden></div>
-      <div id="persoonoverzicht"></div>
-      <button type="button" class="stil" id="persoonwijzigen">Gegevens wijzigen</button>
-      <form id="persoonform" class="gegevensform" hidden>
-        <div id="persoonvelden" class="gegevensvelden"></div>
-        <button type="submit" id="persoonbewaren">Bewaren</button>
-        <button type="button" class="stil" id="persoonannuleren">Annuleren</button>
-        <p class="klein">Wat je zelf invult, overschrijft de bond niet meer.</p>
-      </form>
-
-      <h3>Ploegen als speler</h3>
-      <ul class="lijst-rijen koppelrijen" id="persoonploegenlijf"></ul>
-      <details class="toevoegen">
-        <summary>Aan een ploeg toevoegen</summary>
-        <form>
-          <select id="persoonteamkeuze" aria-label="Ploeg"></select>
-          <button type="button" id="persoonteamkoppelen">Toevoegen</button>
+      <!-- Elk onderwerp in een eigen vak (S98, 0.102.0): eerst wie iemand is, dan waar hij bij hoort, dan wat je zelden nodig hebt. -->
+      <div class="fichevak">
+        <h3>Gegevens</h3>
+        <div id="persoonoverzicht"></div>
+        <button type="button" class="stil" id="persoonwijzigen">Gegevens wijzigen</button>
+        <form id="persoonform" class="gegevensform" hidden>
+          <div id="persoonvelden" class="gegevensvelden"></div>
+          <button type="submit" id="persoonbewaren">Bewaren</button>
+          <button type="button" class="stil" id="persoonannuleren">Annuleren</button>
+          <p class="klein">Wat je zelf invult, overschrijft de bond niet meer.</p>
         </form>
-      </details>
+      </div>
 
-      <h3>Rollen</h3>
-      <ul class="lijst-rijen koppelrijen" id="persoonrollenlijf"></ul>
-      <details class="toevoegen">
-        <summary>Een rol geven</summary>
-        <form>
-          <select id="persoonrolkeuze" aria-label="Rol">
-            <option value="COACH">Coach</option>
-            <option value="COORD">Coördinator</option>
-            <option value="PLOEGV">Ploegverantwoordelijke</option>
-            <option value="YO">Youth Official</option>
-            <option value="YOPLUS">Youth Official Plus</option>
-            <option value="YOADM">Beheerder van de officials</option>
-            <option value="FINADM">Financieel beheerder</option>
-            <option value="ITADM">IT-beheerder</option>
-            <option value="ZAALADM">Zaalbeheerder</option>
-            <option value="ADMIN">Clubbeheerder</option>
-            <option value="BACKUP">Volledige backup</option>
-          </select>
-          <select id="persoonrolteam" aria-label="Ploeg voor deze rol"></select>
-          <button type="button" id="persoonrolkoppelen">Geven</button>
-        </form>
-        <p class="klein" id="persoonroluitleg"></p>
-      </details>
+      <div class="fichevak">
+        <h3>Ploegen als speler</h3>
+        <ul class="lijst-rijen koppelrijen" id="persoonploegenlijf"></ul>
+        <details class="toevoegen" id="persoonploegerbij">
+          <summary>Aan een ploeg toevoegen</summary>
+          <form>
+            <select id="persoonteamkeuze" aria-label="Ploeg"></select>
+            <button type="button" id="persoonteamkoppelen">Toevoegen</button>
+          </form>
+        </details>
+      </div>
 
-      <h3>Ouders en kinderen</h3>
-      <ul class="lijst-rijen koppelrijen" id="persoonfamilielijf"></ul>
-      <p class="klein" id="persoonmeelezen"></p>
-      <details class="toevoegen">
-        <summary>Een ouder of kind koppelen</summary>
-        <form id="persoonfamilieform">
-          <input type="search" id="persoonfamiliezoek" placeholder="naam van de ouder of het kind" aria-label="Zoek de ouder of het kind">
-          <button type="submit" class="stil">Zoeken</button>
-        </form>
-        <ul class="lijst-rijen koppelrijen" id="persoonfamilietreffers"></ul>
-        <button type="button" class="alslink" id="persoonnieuweouder">Staat de ouder er nog niet in? Toevoegen</button>
-      </details>
+      <div class="fichevak">
+        <h3>Ouders en kinderen</h3>
+        <ul class="lijst-rijen koppelrijen" id="persoonfamilielijf"></ul>
+        <p class="klein" id="persoonmeelezen"></p>
+        <details class="toevoegen" id="persoonfamilieerbij">
+          <summary>Een ouder of kind koppelen</summary>
+          <form id="persoonfamilieform">
+            <input type="search" id="persoonfamiliezoek" placeholder="naam van de ouder of het kind" aria-label="Zoek de ouder of het kind">
+            <button type="submit" class="stil">Zoeken</button>
+          </form>
+          <ul class="lijst-rijen koppelrijen" id="persoonfamilietreffers"></ul>
+          <button type="button" class="alslink" id="persoonnieuweouder">Staat de ouder er nog niet in? Toevoegen</button>
+        </details>
+      </div>
 
-      <details class="deel">
-        <summary>Welkomstmail</summary>
-        <form>
-          <button type="button" class="stil" id="persoonwelkomvoorbereiden">Voorbereiden</button>
-          <button type="button" id="persoonwelkomversturen" hidden>Versturen</button>
-        </form>
-        <div id="persoonwelkomplan" class="melding" hidden></div>
-      </details>
+      <div class="fichevak">
+        <h3>Rollen</h3>
+        <ul class="lijst-rijen koppelrijen" id="persoonrollenlijf"></ul>
+        <details class="toevoegen" id="persoonrolerbij">
+          <summary>Een rol geven</summary>
+          <form>
+            <select id="persoonrolkeuze" aria-label="Rol">
+              <option value="COACH">Coach</option>
+              <option value="COORD">Coördinator</option>
+              <option value="PLOEGV">Ploegverantwoordelijke</option>
+              <option value="YO">Youth Official</option>
+              <option value="YOPLUS">Youth Official Plus</option>
+              <option value="YOADM">Beheerder van de officials</option>
+              <option value="FINADM">Financieel beheerder</option>
+              <option value="ITADM">IT-beheerder</option>
+              <option value="ZAALADM">Zaalbeheerder</option>
+              <option value="ADMIN">Clubbeheerder</option>
+              <option value="BACKUP">Volledige backup</option>
+            </select>
+            <select id="persoonrolteam" aria-label="Ploeg voor deze rol"></select>
+            <button type="button" id="persoonrolkoppelen">Geven</button>
+          </form>
+          <p class="klein" id="persoonroluitleg"></p>
+        </details>
+      </div>
 
-      <!-- Lid bij een andere club (S23, 0.88.0) -->
-      <details class="deel">
-        <summary>Lid bij een andere club</summary>
-        <p class="klein">Voor een coach of ouder die elders aangesloten is. De app haalt dan geen lidnummer meer op bij de bond voor deze persoon.</p>
-        <form id="andereclubform">
-          <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100"></label>
-          <label class="veld"><span>Lidnummer</span><input type="text" id="andereclubnr" maxlength="30" autocomplete="off"></label>
-          <button type="submit">Lidnummer bewaren</button>
-        </form>
-        <p class="klein">Maak de naam van de club leeg als deze persoon weer lid is bij jullie.</p>
-      </details>
+      <div class="fichevak fiche-acties">
+        <h3>Andere acties</h3>
+        <details class="deel">
+          <summary>Welkomstmail<span class="klein">Uitnodigen om de app te gebruiken</span></summary>
+          <form>
+            <button type="button" class="stil" id="persoonwelkomvoorbereiden">Voorbereiden</button>
+            <button type="button" id="persoonwelkomversturen" hidden>Versturen</button>
+          </form>
+          <div id="persoonwelkomplan" class="melding" hidden></div>
+        </details>
 
-      <!-- Twee fiches van dezelfde persoon (S24, 0.88.0) -->
-      <details class="deel" data-recht="leden.beheren">
-        <summary>Deze persoon staat er dubbel in</summary>
-        <p class="klein">Zoek de andere fiche. Alles wat daaraan hangt, verhuist naar deze.</p>
-        <form id="samenvoegform">
-          <input type="search" id="samenvoegzoek" placeholder="naam of e-mailadres" aria-label="Zoek de dubbele fiche">
-          <button type="submit" class="stil">Zoek de dubbele</button>
-        </form>
-        <div id="samenvoegvak"></div>
-      </details>
+        <!-- Lid bij een andere club (S23, 0.88.0) -->
+        <details class="deel">
+          <summary>Lid bij een andere club<span class="klein">Een coach of ouder die elders aangesloten is</span></summary>
+          <p class="klein">De app haalt dan geen lidnummer meer op bij de bond voor deze persoon.</p>
+          <form id="andereclubform">
+            <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100"></label>
+            <label class="veld"><span>Lidnummer</span><input type="text" id="andereclubnr" maxlength="30" autocomplete="off"></label>
+            <button type="submit">Lidnummer bewaren</button>
+          </form>
+          <p class="klein">Maak de naam van de club leeg als deze persoon weer lid is bij jullie.</p>
+        </details>
 
-      <details class="deel">
-        <summary>Weg uit de club</summary>
+        <!-- Twee fiches van dezelfde persoon (S24, 0.88.0) -->
+        <details class="deel" data-recht="leden.beheren">
+          <summary>Deze persoon staat er dubbel in<span class="klein">Twee fiches samenvoegen</span></summary>
+          <p class="klein">Zoek de andere fiche. Alles wat daaraan hangt, verhuist naar deze.</p>
+          <form id="samenvoegform">
+            <input type="search" id="samenvoegzoek" placeholder="naam of e-mailadres" aria-label="Zoek de dubbele fiche">
+            <button type="submit" class="stil">Zoek de dubbele</button>
+          </form>
+          <div id="samenvoegvak"></div>
+        </details>
+      </div>
+
+      <div class="fichevak fiche-weg">
+        <h3>Weg uit de club</h3>
         <p class="klein">Aanmelden kan dan meteen niet meer. Na 180 dagen worden de gegevens gewist. Tot dan kan je het hier terugdraaien.</p>
         <button type="button" class="stil" id="persoonverwijderen">Op te verwijderen zetten</button>
-      </details>
+      </div>
     </section>
 
     <!-- Iemand toevoegen die de bond niet kent (0.74.0) -->

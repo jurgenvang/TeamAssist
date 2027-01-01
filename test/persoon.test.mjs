@@ -483,3 +483,20 @@ test('een clubbrede rol (ADMIN) heeft geen team_naam', async () => {
   const rol = body.rollen.find((r) => r.rol === 'ADMIN');
   assert.equal(rol.team_naam, null);
 });
+
+// S98 (0.102.0): elk onderwerp van de fiche in een eigen vak, in een vaste volgorde, en niets dat erbuiten valt.
+test('de fiche: wie iemand is, waar hij bij hoort, en pas dan wat je zelden nodig hebt', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const fiche = html.slice(html.indexOf('<section id="persoon"'), html.indexOf('<section id="persoonnieuw"'));
+  const vakken = fiche.split('<div class="fichevak').slice(1);
+  const hoort = {
+    Gegevens: ['persoonoverzicht', 'persoonwijzigen', 'persoonform'],
+    'Ploegen als speler': ['persoonploegenlijf', 'persoonteamkoppelen'],
+    'Ouders en kinderen': ['persoonfamilielijf', 'persoonmeelezen', 'persoonfamilieform', 'persoonnieuweouder'],
+    Rollen: ['persoonrollenlijf', 'persoonrolkoppelen'],
+    'Andere acties': ['persoonwelkomvoorbereiden', 'andereclubform', 'samenvoegform'],
+    'Weg uit de club': ['persoonverwijderen'],
+  };
+  assert.deepEqual(vakken.map((v) => v.match(/<h3>([^<]+)<\/h3>/g).join()), Object.keys(hoort).map((t) => `<h3>${t}</h3>`));
+  for (const [i, [titel, ids]] of Object.entries(hoort).entries()) for (const id of ids) assert.ok(vakken[i].includes(`id="${id}"`), `${id} hoort bij ${titel}`);
+});

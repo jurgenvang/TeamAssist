@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.101.1-2bffc32e';
+const SET = 'toestel-0.102.0-0a5db238';
 const BESTANDEN = {
- "/": "a6a27e93c1b011ea",
+ "/": "6d7bc581dce5c8cf",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -154,7 +154,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "36a297c4ea8e37f9",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "e5804555903d5903"
+ "/stijl.css": "82fce1db139fdae6"
 };
 // bestanden:einde
 

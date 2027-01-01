@@ -961,14 +961,14 @@ if (tabs.includes('personen')) {
   await p.fill('[data-veld="gemeente"]', 'Leuven'); await p.click('#persoonbewaren'); await p.waitForTimeout(500);
   console.log(`  fiche bewaard: ${await tekst('#persoonmelding')}`);
   await eis('geen melding na het bewaren', '#persoonmelding');
-  await p.click('#persoon details.toevoegen:nth-of-type(1) summary'); await p.click('#persoonteamkoppelen'); await p.waitForTimeout(500);
-  await p.click('#persoon details.toevoegen:nth-of-type(2) summary'); await p.selectOption('#persoonrolkeuze', 'PLOEGV');
+  await p.click('#persoonploegerbij > summary'); await p.click('#persoonteamkoppelen'); await p.waitForTimeout(500);
+  await p.click('#persoonrolerbij > summary'); await p.selectOption('#persoonrolkeuze', 'PLOEGV');
   await p.click('#persoonrolkoppelen'); await p.waitForTimeout(500);
   console.log(`  fiche: ${await tekst('#persoonploegenlijf')} — ${await tekst('#persoonrollenlijf')}`);
   if (!(await p.$('#persoonploegenlijf [data-team-ontkoppelen]'))) fouten.push('de toegevoegde ploeg staat niet op de fiche');
   await meet('fiche-ploeg'); await p.screenshot({ path: `${UIT}/fiche-ploeg.png` });
   // Een ouder toevoegen die er nog niet in staat.
-  await p.click('#persoon details.toevoegen:nth-of-type(3) summary');
+  await p.click('#persoonfamilieerbij > summary');
   if (await p.isVisible('#persoonnieuweouder')) {
     await p.click('#persoonnieuweouder');
     await p.fill('#persoonnieuw [name=voornaam]', 'Oma'); await p.fill('#persoonnieuw [name=achternaam]', 'Nieuw');
