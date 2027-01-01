@@ -146,7 +146,7 @@ async function begeleidingVan(db, persoon_id, rechten, seizoen, vandaag) {
   const trainingen = (
     !metPloeg ? { results: [] } : await db
       .prepare(
-        `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal,
+        `SELECT t.id, t.team_guid, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, t.zaal_id, z.naam AS zaal,
                 tm.naam AS ploeg_naam, tm.naam_kort
            FROM trainingen t
            JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen
@@ -173,10 +173,16 @@ async function begeleidingVan(db, persoon_id, rechten, seizoen, vandaag) {
 
   const vervoer = !metPloeg ? new Map() : await vervoerKort(db, wedstrijden.filter(heeftVervoer).map((w) => w.id), []);
 
+  // Een training afgelasten of verplaatsen vanuit de agenda (S103, 0.103.0). Gemak voor het
+  // scherm: de route kijkt het recht en het uur zelf na.
+  const nu = new Date();
+  const wijzigen = (r) => rechten.mag('team.trainingen.wijzigen', r.team_guid) && brusselMoment(r.datum, r.begin) > nu;
+
   const items = [
     ...trainingen.map((r) => ({
       soort: 'training', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r),
       locatie: r.zaal ?? r.locatie_tekst ?? null, status: r.status, ...wijziging(r),
+      ...(wijzigen(r) ? { wijzigen: true, zaal_id: r.zaal_id ?? null, locatie_tekst: r.locatie_tekst ?? null } : {}),
     })),
     ...wedstrijden.map((r) => ({
       soort: 'wedstrijd', id: r.id, team: r.team_guid, datum: r.datum, uur: r.begin, ploeg: ploegNaam(r),
@@ -463,6 +469,10 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       .all()
   ).results ?? [];
 
+  // De zalen waar een training naartoe kan, enkel voor wie er een mag verplaatsen: id en naam.
+  const zalen = !begeleiding.some((b) => b.agenda.some((it) => it.wijzigen)) ? []
+    : (await db.prepare(`SELECT id, naam FROM zalen WHERE actief = 1 ORDER BY naam`).all()).results ?? [];
+
   // `eigen`: is er iets van het gezin zelf? Wie enkel begeleidt, krijgt geen
   // lege eigen lijst boven zijn ploegen.
   const eigen = spelers.length > 0 || isOfficial || fluiten.length > 0 || bond.length > 0 || taken.length > 0 || activiteiten.length > 0;
@@ -482,5 +492,6 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     ploegwerking: metPloeg,
     afwezigheden: afwezigheden.map(({ persoon_id, ...a }) => ({ ...a, voor: voor(persoon_id) })),
     begeleiding,
+    zalen,
   };
 }

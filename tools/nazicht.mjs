@@ -523,6 +523,15 @@ const naarTab = async (t) => {
 if (groepen.length) await p.click('#navigatie [data-groep="overzicht"]');
 console.log(`${wie} ${breedte} ${modus} — ${groepen.join(', ') || '(geen tabbalk)'} — schermen: ${tabs.join(', ')}`);
 await foto('00-start');
+// Een training afgelasten vanuit de agenda (S103, 0.103.0): bekijken, en weer dicht zonder iets te wijzigen.
+if (await p.$('#agendalijst [data-training-wijzigen]')) {
+  await p.locator('#agendalijst [data-training-wijzigen]').first().click();
+  const vak = p.locator('#agendalijst .wijzigvak:not([hidden])');
+  await vak.locator('[data-bekijk=afgelasten]').click(); await vak.locator('[data-voeruit]').waitFor();
+  await meet('agenda-afgelasten'); await vak.screenshot({ path: `${UIT}/agenda-afgelasten.png` });
+  console.log(`  afgelasten vanuit de agenda: ${(await vak.innerText()).replace(/\s+/g, ' ').slice(0, 120)}`);
+  await vak.locator('[data-terug]').click(); await vak.locator('[data-sluit]').click();
+}
 // De taal in de kopbalk (S99, 0.102.0): Frans en weer terug. Vooraan: op het einde staat de browser op een andere pagina.
 if (await p.isVisible('#topbalktaal')) {
   const taalStand = () => p.evaluate(() => `${document.documentElement.lang} ${document.querySelector('#topbalktaalkort').textContent}`);

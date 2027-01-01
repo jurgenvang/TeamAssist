@@ -13,12 +13,12 @@ import { reeksGenereren, trainingenTonen } from '../src/routes/admin/trainingsre
 import { opgaveZetten, mijnOpgaven } from '../src/routes/aanwezigheid-opgave.js';
 import { agenda, markeerBotsingen } from '../src/routes/agenda.js';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
-import { plusDagen } from '../src/lib/klok.js';
+import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import { isoWeekdag } from '../src/lib/trainingsgenerator.js';
 import { statusRegel, gaatNietDoor } from '../public/js/kaart.js';
-import { toestandVan } from '../public/js/schermen/agenda.js';
 import { activiteitKaart } from '../public/js/schermen/aanwezigheid-beheer.js';
 import { formulier, voorbeeld, uitslag } from '../public/js/schermen/training-wijzigen.js';
+import { item, ploegItem, teWijzigen, toestandVan } from '../public/js/schermen/agenda.js';
 
 // Een seizoen dat nog moet komen, zodat geen enkele dag voorbij of buiten het
 // seizoen valt, wanneer de tests ook draaien. D is een dinsdag in oktober.
@@ -323,4 +323,44 @@ test('migratie-0.56.0.sql geeft het schema van nu, en een tweede keer faalt luid
   db.exec(lees('migratie-0.56.0.sql'));
   assert.deepEqual(kolommen(db), kolommen(maak(nieuw)));
   assert.throws(() => db.exec(lees('migratie-0.56.0.sql')), /duplicate column/);
+});
+
+test('vanuit Mijn agenda (S103): de coach past er zijn training aan, een ander niet, en de ploeg krijgt bericht', async () => {
+  const { db, doe, rij } = zetKlaar();
+  db._sqlite.exec(`INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('stil', 'COORD', 'T1', '${S}')`);
+  const van = async (wie) => (await doe(agenda, wie)).body;
+  const trainingen = (b) => b.begeleiding.flatMap((x) => x.agenda).filter((x) => x.soort === 'training');
+
+  const coach = await van('coach');
+  assert.deepEqual(trainingen(coach).map((t) => t.wijzigen), [true, true, true]);
+  assert.deepEqual(coach.zalen, [{ id: 'A', naam: 'Zaal A' }, { id: 'B', naam: 'Zaal B' }]);
+  assert.match(ploegItem(trainingen(coach)[0]), /data-training-wijzigen="1"[\s\S]*data-wijzigvak/);
+  assert.equal(trainingen(await van('stil')).every((t) => t.wijzigen), true, 'een coördinator ook');
+
+  // De ploegverantwoordelijke ziet de trainingen, zonder knop en zonder de zalen.
+  const pv = await van('pv');
+  assert.deepEqual([trainingen(pv).length, trainingen(pv).some((t) => t.wijzigen), pv.zalen], [3, false, []]);
+  assert.ok(!ploegItem(trainingen(pv)[0]).includes('data-training-wijzigen'));
+  assert.equal(teWijzigen(pv, 1), null);
+  assert.deepEqual((await van('mama')).zalen, []);
+
+  // Wat het formulier krijgt, is de training zoals ze in de databank staat.
+  const t = teWijzigen(coach, 1);
+  assert.deepEqual(t, { id: 1, datum: D, begin: '18:30', einde: '20:00', zaal_id: 'A', zaal: 'Zaal A', locatie_tekst: null, status: 'gepland' });
+  const weg = await doe(trainingWijzigen, 'coach', { ...t, actie: 'afgelasten', reden: 'ziek', uitvoeren: true });
+  assert.equal(weg.status, 200);
+  assert.equal(rij().status, 'afgelast');
+  assert.ok(weg.mails.length > 0, 'de ploeg krijgt bericht');
+
+  // Afgelast: de knop blijft, om ze toch te laten doorgaan.
+  assert.equal(teWijzigen(await van('coach'), 1).status, 'afgelast');
+  // Is ze begonnen, dan niet meer.
+  db._sqlite.exec(`UPDATE trainingen SET datum = '${brusselDatum()}', begin = '00:00', einde = '23:59' WHERE id = 1`);
+  assert.equal(teWijzigen(await van('coach'), 1), null);
+});
+
+test('in week en maand staat een training van je kind en je ploeg er één keer: met de knoppen van de coach (S103)', () => {
+  const it = { soort: 'training', id: 1, sleutel: 'training-1-kind', datum: '2027-01-12', uur: '18:30', ploeg: 'U14 A', status: 'gepland', voor: { id: 'kind', naam: 'Kim' }, opgave_status: null, antwoord_kan: true };
+  assert.ok(!item(it, true).includes('data-training-wijzigen'));
+  assert.match(item({ ...it, staf: { soort: 'training', id: 1, team: 'T1', wijzigen: true } }, true), /data-naar-aanwezigheid[\s\S]*data-training-wijzigen="1"/);
 });

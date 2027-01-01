@@ -30,6 +30,7 @@ import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { koppelBlijven, toonBlijf } from './blijven.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
+import { openWijzigen } from './training-wijzigen.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, metTaken, perActiviteit } from './gezin.js';
 import { bevestig, vraagTekst, zeg } from '../vraag.js';
 
@@ -220,6 +221,8 @@ export async function toonInAgenda(activiteit) {
 /** Week of maand: alles samen, ook van de ploegen die je begeleidt, maar niets dubbel. */
 function kalender(mijne, begeleiding, metNaam) {
   const gezien = new Set(mijne.map((it) => `${it.soort}-${it.id}`));
+  // Een coach met een kind in zijn ploeg ziet hier één kaart: dan horen zijn knoppen daarbij.
+  const vanPloeg = new Map(!staat.gegevens.ploegwerking ? [] : begeleiding.flatMap((b) => b.agenda).map((it) => [`${it.soort}-${it.id}`, it]));
   const ploeg = [];
   for (const it of begeleiding.flatMap((b) => b.agenda)) {
     const sleutel = `${it.soort}-${it.id}`;
@@ -227,7 +230,7 @@ function kalender(mijne, begeleiding, metNaam) {
     gezien.add(sleutel);
     ploeg.push({ ...it, sleutel: `ploeg-${sleutel}`, begeleid: true });
   }
-  const items = [...mijne, ...ploeg].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`));
+  const items = [...mijne.map((it) => ({ ...it, staf: vanPloeg.get(`${it.soort}-${it.id}`) })), ...ploeg].sort((a, b) => `${a.datum} ${a.uur}`.localeCompare(`${b.datum} ${b.uur}`));
   const vandaag = new Date().toLocaleDateString('sv-SE');
   const tekenItem = (it) => (it.begeleid ? ploegItem(it, staat.gegevens.ploegwerking) : item(it, metNaam));
   if (staat.weergave === 'week') {
@@ -236,6 +239,16 @@ function kalender(mijne, begeleiding, metNaam) {
   }
   staat.maand ??= vandaag.slice(0, 7);
   return maandHtml(items, { maand: staat.maand, vandaag, dag: staat.dag, teken: tekenItem });
+}
+
+/** Wat een begeleider met een training of wedstrijd van zijn ploeg kan doen (S103: ook een training afgelasten of verplaatsen). */
+const stafKnoppen = (it) => `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button>${
+  it.wijzigen ? `<button type="button" data-training-wijzigen="${Number(it.id)}">Afgelasten of verplaatsen</button>` : ''}</span></div>${it.wijzigen ? '<div data-wijzigvak hidden></div>' : ''}`;
+
+/** Zoals het formulier de training verwacht. */
+export function teWijzigen({ begeleiding = [] }, id) {
+  const it = begeleiding.flatMap((b) => b.agenda).find((x) => x.soort === 'training' && x.id === id && x.wijzigen);
+  return it ? { id, datum: it.datum, begin: it.uur, einde: it.einde, zaal_id: it.zaal_id, zaal: it.locatie, locatie_tekst: it.locatie_tekst, status: it.status } : null;
 }
 
 /**
@@ -259,7 +272,7 @@ export function ploegItem(it, ploegwerking = true) {
     toestand: gaatNietDoor(it) ? 'weg' : null,
     inhoud: statusRegel(it) + afspraakRegel(it) + notaRegel(it),
     data: merk(`ploeg-${it.soort}-${it.id}`),
-    acties: !ploegwerking ? '' : `<div class="vast"><span class="vast-knoppen"><button type="button" data-naar-aanwezigheid="${veilig(it.soort)}" data-id="${Number(it.id)}" data-team="${veilig(it.team)}">Aanwezigheid${it.soort === 'wedstrijd' ? ' en selectie' : ''} →</button></span></div>${vervoerKnop(it)}`,
+    acties: !ploegwerking ? '' : `${stafKnoppen(it)}${vervoerKnop(it)}`,
   });
 }
 
@@ -308,7 +321,8 @@ export function item(it, gezin) {
     toestand: toestandSamen(leden),
     data: merk(it.sleutel),
     inhoud: inhoud.join(''),
-    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + takenHtml(it, leden.some(isErbij) ? vervoerKnop(vervoerSamen(leden)) : ''),
+    acties: (it.leden ? gezinsrijen(leden) : acties(it, { kort: gezin })) + takenHtml(it, leden.some(isErbij) ? vervoerKnop(vervoerSamen(leden)) : '')
+      + (it.staf ? stafKnoppen(it.staf) : ''),
   });
 }
 
@@ -591,6 +605,11 @@ export function koppelAgenda(opties = {}) {
       const sleutel = knop.dataset.meer;
       if (!staat.alles.delete(sleutel)) staat.alles.add(sleutel);
       teken();
+    } else if (d.trainingWijzigen) {
+      openWijzigen(knop.closest('article').querySelector('[data-wijzigvak]'), teWijzigen(staat.gegevens, Number(d.trainingWijzigen)), {
+        zalen: staat.gegevens.zalen ?? [],
+        klaar: async (tekst) => { await laadAgenda(); meldKort(tekst); },
+      });
     } else if (knop.dataset.naarAanwezigheid) {
       naarAanwezigheid({ team: knop.dataset.team, soort: knop.dataset.naarAanwezigheid, id: Number(knop.dataset.id) });
     } else if (knop.dataset.schrijfIn || knop.dataset.schrijfUit) {

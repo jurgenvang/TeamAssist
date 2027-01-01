@@ -149,7 +149,7 @@ test('een coördinator van meer dan honderd ploegen blijft onder de parametergre
   const veel = Array.from({ length: 120 }, (_, i) => ({ rol: 'COORD', team_guid: `X${i}` }));
   const rechten = bouwRechten({ rollen: [...veel, { rol: 'COORD', team_guid: U12 }] });
   let meeste = 0;
-  const teller = { ...db, prepare: (sql) => { const p = db.prepare(sql); return { ...p, bind: (...a) => { meeste = Math.max(meeste, a.length); return p.bind(...a); } }; } };
+  const teller = { ...db, prepare: (sql) => { const p = db.prepare(sql); return { all: () => p.all(), bind: (...a) => { meeste = Math.max(meeste, a.length); return p.bind(...a); } }; } };
   const c = await ctx(db, 'carl', { rechten });
   const r = await (await agenda({ ...c, db: teller })).json();
   assert.equal(r.begeleiding[0].agenda.length, 2);
