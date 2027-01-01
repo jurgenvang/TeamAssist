@@ -43,6 +43,10 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
 
+**Bij Cloudflare**
+- *Bot Fight Mode* uitzetten (gezien op 1 januari 2027, na 0.104.0; bij 0.103.0 was het er nog niet). Cloudflare voegt dan een script toe aan de startpagina. De app werkt, maar een toestel kan geen kopie voor zonder internet meer maken, want het
+  controlegetal van `/` klopt niet. Het kan ook agenda's, de webhook van Resend en `/api/gezond` tegenhouden. Blijft het nodig, dan `cache-control: no-transform` voor `/` in `_headers`: volgens Cloudflare laten ze de pagina dan met rust.
+
 **Nakijken op een echt toestel**
 - iPhone: Face ID instellen en ermee aanmelden, het cijfer op het icoon, de knop *delen*, het icoon op het beginscherm, en of de app nog blijft
   hangen bij het openen (0.98.3 en 0.98.4; de oorzaak op het toestel zelf is niet bewezen).

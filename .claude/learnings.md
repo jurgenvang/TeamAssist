@@ -450,3 +450,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een luisteraar op een heel tabblad pikt ook op wat er later bij komt.** Het raster van *Trainingen* luistert daarom op `#planner`, niet op `#tab-planning`: een knop met `data-ploeg` of `data-training` in een deel eronder zou anders iets op het raster doen.
 - **Wat een scherm noemt, staat ook in mails en foutmeldingen.** Zoek na een nieuwe naam in `src/`, `public/js/`, de handleiding en de README. Twee zinnen in de welkomstmail wezen al sinds 0.60.0 naar een menu dat er niet meer was.
 - **Een scherm dat iemand kan verbergen, mag niet de enige plaats zijn voor iets dat nodig is**: kijk ernaar als je er iets bij zet.
+
+## Cloudflare kan de pagina zelf wijzigen (1 januari 2027)
+- **Kijk na elke push of de live bestanden nog dezelfde zijn als in de repo.** Met *Bot Fight Mode* zet Cloudflare een script in de HTML van `/` (`__CF$cv$params`). Onze CSP houdt dat script tegen, maar het controlegetal in `sw.js` klopt dan niet en het toestel bewaart geen kopie.
