@@ -73,9 +73,9 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-**0.105.0** (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S116 en S113, met één SQL-bestand. Tenzij hij voor de start iets anders zegt.
+**0.105.0** (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-### S116 Een blad voor het DWF — voorstel 1 januari 2027
+### S116 Een blad voor het DWF — idee, 1 januari 2027; niet in 0.105.0 (Jurgen: "Zonder DWF-blad")
 Schrijven naar het DWF van de bond kan niet: hun dienst is voor clubs enkel om te lezen. Dus een blad om over te nemen.
 - Per wedstrijd, bij *Verslag en DWF* en de selectie: naam, rugnummer en lidnummer van wie geselecteerd is (zonder selectie: wie komt), en de coach met lidnummer. Op het scherm en af te drukken, in zwart-wit.
 - Wie een lidnummer of rugnummer mist, staat bovenaan gemeld.
