@@ -22,7 +22,7 @@ const volledigeNaam = (p) => `${p.voornaam ?? ''} ${p.achternaam ?? ''}`.trim();
 
 const OP_DE_FICHE = [
   'id', 'voornaam', 'achternaam', 'naam_vbl', 'email', 'tel_gsm', 'tel_vast', 'geboortedatum', 'straat', 'nummer', 'bus', 'postcode', 'gemeente',
-  'lid_nr', 'lid_club', 'lid_club_bewezen_op', 'taal', 'actief',
+  'lid_nr', 'lid_club', 'lid_club_bewezen_op', 'lid_club_zelf_op', 'taal', 'actief',
 ];
 
 export async function persoonTonen(ctx) {
@@ -164,6 +164,7 @@ export async function persoonBewaren(ctx) {
  *
  * Wie bij een andere club aangesloten is maar hier meedoet (een coach, een ouder). Het
  * nummer vult iemand met de hand in: de ledenlijst van een andere club halen we nooit op.
+ * Vulde iemand het zelf in (S117), dan is het hiermee nagekeken.
  * `lid_club` leeg: weer gewoon van onze club, en dan volgt de app de bond opnieuw.
  */
 export async function persoonAndereClub({ db, persoon: beheerder, request }) {
@@ -176,7 +177,7 @@ export async function persoonAndereClub({ db, persoon: beheerder, request }) {
   if (!oud) return fout(404, 'die persoon bestaat niet');
   const nummer = lid_club ? lid_nr : oud.lid_nr;
   await db
-    .prepare(`UPDATE personen SET lid_club = ?1, lid_nr = ?2, lid_club_bewezen_op = CASE WHEN ?1 IS NOT NULL AND lid_nr IS ?2 THEN lid_club_bewezen_op END, gewijzigd = datetime('now') WHERE id = ?3`)
+    .prepare(`UPDATE personen SET lid_club = ?1, lid_nr = ?2, lid_club_bewezen_op = CASE WHEN ?1 IS NOT NULL AND lid_nr IS ?2 THEN lid_club_bewezen_op END, lid_club_zelf_op = NULL, gewijzigd = datetime('now') WHERE id = ?3`)
     .bind(lid_club, nummer, body.id)
     .run();
   await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: lid_club ? 'lid bij een andere club' : 'niet meer lid bij een andere club', details: `${body.id}${lid_club ? `: ${lid_club}` : ''}` });
@@ -275,11 +276,15 @@ export async function teamKoppelen(ctx) {
  * synchronisatie zelf (bij_bond = 0 wanneer de bond iemand niet meer geeft).
  */
 export async function teamOntkoppelen(ctx) {
-  const { db, persoon: beheerder, request, seizoen } = ctx;
-  const body = await leesJson(request);
-  const { persoon_id, team_guid } = body ?? {};
+  const { persoon_id, team_guid } = (await leesJson(ctx.request)) ?? {};
   if (!persoon_id || !team_guid) return fout(400, 'persoon_id en team_guid zijn verplicht');
+  const uit = await ontkoppelSpeler(ctx, { persoon_id, team_guid });
+  return uit.nee ?? json({ persoon_id, team_guid });
+}
 
+/** Ook voor een coach bij zijn eigen ploeg (vrijespelers.js). Geeft { naam } of { nee: Response }. */
+export async function ontkoppelSpeler(ctx, { persoon_id, team_guid }) {
+  const { db, persoon: beheerder, seizoen } = ctx;
   const rij = await db
     .prepare(
       `SELECT ts.bron, p.voornaam, p.achternaam, p.is_testpersoon, t.naam FROM team_spelers ts JOIN personen p ON p.id = ts.persoon_id
@@ -288,9 +293,9 @@ export async function teamOntkoppelen(ctx) {
     )
     .bind(persoon_id, team_guid, seizoen.code)
     .first();
-  if (!rij) return fout(404, 'die koppeling bestaat niet');
+  if (!rij) return { nee: fout(404, 'die koppeling bestaat niet') };
   if (rij.bron !== 'club') {
-    return fout(400, 'een koppeling van de bond ontkoppel je hier niet — dat loopt via de synchronisatie');
+    return { nee: fout(400, 'een koppeling van de bond ontkoppel je hier niet — dat loopt via de synchronisatie') };
   }
 
   await db
@@ -306,7 +311,7 @@ export async function teamOntkoppelen(ctx) {
   });
   if (!rij.is_testpersoon) await meldPloegwijziging(ctx, [{ guid: team_guid, naam: rij.naam ?? 'je ploeg', bij: [], weg: [volledigeNaam(rij)] }]);
 
-  return json({ persoon_id, team_guid });
+  return { naam: volledigeNaam(rij) };
 }
 
 // YOADM, YO en YOPLUS sinds 0.30.0 (de module Officials): clubbreed, zoals
@@ -343,9 +348,9 @@ export async function rolKoppelen(ctx) {
   if (!persoonRij) return fout(404, 'die persoon bestaat niet');
 
   // Zonder adres kan hij niet aanmelden, en telt de rol niet (src/lib/techniek.js).
-  if (rol === 'ITADM' && !persoonRij.email) return fout(400, 'een IT-beheerder heeft een e-mailadres nodig');
+  if (rol === 'ITADM' && !persoonRij.email) return fout(400, 'een IT Admin heeft een e-mailadres nodig');
 
-  if (rol === 'ZAALADM' && !persoonRij.email) return fout(400, 'een zaalbeheerder heeft een e-mailadres nodig');
+  if (rol === 'ZAALADM' && !persoonRij.email) return fout(400, 'een Zaal Admin heeft een e-mailadres nodig');
 
   // Zonder ADMIN doet BACKUP niets; dat hoort niemand achteraf te ontdekken.
   if (rol === 'BACKUP' && !(await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol = 'ADMIN'`).bind(persoon_id).first())) {

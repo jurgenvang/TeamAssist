@@ -34,6 +34,7 @@ export const RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.spelers.toevoegen', // spelers zonder ploeg bij de eigen ploeg zetten (S115, 0.105.0)
   'team.telefoon.bekijken', // gsm van spelers, ouders en begeleiding (S17, 0.80.0)
   'team.configureren',
   'team.trainingen.wijzigen', // één training afgelasten of verplaatsen (0.56.0)
@@ -75,6 +76,7 @@ const ADMIN_RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.spelers.toevoegen',
   'team.telefoon.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',
@@ -99,6 +101,7 @@ const BEGELEIDING_RECHTEN = [
   'team.bekijken',
   'team.spelers.namen',
   'team.spelers.bekijken',
+  'team.spelers.toevoegen',
   'team.telefoon.bekijken',
   'team.configureren',
   'team.trainingen.wijzigen',

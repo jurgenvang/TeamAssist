@@ -27,7 +27,7 @@ export const WAT_EN_WAAROM = {
   Selecties: ['Voor welke wedstrijden je geselecteerd bent.', 'De ploeg samenstellen.'],
   'Taken bij een wedstrijd': ['Of je tijdopnemer, 24 seconden, aantekenaar of ploegafgevaardigde bent. Je ploeg ziet je naam.', 'Wedstrijden laten doorgaan.'],
   Vervoer: ['Of je naar een uitwedstrijd rijdt, met hoeveel plaatsen, en wie er meerijdt.', 'Ouders samen laten rijden.'],
-  'Vervoer in het gezin': ['Welke ouder je naar een wedstrijd brengt.', 'Binnen het gezin afspreken wie rijdt.'],
+  'Vervoer in het gezin': ['Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt.', 'Binnen het gezin afspreken hoe je gaat en wie rijdt.'],
   Activiteiten: ['Of je naar een activiteit van de club of je ploeg komt.', 'Weten voor hoeveel mensen we iets organiseren.'],
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],
   'Wat je aan je ploeg schreef': ['Berichten en nota\'s die je als begeleider schreef.', 'Ze nalezen en opnieuw gebruiken.'],

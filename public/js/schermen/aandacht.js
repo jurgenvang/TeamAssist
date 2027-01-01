@@ -27,7 +27,7 @@ export const PUNTEN = {
 export const STAPPEN = {
   club: ['De club kiezen: naam en nummer bij Basketbal Vlaanderen', 'configuratie', 'Instellingen'],
   huisstijl: ['Logo en kleuren van de club', 'configuratie', 'Huisstijl'],
-  beheerder: ['Een tweede clubbeheerder, voor als jij er niet bent', 'personen'],
+  beheerder: ['Een tweede Club Admin, voor als jij er niet bent', 'personen'],
   ploegen: ['Ploegen ophalen bij de bond, en aanvinken welke je volgt', 'ploegen'],
   leden: ['Spelers en staf ophalen', 'ploegen'],
   coaches: ['Elke ploeg een coach geven', 'personen'],

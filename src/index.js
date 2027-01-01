@@ -21,7 +21,8 @@ import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
 import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
-import { vervoerTonen, vervoerAuto, vervoerPlaats, vervoerGezin } from './routes/vervoer.js';
+import { andereClubZelf, clubsTonen } from './routes/andereclub.js';
+import { vervoerTonen, vervoerAuto, vervoerPlaats, vervoerGezin, vervoerGewoonte } from './routes/vervoer.js';
 import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelasten } from './routes/activiteiten.js';
 import { ploeggenoten, ploegSeizoen } from './routes/ploeggenoten.js';
 import { mijnclubTonen, mijnclubStanden, mijnclubPloegen, mijnclubKeuzeBewaren } from './routes/mijnclub.js';
@@ -95,6 +96,7 @@ import { vblDiagnose } from './routes/admin/vbl-diagnose.js';
 import { teamsLijst, ploegenLijst, teamsSync, teamGevolgd } from './routes/admin/teams.js';
 import { ledenSync } from './routes/admin/leden.js';
 import { ledenKandidaten, ledenToewijzen } from './routes/admin/ledentoewijzen.js';
+import { vrijeSpelers, vrijeSpelersToevoegen, vrijeSpelerWeg } from './routes/admin/vrijespelers.js';
 import { rollenTonen } from './routes/admin/rollen.js';
 import { contactGelijkzetten } from './routes/admin/contact.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
@@ -209,6 +211,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/gegevens', doe: gegevensBewaren },
   { methode: 'POST', pad: '/api/mij/toestemming', doe: toestemmingZetten },
   { methode: 'POST', pad: '/api/mij/oudervraag', enkelZelf: true, doe: ouderVragen },
+  { methode: 'GET', pad: '/api/mij/clubs', doe: clubsTonen },
+  { methode: 'POST', pad: '/api/mij/andere-club', enkelZelf: true, doe: andereClubZelf },
   { methode: 'POST', pad: '/api/mij/gegevens/vraag', enkelZelf: true, doe: vraagAanClub },
   // Over de club naar de beheerders, over de app in de lijst (S37, 0.89.0).
   { methode: 'GET', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingenVanMij },
@@ -363,7 +367,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/vervoer', doe: vervoerTonen },
   { methode: 'POST', pad: '/api/vervoer/auto', doe: vervoerAuto },
   { methode: 'POST', pad: '/api/vervoer/plaats', doe: vervoerPlaats },
-  { methode: 'POST', pad: '/api/vervoer/gezin', doe: vervoerGezin },
+  { methode: 'POST', pad: '/api/vervoer/gezin', enkelZelf: true, doe: vervoerGezin },
+  { methode: 'POST', pad: '/api/vervoer/gewoonte', enkelZelf: true, doe: vervoerGewoonte },
   // Andere activiteiten (S4, 0.88.0): voor één ploeg of clubbreed, dat hangt van de
   // activiteit af en kijkt de route zelf na (team.activiteit.beheren).
   // De ploegen van volgend seizoen (C45, 0.93.0). Tonen en plaatsen ook voor een coördinator:
@@ -410,6 +415,10 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/leden/sync', recht: 'leden.beheren', doe: ledenSync },
   { methode: 'GET', pad: '/api/admin/leden/kandidaten', recht: 'leden.beheren', doe: ledenKandidaten },
   { methode: 'POST', pad: '/api/admin/leden/toewijzen', recht: 'leden.beheren', doe: ledenToewijzen },
+  // Een coach voor zijn eigen ploeg (S115): de ploeg staat in het verzoek, en de route kijkt ze na.
+  { methode: 'GET', pad: '/api/admin/leden/vrij', recht: 'team.spelers.toevoegen', team: (request) => new URL(request.url).searchParams.get('team'), doe: vrijeSpelers },
+  { methode: 'POST', pad: '/api/admin/leden/vrij', doe: vrijeSpelersToevoegen },
+  { methode: 'POST', pad: '/api/admin/leden/vrij/weg', doe: vrijeSpelerWeg },
 
   // Bekijken. De spelerslijst mag wie de ploeg begeleidt zien; of adres en
   // geboortedatum meekomen, beslist de route zelf — dat bepaalt niet óf je

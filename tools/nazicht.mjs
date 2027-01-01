@@ -554,20 +554,27 @@ if (await p.isVisible('#topbalktaal')) {
   console.log(`  taal in de kopbalk: ${fr}, ${nl}`);
   if (fr !== 'fr FR' || nl !== 'nl NL') fouten.push(`de taal in de kopbalk: ${fr}, ${nl}`);
 } else if (p.viewportSize().width > 352) fouten.push('geen taalkeuze in de kopbalk');
-// Vervoer binnen het gezin (S100, 0.103.0): kiezen, en de knop op de kaart zegt het meteen.
-const gezinsvervoer = p.locator('#agendalijst [data-vervoer][data-met-gezin]').filter({ hasText: 'Wie brengt' }).first();
+// Vervoer binnen het gezin (S100, S114): heen en terug kiezen bij een training, elke week zo, en weer weg. De knop op de kaart zegt het meteen.
+const gezinsvervoer = p.locator('#agendalijst [data-vervoer][data-soort="training"]').filter({ hasText: /Hoe ga/ }).first();
 if (await gezinsvervoer.count()) {
-  const knop = p.locator(`#agendalijst [data-vervoer="${await gezinsvervoer.getAttribute('data-vervoer')}"]`).first();
+  const knop = p.locator(`#agendalijst [data-vervoer="${await gezinsvervoer.getAttribute('data-vervoer')}"][data-soort="training"]`).first();
+  const aan = (r, hoe) => p.locator(`#agendalijst [data-rit="${r}"][data-hoe="${hoe}"]`).first();
+  const gekozen = p.locator('#agendalijst .ritkeuze [aria-pressed="true"]');
+  const wacht = async (n) => { for (let k = 0; k < 40 && (await gekozen.count()) !== n; k += 1) await p.waitForTimeout(100); if ((await gekozen.count()) !== n) fouten.push(`vervoer in het gezin: ${await gekozen.count()} gekozen in plaats van ${n}`); };
   await knop.click();
-  await p.locator('#agendalijst [data-brengt]').first().click();
-  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().waitFor().catch(() => null);
+  await aan('heen', 'fiets').click(); await wacht(1);
+  await p.locator('#agendalijst [data-terug-ook]').first().click(); await wacht(2);
+  await p.locator('#agendalijst [data-gewoonte="aan"]').first().click();
+  await p.locator('#agendalijst [data-gewoonte="uit"]').first().waitFor({ timeout: 4000 }).catch(() => fouten.push('vervoer in het gezin: elke week zo lukt niet'));
   const stand = (await knop.innerText()).replace(/\s+/g, ' ');
   console.log(`  vervoer in het gezin: ${stand}`);
-  if (!/brengt (?!.*\?)/.test(stand)) fouten.push(`vervoer in het gezin: ${stand}`);
+  if (!/heen.*terug/.test(stand)) fouten.push(`vervoer in het gezin: ${stand}`);
   await meet('vervoer-gezin'); await p.screenshot({ path: `${UIT}/vervoer-gezin.png` });
-  // Nog eens tikken haalt het weg; dan dicht, zodat de rest van het nazicht de gewone agenda ziet.
-  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().click();
-  await p.locator('#agendalijst [data-brengt][aria-pressed="true"]').first().waitFor({ state: 'detached' }).catch(() => fouten.push('vervoer in het gezin: de keuze gaat niet weg'));
+  // Alles weer weg, en dicht, zodat de rest van het nazicht de gewone agenda ziet.
+  await p.locator('#agendalijst [data-gewoonte="uit"]').first().click();
+  await p.locator('#agendalijst [data-gewoonte="uit"]').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => fouten.push('vervoer in het gezin: niet meer elke week lukt niet'));
+  await gekozen.first().click(); await wacht(1);
+  await gekozen.first().click(); await wacht(0);
   await knop.click(); await p.waitForTimeout(600);
 }
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);

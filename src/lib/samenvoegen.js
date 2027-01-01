@@ -24,6 +24,7 @@ export const VERWIJZINGEN = [
   ['officials_maanden', 'afgesloten_door'], ['officials_vergoeding_regels', 'persoon_id'], ['officials_vergoeding_verwerkt', 'persoon_id'],
   ['officials_voorkeuren', 'persoon_id'], ['officials_vbl_aanduidingen', 'persoon_id'], ['officials_volg_clubs', 'toegevoegd_door'],
   ['mijnclub_ploegen', 'persoon_id'], ['vervoer_autos', 'persoon_id'], ['vervoer_passagiers', 'persoon_id'], ['vervoer_gezin', 'kind_id'], ['vervoer_gezin', 'ouder_id'],
+  ['gezinsritten', 'kind_id'], ['gezinsritten', 'ouder_id'], ['gezinsgewoonten', 'kind_id'], ['gezinsgewoonten', 'ouder_id'],
   ['activiteiten', 'gemaakt_door'], ['activiteit_antwoorden', 'persoon_id'], ['activiteit_antwoorden', 'door'],
   ['coach_vast', 'persoon_id'], ['coach_maanden', 'afgesloten_door'], ['coach_vergoeding_regels', 'persoon_id'],
   ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
@@ -38,9 +39,9 @@ export const KEUZEVELDEN = {
   adres: 'Adres', lid: 'Lidnummer', diploma: 'Diploma',
 };
 // Velden die samen één ding zijn: half het ene adres en half het andere is geen adres.
-const SAMEN = { adres: ['straat', 'nummer', 'bus', 'postcode', 'gemeente'], lid: ['lid_nr', 'lid_club', 'lid_club_bewezen_op'] };
+const SAMEN = { adres: ['straat', 'nummer', 'bus', 'postcode', 'gemeente'], lid: ['lid_nr', 'lid_club', 'lid_club_bewezen_op', 'lid_club_zelf_op'] };
 const kolommenVan = (veld) => SAMEN[veld] ?? [veld];
-const waarde = (p, veld) => kolommenVan(veld).filter((k) => k !== 'lid_club_bewezen_op').map((k) => p[k]).filter(Boolean).join(' ') || null;
+const waarde = (p, veld) => kolommenVan(veld).filter((k) => !/_op$/.test(k)).map((k) => p[k]).filter(Boolean).join(' ') || null;
 
 /** Waarom het niet kan, of null. */
 export function magNiet(houd, weg, { familie = false } = {}) {

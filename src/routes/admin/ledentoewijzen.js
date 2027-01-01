@@ -36,15 +36,15 @@ export function pastBij(ploegCategorie, lidCategorie) {
   return lid === ploeg || (ploeg === 8 && lid < 8);
 }
 
-async function ploegVan(db, guid, seizoen) {
+export async function ploegVan(db, guid, seizoen) {
   return db.prepare(`SELECT guid, naam, categorie, gevolgd FROM teams WHERE guid = ? AND seizoen = ?`).bind(guid, seizoen).first();
 }
 
-async function haalLeden(db) {
+export async function haalLeden(db) {
   return leesAlleLeden(await haalVbl(relatiesUrl(await clubGuid(db))));
 }
 
-const onbruikbaar = (e) => fout(502, `de ledenlijst van de bond is niet bruikbaar: ${e.message}`);
+export const onbruikbaar = (e) => fout(502, `de ledenlijst van de bond is niet bruikbaar: ${e.message}`);
 
 /** Wie zit er dit seizoen waar, volgens de app? Per relatie-GUID de namen van de ploegen. */
 async function indeling(db, seizoen) {

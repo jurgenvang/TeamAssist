@@ -114,7 +114,7 @@ niemand meer binnen raakt.
 
 ### Een tweede beheerder
 
-Een IT-beheerder (ITADM, sinds 0.75.0) is iets anders: die doet enkel de techniek en kan
+Een IT Admin (ITADM, sinds 0.75.0) is iets anders: die doet enkel de techniek en kan
 geen rollen geven. Je geeft die rol in de app, bij *Personen*.
 
 Doen vóór je verdergaat. Nu hangt alle toegang aan één rij; raakt dat adres
@@ -160,7 +160,7 @@ nieuw binnen; wie al aangemeld is, blijft dat. Dit moet dus in orde zijn vóór 
 4. **Nakijken**: meld je af en weer aan, of vraag een code in een venster dat niets onthoudt.
 
 De aanmeldmail trekt zich niets aan van `bericht_modus`: anders kwam niemand binnen om die te wijzigen.
-Vertrekt ze niet, dan staat dat in het logboek en krijgen de IT-beheerders een melding op hun toestel.
+Vertrekt ze niet, dan staat dat in het logboek en krijgen de IT Admins een melding op hun toestel.
 
 Een code werkt een half uur, één keer, en enkel in de browser waar ze gevraagd werd. Na vijf foute
 pogingen is ze op. De link in dezelfde mail werkt in elke browser, maar vraagt elders eerst een klik:
@@ -422,7 +422,7 @@ Voorbeeld: `leuvenbears.clubassist.org`. Het oude adres blijft werken.
 
 ## Lidgeld (sinds 0.104.0)
 
-Staat uit tot een clubbeheerder of financieel beheerder het aanzet, bij *Beheer → Lidgeld*. De stappen staan in de handleiding. Wat er technisch achter zit:
+Staat uit tot een Club Admin of Financieel Admin het aanzet, bij *Beheer → Lidgeld*. De stappen staan in de handleiding. Wat er technisch achter zit:
 
 - **QR-code**: de Europese standaard voor overschrijvingen (EPC069-12), getekend in de browser (`public/js/qr.js`). Geen betaaldienst, geen kosten per betaling.
 - **Mededeling**: een Belgische gestructureerde mededeling per lid en per seizoen, met controlegetal, uit `lidgelden.id`. Neem die tabel dus mee in de volledige backup, en hernummer nooit.
@@ -546,8 +546,8 @@ Een scherm nakijken zoals een gebruiker het ziet (sinds 0.46.1):
 ```
 node tools/nazicht.mjs carl 390 licht     # een coach die geen beheerder is, op telefoonbreedte
 node tools/nazicht.mjs petra 390 donker   # een ouder, donkere modus
-node tools/nazicht.mjs zara 390 licht     # een zaalbeheerder (0.83.0)
-node tools/nazicht.mjs ivo 390 licht      # een IT-beheerder; IT=1 bij een ander: er is er een
+node tools/nazicht.mjs zara 390 licht     # een Zaal Admin (0.83.0)
+node tools/nazicht.mjs ivo 390 licht      # een IT Admin; IT=1 bij een ander: er is er een
 ```
 
 Het script opent elk tabblad en elk paneel in Chromium, tegen de echte routes
@@ -687,7 +687,7 @@ ziet hij niet.
    alle mails in die databank, en zonder de tabellen vertrekt er geen enkele.
 4. De app openen: onder je naam staat *Platformbeheer* (`/platform.html`, op het adres van elke club).
 
-Meekijken bij een club kan enkel als een clubbeheerder dat toelaat, bij *Techniek → Platformbeheerder laten meekijken*: één, drie
+Meekijken bij een club kan enkel als een Club Admin dat toelaat, bij *Techniek → Platformbeheerder laten meekijken*: één, drie
 of zeven dagen, zonder iets te wijzigen, en het staat in beide logboeken. Ben je zelf lid van die club, dan geldt dat niet: je bent er
 dan wie je bent, met de rollen die je er hebt.
 

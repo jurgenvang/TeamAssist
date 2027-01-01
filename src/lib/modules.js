@@ -17,7 +17,7 @@ export const MODULES = [
     code: 'leden',
     naam: 'Ledenbeheer',
     uitleg: 'Spelers en staf ophalen bij Basketbal Vlaanderen, het ledenbestand, en nakijken wie nergens meer bij hoort.',
-    rechten: ['leden.beheren'],
+    rechten: ['leden.beheren', 'team.spelers.toevoegen'],
     paden: ['/api/admin/leden', '/api/admin/ledenbestand', '/api/admin/sjabloon', '/api/admin/personen/gelijkzetten', '/api/admin/personen/zonder-ploeg', '/api/admin/persoon/samenvoegen'],
     taken: ['leden'],
   },

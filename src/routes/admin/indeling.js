@@ -183,7 +183,7 @@ export async function indelingPlaats(ctx) {
   const anders = ids.map((id) => mogelijk.get(id)).filter((s) => s.ploeg_id !== (doel?.id ?? null));
   const bekend = new Set(ploegen.filter((p) => p.bekend_op).map((p) => p.id));
   if (!alles(ctx) && anders.some((s) => bekend.has(doel?.id) || bekend.has(s.ploeg_id))) {
-    return fout(409, 'die ploeg is al bekendgemaakt; vraag het aan de clubbeheerder');
+    return fout(409, 'die ploeg is al bekendgemaakt; vraag het aan de Club Admin');
   }
   if (anders.length) {
     const lijst = JSON.stringify(anders.map((s) => s.id));

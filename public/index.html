@@ -53,6 +53,7 @@
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
 <link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
+<link rel="modulepreload" href="/js/clubs.js">
 <link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
@@ -553,9 +554,9 @@
       </div>
     </section>
 
-    <!-- De ploegen van volgend seizoen (C45, 0.93.0): voor de clubbeheerder en de coördinatoren. -->
+    <!-- De ploegen van volgend seizoen (C45, 0.93.0): voor de Club Admin en de coördinatoren. -->
     <section id="tab-indeling" translate="no" hidden>
-      <!-- Een nieuw seizoen starten is voor de clubbeheerder; de verdeling ook voor een coordinator. -->
+      <!-- Een nieuw seizoen starten is voor de Club Admin; de verdeling ook voor een coordinator. -->
       <details data-recht="systeem.beheren" id="seizoenblok">
         <summary>Nieuw seizoen</summary>
         <div id="seizoenlijf"></div>
@@ -564,9 +565,9 @@
 
       <div data-recht="team.indeling.beheren">
       <h2 id="indelingkop">Ploegen voor volgend seizoen</h2>
-      <p class="klein">Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.</p>
+      <p class="klein">Spelers en ouders zien hier niets van tot de Club Admin een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.</p>
       <div id="indelingmelding" class="melding" hidden></div>
-      <!-- Wie blijft er (S77, 0.99.0)? De vraag stellen kan enkel de clubbeheerder. -->
+      <!-- Wie blijft er (S77, 0.99.0)? De vraag stellen kan enkel de Club Admin. -->
       <div id="blijfbeheer" hidden></div>
       <div id="indelingploegen"></div>
       <div id="indelingbeheer" class="knoppenrij" hidden>
@@ -663,6 +664,13 @@
           <details class="deel" id="maandopkomst">
             <summary>Opkomst per maand</summary>
             <div id="maandopkomstlijst"></div>
+          </details>
+          <!-- Een coach voor zijn eigen ploeg (S115, 0.105.0) -->
+          <details class="deel" id="vrijvak" hidden>
+            <summary>Spelers zonder ploeg toevoegen</summary>
+            <p class="klein">Spelers van deze leeftijd die bij de club aangesloten zijn en nog in geen enkele ploeg zitten. Zoek je iemand die jonger of ouder is, vraag het dan aan een beheerder.</p>
+            <div id="vrijlijst"></div>
+            <div id="vrijmelding" class="melding" role="status" hidden></div>
           </details>
           <div data-recht="leden.beheren">
           <details class="deel" id="toewijsvak" translate="no">
@@ -1482,6 +1490,18 @@
       <!-- Gevuld door mijn-gegevens.js (0.62.0) -->
       <label class="veld" id="gegevenswieblok" hidden><span>Gegevens van</span><select id="gegevenswie"></select></label>
       <p id="gegevenslidnr"></p>
+      <!-- Lid bij een andere club (S117, 0.105.0): enkel voor wie niet via deze club aangesloten is. -->
+      <details class="deel" id="mijnclubdeel" hidden>
+        <summary>Aangesloten bij een andere club?</summary>
+        <form id="mijnclubform" class="gegevensform">
+          <label class="veld"><span>Naam van de club</span><input type="text" id="mijnclubnaam" maxlength="100" list="clubnamen" autocomplete="off"></label>
+          <label class="veld"><span>Lidnummer</span><input type="text" id="mijnclubnr" maxlength="30" autocomplete="off"></label>
+          <p class="klein">Kies je club of tik de naam in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.</p>
+          <button type="submit">Lidnummer bewaren</button>
+        </form>
+        <div id="mijnclubmelding" class="melding" role="status" hidden></div>
+      </details>
+      <datalist id="clubnamen" translate="no"></datalist>
       <div id="gegevensmelding" class="melding" role="status" hidden></div>
       <form id="gegevensform" class="gegevensform">
         <div id="gegevensvelden" class="gegevensvelden"></div>
@@ -1887,11 +1907,11 @@
               <option value="PLOEGV">Ploegverantwoordelijke</option>
               <option value="YO">Youth Official</option>
               <option value="YOPLUS">Youth Official Plus</option>
-              <option value="YOADM">Beheerder van de officials</option>
-              <option value="FINADM">Financieel beheerder</option>
-              <option value="ITADM">IT-beheerder</option>
-              <option value="ZAALADM">Zaalbeheerder</option>
-              <option value="ADMIN">Clubbeheerder</option>
+              <option value="YOADM">Youth Official Admin</option>
+              <option value="FINADM">Financieel Admin</option>
+              <option value="ITADM">IT Admin</option>
+              <option value="ZAALADM">Zaal Admin</option>
+              <option value="ADMIN">Club Admin</option>
               <option value="BACKUP">Volledige backup</option>
             </select>
             <select id="persoonrolteam" aria-label="Ploeg voor deze rol"></select>
@@ -1915,9 +1935,9 @@
         <!-- Lid bij een andere club (S23, 0.88.0) -->
         <details class="deel">
           <summary>Lid bij een andere club<span class="klein">Een coach of ouder die elders aangesloten is</span></summary>
-          <p class="klein">De app haalt dan geen lidnummer meer op bij de bond voor deze persoon.</p>
+          <p class="klein">De app haalt dan geen lidnummer meer op bij de bond voor deze persoon. Vulde iemand het zelf in, kijk het dan na en bewaar.</p>
           <form id="andereclubform">
-            <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100"></label>
+            <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100" list="clubnamen" autocomplete="off"></label>
             <label class="veld"><span>Lidnummer</span><input type="text" id="andereclubnr" maxlength="30" autocomplete="off"></label>
             <button type="submit">Lidnummer bewaren</button>
           </form>

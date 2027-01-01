@@ -1,7 +1,7 @@
 // Een ploeg op een zaalblok zetten, verplaatsen of weghalen (S38, 0.89.0).
 //
 // Hoort bij Zalen: zaalbeheer.js tekent de zaal, dit het paneel van één blok.
-// Enkel voor wie de trainingen plant; een zaalbeheerder ziet het niet.
+// Enkel voor wie de trainingen plant; een Zaal Admin ziet het niet.
 
 import { veilig } from '../hulp.js';
 import { dagTitel } from '../kaart.js';

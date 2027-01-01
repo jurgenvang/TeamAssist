@@ -62,6 +62,7 @@ const MAG_ZONDER = {
   'routes/admin/wedstrijdtaken.js': [1, 'de naam bij een taak, en de testpersoon kan er geen krijgen'],
   'routes/agenda.js': [1, ZELF],
   'routes/agendalink.js': [2, EEN],
+  'routes/andereclub.js': [1, 'of een lidnummer nog vrij is, uniek over iedereen'],
   'routes/berichten.js': [2, ZELF],
   'routes/lidkaart.js': [1, ZELF],
   'routes/meelezen.js': [2, EEN],

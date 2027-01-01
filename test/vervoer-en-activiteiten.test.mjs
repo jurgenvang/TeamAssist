@@ -2,6 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
 import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
@@ -12,7 +13,7 @@ import { agendaVan } from '../src/routes/agenda.js';
 import { afspraken } from '../src/routes/agendalink.js';
 import { opgaveZetten, opgavenZetten } from '../src/routes/aanwezigheid-opgave.js';
 import { voorkeurenBewaren } from '../src/routes/voorkeuren.js';
-import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerGezin, vervoerKort, vervoerVoor } from '../src/routes/vervoer.js';
+import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerGezin, vervoerGewoonte, vervoerKort, vervoerVoor } from '../src/routes/vervoer.js';
 import { activiteitAfgelasten, activiteitBewaren, activiteitenTonen, activiteitWie } from '../src/routes/activiteiten.js';
 import { standHtml, standVan, vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
 import { formulier, voorbeeld, wieHtml } from '../public/js/schermen/activiteiten.js';
@@ -42,18 +43,18 @@ function zetKlaar() {
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
   `);
   const mails = [];
-  const doe = async (fn, wie, body = null, vraag = '') => {
+  const doe = async (fn, wie, body = null, vraag = '', als = null) => {
     const echt = globalThis.fetch;
     globalThis.fetch = async (u, o) => { mails.push(...[JSON.parse(o.body)].flat()); return Response.json({ id: 'm', data: [] }); };
     try {
       const r = await fn({
-        db, env: { RESEND_API_KEY: 'x' }, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) }, rechten: await rechtenVoor(db, wie, 'S'), seizoen: { code: 'S' },
+        db, als, env: { RESEND_API_KEY: 'x' }, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) }, rechten: await rechtenVoor(db, wie, 'S'), seizoen: { code: 'S' },
         request: new Request(`https://x/${vraag}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}),
       });
       return r instanceof Response ? { status: r.status, body: await r.json() } : r;
     } finally { globalThis.fetch = echt; }
   };
-  const agenda = async (wie) => agendaVan({ db, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) }, rechten: await rechtenVoor(db, wie, 'S'), seizoen: { code: 'S' } });
+  const agenda = async (wie, als = null) => agendaVan({ db, als, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) }, rechten: await rechtenVoor(db, wie, 'S'), seizoen: { code: 'S' } });
   return { db, s, doe, mails, agenda, alles: (q) => s.prepare(q).all().map((r) => ({ ...r })) };
 }
 
@@ -127,7 +128,7 @@ test('op een andere dag begint het vervoer opnieuw', async () => {
 test('Mijn agenda toont de auto van de ploeg enkel bij een uitwedstrijd', async () => {
   const z = zetKlaar();
   const van = async () => (await z.agenda('mia')).agenda.filter((x) => x.soort === 'wedstrijd').map((x) => x.vervoer);
-  assert.deepEqual(await van(), [{ autos: 0, vrij: 0, ik: false, met: null, gezin: [{ kind: 'Kim', wie: null, ik: false }] }, { thuis: true, gezin: [{ kind: 'Kim', wie: null, ik: false }] }]);
+  assert.deepEqual(await van(), [{ autos: 0, vrij: 0, ik: false, met: null, gezin: [{ kind: 'Kim', heen: null, terug: null }] }, { thuis: true, gezin: [{ kind: 'Kim', heen: null, terug: null }] }]);
   await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 3 });
   assert.deepEqual((await van())[0], { autos: 1, vrij: 2, ik: true, met: 'Mia Mama', gezin: [] });
   assert.deepEqual((await z.agenda('coach')).begeleiding[0].agenda.find((x) => x.id === 1).vervoer, { autos: 1, vrij: 2, ik: false, met: null });
@@ -409,34 +410,75 @@ test('de weergave blijft bij de persoon, en de rest van de voorkeuren blijft sta
   assert.equal(z.alles(`SELECT agenda_weergave AS w FROM personen WHERE id = 'mia'`)[0].w, 'week');
 });
 
-// --- Vervoer binnen het gezin (S100, 0.103.0) ------------------------------------
+// --- Vervoer binnen het gezin (S100, 0.103.0), heen en terug (S114, 0.105.0) ------
 
-/** Jan is de andere ouder van Kim, en Kim heeft een eigen adres. */
+/** Jan is de andere ouder van Kim, en Kim heeft een eigen adres. Training 1 en 2: een week uit elkaar. Training 4: een andere dag. */
 function metGezin() {
   const z = zetKlaar();
   z.s.exec(`INSERT INTO personen (id, voornaam, achternaam, email, geboortedatum) VALUES ('jan', 'Jan', 'Papa', 'jan@x.be', '1980-01-01');
-    INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jan', 'kim')`);
-  const kaart = async (wie, id = 1) => (await z.agenda(wie)).agenda.find((x) => x.soort === 'wedstrijd' && x.id === id).vervoer;
-  const toon = async (wie, id = 1) => (await z.doe(vervoerTonen, wie, null, `?wedstrijd=${id}`)).body;
-  const breng = (wie, kind, ouder, id = 1) => z.doe(vervoerGezin, wie, { wedstrijd_id: id, kind_id: kind, ouder_id: ouder });
-  return { ...z, kaart, toon, breng };
+    INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jan', 'kim');
+    INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde) VALUES (1, 'T1', 'S', '${dag(2)}', '18:00', '19:30'), (2, 'T1', 'S', '${dag(9)}', '18:00', '19:30'),
+      (3, 'T1', 'S', '${dag(-1)}', '18:00', '19:30'), (4, 'T1', 'S', '${dag(3)}', '18:00', '19:30'), (5, 'T1', 'S', '${dag(0)}', '00:00', '01:00')`);
+  const kaart = async (wie, id = 1, soort = 'wedstrijd') => (await z.agenda(wie)).agenda.find((x) => x.soort === soort && x.id === id).vervoer;
+  const toon = async (wie, id = 1, soort = 'wedstrijd') => (await z.doe(vervoerTonen, wie, null, `?${soort}=${id}`)).body;
+  const rit = (wie, kind, richting, hoe, { ouder = null, id = 1, soort = 'wedstrijd' } = {}) => z.doe(vervoerGezin, wie, { soort, id, kind_id: kind, richting, hoe, ouder_id: ouder });
+  const breng = (wie, kind, ouder, id = 1) => rit(wie, kind, 'heen', ouder && 'ouder', { ouder, id });
+  const ritten = () => z.alles('SELECT soort, activiteit_id AS id, kind_id AS kind, richting, hoe, ouder_id AS ouder FROM gezinsritten ORDER BY 1, 2, 3, 4').map((r) => Object.values(r).filter(Boolean).join(' '));
+  return { ...z, kaart, toon, rit, breng, ritten };
 }
+const auto = (wie, ik = false) => ({ hoe: 'ouder', wie, ik });
+const met = (hoe) => ({ hoe, wie: null, ik: false });
 
-test('wie een kind brengt, ziet enkel het gezin; de begeleiding ziet enkel dat het geregeld is', async () => {
+test('wie een kind brengt en haalt, ziet enkel het gezin; de begeleiding ziet enkel dat het geregeld is', async () => {
   const z = metGezin();
   assert.deepEqual((await z.toon('coach')).zonder, ['Bo Kind', 'Gus Groot', 'Kim Kind']);
   const r = await z.breng('mia', 'kim', 'mia');
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual(r.body.gezin, [{ id: 'kim', naam: 'Kim', ik: false, ouders: [{ id: 'mia', naam: 'Mia', ik: true, brengt: true }, { id: 'jan', naam: 'Jan', ik: false, brengt: false }] }]);
+  assert.deepEqual(r.body.gezin, [{ id: 'kim', naam: 'Kim', ik: false, ouders: [{ id: 'mia', naam: 'Mia', ik: true }, { id: 'jan', naam: 'Jan', ik: false }], heen: { ...auto('Mia', true), ouder_id: 'mia' }, terug: null }]);
+  await z.rit('kim', 'kim', 'terug', 'bus');
   assert.deepEqual([await z.kaart('mia'), await z.kaart('jan'), await z.kaart('kim')].map((v) => v.gezin), [
-    [{ kind: 'Kim', wie: 'Mia', ik: true }], [{ kind: 'Kim', wie: 'Mia', ik: false }], [{ kind: null, wie: 'Mia', ik: false }]]);
-  // Niemand anders krijgt de naam te zien, ook niet in een ander veld.
+    [{ kind: 'Kim', heen: auto('Mia', true), terug: met('bus') }], [{ kind: 'Kim', heen: auto('Mia'), terug: met('bus') }], [{ kind: null, heen: auto('Mia'), terug: met('bus') }]]);
+  // Niemand anders krijgt te zien wie of hoe, ook niet in een ander veld.
   const coach = await z.toon('coach');
   assert.deepEqual(coach.zonder, ['Bo Kind', 'Gus Groot']);
-  for (const wat of [coach, await z.toon('pol'), await z.toon('gus'), await z.toon('pv'), await z.agenda('coach'), await z.agenda('pol'), await z.agenda('gus')]) assert.doesNotMatch(JSON.stringify(wat), /Mia|mia/);
+  for (const wat of [coach, await z.toon('pol'), await z.toon('gus'), await z.toon('pv'), await z.agenda('coach'), await z.agenda('pol'), await z.agenda('gus')]) assert.doesNotMatch(JSON.stringify(wat), /Mia|mia|"bus"/);
   // En het is geen auto van de ploeg.
   assert.deepEqual(coach.autos, []);
   assert.equal(z.mails.length, 0);
+  // Ook met de fiets zoekt een kind geen vervoer meer. Enkel terug geregeld: dan nog wel.
+  await z.rit('pol', 'bo', 'terug', 'fiets');
+  assert.ok((await z.toon('coach')).zonder.includes('Bo Kind'));
+  await z.rit('pol', 'bo', 'heen', 'fiets');
+  assert.ok(!(await z.toon('coach')).zonder.includes('Bo Kind'));
+});
+
+test('bij een training: enkel het gezin, en de coach en de agendalink zien niets', async () => {
+  const z = metGezin();
+  assert.deepEqual(await z.kaart('mia', 1, 'training'), { thuis: true, gezin: [{ kind: 'Kim', heen: null, terug: null }] });
+  const r = (await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'training' })).body;
+  assert.deepEqual([r.ploeg, r.zonder, r.reed, r.autos, r.training.id], [false, null, null, [], 1]);
+  await z.rit('kim', 'kim', 'terug', 'ouder', { soort: 'training', ouder: 'jan' });
+  assert.deepEqual((await z.kaart('kim', 1, 'training')).gezin, [{ kind: null, heen: met('fiets'), terug: auto('Jan') }]);
+  assert.deepEqual(standVan(await z.toon('mia', 1, 'training')), await z.kaart('mia', 1, 'training'));
+  assert.equal(await z.kaart('gus', 1, 'training'), null, 'geen ouder in de app');
+  for (const wie of ['coach', 'pv', 'pol', 'gus']) {
+    const wat = [await z.toon(wie, 1, 'training'), await z.agenda(wie)];
+    assert.doesNotMatch(JSON.stringify(wat), /"fiets"|Jan|"jan"/, wie);
+  }
+  const link = JSON.stringify(afspraken(await z.agenda('mia')));
+  assert.ok(link.includes('raining'));
+  assert.doesNotMatch(link, /fiets|Jan/);
+  assert.equal((await z.doe(vervoerTonen, 'zoe', null, '?training=1')).status, 403, 'een andere ploeg');
+  assert.equal((await z.doe(vervoerTonen, 'mia', null, '?training=99')).status, 404);
+  // Een beheerder die aangemeld is als Mia, of meekijkt, ziet niets van het gezin: geen knop, en niets in het vak.
+  await z.breng('mia', 'kim', 'jan');
+  const mia = await z.agenda('mia', { persoon_id: 'baas' });
+  assert.doesNotMatch(JSON.stringify(mia), /"fiets"|"Jan"|"kind":"Kim"/);
+  for (const q of ['?training=1', '?wedstrijd=1']) assert.deepEqual((await z.doe(vervoerTonen, 'mia', null, q, { persoon_id: 'baas' })).body.gezin, []);
+  // Wie afzegt, hoeft geen vervoer.
+  z.s.exec(`INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status) VALUES ('training', 1, 'T1', 'S', 'kim', 'OUVO', 'afwezig')`);
+  assert.equal(await z.kaart('mia', 1, 'training'), null);
+  assert.deepEqual((await z.toon('mia', 1, 'training')).gezin, []);
 });
 
 test('enkel het gezin kiest, en enkel een ouder van dat kind', async () => {
@@ -447,26 +489,78 @@ test('enkel het gezin kiest, en enkel een ouder van dat kind', async () => {
   assert.equal((await z.breng('mia', 'kim', 'pol')).status, 400);
   assert.equal((await z.breng('mia', 'mia', 'mia')).status, 400, 'speelt niet');
   assert.equal((await z.breng('mia', 'kim', 'mia', 3)).status, 409, 'voorbij');
-  assert.equal(z.alles('SELECT * FROM vervoer_gezin').length, 0);
+  for (const soort of ['training', 'wedstrijd']) {
+    for (const wie of ['pol', 'coach']) assert.equal((await z.rit(wie, 'kim', 'heen', 'fiets', { soort })).status, 403);
+    for (const [richting, hoe, ouder] of [['weg', 'fiets'], ['heen', 'vliegtuig'], ['heen', 'open'], ['heen', 'ouder'], ['terug', 'ouder', 'pol']]) assert.equal((await z.rit('mia', 'kim', richting, hoe, { soort, ouder })).status, 400, `${richting} ${hoe}`);
+    assert.equal((await z.rit('mia', 'kim', 'heen', 'fiets', { soort, id: 3 })).status, 409, 'voorbij');
+  }
+  assert.equal((await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'activiteit' })).status, 400);
+  for (const wie of ['pol', 'coach']) assert.equal((await z.doe(vervoerGewoonte, wie, { training_id: 1, kind_id: 'kim', aan: true })).status, 403);
+  assert.deepEqual(z.ritten(), []);
   // De andere ouder, het kind zelf, en weer weg.
   assert.equal((await z.breng('mia', 'kim', 'jan')).status, 200);
   assert.equal((await z.breng('kim', 'kim', 'mia')).status, 200);
-  assert.deepEqual(z.alles('SELECT kind_id, ouder_id FROM vervoer_gezin'), [{ kind_id: 'kim', ouder_id: 'mia' }]);
-  assert.equal((await z.breng('jan', 'kim', null)).body.gezin[0].ouders.some((o) => o.brengt), false);
+  assert.deepEqual(z.ritten(), ['wedstrijd 1 kim heen ouder mia']);
+  assert.equal((await z.breng('jan', 'kim', null)).body.gezin[0].heen, null);
+  assert.deepEqual(z.ritten(), []);
+  // Is het al begonnen, dan spreekt een gezin nog af wie komt halen. Gaat het niet door, dan niet.
+  const bezig = await z.rit('mia', 'kim', 'terug', 'ouder', { soort: 'training', id: 5, ouder: 'mia' });
+  assert.deepEqual([bezig.status, bezig.body.wijzigen, bezig.body.gezin_wijzigen], [200, false, true]);
+  z.s.exec(`UPDATE trainingen SET status = 'afgelast' WHERE id = 1`);
+  assert.equal((await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'training' })).status, 409);
+  assert.equal(await z.kaart('mia', 1, 'training'), null);
+});
+
+test('elke week zo: geldt voor elke training op die dag, tot het die dag anders is', async () => {
+  const z = metGezin();
+  const gewoonte = (aan, id = 1, wie = 'mia') => z.doe(vervoerGewoonte, wie, { training_id: id, kind_id: 'kim', aan });
+  const stand = async (id) => { const [g] = (await z.kaart('mia', id, 'training')).gezin; return [g.heen?.hoe ?? null, g.terug?.hoe ?? null]; };
+  assert.equal((await gewoonte(true)).status, 400, 'eerst iets kiezen');
+  await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'training' });
+  await z.rit('mia', 'kim', 'terug', 'ouder', { soort: 'training', ouder: 'jan' });
+  assert.equal((await z.toon('mia', 1, 'training')).gezin[0].gewoonte, null);
+  const r = await gewoonte(true);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.gezin[0].gewoonte, { heen: { ...met('fiets'), ouder_id: null }, terug: { ...auto('Jan'), ouder_id: 'jan' } });
+  assert.deepEqual(z.ritten(), [], 'wat altijd geldt, staat niet ook nog eens bij de dag');
+  assert.deepEqual([await stand(1), await stand(2), await stand(4)], [['fiets', 'ouder'], ['fiets', 'ouder'], [null, null]]);
+  assert.equal('gewoonte' in (await z.toon('mia')).gezin[0], false, 'bij een wedstrijd bestaat dat niet');
+
+  // Eén dag anders, één dag open, en weer zoals altijd.
+  await z.rit('kim', 'kim', 'heen', 'bus', { soort: 'training', id: 2 });
+  await z.rit('kim', 'kim', 'terug', null, { soort: 'training', id: 2 });
+  assert.deepEqual([await stand(1), await stand(2)], [['fiets', 'ouder'], ['bus', null]]);
+  await z.rit('kim', 'kim', 'heen', 'fiets', { soort: 'training', id: 2 });
+  await z.rit('kim', 'kim', 'terug', 'ouder', { soort: 'training', id: 2, ouder: 'jan' });
+  assert.deepEqual([await stand(2), z.ritten()], [['fiets', 'ouder'], []]);
+
+  // Verhuist de training naar een andere dag, dan volgt de gewoonte niet.
+  z.s.exec(`UPDATE trainingen SET datum = '${dag(10)}' WHERE id = 2`);
+  assert.deepEqual(await stand(2), [null, null]);
+  z.s.exec(`UPDATE trainingen SET datum = '${dag(9)}' WHERE id = 2`);
+
+  // Is Jan geen ouder meer, dan blijft hij nergens staan.
+  z.s.exec(`DELETE FROM ouder_kind WHERE ouder_id = 'jan'`);
+  assert.deepEqual(await stand(2), ['fiets', null]);
+  // Ermee stoppen: bij deze training blijft het, bij de andere niet.
+  assert.equal((await gewoonte(false)).body.gezin[0].gewoonte, null);
+  assert.deepEqual([await stand(1), await stand(2)], [['fiets', null], [null, null]]);
 });
 
 test('krijgt het kind een plaats bij de ploeg, dan vervalt de keuze in het gezin', async () => {
   const z = metGezin();
   await z.breng('mia', 'kim', 'mia');
+  await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'training' });
   const r = (await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 3 })).body;
   assert.deepEqual(r.gezin, []);
   assert.deepEqual(await z.kaart('jan'), { autos: 1, vrij: 2, ik: false, met: 'Mia Mama', gezin: [] });
-  assert.equal(z.alles('SELECT * FROM vervoer_gezin').length, 0);
+  assert.deepEqual(z.ritten(), ['training 1 kim heen fiets'], 'een training met hetzelfde nummer blijft');
   assert.equal((await z.breng('jan', 'kim', 'jan')).status, 409);
+  assert.equal((await z.rit('jan', 'kim', 'terug', 'bus')).status, 409);
   // Ook bij een andere auto.
   await z.breng('pol', 'bo', 'pol');
   assert.deepEqual((await z.doe(vervoerPlaats, 'pol', { wedstrijd_id: 1, persoon_id: 'bo', auto_id: r.autos[0].id })).body.gezin, []);
-  assert.equal(z.alles('SELECT * FROM vervoer_gezin').length, 0, 'stapt hij weer uit, dan duikt de oude keuze niet op');
+  assert.deepEqual(z.ritten(), ['training 1 kim heen fiets'], 'stapt hij weer uit, dan duikt de oude keuze niet op');
   // Haar kind stapt uit: zij staat er niet bij, want zij rijdt al voor de ploeg. De andere ouder wel.
   const zonder = (await z.doe(vervoerPlaats, 'mia', { wedstrijd_id: 1, persoon_id: 'kim', auto_id: null })).body;
   assert.deepEqual(zonder.gezin[0].ouders.map((o) => o.id), ['jan']);
@@ -479,18 +573,18 @@ test('krijgt het kind een plaats bij de ploeg, dan vervalt de keuze in het gezin
   assert.deepEqual(bo.gezin, []);
   assert.deepEqual((await z.kaart('pol')).gezin, []);
   // Zonder auto begint het gezin opnieuw.
-  assert.equal((await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 0 })).body.gezin[0].ouders.some((o) => o.brengt), false);
+  assert.equal((await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 1, plaatsen: 0 })).body.gezin[0].heen, null);
 });
 
 test('thuis is er enkel het deel voor het gezin, en enkel voor wie komt', async () => {
   const z = metGezin();
-  assert.deepEqual(await z.kaart('mia', 2), { thuis: true, gezin: [{ kind: 'Kim', wie: null, ik: false }] });
+  assert.deepEqual(await z.kaart('mia', 2), { thuis: true, gezin: [{ kind: 'Kim', heen: null, terug: null }] });
   assert.equal(await z.kaart('gus', 2), null, 'geen ouder in de app');
   const r = (await z.breng('mia', 'kim', 'jan', 2)).body;
   assert.equal(r.ploeg, false);
   assert.deepEqual(standVan(r), await z.kaart('mia', 2));
   assert.equal((await z.doe(vervoerAuto, 'mia', { wedstrijd_id: 2, plaatsen: 3 })).status, 400);
-  assert.equal((await z.agenda('coach')).begeleiding[0].agenda.find((x) => x.id === 2).vervoer, null);
+  assert.equal((await z.agenda('coach')).begeleiding[0].agenda.find((x) => x.soort === 'wedstrijd' && x.id === 2).vervoer, null);
   z.s.exec(`INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status) VALUES ('wedstrijd', 2, 'T1', 'S', 'kim', 'OUVO', 'afwezig')`);
   assert.equal(await z.kaart('mia', 2), null);
   assert.deepEqual((await z.toon('mia', 2)).gezin, []);
@@ -500,33 +594,48 @@ test('wie geen ouder meer is, blijft nergens staan, en op een andere dag begint 
   const z = metGezin();
   await z.breng('mia', 'kim', 'jan');
   z.s.exec(`DELETE FROM ouder_kind WHERE ouder_id = 'jan'`);
-  assert.deepEqual((await z.kaart('mia')).gezin, [{ kind: 'Kim', wie: null, ik: false }]);
+  assert.deepEqual((await z.kaart('mia')).gezin, [{ kind: 'Kim', heen: null, terug: null }]);
   assert.ok((await z.toon('coach')).zonder.includes('Kim Kind'));
   await z.breng('mia', 'kim', 'mia');
+  await z.rit('mia', 'kim', 'heen', 'fiets', { soort: 'training' });
   await z.db.batch(bijAndereDag(z.db, { id: 1, datum: dag(7), begin: '10:00', was: { id: 1, datum: dag(5), begin: '10:00' } }));
-  assert.equal(z.alles('SELECT * FROM vervoer_gezin').length, 0);
+  assert.deepEqual(z.ritten(), ['training 1 kim heen fiets']);
 });
 
-test('het vak zegt bij elk deel wie het ziet, en de knop zegt het anders dan rijden voor de ploeg', () => {
-  const ouders = [{ id: 'mia', naam: 'Mia', ik: true, brengt: false }, { id: 'jan', naam: '<b>Jan', ik: false, brengt: true }];
-  const uit = { wijzigen: true, ploeg: true, zonder: null, autos: [], eigen: [], gezin: [{ id: 'kim', naam: 'Kim', ik: false, ouders }] };
+test('het vak zegt bij elk deel wie het ziet, en de knop toont symbolen', () => {
+  const ouders = [{ id: 'mia', naam: 'Mia', ik: true }, { id: 'jan', naam: '<b>Jan', ik: false }];
+  const kim = { id: 'kim', naam: 'Kim', ik: false, ouders, heen: { ...auto('<b>Jan'), ouder_id: 'jan' }, terug: null };
+  const uit = { wijzigen: true, gezin_wijzigen: true, ploeg: true, zonder: null, autos: [], eigen: [], gezin: [kim] };
   const html = vervoerHtml(uit);
   assert.match(html, /Voor je gezin<\/b> <span class="klein">enkel jullie zien dit.*Voor de ploeg<\/b> <span class="klein">iedereen van de ploeg ziet dit/s);
-  assert.match(html, /data-brengt="kim" data-ouder="mia" aria-pressed="false">Ik</);
-  assert.match(html, /data-brengt="kim" data-ouder="" aria-pressed="true" translate="no">&lt;b&gt;Jan</, 'nog eens tikken haalt het weg');
+  assert.match(html, /data-rit="heen" data-kind="kim" data-hoe="ouder" data-ouder="mia" aria-pressed="false"><svg.*?<\/svg><span>Ik</);
+  assert.match(html, /data-rit="heen" data-kind="kim" data-hoe="" data-ouder="jan" aria-pressed="true"><svg.*?<\/svg><span translate="no">&lt;b&gt;Jan</, 'nog eens tikken haalt het weg');
+  assert.match(html, /data-terug-ook data-rit="terug" data-kind="kim" data-hoe="ouder" data-ouder="jan"/);
+  assert.doesNotMatch(vervoerHtml({ ...uit, gezin: [{ ...kim, terug: { ...met('bus'), ouder_id: null } }] }), /data-terug-ook/);
   assert.doesNotMatch(vervoerHtml({ ...uit, ploeg: false }), /Voor de ploeg/);
   assert.doesNotMatch(vervoerHtml({ ...uit, gezin: [] }), /Voor je gezin/);
-  assert.doesNotMatch(vervoerHtml({ ...uit, wijzigen: false }), /<button/);
-  const g = (wie, ik, kind = 'Kim') => ({ kind, wie, ik });
+  assert.doesNotMatch(vervoerHtml({ ...uit, wijzigen: false, gezin_wijzigen: false }), /<button/);
+
+  // Elke week: enkel bij een training, en enkel als er iets gekozen is.
+  const week = (g) => /data-gewoonte="(\w+)"/.exec(vervoerHtml({ ...uit, ploeg: false, gezin: [{ ...kim, ...g }] }))?.[1];
+  assert.equal(week({}), undefined);
+  assert.equal(week({ gewoonte: null }), 'aan');
+  assert.equal(week({ gewoonte: null, heen: null }), undefined);
+  assert.equal(week({ gewoonte: { heen: kim.heen, terug: null } }), 'uit');
+  assert.equal(week({ gewoonte: { heen: { ...met('bus'), ouder_id: null }, terug: null } }), 'aan');
+
+  const g = (heen, terug = null, kind = 'Kim') => ({ kind, heen, terug });
   const tekst = (v) => standHtml(v).replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
-  assert.equal(tekst({ autos: 0, vrij: 0, gezin: [g('Mia', true)] }), 'VervoerJij brengt Kim');
-  assert.equal(tekst({ autos: 2, vrij: 3, gezin: [g('Jan', false, null)] }), 'VervoerJan brengt jou');
-  assert.equal(tekst({ autos: 2, vrij: 3, gezin: [g(null, false)] }), "Vervoer2 auto's · 3 plaatsen vrij");
-  assert.match(standHtml({ autos: 1, vrij: 1, ik: true, gezin: [g('Jan', false)] }), /class="regels">.*Jan brengt Kim.*Jij rijdt/s);
+  assert.equal(tekst({ autos: 0, vrij: 0, gezin: [g(auto('Mia', true), met('fiets'))] }), 'VervoerKimheen Jijterug Fiets');
+  assert.equal(tekst({ autos: 2, vrij: 3, gezin: [g(auto('Jan'), null, null)] }), 'Vervoerheen Jan');
+  assert.equal(tekst({ autos: 2, vrij: 3, gezin: [g(null)] }), "Vervoer2 auto's · 3 plaatsen vrij");
+  assert.match(standHtml({ autos: 2, vrij: 3, gezin: [g(null, met('bus'))] }), /class="regels">.*Bus.*auto's/s, 'heen zoekt hij nog');
+  assert.match(standHtml({ autos: 1, vrij: 1, ik: true, gezin: [g(auto('Jan'))] }), /class="regels">.*Jan.*Jij rijdt/s);
+  assert.equal(standHtml({ thuis: true, gezin: [g(met('fiets'), met('bus'))] }).match(/<svg/g).length, 3, 'het gezin, de fiets en de bus');
   // De tip over plaatsen is er voor een ouder die kan brengen, niet voor het kind of wie al rijdt.
-  const tip = (o) => /Is er plaats voor andere spelers/.test(vervoerHtml({ ...uit, gezin: [{ ...uit.gezin[0], ouders: o }] }));
-  assert.deepEqual([tip([ouders[0]]), tip([{ ...ouders[1], brengt: false }])], [true, false]);
-  assert.equal(tekst({ thuis: true, gezin: [g(null, false), g('Jan', false, 'Tom')] }), 'VervoerJan brengt Tom · Wie brengt Kim?');
+  const tip = (o) => /Is er plaats voor andere spelers/.test(vervoerHtml({ ...uit, gezin: [{ ...kim, heen: null, ouders: o }] }));
+  assert.deepEqual([tip([ouders[0]]), tip([ouders[1]])], [true, false]);
+  assert.equal(tekst({ thuis: true, gezin: [g(null), g(auto('Jan'), null, 'Tom')] }), 'VervoerTomheen JanHoe gaat Kim?');
   // De begeleiding ziet op haar kaart niets van een gezin, ook niet het eigen.
   assert.doesNotMatch(vervoerKnop({ id: 1, vervoer: { autos: 0, vrij: 0, ik: false, met: null } }), /data-met-gezin/);
 });
@@ -534,24 +643,43 @@ test('het vak zegt bij elk deel wie het ziet, en de knop zegt het anders dan rij
 test('twee kinderen in dezelfde ploeg: één knop, met elk kind erop', async () => {
   const z = metGezin();
   z.s.exec(`INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('mia', 'bo')`);
-  await z.breng('mia', 'kim', 'jan');
-  await z.breng('mia', 'bo', 'mia');
-  const [samen] = perActiviteit((await z.agenda('mia')).agenda.filter((x) => x.soort === 'wedstrijd' && x.id === 1));
-  const html = item(samen, true);
-  assert.equal(html.match(/data-vervoer="1"/g).length, 1);
-  assert.match(html, /Jij brengt Bo/);
-  assert.match(html, /Jan brengt Kim/);
+  for (const soort of ['wedstrijd', 'training']) {
+    await z.rit('mia', 'kim', 'heen', 'ouder', { soort, ouder: 'jan' });
+    await z.rit('mia', 'bo', 'heen', 'bus', { soort });
+    const [samen] = perActiviteit((await z.agenda('mia')).agenda.filter((x) => x.soort === soort && x.id === 1));
+    const html = item(samen, true);
+    assert.equal(html.match(/data-vervoer="1"/g).length, 1);
+    assert.match(html, new RegExp(`data-soort="${soort}"`));
+    assert.match(html, />Bo<.*Bus/s);
+    assert.match(html, />Kim<.*Jan/s);
+  }
 });
 
 test('de keuze van het gezin gaat mee weg met het seizoen, en met wie verwijderd wordt', async () => {
   const z = metGezin();
-  const aantal = () => z.alles('SELECT kind_id FROM vervoer_gezin ORDER BY kind_id DESC').map((r) => r.kind_id);
   z.s.exec(`INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis) VALUES (9, 'W9', 'T1', 'S', '2020-10-10', '10:00', 0);
-    INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id) VALUES (9, 'kim', 'mia'), (1, 'kim', 'mia'), (1, 'bo', 'pol')`);
+    INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde) VALUES (9, 'T1', 'S', '2020-10-10', '10:00', '11:00');
+    INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe, ouder_id) VALUES ('wedstrijd', 9, 'kim', 'heen', 'ouder', 'mia'), ('training', 9, 'kim', 'heen', 'bus', NULL), ('training', 77, 'kim', 'heen', 'bus', NULL),
+      ('wedstrijd', 1, 'kim', 'heen', 'ouder', 'mia'), ('wedstrijd', 1, 'bo', 'heen', 'ouder', 'pol'), ('training', 1, 'kim', 'terug', 'ouder', 'mia');
+    INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('kim', 'T1', '2018-2019', 1, 'heen', 'bus', NULL), ('kim', 'T1', '2099-2100', 1, 'heen', 'ouder', 'mia'), ('bo', 'T1', '2099-2100', 1, 'heen', 'bus', NULL)`);
+  const gewoonten = () => z.alles('SELECT kind_id || seizoen AS x FROM gezinsgewoonten ORDER BY 1').map((r) => r.x);
   await kuisRedenenOp(z.db);
-  assert.deepEqual(aantal(), ['kim', 'bo'], 'enkel de wedstrijd van een vorig seizoen');
+  assert.deepEqual(z.ritten(), ['training 1 kim terug ouder mia', 'wedstrijd 1 bo heen ouder pol', 'wedstrijd 1 kim heen ouder mia'], 'enkel wat van een vorig seizoen is, of waarvan de training weg is');
+  assert.deepEqual(gewoonten(), ['bo2099-2100', 'kim2099-2100']);
   z.s.exec(`UPDATE personen SET actief = 0, inactief_sinds = '2020-01-01 00:00:00' WHERE id = 'mia'`);
   await verwijderInactievePersonenOp(z.db);
   assert.equal(z.alles(`SELECT id FROM personen WHERE id = 'mia'`).length, 0);
-  assert.deepEqual(aantal(), ['bo']);
+  assert.deepEqual([z.ritten(), gewoonten()], [['wedstrijd 1 bo heen ouder pol'], ['bo2099-2100']]);
+});
+
+test('de SQL van 0.105.0 neemt over wat een gezin al koos, en een tweede keer verandert niets', () => {
+  const sql = readFileSync(new URL('../migratie-0.105.0.sql', import.meta.url), 'utf8').replace(/ALTER TABLE[^;]+;/, '');
+  const z = metGezin();
+  z.s.exec(`DROP TABLE gezinsritten; DROP TABLE gezinsgewoonten; INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id) VALUES (1, 'kim', 'jan'), (1, 'bo', 'pol')`);
+  z.s.exec(sql);
+  assert.deepEqual(z.ritten(), ['wedstrijd 1 bo heen ouder pol', 'wedstrijd 1 kim heen ouder jan']);
+  z.s.exec(`DELETE FROM gezinsritten WHERE kind_id = 'bo'`);
+  z.s.exec(`UPDATE gezinsritten SET hoe = 'bus', ouder_id = NULL`);
+  z.s.exec(sql);
+  assert.deepEqual(z.ritten(), ['wedstrijd 1 kim heen bus']);
 });

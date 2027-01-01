@@ -68,6 +68,9 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/admin/ploeg/bericht',
       '/api/admin/ploeg/berichten',
       '/api/admin/ploeg/nota',
+      // Spelers zonder ploeg bij de eigen ploeg zetten (S115): de ploeg staat in het verzoek.
+      '/api/admin/leden/vrij',
+      '/api/admin/leden/vrij/weg',
       // Wat vraagt aandacht (S58) en het blad van een thuisdag (C43): elk deel kijkt zijn recht na.
       '/api/admin/aandacht',
       // De indeling van volgend seizoen (C45): een coördinator enkel voor zijn ploegen.
@@ -154,6 +157,10 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/vervoer',
       '/api/vervoer/auto',
       '/api/vervoer/gezin',
+      '/api/vervoer/gewoonte',
+      // Lid bij een andere club (S117, 0.105.0): namen van clubs, en enkel je eigen gegevens.
+      '/api/mij/clubs',
+      '/api/mij/andere-club',
       '/api/vervoer/plaats',
       '/api/admin/activiteiten',
       '/api/admin/activiteiten',

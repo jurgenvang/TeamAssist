@@ -11,6 +11,7 @@ import { internationaal } from '../officials-hulp.js';
 import { maandHtml } from './opkomst.js';
 import { toonPersoon } from './persoon.js';
 import { koppelToewijzen, zetToewijsploeg } from './ledentoewijzen.js';
+import { koppelVrijeSpelers, zetVrijeploeg } from './vrijespelers.js';
 
 const ROLLEN = { COACH: 'coach', COORD: 'coördinator', PLOEGV: 'ploegverantwoordelijke' };
 
@@ -102,6 +103,7 @@ export async function laadSpelers(team, { tellen = true, ploeg = '', dagen = () 
   const { spelers, staf } = leden.body;
   nu = { team, spelers, staf, tellen, dagen, ploeg: ploeg || leden.body.ploeg.naam };
   zetToewijsploeg(team, () => laadSpelers(nu.team, nu));
+  zetVrijeploeg(team, leden.body.mag_toevoegen, () => laadSpelers(nu.team, nu));
   el('fotostand').innerHTML = fotoHtml(spelers);
   el('rugnummersform').hidden = true;
   el('spelersmelding').hidden = true;
@@ -133,6 +135,7 @@ async function neemBestand() {
 
 export function koppelSpelers() {
   koppelToewijzen();
+  koppelVrijeSpelers();
   const vandaag = () => new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
   el('drukspelers').addEventListener('click', () => drukAf(spelersAfdruk({ ...nu, vandaag: vandaag() })));
   el('drukaanwezig').addEventListener('click', () => drukAf(aanwezigheidAfdruk({ ...nu, dagen: nu.dagen(), vandaag: vandaag() })));

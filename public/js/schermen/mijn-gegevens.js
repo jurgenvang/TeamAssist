@@ -9,6 +9,7 @@ import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
 import { koppelToestellen, sluitToestellen } from './toestellen.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
+import { clubsVoorstellen } from '../clubs.js';
 
 // [veld, naam, breedte, invoer, autocomplete]
 const VELDEN = [
@@ -71,6 +72,7 @@ async function laad(voor) {
   if (!voor) ik = gegevens.id;
   opgevraagd = null;
   el('gegevenslidnr').textContent = lidnrTekst(gegevens.lid_nr, gegevens.lid_club);
+  toonAndereClub();
   el('gegevensvelden').innerHTML = veldenHtml(gegevens.velden, gegevens.vast);
   toonToestemming(gegevens, voor, () => laad(voor));
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
@@ -82,6 +84,27 @@ async function laad(voor) {
   el('inzagelijst').innerHTML = '';
   el('inzagedownload').hidden = true;
   return true;
+}
+
+/** Lid bij een andere club: enkel voor wie niet via deze club aangesloten is. Een bevestigd nummer blijft staan. */
+function toonAndereClub() {
+  const { club, nummer } = gegevens.lid_zelf;
+  el('mijnclubdeel').hidden = !club;
+  el('mijnclubdeel').open = false;
+  el('mijnclubmelding').hidden = true;
+  el('mijnclubnaam').value = gegevens.lid_club ?? '';
+  el('mijnclubnr').value = gegevens.lid_nr ?? '';
+  el('mijnclubnr').disabled = !nummer;
+}
+
+async function bewaarAndereClub(e) {
+  e.preventDefault();
+  const voor = vanWie();
+  const uit = await api('/api/mij/andere-club', 'POST', { lid_club: el('mijnclubnaam').value, lid_nr: el('mijnclubnr').value, ...(voor ? { voor } : {}) });
+  if (uit.status !== 200) return toon('mijnclubmelding', `Niet bewaard: ${uit.body?.fout}`, true);
+  await laad(voor);
+  el('mijnclubdeel').open = true;
+  toon('mijnclubmelding', 'Bewaard.');
 }
 
 export async function toonMijnGegevens() {
@@ -167,6 +190,8 @@ export function koppelMijnGegevens() {
     laad(el('gegevenswie').value || undefined);
   });
   el('gegevensform').addEventListener('submit', bewaar);
+  el('mijnclubdeel').addEventListener('toggle', clubsVoorstellen);
+  el('mijnclubform').addEventListener('submit', bewaarAndereClub);
   koppelContactvelden(el('gegevensvelden'), (vak) => vak.dataset.gegeven);
   el('emailform').addEventListener('submit', vraagCode);
   el('emailcodeform').addEventListener('submit', bevestig);

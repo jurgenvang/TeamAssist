@@ -150,7 +150,7 @@ export const schermenInBeeld = () => inBeeld;
 
 /** Waar een scherm staat, voor wie ernaar verwijst: "Beheer, Club". Enkel de naam als het tabblad maar één scherm heeft. */
 export function plaatsVan(id) {
-  // Ploegen en Volgend seizoen staan voor een clubbeheerder bij Beheer: kijk dus eerst wat er nu staat.
+  // Ploegen en Volgend seizoen staan voor een Club Admin bij Beheer: kijk dus eerst wat er nu staat.
   const t = [...inBeeld, ...TABBLADEN].find((x) => x.id === id);
   if (!t) return null;
   return ['beheer', 'fluiten'].includes(t.groep) ? `${GROEPEN.find((g) => g.id === t.groep).naam}, ${t.naam}` : t.naam;

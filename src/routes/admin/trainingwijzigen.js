@@ -319,6 +319,8 @@ export async function trainingWijzigen(ctx) {
                 WHERE soort = 'training' AND activiteit_id = ?`
             )
             .bind(training.id),
+          // Wat een gezin voor die dag afsprak ook (S114): op een andere dag kan het anders gaan.
+          db.prepare(`DELETE FROM gezinsritten WHERE soort = 'training' AND activiteit_id = ?`).bind(training.id),
         ]
       : []),
   ]);

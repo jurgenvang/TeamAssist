@@ -64,7 +64,7 @@ export function schemaVoor093(sql) {
 
 /** schema.sql zoals het vóór 0.88.0 was. Voor de tests van oudere SQL-bestanden. */
 export function schemaVoor088(sql) {
-  sql = schemaVoor093(sql);
+  sql = schemaVoor093(sql).replace(/^ {2}lid_club_zelf_op TEXT,\n/m, '');
   const nieuw = ['vervoer_autos', 'vervoer_passagiers', 'activiteiten', 'activiteit_ploegen', 'activiteit_antwoorden', 'standen', 'zaal_botsingen', 'mail_problemen',
     'te_wissen_accounts', 'coach_tarieven', 'coach_vast', 'coach_maanden', 'coach_vergoeding_regels', 'ouder_vragen', 'ledenbestand_invoer'];
   for (const t of nieuw) sql = sql.replace(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\);`), '').replace(new RegExp(`CREATE INDEX \\w+ ON ${t} [^\\n]*\\n`, 'g'), '');

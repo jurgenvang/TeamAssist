@@ -15,6 +15,7 @@ const TOT_VERTREK = 'Tot 180 dagen nadat de club je als vertrokken aanduidt.';
 const DAARNA_ZONDER_NAAM = `${TOT_VERTREK} Daarna blijft het zonder je naam bewaard, voor de statistieken.`;
 const jaNee = (kolom) => `CASE ${kolom} WHEN 1 THEN 'ja' WHEN 0 THEN 'nee' END`;
 const WEDSTRIJD = `w.datum || ' ' || w.begin || ' tegen ' || coalesce(w.tegenstander, '?')`;
+const HOE = `CASE g.hoe WHEN 'ouder' THEN CASE WHEN g.ouder_id = ?1 THEN 'jij rijdt' ELSE 'een ouder rijdt' END WHEN 'fiets' THEN 'met de fiets' WHEN 'bus' THEN 'met de bus' WHEN 'voet' THEN 'te voet' WHEN 'ander' THEN 'met iemand anders' ELSE 'nog open' END`;
 
 /** Kolommen van `personen` die niet getoond worden, met de reden. */
 export const NIET_GETOOND = {
@@ -31,7 +32,7 @@ export const GROEPEN = [
     naam: 'Wie je bent', tabellen: ['personen'],
     wie: 'Jij en de beheerders. Je naam, lidnummer en gsm ook de begeleiding van je ploeg; ben je ouder van een minderjarige speler, dan ziet zijn begeleiding je naam en gsm. Je naam ook je ploeggenoten en hun ouders. Je gsm zien zij enkel als je hem zelf op de contactlijst zet.',
     hoelang: TOT_VERTREK,
-    sql: `SELECT voornaam, achternaam, naam_vbl AS 'naam bij de bond', lid_nr AS lidnummer, lid_club AS 'aangesloten bij', lid_club_bewezen_op AS 'lidnummer bevestigd op', geboortedatum,
+    sql: `SELECT voornaam, achternaam, naam_vbl AS 'naam bij de bond', lid_nr AS lidnummer, lid_club AS 'aangesloten bij', lid_club_bewezen_op AS 'lidnummer bevestigd op', lid_club_zelf_op AS 'zelf ingevuld op', geboortedatum,
                  CASE naam_bron WHEN 'club' THEN 'de club of jezelf' ELSE 'de bond' END AS 'naam komt van',
                  CASE geboortedatum_bron WHEN 'vbl' THEN 'de bond' ELSE 'de club of jezelf' END AS 'geboortedatum komt van',
                  email AS 'e-mail', tel_gsm AS gsm, tel_vast AS 'vaste telefoon', straat, nummer, bus, postcode, gemeente,
@@ -125,9 +126,12 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
-    naam: 'Vervoer in het gezin', tabellen: ['vervoer_gezin'], wie: 'Het gezin. De begeleiding ziet enkel dat het geregeld is, niet wie brengt.', hoelang: 'Tot {opkuis} na het seizoen.',
-    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, CASE WHEN g.ouder_id = ?1 THEN 'jij brengt' ELSE 'jij wordt gebracht' END AS wat
-            FROM vervoer_gezin g JOIN wedstrijden w ON w.id = g.wedstrijd_id WHERE g.ouder_id = ?1 OR g.kind_id = ?1 ORDER BY w.datum DESC`,
+    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen.',
+    sql: `SELECT ${WEDSTRIJD} AS wanneer, g.richting, ${HOE} AS hoe FROM gezinsritten g JOIN wedstrijden w ON w.id = g.activiteit_id WHERE g.soort = 'wedstrijd' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
+          UNION ALL SELECT t.datum || ' training', g.richting, ${HOE} FROM gezinsritten g JOIN trainingen t ON t.id = g.activiteit_id WHERE g.soort = 'training' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
+          UNION ALL SELECT 'elke ' || CASE g.weekdag WHEN 1 THEN 'maandag' WHEN 2 THEN 'dinsdag' WHEN 3 THEN 'woensdag' WHEN 4 THEN 'donderdag' WHEN 5 THEN 'vrijdag' WHEN 6 THEN 'zaterdag' ELSE 'zondag' END || ', training', g.richting, ${HOE}
+            FROM gezinsgewoonten g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
+          ORDER BY 1 DESC, 2`,
   },
   {
     naam: 'Activiteiten', tabellen: ['activiteit_antwoorden'], wie: 'Wie de activiteit maakte, de begeleiding van je ploeg en de beheerders.', hoelang: 'Tot {opkuis} na het seizoen.',
@@ -179,13 +183,13 @@ export const GROEPEN = [
                  ${jaNee('m.tonen')} AS tonen, ${jaNee('m.op_de_hoogte')} AS 'op de hoogte' FROM mijnclub_ploegen m WHERE m.persoon_id = ?1 ORDER BY ploeg`,
   },
   {
-    naam: 'Fluiten: beschikbaar', tabellen: ['officials_beschikbaarheid'], wie: 'De beheerders van de officials.', hoelang: TOT_VERTREK,
+    naam: 'Fluiten: beschikbaar', tabellen: ['officials_beschikbaarheid'], wie: 'De Youth Official Admins.', hoelang: TOT_VERTREK,
     sql: `SELECT ${WEDSTRIJD} AS wedstrijd, b.status, b.gewijzigd FROM officials_beschikbaarheid b JOIN wedstrijden w ON w.id = b.wedstrijd_id
            WHERE b.persoon_id = ?1 ORDER BY w.datum DESC`,
   },
   {
     naam: 'Fluiten: aangeduid', tabellen: ['officials_aanduidingen', 'officials_problemen', 'officials_vbl_aanduidingen'],
-    wie: 'De andere officials en de beheerders van de officials.', hoelang: `${TOT_VERTREK} Aanduidingen van de bond tot de wedstrijd voorbij is.`,
+    wie: 'De andere officials en de Youth Official Admins.', hoelang: `${TOT_VERTREK} Aanduidingen van de bond tot de wedstrijd voorbij is.`,
     sql: `SELECT ${WEDSTRIJD} AS wedstrijd, 'door de club' AS aangeduid, a.status,
                  (SELECT group_concat(p.bericht, ' / ') FROM officials_problemen p WHERE p.wedstrijd_id = a.wedstrijd_id AND p.persoon_id = a.persoon_id) AS 'gemeld probleem'
             FROM officials_aanduidingen a JOIN wedstrijden w ON w.id = a.wedstrijd_id WHERE a.persoon_id = ?1
@@ -198,19 +202,19 @@ export const GROEPEN = [
   },
   {
     naam: 'Vergoedingen', tabellen: ['officials_vergoeding_regels', 'officials_vergoeding_verwerkt'],
-    wie: 'De financieel beheerder en de beheerders.', hoelang: 'Blijft met je naam bewaard, voor de boekhouding van de club.',
+    wie: 'De Financieel Admin en de beheerders.', hoelang: 'Blijft met je naam bewaard, voor de boekhouding van de club.',
     sql: `SELECT maand, soort, cat_label AS reeks, aantal, bedrag_cent / 100.0 AS euro FROM officials_vergoeding_regels
            WHERE persoon_id = ?1 ORDER BY maand DESC, id`,
   },
   {
     naam: 'Vergoeding als coach', tabellen: ['coach_vast', 'coach_vergoeding_regels'],
-    wie: 'De financieel beheerder en de beheerders.', hoelang: `Een vast bedrag: ${TOT_VERTREK.toLowerCase()} Wat uitbetaald werd, blijft met je naam bewaard, voor de boekhouding van de club.`,
+    wie: 'De Financieel Admin en de beheerders.', hoelang: `Een vast bedrag: ${TOT_VERTREK.toLowerCase()} Wat uitbetaald werd, blijft met je naam bewaard, voor de boekhouding van de club.`,
     sql: `SELECT maand, coalesce(ploeg, 'vast bedrag') AS waarvoor, functie, diploma, bedrag_cent / 100.0 AS euro FROM coach_vergoeding_regels WHERE persoon_id = ?1
           UNION ALL SELECT 'vanaf ' || vanaf, 'vast bedrag per maand', NULL, NULL, bedrag_cent / 100.0 FROM coach_vast WHERE persoon_id = ?1 ORDER BY 1 DESC`,
   },
   {
     naam: 'Lidgeld', tabellen: ['lidgelden', 'lidgeld_betalingen'],
-    wie: 'De financieel beheerder en de beheerders. Wie meerderjarig is zelf, en de ouders. Coaches niet.', hoelang: TOT_VERTREK,
+    wie: 'De Financieel Admin en de beheerders. Wie meerderjarig is zelf, en de ouders. Coaches niet.', hoelang: TOT_VERTREK,
     sql: `SELECT l.seizoen, 'betaald op ' || b.datum AS wat, b.bedrag_cent / 100.0 AS euro FROM lidgelden l JOIN lidgeld_betalingen b ON b.lidgeld_id = l.id WHERE l.persoon_id = ?1
           UNION ALL SELECT seizoen, 'eigen bedrag', eigen_bedrag_cent / 100.0 FROM lidgelden WHERE persoon_id = ?1 AND eigen_bedrag_cent IS NOT NULL ORDER BY 1 DESC, 2`,
   },
@@ -220,7 +224,7 @@ export const GROEPEN = [
     sql: `SELECT 'versleuteld bewaard' AS account, getest_op AS 'laatst getest', geweigerd_op AS 'geweigerd op' FROM bond_accounts WHERE persoon_id = ?1`,
   },
   {
-    naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders. Een IT-beheerder ziet enkel technische regels, zonder je naam.',
+    naam: 'Logboek', tabellen: ['logboek'], priveVoorOuder: true, wie: 'De beheerders. Een IT Admin ziet enkel technische regels, zonder je naam.',
     hoelang: 'Een jaar. Wat nog opvolging vraagt, tot het afgehandeld is.',
     // Zonder de details: daar kunnen namen van anderen in staan.
     sql: `SELECT tijdstip, wat FROM logboek WHERE wie = ?1 ORDER BY id DESC LIMIT 1000`,

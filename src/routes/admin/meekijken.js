@@ -1,4 +1,4 @@
-// De platformbeheerder laten meekijken (S32, 0.86.0): enkel een clubbeheerder beslist.
+// De platformbeheerder laten meekijken (S32, 0.86.0): enkel een Club Admin beslist.
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -17,8 +17,8 @@ export const meekijkenTonen = async (ctx) => json(await stand(ctx));
 export async function meekijkenZetten(ctx) {
   const { db, env, persoon, rechten, request } = ctx;
   if (!env?.PLATFORM) return fout(400, 'er is geen platformbeheerder');
-  // Meekijken toont wat deze persoon ziet. Een IT-beheerder ziet geen leden en kan dus ook niemand binnenlaten.
-  if (!rechten.rollen.includes('ADMIN')) return fout(403, 'enkel een clubbeheerder kan dat toestaan');
+  // Meekijken toont wat deze persoon ziet. Een IT Admin ziet geen leden en kan dus ook niemand binnenlaten.
+  if (!rechten.rollen.includes('ADMIN')) return fout(403, 'enkel een Club Admin kan dat toestaan');
   const dagen = (await leesJson(request))?.dagen;
   if (dagen !== 0 && !TERMIJNEN.includes(dagen)) return fout(400, `kies ${TERMIJNEN.join(', ')} dagen, of 0 om te stoppen`);
   await zetMeekijken(db, persoon.id, dagen);

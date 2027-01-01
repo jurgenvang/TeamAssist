@@ -27,9 +27,9 @@ export function gefilterd(spelers, { nu, straks, zoek, blijft = '' }, antwoorden
     && woorden.every((w) => zonderAccent(s.naam).includes(w)));
 }
 
-/** De ploegen van volgend seizoen. Knoppen enkel voor de clubbeheerder. */
+/** De ploegen van volgend seizoen. Knoppen enkel voor de Club Admin. */
 export function ploegenHtml({ ploegen, beheren }) {
-  if (!ploegen.length) return `<p class="klein">${beheren ? 'Er zijn nog geen ploegen voor volgend seizoen. Neem die van dit seizoen over, en pas daarna aan wat verandert.' : 'De clubbeheerder heeft nog geen ploegen voor volgend seizoen gemaakt.'}</p>`;
+  if (!ploegen.length) return `<p class="klein">${beheren ? 'Er zijn nog geen ploegen voor volgend seizoen. Neem die van dit seizoen over, en pas daarna aan wat verandert.' : 'De Club Admin heeft nog geen ploegen voor volgend seizoen gemaakt.'}</p>`;
   return `<ul class="indelingploegen">${ploegen.map((p) => `<li><button type="button" class="alslink" data-ind-toon="${p.id}">${veilig(p.naam)}</button>
       <span class="klein">${p.aantal ? meervoud(p.aantal, 'speler', 'spelers') : 'nog leeg'}${p.bekend_op ? ' · <b>bekendgemaakt</b>' : ''}</span>
       ${beheren ? `<span class="vast-knoppen"><button type="button" data-ind-bekend="${p.id}" data-aan="${p.bekend_op ? '' : '1'}">${p.bekend_op ? 'Weer verbergen' : 'Bekendmaken'}</button><button type="button" data-ind-naam="${p.id}">Andere naam</button>${p.aantal ? '' : `<button type="button" data-ind-weg="${p.id}">Schrappen</button>`}</span>` : ''}</li>`).join('')}</ul>`;

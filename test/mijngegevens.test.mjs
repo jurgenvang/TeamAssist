@@ -13,6 +13,7 @@ import { ZELF_AANPASBAAR, CODES_PER_DAG } from '../src/routes/mijngegevens.js';
 import { PER_DAG } from '../src/routes/clubvragen.js';
 import { GROEPEN, NIET_GETOOND } from '../src/lib/inzage.js';
 import { veldenHtml, inzageHtml, lidnrTekst } from '../public/js/schermen/mijn-gegevens.js';
+import { overzichtHtml } from '../public/js/schermen/persoon.js';
 
 
 function zetKlaar() {
@@ -231,7 +232,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO mijnclub_ploegen (persoon_id, team_guid, tonen) VALUES ('${p}', 'T1', 1);
       INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen, nota) VALUES (${p === 'mama' ? 1 : 2}, 1, '${p}', 3, 'auto ${p}');
       INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, '${p}', 1);
-      INSERT INTO vervoer_gezin (wedstrijd_id, kind_id, ouder_id) VALUES (${p === 'mama' ? 1 : 2}, '${p}', '${p}');
+      INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe) VALUES ('wedstrijd', ${p === 'mama' ? 1 : 2}, '${p}', 'heen', 'fiets');
+      INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('${p}', 'T1', 'S', 3, 'terug', 'ouder', '${p}');
       INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
@@ -259,6 +261,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   }
   assert.ok(!tekst.includes('onleesbaar'), 'zelfs het versleutelde wachtwoord gaat niet mee');
   const van = (naam) => groepen.find((g) => g.naam === naam).rijen;
+  assert.deepEqual(van('Vervoer in het gezin'), [{ wanneer: 'elke woensdag, training', richting: 'terug', hoe: 'jij rijdt' }, { wanneer: '2026-10-01 10:00 tegen Diest', richting: 'heen', hoe: 'met de fiets' }]);
   assert.equal(van('Vergoedingen')[0].euro, 12.5);
   assert.deepEqual(van('Selecties'), [{ wedstrijd: '2026-10-01 10:00 tegen Diest' }], 'een klad hoor je niet hier te lezen');
   assert.equal(van('Familie').length, 2, 'niet de andere ouder van je kind');
@@ -429,3 +432,67 @@ test('aanvullen: één keer per toestel, en nooit over iets anders heen', async 
   }
 });
 
+
+// --- Lid bij een andere club, zelf ingevuld (S117, 0.105.0) ----------------------
+
+test('wie elders aangesloten is, vult zelf zijn club en zijn nummer in, en de beheerder ziet dat', async () => {
+  const { s, vraag, rij, log } = zetKlaar();
+  assert.deepEqual((await vraag('/api/mij/gegevens', { wie: 'groot' })).body.lid_zelf, { club: true, nummer: true });
+  const zet = (lid_club, lid_nr, o = {}) => vraag('/api/mij/andere-club', { wie: 'groot', body: { lid_club, lid_nr }, ...o });
+  assert.equal((await zet('BBC Voorbeeld', '')).status, 400);
+  assert.equal((await zet('BBC Voorbeeld', '<b>')).status, 400);
+  assert.equal((await zet('x'.repeat(101), '55')).status, 400);
+  assert.equal((await zet('', '55')).status, 409, 'er valt niets te wissen');
+  assert.equal((await zet(' BBC Voorbeeld ', '55-66')).status, 200);
+  const ingevuld = () => { const p = rij('groot'); return [p.lid_club, p.lid_nr, Boolean(p.lid_club_zelf_op)]; };
+  assert.deepEqual(ingevuld(), ['BBC Voorbeeld', '55-66', true]);
+  assert.deepEqual(log('zelf ingevuld%').map((r) => [r.wie, r.details]), [['groot', 'Gus Groot: BBC Voorbeeld']]);
+  const { persoon } = (await vraag('/api/admin/persoon?id=groot', { wie: 'baas' })).body;
+  assert.match(overzichtHtml({ persoon, account: null, rollen: [], ploegen: [], ouders: [], kinderen: [] }), /55-66 bij BBC Voorbeeld <span class="klein">\(zelf ingevuld, nog niet nagekeken\)/);
+
+  // Bewaart een beheerder het, dan is het nagekeken. Wissen kan iemand enkel wat hij zelf invulde.
+  assert.equal((await vraag('/api/admin/persoon/andere-club', { wie: 'baas', body: { id: 'groot', lid_club: 'BBC Voorbeeld', lid_nr: '55-66' } })).status, 200);
+  assert.deepEqual(ingevuld(), ['BBC Voorbeeld', '55-66', false]);
+  assert.equal((await zet('', '')).status, 409);
+  await zet('BBC Ander', '55-67');
+  assert.equal((await zet('', '')).status, 200);
+  assert.deepEqual(ingevuld(), [null, null, false]);
+
+  // Een bevestigd nummer blijft staan, de naam van de club kan nog.
+  s.exec(`UPDATE personen SET lid_nr = '88', lid_club_bewezen_op = '2026-01-01' WHERE id = 'groot'`);
+  assert.deepEqual((await vraag('/api/mij/gegevens', { wie: 'groot' })).body.lid_zelf, { club: true, nummer: false });
+  assert.equal((await zet('BBC Voorbeeld', '99')).status, 200);
+  assert.deepEqual(ingevuld(), ['BBC Voorbeeld', '88', true]);
+});
+
+test('het nummer van de eigen club of van een ander blijft eraf, en voor een ander invullen kan niet', async () => {
+  const { s, vraag, rij } = zetKlaar();
+  const body = { lid_club: 'BBC Voorbeeld', lid_nr: '55' };
+  assert.deepEqual((await vraag('/api/mij/gegevens')).body.lid_zelf, { club: false, nummer: false });
+  assert.equal((await vraag('/api/mij/andere-club', { body })).status, 409, 'bij de bond gekend via deze club');
+  assert.equal((await vraag('/api/mij/andere-club', { body: { ...body, voor: 'kind' } })).status, 409, 'heeft een nummer van hier');
+  s.exec(`UPDATE personen SET rel_guid = 'rel-groot' WHERE id = 'groot'`);
+  assert.equal((await vraag('/api/mij/andere-club', { wie: 'groot', body })).status, 409, 'gekend bij de bond, al ontbreekt het nummer');
+  s.exec(`UPDATE personen SET rel_guid = NULL WHERE id = 'groot'`);
+  assert.equal(rij('mama').lid_nr, '12345');
+  for (const lid_nr of ['12345', '0012345']) {
+    const r = await vraag('/api/mij/andere-club', { wie: 'groot', body: { ...body, lid_nr } });
+    assert.equal(r.status, 409);
+    assert.doesNotMatch(r.body.fout, /Mia|Mama/);
+  }
+  assert.equal((await vraag('/api/mij/andere-club', { body: { ...body, voor: 'ander' } })).status, 403);
+  assert.equal((await vraag('/api/mij/andere-club', { body: { ...body, voor: 'groot' } })).status, 403, 'een meerderjarig kind beslist zelf');
+  s.exec(`UPDATE personen SET lid_nr = NULL WHERE id = 'kind'`);
+  assert.equal((await vraag('/api/mij/andere-club', { body: { ...body, voor: 'kind' } })).status, 200);
+  assert.equal(rij('kind').lid_club, 'BBC Voorbeeld');
+});
+
+test('de voorgestelde clubs komen uit de eigen wedstrijden, zonder ploeg erachter en zonder de eigen club', async () => {
+  const { s, vraag } = zetKlaar();
+  s.exec(`INSERT INTO teams (guid, seizoen, naam) VALUES ('T2', 'S', 'U14 B');
+    INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, bron) VALUES
+      ('a', 'T1', 'S', '2026-10-01', '10:00', 1, 'BBC Voorbeeld G14 A', 'vbl'), ('b', 'T1', 'S', '2026-10-02', '10:00', 1, 'BBC Voorbeeld HSE C', 'vbl'),
+      ('c', 'T1', 'S', '2026-10-03', '10:00', 1, 'as Basket 2000 J21 B', 'vbl'), ('d', 'T1', 'S', '2026-10-04', '10:00', 1, NULL, 'vbl'), ('e', 'T1', 'S', '2026-10-05', '10:00', 1, 'Paastornooi', 'vbl'),
+      ('f', 'T1', 'S', '2026-10-06', '10:00', 1, 'BBC Eigen G14 B', 'handmatig'), ('g', 'T1', 'S', '2026-10-07', '10:00', 1, 'BBC Hier G14 B', 'vbl'), ('g', 'T2', 'S', '2026-10-07', '10:00', 0, 'BBC Hier G14 A', 'vbl')`);
+  assert.deepEqual((await vraag('/api/mij/clubs', { wie: 'groot' })).body, { clubs: ['as Basket 2000', 'BBC Voorbeeld'] });
+});

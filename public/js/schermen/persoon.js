@@ -5,6 +5,7 @@
 // server naast de persoon, niet erin. Bewust zonder `?? []`: dat verborg tot
 // 0.73.1 dat het scherm op de verkeerde plaats zocht.
 
+import { clubsVoorstellen } from '../clubs.js';
 import { api } from '../api.js';
 import { el, toon, veilig, rolNaam, ROLUITLEG } from '../hulp.js';
 import { momentTekst } from '../kaart.js';
@@ -62,7 +63,7 @@ export function overzichtHtml(body) {
     ['Telefoon', p.tel_vast && bel(p.tel_vast)],
     ['Geboren', p.geboortedatum && veilig(dagTekst(p.geboortedatum))],
     ['Adres', adres && veilig(adres)],
-    ['Lidnummer', p.lid_nr && `${veilig(p.lid_nr)}${p.lid_club ? ` bij ${veilig(p.lid_club)}` : ''}${p.lid_club_bewezen_op ? ' <span class="klein">(bevestigd door aan te melden bij de bond)</span>' : ''}`],
+    ['Lidnummer', p.lid_nr && `${veilig(p.lid_nr)}${p.lid_club ? ` bij ${veilig(p.lid_club)}` : ''}${p.lid_club_bewezen_op ? ' <span class="klein">(bevestigd door aan te melden bij de bond)</span>' : p.lid_club_zelf_op ? ' <span class="klein">(zelf ingevuld, nog niet nagekeken)</span>' : ''}`],
     ['Bij de bond', p.naam_vbl && p.naam_vbl !== naamVan(p) && veilig(p.naam_vbl)],
     ['Taal', p.taal && p.taal !== 'nl' && TALEN[p.taal]],
     ['Aangemeld', account && `laatst op ${veilig(momentTekst(account.laatste_aanmelding))}`],
@@ -231,8 +232,8 @@ export function koppelPersoonscherm(nieuweOuder) {
     const rol = el('persoonrolkeuze').value;
     const team_guid = CLUBBREDE_ROLLEN.includes(rol) ? undefined : el('persoonrolteam').value;
     if (team_guid === '') return;
-    if (rol === 'ADMIN' && !(await bevestig(`${naamVan(huidige)} clubbeheerder maken? Die persoon mag dan personen beheren en rollen geven.`, { ja: 'Rol geven' }))) return;
-    if (rol === 'ITADM' && !(await bevestig(`${naamVan(huidige)} IT-beheerder maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de clubbeheerders, tenzij ze deze rol ook hebben.`, { ja: 'Rol geven' }))) return;
+    if (rol === 'ADMIN' && !(await bevestig(`${naamVan(huidige)} Club Admin maken? Die persoon mag dan personen beheren en rollen geven.`, { ja: 'Rol geven' }))) return;
+    if (rol === 'ITADM' && !(await bevestig(`${naamVan(huidige)} IT Admin maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de Club Admins, tenzij ze deze rol ook hebben.`, { ja: 'Rol geven' }))) return;
     doe((persoon_id) => api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id, rol, team_guid }), `${rolNaam(rol)}: gegeven.`);
   });
 
@@ -249,6 +250,7 @@ export function koppelPersoonscherm(nieuweOuder) {
   });
   el('persoonnieuweouder').addEventListener('click', () => nieuweOuder({ id: huidige.id, naam: naamVan(huidige) }));
 
+  el('andereclubnaam').closest('details').addEventListener('toggle', clubsVoorstellen);
   el('andereclubform').addEventListener('submit', (e) => {
     e.preventDefault();
     const club = el('andereclubnaam').value.trim();

@@ -162,3 +162,10 @@ export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}
 
   return { gewijzigd: gewijzigd.map(([veld]) => veld), bronnen };
 }
+
+/** Lid bij een andere club (S117, 0.105.0): wat kan iemand zelf? `club`: zijn andere club invullen. `nummer`: ook het nummer, zolang het niet bevestigd is. */
+export function zelfInTeVullen(p) {
+  const bewezen = Boolean(p.lid_club_bewezen_op);
+  const eigenLid = !p.lid_club && (Boolean(p.rel_guid) || (Boolean(p.lid_nr) && !bewezen));
+  return { club: !eigenLid, nummer: !eigenLid && !bewezen };
+}

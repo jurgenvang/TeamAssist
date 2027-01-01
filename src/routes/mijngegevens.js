@@ -6,7 +6,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf, vandaagAl } from '../lib/logboek.js';
-import { schoon, pasPersoonAan } from '../lib/persoonwijzigen.js';
+import { schoon, pasPersoonAan, zelfInTeVullen } from '../lib/persoonwijzigen.js';
 import { isMinderjarig, kinderenVan, magOpContactlijst, oudersVan } from '../lib/namens.js';
 import { inzageVan } from '../lib/inzage.js';
 import { gebruikCode } from '../lib/aanmeldcodes.js';
@@ -26,7 +26,7 @@ const CODE_LOGREGEL = 'code voor een nieuw e-mailadres gevraagd';
 
 
 /** De persoon om wie het gaat, of null als dat niet mag. */
-async function doelwit(db, persoon, voor) {
+export async function doelwit(db, persoon, voor) {
   if (!voor || voor === persoon.id) return { doel: persoon, namens: false };
   const kind = (await kinderenVan(db, persoon.id)).find((k) => k.id === voor);
   // Een meerderjarig kind beslist zelf over zijn gegevens.
@@ -59,6 +59,7 @@ export async function gegevensTonen({ db, persoon, request }) {
     email_aanpasbaar: !wie.namens,
     lid_nr: doel.lid_nr ?? null,
     lid_club: doel.lid_club ?? null,
+    lid_zelf: zelfInTeVullen(doel),
     foto: { ja: doel.foto_toestemming === null || doel.foto_toestemming === undefined ? null : doel.foto_toestemming === 1, op: doel.foto_op ?? null, zelf: magFotoZetten(wie, ouders) },
     // null: niet te kiezen, want het nummer van een minderjarige delen we nooit.
     contactlijst: !wie.namens && magOpContactlijst(doel, ouders) ? doel.gsm_delen === 'team' : null,

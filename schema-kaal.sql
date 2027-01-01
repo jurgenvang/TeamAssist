@@ -23,6 +23,8 @@ DROP TABLE IF EXISTS standen;
 DROP TABLE IF EXISTS activiteit_antwoorden;
 DROP TABLE IF EXISTS activiteit_ploegen;
 DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS gezinsgewoonten;
+DROP TABLE IF EXISTS gezinsritten;
 DROP TABLE IF EXISTS vervoer_gezin;
 DROP TABLE IF EXISTS vervoer_passagiers;
 DROP TABLE IF EXISTS vervoer_autos;
@@ -128,6 +130,7 @@ CREATE TABLE personen (
   agenda_weergave    TEXT NOT NULL DEFAULT 'lijst' CHECK (agenda_weergave IN ('lijst', 'week', 'maand')),
   lid_club           TEXT,
   lid_club_bewezen_op TEXT,
+  lid_club_zelf_op TEXT,
   foto_toestemming   INTEGER CHECK (foto_toestemming IN (0, 1)),
   foto_op            TEXT,
   foto_door          TEXT,
@@ -926,6 +929,38 @@ CREATE TABLE vervoer_gezin (
 );
 
 CREATE INDEX idx_vervoer_gezin_ouder ON vervoer_gezin (ouder_id);
+
+CREATE TABLE gezinsritten (
+  soort         TEXT NOT NULL CHECK (soort IN ('training', 'wedstrijd')),
+  activiteit_id INTEGER NOT NULL,
+  kind_id       TEXT NOT NULL,
+  richting      TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe           TEXT NOT NULL CHECK (hoe IN ('fiets', 'bus', 'voet', 'ouder', 'ander', 'open')),
+  ouder_id      TEXT,
+  PRIMARY KEY (soort, activiteit_id, kind_id, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsritten_kind ON gezinsritten (kind_id);
+CREATE INDEX idx_gezinsritten_ouder ON gezinsritten (ouder_id);
+
+CREATE TABLE gezinsgewoonten (
+  kind_id   TEXT NOT NULL,
+  team_guid TEXT NOT NULL,
+  seizoen   TEXT NOT NULL,
+  weekdag   INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  richting  TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe       TEXT NOT NULL CHECK (hoe IN ('fiets', 'bus', 'voet', 'ouder', 'ander')),
+  ouder_id  TEXT,
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsgewoonten_ouder ON gezinsgewoonten (ouder_id);
 
 CREATE TABLE activiteiten (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

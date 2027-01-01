@@ -129,12 +129,12 @@ export function watJeDoet(rij, uitgezet = new Set()) {
   } else if (k.ploegv) {
     uit.push('Als ploegverantwoordelijke: in het tabblad "Ploegen" zie je wie er komt.');
   }
-  if (k.itadm) uit.push('Als IT-beheerder: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.');
+  if (k.itadm) uit.push('Als IT Admin: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.');
   if (k.admin) {
     uit.push('Als beheerder: alles voor de club staat in het tabblad "Beheer".');
   } else {
-    if (k.zaaladm) uit.push('Als zaalbeheerder: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.');
-    if (k.yoadm) uit.push('Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.');
+    if (k.zaaladm) uit.push('Als Zaal Admin: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.');
+    if (k.yoadm) uit.push('Als Youth Official Admin: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.');
     if (k.finadm) uit.push('Voor de vergoedingen: die staan in het tabblad "Beheer", bij "Vergoedingen".');
   }
   return uit;

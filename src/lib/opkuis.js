@@ -88,6 +88,10 @@ export async function kuisRedenenOp(db, vandaag = brusselDatum()) {
     `DELETE FROM vervoer_passagiers WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
     `DELETE FROM vervoer_autos WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
     `DELETE FROM vervoer_gezin WHERE wedstrijd_id IN (SELECT id FROM wedstrijden WHERE datum < ?)`,
+    // Hoe iemand ging en terugkwam (S114, 0.105.0), ook van een training die intussen weg is.
+    `DELETE FROM gezinsritten WHERE soort = 'training' AND NOT EXISTS (SELECT 1 FROM trainingen t WHERE t.id = activiteit_id AND t.datum >= ?)`,
+    `DELETE FROM gezinsritten WHERE soort = 'wedstrijd' AND NOT EXISTS (SELECT 1 FROM wedstrijden w WHERE w.id = activiteit_id AND w.datum >= ?)`,
+    `DELETE FROM gezinsgewoonten WHERE seizoen < substr(?, 1, 4)`,
     `DELETE FROM activiteit_antwoorden WHERE activiteit_id IN (SELECT id FROM activiteiten WHERE coalesce(tot, datum) < ?)`,
     // Wat de begeleiding schreef (0.93.0).
     `DELETE FROM ploegberichten WHERE verstuurd < ?`,
@@ -216,7 +220,7 @@ export async function verwijderInactievePersonenOp(db) {
     // Sinds 0.88.0. Zijn auto gaat weg, en daarmee ook wie erin zat (ON DELETE CASCADE).
     await db.prepare(`DELETE FROM vervoer_passagiers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM vervoer_autos WHERE persoon_id = ?`).bind(id).run();
-    await db.prepare(`DELETE FROM vervoer_gezin WHERE kind_id = ? OR ouder_id = ?`).bind(id, id).run();
+    for (const tabel of ['vervoer_gezin', 'gezinsritten', 'gezinsgewoonten']) await db.prepare(`DELETE FROM ${tabel} WHERE kind_id = ? OR ouder_id = ?`).bind(id, id).run();
     await db.prepare(`DELETE FROM activiteit_antwoorden WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`UPDATE activiteit_antwoorden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE activiteiten SET gemaakt_door = NULL WHERE gemaakt_door = ?`).bind(id).run();

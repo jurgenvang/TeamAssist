@@ -111,7 +111,10 @@ test('verplaatsen naar een andere dag: antwoorden vervallen, een uitsluiting nie
   const droog = await wijzig(naar());
   assert.equal(droog.body.antwoorden_vervallen, 1);
   assert.equal(db._sqlite.prepare(`SELECT opgave_status AS s FROM aanwezigheden WHERE activiteit_id = 1`).get().s, 'afwezig');
+  // Hoe een kind gaat, was voor de oude dag (S114); de gewoonte blijft.
+  sql(`INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe) VALUES ('training', 1, 'kind', 'heen', 'fiets'), ('training', 2, 'kind', 'heen', 'bus'), ('wedstrijd', 1, 'kind', 'heen', 'bus')`);
   const r = await wijzig(naar({ uitvoeren: true, reden: 'tornooi' }));
+  assert.deepEqual(db._sqlite.prepare(`SELECT soort || activiteit_id AS x FROM gezinsritten ORDER BY 1`).all().map((x) => x.x), ['training2', 'wedstrijd1']);
   assert.deepEqual(rij(), { datum: na(2), begin: '19:00', einde: '20:30', zaal_id: 'B', locatie_tekst: null, status: 'verplaatst', oorspronkelijke_datum: D, handmatig_gewijzigd: 1, opmerking: 'tornooi' });
   const a = db._sqlite.prepare(`SELECT * FROM aanwezigheden WHERE activiteit_id = 1`).get();
   assert.deepEqual([a.opgave_status, a.opgave_reden, a.opgave_door, a.uitgesloten], [null, null, null, 1]);

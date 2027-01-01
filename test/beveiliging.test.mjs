@@ -183,7 +183,7 @@ test('een agendalink kan uit', async () => {
 
 test('de fiche geeft enkel wat ze toont', async () => {
   const { persoon } = (await zetKlaar().doe('baas', '/api/admin/persoon?id=eva')).body;
-  assert.deepEqual(Object.keys(persoon).sort(), ['achternaam', 'actief', 'bus', 'email', 'geboortedatum', 'gemeente', 'id', 'lid_club', 'lid_club_bewezen_op', 'lid_nr', 'naam_vbl', 'nummer', 'postcode', 'straat', 'taal', 'tel_gsm', 'tel_vast', 'voornaam']);
+  assert.deepEqual(Object.keys(persoon).sort(), ['achternaam', 'actief', 'bus', 'email', 'geboortedatum', 'gemeente', 'id', 'lid_club', 'lid_club_bewezen_op', 'lid_club_zelf_op', 'lid_nr', 'naam_vbl', 'nummer', 'postcode', 'straat', 'taal', 'tel_gsm', 'tel_vast', 'voornaam']);
 });
 
 test('een selectie die niet te bewaren is, laat de vorige staan', async () => {

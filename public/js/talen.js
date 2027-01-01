@@ -248,11 +248,11 @@ Alles gelezen|Tout marquer comme lu|Mark all as read
 Alles van deze en volgende maand is beantwoord.|Tout est répondu pour ce mois et le suivant.|Everything for this month and next has been answered.
 Alles van jezelf|Tout ce qui te concerne|Everything about you
 Alles voor beheerders staat bij|Tout pour les gestionnaires se trouve sous|Everything for admins is under
-Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.|Comme gestionnaire des officiels : dans l'onglet « Désignations », tu désignes qui siffle quel match.|As officials admin: in the "Assignments" tab you assign who officiates which game.
+Als Youth Official Admin: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.|Comme Admin Youth Official : dans l'onglet « Désignations », tu désignes qui siffle quel match.|As Youth Official Admin: in the "Assignments" tab you assign who officiates which game.
 Als coach of coördinator: in het tabblad "Ploegen" zie je wie er komt, stel je de aanwezigheden vast en maak je de selectie.|Comme coach ou coordinateur : dans l'onglet « Équipes », tu vois qui vient, tu notes les présences et tu fais la sélection.|As a coach or coordinator: in the "Teams" tab you see who is coming, record attendance and make the selection.
 Als coach|En tant que coach|As coach
 Als coördinator|En tant que coordinateur|As coordinator
-Als IT-beheerder: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.|Comme gestionnaire IT : l'onglet « Gestion » contient le journal, les tâches planifiées, les e-mails, la sauvegarde et les réglages techniques.|As IT admin: the "Admin" tab has the log, the scheduled tasks, the emails, the backup and the technical settings.
+Als IT Admin: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.|Comme Admin IT : l'onglet « Gestion » contient le journal, les tâches planifiées, les e-mails, la sauvegarde et les réglages techniques.|As IT Admin: the "Admin" tab has the log, the scheduled tasks, the emails, the backup and the technical settings.
 Als je dit leest, werken mails van TeamAssist.|Si tu lis ceci, les e-mails de TeamAssist fonctionnent.|If you are reading this, emails from TeamAssist work.
 Als official: in het tabblad "Beschikbaarheden" zeg je bij elke wedstrijd of je kan fluiten, ook als het nee is. Ja betekent dat je beschikbaar bent. Word je aangeduid, dan krijg je daar apart bericht van. Lukt het toch niet, meld dat dan bij die wedstrijd in de app.|Comme officiel : dans l'onglet « Disponibilités », tu dis pour chaque match si tu peux siffler, même si c'est non. Oui veut dire que tu es disponible. Si tu es désigné, tu reçois un message à part. Si ça ne va finalement pas, signale-le dans l'app à ce match.|As an official: in the "Availability" tab you say for each game whether you can officiate, even if the answer is no. Yes means you are available. If you are assigned, you get a separate message. If it does not work out after all, report it at that game in the app.
 Als official|En tant qu'officiel|As an official
@@ -261,7 +261,7 @@ Als ouder: in "Mijn agenda" op het Overzicht staan de trainingen en wedstrijden 
 Als ploegverantwoordelijke: in het tabblad "Ploegen" zie je wie er komt.|Comme responsable d'équipe : dans l'onglet « Équipes », tu vois qui vient.|As a team manager: in the "Teams" tab you see who is coming.
 Als ploegverantwoordelijke|En tant que responsable d'équipe|As team manager
 Als speler: in "Mijn agenda" op het Overzicht staan je trainingen en wedstrijden. Zeg bij elk of je komt, ook als het nee is.|Comme joueur : sous « Mon agenda » dans l'Aperçu se trouvent tes entraînements et matchs. Dis pour chacun si tu viens, même si c'est non.|As a player: under "My calendar" on the Overview are your practices and games. Say for each one whether you are coming, even if the answer is no.
-Als zaalbeheerder: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.|Comme gestionnaire des salles : l'onglet « Gestion » contient les salles avec leurs heures et fermetures. Si un coach ajoute un entraînement isolé, tu reçois un message.|As venue admin: the "Admin" tab has the venues with their hours and closures. If a coach adds a one-off practice, you get a message.
+Als Zaal Admin: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.|Comme Admin salles : l'onglet « Gestion » contient les salles avec leurs heures et fermetures. Si un coach ajoute un entraînement isolé, tu reçois un message.|As Hall Admin: the "Admin" tab has the venues with their hours and closures. If a coach adds a one-off practice, you get a message.
 Ander uur: {}, {}|Autre heure : {}, {}|New time: {}, {}
 Ander uur: {}|Autre heure : {}|Other time: {}
 ander|autre|other
@@ -298,9 +298,9 @@ Begeleidt één ploeg: aanwezigheden, selectie, trainingen wijzigen en berichten
 Begin|Début|Start
 behalve jijzelf|sauf toi|except yourself
 Beheer|Gestion|Admin
-Beheerder van de officials|Gestionnaire des officiels|Officials admin
+Youth Official Admin|Admin Youth Official|Youth Official Admin
 Beheerders van de app kunnen ook via de databank en de reservekopie aan alles. Vulde je iets in voor een ander, of beheer je iets, dan staat daar bij dat jij het was. Een reservekopie die iemand bewaart, wordt niet mee opgeruimd.|Les gestionnaires de l'app ont aussi accès à tout via la base de données et la copie de sauvegarde. Si tu as rempli quelque chose pour quelqu'un d'autre ou si tu gères quelque chose, il y est noté que c'était toi. Une copie de sauvegarde que quelqu'un conserve n'est pas nettoyée.|The app's admins can also reach everything through the database and the backup. If you filled in something for someone else, or manage something, it is noted there that it was you. A backup that someone keeps is not cleaned up along with it.
-Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de techniek zolang er geen IT-beheerder is. Geef dit aan zo weinig mogelijk mensen.|Gère le club : personnes, rôles, équipes, salles et entraînements. S'occupe aussi de la technique tant qu'il n'y a pas de gestionnaire IT. À donner au moins de personnes possible.|Runs the club: people, roles, teams, venues and practices. Also handles the technical side as long as there is no IT admin. Give this to as few people as possible.
+Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de techniek zolang er geen IT Admin is. Geef dit aan zo weinig mogelijk mensen.|Gère le club : personnes, rôles, équipes, salles et entraînements. S'occupe aussi de la technique tant qu'il n'y a pas de Admin IT. À donner au moins de personnes possible.|Runs the club: people, roles, teams, venues and practices. Also handles the technical side as long as there is no IT Admin. Give this to as few people as possible.
 Beheert de officials: aanduiden, wedstrijden en vergoedingen. Geen personen of zalen.|Gère les officiels : désignations, matchs et indemnités. Pas de personnes ni de salles.|Manages the officials: assignments, games and allowances. No people or venues.
 Beheert de zalen: zaaluren, sluitingen en rijtijden. Krijgt bericht als een coach een losse training toevoegt. Ziet geen personen.|Gère les salles : heures, fermetures et temps de trajet. Reçoit un message quand un coach ajoute un entraînement isolé. Ne voit pas les personnes.|Manages the venues: hours, closures and travel times. Gets a message when a coach adds a one-off practice. Does not see people.
 Beide|Les deux|Both
@@ -352,7 +352,7 @@ Categorie|Catégorie|Category
 Cijfers|Chiffres|Figures
 Cloudflare: de app en de databank.|Cloudflare : l'app et la base de données.|Cloudflare: the app and the database.
 Club|Club|Club
-Clubbeheerder|Gestionnaire du club|Club admin
+Club Admin|Admin club|Club Admin
 Beschikbaarheden|Disponibilités|Availability
 Coach|Coach|Coach
 code uit de mail|code reçu par e-mail|code from the email
@@ -399,7 +399,7 @@ de aanmeldpagina ziet er anders uit|la page de connexion a changé|the sign-in p
 De activiteit is afgelast.|L'activité est annulée.|The event has been cancelled.
 De activiteit is bewaard.|L'activité est enregistrée.|The event is saved.
 de afspraak moet tussen 0 en {} minuten vooraf liggen|le rendez-vous doit être entre 0 et {} minutes à l'avance|the meeting time must be between 0 and {} minutes beforehand
-De andere officials en de beheerders van de officials.|Les autres officiels et les gestionnaires des officiels.|The other officials and the officials admins.
+De andere officials en de Youth Official Admins.|Les autres officiels et les Admins Youth Official.|The other officials and the Youth Official Admins.
 De app en je berichten komen in deze taal. Wat een coach of de club zelf schrijft, wordt niet vertaald. De handleiding en de schermen voor beheerders zijn er enkel in het Nederlands.|L'app et tes messages arrivent dans cette langue. Ce qu'un coach ou le club écrit lui-même n'est pas traduit. Le mode d'emploi et les écrans des gestionnaires n'existent qu'en néerlandais.|The app and your messages come in this language. What a coach or the club writes is not translated. The user guide and the admin screens are only available in Dutch.
 De app is gemaakt door Jurgen van Geijstelen. © 2026.|L'app a été créée par Jurgen van Geijstelen. © 2026.|The app was made by Jurgen van Geijstelen. © 2026.
 de app klaarzetten|préparer l'app|preparing the app
@@ -418,9 +418,9 @@ De begeleiding; eens gepubliceerd ook de ploeg.|Le staff ; une fois publiée, au
 de begeleiding|le staff|the staff
 De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.|Le gestionnaire de la plateforme TeamAssist, partagée par plusieurs clubs. Il ne voit pas les membres, sauf si le club le permet temporairement pour aider.|The admin of the TeamAssist platform, which several clubs share. They do not see members, unless the club temporarily allows it in order to help.
 De beheerders van de app kunnen ook rechtstreeks aan de databank, om problemen op te lossen.|Les gestionnaires de l'app peuvent aussi accéder directement à la base de données, pour résoudre des problèmes.|The app's admins can also access the database directly, to solve problems.
-De beheerders van de officials.|Les gestionnaires des officiels.|The officials admins.
+De Youth Official Admins.|Les Admins Youth Official.|The Youth Official Admins.
 De beheerders zien je naam en antwoorden je zelf.|Les gestionnaires voient ton nom et te répondent eux-mêmes.|The admins see your name and reply to you themselves.
-De beheerders. Een IT-beheerder ziet enkel technische regels, zonder je naam.|Les gestionnaires. Un gestionnaire IT ne voit que des lignes techniques, sans ton nom.|The admins. An IT admin only sees technical lines, without your name.
+De beheerders. Een IT Admin ziet enkel technische regels, zonder je naam.|Les gestionnaires. Un Admin IT ne voit que des lignes techniques, sans ton nom.|The admins. An IT Admin only sees technical lines, without your name.
 De beheerders. Van een coach ook zijn ploeg.|Les gestionnaires. Pour un coach, aussi son équipe.|The admins. For a coach also their team.
 De beheerders.|Les gestionnaires.|The admins.
 De berichten die de app je stuurde.|Les messages que l'app t'a envoyés.|The messages the app sent you.
@@ -442,7 +442,7 @@ de club|le club|the club
 De club|Le club|The club
 De code klopt niet (meer): {}|Le code n'est pas (ou plus) correct : {}|The code is not (or no longer) correct: {}
 De databank van deze club is nog niet gekoppeld.|La base de données de ce club n'est pas encore liée.|This club's database is not linked yet.
-De financieel beheerder en de beheerders.|Le gestionnaire financier et les gestionnaires.|The finance admin and the admins.
+De Financieel Admin en de beheerders.|L'Admin finances et les gestionnaires.|The Finance Admin and the admins.
 De handleiding staat onder je naam rechtsboven, en op {}/handleiding.html{}|Le mode d'emploi (en néerlandais) se trouve sous ton nom en haut à droite, et sur {}/handleiding.html{}|The user guide (in Dutch) is under your name at the top right, and at {}/handleiding.html{}
 de hele club|tout le club|the whole club
 De hele club|Tout le club|The whole club
@@ -529,7 +529,6 @@ deze wedstrijd gaat niet door|ce match n'a pas lieu|this game is cancelled
 deze wedstrijd is al begonnen of voorbij|ce match a déjà commencé ou est passé|this game has already started or is over
 deze wedstrijd is al voorbij|ce match est déjà passé|this game is already over
 Deze wedstrijd is gewijzigd.|Ce match a été modifié.|This game has changed.
-deze wedstrijd is voorbij|ce match est passé|this game is over
 deze wedstrijd staat niet in jouw lijst|ce match n'est pas dans ta liste|this game is not in your list
 deze wedstrijd|ce match|this game
 Deze wedstrijden fluit je. Lukt het niet, meld dat dan.|Tu siffles ces matchs. Si ça ne va pas, signale-le.|You officiate these games. If you can't, report it.
@@ -673,7 +672,7 @@ Erg: ik kan niet verder|Grave : je suis bloqué|Serious: I am stuck
 Extra training op {}|Entraînement supplémentaire le {}|Extra practice on {}
 Extra training: {}, {}|Entraînement supplémentaire : {}, {}|Extra practice: {}, {}
 Familie|Famille|Family
-Financieel beheerder|Gestionnaire financier|Finance admin
+Financieel Admin|Admin finances|Finance Admin
 Fluit ook wedstrijden vanaf U14.|Siffle aussi les matchs à partir des U14.|Also officiates games from U14.
 Fluit wedstrijden van de club tot en met U12.|Siffle les matchs du club jusqu'aux U12 compris.|Officiates the club's games up to and including U12.
 Fluiten en de tafel|Arbitrage et table|Officiating and the table
@@ -864,7 +863,7 @@ Invullen voor|Remplir pour|Fill in for
 iPhone of iPad: open {} in Safari, tik op het deelicoon (het vierkantje met de pijl omhoog) en kies "Zet op beginscherm".|iPhone ou iPad : ouvre {} dans Safari, touche l'icône de partage (le carré avec la flèche vers le haut) et choisis « Sur l'écran d'accueil ».|iPhone or iPad: open {} in Safari, tap the share icon (the square with the arrow pointing up) and choose "Add to Home Screen".
 Is dat adres bij ons bekend, dan is er een link onderweg. Ze blijft een uur geldig.|Si nous connaissons cette adresse, un lien est en route. Il reste valable une heure.|If we know that address, a link is on its way. It stays valid for an hour.
 Is er iets veranderd?|Quelque chose a changé ?|Has something changed?
-IT-beheerder|Gestionnaire IT|IT admin
+IT Admin|Admin IT|IT Admin
 Ja, foto's mogen|Oui, les photos sont permises|Yes, photos are fine
 ja|oui|yes
 Ja|Oui|Yes
@@ -1659,7 +1658,7 @@ zaal niet beschikbaar|salle non disponible|venue not available
 zaal|salle|venue
 Zaal|Salle|Venue
 Zaalbeheer|Gestion des salles|Venue admin
-Zaalbeheerder|Gestionnaire des salles|Venue admin
+Zaal Admin|Admin salles|Hall Admin
 zaterdag|samedi|Saturday
 Zeg in de app of je komt.|Dis dans l'app si tu viens.|Say in the app whether you are coming.
 Zeg in de app, bij Mijn agenda, of je komt.|Dis dans l'app, sous Mon agenda, si tu viens.|Say in the app, under My calendar, whether you are coming.
@@ -2092,11 +2091,6 @@ training om {}|entraînement à {}|practice at {}
 wedstrijd om {}|match à {}|game at {}
 taak om {}|tâche à {}|task at {}
 seizoen {}|saison {}|season {}
-Wie brengt {}?|Qui amène {} ?|Who is taking {}?
-Wie brengt jou?|Qui t'amène ?|Who is taking you?
-Jij brengt {}|Tu amènes {}|You are taking {}
-{} brengt {}|{} amène {}|{} is taking {}
-{} brengt jou|{} t'amène|{} is taking you
 Niets afgesproken.|Rien de convenu.|Nothing arranged.
 Ik|Moi|Me
 Voor je gezin|Pour ta famille|For your family
@@ -2106,9 +2100,6 @@ iedereen van de ploeg ziet dit|toute l'équipe le voit|everyone in the team can 
 Tik nog eens op je keuze om ze weg te halen.|Touche encore ton choix pour le retirer.|Tap your choice again to clear it.
 Is er plaats voor andere spelers? Zet je auto dan hieronder, voor de ploeg.|Il y a de la place pour d'autres joueurs ? Ajoute ta voiture ci-dessous, pour l'équipe.|Room for other players? Add your car below, for the team.
 Vervoer in het gezin|Transport en famille|Transport within the family
-Het gezin. De begeleiding ziet enkel dat het geregeld is, niet wie brengt.|La famille. L'encadrement voit seulement que c'est arrangé, pas qui amène.|The family. The staff only see that it is arranged, not who is driving.
-Welke ouder je naar een wedstrijd brengt.|Quel parent t'amène à un match.|Which parent takes you to a game.
-Binnen het gezin afspreken wie rijdt.|Convenir en famille de qui conduit.|Agreeing within the family who drives.
 je kan dit enkel voor jezelf of je kind regelen|tu ne peux le faire que pour toi ou ton enfant|you can only arrange this for yourself or your child
 dat is geen ouder van dit kind|ce n'est pas un parent de cet enfant|that is not a parent of this child
 dat is intussen al geregeld met een auto van de ploeg|c'est entre-temps déjà arrangé avec une voiture de l'équipe|this has been arranged with a team car in the meantime
@@ -2180,5 +2171,66 @@ Nog geen clubs om te volgen. Voeg ze toe bij YO → Instellingen → Regio.|Pas 
 Als beheerder: alles voor de club staat in het tabblad "Beheer".|Comme gestionnaire : tout pour le club se trouve dans l'onglet « Gestion ».|As an admin: everything for the club is in the "Admin" tab.
 Voor de vergoedingen: die staan in het tabblad "Beheer", bij "Vergoedingen".|Pour les indemnités : elles se trouvent dans l'onglet « Gestion », sous « Indemnités ».|For the allowances: they are in the "Admin" tab, under "Allowances".
 Je vindt de melding in de app, bij Beheer, Techniek, onder 'Meldingen over de app'.|Tu trouves le signalement dans l'app, sous Beheer, Techniek, dans 'Meldingen over de app'.|You find the report in the app, at Beheer, Techniek, under 'Meldingen over de app'.
-Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een clubbeheerder vult het in bij Beheer, Club, Instellingen: Testadres.|E-mail : pas envoyé. Les messages sont redirigés, mais aucune adresse de test n'est indiquée. Un gestionnaire du club la remplit dans Gestion, Club, Réglages.|Email: not sent. Messages are being redirected, but no test address has been entered. A club admin enters it at Admin, Club, Settings.
+Mail: niet verstuurd. Berichten worden omgeleid, maar er is geen testadres ingevuld. Een Club Admin vult het in bij Beheer, Club, Instellingen: Testadres.|E-mail : pas envoyé. Les messages sont redirigés, mais aucune adresse de test n'est indiquée. Un Admin club la remplit dans Gestion, Club, Réglages.|Email: not sent. Messages are being redirected, but no test address has been entered. A Club Admin enters it at Admin, Club, Settings.
+Fiets|Vélo|Bike
+Te voet|À pied|On foot
+Iemand anders|Quelqu'un d'autre|Someone else
+Hoe gaat {}?|Comment va {} ?|How is {} going?
+Hoe ga je?|Comment y vas-tu ?|How are you going?
+En terug?|Et le retour ?|And back?
+En {} terug?|Et {} au retour ?|And {} back?
+Dit geldt elke week op deze dag.|Ceci vaut chaque semaine, ce jour-là.|This applies every week on this day.
+Niet meer elke week|Plus chaque semaine|No longer every week
+Anders dan elke week op deze dag:|Différent des autres semaines, ce jour-là :|Different from every week on this day:
+Elke week zo|Comme ça chaque semaine|Like this every week
+Terug op dezelfde manier|Retour de la même façon|Back the same way
+Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.|La famille. Pour un match, l'encadrement voit seulement que c'est arrangé, pas comment.|The family. For a game, the staff only see that it is arranged, not how.
+Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt.|Comment tu vas à un entraînement ou à un match et comment tu en reviens, et quel parent conduit.|How you get to and from a practice or game, and which parent drives.
+Binnen het gezin afspreken hoe je gaat en wie rijdt.|Convenir en famille de la façon d'y aller et de qui conduit.|Agreeing within the family how you go and who drives.
+die training of wedstrijd bestaat niet|cet entraînement ou ce match n'existe pas|that practice or game does not exist
+deze training gaat niet door|cet entraînement n'a pas lieu|this practice is not taking place
+deze training is voorbij|cet entraînement est terminé|this practice is over
+deze wedstrijd is voorbij|ce match est terminé|this game is over
+zeg of het een training of een wedstrijd is|précise s'il s'agit d'un entraînement ou d'un match|say whether it is a practice or a game
+kies heen of terug|choisis aller ou retour|choose there or back
+zo kan je hier niet komen|ce moyen n'est pas possible ici|you cannot get here that way
+zeg of het elke week zo is|précise si c'est ainsi chaque semaine|say whether it is like this every week
+kies eerst hoe het heen of terug gaat|choisis d'abord comment se fait l'aller ou le retour|first choose how to get there or back
+heen|aller|there
+terug|retour|back
+Aangesloten bij een andere club?|Affilié à un autre club ?|Affiliated with another club?
+Naam van de club|Nom du club|Name of the club
+Lidnummer bewaren|Enregistrer le numéro|Save number
+Kies je club of tik de naam in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.|Choisis ton club ou tape son nom. Les gestionnaires voient que tu l'as rempli toi-même. Vide le nom pour l'effacer.|Choose your club or type its name. The admins can see that you filled this in yourself. Clear the name to remove it.
+je lidnummer komt van de bond. Klopt het niet, vraag het dan aan de club|ton numéro de membre vient de la fédération. S'il n'est pas correct, demande au club|your member number comes from the federation. If it is wrong, ask the club
+dat heeft de club ingevuld. Klopt het niet, vraag het dan aan de club|c'est le club qui l'a rempli. Si ce n'est pas correct, demande au club|the club filled this in. If it is wrong, ask the club
+vul ook je lidnummer in|indique aussi ton numéro de membre|also fill in your member number
+dat lidnummer kan niet. Kijk het na, of vraag het aan de club|ce numéro de membre n'est pas possible. Vérifie-le, ou demande au club|that member number is not possible. Check it, or ask the club
+Spelers zonder ploeg toevoegen|Ajouter des joueurs sans équipe|Add players without a team
+Spelers van deze leeftijd die bij de club aangesloten zijn en nog in geen enkele ploeg zitten. Zoek je iemand die jonger of ouder is, vraag het dan aan een beheerder.|Des joueurs de cet âge affiliés au club qui ne sont encore dans aucune équipe. Tu cherches quelqu'un de plus jeune ou de plus âgé ? Demande à un gestionnaire.|Players of this age who are affiliated with the club and not in any team yet. Looking for someone younger or older? Ask an admin.
+Er is niemand van deze leeftijd zonder ploeg.|Il n'y a personne de cet âge sans équipe.|There is nobody of this age without a team.
+Nog 1 speler kan enkel een beheerder toevoegen.|Encore 1 joueur que seul un gestionnaire peut ajouter.|1 more player can only be added by an admin.
+Nog {} spelers kan enkel een beheerder toevoegen.|Encore {} joueurs que seul un gestionnaire peut ajouter.|{} more players can only be added by an admin.
+Met de hand toegevoegd|Ajoutés à la main|Added by hand
+Toevoegen aan mijn ploeg|Ajouter à mon équipe|Add to my team
+Even laden…|Chargement…|Loading…
+Vink eerst minstens één speler aan.|Coche d'abord au moins un joueur.|Tick at least one player first.
+1 speler heeft intussen een ploeg.|1 joueur a entre-temps une équipe.|1 player now has a team.
+{} spelers hebben intussen een ploeg.|{} joueurs ont entre-temps une équipe.|{} players now have a team.
+Niemand toegevoegd.|Personne n'a été ajouté.|Nobody added.
+1 speler toegevoegd.|1 joueur ajouté.|1 player added.
+{} spelers toegevoegd.|{} joueurs ajoutés.|{} players added.
+{} toevoegen aan {}?|Ajouter {} à {} ?|Add {} to {}?
+De coördinator of een beheerder krijgt bericht.|Le coordinateur ou un gestionnaire reçoit un message.|The coordinator or an admin gets a message.
+{} uit deze ploeg halen?|Retirer {} de cette équipe ?|Remove {} from this team?
+{} is uit de ploeg gehaald.|{} a été retiré de l'équipe.|{} has been removed from the team.
+de app volgt deze ploeg niet. Vraag het aan een beheerder|l'app ne suit pas cette équipe. Demande à un gestionnaire|the app does not follow this team. Ask an admin
+kies minstens één speler|choisis au moins un joueur|choose at least one player
+kies hoogstens {} spelers tegelijk|choisis au maximum {} joueurs à la fois|choose at most {} players at once
+iemand anders voegde net ook spelers toe. Kijk de lijst opnieuw na|quelqu'un d'autre vient aussi d'ajouter des joueurs. Revois la liste|someone else just added players too. Check the list again
+{} zette in {}: {}.|{} a mis dans {} : {}.|{} added to {}: {}.
+{} haalde uit {}: {}.|{} a retiré de {} : {}.|{} removed from {}: {}.
+speler toegevoegd|joueur ajouté|player added
+speler weggehaald|joueur retiré|player removed
+Klopt dat niet? Je ziet de spelers bij Ploegen.|Ce n'est pas correct ? Tu vois les joueurs sous Équipes.|Is that wrong? You can see the players under Teams.
 `;

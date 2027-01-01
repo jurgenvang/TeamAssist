@@ -174,7 +174,7 @@ test('Rollen: wie dit seizoen welke rol heeft, met uitleg, en de namen als tekst
   assert.equal(html.split('data-persoon="co"').length, 2, 'een coach van twee ploegen staat er één keer');
   assert.match(html, /Club U14 A, U12 A/);
   assert.ok(html.includes('&lt;b&gt;Coach') && !html.includes('<b>'));
-  assert.match(html, /IT-beheerder <span class="klein">niemand/);
+  assert.match(html, /IT Admin <span class="klein">niemand/);
   assert.match(html, /Speler <span class="klein">1</);
   for (const tekst of Object.values(ROLUITLEG)) assert.ok(html.includes(tekst), tekst);
   assert.deepEqual([...VOLGORDE].sort(), Object.keys(ROLUITLEG).sort(), 'elke rol die je kan geven, staat in het scherm');

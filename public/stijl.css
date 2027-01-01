@@ -1250,9 +1250,19 @@ section.paneel details.toevoegen { border-top: 0; }
 .regels, .regels > span { display: flex; gap: .4rem; }
 .regels { flex-direction: column; }
 .regels > span { align-items: center; }
-.brengt { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin: .4rem 0; }
-.brengt .knoppen { flex: 1 1 12rem; margin-top: 0; }
-.brengt .keuze { flex: 1; min-width: 5rem; min-height: 44px; max-width: 12rem; overflow-wrap: anywhere; }
+/* Hoe iemand gaat en terugkomt (S114): een rij symbolen per richting, met het woord eronder. */
+.gezinslid + .gezinslid { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--lijn); }
+.ritkeuze > p { margin: .5rem 0 .2rem; }
+.ritkeuze .knoppen { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: .4rem; margin-top: 0; }
+.ritkeuze .keuze { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; width: 100%; max-width: none; min-height: 52px; padding: .35rem .2rem; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.ritkeuze .keuze[aria-pressed="true"] { font-weight: 600; }
+.ritkeuze .icoon { width: 1.5rem; height: 1.5rem; margin: 0; }
+.gewoonte { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-top: .6rem; }
+.gewoonte p { margin: 0; }
+.gezinslid .gewoonte button, .gezinslid > p button { width: auto; margin: 0; min-height: 44px; }
+.afspraken { display: flex; flex-direction: column; gap: .2rem; }
+.ritten { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; }
+.rit, .ritwijze { display: inline-flex; align-items: center; gap: .25rem; }
 .autos { list-style: none; margin: .5rem 0; padding: 0; }
 .autos li { border-left: 3px solid var(--lijn); padding: .2rem 0 .4rem .6rem; margin: .5rem 0; }
 /* De ploegen van volgend seizoen (0.93.0). */

@@ -1,5 +1,5 @@
 // Wie blijft er volgend seizoen (S77, 0.99.0)? Bij de ploegen van volgend seizoen: de aantallen,
-// en voor de clubbeheerder de vraag zelf. Wat een lid ziet, staat in blijven.js.
+// en voor de Club Admin de vraag zelf. Wat een lid ziet, staat in blijven.js.
 
 import { api } from '../api.js';
 import { dagTitel } from '../kaart.js';

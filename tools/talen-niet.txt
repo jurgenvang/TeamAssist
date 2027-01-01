@@ -491,7 +491,7 @@ inschrijven kan niet langer dan tot de dag zelf
 de laatste dag om in te schrijven is al voorbij
 zoek op naam
 Ploegen voor volgend seizoen
-Spelers en ouders zien hier niets van tot de clubbeheerder een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.
+Spelers en ouders zien hier niets van tot de Club Admin een ploeg bekendmaakt. Dan ziet elk zijn eigen ploeg, en krijgt een bericht.
 Alles bekendmaken
 Ploegen van dit seizoen overnemen
 Ploeg toevoegen
@@ -559,3 +559,5 @@ Youth Official Plus
 NL
 metGezin
 de datum is weg bij de bond
+zelf ingevuld: lid bij een andere club
+zelf gewist: lid bij een andere club

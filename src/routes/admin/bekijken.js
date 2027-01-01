@@ -116,6 +116,8 @@ export async function teamLeden(ctx) {
   return json({
     ploeg,
     toont_persoonsgegevens: magPersoonsgegevens,
+    // Een beheerder werkt met de volledige ledenlijst; een coach met wie nog geen ploeg heeft (S115).
+    mag_toevoegen: nu === 1 && rechten.mag('team.spelers.toevoegen', guid) && !rechten.mag('leden.beheren'),
     spelers: (spelers.results ?? []).map(metNummers),
     staf: (staf.results ?? []).map((r) => ({
       ...metNummers(r),

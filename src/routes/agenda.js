@@ -30,6 +30,7 @@ import { ploegVolgendSeizoen } from './admin/indeling.js';
 import { blijfOpOverzicht } from './blijven.js';
 import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
 import { vervoerKort, vervoerVoor } from './vervoer.js';
+import { trainingVervoer } from '../lib/gezinsvervoer.js';
 import { notasBij } from './admin/nota.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
 
@@ -240,7 +241,7 @@ export async function agenda(ctx) {
  *
  * @param {boolean} [o.bondVoorAgenda]  aanduidingen van de bond enkel voor wie ze in zijn agendalink wil
  */
-export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAgenda = false } = {}) {
+export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, { bondVoorAgenda = false } = {}) {
   const vandaag = brusselDatum();
   // Wat bij een module hoort die uit staat, komt niet in de lijst (0.84.0). De
   // wedstrijden zelf wel, maar zonder vraag of je komt.
@@ -274,7 +275,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
   const trainingen = (
     !metPloeg ? geen : await db
       .prepare(
-        `SELECT t.id, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
+        `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
                 tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
                 a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden,
                 tm.opgave_toegelaten_training AS opgave_toegelaten, tm.opgave_termijn_training_uren AS opgave_termijn_uren
@@ -377,7 +378,11 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
 
   const activiteiten = !metPloeg ? [] : await activiteitenVan(db, ids, seizoen.code, vandaag);
   // Vervoer (S3): enkel waar het nog om iets gaat. Thuis enkel binnen het gezin (S100).
-  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(gaatDoor).map((w) => w.id))], ids);
+  const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(gaatDoor).map((w) => w.id))], ids, { metGezin: !als });
+
+  // Hoe iemand naar de training gaat en terugkomt (S114): enkel voor het gezin zelf, dus niet voor wie
+  // aangemeld is als een ander of meekijkt (`als`).
+  const naarTraining = !metPloeg || als ? () => null : await trainingVervoer(db, trainingen.filter(gaatDoor), ids, persoon.id);
 
   const bond = !metOfficials ? [] : await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 
@@ -388,6 +393,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
       datum: r.datum, uur: r.begin, einde: r.einde, ploeg: ploegNaam(r), locatie: r.zaal ?? r.locatie_tekst ?? null,
       acc: r.acc ?? null, status: r.status, ...wijziging(r), opgave_status: r.opgave_status ?? null, opgave_reden: r.opgave_reden ?? null,
       uitgesloten: r.uitgesloten === 1, uitgesloten_reden: r.uitgesloten_reden ?? null, ...antwoord(r),
+      vervoer: naarTraining(r, r.persoon_id, gaatDoor(r) && r.uitgesloten !== 1 && r.opgave_status !== 'afwezig'),
     })),
     ...wedstrijden.map((r) => ({
       soort: 'wedstrijd', sleutel: `wedstrijd-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),

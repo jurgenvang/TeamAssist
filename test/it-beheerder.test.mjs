@@ -176,7 +176,7 @@ test('de rol geven: enkel aan wie een adres heeft, en een volledige backup blijf
 });
 
 test('de welkomstmail zegt een IT-beheerder waar hij moet zijn', () => {
-  assert.match(watJeDoet({ itadm: 1 }).join(' '), /Als IT-beheerder: in het tabblad "Beheer"/);
+  assert.match(watJeDoet({ itadm: 1 }).join(' '), /Als IT Admin: in het tabblad "Beheer"/);
 });
 
 test('de backup met persoonsgegevens blijft op het scherm bij wie de clubbackup niet meer heeft', () => {

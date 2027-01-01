@@ -128,7 +128,7 @@ test('elke hoedanigheid heeft haar alinea, en een beheerder krijgt er geen dubbe
   assert.deepEqual(k.ouder, ['Als ouder', 'Als ouder van een official']);
   assert.deepEqual(k.pv, ['Als ploegverantwoordelijke', 'Voor de vergoedingen']);
   // Coach en ploegverantwoordelijke tegelijk: één alinea over de ploeg.
-  assert.deepEqual(k.coach, ['Als coach of coördinator', 'Als beheerder van de officials']);
+  assert.deepEqual(k.coach, ['Als coach of coördinator', 'Als Youth Official Admin']);
   assert.deepEqual(k.baas, ['Als beheerder']);
   assert.deepEqual(k.kind, ['Als speler', 'Als official']);
   // Een kind dat niet meer actief is, maakt van iemand geen ouder meer.
