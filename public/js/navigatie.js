@@ -84,6 +84,23 @@ export const TABBLADEN = [
   { id: 'planning', groep: 'beheer', deel: 'Instellen', naam: 'Trainingen plannen', recht: 'trainingen.plannen' },
 ];
 
+// De delen van Beheer, in de volgorde van de keuzelijst.
+const DELEN = ['Elke dag', 'Leden', 'Geld', 'Instellen'];
+
+/**
+ * Wie alle ploegen mag openen, vindt ze bij Beheer: zo staat al het werk voor de club samen
+ * (Jurgen, 1 januari 2027, S106). Een coach houdt Ploegen als eigen tabblad: dat is zijn
+ * dagelijks werk, en hij heeft verder geen Beheer.
+ */
+function bijBeheer(tabs, rechten) {
+  const clubbreed = (t) => t.groep === 'ploegen' && [].concat(t.recht).some((r) => rechten?.[r] === '*');
+  const verhuisd = tabs.filter(clubbreed).map((t) => ({ ...t, groep: 'beheer', deel: 'Leden' }));
+  const rest = tabs.filter((t) => !clubbreed(t));
+  if (!verhuisd.length) return rest;
+  const plek = rest.findIndex((t) => t.groep === 'beheer' && DELEN.indexOf(t.deel) >= DELEN.indexOf('Leden'));
+  return plek < 0 ? [...rest, ...verhuisd] : [...rest.slice(0, plek), ...verhuisd, ...rest.slice(plek)];
+}
+
 /**
  * @param {object} rechten   uit /api/mij
  * @param {{ouderVanOfficial?: boolean}} [extra]  een ouder van een official
@@ -93,7 +110,7 @@ export function zichtbareTabbladen(rechten, { ouderVanOfficial = false, modulesU
   // Een lijst van rechten betekent: één ervan volstaat.
   const heeft = (recht) => [].concat(recht).some((r) => Object.hasOwn(rechten ?? {}, r));
   // Een tabblad zonder recht zegt zelf bij welke module het hoort (0.84.0).
-  return TABBLADEN.filter((t) => !modulesUit.includes(t.module)).filter((t) => !t.recht || heeft(t.recht) || (t.ouder && ouderVanOfficial));
+  return bijBeheer(TABBLADEN.filter((t) => !modulesUit.includes(t.module)).filter((t) => !t.recht || heeft(t.recht) || (t.ouder && ouderVanOfficial)), rechten);
 }
 
 /**
@@ -168,7 +185,7 @@ export function bouwNavigatie(rechten, bijWissel, extra) {
     huidig = id;
     // Voor wat maar op één tabblad hoort: belangrijk nieuws staat enkel op Overzicht (S47).
     document.body.dataset.tab = id;
-    const groep = TABBLADEN.find((t) => t.id === id).groep;
+    const groep = (tabs.find((t) => t.id === id) ?? TABBLADEN.find((t) => t.id === id)).groep;
     laatst.set(groep, id);
     // De breedte op een computer hangt aan de groep, niet aan het scherm: anders springt alles (S73).
     document.body.dataset.groep = groep;

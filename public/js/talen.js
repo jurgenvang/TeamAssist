@@ -2147,4 +2147,7 @@ Gaat toch door: {}|A quand même lieu : {}|Going ahead after all: {}
 staat niet meer op de kalender|n'est plus au calendrier|is no longer on the calendar
 is uitgesteld, nieuwe datum nog niet gekend|est reporté, nouvelle date pas encore connue|has been postponed, new date not known yet
 gaat niet door, er is forfait gegeven|n'a pas lieu, forfait|is cancelled because of a forfeit
+Niets te beantwoorden als youth official|Rien à répondre comme youth official|Nothing to answer as a youth official
+Niets te beantwoorden voor {} als youth official|Rien à répondre pour {} comme youth official|Nothing to answer for {} as a youth official
+Niets te beantwoorden als youth official — {}|Rien à répondre comme youth official — {}|Nothing to answer as a youth official — {}
 `;

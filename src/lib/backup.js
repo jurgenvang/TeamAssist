@@ -63,7 +63,7 @@ export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaa
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
   'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'mail_dienst', 'bond_account', 'opkuis_vorig_seizoen', 'vertrekplaats', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
-  'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen', 'modules_uit', 'website_kalender', 'eigen_documenten', 'standaardtaal',
+  'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen', 'modules_uit', 'website_kalender', 'eigen_documenten', 'standaardtaal', 'lidkaart_tonen',
 ];
 
 // Deze keren enkel terug als ze ontbreken. Anders zet een oude backup ongemerkt

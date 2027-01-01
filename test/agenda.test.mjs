@@ -11,6 +11,7 @@ import { rechtenVoor } from '../src/lib/rechten-db.js';
 import { agenda, markeerBotsingen, grensDatum } from '../src/routes/agenda.js';
 import { officialsWedstrijden, aantalTeBeantwoorden } from '../src/officials/routes.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
+import { fluitTeller } from '../public/js/schermen/agenda.js';
 import { sectieVoor, grensMaand } from '../public/js/officials-hulp.js';
 
 const seizoen = { code: '2026-27', naam: '2026-2027' };
@@ -146,6 +147,15 @@ test('nog te beantwoorden: per official van het gezin, met diens eigen rechten',
   // er nog bij hoort.
   const ver = dag(90) < grensDatum(brusselDatum()) ? 1 : 0;
   assert.deepEqual(r.te_beantwoorden, [{ id: 'max', naam: 'Max Kind', ik: false, kort: 'Max', aantal: 1 + ver }]);
+});
+
+test('een official vindt altijd de weg naar Aanduidingen, ook als er niets te beantwoorden valt (S107)', async () => {
+  const db = zetKlaar();
+  db._sqlite.exec(`UPDATE officials_wedstrijd SET scope = 0`);
+  assert.deepEqual((await haal(db, 'ouder')).te_beantwoorden.map((o) => [o.id, o.aantal]), [['max', 0]], 'enkel wie official is');
+  assert.match(fluitTeller({ id: 'max', ik: false, kort: 'Max<', naam: 'Max Kind', aantal: 0 }), /klaar[\s\S]*Max&lt; als youth official[\s\S]*data-naar-aanduidingen="max"/);
+  assert.match(fluitTeller({ id: 'ik', ik: true, naam: 'Ik', aantal: 0 }), /Niets te beantwoorden als youth official[\s\S]*data-naar-aanduidingen=""/);
+  assert.match(fluitTeller({ id: 'ik', ik: true, naam: 'Ik', aantal: 3 }), /open"><b>3<\/b>[\s\S]*kan je\?/);
 });
 
 test('nog te beantwoorden telt precies wat Aanduidingen als open toont, vóór de grens', async () => {

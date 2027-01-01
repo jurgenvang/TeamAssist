@@ -20,7 +20,7 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.103.0-f32cb64d';
+const SET = 'toestel-0.103.0-35fb8b9c';
 const BESTANDEN = {
  "/": "b4e85719037b671d",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
@@ -46,7 +46,7 @@ const BESTANDEN = {
  "/js/iconen.js": "102facb81f53d8c2",
  "/js/kaart.js": "c1772cd75b7d8f44",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
- "/js/navigatie.js": "a8413ad1e46d9d08",
+ "/js/navigatie.js": "75e5686f56586e53",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
  "/js/offline.js": "c88ecfbd24df1865",
  "/js/paneel.js": "8fa51edd5a22bfef",
@@ -65,7 +65,7 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "112b4157d4f540e7",
  "/js/schermen/afwezig.js": "3c5596c877b13238",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "61ce6f173944a7b6",
+ "/js/schermen/agenda.js": "131f6df8cc0fa3ca",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "494fb8f0fe6d24aa",
  "/js/schermen/backup.js": "2858427b745c18b6",
@@ -144,7 +144,7 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "12cfcdbcadffafa3",
- "/js/talen.js": "e0a18568cd3c2c73",
+ "/js/talen.js": "0d8dec8df04e47d7",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",

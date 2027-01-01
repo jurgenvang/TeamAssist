@@ -32,6 +32,8 @@ export const INSTELBAAR = {
     soort: 'keuze', groep: 'Club', naam: 'Standaardtaal', standaard: 'nl', keuzes: ['nl', 'fr', 'en'], namen: ['Nederlands', 'Frans', 'Engels'],
     uitleg: 'Voor het aanmeldscherm, voor wie er nieuw bij komt en voor wie zich nog nooit aanmeldde. Wie de app al gebruikt, houdt zijn eigen taal. Voor één persoon kies je de taal op de fiche.',
   },
+  // Standaard uit (Jurgen, 1 januari 2027, S105).
+  lidkaart_tonen: { soort: 'vlag', groep: 'Club', naam: 'Mijn lidkaart in het menu', uitleg: 'Een kaart met naam, ploeg en lidnummer, voor wie speelt en voor de ouders. Enkel nodig als een zaal of de club ernaar vraagt.' },
   // Vanaf hier telt de rijtijd naar een uitwedstrijd (0.82.0, src/lib/reistijd.js).
   vertrekplaats: {
     soort: 'tekst', groep: 'Club', naam: 'Vertrekplaats voor een uitwedstrijd',

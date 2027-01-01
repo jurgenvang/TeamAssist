@@ -161,6 +161,7 @@ test('een instelling met een adres wordt nagekeken', async () => {
 
 test('de lidkaart verdwijnt als de bond je uit de ploeg haalt', async () => {
   const z = zetKlaar();
+  z.db._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('lidkaart_tonen', '1')`);
   const stand = async () => [(await z.doe('kind', '/api/mij/lidkaart')).body.kaarten.length, (await z.doe('kind', '/api/mij')).body.lidkaart];
   assert.deepEqual(await stand(), [1, true]);
   z.db._sqlite.exec(`UPDATE team_spelers SET bij_bond = 0`);

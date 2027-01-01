@@ -450,7 +450,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen }, { bondVoorAge
     if (!r.mag('officials.opgeven')) continue;
     isOfficial = true;
     const aantal = await aantalTeBeantwoorden(db, seizoen.code, p.id, r.mag('officials.vanaf_u14'), grens);
-    if (aantal) teBeantwoorden.push({ ...p, aantal });
+    // Ook bij nul: anders weet een official niet waar hij moet zijn (Jurgen, 1 januari 2027, S107).
+    teBeantwoorden.push({ ...p, aantal });
   }
 
   // Wie speelt noch fluit noch een taak heeft (bv. enkel ADMIN), krijgt geen

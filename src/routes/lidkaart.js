@@ -26,8 +26,9 @@ export async function lidkaart({ db, persoon, seizoen }) {
   return json({ club: await instellingLezen(db, 'clubnaam', ''), seizoen: seizoen.naam, kaarten: [...kaarten.values()] });
 }
 
-/** Staat de lidkaart in het menu? */
+/** Staat de lidkaart in het menu? Enkel als de club ze aanzette (S105, 0.103.0). */
 export async function heeftLidkaart(db, persoonId, seizoen) {
+  if ((await instellingLezen(db, 'lidkaart_tonen', '0')) !== '1') return false;
   return Boolean(await db.prepare(
     `SELECT 1 AS ja FROM team_spelers ts WHERE seizoen = ?2 AND ${IN_DE_PLOEG} AND (persoon_id = ?1 OR persoon_id IN (SELECT kind_id FROM ouder_kind WHERE ouder_id = ?1)) LIMIT 1`
   ).bind(persoonId, seizoen).first());

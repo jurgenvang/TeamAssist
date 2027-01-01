@@ -142,6 +142,15 @@ export function openstaand(agenda, wie, grens = grensMaand()) {
 }
 
 /** Hetzelfde voor wat er nu op het scherm staat: enkel wat je ziet, beantwoord je samen. */
+/** De weg naar Aanduidingen voor een official, ook als er niets te beantwoorden valt (S107). */
+export function fluitTeller(o) {
+  const naar = `<button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button>`;
+  if (!o.aantal) return `<p class="teller klaar"><b>✓</b> <span>${o.ik ? 'Niets te beantwoorden als youth official' : `Niets te beantwoorden voor ${veilig(wieTekst(o))} als youth official`} — ${naar}</span></p>`;
+  return `<p class="teller open"><b>${o.aantal}</b>
+    <span>te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
+    ${naar}</span></p>`;
+}
+
 const teAntwoorden = () => openstaand(staat.gegevens.agenda.filter(vanSoort(staat.soort)), staat.wie);
 
 function teken() {
@@ -167,9 +176,7 @@ function teken() {
   const tellers = [];
   // 'Alles is beantwoord' geldt voor alles, dus niet terwijl een soort gekozen is.
   tellers.push(wachtendHtml(open, { vraagt: !staat.soort && mijne.some((it) => isVraag(it) && it.datum.slice(0, 7) < grensMaand()), samen: staat.samen, metNaam: gezin && !wie }));
-  tellers.push(...teBeantwoorden.filter((o) => van(o.id) && (!staat.soort || staat.soort === 'fluiten')).map((o) => `<p class="teller open"><b>${o.aantal}</b>
-    <span>te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —
-    <button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button></span></p>`));
+  tellers.push(...teBeantwoorden.filter((o) => van(o.id) && (!staat.soort || staat.soort === 'fluiten')).map(fluitTeller));
   if (tellers.some(Boolean)) delen.push(`<div class="tellers">${tellers.join('')}</div>`);
 
   if (staat.weergave !== 'lijst') {

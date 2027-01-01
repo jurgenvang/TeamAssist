@@ -516,6 +516,8 @@ test('de lidkaart: van jezelf en je kinderen, enkel van dit seizoen', async () =
   const { db, ctx } = zetKlaar();
   const kaart = async (id) => (await lidkaart(ctx(id))).json();
   assert.deepEqual(await kaart('ouder'), { club: 'De Club', seizoen: '2026-2027', kaarten: [{ naam: 'Kim K', lid_nr: '123', ploegen: ['Club U14', 'U12'] }] });
+  assert.equal(await heeftLidkaart(db, 'ouder', 'S'), false, 'standaard staat ze niet in het menu (S105)');
+  db._sqlite.exec(`INSERT INTO instellingen (sleutel, waarde) VALUES ('lidkaart_tonen', '1')`);
   for (const [id, ja] of [['kind', true], ['ouder', true], ['vreemd', false], ['oud', false]]) {
     assert.equal(await heeftLidkaart(db, id, 'S'), ja, id);
     assert.equal((await kaart(id)).kaarten.length, ja ? 1 : 0, id);

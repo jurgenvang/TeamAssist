@@ -29,10 +29,19 @@ Hersteld: een wedstrijd die even van de kalender was en onveranderd terugkwam, b
 - De begeleiding ziet zo'n kind niet meer bij *Nog geen vervoer*. Wie brengt, ziet ze niet.
 - Er vertrekt geen bericht.
 
+## Ploegen bij Beheer
+- Wie de club beheert, vindt *Ploegen* en *Volgend seizoen* nu bij **Beheer**, onder *Leden*. Een coach, coördinator of ploegverantwoordelijke houdt *Ploegen* als eigen tabblad.
+
+## Youth officials
+- In *Mijn agenda* staat voor een official altijd een weg **naar Aanduidingen**, ook als er niets te beantwoorden valt. Daar geef je je beschikbaarheid op, ook voor je kind.
+
 ## Klein
+- *Mijn lidkaart* staat standaard niet meer in het menu. Aanzetten: *Beheer*, *Configuratie*, *Instellingen*, *Mijn lidkaart in het menu*.
 - In het Frans en het Engels staat ook *vertrekt om* bij een auto nu vertaald.
 
 Tests bij een wedstrijd die niet doorgaat: gezien dat ze falen als een storing bij de bond voor afgelaste wedstrijden zou zorgen, als iets voorbij is en toch gemeld wordt, als hetzelfde twee keer gemeld wordt, als een forfait bij de verkeerde ploeg staat, als een forfait op verplaatsing niet op het scherm komt, als een beloofde nieuwe datum in een stille periode verzwegen wordt, als een wedstrijd onder een nieuwe code op hetzelfde moment toch een bericht geeft, als een official bij forfait twee berichten krijgt, en als een teruggekeerde wedstrijd verborgen blijft.
+
+Tests bij de tabbladen, de official en de lidkaart: gezien dat ze falen als een coach zijn tabblad verliest, als de delen van Beheer door elkaar staan, als het verkeerde tabblad oplicht, als iemand zonder die rol de weg naar Aanduidingen krijgt of een official ze mist, en als de lidkaart vanzelf aan staat.
 
 Tests bij de agenda: gezien dat ze falen als een ploegverantwoordelijke de knop krijgt, als ze blijft staan bij een training die al begonnen is, en als ze ontbreekt bij een training van je eigen kind.
 
