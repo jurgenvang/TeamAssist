@@ -344,6 +344,18 @@ test('aanduiden: wie nee zei of al ergens staat, enkel met bevestiging; volzet i
   });
 });
 
+test('een aanduiding intrekken: de official hoort het, één keer, ook in Mijn berichten', async () => {
+  const db = zetKlaar();
+  const { w1 } = await metWedstrijden(db);
+  await metFetch(async () => { await aanduiden(await ctx(db, 'beheer', { wedstrijd_id: w1, persoon_id: 'yo' })); });
+  const weg = async () => metFetch(async () => { await vrijgeven(await ctx(db, 'beheer', { wedstrijd_id: w1, persoon_id: 'yo' })); });
+  const mails = await weg();
+  assert.deepEqual(mails.map((m) => m.to), ['yo@x.be']);
+  assert.match(mails[0].subject, /^Aanduiding vervallen: /);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM berichten WHERE persoon_id = 'yo' AND soort = 'vrijgave'`).get().n, 1);
+  assert.equal((await weg()).length, 0, 'een tweede klik stuurt niets meer');
+});
+
 test('aanduiden en vrijgeven op een voorbije wedstrijd: geen bericht, wel in het logboek', async () => {
   const db = zetKlaar();
   const { w1 } = await metWedstrijden(db);

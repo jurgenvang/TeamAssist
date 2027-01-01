@@ -232,6 +232,7 @@ test('één nee, en het blijft aan', async () => {
     await meelezenAntwoord(ctx(db, 'papa', { kind_id: 'max', ja: false }));
   });
   assert.equal(aan(db, 'max'), true);
+  assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM berichten WHERE persoon_id = 'max' AND onderwerp LIKE '%nog altijd ook naar je ouders'`).get().n, 1, 'wie het vroeg, hoort het antwoord');
   assert.equal(db._sqlite.prepare(`SELECT count(*) AS n FROM ouder_toestemming`).get().n, 0);
 });
 
