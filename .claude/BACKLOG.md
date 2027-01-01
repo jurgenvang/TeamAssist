@@ -121,6 +121,10 @@ Gevraagd door Jurgen: "Als er manueel een e-mailadres wordt toegevoegd zou er oo
 - Techniek: `aanmeldcodes` herbruiken met een eigen doel en enkel de hash van de link (de CHECK op `doel` laat dat nu niet toe, dus een eigen tabel is eenvoudiger), een rem per adres, en meetellen in de daggrens van de mails. Met SQL.
 - Te beslissen: (1) gaan berichten al naar een adres dat niet bevestigd is? Voorstel: ja voor gewone berichten, zodat niemand iets mist, maar geen persoonsgegevens van een kind; (2) de mensen die er al in staan: wie zich ooit aanmeldde, geldt als bevestigd.
 
+### S108 Rechts in de kopbalk: lidnummer, of iets zinvols — voorstel, 1 januari 2027
+Gevraagd door Jurgen: het lidnummer tonen, en voor wie er geen heeft iets anders op die plaats. Nu staat het lidnummer er op een computer; op een telefoon enkel in het menu.
+Voorstel: ook op een telefoon, als derde regel onder de functie. Zonder lidnummer: een ouder ziet zijn kinderen (*Lotte +1*), wie begeleidt zijn ploegen (*U14 A +2*), en anders het seizoen. Nooit *geen lidnummer*: dat leest als een fout. Zonder SQL.
+
 ### Gebouwd in 0.103.0 (S100 tot S103, S105 tot S107) — 1 januari 2027
 **S101 Wat niet doorgaat.** Jurgen: "In het geval van een forfait, geannuleerde, verplaatste wedstrijd moet er zeker een bericht zijn. Is dat het geval?" Het antwoord was neen: enkel bij een verplaatsing. Een forfait hoorde
 enkel een aangeduide official, en van een wedstrijd die de bond schrapte of waarvan hij de datum weghaalde, hoorde niemand iets. Nu krijgen spelers, ouders, begeleiding en wie een taak heeft bericht, en wie de ploeg volgt in *Club*.
