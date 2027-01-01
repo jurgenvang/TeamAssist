@@ -434,3 +434,6 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   bericht als …' eerst de lijst van gevallen maken, en per geval de plaats zoeken die verstuurt.
 - **Wat weg gaat, moet ook kunnen terugkomen (0.103.0).** `bij_bond = 0` werd enkel teruggezet als er ook iets wijzigde. Kwam een wedstrijd onveranderd terug, dan bleef ze verborgen.
 - **`db.batch()` geeft in de tests geen rijen terug**, bij D1 wel (`test/d1.mjs` voert enkel uit). Lees je iets, gebruik dan `Promise.all` met `.all()` (0.103.0).
+
+## Een proef die nu en dan omvalt, heeft een oorzaak (0.103.0)
+`schil (chromium)` mislukte drie keer op GitHub, telkens met dezelfde regel: `waiting installed`, en `schil-0.98.2-x` naast de juiste kopie. Opnieuw laten lopen hielp, dus bleef het staan. Chrome laat een nieuwe service worker wachten zolang de vorige nog werk heeft, ook met `skipWaiting`. De app werkt dan gewoon; enkel de proef eiste te veel. Leg de uitvoer van een tweede mislukking naast de eerste voor je ze opnieuw start.

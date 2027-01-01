@@ -76,6 +76,11 @@ const open = async (grens = 8000) => {
 const versie = (q) => q.$eval('meta[name="versie"]', (m) => m.content);
 const vanToestel = (q) => q.$eval('script[type="module"]', (s) => s.src.includes('/bewaard/'));
 const sets = (q) => q.evaluate(async () => { const uit = []; for (const n of await caches.keys()) if (/schil|toestel/.test(n) && await (await caches.open(n)).match('/')) uit.push(n); return uit; });
+// Chrome laat een nieuwe sw.js soms tot vijf minuten wachten tot de vorige niets meer te doen heeft,
+// ook met skipWaiting. De kopie is dan al nieuw, enkel wat 0.98.2 achterliet staat er nog. Dat is pas
+// een fout als de nieuwe overnam (0.103.0: zo viel deze proef op GitHub nu en dan om).
+const kopieen = async (q) => { const alle = await sets(q); const wacht = await q.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)); return (wacht ? alle.filter((n) => n.startsWith('toestel-')) : alle).join(); };
+const wachtOpKopie = async (q, naam, grens = 15000) => { for (const eind = Date.now() + grens; Date.now() < eind; await q.waitForTimeout(200)) if ((await kopieen(q)) === naam) return true; return false; };
 const wachtOpSet = async (q, naam, grens = 15000) => { for (const eind = Date.now() + grens; Date.now() < eind; await q.waitForTimeout(200)) if ((await sets(q)).join() === naam) return true; return false; };
 const klaarMetSw = (q) => q.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((k) => setTimeout(() => k(false), 15000))]));
 // Waarom komt er geen nieuwe kopie? Welke sw.js is er, en in welke stand (0.99.0).
@@ -116,7 +121,7 @@ try {
     nieuweVersie(v); o = await open(); await o.p.waitForTimeout(1500);
     zeg(o.klaar !== null && (await versie(o.p)) === v && !(await vanToestel(o.p)), `een nieuwe versie is er bij de eerste start (${v}: ${o.klaar} ms)`);
     zeg(await o.p.isHidden('#versiebalk'), 'en de balk biedt ze niet nog eens aan');
-    const vernieuwd = await wachtOpSet(o.p, bewaart ? `toestel-${v}` : '');
+    const vernieuwd = await wachtOpKopie(o.p, bewaart ? `toestel-${v}` : '');
     if (!vernieuwd) verslag.push(await standSw(o.p));
     zeg(vernieuwd, bewaart ? 'daarna is de kopie ook die versie, en de vorige is weg' : 'er blijft geen kopie van vroeger');
     await o.p.close();
@@ -134,7 +139,7 @@ try {
 
     // Niet volledig, zoals de eerste minuut na een push: de vorige kopie blijft.
     nieuweVersie('9.0.2', { stuk: true }); o = await open(); await o.p.waitForTimeout(7500);
-    zeg((await versie(o.p)) === '9.0.2' && (await sets(o.p)).join() === 'toestel-9.0.1', 'raakt een kopie niet volledig binnen, dan blijft de vorige');
+    zeg((await versie(o.p)) === '9.0.2' && (await kopieen(o.p)) === 'toestel-9.0.1', 'raakt een kopie niet volledig binnen, dan blijft de vorige');
     await o.p.close();
     hangt = true; o = await open(15000);
     zeg(o.ok && (await versie(o.p)) === '9.0.1' && await vanToestel(o.p), 'en die opent dan zonder antwoord van het net');
