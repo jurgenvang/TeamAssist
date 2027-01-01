@@ -180,10 +180,19 @@ const HOOGSTENS = 20000;
 
 const hex = (buffer) => [...new Uint8Array(buffer)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 
+/**
+ * Cloudflare zet soms een eigen script vlak voor </body> (JavaScript Detections, 1 januari 2027), en
+ * dan klopt het controlegetal van de pagina nooit meer. Haal precies dat script eruit: wat overblijft,
+ * moet nog altijd tot op de letter onze pagina zijn.
+ */
+const zonderCloudflare = (buffer) => new TextEncoder().encode(new TextDecoder('utf-8', { ignoreBOM: true }).decode(buffer)
+  .replace(/<script>(?:(?!<\/script>)[^])*\/cdn-cgi\/challenge-platform\/(?:(?!<\/script>)[^])*<\/script>/, '')).buffer;
+
 async function haal(pad) {
   const r = await fetch(pad, { cache: 'no-cache', ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(HOOGSTENS) } : {}) });
   if (!r.ok) throw new Error(`${pad}: ${r.status}`);
-  const inhoud = await r.arrayBuffer();
+  const ruw = await r.arrayBuffer();
+  const inhoud = pad === '/' ? zonderCloudflare(ruw) : ruw;
   // Vlak na een nieuwe versie geeft het net soms nog een oud bestand.
   if (hex(await crypto.subtle.digest('SHA-256', inhoud)) !== BESTANDEN[pad]) throw new Error(`${pad}: andere versie`);
   const koppen = new Headers(r.headers);

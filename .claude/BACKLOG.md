@@ -46,7 +46,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 **Bij Cloudflare**
 - Jurgen zette op 1 januari 2027 *Bot fight mode*, *AI Labyrinth* en *Email Address Obfuscation* uit. Het script van Cloudflare (*JavaScript Detections*) staat daarna nog in elke pagina: het heeft een eigen schakelaar (`enable_js`), die
   op het gratis plan mee aangaat en niet vanzelf weer uit. Te zien bij *Security*, *Settings*, *Bot traffic*, of enkel via hun API (`/zones/<id>/bot_management`). Gevolg: de app werkt, maar een toestel bewaart geen nieuwe kopie voor zonder internet.
-- Voorstel, nog niet beslist: `sw.js` haalt precies dat script uit `/` voor het controlegetal berekend wordt. Niet met `cache-control: no-transform`: dan comprimeert Cloudflare de pagina niet meer (116 kB in plaats van 26 kB).
+- In de app opgelost met S113 (komt in de volgende versie). Aan de kant van Cloudflare is niets meer te doen.
 
 **Nakijken op een echt toestel**
 - iPhone: Face ID instellen en ermee aanmelden, het cijfer op het icoon, de knop *delen*, het icoon op het beginscherm, en of de app nog blijft
@@ -102,6 +102,12 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Mee te nemen bij de verhuis**: opnieuw aanmelden, beginscherm, meldingen, Face ID en agendalink; en wie het oude adres gebruikt: de webhook van Resend, een dienst die `/api/gezond` opvraagt, wie de externe API leest.
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
+
+### S113 Een script van Cloudflare in de pagina — gebouwd 1 januari 2027, voor de volgende versie
+Jurgen zette functies aan bij Cloudflare, en sindsdien staat hun script in elke pagina. Het controlegetal van `/` klopte niet meer, dus een toestel bewaarde geen nieuwe kopie voor zonder internet. Jurgen: "Los het op in de app". Zonder SQL.
+- `sw.js` haalt een script met `/cdn-cgi/challenge-platform/` uit de pagina voor het controlegetal berekend wordt, en bewaart de pagina zonder dat script. Wat overblijft moet nog altijd letterlijk onze pagina zijn: iets anders erin, en er komt geen kopie.
+- Niet met `cache-control: no-transform`: dan comprimeert Cloudflare de pagina niet meer (116 kB in plaats van 26 kB).
+- De browserproef `tools/nazicht-schil.mjs` zet zo'n script nu altijd in de pagina.
 
 ### S112 Mijn club: vier weken, en de tweede ronde van de jeugd — 1 januari 2027, in 0.104.0
 Gevraagd door Jurgen: "Bij mijn club mag je vier weken tonen ipv nu één." En: "ik zie ook nog altijd de rangschikking van de eerste ronde. Bij de jeugd zijn er twee rondes en wordt er heringedeeld. Beide zouden getoond moeten worden in de volgorde vanop

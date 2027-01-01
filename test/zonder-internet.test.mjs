@@ -400,6 +400,22 @@ test('de service worker: een kopie telt pas als ze volledig is, en tot dan blijf
   await assert.rejects(leeg.haal('https://x/', start), /weg/);
 });
 
+// Zoals Cloudflare het live in de pagina zette, ingekort.
+const VAN_CLOUDFLARE = `<script>(function(){function c(){d.innerHTML="window.__CF$cv$params={r:'a730',t:'MTc5'};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a730';"}})();</script>`;
+test('de service worker: een script van Cloudflare in de pagina houdt de kopie niet tegen, iets anders wel (0.105.0)', async () => {
+  const met = (voor) => async (v) => (v === '/' ? new Response((await (await echt(v)).text()).replace('</body>', () => `${voor}</body>`)) : echt(v));
+  const w = werker({ net: met(VAN_CLOUDFLARE) });
+  await w.doe('message', { data: { type: 'vul' } });
+  const pagina = await w.sets.get(SETNAAM).get('/').text();
+  assert.ok(pagina.includes('<title>TeamAssist') && !pagina.includes('cdn-cgi'), 'de kopie is de pagina zoals wij ze maakten');
+  // Een ander script, of iets dat er enkel op lijkt: dan is het onze pagina niet.
+  for (const vreemd of ['<script>slecht()</script>', `<script>slecht()</script>${VAN_CLOUDFLARE}`, `${VAN_CLOUDFLARE}<p>x</p>`]) {
+    const ander = werker({ net: met(vreemd) });
+    await ander.doe('message', { data: { type: 'vul' } });
+    assert.equal(ander.sets.get(SETNAAM)?.size ?? 0, 0, vreemd.slice(0, 40));
+  }
+});
+
 // In een echte browser, met een service worker die vastzit: tools/nazicht-vast.mjs.
 test('de service worker houdt nooit een verzoek tegen: een eigen weg, of helemaal niet luisteren (0.98.3)', async () => {
   const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';

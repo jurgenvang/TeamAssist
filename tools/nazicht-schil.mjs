@@ -43,6 +43,9 @@ let swHangt = false;
 const hangend = [];
 // Een toestel geeft na een tijd op. Tot dan houdt WebKit elke volgende vraag naar een nieuwe versie tegen.
 const laatLos = () => { hangt = false; for (const s of hangend.splice(0)) s.destroy(); };
+// Cloudflare zet live een eigen script in de pagina, telkens met een ander nummer. Ook dan moet de kopie lukken (S113).
+let straal = 0;
+const metCloudflare = (html) => html.replace('</body>', () => `<script>(function(){window.__CF$cv$params={r:'${++straal}'};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=${straal}';})();</script></body>`);
 const server = createServer((q, r) => {
   if (swHangt && q.url === '/sw.js') return hangend.push(q.socket);
   if (weg) return q.socket.destroy();
@@ -54,7 +57,7 @@ const server = createServer((q, r) => {
   if (pad.startsWith('/api/')) return r.writeHead(401, { 'content-type': SOORT['.json'] }).end('{"fout":"x"}');
   try {
     const bestand = pad === '/' ? '/index.html' : pad;
-    r.writeHead(200, { 'content-type': SOORT[extname(bestand)] ?? 'text/plain', 'cache-control': 'public, max-age=0, must-revalidate' }).end(readFileSync(join(map, bestand)));
+    r.writeHead(200, { 'content-type': SOORT[extname(bestand)] ?? 'text/plain', 'cache-control': 'public, max-age=0, must-revalidate' }).end(pad === '/' ? metCloudflare(readFileSync(join(map, bestand), 'utf8')) : readFileSync(join(map, bestand)));
   } catch { r.writeHead(404).end(); }
 });
 await new Promise((k) => server.listen(0, k));
