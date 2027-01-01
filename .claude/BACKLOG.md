@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.104.0** (op `main` sinds 1 januari 2027)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.105.0** (op `main` sinds 1 januari 2027)
 
 ---
 
@@ -21,11 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.104.0 is uitgevoerd. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.105.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
-
-**Eerst**
-- SQL van 0.105.0: `migratie-0.105.0.sql`, dan `schema-controle.sql`. Daarna pas live.
 
 **Vóór de leden uitgenodigd worden (M14)**
 - **M2** proefperiode met twee ploegen. Jurgen, 31 december 2026: 'Nog niet'.
@@ -76,7 +73,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-**0.105.0**, gebouwd op 1 januari 2027, wacht op de SQL en een akkoord (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
+**0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
 ### S117 Lid bij een andere club: clubs voorstellen, en zelf invullen — gebouwd in 0.105.0
 Jurgen vroeg of de app met een zoekopdracht bij de bond iemand kan voorstellen en koppelen. Op naam niet: de bond heeft voor zover bekend geen zoekfunctie voor één persoon, enkel de volledige ledenlijst van een club, en die van een andere club halen we niet op (zie T33). Wel, en goedgekeurd ("Neem mee in 0.105.0"):
@@ -970,7 +967,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.105.0 | Gebouwd, met SQL; wacht op de controle en een akkoord. S114, gevraagd door Jurgen (1 januari 2027): binnen het gezin met symbolen kiezen hoe een kind gaat en terugkomt, bij trainingen en wedstrijden, met een gewoonte per week; enkel het gezin ziet het. S115, gevraagd door Jurgen: een coach of coördinator zet zelf spelers zonder ploeg in zijn ploeg (`team.spelers.toevoegen`), meteen en met bericht. S117: clubs voorstellen bij *Lid bij een andere club*, en zelf invullen. S118: rolnamen met Admin. S113: een script van Cloudflare houdt de kopie voor zonder internet niet meer tegen. Niet: S116. SQL: `migratie-0.105.0.sql`. 2077 tests. |
+| 0.105.0 | Staat op `main`, met SQL. S114, gevraagd door Jurgen (1 januari 2027): binnen het gezin met symbolen kiezen hoe een kind gaat en terugkomt, bij trainingen en wedstrijden, met een gewoonte per week; enkel het gezin ziet het. S115, gevraagd door Jurgen: een coach of coördinator zet zelf spelers zonder ploeg in zijn ploeg (`team.spelers.toevoegen`), meteen en met bericht. S117: clubs voorstellen bij *Lid bij een andere club*, en zelf invullen. S118: rolnamen met Admin. S113: een script van Cloudflare houdt de kopie voor zonder internet niet meer tegen. Niet: S116. SQL: `migratie-0.105.0.sql`. 2077 tests. |
 | 0.104.0 | Staat op `main`, met SQL. C64 tot C67, gevraagd door Jurgen (1 januari 2027): lidgeld met een bedrag per ploeg, een eigen mededeling en QR-code per lid, en *betaald* met de hand of uit een bankbestand (CODA, CAMT.053) dat de browser niet verlaat. Standaard uit. S109: *Aanduidingen* heet *Beschikbaarheden*, *Cluboverzicht* heet *Aanduidingen*, en Regio gaat bij iedereen één keer uit. S111: *Beheer* in vijf thema's, en alles van de officials bij *YO*. S112: *Club* toont vier weken vooruit, en ook de tweede ronde van de jeugd. Het bankbestand is enkel met zelfgemaakte voorbeelden getest. Details bij *Lidgeld*, *S111* en *S112*. SQL: `migratie-0.104.0.sql`. 2061 tests. |
 | 0.103.0 | Staat op `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S103: een training afgelasten of verplaatsen vanuit *Mijn agenda*. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. S105: lidkaart instelbaar, standaard uit. S106: *Ploegen* bij *Beheer*. S107: altijd een weg naar *Aanduidingen*. 2017 tests. |
 | 0.102.0 | Staat op `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
