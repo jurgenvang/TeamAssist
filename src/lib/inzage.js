@@ -16,12 +16,13 @@ const DAARNA_ZONDER_NAAM = `${TOT_VERTREK} Daarna blijft het zonder je naam bewa
 const jaNee = (kolom) => `CASE ${kolom} WHEN 1 THEN 'ja' WHEN 0 THEN 'nee' END`;
 const WEDSTRIJD = `w.datum || ' ' || w.begin || ' tegen ' || coalesce(w.tegenstander, '?')`;
 const HOE = `CASE g.hoe WHEN 'ouder' THEN CASE WHEN g.ouder_id = ?1 THEN 'jij rijdt' ELSE 'een ouder rijdt' END WHEN 'ander' THEN 'met iemand anders' WHEN 'open' THEN 'nog open' ELSE 'zelf' END`;
+const WEEKDAG = `CASE g.weekdag WHEN 1 THEN 'maandag' WHEN 2 THEN 'dinsdag' WHEN 3 THEN 'woensdag' WHEN 4 THEN 'donderdag' WHEN 5 THEN 'vrijdag' WHEN 6 THEN 'zaterdag' ELSE 'zondag' END`;
 
 /** Kolommen van `personen` die niet getoond worden, met de reden. */
 export const NIET_GETOOND = {
   id: 'intern nummer', rel_guid: 'interne sleutel van de bond', is_testpersoon: 'nooit een echte persoon',
   agenda_sleutel: 'geheim: wie de sleutel heeft, leest de agenda', agenda_sleutel_alles: 'idem',
-  laatste_aanmeldlink: 'staat bij Aanmelden', gsm_delen: 'staat bij Voorkeuren', agenda_weergave: 'idem', rondleiding_op: 'enkel of je de rondleiding al zag',
+  laatste_aanmeldlink: 'staat bij Aanmelden', gsm_delen: 'staat bij Voorkeuren', agenda_weergave: 'idem', vervoer_training: 'staat bij Voorkeuren', rondleiding_op: 'enkel of je de rondleiding al zag',
   foto_door: 'jijzelf of je ouder',
   aanmelden_als: 'enkel voor beheerders', verborgen_tabs: 'staat bij Voorkeuren', donkere_modus: 'idem',
   kanaal_voorkeur: 'idem', ouders_meelezen: 'idem',
@@ -58,7 +59,7 @@ export const GROEPEN = [
   {
     naam: 'Voorkeuren', tabellen: ['officials_voorkeuren'], wie: 'Jij en de beheerders.', hoelang: TOT_VERTREK,
     sql: `SELECT p.donkere_modus AS uitzicht, p.kanaal_voorkeur AS 'berichten via', nullif(p.verborgen_tabs, '[]') AS 'verborgen schermen',
-                 p.agenda_weergave AS 'agenda als', CASE p.gsm_delen WHEN 'team' THEN 'ja' ELSE 'nee' END AS 'op de contactlijst van de ploeg',
+                 p.agenda_weergave AS 'agenda als', CASE p.gsm_delen WHEN 'team' THEN 'ja' ELSE 'nee' END AS 'op de contactlijst van de ploeg', ${jaNee('p.vervoer_training')} AS 'heen en terug naar de training tonen',
                  ${jaNee('p.ouders_meelezen')} AS 'ouders lezen mee',
                  ${jaNee('v.herinner_avond')} AS 'herinnering de avond ervoor', ${jaNee('v.herinner_ochtend')} AS 'herinnering de ochtend zelf',
                  ${jaNee('v.gsm_delen')} AS 'gsm delen met wie mee fluit', v.bond_naam AS 'naam als scheidsrechter bij de bond',
@@ -126,12 +127,13 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
-    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'gezinsstandaard', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen. Wat bij elke training geldt: tot je het weghaalt of de club verlaat.',
+    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'gezinsstandaard', 'gezinsbussen', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen. Wat bij elke training geldt: tot je het weghaalt of de club verlaat.',
     sql: `SELECT ${WEDSTRIJD} AS wanneer, g.richting, ${HOE} AS hoe FROM gezinsritten g JOIN wedstrijden w ON w.id = g.activiteit_id WHERE g.soort = 'wedstrijd' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
           UNION ALL SELECT t.datum || ' training', g.richting, ${HOE} FROM gezinsritten g JOIN trainingen t ON t.id = g.activiteit_id WHERE g.soort = 'training' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
-          UNION ALL SELECT 'elke ' || CASE g.weekdag WHEN 1 THEN 'maandag' WHEN 2 THEN 'dinsdag' WHEN 3 THEN 'woensdag' WHEN 4 THEN 'donderdag' WHEN 5 THEN 'vrijdag' WHEN 6 THEN 'zaterdag' ELSE 'zondag' END || ', training', g.richting, ${HOE}
+          UNION ALL SELECT 'elke ' || ${WEEKDAG} || ', training', g.richting, ${HOE}
             FROM gezinsgewoonten g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
           UNION ALL SELECT 'elke training', g.richting, ${HOE} FROM gezinsstandaard g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
+          UNION ALL SELECT 'elke ' || ${WEEKDAG} || ', training', g.richting, 'lijn ' || g.lijn_publiek || ' om ' || g.uur || ', halte ' || g.halte_naam FROM gezinsbussen g WHERE g.kind_id = ?1
           ORDER BY 1 DESC, 2`,
   },
   {

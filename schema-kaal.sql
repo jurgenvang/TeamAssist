@@ -23,6 +23,7 @@ DROP TABLE IF EXISTS standen;
 DROP TABLE IF EXISTS activiteit_antwoorden;
 DROP TABLE IF EXISTS activiteit_ploegen;
 DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS gezinsbussen;
 DROP TABLE IF EXISTS gezinsstandaard;
 DROP TABLE IF EXISTS gezinsgewoonten;
 DROP TABLE IF EXISTS gezinsritten;
@@ -135,6 +136,7 @@ CREATE TABLE personen (
   foto_toestemming   INTEGER CHECK (foto_toestemming IN (0, 1)),
   foto_op            TEXT,
   foto_door          TEXT,
+  vervoer_training   INTEGER NOT NULL DEFAULT 0 CHECK (vervoer_training IN (0, 1)),
   rondleiding_op     TEXT,
   diploma            TEXT CHECK (diploma IN ('geen', 'initiator', 'instructeur_b', 'trainer_b', 'trainer_a'))
 );
@@ -975,6 +977,23 @@ CREATE TABLE gezinsstandaard (
 );
 
 CREATE INDEX idx_gezinsstandaard_ouder ON gezinsstandaard (ouder_id);
+
+CREATE TABLE gezinsbussen (
+  kind_id      TEXT NOT NULL,
+  team_guid    TEXT NOT NULL,
+  seizoen      TEXT NOT NULL,
+  weekdag      INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  richting     TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  halte        TEXT NOT NULL CHECK (length(halte) = 6),
+  halte_naam   TEXT NOT NULL,
+  lijn         INTEGER NOT NULL,
+  lijn_richting TEXT NOT NULL CHECK (lijn_richting IN ('HEEN', 'TERUG')),
+  lijn_publiek TEXT NOT NULL,
+  bestemming   TEXT,
+  uur          TEXT NOT NULL CHECK (length(uur) = 5),
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, richting),
+  FOREIGN KEY (kind_id) REFERENCES personen (id)
+);
 
 CREATE TABLE activiteiten (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

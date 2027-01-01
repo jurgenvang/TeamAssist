@@ -381,8 +381,8 @@ export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, {
   const vervoer = !metPloeg ? new Map() : await vervoerKort(db, [...new Set(wedstrijden.filter(gaatDoor).map((w) => w.id))], ids, { metGezin: !als });
 
   // Hoe iemand naar de training gaat en terugkomt (S114): enkel voor het gezin zelf, dus niet voor wie
-  // aangemeld is als een ander of meekijkt (`als`).
-  const naarTraining = !metPloeg || als ? () => null : await trainingVervoer(db, trainingen.filter(gaatDoor), ids, persoon.id);
+  // aangemeld is als een ander of meekijkt (`als`). En enkel voor wie het aanzette in Mijn voorkeuren (S122).
+  const naarTraining = !metPloeg || als || persoon.vervoer_training !== 1 ? () => null : await trainingVervoer(db, trainingen.filter(gaatDoor), ids, persoon.id);
 
   const bond = !metOfficials ? [] : await bondAanduidingen(db, ids, { van: vandaag, voorAgenda: bondVoorAgenda });
 

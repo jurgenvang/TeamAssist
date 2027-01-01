@@ -14,7 +14,7 @@ test('migratie-0.88.0.sql geeft het schema van nu, met alles wat er stond, en ee
   // ALTER zet een kolom achteraan in de tekst; de volgorde telt niet, de inhoud wel.
   const vorm = (db) => db.prepare(`SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY name`).all().map((r) => [r.type, r.name,
     r.type === 'table' ? db.prepare(`PRAGMA table_info("${r.name}")`).all().map((k) => `${k.name} ${k.type} ${k.notnull} ${k.dflt_value} ${k.pk}`).sort() : plat(r.sql)]);
-  const nieuw = schemaVoor093(lees('schema.sql')).replace(/^ {2}lid_club_zelf_op TEXT,\n/m, '');
+  const nieuw = schemaVoor093(lees('schema.sql')).replace(/^ {2}lid_club_zelf_op TEXT,\n/m, '').replace(/^ {2}vervoer_training .*\n/m, '');
   const oud = schemaVoor088(nieuw);
   assert.doesNotMatch(oud, /agenda_weergave|CREATE TABLE activiteiten|rugnummer {2}|functie {4}TEXT/);
   const db = maak(oud);

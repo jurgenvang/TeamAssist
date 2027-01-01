@@ -41,6 +41,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 - *Zalen*: het aantal terreinen per zaal invullen, in de lijst van alle zalen. *Trainingen*: *Begin van de trainingen* per ploeg.
 - *Club*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit). *Techniek*: *Modules* bekijken.
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
+- De bus (0.107.0, naar keuze): een gratis account op data.delijn.be en `DELIJN_SLEUTEL` (README). Daarna één keer een bus kiezen en zien of de kaart klopt.
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
 
 **Bij Cloudflare**
@@ -75,16 +76,31 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). S120 (de bus) wacht op een antwoord.
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** (S120, S121, S122, met SQL) staat op de werktak.
 
-### S120 De bus van je kind: rijdt hij, en is hij op tijd? — idee, wacht op Jurgen
-Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz."
-- **Wat kan**: De Lijn geeft gratis de live uren per halte (Open Data, met een eigen sleutel). Daaruit volgt per rit: op tijd, zoveel minuten later, of niet meer in de lijst. Dat laatste betekent meestal dat hij niet rijdt, maar De Lijn zegt dat daar niet met zoveel woorden.
-- **Voorstel, stap 1: tonen.** Wie *Zelf* gaat, kan er een bus bij zetten, apart voor heen en terug: halte, lijn en uur, per weekdag. De app stelt de haltes bij de zaal voor. Op de kaart van de training staat dan, van een uur ervoor: *Lijn 3, 17.42 uur, 6 minuten later*. Enkel het gezin ziet het, zoals S114.
-- **Stap 2: verwittigen**, als stap 1 goed werkt: een melding aan het kind en de ouders die dat aanzetten, als de bus minstens 5 minuten later is of wegvalt. Hooguit één per rit en soort. Dit vraagt een taak die elke paar minuten draait.
-- **Grenzen**: enkel De Lijn, geen trein. De Lijn geeft geen garantie en beperkt het aantal vragen zonder te zeggen hoeveel: de server onthoudt elke halte een minuut, zodat tien gezinnen aan één halte één vraag zijn. Zonder antwoord staat er enkel het gewone uur, nooit *op tijd*.
-- **Privacy**: de halte van een kind zegt ongeveer waar het woont. Ze staat bij het gezin, niet bij de ploeg, en gaat zonder naam naar De Lijn. In de privacytekst en in *Wat weet de club over mij* komt ze erbij.
-- **Nodig van Jurgen**: een account op data.delijn.be met het product *Open Data Kernnet*, en de sleutel als *Secret* bij Cloudflare. Een nieuwe tabel, dus SQL.
+### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
+Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
+- **Gebouwd, stap 1: tonen.** Gaat iemand *Zelf* naar een training, dan kan er een bus bij, apart voor heen en terug. Je zoekt je halte op naam en tikt op de bus: lijn, bestemming en uur komen uit de dienstregeling van die dag. Haltes met dezelfde naam aan de twee kanten van de straat staan samen: je kiest aan de bestemming. Dicht bij de zaal stelt de app haltes voor, als de zaal een adres heeft en de sleutel voor de rijtijd er is.
+- **Hoelang**: elke week op die dag, bij die ploeg, tot het einde van het seizoen. Gaat het kind één dag anders, dan staat de bus er die dag niet.
+- **Op de kaart**: het symbool van de bus met het lijnnummer. Van een uur ervoor tot een half uur erna ook of hij op tijd is, hoeveel minuten later, of dat hij niet rijdt. Zolang het scherm open staat, elke minuut opnieuw.
+- **Nooit *op tijd* zonder antwoord**: weet De Lijn niets, dan staat er enkel het gewone uur. Staat de bus niet in een lijst die wel verder loopt, dan staat er dat hij waarschijnlijk niet rijdt. De Lijn zegt soms ook zelf dat een rit geschrapt is.
+- **Aantal vragen**: de server onthoudt elke halte een minuut, een dienstregeling zes uur. De Lijn beperkt het aantal vragen zonder te zeggen hoeveel. Een geweigerde sleutel of een bereikte grens staat in het logboek.
+- **Privacy**: enkel het gezin ziet het. Naar De Lijn gaan haltenummers, een datum en wat iemand als halte zoekt, nooit een naam. De halte zegt ongeveer waar een kind woont: ze staat in *Wat weet de club over mij*, in de privacytekst, en verdwijnt met het seizoen.
+- **Techniek**: tabel `gezinsbussen`, `src/lib/delijn.js`, sleutel `DELIJN_SLEUTEL`. Zonder sleutel staat er nergens iets over een bus.
+- **Nog niet nagekeken met een echte sleutel**: de vorm van de antwoorden komt uit de openbare beschrijving en voorbeelden van De Lijn.
+- **Stap 2, later**: een melding als de bus minstens 5 minuten later is of wegvalt. Pas als stap 1 goed werkt.
+- **Niet**: de trein.
+
+### S121 *Doorsturen* weg van de kaarten — 0.107.0
+Jurgen, 1 januari 2027: "de link doorsturen in agenda moet denk ik weg, heeft denk ik geen meerwaarde?" Overal weg, ook bij *Mijn club* en *Aanwezigheid*: C55 (0.97.0) is daarmee ingetrokken.
+
+### S122 Vervoer bij trainingen staat standaard uit — 0.107.0
+Jurgen, 1 januari 2027: "vervoer van en naar trainingen staat standaard uit en moet kunnen aangezet worden in mijn voorkeuren, best dus bij heen en weer naar de training."
+- Een vinkje bij *Heen en terug naar de training* in *Mijn voorkeuren*. Uit: geen knop op de trainingen, en de keuzes eronder staan er niet.
+- **Per persoon**: een ouder die het aanzet, beslist niet voor de andere ouder of het kind. Wat er al afgesproken was, blijft bewaard en komt terug zodra iemand het aanzet.
+- Ook wie het in 0.106.0 al gebruikte, begint met uit.
+- Bij wedstrijden verandert er niets.
+- **Techniek**: kolom `personen.vervoer_training`.
 
 ### S119 Een standaard voor heen en terug, en *Zelf* — gebouwd in 0.106.0
 Gevraagd door Jurgen, 1 januari 2027: "Voor naar training gaan en terugkomen van kinderen moet en een standaard kunnen worden aangegeven. Ipv te voet/fiets/bus mag dat gewoon 'zelf' worden." Gaat verder op S114.
@@ -986,6 +1002,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.107.0 | Op de werktak, met SQL. S120, S121 en S122, gevraagd door Jurgen (1 januari 2027). De bus van De Lijn bij een training, apart voor heen en terug en elke week op die dag, met op de kaart of hij op tijd is; enkel voor het gezin, en enkel als de club `DELIJN_SLEUTEL` instelt. Vervoer bij trainingen staat standaard uit: ieder zet het voor zichzelf aan in *Mijn voorkeuren*. *Doorsturen* is weg van de kaarten. Nooit met een echte sleutel geprobeerd. Het nazicht draait met een nagebootste De Lijn en controleert ook dat het vervoer standaard uit staat |
 | 0.106.0 | Staat op `main`, met SQL. S119, gevraagd door Jurgen (1 januari 2027): per kind een standaard voor heen en terug naar de training, in te stellen in *Mijn voorkeuren* of vanuit een training met *Altijd zo*; één dag wint van een vaste weekdag, die wint van de standaard. Fiets, bus en te voet zijn één keuze: *Zelf*. |
 | 0.105.0 | Staat op `main`, met SQL. S114, gevraagd door Jurgen (1 januari 2027): binnen het gezin met symbolen kiezen hoe een kind gaat en terugkomt, bij trainingen en wedstrijden, met een gewoonte per week; enkel het gezin ziet het. S115, gevraagd door Jurgen: een coach of coördinator zet zelf spelers zonder ploeg in zijn ploeg (`team.spelers.toevoegen`), meteen en met bericht. S117: clubs voorstellen bij *Lid bij een andere club*, en zelf invullen. S118: rolnamen met Admin. S113: een script van Cloudflare houdt de kopie voor zonder internet niet meer tegen. Niet: S116. SQL: `migratie-0.105.0.sql`. 2077 tests. |
 | 0.104.0 | Staat op `main`, met SQL. C64 tot C67, gevraagd door Jurgen (1 januari 2027): lidgeld met een bedrag per ploeg, een eigen mededeling en QR-code per lid, en *betaald* met de hand of uit een bankbestand (CODA, CAMT.053) dat de browser niet verlaat. Standaard uit. S109: *Aanduidingen* heet *Beschikbaarheden*, *Cluboverzicht* heet *Aanduidingen*, en Regio gaat bij iedereen één keer uit. S111: *Beheer* in vijf thema's, en alles van de officials bij *YO*. S112: *Club* toont vier weken vooruit, en ook de tweede ronde van de jeugd. Het bankbestand is enkel met zelfgemaakte voorbeelden getest. Details bij *Lidgeld*, *S111* en *S112*. SQL: `migratie-0.104.0.sql`. 2061 tests. |

@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.106.0">
+<meta name="versie" content="0.107.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -23,7 +23,6 @@
 <link rel="modulepreload" href="/js/schermen/lidgeld.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
 <link rel="modulepreload" href="/js/schermen/documenten.js">
-<link rel="modulepreload" href="/js/delen.js">
 <link rel="modulepreload" href="/js/handleiding-delen.js">
 <link rel="modulepreload" href="/js/schermen/melden.js">
 <link rel="modulepreload" href="/js/schermen/meelezen.js">
@@ -54,7 +53,6 @@
 <link rel="modulepreload" href="/js/schermen/toestellen.js">
 <link rel="modulepreload" href="/js/contactvelden.js">
 <link rel="modulepreload" href="/js/clubs.js">
-<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/heenenterug.js">
@@ -63,9 +61,11 @@
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/blijven.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
+<link rel="modulepreload" href="/js/schermen/bus.js">
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
 <link rel="modulepreload" href="/js/schermen/training-wijzigen.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
+<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/schermen/meekijken.js">
 <link rel="modulepreload" href="/js/schermen/vergoeding-coaches.js">
 <link rel="modulepreload" href="/js/passkey.js">
@@ -1744,7 +1744,8 @@
       <!-- De standaard voor heen en terug (S119, 0.106.0); gevuld door heenenterug.js -->
       <details class="deel" id="heenterugdeel" hidden>
         <summary>Heen en terug naar de training</summary>
-        <p class="klein">Zo gaat het bij elke training. Is het één keer anders, kies dat dan bij die training in Mijn agenda. Enkel je gezin ziet dit.</p>
+        <label class="vinkje"><input type="checkbox" id="heenterugaan"> Toon in Mijn agenda bij elke training hoe we gaan en terugkomen</label>
+        <p class="klein">Enkel je gezin ziet dit. Kies je hieronder iets, dan geldt dat bij elke training. Is het één keer anders, kies dat dan bij die training.</p>
         <div id="heenterug"></div>
         <div id="heenterugmelding" class="melding" role="status" hidden></div>
       </details>

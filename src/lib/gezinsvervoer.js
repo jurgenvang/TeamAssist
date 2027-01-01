@@ -3,9 +3,10 @@
 // Enkel voor het gezin: het kind en zijn ouders. Niet voor de coach, de ploeg of een
 // beheerder, en niet in een bericht of de agendalink. Gevraagd door Jurgen, 1 januari 2027.
 //
-// Drie tabellen. `gezinsritten` is wat voor één dag afgesproken is, `gezinsgewoonten` wat bij
+// `gezinsritten` is wat voor één dag afgesproken is, `gezinsgewoonten` wat bij
 // de trainingen van een ploeg op één dag van de week altijd geldt, en `gezinsstandaard` (S119,
 // 0.106.0) wat bij elke training van een kind geldt. De dag wint van de gewoonte, en die van de standaard.
+// `gezinsbussen` (S120, 0.107.0) zegt welke bus wie zelf gaat neemt, per dag van de week: zie routes/bus.js.
 // 'open' bij een dag betekent: vandaag niet zoals altijd, en nog niet afgesproken hoe dan wel.
 //
 // Een gewoonte hangt aan de dag van de week en niet aan de reeks: een andere zaal of een nieuwe
@@ -60,7 +61,7 @@ export async function geregeldInGezin(db, wedstrijdId) {
 
 /**
  * Wat er geldt, per activiteit en kind: `uit.van(activiteit, kind)` geeft { heen, terug, gewoonte, standaard }.
- * `heen` en `terug` zijn { hoe, ouder_id, ouder } of null. `gewoonte` (elke week op deze dag) en
+ * `heen` en `terug` zijn { hoe, ouder_id, ouder, bus? } of null; `bus` enkel bij een training, en enkel wie zelf gaat. `gewoonte` (elke week op deze dag) en
  * `standaard` (elke training) zijn er enkel bij een training en hebben dezelfde vorm, of zijn null.
  *
  * @param {'training'|'wedstrijd'} soort
@@ -70,7 +71,7 @@ export async function rittenVan(db, soort, activiteiten, kinderen) {
   const leeg = { van: () => ({ heen: null, terug: null, gewoonte: null, standaard: null }) };
   if (!activiteiten.length || !kinderen.length) return leeg;
   const wie = JSON.stringify(kinderen);
-  const [ritten, gewoonten, standaard] = await Promise.all([
+  const [ritten, gewoonten, standaard, bussen] = await Promise.all([
     db.prepare(`SELECT g.activiteit_id, ${VELDEN} FROM gezinsritten g ${OUDER}
                  WHERE g.soort = ?1 AND g.activiteit_id IN (SELECT value FROM json_each(?2)) AND g.kind_id IN (SELECT value FROM json_each(?3)) AND ${GELDT}`)
       .bind(soort, JSON.stringify(activiteiten.map((a) => a.id)), wie).all(),
@@ -78,9 +79,11 @@ export async function rittenVan(db, soort, activiteiten, kinderen) {
                  WHERE g.kind_id IN (SELECT value FROM json_each(?1)) AND ${GELDT}`)
       .bind(wie).all(),
     soort !== 'training' ? null : standaardVan(db, kinderen),
+    soort !== 'training' ? { results: [] } : db.prepare(`SELECT * FROM gezinsbussen WHERE kind_id IN (SELECT value FROM json_each(?1))`).bind(wie).all(),
   ]);
   const perDag = new Map((ritten.results ?? []).map((r) => [`${r.activiteit_id}|${r.kind_id}|${r.richting}`, rit(r)]));
   const altijd = new Map((gewoonten.results ?? []).map((r) => [`${r.team_guid}|${r.seizoen}|${r.weekdag}|${r.kind_id}|${r.richting}`, rit(r)]));
+  const bus = new Map((bussen.results ?? []).map((b) => [`${b.team_guid}|${b.seizoen}|${b.weekdag}|${b.kind_id}|${b.richting}`, b]));
   return {
     van(a, kind) {
       const perWeek = (richting) => (soort !== 'training' ? null : altijd.get(`${a.team_guid}|${a.seizoen}|${weekdagVan(a.datum)}|${kind}|${richting}`) ?? null);
@@ -88,7 +91,9 @@ export async function rittenVan(db, soort, activiteiten, kinderen) {
       const vast = standaard?.get(kind) ?? null;
       const geldt = (richting) => {
         const r = perDag.get(`${a.id}|${kind}|${richting}`) ?? gewoonte[richting] ?? vast?.[richting] ?? null;
-        return r?.hoe === 'open' ? null : r;
+        if (r?.hoe !== 'zelf') return r?.hoe === 'open' ? null : r;
+        const met = bus.get(`${a.team_guid}|${a.seizoen}|${weekdagVan(a.datum)}|${kind}|${richting}`);
+        return met ? { ...r, bus: { ...met, sleutel: `${a.id}|${kind}|${richting}` } } : r;
       };
       return { heen: geldt('heen'), terug: geldt('terug'), gewoonte: gewoonte.heen || gewoonte.terug ? gewoonte : null, standaard: vast };
     },
@@ -98,8 +103,11 @@ export async function rittenVan(db, soort, activiteiten, kinderen) {
 /** Is het twee keer hetzelfde? */
 export const zelfde = (a, b) => (a?.hoe ?? null) === (b?.hoe ?? null) && (a?.ouder_id ?? null) === (b?.ouder_id ?? null);
 
+/** `sleutel` is waaraan de kaart de live stand herkent. */
+const busTekst = (b) => ({ sleutel: b.sleutel, lijn: b.lijn_publiek, uur: b.uur, halte: b.halte_naam, bestemming: b.bestemming });
+
 /** Voor het scherm: hoe, en van een ouder de roepnaam. */
-export const ritTekst = (r, kijker) => (r ? { hoe: r.hoe, wie: r.ouder ? roepnaam(r.ouder) : null, ik: r.ouder_id === kijker && Boolean(r.ouder_id) } : null);
+export const ritTekst = (r, kijker) => (r ? { hoe: r.hoe, wie: r.ouder ? roepnaam(r.ouder) : null, ik: r.ouder_id === kijker && Boolean(r.ouder_id), ...(r.bus ? { bus: busTekst(r.bus) } : {}) } : null);
 
 /** Van deze mensen: wie heeft een ouder in de app, en welke? Zonder ouder valt er niets af te spreken. */
 export async function metOuders(db, personen) {

@@ -45,10 +45,10 @@ async function wedstrijdVan(db, id) {
 }
 
 /** Een training, in dezelfde vorm. De ploeg rijdt daar niet samen: er is enkel het deel van het gezin. */
-async function trainingVan(db, id) {
+export async function trainingVan(db, id) {
   const t = await db
     .prepare(
-      `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.status, coalesce(z.naam, t.locatie_tekst) AS locatie_tekst, coalesce(tm.naam_kort, tm.naam) AS ploeg
+      `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, coalesce(z.naam, t.locatie_tekst) AS locatie_tekst, coalesce(tm.naam_kort, tm.naam) AS ploeg
          FROM trainingen t JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen LEFT JOIN zalen z ON z.id = t.zaal_id WHERE t.id = ?`
     )
     .bind(Number(id) || 0)
@@ -186,7 +186,7 @@ async function komen(db, t) {
   return r.results ?? [];
 }
 
-async function antwoord(ctx, w) {
+export async function antwoord(ctx, w) {
   const { db, persoon } = ctx;
   const training = soortVan(w) === 'training';
   const { autos, spelers, zonder } = training ? { autos: [], spelers: await komen(db, w), zonder: [] } : await vervoerVan(db, w);
@@ -202,6 +202,8 @@ async function antwoord(ctx, w) {
     wijzigen: teLaat(w) === null && !persoon.is_testpersoon,
     gezin_wijzigen: teLaatGezin(w) === null && !persoon.is_testpersoon,
     ploeg: w.thuis !== 1,
+    // Een bus kiezen kan enkel met de sleutel van De Lijn (S120, 0.107.0).
+    bus: training && Boolean(ctx.env?.DELIJN_SLEUTEL),
     gezin: gezin.map((p) => ({
       ...wieEnOuders(p, persoon.id),
       heen: gekozen(p.heen, persoon.id), terug: gekozen(p.terug, persoon.id),
@@ -227,7 +229,7 @@ export async function vervoerTonen(ctx) {
 }
 
 /** Mag deze persoon dit voor dit kind regelen? Een ouder mag ook de andere ouder aanduiden, en het kind zelf mag het ook. */
-async function gezinBezwaar(ctx, w, kind) {
+export async function gezinBezwaar(ctx, w, kind) {
   const { db, persoon } = ctx;
   const nee = bezwaar(ctx, w) ?? teLaatGezin(w);
   if (nee) return nee;
@@ -329,7 +331,7 @@ export async function vervoerGewoonte(ctx) {
 async function standaardAntwoord(ctx) {
   const { db, persoon } = ctx;
   // Wie aangemeld is als een ander of meekijkt, ziet het gezin niet.
-  if (ctx.als || persoon.is_testpersoon) return json({ gezin: [] });
+  if (ctx.als || persoon.is_testpersoon) return json({ aan: false, gezin: [] });
   const spelers = (
     await db
       .prepare(
@@ -342,7 +344,8 @@ async function standaardAntwoord(ctx) {
   ).results ?? [];
   const gezin = await metKeuzes(db, spelers, persoon.id);
   const vast = await standaardVan(db, gezin.map((p) => p.id));
-  return json({ gezin: gezin.map((p) => ({ ...p, heen: gekozen(vast.get(p.id)?.heen ?? null, persoon.id), terug: gekozen(vast.get(p.id)?.terug ?? null, persoon.id) })) });
+  // Staat het uit (S122, 0.107.0), dan vraagt het scherm niets. Wat er al stond, blijft bewaard.
+  return json({ aan: persoon.vervoer_training === 1, gezin: gezin.map((p) => ({ ...p, heen: gekozen(vast.get(p.id)?.heen ?? null, persoon.id), terug: gekozen(vast.get(p.id)?.terug ?? null, persoon.id) })) });
 }
 
 /** GET /api/vervoer/standaard — wat bij elke training geldt, voor jou en je kinderen (S119, 0.106.0). */

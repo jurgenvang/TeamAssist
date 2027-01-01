@@ -15,7 +15,6 @@ import { toonLidkaart } from './schermen/lidkaart.js';
 import { koppelLidgeld, toonLidgeld } from './schermen/lidgeld.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
-import { koppelDelen } from './delen.js';
 import { handleidingAdres } from './handleiding-delen.js';
 import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
@@ -441,7 +440,6 @@ koppelOffline((status) => {
   if (document.body.dataset.tab && document.body.dataset.tab !== 'mij') laadScherm(document.body.dataset.tab, navigatie.rechten);
 });
 koppelSchil(serverVersie);
-koppelDelen();
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();
   toonMijnVergoeding();

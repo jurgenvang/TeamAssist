@@ -27,7 +27,7 @@ export const WAT_EN_WAAROM = {
   Selecties: ['Voor welke wedstrijden je geselecteerd bent.', 'De ploeg samenstellen.'],
   'Taken bij een wedstrijd': ['Of je tijdopnemer, 24 seconden, aantekenaar of ploegafgevaardigde bent. Je ploeg ziet je naam.', 'Wedstrijden laten doorgaan.'],
   Vervoer: ['Of je naar een uitwedstrijd rijdt, met hoeveel plaatsen, en wie er meerijdt.', 'Ouders samen laten rijden.'],
-  'Vervoer in het gezin': ['Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt.', 'Binnen het gezin afspreken hoe je gaat en wie rijdt.'],
+  'Vervoer in het gezin': ['Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt. Koos je een bus: ook je halte en het uur.', 'Binnen het gezin afspreken hoe je gaat en wie rijdt.'],
   Activiteiten: ['Of je naar een activiteit van de club of je ploeg komt.', 'Weten voor hoeveel mensen we iets organiseren.'],
   Berichten: ['De berichten die de app je stuurde.', 'Je op de hoogte houden, en ze later kunnen nalezen.'],
   'Wat je aan je ploeg schreef': ['Berichten en nota\'s die je als begeleider schreef.', 'Ze nalezen en opnieuw gebruiken.'],
@@ -47,7 +47,7 @@ export const WAT_EN_WAAROM = {
 };
 
 /** De hele verklaring, als titels en tekst. `gegevens` is de tabel. */
-export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, supabase = false, nacht = false }) {
+export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, supabase = false, nacht = false, delijn = false }) {
   const naam = club || 'De club';
   const adres = contact || '(nog in te vullen)';
   return {
@@ -116,7 +116,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
           'Resend: het versturen van mails, ook die met je aanmeldcode.',
           ...(platform ? ['De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.'] : []),
         ],
-        slot: ['Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.', 'Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.'],
+        slot: [...(delijn ? ['Kiest een gezin een bus naar de training, dan vraagt de app aan De Lijn de uren van die halte. Je naam gaat daar niet bij.'] : []), 'Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.', 'Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.'],
       },
       {
         titel: 'Cookies',
@@ -149,5 +149,5 @@ export async function privacyVan(db, env = null) {
   const sinds = aan === '1'
     ? await db.prepare(`SELECT date(gewijzigd) AS dag FROM instellingen WHERE sleutel = 'privacy_gepubliceerd'`).first('dag')
     : null;
-  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), supabase: Boolean(env?.SUPABASE_URL), nacht: Boolean(env?.NACHTBACKUP) }) };
+  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), delijn: Boolean(env?.DELIJN_SLEUTEL), supabase: Boolean(env?.SUPABASE_URL), nacht: Boolean(env?.NACHTBACKUP) }) };
 }

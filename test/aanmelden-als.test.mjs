@@ -125,7 +125,7 @@ test('wat van de persoon zelf moet komen, of wat anderen moeten weten, kan niet'
     // Een rekening wijzigen of iemand op betaald zetten, doe je in eigen naam (0.104.0).
     '/api/admin/lidgeld/instellen', '/api/admin/lidgeld/betaald', '/api/admin/lidgeld/betaling-weg',
     // Binnen het gezin, en je lidnummer bij een andere club (0.105.0).
-    '/api/vervoer/gezin', '/api/vervoer/gewoonte', '/api/vervoer/standaard', '/api/mij/andere-club',
+    '/api/vervoer/gezin', '/api/vervoer/gewoonte', '/api/vervoer/standaard', '/api/vervoer/bus', '/api/mij/andere-club',
     '/api/admin/aanwezigheid/herinneren', '/api/admin/meekijken', '/api/mij/oudervraag', '/api/admin/oudervragen',
   ];
   assert.deepEqual(ROUTES.filter((r) => r.enkelZelf && r.methode === 'POST').map((r) => r.pad).sort(), [...verwacht].sort());

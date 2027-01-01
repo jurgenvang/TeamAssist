@@ -328,6 +328,25 @@ Niet verplicht: zonder sleutel vult een beheerder de minuten zelf in bij
 Naar buiten gaan enkel de vertrekplaats en de adressen van sporthallen, nooit
 iets over een lid. De rijtijd houdt geen rekening met files.
 
+### De bus naar de training (sinds 0.107.0)
+
+Niet verplicht: zonder sleutel staat er nergens iets over een bus. Met een sleutel kiest een
+gezin een bus van De Lijn bij een training, en toont de app of hij op tijd is.
+
+1. Maak een gratis account op https://data.delijn.be en bevestig je e-mailadres.
+2. Ga naar *Products*, open *Open Data Free Subscribe Here*, geef het abonnement een naam en kies
+   *Subscribe*. Er is geen goedkeuring nodig.
+3. Open je *Profile* en kopieer de *Primary key*.
+4. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
+   Secrets* → *Add*: type *Secret*, naam `DELIJN_SLEUTEL`, waarde de sleutel.
+
+Is ook de sleutel voor de rijtijd ingesteld en heeft de zaal een adres, dan stelt de app
+haltes dicht bij de zaal voor. Anders zoekt iedereen zijn halte op naam.
+
+Naar De Lijn gaan haltenummers, een datum en wat iemand als halte intikt, nooit een naam. De Lijn
+beperkt het aantal vragen zonder te zeggen hoeveel. Is de grens bereikt of wordt de sleutel geweigerd,
+dan staat dat in het logboek en toont de kaart enkel het gewone uur.
+
 ### Pushmeldingen (sinds 0.29.0)
 
 ```
@@ -504,6 +523,7 @@ code of in `wrangler.toml`.
 | `VAPID_PUBLIEK`, `VAPID_PRIVE`, `VAPID_CONTACT` | meldingen op het toestel | anders gaat alles per mail |
 | `BOND_SLEUTEL` | het eigen account van Basketbal Vlaanderen versleuteld bewaren | enkel daarvoor |
 | `REISTIJD_SLEUTEL` | de rijtijd naar uitwedstrijden opzoeken | anders vult een beheerder ze in |
+| `DELIJN_SLEUTEL` | een bus kiezen bij een training, en zien of hij op tijd is | anders staat er niets over een bus |
 | `RESEND_WEBHOOK_SECRET` | zien welke mails niet aankomen | naar keuze |
 | `MELDINGEN_SLEUTEL` | problemen en ideeën over de app uitlezen | naar keuze |
 | `EXTERN_API_SLEUTEL` | de externe API van de officials | naar keuze |

@@ -48,7 +48,6 @@ function tekenWedstrijden(gegevens) {
     blad: w.wedstrijdblad,
     uitslag: w.uitslag,
     forfait: w.forfait,
-    deel: !gaatNietDoor(w),
     toestand: toestandMijnClub(w),
     inhoud: statusRegel(w),
   }));

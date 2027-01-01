@@ -561,3 +561,9 @@ metGezin
 de datum is weg bij de bond
 zelf ingevuld: lid bij een andere club
 zelf gewist: lid bij een andere club
+busWeg
+busKies
+busZoek
+busHaltes
+busRit
+plek van {}

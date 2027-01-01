@@ -113,6 +113,9 @@ CREATE TABLE personen (
   foto_toestemming   INTEGER CHECK (foto_toestemming IN (0, 1)),
   foto_op            TEXT,
   foto_door          TEXT,
+  -- Toont Mijn agenda bij een training hoe iemand gaat en terugkomt (S122, 0.107.0)? Standaard niet.
+  -- Ieder kiest dat voor zichzelf, ook binnen één gezin.
+  vervoer_training   INTEGER NOT NULL DEFAULT 0 CHECK (vervoer_training IN (0, 1)),
   -- Wanneer de rondleiding bekeken of weggeklikt werd (C20, 0.88.0).
   rondleiding_op     TEXT,
   -- Het trainersdiploma, voor de vergoeding van coaches (S34, 0.88.0). NULL: niet
@@ -1375,6 +1378,26 @@ CREATE TABLE gezinsstandaard (
 );
 
 CREATE INDEX idx_gezinsstandaard_ouder ON gezinsstandaard (ouder_id);
+
+-- De bus van wie zelf gaat (S120, 0.107.0), elke week op deze dag. Enkel voor het gezin: de halte
+-- zegt ongeveer waar iemand woont. `lijn` en `lijn_richting` zijn hoe De Lijn de rit kent,
+-- `lijn_publiek` is wat op de bus staat. `uur` is het uur uit de dienstregeling, aan de halte.
+CREATE TABLE gezinsbussen (
+  kind_id      TEXT NOT NULL,
+  team_guid    TEXT NOT NULL,
+  seizoen      TEXT NOT NULL,
+  weekdag      INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  richting     TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  halte        TEXT NOT NULL CHECK (length(halte) = 6),
+  halte_naam   TEXT NOT NULL,
+  lijn         INTEGER NOT NULL,
+  lijn_richting TEXT NOT NULL CHECK (lijn_richting IN ('HEEN', 'TERUG')),
+  lijn_publiek TEXT NOT NULL,
+  bestemming   TEXT,
+  uur          TEXT NOT NULL CHECK (length(uur) = 5),
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, richting),
+  FOREIGN KEY (kind_id) REFERENCES personen (id)
+);
 
 -- ---------------------------------------------------------------------------
 -- Andere activiteiten (S4, 0.88.0)

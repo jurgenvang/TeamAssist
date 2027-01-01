@@ -28,7 +28,7 @@ export const GROEPEN = {
     wis('aanwezigheden'), wis('afwezigheden'), wis('wedstrijdselecties'),
     { doe: [`UPDATE wedstrijden SET selectie_gepubliceerd = 0 WHERE selectie_gepubliceerd = 1`] },
     { tel: `SELECT count(*) FROM wedstrijdtaken${TAAK}`, doe: [`UPDATE wedstrijdtaken SET persoon_id = NULL, toegewezen_door = NULL, toegewezen_tijdstip = NULL, probleem_gemeld = 0, probleem_reden = NULL, probleem_tijdstip = NULL${TAAK}`] },
-    wis('vervoer_passagiers'), wis('vervoer_autos'), wis('vervoer_gezin'), wis('gezinsritten'), wis('gezinsgewoonten'), wis('gezinsstandaard'), wis('activiteit_notas'),
+    wis('vervoer_passagiers'), wis('vervoer_autos'), wis('vervoer_gezin'), wis('gezinsritten'), wis('gezinsgewoonten'), wis('gezinsstandaard'), wis('gezinsbussen'), wis('activiteit_notas'),
   ],
   // De welkomstmail blijft: die rij is het enige bewijs dat iemand ze al kreeg (welkom.js).
   berichten: [wis('berichten', ` WHERE coalesce(soort, '') <> 'welkom'`), wis('ploegberichten')],

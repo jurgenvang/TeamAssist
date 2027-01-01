@@ -81,7 +81,7 @@ async function vraag(sleutel, pad, opties = {}) {
 }
 
 /** [lengte, breedte] van een adres, of null. */
-async function zoekPlek(sleutel, adres) {
+export async function zoekPlek(sleutel, adres) {
   // De sleutel gaat enkel mee in de kop, zoals in hun eigen bibliotheek: in een
   // adres zou ze in logboeken onderweg kunnen belanden.
   const uit = await vraag(sleutel, `/pelias/v1/search?${new URLSearchParams({ text: adres, 'boundary.country': 'BE', size: '1' })}`);

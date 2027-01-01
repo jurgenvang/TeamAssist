@@ -418,6 +418,7 @@ function metGezin() {
   const z = zetKlaar();
   z.s.exec(`INSERT INTO personen (id, voornaam, achternaam, email, geboortedatum) VALUES ('jan', 'Jan', 'Papa', 'jan@x.be', '1980-01-01');
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jan', 'kim');
+    UPDATE personen SET vervoer_training = 1;
     INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde) VALUES (1, 'T1', 'S', '${dag(2)}', '18:00', '19:30'), (2, 'T1', 'S', '${dag(9)}', '18:00', '19:30'),
       (3, 'T1', 'S', '${dag(-1)}', '18:00', '19:30'), (4, 'T1', 'S', '${dag(3)}', '18:00', '19:30'), (5, 'T1', 'S', '${dag(0)}', '00:00', '01:00')`);
   const kaart = async (wie, id = 1, soort = 'wedstrijd') => (await z.agenda(wie)).agenda.find((x) => x.soort === soort && x.id === id).vervoer;

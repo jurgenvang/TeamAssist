@@ -29,6 +29,7 @@ import { bondKaart, kiesOfficial } from './aanduidingen.js';
 import { koppelAfwezig, openAfwezig, toonAfwezig } from './afwezig.js';
 import { koppelBlijven, toonBlijf } from './blijven.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
+import { koppelBussen, volgBussen } from './bus.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
 import { openWijzigen } from './training-wijzigen.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, metTaken, perActiviteit } from './gezin.js';
@@ -153,7 +154,13 @@ export function fluitTeller(o) {
 
 const teAntwoorden = () => openstaand(staat.gegevens.agenda.filter(vanSoort(staat.soort)), staat.wie);
 
+/** Alles opnieuw, en de bussen van vandaag volgen (S120): hun regels zijn mee hertekend. */
 function teken() {
+  tekenAgenda();
+  volgBussen();
+}
+
+function tekenAgenda() {
   const { agenda, te_beantwoorden: teBeantwoorden, gezin, eigen, begeleiding = [], kinderen = [], zonder_ploeg: zonderPloeg = [] } = staat.gegevens;
   const personen = personenIn(agenda, teBeantwoorden, kinderen);
   if (!personen.some((p) => p.id === staat.wie)) staat.wie = null;
@@ -275,7 +282,6 @@ export function ploegItem(it, ploegwerking = true) {
     blad: it.wedstrijdblad,
     uitslag: it.uitslag,
     forfait: it.forfait,
-    deel: !gaatNietDoor(it),
     toestand: gaatNietDoor(it) ? 'weg' : null,
     inhoud: statusRegel(it) + afspraakRegel(it) + notaRegel(it),
     data: merk(`ploeg-${it.soort}-${it.id}`),
@@ -323,7 +329,6 @@ export function item(it, gezin) {
     blad: it.wedstrijdblad,
     uitslag: it.uitslag,
     forfait: it.forfait,
-    deel: !gaatNietDoor(it),
     voor: gezin && !it.leden ? wieTekst(it.voor) : null,
     toestand: toestandSamen(leden),
     data: merk(it.sleutel),
@@ -555,6 +560,7 @@ export function koppelAgenda(opties = {}) {
   }, true);
   koppelAfwezig(laadAgenda);
   koppelBlijven();
+  koppelBussen();
   naarAanwezigheid = opties.naarAanwezigheid ?? naarAanwezigheid;
   naarAanduidingen = opties.naarAanduidingen ?? naarAanduidingen;
   el('agendalijst').addEventListener('click', async (e) => {

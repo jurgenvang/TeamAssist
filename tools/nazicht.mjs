@@ -211,7 +211,7 @@ const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
 // PLATFORM=1: een centrale databank, en een tweede club waar de SQL nog moet lopen.
-const env = { BOND_SLEUTEL: 'A'.repeat(43) };
+const env = { BOND_SLEUTEL: 'A'.repeat(43), DELIJN_SLEUTEL: 'nazicht' };
 let cookie = '';
 const PCLUBS = ['leuvenbears', 'gent', 'mechelen'].map((code, i) => ({ code, binding: ['DB', 'DB_GENT', 'DB_MECHELEN'][i], adressen: [`${code}.clubassist.org`] }));
 // NACHT=1: een opslagruimte in het geheugen, voor de nachtelijke backup.
@@ -297,7 +297,19 @@ const BONDSTAPPEN = {
   GetSboUser: () => new Response(JSON.stringify({ ExtraAccounts: [{ Description: JSON.stringify({ curOrgGuids: [C] }) }] })),
   DwfVgngByWedGuid: () => new Response(JSON.stringify({ GebNis: VERSLAG })),
 };
+// De Lijn (S120, 0.107.0): aan elke halte elke twintig minuten een bus, en live zes minuten later.
+const delijn = ({ pathname, searchParams }) => {
+  if (pathname.includes('/zoek/')) return { haltes: ['300001', '300002'].map((haltenummer) => ({ haltenummer, omschrijvingLang: 'Leuven Sint-Jacobsplein en omgeving' })) };
+  if (pathname.includes('/lijnen/')) return { lijnen: [{ entiteitnummer: '3', lijnnummer: '3', lijnnummerPubliek: '3' }] };
+  const live = pathname.endsWith('/real-time');
+  const datum = searchParams.get('datum') ?? nuInBelgie().slice(0, 10);
+  const uren = live ? db._sqlite.prepare('SELECT uur FROM gezinsbussen').all().map((x) => x.uur) : Array.from({ length: 54 }, (_, i) => `${String(6 + Math.floor(i / 3)).padStart(2, '0')}:${i % 3}2`);
+  return { halteDoorkomsten: [{ doorkomsten: uren.map((uur) => ({ lijnnummer: 3, richting: 'HEEN', bestemmingKort: 'Leuven Gasthuisberg Campus', dienstregelingTijdstip: `${datum}T${uur}:00`,
+    ...(live ? { 'real-timeTijdstip': `${new Date(Date.parse(`${datum}T${uur}:00Z`) + 360000).toISOString().slice(0, 19)}`, predictionStatussen: ['REALTIME'] } : {}) })) }] };
+};
+const nuInBelgie = (plus = 0) => new Date(Date.now() + plus * 60000).toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16);
 globalThis.fetch = async (url) => {
+  if (new URL(url).hostname === 'api.delijn.be') return Response.json(delijn(new URL(url)));
   if (String(url).includes('RelatiesByOrgGuid')) return new Response(JSON.stringify(BONDSLEDEN));
   const stap = BONDSTAPPEN[new URL(url).pathname.split('/').pop()];
   if (stap) return stap();
@@ -571,6 +583,32 @@ if (await p.isVisible('#topbalktaal')) {
   if (fr !== 'fr FR' || nl !== 'nl NL') fouten.push(`de taal in de kopbalk: ${fr}, ${nl}`);
 } else if (p.viewportSize().width > 352) fouten.push('geen taalkeuze in de kopbalk');
 // Vervoer binnen het gezin (S100, S114): heen en terug kiezen bij een training, elke week zo, en weer weg. De knop op de kaart zegt het meteen.
+// Standaard staat dat uit (S122, 0.107.0): eerst aanzetten in Mijn voorkeuren, en op het einde weer uit.
+const openVast = async () => {
+  await p.evaluate(() => document.getElementById('naammenu-voorkeuren').click());
+  await p.locator('#voorkeuren').waitFor({ timeout: 4000 });
+  await p.locator('#heenterugdeel:not([hidden])').waitFor({ timeout: 1500 }).catch(() => null);
+  if (await p.isHidden('#heenterugdeel')) return false;
+  if ((await p.locator('#heenterugdeel').getAttribute('open')) === null) await p.locator('#heenterugdeel > summary').click();
+  return true;
+};
+const trainingsvervoer = p.locator('#agendalijst [data-vervoer][data-soort="training"]');
+const sluitVoorkeuren = async (aantal) => {
+  await p.locator('#voorkeuren [data-sluit]').click();
+  for (let n = 0; n < 40 && ((await trainingsvervoer.count()) > 0) !== aantal; n += 1) await p.waitForTimeout(100);
+};
+const zetVervoer = async (aan) => {
+  await p.locator('#heenterugaan').setChecked(aan);
+  await p.waitForFunction((x) => (document.querySelectorAll('#heenterug [data-rit]').length > 0) === x, aan, { timeout: 4000 }).catch(() => fouten.push(`vervoer bij trainingen: ${aan ? 'aanzetten' : 'uitzetten'} lukt niet`));
+};
+if (await trainingsvervoer.count()) fouten.push('vervoer bij trainingen staat niet standaard uit');
+if (await openVast()) {
+  await p.locator('#heenterugdeel').scrollIntoViewIfNeeded();
+  await meet('heen-en-terug-uit'); await p.screenshot({ path: `${UIT}/heen-en-terug-uit.png` });
+  await zetVervoer(true);
+  await sluitVoorkeuren(true);
+  if (!(await trainingsvervoer.count())) fouten.push('vervoer bij trainingen: aangezet, maar de agenda toont niets');
+} else await p.locator('#voorkeuren [data-sluit]').click();
 const gezinsvervoer = p.locator('#agendalijst [data-vervoer][data-soort="training"]').filter({ hasText: /Hoe ga/ }).first();
 if (await gezinsvervoer.count()) {
   const knop = p.locator(`#agendalijst [data-vervoer="${await gezinsvervoer.getAttribute('data-vervoer')}"][data-soort="training"]`).first();
@@ -587,6 +625,21 @@ if (await gezinsvervoer.count()) {
   console.log(`  vervoer in het gezin: ${stand}`);
   if (!/heen.*terug/.test(stand)) fouten.push(`vervoer in het gezin: ${stand}`);
   await meet('vervoer-gezin'); await p.screenshot({ path: `${UIT}/vervoer-gezin.png` });
+  // De bus (S120): een halte zoeken, een bus kiezen, en weer weg.
+  await p.locator('#agendalijst [data-bus-kies="heen"]').first().click();
+  await p.locator('#agendalijst [data-bus-tekst]').first().fill('jacobsplein');
+  await p.locator('#agendalijst [data-bus-tekst]').first().press('Enter');
+  await p.locator('#agendalijst [data-bus-haltes]').first().click();
+  await p.locator('#agendalijst [data-bus-rit]').first().waitFor({ timeout: 4000 }).catch(() => fouten.push('de bus: geen ritten'));
+  await meet('bus-kiezen'); await p.locator('#agendalijst [data-busvak]:not([hidden])').first().screenshot({ path: `${UIT}/bus-kiezen.png` });
+  await p.locator('#agendalijst [data-bus-rit]').last().click();
+  await p.locator('#agendalijst [data-bus-weg="heen"]').first().waitFor({ timeout: 4000 }).catch(() => fouten.push('de bus: kiezen lukt niet'));
+  const metBus = (await knop.innerText()).replace(/\s+/g, ' ');
+  console.log(`  met de bus: ${metBus}; ${(await p.locator('#agendalijst .busregel').first().innerText()).replace(/\s+/g, ' ')}`);
+  if (!/heen.*3.*terug/.test(metBus)) fouten.push(`de bus staat niet op de knop: ${metBus}`);
+  await meet('bus-gekozen'); await p.screenshot({ path: `${UIT}/bus-gekozen.png` });
+  await p.locator('#agendalijst [data-bus-weg="heen"]').first().click();
+  await p.locator('#agendalijst [data-bus-weg="heen"]').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => fouten.push('de bus: weghalen lukt niet'));
   // Alles weer weg, en dicht, zodat de rest van het nazicht de gewone agenda ziet.
   await p.locator('#agendalijst [data-gewoonte="uit"]').first().click();
   await p.locator('#agendalijst [data-gewoonte="uit"]').first().waitFor({ state: 'detached', timeout: 4000 }).catch(() => fouten.push('vervoer in het gezin: niet meer elke week lukt niet'));
@@ -594,11 +647,6 @@ if (await gezinsvervoer.count()) {
   await gekozen.first().click(); await wacht(0);
   await knop.click(); await p.waitForTimeout(600);
   // De standaard (S119): in Mijn voorkeuren kiezen; bij het sluiten volgt de agenda. Daarna weer weg.
-  const openVast = async () => {
-    await p.evaluate(() => document.getElementById('naammenu-voorkeuren').click());
-    await p.locator('#heenterugdeel:not([hidden])').waitFor({ timeout: 4000 }).catch(() => fouten.push('de standaard voor heen en terug staat niet in Mijn voorkeuren'));
-    if ((await p.locator('#heenterugdeel').getAttribute('open')) === null) await p.locator('#heenterugdeel > summary').click();
-  };
   await openVast();
   const vak = `#heenterug [data-kind="${kindVanKaart}"]`;
   const vast = p.locator(`${vak}[aria-pressed="true"]`);
@@ -617,6 +665,25 @@ if (await gezinsvervoer.count()) {
   await vast.first().click(); await vastWacht(1);
   await vast.first().click(); await vastWacht(0);
   await sluitVast(/heen/);
+  // De stand op de kaart: een training van vandaag, met een bus over twintig minuten. Rond middernacht kan dat niet.
+  const [nu, straks] = [nuInBelgie(), nuInBelgie(110)];
+  if (nu.slice(0, 10) === straks.slice(0, 10)) {
+    const ploeg = db._sqlite.prepare(`SELECT team_guid AS t FROM team_spelers WHERE persoon_id = ? AND seizoen = '2026-27'`).get(kindVanKaart).t;
+    const id = db._sqlite.prepare(`INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde) VALUES (?, '2026-27', ?, ?, ?) RETURNING id`).get(ploeg, nu.slice(0, 10), nuInBelgie(50).slice(11), straks.slice(11)).id;
+    const weekdag = ((new Date(`${nu.slice(0, 10)}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+    db._sqlite.prepare(`INSERT INTO gezinsbussen VALUES (?, ?, '2026-27', ?, 'heen', '300001', 'Leuven Sint-Jacobsplein', 3, 'HEEN', '3', 'Leuven Gasthuisberg', ?)`).run(kindVanKaart, ploeg, weekdag, nuInBelgie(20).slice(11));
+    db._sqlite.prepare(`INSERT INTO gezinsstandaard (kind_id, richting, hoe) VALUES (?, 'heen', 'voet')`).run(kindVanKaart);
+    await openVast(); await zetVervoer(false); await zetVervoer(true); await sluitVoorkeuren(true);
+    const regel = p.locator('#agendalijst .buslijn:not([hidden])').first();
+    await p.waitForFunction(() => /later/.test(document.querySelector('#agendalijst .buslijn:not([hidden])')?.innerText ?? ''), null, { timeout: 6000 }).catch(() => fouten.push('de bus: geen stand op de kaart'));
+    console.log(`  de bus nu: ${(await regel.innerText().catch(() => '-')).replace(/\s+/g, ' ')}`);
+    await meet('bus-live'); await p.locator('#agendalijst article:has(.buslijn:not([hidden]))').first().screenshot({ path: `${UIT}/bus-live.png` }).catch(() => null);
+    db._sqlite.exec(`DELETE FROM gezinsbussen; DELETE FROM gezinsstandaard; DELETE FROM trainingen WHERE id = ${id}`);
+  }
+}
+if (await trainingsvervoer.count()) {
+  await openVast(); await zetVervoer(false); await sluitVoorkeuren(false);
+  if (await trainingsvervoer.count()) fouten.push('vervoer bij trainingen: uitgezet, maar het staat er nog');
 }
 console.log(`  topbalk: naam op ${await p.$eval('#topbalknaam', (x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))} regel(s)`);
 // Het gezin (0.59.0): één kind kiezen, en alles behalve één samen beantwoorden.

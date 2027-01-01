@@ -2078,9 +2078,6 @@ Mee met|Avec|Riding with
 {} plaatsen vrij|{} places libres|{} seats free
 de club verstuurt nog geen berichten|le club n'envoie pas encore de messages|the club does not send messages yet
 er is geen testadres ingevuld|aucune adresse de test n'est renseignée|no test address has been set
-doorsturen|envoyer|send on
-Ploeg, uur en zaal doorsturen|Envoyer l'équipe, l'heure et la salle|Send on the team, time and venue
-Ploeg, uur en zaal zijn gekopieerd. Plak ze in een bericht.|L'équipe, l'heure et la salle sont copiées. Colle-les dans un message.|Team, time and venue are copied. Paste them into a message.
 Jij|Toi|You
 {} personen kregen geen bericht{}: verwittig hen zelf.|{} personnes n'ont pas reçu de message{} : préviens-les toi-même.|{} people got no message{}: notify them yourself.
 {} persoon kreeg geen bericht{}: verwittig hen zelf.|{} personne n'a pas reçu de message{} : préviens-la toi-même.|{} person got no message{}: notify them yourself.
@@ -2185,10 +2182,8 @@ Altijd zo|Toujours comme ça|Always like this
 Zo gaat het bij elke training. Dat wijzig je in Mijn voorkeuren.|C'est ainsi à chaque entraînement. Tu modifies cela dans Mes préférences.|This applies to every practice. You change it in My preferences.
 Zelf|Autonome|Alone
 Heen en terug naar de training|Aller et retour pour l'entraînement|To and from practice
-Zo gaat het bij elke training. Is het één keer anders, kies dat dan bij die training in Mijn agenda. Enkel je gezin ziet dit.|C'est ainsi à chaque entraînement. Si c'est différent une fois, choisis-le à cet entraînement dans Mon agenda. Seule ta famille voit ceci.|This applies to every practice. If it's different once, choose that at that practice in My calendar. Only your family sees this.
 Terug op dezelfde manier|Retour de la même façon|Back the same way
 Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.|La famille. Pour un match, l'encadrement voit seulement que c'est arrangé, pas comment.|The family. For a game, the staff only see that it is arranged, not how.
-Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt.|Comment tu vas à un entraînement ou à un match et comment tu en reviens, et quel parent conduit.|How you get to and from a practice or game, and which parent drives.
 Binnen het gezin afspreken hoe je gaat en wie rijdt.|Convenir en famille de la façon d'y aller et de qui conduit.|Agreeing within the family how you go and who drives.
 die training of wedstrijd bestaat niet|cet entraînement ou ce match n'existe pas|that practice or game does not exist
 deze training gaat niet door|cet entraînement n'a pas lieu|this practice is not taking place
@@ -2236,4 +2231,43 @@ iemand anders voegde net ook spelers toe. Kijk de lijst opnieuw na|quelqu'un d'a
 speler toegevoegd|joueur ajouté|player added
 speler weggehaald|joueur retiré|player removed
 Klopt dat niet? Je ziet de spelers bij Ploegen.|Ce n'est pas correct ? Tu vois les joueurs sous Équipes.|Is that wrong? You can see the players under Teams.
+Toon in Mijn agenda bij elke training hoe we gaan en terugkomen|Afficher dans Mon agenda, à chaque entraînement, comment nous y allons et revenons|Show in My calendar, at every practice, how we get there and back
+Enkel je gezin ziet dit. Kies je hieronder iets, dan geldt dat bij elke training. Is het één keer anders, kies dat dan bij die training.|Seule ta famille voit ceci. Ce que tu choisis ci-dessous vaut pour chaque entraînement. Une fois autrement ? Choisis-le alors à cet entraînement.|Only your family sees this. What you choose below applies to every practice. Different just once? Then choose it at that practice.
+Lijn {} om {}|Ligne {} à {}|Line {} at {}
+Andere bus|Autre bus|Another bus
+Geen bus meer|Plus de bus|No bus any more
+Met de bus?|En bus ?|By bus?
+met de bus|en bus|by bus
+bv. Kerkplein Leuven|p. ex. Kerkplein Leuven|e.g. Kerkplein Leuven
+Zoek de halte waar je opstapt|Cherche l'arrêt où tu montes|Search for the stop where you get on
+Zoeken|Chercher|Search
+Eerder gekozen|Déjà choisi|Chosen before
+Dicht bij de zaal|Près de la salle|Near the venue
+Kies je halte|Choisis ton arrêt|Choose your stop
+Geen halte gevonden. Probeer het met de straat of de gemeente erbij.|Aucun arrêt trouvé. Essaie en ajoutant la rue ou la commune.|No stop found. Try adding the street or the town.
+De Lijn heeft voor die dag nog geen uren aan deze halte. Probeer het bij een training die dichterbij is.|De Lijn n'a pas encore d'horaire pour ce jour à cet arrêt. Essaie avec un entraînement plus proche.|De Lijn has no times yet for that day at this stop. Try it at a practice that is sooner.
+In de twee uur voor de training rijdt er hier geen bus.|Aucun bus ne passe ici dans les deux heures avant l'entraînement.|No bus runs here in the two hours before the practice.
+Na de training rijdt er hier geen bus.|Aucun bus ne passe ici après l'entraînement.|No bus runs here after the practice.
+kies je bus|choisis ton bus|choose your bus
+lijn {}|ligne {}|line {}
+enkel het gewone uur, nog niets gemeld|seulement l'heure habituelle, rien de signalé pour l'instant|only the usual time, nothing reported yet
+op tijd|à l'heure|on time
+rond {}|vers {}|around {}
+1 minuut later|1 minute plus tard|1 minute later
+{} minuten later|{} minutes plus tard|{} minutes later
+1 minuut vroeger|1 minute plus tôt|1 minute earlier
+{} minuten vroeger|{} minutes plus tôt|{} minutes earlier
+rijdt niet|ne roule pas|is not running
+rijdt waarschijnlijk niet|ne roule probablement pas|is probably not running
+lijn {} van {}|ligne {} de {}|line {} of {}
+Kiest een gezin een bus naar de training, dan vraagt de app aan De Lijn de uren van die halte. Je naam gaat daar niet bij.|Si une famille choisit un bus pour l'entraînement, l'app demande à De Lijn les horaires de cet arrêt. Ton nom n'y est pas joint.|If a family chooses a bus to practice, the app asks De Lijn for the times at that stop. Your name is not included.
+De Lijn antwoordt nu niet; probeer het later opnieuw|De Lijn ne répond pas pour l'instant ; réessaie plus tard|De Lijn is not answering now; try again later
+dit kan enkel het gezin zelf|seule la famille peut faire ceci|only the family itself can do this
+de club heeft de koppeling met De Lijn nog niet ingesteld|le club n'a pas encore configuré la liaison avec De Lijn|the club has not set up the link with De Lijn yet
+tik minstens drie letters van de halte|tape au moins trois lettres de l'arrêt|type at least three letters of the stop
+kies een halte|choisis un arrêt|choose a stop
+een bus kies je enkel bij Zelf|un bus se choisit seulement avec Autonome|you can only choose a bus with Alone
+die bus rijdt die dag niet; kies een andere|ce bus ne roule pas ce jour-là ; choisis-en un autre|that bus does not run that day; choose another
+zeg of het aan of uit moet|dis si cela doit être activé ou désactivé|say whether it should be on or off
+Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt. Koos je een bus: ook je halte en het uur.|Comment tu vas à un entraînement ou à un match et comment tu en reviens, et quel parent conduit. Si tu as choisi un bus : aussi ton arrêt et l'heure.|How you get to and from a practice or game, and which parent drives. If you chose a bus: also your stop and the time.
 `;

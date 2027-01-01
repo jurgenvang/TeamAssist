@@ -70,13 +70,6 @@ export function netteUitslag(ruw) {
   return m ? `${Number(m[1])}-${Number(m[2])}` : s || null;
 }
 
-/** Wat 'doorsturen' doorgeeft (C55, 0.97.0): ploeg, uur en zaal. Nooit een naam, ook niet voor wie de kaart is. */
-export function deelTekst(k) {
-  const uitslag = netteUitslag(k.uitslag);
-  const ploegen = !k.tegenstander ? k.ploeg : k.thuis === false ? `${k.tegenstander} – ${k.ploeg}` : `${k.ploeg} – ${k.tegenstander}`;
-  return [`${ploegen}${uitslag ? ` ${uitslag}` : ''}`, `${dagTitel(k.datum)}${k.uur ? ` om ${k.uur}` : ''}`, k.locatie, k.locatie ? kaartlink(k.locatie) : null].filter(Boolean).join('\n');
-}
-
 export function kaart(k) {
   const d = dagVan(k.datum);
   const uitslag = netteUitslag(k.uitslag);
@@ -101,7 +94,6 @@ export function kaart(k) {
     plaats,
     k.locatie ? `<a href="${kaartlink(k.locatie)}" target="_blank" rel="noopener noreferrer">${veilig(k.locatie)} ↗</a>` : '',
     k.blad ? `<a class="blad" href="${veilig(k.blad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a>` : '',
-    k.deel ? `<button type="button" class="alslink deelknop" data-doorsturen="${veilig(deelTekst(k))}" aria-label="Ploeg, uur en zaal doorsturen">doorsturen</button>` : '',
   ].filter(Boolean).join(' ');
   return `<article class="wed"${data}>
     <div class="wed-datum"><span class="dag">${d.dag}</span><span class="nr">${d.nr}</span>${k.uur ? `<span class="uur">${veilig(k.uur)}</span>` : ''}</div>

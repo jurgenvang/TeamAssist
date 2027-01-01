@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.106.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.107.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -97,6 +97,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'coach_vast'),
   ('table', 'coach_vergoeding_regels'),
   ('table', 'gewiste_personen'),
+  ('table', 'gezinsbussen'),
   ('table', 'gezinsgewoonten'),
   ('table', 'gezinsritten'),
   ('table', 'gezinsstandaard'),
@@ -322,6 +323,18 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('coach_vergoeding_regels', 'bedrag_cent'),
   ('gewiste_personen', 'id'),
   ('gewiste_personen', 'gewist_op'),
+  ('gezinsbussen', 'kind_id'),
+  ('gezinsbussen', 'team_guid'),
+  ('gezinsbussen', 'seizoen'),
+  ('gezinsbussen', 'weekdag'),
+  ('gezinsbussen', 'richting'),
+  ('gezinsbussen', 'halte'),
+  ('gezinsbussen', 'halte_naam'),
+  ('gezinsbussen', 'lijn'),
+  ('gezinsbussen', 'lijn_richting'),
+  ('gezinsbussen', 'lijn_publiek'),
+  ('gezinsbussen', 'bestemming'),
+  ('gezinsbussen', 'uur'),
   ('gezinsgewoonten', 'kind_id'),
   ('gezinsgewoonten', 'team_guid'),
   ('gezinsgewoonten', 'seizoen'),
@@ -603,6 +616,7 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('personen', 'foto_toestemming'),
   ('personen', 'foto_op'),
   ('personen', 'foto_door'),
+  ('personen', 'vervoer_training'),
   ('personen', 'rondleiding_op'),
   ('personen', 'diploma'),
   ('ploegberichten', 'id'),
@@ -827,7 +841,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.106.0' AS naam
+       'structuur versie 0.107.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

@@ -1,4 +1,4 @@
-// Kleine schermpunten, het cijfer op het icoon en delen (S75, C54 en C55, 0.97.0).
+// Kleine schermpunten, het cijfer op het icoon (S75, C54, 0.97.0).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,9 +7,8 @@ import vm from 'node:vm';
 import worker from '../src/index.js';
 import { maakDb } from './d1.mjs';
 import { STAPPEN, stappen } from '../public/js/hulp.js';
-import { deelTekst, kaart } from '../public/js/kaart.js';
+import { kaart } from '../public/js/kaart.js';
 import { item } from '../public/js/schermen/agenda.js';
-import { deel, koppelDelen } from '../public/js/delen.js';
 import { zetIcoon } from '../public/js/teller.js';
 
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8');
@@ -52,48 +51,12 @@ test('in het donker geen vaste lichte kleuren meer voor nieuws en verplaatst', (
   assert.doesNotMatch(css, /\[data-modus="donker"\] \.verplaatst/);
 });
 
-const WED = { datum: '2027-03-06', uur: '10:30', ploeg: 'U12 A', tegenstander: 'Bezoekers', thuis: true, locatie: 'Sporthal X' };
-
-test('delen: ploeg, uur en zaal, de thuisploeg eerst', () => {
-  assert.equal(deelTekst(WED), 'U12 A – Bezoekers\nza 6 maart om 10:30\nSporthal X\nhttps://www.google.com/maps/search/?api=1&query=Sporthal%20X');
-  assert.match(deelTekst({ ...WED, thuis: false }), /^Bezoekers – U12 A\n/);
-  assert.equal(deelTekst({ datum: '2027-03-06', ploeg: 'Training U12 A' }), 'Training U12 A\nza 6 maart');
-  assert.match(kaart({ ...WED, deel: true }), /data-doorsturen="U12 A – Bezoekers/);
-  assert.doesNotMatch(kaart(WED), /data-doorsturen/);
-});
-
-test('delen: nooit de naam van een kind, en niet wat niet doorgaat', () => {
-  const it = { sleutel: 'wedstrijd-1-a', soort: 'wedstrijd', id: 1, datum: '2099-03-06', uur: '10:30', ploeg: 'U12 A', tegenstander: 'Y', thuis: true, voor: { ik: false, voornaam: 'Lena' }, opgave_status: null, antwoord_kan: true };
-  const tekst = item(it).match(/data-doorsturen="([^"]*)"/)[1];
-  assert.doesNotMatch(tekst, /Lena/);
-  assert.doesNotMatch(item({ ...it, status: 'afgelast' }), /data-doorsturen/);
-});
-
-test('delen: het deelvenster, anders het klembord; wegtikken doet niets', async () => {
-  const gezien = [];
-  const flits = {};
-  globalThis.document = { getElementById: () => flits };
-  const klembord = { writeText: async (t) => gezien.push(['klembord', t]) };
-  assert.equal(await deel('x', { share: async (d) => gezien.push(['venster', d.text]), clipboard: klembord }), 'gedeeld');
-  assert.equal(await deel('x', { share: async () => { throw Object.assign(new Error(), { name: 'AbortError' }); }, clipboard: klembord }), 'weg');
-  assert.deepEqual(gezien, [['venster', 'x']]);
-  assert.equal(await deel('y', { share: async () => { throw new Error('kan niet'); }, clipboard: klembord }), 'gekopieerd');
-  assert.deepEqual(gezien.at(-1), ['klembord', 'y']);
-  assert.match(flits.innerHTML, /gekopieerd\. Plak ze in een bericht/);
-});
-
-test('een onderdeel van een ploeg kiezen opent het deelvenster niet', () => {
-  let luister;
-  const gedeeld = [];
-  globalThis.document = { getElementById: () => null, addEventListener: (s, f) => { luister = f; } };
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (d) => gedeeld.push(d.text) } });
-  koppelDelen();
-  // Wat closest() vindt: enkel een kenmerk dat echt op de knop staat.
-  const tik = (dataset) => luister({ target: { closest: (k) => (`data-${Object.keys(dataset)[0]}` === k.slice(1, -1) ? { dataset } : null) } });
-  tik({ deel: 'programma' });
-  assert.deepEqual(gedeeld, []);
-  tik({ doorsturen: 'Training U12 A' });
-  assert.deepEqual(gedeeld, ['Training U12 A']);
+test('doorsturen staat op geen enkele kaart meer (S121)', () => {
+  const it = { sleutel: 'wedstrijd-1-a', soort: 'wedstrijd', id: 1, datum: '2099-03-06', uur: '10:30', ploeg: 'U12 A', tegenstander: 'Y', thuis: true, locatie: 'Sporthal X', voor: { ik: true }, opgave_status: null, antwoord_kan: true };
+  assert.match(item(it), /Sporthal X/);
+  assert.doesNotMatch(item(it), /doorsturen/i);
+  assert.doesNotMatch(kaart({ datum: '2027-03-06', ploeg: 'U12 A', deel: true }), /doorsturen/i);
+  assert.doesNotMatch(lees('public/handleiding.html'), /<b>doorsturen<\/b>/);
 });
 
 /** Een cache zoals het toestel hem heeft, gedeeld door de app en sw.js. */

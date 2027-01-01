@@ -8,12 +8,14 @@
 // ouders zien, en *Voor de ploeg*. Bij elk deel staat wie het ziet: dat is precies waarin
 // ze verschillen. In het gezin spreek je heen en terug apart af, met een symbool (S114,
 // 0.105.0). Dat kan ook bij een training, en daar kan het elke week zo zijn, of altijd (S119,
-// 0.106.0). De standaard per kind staat ook in Mijn voorkeuren: zie heenenterug.js.
+// 0.106.0). De standaard per kind staat ook in Mijn voorkeuren: zie heenenterug.js. Wie zelf gaat, kan er
+// bij een training een bus bij kiezen (S120, 0.107.0): zie bus.js.
 
 import { api } from '../api.js';
 import { veilig } from '../hulp.js';
 import { icoon } from '../iconen.js';
 import { bevestig } from '../vraag.js';
+import { busHtml, busKlik, buslijnen } from './bus.js';
 
 const plaatsen = (n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`;
 
@@ -24,11 +26,12 @@ const WIJZEN = { zelf: ['zelf', 'Zelf'], ander: ['mensen', 'Iemand anders'] };
 export function vervoerKnop(it) {
   if (!it.vervoer) return '';
   // Waar het over de ploeg gaat (begeleiding), zegt de knop niets over het eigen gezin.
-  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" data-soort="${it.soort === 'training' ? 'training' : 'wedstrijd'}"${it.vervoer.gezin ? ' data-met-gezin' : ''} aria-expanded="false">${standHtml(it.vervoer)}</button><div data-vervoervak hidden></div></div>`;
+  return `<div class="vervoer"><button type="button" class="stil" data-vervoer="${Number(it.id)}" data-soort="${it.soort === 'training' ? 'training' : 'wedstrijd'}"${it.vervoer.gezin ? ' data-met-gezin' : ''} aria-expanded="false">${standHtml(it.vervoer)}</button>${buslijnen(it)}<div data-vervoervak hidden></div></div>`;
 }
 
 /** Eén richting op de kaart: het symbool, en bij een ouder zijn naam. Een schermlezer krijgt het woord. */
 const ritHtml = (r) => (r.hoe === 'ouder' ? `${icoon('auto')}${r.ik ? '<b>Jij</b>' : `<b translate="no">${veilig(r.wie)}</b>`}`
+  : r.bus ? `<span class="ritwijze">${icoon('bus')}<span class="alleen-voorlezen">met de bus</span> <b translate="no">${veilig(r.bus.lijn)}</b></span>`
   : `<span class="ritwijze" title="${WIJZEN[r.hoe][1]}">${icoon(WIJZEN[r.hoe][0])}<span class="alleen-voorlezen">${WIJZEN[r.hoe][1]}</span></span>`);
 
 const richtingHtml = (woord, r) => (r ? `<span class="rit"><span>${woord}</span> ${ritHtml(r)}</span>` : '');
@@ -60,7 +63,7 @@ function ploegHtml({ autos, vrij, ik, met }) {
 
 /** Hetzelfde, uit wat het open vak toont: na een wijziging klopt de knop erboven dan meteen (S92). */
 export function standVan({ ploeg = true, gezin = [], autos, eigen }) {
-  const rit = (r) => r && { hoe: r.hoe, wie: r.wie, ik: r.ik };
+  const rit = (r) => r && { hoe: r.hoe, wie: r.wie, ik: r.ik, ...(r.bus ? { bus: r.bus } : {}) };
   const kort = gezin.map((p) => ({ kind: p.ik ? null : p.naam, heen: rit(p.heen), terug: rit(p.terug) }));
   if (!ploeg) return { thuis: true, gezin: kort };
   const plek = eigen.find((p) => p.auto_id)?.auto_id;
@@ -83,10 +86,10 @@ function keuzeRij(p, richting) {
     knop('zelf', ...WIJZEN.zelf)}${p.ouders.map((o) => knop('ouder', 'auto', o.ik ? 'Ik' : veilig(o.naam), o)).join('')}${knop('ander', ...WIJZEN.ander)}</div></div>`;
 }
 
-/** Heen en terug voor één kind, met *Terug op dezelfde manier*. Ook voor de standaard in Mijn voorkeuren. */
-export function keuzesHtml(p) {
+/** Heen en terug voor één kind, met *Terug op dezelfde manier*. Ook voor de standaard in Mijn voorkeuren; daar is er geen bus, want die hangt aan het uur van de training. */
+export function keuzesHtml(p, { bus = false } = {}) {
   const terugOok = p.heen && !p.terug ? `<p><button type="button" class="stil" data-terug-ook data-rit="terug" data-kind="${veilig(p.id)}" data-hoe="${veilig(p.heen.hoe)}" data-ouder="${veilig(p.heen.ouder_id ?? '')}">Terug op dezelfde manier</button></p>` : '';
-  return `${keuzeRij(p, 'heen')}${keuzeRij(p, 'terug')}${terugOok}`;
+  return ['heen', 'terug'].map((r) => `${keuzeRij(p, r)}${bus || p[r]?.bus ? busHtml(p, r) : ''}`).join('') + terugOok;
 }
 
 /** Bij een training: gaat het altijd zo, of elke week op deze dag? `gewoonte` en `standaard` zijn er enkel daar. */
@@ -103,11 +106,11 @@ function gewoonteHtml(p) {
 }
 
 /** Hoe iedereen van het gezin gaat en terugkomt. */
-function gezinHtml({ gezin, ploeg, wijzigen }) {
+function gezinHtml({ gezin, ploeg, wijzigen, bus }) {
   if (!gezin.length) return '';
   const rij = (p) => {
     if (!wijzigen) return `<p>${p.heen || p.terug ? afspraakHtml({ kind: p.ik ? null : p.naam, ...p }) : 'Niets afgesproken.'}</p>`;
-    return `<div class="gezinslid">${keuzesHtml(p)}${gewoonteHtml(p)}</div>`;
+    return `<div class="gezinslid">${keuzesHtml(p, { bus })}${gewoonteHtml(p)}</div>`;
   };
   // Enkel voor een ouder die zelf kan brengen: een kind heeft geen auto, en wie al rijdt weet het.
   const kanRijden = ploeg && wijzigen && gezin.some((p) => !p.heen && p.ouders.some((o) => o.ik));
@@ -116,8 +119,8 @@ function gezinHtml({ gezin, ploeg, wijzigen }) {
 }
 
 /** Zuiver, zodat het zonder browser te testen is. */
-export function vervoerHtml({ gezin = [], ploeg = true, ...rest }) {
-  return gezinHtml({ gezin, ploeg, wijzigen: rest.gezin_wijzigen })
+export function vervoerHtml({ gezin = [], ploeg = true, bus = false, ...rest }) {
+  return gezinHtml({ gezin, ploeg, wijzigen: rest.gezin_wijzigen, bus })
     + (ploeg ? deel('ploeg', 'Voor de ploeg', 'iedereen van de ploeg ziet dit', ploegdeelHtml({ ...rest, metGezin: gezin.length > 0 })) : '')
     + '<p class="melding fout" data-vervoerfout role="alert" hidden></p>';
 }
@@ -192,6 +195,7 @@ export async function schakelVervoer(knop, klaar = () => {}) {
     if (!b) return;
     // Het vak hangt in een lijst met een eigen luisteraar.
     e.stopPropagation();
+    if (busKlik(b, { training: id, stuur })) return;
     if ('plaats' in b.dataset) stuur('/api/vervoer/plaats', { wedstrijd_id: id, persoon_id: b.dataset.plaats, auto_id: b.dataset.auto ? Number(b.dataset.auto) : null });
     else if ('rit' in b.dataset) stuur('/api/vervoer/gezin', { soort, id, kind_id: b.dataset.kind, richting: b.dataset.rit, hoe: b.dataset.hoe || null, ouder_id: b.dataset.ouder || null });
     else if ('gewoonte' in b.dataset) stuur('/api/vervoer/gewoonte', { training_id: id, kind_id: b.dataset.kind, aan: b.dataset.gewoonte !== 'uit', altijd: b.dataset.gewoonte === 'altijd' });

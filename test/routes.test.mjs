@@ -160,6 +160,10 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/vervoer/gewoonte',
       '/api/vervoer/standaard',
       '/api/vervoer/standaard',
+      '/api/vervoer/bus',
+      '/api/vervoer/bus',
+      '/api/vervoer/haltes',
+      '/api/vervoer/ritten',
       // Lid bij een andere club (S117, 0.105.0): namen van clubs, en enkel je eigen gegevens.
       '/api/mij/clubs',
       '/api/mij/andere-club',
