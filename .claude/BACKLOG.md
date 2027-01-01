@@ -110,7 +110,7 @@ Gevraagd door Jurgen: "een coach moet ook zijn team kunnen vullen met spelers di
 - **Voorstel**: de server kijkt bij het toevoegen alles opnieuw na (eigen ploeg, dit seizoen, nog zonder ploeg), ook als twee coaches tegelijk dezelfde speler kiezen. Eerst een overzicht, dan bevestigen.
 - **Voorstel**: de coach kan weghalen wie met de hand werd toegevoegd, niet wie de bond in de ploeg zette.
 - **Voorstel**: een nieuw recht `team.spelers.toevoegen` voor COACH en COORD. Niet voor een ploegverantwoordelijke. Zonder SQL.
-- **Te beslissen**: staat de speler er meteen in, of keurt een beheerder het goed? Voorstel: meteen, met een bericht aan de coördinator van de ploeg, of aan de clubbeheerders als die er niet is, en een regel in het logboek.
+- **Beslist (Jurgen, 1 januari 2027: "Meteen, met bericht")**: de speler staat meteen in de ploeg. De coördinator van de ploeg krijgt bericht, of de clubbeheerders als die er niet is, en het staat in het logboek. Geen goedkeuring vooraf.
 
 ### S114 Binnen het gezin: hoe gaat en komt iemand van de training? — gevraagd 1 januari 2027, nog niet gebouwd
 Gevraagd door Jurgen: "ook voor trainingen moet binnen het gezin ook gezien kunnen worden hoe iemand naar de training gaat en terugkomt: fiets / bus of om iemand v ouders brengt/haalt... Dit moet dan zeker ook met symbolen. Enkel binnen gezin mag dit
