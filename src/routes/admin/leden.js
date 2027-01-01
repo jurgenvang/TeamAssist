@@ -9,6 +9,7 @@
 // Enkel gevolgde ploegen. Een ploeg waar de club niets mee doet, hoeft geen
 // gegevens van minderjarigen in de databank te hebben staan.
 
+import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { clubGuid } from '../../lib/club.js';
 import { json, fout } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
@@ -92,8 +93,8 @@ export function schrijfPersoon(db, id, lid) {
   return db
     .prepare(
       `INSERT INTO personen (id, voornaam, achternaam, naam_vbl, naam_bron,
-                             rel_guid, lid_nr, geboortedatum, geboortedatum_bron)
-            VALUES (?, ?, ?, ?, 'afgeleid', ?, ?, ?, ?)`
+                             rel_guid, lid_nr, geboortedatum, geboortedatum_bron, taal)
+            VALUES (?, ?, ?, ?, 'afgeleid', ?, ?, ?, ?, ${TAAL_VAN_DE_CLUB})`
     )
     .bind(
       id,

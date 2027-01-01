@@ -26,6 +26,7 @@ export async function pasHuisstijlToe() {
   }
   huisstijlBewaren(gegevens);
   toon(gegevens);
+  return gegevens;
 }
 
 function toon(gegevens) {

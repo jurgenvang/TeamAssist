@@ -7,7 +7,7 @@ import { el, koppelFlits, toon, veilig, rolKort, rolNaam } from './hulp.js';
 import { bouwNavigatie, tabbalkTabbladen, verbergbareTabbladen, zichtbareTabbladen } from './navigatie.js';
 import { openPaneel, koppelPanelen } from './paneel.js';
 import { koppelTerug } from './terug.js';
-import { gekozenBijAanmelden, koppelTaalknoppen, startTaal, zetTaal } from './taal.js';
+import { gekozenBijAanmelden, koppelTaalknoppen, standaardTaal, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
 import { koppelOffline } from './schermen/offline.js';
 import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
@@ -18,7 +18,7 @@ import { koppelDelen } from './delen.js';
 import { handleidingAdres } from './handleiding-delen.js';
 import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
-import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTabbladkeuze } from './schermen/voorkeuren.js';
+import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTaalInBalk, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
 import { koppelVerloop } from './schermen/verloop.js';
 import { laadAgenda, koppelAgenda, toonInAgenda } from './schermen/agenda.js';
@@ -40,6 +40,8 @@ const klaarMetLaden = () => { el('laden').hidden = true; };
 
 function toonAanmelden() {
   klaarMetLaden();
+  // Wie aangemeld is, heeft een eigen taal; hier geldt die van de club (S99, 0.102.0).
+  huisstijl?.then((h) => standaardTaal(h?.taal));
   el('aanmelden').hidden = false;
   el('app').hidden = true;
   toonAanmeldscherm();
@@ -53,6 +55,7 @@ let metOfficials = false;
 // Voor de tabbladen (0.42.0): na een wijziging bij Mijn voorkeuren wordt de
 // tabbalk opnieuw gebouwd, met dezelfde rechten.
 let navigatie = null;
+let huisstijl = null;
 // Naar een tabblad gaan zonder op zijn knop te tikken: ook wie Ploegen uit
 // zijn tabbalk haalde, moet er vanuit Mijn agenda geraken (T23).
 let gaNaar = () => {};
@@ -61,6 +64,7 @@ let gaNaar = () => {};
 async function kiesTaal(ik) {
   const gekozen = gekozenBijAanmelden();
   if (gekozen && gekozen !== ik.taal && (await api('/api/mij/voorkeuren', 'POST', { taal: gekozen })).status === 200) ik.taal = gekozen;
+  toonTaalInBalk(ik, true);
   await zetTaal(ik.taal ?? 'nl');
 }
 
@@ -79,7 +83,7 @@ function toonApp(gegevens) {
   if (!gegevens.aanmelden_als?.bezig) {
     bewaarLokaleModus(gegevens.persoon.donkere_modus);
     kiesTaal(gegevens.persoon);
-  }
+  } else toonTaalInBalk(gegevens.persoon, false);
 
   const naam = `${gegevens.persoon.voornaam} ${gegevens.persoon.achternaam}`.trim() || gegevens.persoon.email;
 
@@ -103,6 +107,7 @@ function toonApp(gegevens) {
   // Voor iedereen in de balk, en bij de zaaluren, die per seizoen gelden (S97, 0.101.0).
   el('topbalkseizoen').textContent = gegevens.seizoen.naam;
   el('topbalkseizoen').hidden = false;
+  el('menuseizoen').textContent = `Seizoen ${gegevens.seizoen.naam}`;
   for (const plek of document.querySelectorAll('[data-seizoennaam]')) plek.textContent = `seizoen ${gegevens.seizoen.naam}`;
 
   const rollen = gegevens.rollen ?? [];
@@ -270,7 +275,7 @@ async function start() {
   // kleurenschema toepassen (uit localStorage) — anders flitst de pagina even
   // in het verkeerde schema bij het laden.
   pasDonkereModusToe();
-  pasHuisstijlToe();
+  huisstijl = pasHuisstijlToe();
   await startTaal();
   koppelTaalknoppen(el('taalknoppen'));
 

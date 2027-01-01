@@ -67,12 +67,17 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-### Gebouwd in 0.102.0 (S98) — 1 januari 2027
+### Gebouwd in 0.102.0 (S98 en S99) — 1 januari 2027
 Gevraagd door Jurgen, met een schermafdruk van de fiche: "dit kan overzichtelijker, logischer ordenen met duidelijkere afscheiding". Zonder SQL.
 
 - **S98** De fiche van een persoon staat in zes vakken, elk met een eigen titel: *Gegevens*, *Ploegen als speler*, *Ouders en kinderen*, *Rollen*, *Andere acties* en *Weg uit de club*.
   Eerst wie iemand is, dan waar hij bij hoort, dan wat je zelden nodig hebt. De familie staat voor de rollen: de meeste leden hebben geen rol. Iets toevoegen is een knop met een plus,
   en geen regel die op een titel lijkt. De andere acties zeggen in één regel waarvoor ze dienen. *Weg uit de club* staat apart, met een rode rand, en is niet meer dichtgeklapt: er komt nog altijd een vraag voor er iets gebeurt.
+- **S99** De taal in de kopbalk, gevraagd door Jurgen: *NL*, *FR* of *EN* naast je naam, met de keuzelijst van het toestel. De keuze bij *Mijn voorkeuren* blijft en volgt mee.
+  Op een telefoon (tot 30rem) staat het seizoen daarom in het menu onder je naam, zoals het lidnummer; anders bleef er van de naam niets over. Onder 22rem staat de taal enkel bij *Mijn voorkeuren*.
+  Wie als iemand anders werkt, ziet ze niet.
+- **S99** "Een admin moet de taal ook kunnen configureren, standaard NL": *Standaardtaal* bij *Configuratie*, *Club*. Per persoon kon het al op de fiche. Zonder SQL, dus zonder te weten of iemand
+  zelf Nederlands koos. Daarom geldt ze voor het aanmeldscherm, voor wie er nieuw bij komt, en voor wie nooit aanmeldde en nog op de vorige standaard staat. Wie de app al gebruikt, houdt zijn taal.
 - De herstelling van 0.101.1 zit erin.
 
 ### Gebouwd in 0.101.0 (S96 en S97) — 31 december 2026
@@ -760,7 +765,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.102.0 | Klaar voor `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. Met 0.101.1 erin. Zonder SQL. 1989 tests. |
+| 0.102.0 | Klaar voor `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
 | 0.101.1 | Zit in 0.102.0. *Trainingen plannen* ging live niet open ("er is geen actief seizoen ingesteld"): het scherm vroeg `?seizoen=nu`, en dat leest de app overal als een seizoenscode. Gemeld door Jurgen (1 januari 2027). Ook vier tests die op sommige dagen faalden, en twee tests voor berichten die nog geen test hadden (aanduiding ingetrokken, ouder weigert het uitzetten van de kopie): elke plaats die een bericht stuurt, is nu bewaakt. Zonder SQL. 1988 tests. |
 | 0.101.0 | Staat op `main`. S96 en S97, gevraagd door Jurgen (31 december 2026): *Trainingen plannen*, een raster met alle zaalblokken waar je de ploegen op sleept, voor dit seizoen en het volgende, en het seizoen in de kopbalk. Details bij *Gebouwd in 0.101.0*. SQL: `migratie-0.101.0.sql`. 1986 tests. |
 | 0.100.0 | Staat op `main`. S89 tot S95, gevraagd door Jurgen (31 december 2026): terreinen per zaal, meldingen waar je bezig bent, een korte samenvatting bij het vervoer, een tablet als icoon, alle schermen nagekeken, en één breedte op een computer. Details bij *Gebouwd in 0.100.0*. SQL: `migratie-0.100.0.sql`. |

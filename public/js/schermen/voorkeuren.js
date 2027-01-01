@@ -52,7 +52,15 @@ export function toonVoorkeuren(persoon) {
 function vulKeuzes() {
   el('voorkeurmodus').value = ik.donkere_modus ?? 'systeem';
   el('voorkeurkanaal').value = ik.kanaal_voorkeur ?? 'mail';
-  el('voorkeurtaal').value = ik.taal ?? 'nl';
+  el('voorkeurtaal').value = el('topbalktaalkeuze').value = ik.taal ?? 'nl';
+  el('topbalktaalkort').textContent = (ik.taal ?? 'nl').toUpperCase();
+}
+
+/** De taal in de kopbalk (S99, 0.102.0). Niet voor wie als iemand anders werkt: het is zijn taal niet. */
+export function toonTaalInBalk(persoon, tonen) {
+  ik = persoon;
+  vulKeuzes();
+  el('topbalktaal').hidden = !tonen;
 }
 
 /**
@@ -69,6 +77,7 @@ async function bewaar(veld, waarde, melding) {
     return false;
   }
   ik[veld] = waarde;
+  vulKeuzes(); // De taal staat op twee plaatsen.
   toon(melding, 'Bewaard.');
   return true;
 }
@@ -82,10 +91,12 @@ export function koppelVoorkeuren() {
     pasDonkereModusToe(modus);
     bewaarLokaleModus(modus);
   });
-  el('voorkeurtaal').addEventListener('change', async () => {
-    const taal = el('voorkeurtaal').value;
-    if (await bewaar('taal', taal, 'voorkeurtaalmelding')) await zetTaal(taal);
-  });
+  for (const id of ['voorkeurtaal', 'topbalktaalkeuze']) {
+    el(id).addEventListener('change', async () => {
+      const taal = el(id).value;
+      if (await bewaar('taal', taal, 'voorkeurtaalmelding')) await zetTaal(taal);
+    });
+  }
 }
 
 /**

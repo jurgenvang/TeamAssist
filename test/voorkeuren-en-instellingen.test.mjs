@@ -102,6 +102,23 @@ test('kiezen is bewaren; lukt het niet, dan springt de keuze terug', async () =>
     await vakken.voorkeurmodus.doe.change();
     assert.equal(kleur.dataset.modus, 'donker');
     assert.deepEqual(Object.values(opslag), ['donker']);
+
+    // De taal staat ook in de kopbalk (S99, 0.102.0): twee plaatsen, één keuze.
+    const { toonTaalInBalk } = await import('../public/js/schermen/voorkeuren.js');
+    toonTaalInBalk(persoon, true);
+    assert.deepEqual([vakken.topbalktaal.hidden, vakken.topbalktaalkort.textContent], [false, 'NL']);
+    status = 500;
+    vakken.topbalktaalkeuze.value = 'fr';
+    await vakken.topbalktaalkeuze.doe.change();
+    assert.deepEqual([vakken.topbalktaalkeuze.value, vakken.topbalktaalkort.textContent], ['nl', 'NL'], 'niet bewaard, dan springt ze terug');
+    status = 200;
+    verstuurd.length = 0;
+    vakken.topbalktaalkeuze.value = 'fr';
+    await vakken.topbalktaalkeuze.doe.change().catch(() => {}); // de woordenlijst tekenen vraagt een echte pagina
+    assert.deepEqual(verstuurd, [{ taal: 'fr' }]);
+    assert.deepEqual([vakken.topbalktaalkort.textContent, vakken.voorkeurtaal.value], ['FR', 'fr']);
+    toonTaalInBalk(persoon, false);
+    assert.equal(vakken.topbalktaal.hidden, true, 'niet voor wie als iemand anders werkt');
   } finally {
     globalThis.fetch = echt;
   }

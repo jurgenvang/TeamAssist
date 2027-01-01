@@ -9,6 +9,7 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { DAGGRENS_STANDAARD } from '../../lib/maildienst.js';
 import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { STANDAARD, magAdresZijn } from '../../lib/adres.js';
+import { taalMeenemen } from '../../lib/taal.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
 // `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
@@ -25,6 +26,11 @@ export const INSTELBAAR = {
   app_adres: {
     techniek: true, soort: 'adres', groep: 'Club', naam: 'Adres van de app', standaard: STANDAARD,
     uitleg: 'Staat in elke mail. Verhuist de app, open ze dan op het nieuwe adres, meld je aan en kies daar de knop. Op het oude adres staat dan waar de app nu is.',
+  },
+  // S99, 0.102.0 (src/lib/taal.js). Het beheer zelf blijft Nederlands.
+  standaardtaal: {
+    soort: 'keuze', groep: 'Club', naam: 'Standaardtaal', standaard: 'nl', keuzes: ['nl', 'fr', 'en'], namen: ['Nederlands', 'Frans', 'Engels'],
+    uitleg: 'Voor het aanmeldscherm, voor wie er nieuw bij komt en voor wie zich nog nooit aanmeldde. Wie de app al gebruikt, houdt zijn eigen taal. Voor één persoon kies je de taal op de fiche.',
   },
   // Vanaf hier telt de rijtijd naar een uitwedstrijd (0.82.0, src/lib/reistijd.js).
   vertrekplaats: {
@@ -193,6 +199,7 @@ export async function instellingBewaren(ctx) {
     if (!oordeel.ok) return fout(400, `deze kleur wordt niet gebruikt: ${oordeel.reden}`);
   }
 
+  const voordien = sleutel === 'standaardtaal' ? await instellingLezen(db, sleutel, def.standaard) : null;
   await db
     .prepare(
       `INSERT INTO instellingen (sleutel, waarde) VALUES (?, ?)
@@ -200,6 +207,7 @@ export async function instellingBewaren(ctx) {
     )
     .bind(sleutel, waarde)
     .run();
+  if (voordien) await taalMeenemen(db, voordien, waarde);
 
   await logSchrijf(db, {
     soort: 'beheer',

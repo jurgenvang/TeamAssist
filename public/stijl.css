@@ -139,6 +139,14 @@
   /* Met tekst op 200 % duwde de appnaam de naamknop uit beeld (S75, 0.97.0): nooit meer dan zes tiende. */
   .topbalk-merk { flex-shrink: 0; max-width: 60%; }
   .topbalk-ik { position: relative; margin-left: auto; min-width: 0; }
+  /* De taal (S99, 0.102.0): klein, want de naam ernaast heeft de plaats nodig. */
+  .topbalk-taal { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 44px; margin-left: auto; border-radius: 8px; font-size: .75rem; font-weight: 600; }
+  .topbalk-taal[hidden] { display: none; }
+  .topbalk-taal:not([hidden]) + .topbalk-ik { margin-left: 0; }
+  .topbalk-taal span { padding: .15rem .4rem; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; }
+  .topbalk-taal:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .topbalk-taal:focus-within span { outline: 2px solid currentColor; outline-offset: 2px; }
+  .topbalk-taal select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; font-size: 1rem; opacity: 0; cursor: pointer; color: var(--inkt); background: var(--achtergrond); }
   /* Eén regel (0.93.0): een lange naam over drie regels maakte de balk een derde hoger. */
   .topbalk-ik-knop { max-width: 100%; }
   .topbalk-ik-knop > span { min-width: 0; }
@@ -170,10 +178,19 @@
   .topbalk-rollen.beheer { color: var(--merk-accent, #e8a317); opacity: 1; font-weight: 600; }
 
   .topbalk-lidnr { display: block; font-size: .65rem; opacity: .65; }
-  #menulidnr { text-transform: none; }
+  #menulidnr, #menuseizoen { text-transform: none; }
   /* Op een telefoon nemen naam en rollen de plaats al in: het lidnummer staat dan in het menu. */
   @media (max-width: 30rem) { .topbalk-lidnr { display: none; } }
   @media (min-width: 30.01rem) { #menulidnr { display: none; } }
+  /* Smal: naam en taal gaan voor, het seizoen staat in het menu. Heel smal: de taal enkel bij Mijn voorkeuren (S99). */
+  @media (min-width: 30.01rem) { #menuseizoen { display: none; } }
+  @media (max-width: 30rem) {
+    .merk-seizoen { display: none; }
+    .merk { gap: .3rem; }
+    .topbalk-rij { gap: .35rem; }
+    .topbalk-taal:not([hidden]) + .topbalk-ik .topbalk-ik-knop { padding-left: .2rem; }
+  }
+  @media (max-width: 22rem) { .topbalk-taal, .topbalk-taal:not([hidden]) { display: none; } .topbalk-taal:not([hidden]) + .topbalk-ik { margin-left: auto; } }
 
   .naammenu {
     position: absolute;

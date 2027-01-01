@@ -5,6 +5,7 @@
 // eromheen: uitpakken van het verzoek, valideren wat er binnenkomt, en
 // loggen.
 
+import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { meldPloegwijziging } from '../../lib/ploegwijziging.js';
 import { meldOudAdres } from '../../lib/verwittigen.js';
 import { meldClubbeheerders } from '../../officials/ontvangers.js';
@@ -111,7 +112,7 @@ export async function persoonNieuw(ctx) {
 
   const id = `p-${crypto.randomUUID()}`;
   await db
-    .prepare(`INSERT INTO personen (id, voornaam, achternaam, geboortedatum, email, tel_gsm) VALUES (?, ?, ?, ?, ?, ?)`)
+    .prepare(`INSERT INTO personen (id, voornaam, achternaam, geboortedatum, email, tel_gsm, taal) VALUES (?, ?, ?, ?, ?, ?, ${TAAL_VAN_DE_CLUB})`)
     .bind(id, velden.voornaam, velden.achternaam, velden.geboortedatum, velden.email, velden.tel_gsm)
     .run();
   await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: 'persoon toegevoegd', details: id });

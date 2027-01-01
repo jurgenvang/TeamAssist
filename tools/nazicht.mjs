@@ -1020,6 +1020,19 @@ if (plekken.size > 1) fouten.push(`niet elk scherm is even breed: ${[...plekken]
 console.log(`  fouten: ${JSON.stringify(fouten)}`);
 console.log(`  foute antwoorden: ${JSON.stringify([...new Set(slecht)])}`);
 console.log(`  schermafdrukken: ${UIT}`);
+// De taal in de kopbalk (S99, 0.102.0): Frans en weer terug.
+await p.keyboard.press('Escape');
+if (breedte > 352 ? await p.isVisible('#topbalktaal') : await p.isHidden('#topbalktaal')) {
+  if (breedte > 352) {
+  await p.selectOption('#topbalktaalkeuze', 'fr'); await p.waitForTimeout(900);
+  const fr = [await p.evaluate(() => document.documentElement.lang), (await p.textContent('#topbalktaalkort')).trim()].join();
+  await meet('taal-fr'); await p.screenshot({ path: `${UIT}/taal-fr.png` });
+  await p.selectOption('#topbalktaalkeuze', 'nl'); await p.waitForTimeout(2500);
+  const nl = [await p.evaluate(() => document.documentElement.lang), (await p.textContent('#topbalktaalkort')).trim()].join();
+  console.log(`  taal in de kopbalk: ${fr} → ${nl}`);
+  if (fr !== 'fr,FR' || nl !== 'nl,NL') fouten.push(`de taal in de kopbalk: ${fr} → ${nl}`);
+  }
+} else fouten.push('geen taalkeuze in de kopbalk');
 await b.close(); server.close();
 // STRENG=1: voor de controle op GitHub (S62, 0.93.0). Een fout moet daar rood staan, niet enkel in de tekst.
 // Een 400, 404, 409 of 503 hoort erbij: het nazicht vult met opzet ook iets fouts in.

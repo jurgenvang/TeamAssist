@@ -472,7 +472,7 @@ test('de donkere modus wordt vóór het aanmelden al toegepast, uit localStorage
   assert.ok(bron.includes('export function pasDonkereModusToe'));
   assert.match(bron, /localStorage\.getItem\(OPSLAG_MODUS\)/);
   const app = lees('../public/js/app.js');
-  assert.match(app, /pasDonkereModusToe\(\);\s*\n\s*pasHuisstijlToe\(\)/);
+  assert.match(app, /pasDonkereModusToe\(\);\s*\n\s*huisstijl = pasHuisstijlToe\(\)/);
 });
 
 test('bij het aanmelden wint de databank, niet de lokale opslag', () => {

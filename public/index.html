@@ -85,8 +85,17 @@
     <img id="clublogo" class="topbalk-logo" alt="" hidden>
     <div class="topbalk-merk">
       <h1 class="merk"><span>Team<span class="merk-accent">Assist</span></span><span class="versie" id="topbalkversie"></span></h1>
-      <!-- Het seizoen valt weg als er naast de clubnaam geen plaats is (S97, 0.101.0). -->
+      <!-- Het seizoen valt weg als er naast de clubnaam geen plaats is (S97, 0.101.0); het staat dan in het menu. -->
       <div class="merk-club"><span id="clubnaam" translate="no"></span><span id="topbalkseizoen" class="merk-seizoen" hidden></span></div>
+    </div>
+    <!-- De taal (S99, 0.102.0): je ziet NL, en de keuzelijst van het toestel ligt er onzichtbaar over. -->
+    <div class="topbalk-taal" id="topbalktaal" translate="no" hidden>
+      <span id="topbalktaalkort" aria-hidden="true">NL</span>
+      <select id="topbalktaalkeuze" aria-label="Taal">
+        <option value="nl" lang="nl">Nederlands</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="en" lang="en">English</option>
+      </select>
     </div>
     <div class="topbalk-ik" id="topbalkik" hidden>
       <button type="button" class="topbalk-ik-knop" id="naammenuknop" aria-haspopup="menu" aria-expanded="false">
@@ -103,6 +112,8 @@
       <div class="naammenu" id="naammenu" role="menu" hidden>
         <!-- Het lidnummer op een telefoon; op een breder scherm staat het in de balk. -->
         <div class="naammenu-kop" id="menulidnr" hidden></div>
+        <!-- Het seizoen: in de balk naast de clubnaam, en hier op een telefoon, waar de taal die plaats neemt (S99). -->
+        <div class="naammenu-kop" id="menuseizoen"></div>
         <!-- Al je functies, als het er meer dan één zijn; in de balk staat de eerste. -->
         <p class="naammenu-rollen" id="menurollen" hidden></p>
         <!-- Vier delen, met een lijn ertussen: beheer, van jezelf, algemeen, en afmelden (0.99.0). -->

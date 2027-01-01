@@ -75,7 +75,7 @@ export async function brandingTonen(ctx) {
   const rijen = await db
     .prepare(
       `SELECT sleutel, waarde FROM instellingen
-        WHERE sleutel IN ('clubnaam', 'clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_gepubliceerd', 'privacy_contact')`
+        WHERE sleutel IN ('clubnaam', 'clubkleur_accent', 'clubkleur_topbalk', 'clublogo_url', 'privacy_gepubliceerd', 'privacy_contact', 'standaardtaal')`
     )
     .all();
   const gevonden = Object.fromEntries((rijen.results ?? []).map((r) => [r.sleutel, r.waarde]));
@@ -95,6 +95,8 @@ export async function brandingTonen(ctx) {
     // plaats die weet welke tekstkleur bij welke achtergrond hoort.
     kleur_topbalk_tekst: topbalkKleur ? kiesLeesbareTekstkleur(topbalkKleur) : null,
     logo_url: gevonden.clublogo_url || null,
+    // De taal van het aanmeldscherm, op een toestel waar nog niemand er een koos (S99, 0.102.0).
+    taal: gevonden.standaardtaal || 'nl',
     // Waar de app woont, als een beheerder dat koos: het oude adres verwijst ernaar (0.78.0).
     adres: await gekozenAdres(db),
     // Of er een privacyverklaring te lezen is; het adres zelf hoort hier niet.

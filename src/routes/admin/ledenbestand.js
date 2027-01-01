@@ -4,6 +4,7 @@
 // lezen en wegschrijven. De droogloop en het uitvoeren maken hetzelfde plan, elk op
 // de stand van dat moment.
 
+import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { csvLezen, csvSchrijven } from '../../lib/csv.js';
 import { voerBundelUit } from '../../lib/bundel.js';
 import { fout, json, leesJson } from '../../lib/http.js';
@@ -184,8 +185,8 @@ function opdrachten(db, plan, nu, seizoen) {
 
   alsJson(
     nieuw,
-    `INSERT INTO personen (id, ${velden.join(', ')})
-     SELECT ${uitJson('id')}, coalesce(${uitJson('voornaam')}, ''), coalesce(${uitJson('achternaam')}, ''), ${velden.slice(2).map(uitJson).join(', ')}
+    `INSERT INTO personen (id, ${velden.join(', ')}, taal)
+     SELECT ${uitJson('id')}, coalesce(${uitJson('voornaam')}, ''), coalesce(${uitJson('achternaam')}, ''), ${velden.slice(2).map(uitJson).join(', ')}, ${TAAL_VAN_DE_CLUB}
        FROM json_each(?1) AS j`
   );
   const opId = new Map(nu.personen.map((p) => [p.id, p]));

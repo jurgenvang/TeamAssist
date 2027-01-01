@@ -6,6 +6,7 @@
 // matchen op naam zoals bij de VBL-synchronisatie. Die spelers komen al uit
 // de bond; dit sjabloon vult enkel aan wat de bond niet levert.
 
+import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { json, fout } from '../../lib/http.js';
 import { csvSchrijven, csvLezen } from '../../lib/csv.js';
 import { pasPersoonAan } from '../../lib/persoonwijzigen.js';
@@ -167,7 +168,7 @@ export async function sjabloonImporteren(ctx) {
     if (!ouderId) {
       ouderId = nieuwId('p');
       await db
-        .prepare(`INSERT INTO personen (id, voornaam, achternaam, email) VALUES (?, '', '', ?)`)
+        .prepare(`INSERT INTO personen (id, voornaam, achternaam, email, taal) VALUES (?, '', '', ?, ${TAAL_VAN_DE_CLUB})`)
         .bind(ouderId, k.email)
         .run();
     }

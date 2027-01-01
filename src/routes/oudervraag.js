@@ -4,6 +4,7 @@
 // beheerder, en niet de ouder die het vraagt: die kan zich vergissen, of mag het
 // misschien niet alleen beslissen.
 
+import { TAAL_VAN_DE_CLUB } from '../lib/taal.js';
 import { json, fout, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { appAdres } from '../lib/adres.js';
@@ -92,7 +93,7 @@ export async function ouderVraagBeslissen(ctx) {
   if (v.bestaat_id && v.bestaat_actief !== 1) return fout(409, `dat adres hoort bij ${v.bestaat}, en die staat op te verwijderen`);
   const ouder = v.bestaat_id ?? `p-${crypto.randomUUID()}`;
   if (!v.bestaat_id) {
-    await db.prepare(`INSERT INTO personen (id, voornaam, achternaam, email, tel_gsm) VALUES (?, ?, ?, ?, ?)`).bind(ouder, v.voornaam, v.achternaam, v.email, v.gsm).run();
+    await db.prepare(`INSERT INTO personen (id, voornaam, achternaam, email, tel_gsm, taal) VALUES (?, ?, ?, ?, ?, ${TAAL_VAN_DE_CLUB})`).bind(ouder, v.voornaam, v.achternaam, v.email, v.gsm).run();
   }
   const mis = await koppelOuder(db, ouder, v.kind_id);
   if (mis) {

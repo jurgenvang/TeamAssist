@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.102.0-0a5db238';
+const SET = 'toestel-0.102.0-c1eb5f64';
 const BESTANDEN = {
- "/": "6d7bc581dce5c8cf",
+ "/": "26ad2c996eda02f0",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "dce9a17d96514d8c",
- "/js/app.js": "e0f3d735059dc813",
+ "/js/app.js": "0f04f8e3643327dd",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/contact.js": "c195540c1a2a1e19",
@@ -41,7 +41,7 @@ const BESTANDEN = {
  "/js/delen.js": "6cd0832672106e4f",
  "/js/handleiding-delen.js": "ce1dc53fd51c268a",
  "/js/handleiding.js": "c06b5b381482d0e8",
- "/js/huisstijl.js": "a82f6c0f2acc148e",
+ "/js/huisstijl.js": "fc9425250011f507",
  "/js/hulp.js": "be7666e04de5782b",
  "/js/iconen.js": "db7b1fbf9145ab0a",
  "/js/kaart.js": "07b782458060a50f",
@@ -54,7 +54,7 @@ const BESTANDEN = {
  "/js/platform-tekst.js": "25b19c111e42c1cb",
  "/js/platform.js": "39816fc750d876ec",
  "/js/privacy-tekst.js": "5140072810246714",
- "/js/privacy.js": "3db5e036b118bfff",
+ "/js/privacy.js": "0b67b008c11e7273",
  "/js/schermen/aandacht.js": "8df2d1a3d40adf0e",
  "/js/schermen/aanduidingen.js": "0be08c5bc5ba754c",
  "/js/schermen/aanmelden-als.js": "127f3919588ae0d5",
@@ -134,7 +134,7 @@ const BESTANDEN = {
  "/js/schermen/vergoedingen-club.js": "5b85d9433b5f8d0b",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
  "/js/schermen/vervoer.js": "406cbe50c5ea33a7",
- "/js/schermen/voorkeuren.js": "b6d7ef9a60781cc0",
+ "/js/schermen/voorkeuren.js": "900394a84f068100",
  "/js/schermen/website.js": "f768b979d4b26280",
  "/js/schermen/welkom.js": "b39fe69a59d2b10a",
  "/js/schermen/wisselschema.js": "ce2d4aaade4f4ff8",
@@ -143,7 +143,7 @@ const BESTANDEN = {
  "/js/schermen/zaalweek.js": "061d2964e21aae17",
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
- "/js/taal.js": "97b6fcb03436a742",
+ "/js/taal.js": "12cfcdbcadffafa3",
  "/js/talen.js": "fecb674cb6edcee7",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
@@ -154,7 +154,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "36a297c4ea8e37f9",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "82fce1db139fdae6"
+ "/stijl.css": "43a15f5059358ad5"
 };
 // bestanden:einde
 

@@ -19,6 +19,7 @@ const zet = (sleutel, waarde) => {
 
 let taal = 'nl';
 let vertaal = (t) => t;
+let tekenKnoppen = () => {};
 
 export const huidigeTaal = () => taal;
 
@@ -68,6 +69,7 @@ async function begin(nieuw) {
   });
   boom(document.body);
   wacht.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: KENMERKEN });
+  tekenKnoppen();
 }
 
 /**
@@ -75,8 +77,10 @@ async function begin(nieuw) {
  * taal vraagt een nieuwe pagina, want het Nederlands staat er dan niet meer.
  */
 export async function zetTaal(nieuw) {
-  if (!['nl', 'fr', 'en'].includes(nieuw) || nieuw === taal) return;
-  zet(OPSLAG, nieuw === 'nl' ? null : nieuw);
+  if (!['nl', 'fr', 'en'].includes(nieuw)) return;
+  // Ook Nederlands bewaren (S99, 0.102.0): anders opent de app in de standaardtaal van de club.
+  zet(OPSLAG, nieuw);
+  if (nieuw === taal) return;
   if (taal === 'nl') return begin(nieuw);
   location.reload();
 }
@@ -85,6 +89,11 @@ export async function zetTaal(nieuw) {
 export async function startTaal() {
   const t = lees(OPSLAG);
   if (t === 'fr' || t === 'en') await begin(t);
+}
+
+/** De standaardtaal van de club: enkel op een toestel waar nog niemand een taal koos. */
+export async function standaardTaal(t) {
+  if ((t === 'fr' || t === 'en') && taal === 'nl' && !lees(OPSLAG)) await begin(t);
 }
 
 /** Wie al bij het aanmelden koos, hoeft dat in de app niet opnieuw te doen. */
@@ -104,5 +113,6 @@ export function koppelTaalknoppen(vak) {
     await zetTaal(k.dataset.taal);
     teken();
   });
+  tekenKnoppen = teken;
   teken();
 }
