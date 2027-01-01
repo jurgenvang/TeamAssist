@@ -88,6 +88,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/toestemming',
       '/api/mij/oudervraag',
       '/api/mij/gegevens/vraag',
+      // Lidgeld (0.104.0): van jezelf als je achttien bent, en van je kinderen; de route beslist.
+      '/api/lidgeld',
       // De vergoeding als coach (S34, 0.88.0): enkel van jezelf.
       '/api/coachvergoeding',
       // Wat jij of je kind nog niet invulde (C47, 0.95.0).

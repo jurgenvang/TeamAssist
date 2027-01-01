@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.103.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.104.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -30,6 +30,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_coach_vergoeding_maand'),
   ('index', 'idx_coach_vergoeding_persoon'),
   ('index', 'idx_indeling_spelers_ploeg'),
+  ('index', 'idx_lidgeld_betalingen_lid'),
   ('index', 'idx_logboek_open'),
   ('index', 'idx_logboek_tijdstip'),
   ('index', 'idx_logboek_wat'),
@@ -96,6 +97,9 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'indeling_spelers'),
   ('table', 'instellingen'),
   ('table', 'ledenbestand_invoer'),
+  ('table', 'lidgeld_bedragen'),
+  ('table', 'lidgeld_betalingen'),
+  ('table', 'lidgelden'),
   ('table', 'logboek'),
   ('table', 'mail_problemen'),
   ('table', 'mail_teller'),
@@ -328,6 +332,21 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('ledenbestand_invoer', 'door'),
   ('ledenbestand_invoer', 'wijziging'),
   ('ledenbestand_invoer', 'terug_op'),
+  ('lidgeld_bedragen', 'seizoen'),
+  ('lidgeld_bedragen', 'team_guid'),
+  ('lidgeld_bedragen', 'bedrag_cent'),
+  ('lidgeld_betalingen', 'id'),
+  ('lidgeld_betalingen', 'lidgeld_id'),
+  ('lidgeld_betalingen', 'bedrag_cent'),
+  ('lidgeld_betalingen', 'datum'),
+  ('lidgeld_betalingen', 'bron'),
+  ('lidgeld_betalingen', 'kenmerk'),
+  ('lidgeld_betalingen', 'door'),
+  ('lidgeld_betalingen', 'aangemaakt'),
+  ('lidgelden', 'id'),
+  ('lidgelden', 'persoon_id'),
+  ('lidgelden', 'seizoen'),
+  ('lidgelden', 'eigen_bedrag_cent'),
   ('logboek', 'id'),
   ('logboek', 'tijdstip'),
   ('logboek', 'soort'),
@@ -783,7 +802,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.103.0' AS naam
+       'structuur versie 0.104.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

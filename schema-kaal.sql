@@ -1,3 +1,6 @@
+DROP TABLE IF EXISTS lidgeld_betalingen;
+DROP TABLE IF EXISTS lidgelden;
+DROP TABLE IF EXISTS lidgeld_bedragen;
 DROP TABLE IF EXISTS trainingsplannen;
 DROP TABLE IF EXISTS blijfantwoorden;
 DROP TABLE IF EXISTS blijfvragen;
@@ -1180,3 +1183,34 @@ CREATE TABLE trainingsplannen (
   versie    INTEGER NOT NULL DEFAULT 1,
   gewijzigd TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE lidgeld_bedragen (
+  seizoen     TEXT NOT NULL,
+  team_guid   TEXT NOT NULL,
+  bedrag_cent INTEGER NOT NULL CHECK (bedrag_cent BETWEEN 0 AND 1000000),
+  PRIMARY KEY (seizoen, team_guid)
+);
+
+CREATE TABLE lidgelden (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  persoon_id        TEXT NOT NULL,
+  seizoen           TEXT NOT NULL,
+  eigen_bedrag_cent INTEGER CHECK (eigen_bedrag_cent BETWEEN 0 AND 1000000),
+  UNIQUE (persoon_id, seizoen),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE TABLE lidgeld_betalingen (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  lidgeld_id  INTEGER NOT NULL,
+  bedrag_cent INTEGER NOT NULL CHECK (bedrag_cent BETWEEN 1 AND 1000000),
+  datum       TEXT NOT NULL,
+  bron        TEXT NOT NULL CHECK (bron IN ('manueel', 'bank')),
+  kenmerk     TEXT UNIQUE,
+  door        TEXT,
+  aangemaakt  TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (lidgeld_id) REFERENCES lidgelden (id) ON DELETE CASCADE,
+  FOREIGN KEY (door) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_lidgeld_betalingen_lid ON lidgeld_betalingen (lidgeld_id);

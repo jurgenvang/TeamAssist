@@ -117,7 +117,7 @@ export function uitBron(bron) {
 /** Het stuk van index.html dat leden, ouders, coaches en officials zien: zonder de schermen van het beheer. */
 export function ledenHtml(html) {
   let uit = html.slice(html.indexOf('<body'));
-  for (const id of ['tab-cluboverzicht', 'tab-vergoedingen', 'tab-cijfers', 'tab-personen', 'tab-rollen', 'tab-logboek', 'tab-configuratie', 'tab-zaalbeheer', 'tab-planning', 'tab-berichtenbeheer', 'tab-wedstrijdbeheer', 'testrolscherm', 'persoon', 'persoonnieuw', 'alskeuze']) {
+  for (const id of ['tab-cluboverzicht', 'tab-vergoedingen', 'tab-lidgeld', 'tab-cijfers', 'tab-personen', 'tab-rollen', 'tab-logboek', 'tab-configuratie', 'tab-zaalbeheer', 'tab-planning', 'tab-berichtenbeheer', 'tab-wedstrijdbeheer', 'testrolscherm', 'persoon', 'persoonnieuw', 'alskeuze']) {
     const van = uit.indexOf(`<section id="${id}"`);
     uit = uit.slice(0, van) + uit.slice(uit.indexOf('</section>', van));
   }
@@ -129,7 +129,7 @@ export function ledenHtml(html) {
 export const LEDEN = {
   scherm: ['afdruk', 'afspraak', 'antwoord-tekst', 'antwoord', 'api', 'app', 'contact', 'contactvelden', 'hulp', 'iconen', 'kaart', 'navigatie', 'officials-hulp', 'paneel', 'privacy-tekst', 'privacy', 'vraag',
     ...['aanduidingen', 'aanmelden', 'aanvullen', 'aanwezigheid-beheer', 'activiteiten', 'afwezig', 'agenda-weergave', 'agenda', 'agendalink', 'berichten', 'blijven', 'bondaccount', 'wisselschema', 'verloop', 'documenten', 'gezin',
-      'herinner', 'lidkaart', 'meelezen', 'melden', 'meldingen', 'mijn-gegevens', 'mijn-ploegen', 'mijn-vergoeding', 'mijnclub', 'nota', 'officials-voorkeuren', 'offline', 'opkomst', 'ploeg-bericht', 'ploeg-spelers',
+      'herinner', 'lidgeld', 'lidkaart', 'meelezen', 'melden', 'meldingen', 'mijn-gegevens', 'mijn-ploegen', 'mijn-vergoeding', 'mijnclub', 'nota', 'officials-voorkeuren', 'offline', 'opkomst', 'ploeg-bericht', 'ploeg-spelers',
       'ploeg', 'ploegen', 'regio', 'rondleiding', 'sleutels', 'toestellen', 'toestemming', 'training-wijzigen', 'trainingen', 'vervoer', 'voorkeuren'].map((n) => `schermen/${n}`)].map((n) => `public/js/${n}.js`),
   dienst: ['src/index.js', ...['aanwezigheidregels', 'activiteiten', 'afwezigheid', 'antwoordlink', 'blijven', 'bondlogin', 'coachvergoeding', 'doelgroep', 'ics', 'inzage', 'klok', 'mailhtml', 'mijnclub', 'namens',
     'opgaveherinnering', 'persoonwijzigen', 'privacy', 'verwittigen', 'wedstrijdbericht', 'welkom', 'zaalgebruik'].map((n) => `src/lib/${n}.js`),

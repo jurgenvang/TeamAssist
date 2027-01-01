@@ -420,6 +420,15 @@ Voorbeeld: `leuvenbears.clubassist.org`. Het oude adres blijft werken.
    beginscherm halen, en alles opnieuw doen op het nieuwe.
 5. Bestaat er een doorverwijzing van `clubassist.org` naar de app, pas ze aan.
 
+## Lidgeld (sinds 0.104.0)
+
+Staat uit tot een clubbeheerder of financieel beheerder het aanzet, bij *Beheer → Lidgeld*. De stappen staan in de handleiding. Wat er technisch achter zit:
+
+- **QR-code**: de Europese standaard voor overschrijvingen (EPC069-12), getekend in de browser (`public/js/qr.js`). Geen betaaldienst, geen kosten per betaling.
+- **Mededeling**: een Belgische gestructureerde mededeling per lid en per seizoen, met controlegetal, uit `lidgelden.id`. Neem die tabel dus mee in de volledige backup, en hernummer nooit.
+- **Bankbestand**: CODA of CAMT.053. De browser leest het (`public/js/bankbestand.js`). Naar de server gaan enkel lid, bedrag, datum en een onomkeerbaar kenmerk.
+- De rekening zit niet in de clubbackup: wie enkel de techniek doet, kan ze zo niet vervangen. Na een herstel vult een beheerder ze opnieuw in.
+
 ## YOAssist overzetten (I1)
 
 ```

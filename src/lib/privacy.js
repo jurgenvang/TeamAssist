@@ -41,6 +41,7 @@ export const WAT_EN_WAAROM = {
   'Fluiten: aangeduid': ['Welke wedstrijden je fluit.', 'Scheidsrechters aanduiden.'],
   Vergoedingen: ['Wat je als scheidsrechter kreeg.', 'Je uitbetalen en de boekhouding.'],
   'Vergoeding als coach': ['Wat je als coach krijgt, volgens je functie en je diploma.', 'Je uitbetalen en de boekhouding.'],
+  Lidgeld: ['Hoeveel lidgeld je moet betalen, en wat je wanneer betaalde. Nooit je rekeningnummer, en ook niet waarom een bedrag anders is.', 'Weten wie betaalde, en je tonen hoe je betaalt.'],
   'Account van Basketbal Vlaanderen': ['Je gebruikersnaam en wachtwoord bij de bond, versleuteld. Enkel als je ze zelf invult.', 'In jouw naam opvragen wat de bond aan jou toont.'],
   Logboek: ['Wat je in de app wijzigde, en wanneer.', 'Fouten en misbruik kunnen nagaan.'],
 };

@@ -35,7 +35,11 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 - **S83** `main` beschermen op GitHub, en bij een mail in Gmail nakijken of SPF, DKIM en DMARC slagen.
 - De welkomstmail nalezen (*Berichten → Welkomstmail*), en per ploeg bij *Ploegen → Instellingen* de antwoordtermijn, de selectie en de herinnering.
 
+**SQL**
+- `migratie-0.104.0.sql`, en daarna `schema-controle.sql`. Eén keer: een tweede keer zet Regio opnieuw uit bij wie ze intussen aanzette.
+
 **Instellen in de app of bij Cloudflare**
+- *Lidgeld* (0.104.0): rekening en bedragen invullen, de proefcode scannen met de apps van enkele banken, en één echt bankbestand proberen. Pas dan aanzetten.
 - *Personen*: de rol IT-beheerder (eerst jezelf) en Zaalbeheerder geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
 - *Zaalbeheer*: het aantal terreinen per zaal invullen, in de lijst van alle zalen, en *Begin van de trainingen* per ploeg.
 - *Configuratie*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit), en *Modules* bekijken.
@@ -67,7 +71,40 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-### Financiën: wat kan er? (C64 tot C69) — onderzocht 1 januari 2027, niets beslist
+### Lidgeld (C64 tot C67) — beslist 1 januari 2027, in 0.104.0
+Gevraagd door Jurgen: "voeg dat dan toe onder een nieuw menu met een betekenisvolle naam. Enkel voor wie meerderjarig is en voor een ouder dan ook voor de kinderen uiteraard. Clubbeheer moet dan ook de
+bedragen kunnen instellen per team voor het lidgeld en kunnen aanduiden voor wie het betaald werd. Kan de mededeling gestandaardiseerd worden zodat het met opladen van een standaard bankbestand op betaald kan
+worden gezet op basis van de mededeling? Moet ook manueel kunnen gebeuren uiteraard." En: "Deze functie staat standaard uit en kan enkel door clubbeheer / finadmin geactiveerd worden."
+- **Aan of uit**: standaard uit. Enkel wie `lidgeld.beheren` heeft (clubbeheerder en financieel beheerder) zet het aan, in het scherm zelf en niet bij de instellingen. Aanzetten kan pas met een geldig rekeningnummer, een
+  begunstigde en minstens één bedrag. Zolang het uit staat, antwoordt `/api/lidgeld` niet en staat er niets in het menu; het beheerscherm werkt wel, om alles klaar te zetten. Het is ook een module.
+- **Waar**: *Lidgeld* in het menu onder je naam, en *Lidgeld* bij *Beheer*, deel *Geld*.
+- **Wie ziet wat**: een lid enkel voor zichzelf, en enkel als het zeker 18 is (geen geboortedatum: niet tonen, en dat ziet de beheerder). Een ouder voor elk gekoppeld kind, ook als dat intussen 18 is. Coach en ploeg: niets.
+- **Bedrag**: per ploeg en per seizoen. In twee ploegen: het hoogste, één keer. Per persoon een ander bedrag kan, ook 0; waarom vraagt de app niet en bewaart ze niet.
+- **Mededeling**: elk lid krijgt per seizoen een eigen Belgische gestructureerde mededeling, uit een volgnummer (`lidgelden.id`), met het controlegetal modulo 97. Ze blijft dezelfde, ook als het bedrag wijzigt.
+- **QR-code**: de Europese standaard EPC069-12, in de browser getekend met een eigen encoder (geen bibliotheek, geen dienst van buitenaf). Het bedrag is wat nog open staat, en komt van de server.
+- **Betaald**: open, deels, betaald, te veel, of niets te betalen. Aanduiden kan per persoon, samen, of uit een bankbestand. Een vergissing haal je weg; het logboek houdt bij wie wat deed.
+- **Bankbestand**: CODA en CAMT.053. De browser leest het; het bestand gaat niet naar de server en wordt nergens bewaard. Herkennen gebeurt ook in de browser. Enkel wat de beheerder bevestigt gaat weg: lid, bedrag, datum en een
+  onomkeerbaar kenmerk waardoor dezelfde verrichting geen tweede keer telt. Namen en rekeningnummers van betalers nooit.
+- **Rekeningnummer wijzigen**: elke beheerder met dit recht krijgt daar een bericht van. Het nummer staat nooit in een mail, enkel in de app na aanmelden, en zit niet in de clubbackup: zo kan wie enkel de techniek beheert het niet vervangen.
+- **Niet in deze versie**: herinneringen, schijven met vervaldagen, korting voor een tweede kind (een eigen bedrag kan wel), online betalen (C68).
+
+### S110 Elke club een eigen adres, en teamassist als demo — gevraagd 1 januari 2027, nog niet gebouwd
+Gevraagd door Jurgen: "Voor elke club die via clubassist wordt beheerd zou er een subdomein moeten komen. Te starten dus met leuvenbears.clubassist.org. Wat zijn de stappen? De huidige teamassist.clubassist.org mag blijven staan en moet als demo
+gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op M16, S31 en S32.
+- **Kan al**: een club per adres met een eigen databank (0.85.0). `leuvenbears.clubassist.org` staat al in `src/clubs.js`; het moet enkel nog bij Cloudflare toegevoegd en in de app gekozen worden (M16). Geen nieuwe versie nodig.
+- **Te bouwen**: een club `demo` op `teamassist.clubassist.org`, met een eigen databank `teamassist-demo` en verzonnen gegevens. `uid` van de eerste club blijft `teamassist.clubassist.org`, anders staat elke afspraak dubbel. `STANDAARD` in
+  `adres.js` wordt het nieuwe adres. In de demo: geen bond, geen mail en geen push, binnenkomen zonder e-mailadres door een rol te kiezen (ouder, coach, official, beheerder), een balk *Demo: verzonnen gegevens*, en elke nacht opnieuw gevuld.
+- **Volgorde is belangrijk**: eerst werkt iedereen op `leuvenbears.…`, pas daarna wordt `teamassist.…` de demo. Anders staat een lid plots in een club met verzonnen namen.
+- **Mee te nemen bij de verhuis**: opnieuw aanmelden, beginscherm, meldingen, Face ID en agendalink; en wie het oude adres gebruikt: de webhook van Resend, een dienst die `/api/gezond` opvraagt, wie de externe API leest.
+- **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
+- **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
+
+### S109 Namen bij YO, en Regio uit — beslist 1 januari 2027, in 0.104.0
+Gevraagd door Jurgen: "Tab Aanduidingen moet Beschikbaarheden worden en Cluboverzicht moet Aanduidingen worden. Regio moet standaard uitstaan voor iedereen maar dus wel te activeren via menu."
+- De id's van de tabbladen (`aanduidingen`, `cluboverzicht`) blijven: ze staan in ieders voorkeuren. Enkel de naam wijzigt, ook in de handleiding, de welkomstmail en de vertalingen.
+- *Regio* stond al standaard uit, maar bleef staan bij wie ze ooit aanzette. Het SQL-bestand zet ze bij iedereen één keer uit. Aanzetten: het menu onder je naam, *Mijn voorkeuren*, *Tabbladen*.
+
+### Financiën: wat kan er? (C64 tot C69) — onderzocht 1 januari 2027, C64 tot C67 beslist, zie hierboven
 Gevraagd door Jurgen: "lidgeld per ploeg instellen, een financieel beheerder laten aanduiden of er betaald is, eventueel een betaalbestand in een standaard bankformaat opladen en laten verwerken maar zeker
 niet opslaan, en eventueel online betalen met de Bancontact-app, maar de kosten en risico's moeten duidelijk zijn". Eerst bekijken, niets bouwen. Status: *Idee*. Hoort bij de module Financiën (C12), die een club kan uitzetten.
 
@@ -858,6 +895,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.104.0 | Klaar op de werktak, met SQL. C64 tot C67, gevraagd door Jurgen (1 januari 2027): lidgeld met een bedrag per ploeg, een eigen mededeling en QR-code per lid, en *betaald* met de hand of uit een bankbestand (CODA, CAMT.053) dat de browser niet verlaat. Standaard uit. S109: *Aanduidingen* heet *Beschikbaarheden*, *Cluboverzicht* heet *Aanduidingen*, en Regio gaat bij iedereen één keer uit. Het bankbestand is enkel met zelfgemaakte voorbeelden getest. Details bij *Lidgeld*. SQL: `migratie-0.104.0.sql`. 2056 tests. |
 | 0.103.0 | Staat op `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S103: een training afgelasten of verplaatsen vanuit *Mijn agenda*. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. S105: lidkaart instelbaar, standaard uit. S106: *Ploegen* bij *Beheer*. S107: altijd een weg naar *Aanduidingen*. 2017 tests. |
 | 0.102.0 | Staat op `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
 | 0.101.1 | Zit in 0.102.0. *Trainingen plannen* ging live niet open ("er is geen actief seizoen ingesteld"): het scherm vroeg `?seizoen=nu`, en dat leest de app overal als een seizoenscode. Gemeld door Jurgen (1 januari 2027). Ook vier tests die op sommige dagen faalden, en twee tests voor berichten die nog geen test hadden (aanduiding ingetrokken, ouder weigert het uitzetten van de kopie): elke plaats die een bericht stuurt, is nu bewaakt. Zonder SQL. 1988 tests. |

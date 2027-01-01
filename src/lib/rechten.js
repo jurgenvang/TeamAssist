@@ -53,6 +53,7 @@ export const RECHTEN = [
   'officials.vanaf_u14',    // ook wedstrijden vanaf U14 zien (YO+)
   'officials.beheren',      // aanduiden, woensdagregel, Regio, wedstrijden
   'officials.vergoedingen', // de vergoedingen van de club bekijken en afsluiten
+  'lidgeld.beheren',        // bedragen, rekening en wie betaalde (C64 tot C67, 0.104.0)
   'coaches.vergoedingen',   // hetzelfde voor de coaches, met hun diploma en tarieven (S34, 0.88.0)
   // Een backup met persoonsgegevens maken of terugzetten (0.64.0). Bewust niet
   // bij ADMIN: wie dat mag, krijgt de rol BACKUP er apart bij.
@@ -89,6 +90,7 @@ const ADMIN_RECHTEN = [
   'officials.beheren',
   'officials.vergoedingen',
   'coaches.vergoedingen',
+  'lidgeld.beheren',
 ];
 
 // Wat een coach mag, mag een coördinator ook: beiden staan aan het hoofd van de
@@ -117,7 +119,7 @@ export const ROLRECHTEN = {
   // De zaalbeheerder (S35, 0.83.0): enkel de zalen. Ziet welke ploeg er traint,
   // geen leden.
   ZAALADM: { bereik: 'globaal', rechten: ['zalen.beheren'] },
-  FINADM: { bereik: 'globaal', rechten: ['financieel.bekijken', 'officials.vergoedingen', 'coaches.vergoedingen'] },
+  FINADM: { bereik: 'globaal', rechten: ['financieel.bekijken', 'officials.vergoedingen', 'coaches.vergoedingen', 'lidgeld.beheren'] },
   // De officials (0.30.0). YOADM beheert ze zonder beheerder van de hele club
   // te zijn: geen personen, zalen of aanwezigheden.
   YOADM: { bereik: 'globaal', rechten: ['officials.beheren', 'officials.vergoedingen', 'wedstrijden.beheren'] },

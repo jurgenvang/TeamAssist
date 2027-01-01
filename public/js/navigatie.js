@@ -26,18 +26,20 @@ export const GROEPEN = [
 export const TABBLADEN = [
   // Overzicht altijd vooraan, ook voor een official (T22, Jurgen, 20 november
   // 2026): iedereen begint bij Mijn agenda, die al toont hoeveel er nog te
-  // beantwoorden is en naar Aanduidingen linkt. Een bewuste afwijking van
-  // YOAssist, waar een official bij Aanduidingen begint.
+  // beantwoorden is en naar Beschikbaarheden linkt. Een bewuste afwijking van
+  // YOAssist, waar een official bij zijn wedstrijden begint.
   { id: 'mij', groep: 'overzicht', naam: 'Overzicht', recht: null },
   // Mijn club (T7, Jurgen, 20 november 2026): voor iedereen, meteen na
   // Overzicht, standaard aan en zoals de andere uit te zetten.
   { id: 'mijnclub', groep: 'club', naam: 'Mijn club', recht: null, module: 'kalender', verbergbaar: true },
   // Module Officials (0.38.0). Ook voor een ouder van een official, die zelf
   // geen recht heeft maar namens zijn kind invult (`ouder: true`).
-  { id: 'aanduidingen', groep: 'fluiten', naam: 'Aanduidingen', recht: 'officials.opgeven', ouder: true, verbergbaar: true },
+  // Namen gewijzigd door Jurgen (1 januari 2027, S109): hier geef je op wanneer je kan, en bij
+  // Aanduidingen duidt de beheerder aan. De id's bleven, want ze staan in ieders voorkeuren.
+  { id: 'aanduidingen', groep: 'fluiten', naam: 'Beschikbaarheden', recht: 'officials.opgeven', ouder: true, verbergbaar: true },
   // Het cluboverzicht van de officials (0.39.0): in de tabbalk, zoals in
   // YOAssist — een YOADM werkt er dagelijks in.
-  { id: 'cluboverzicht', groep: 'fluiten', naam: 'Cluboverzicht', recht: 'officials.beheren', verbergbaar: true },
+  { id: 'cluboverzicht', groep: 'fluiten', naam: 'Aanduidingen', recht: 'officials.beheren', verbergbaar: true },
   // Regio (0.41.0): krappe wedstrijden bij clubs die de club volgt, zoals in
   // YOAssist. Standaard uit, zoals daar: wie de regio opvolgt, zet het zelf aan.
   { id: 'regio', groep: 'fluiten', naam: 'Regio', recht: 'officials.beheren', verbergbaar: true, standaardUit: true },
@@ -76,6 +78,8 @@ export const TABBLADEN = [
   // Vergoedingen club (0.40.0): onder Beheer, zoals in YOAssist — het werk
   // van één keer per maand. Ook voor FINADM, die verder niets beheert.
   { id: 'vergoedingen', groep: 'beheer', deel: 'Geld', naam: 'Vergoedingen club', recht: ['officials.vergoedingen', 'coaches.vergoedingen'] },
+  // Lidgeld (C64 tot C67, 0.104.0): bedragen, wie betaalde, en het bankbestand.
+  { id: 'lidgeld', groep: 'beheer', deel: 'Geld', naam: 'Lidgeld', recht: 'lidgeld.beheren' },
   // Cijfers voor het bestuur (C31, 0.88.0): enkel aantallen, voor wie de financiën ziet.
   { id: 'cijfers', groep: 'beheer', deel: 'Geld', naam: 'Cijfers', recht: 'financieel.bekijken' },
   { id: 'configuratie', groep: 'beheer', deel: 'Instellen', naam: 'Configuratie', recht: ['instellingen.wijzigen', 'officials.beheren'] },

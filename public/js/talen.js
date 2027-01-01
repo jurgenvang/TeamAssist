@@ -248,16 +248,16 @@ Alles gelezen|Tout marquer comme lu|Mark all as read
 Alles van deze en volgende maand is beantwoord.|Tout est répondu pour ce mois et le suivant.|Everything for this month and next has been answered.
 Alles van jezelf|Tout ce qui te concerne|Everything about you
 Alles voor beheerders staat bij|Tout pour les gestionnaires se trouve sous|Everything for admins is under
-Als beheerder van de officials: in het tabblad "Cluboverzicht" duid je aan wie welke wedstrijd fluit.|Comme gestionnaire des officiels : dans l'onglet « Vue du club », tu désignes qui siffle quel match.|As officials admin: in the "Club overview" tab you assign who officiates which game.
+Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.|Comme gestionnaire des officiels : dans l'onglet « Désignations », tu désignes qui siffle quel match.|As officials admin: in the "Assignments" tab you assign who officiates which game.
 Als beheerder: onder je naam rechtsboven staat "Beheer".|Comme gestionnaire : « Gestion » se trouve parmi tes onglets.|As an admin: "Admin" is among your tabs.
 Als coach of coördinator: in het tabblad "Ploegen" zie je wie er komt, stel je de aanwezigheden vast en maak je de selectie.|Comme coach ou coordinateur : dans l'onglet « Équipes », tu vois qui vient, tu notes les présences et tu fais la sélection.|As a coach or coordinator: in the "Teams" tab you see who is coming, record attendance and make the selection.
 Als coach|En tant que coach|As coach
 Als coördinator|En tant que coordinateur|As coordinator
 Als IT-beheerder: in het tabblad "Beheer" staan het logboek, de geplande taken, de mails, de backup en de technische instellingen.|Comme gestionnaire IT : l'onglet « Gestion » contient le journal, les tâches planifiées, les e-mails, la sauvegarde et les réglages techniques.|As IT admin: the "Admin" tab has the log, the scheduled tasks, the emails, the backup and the technical settings.
 Als je dit leest, werken mails van TeamAssist.|Si tu lis ceci, les e-mails de TeamAssist fonctionnent.|If you are reading this, emails from TeamAssist work.
-Als official: in het tabblad "Aanduidingen" zeg je bij elke wedstrijd of je kan fluiten, ook als het nee is. Ja betekent dat je beschikbaar bent. Word je aangeduid, dan krijg je daar apart bericht van. Lukt het toch niet, meld dat dan bij die wedstrijd in de app.|Comme officiel : dans l'onglet « Désignations », tu dis pour chaque match si tu peux siffler, même si c'est non. Oui veut dire que tu es disponible. Si tu es désigné, tu reçois un message à part. Si ça ne va finalement pas, signale-le dans l'app à ce match.|As an official: in the "Assignments" tab you say for each game whether you can officiate, even if the answer is no. Yes means you are available. If you are assigned, you get a separate message. If it does not work out after all, report it at that game in the app.
+Als official: in het tabblad "Beschikbaarheden" zeg je bij elke wedstrijd of je kan fluiten, ook als het nee is. Ja betekent dat je beschikbaar bent. Word je aangeduid, dan krijg je daar apart bericht van. Lukt het toch niet, meld dat dan bij die wedstrijd in de app.|Comme officiel : dans l'onglet « Disponibilités », tu dis pour chaque match si tu peux siffler, même si c'est non. Oui veut dire que tu es disponible. Si tu es désigné, tu reçois un message à part. Si ça ne va finalement pas, signale-le dans l'app à ce match.|As an official: in the "Availability" tab you say for each game whether you can officiate, even if the answer is no. Yes means you are available. If you are assigned, you get a separate message. If it does not work out after all, report it at that game in the app.
 Als official|En tant qu'officiel|As an official
-Als ouder van een official: in het tabblad "Aanduidingen" kan je de beschikbaarheid van je kind invullen.|Comme parent d'un officiel : dans l'onglet « Désignations », tu peux remplir la disponibilité de ton enfant.|As the parent of an official: in the "Assignments" tab you can fill in your child's availability.
+Als ouder van een official: in het tabblad "Beschikbaarheden" kan je de beschikbaarheid van je kind invullen.|Comme parent d'un officiel : dans l'onglet « Disponibilités », tu peux remplir la disponibilité de ton enfant.|As the parent of an official: in the "Availability" tab you can fill in your child's availability.
 Als ouder: in "Mijn agenda" op het Overzicht staan de trainingen en wedstrijden van je kinderen. Je kan voor hen aangeven of ze komen.|Comme parent : sous « Mon agenda » dans l'Aperçu se trouvent les entraînements et matchs de tes enfants. Tu peux indiquer pour eux s'ils viennent.|As a parent: under "My calendar" on the Overview are your children's practices and games. You can say for them whether they are coming.
 Als ploegverantwoordelijke: in het tabblad "Ploegen" zie je wie er komt.|Comme responsable d'équipe : dans l'onglet « Équipes », tu vois qui vient.|As a team manager: in the "Teams" tab you see who is coming.
 Als ploegverantwoordelijke|En tant que responsable d'équipe|As team manager
@@ -354,7 +354,7 @@ Cijfers|Chiffres|Figures
 Cloudflare: de app en de databank.|Cloudflare : l'app et la base de données.|Cloudflare: the app and the database.
 Club|Club|Club
 Clubbeheerder|Gestionnaire du club|Club admin
-Cluboverzicht|Vue du club|Club overview
+Beschikbaarheden|Disponibilités|Availability
 Coach|Coach|Coach
 code uit de mail|code reçu par e-mail|code from the email
 Code uit de mail|Code reçu par e-mail|Code from the email
@@ -1118,7 +1118,7 @@ Naam, geboortedatum, lidnummer, e-mailadres, telefoon, adres en taal, of we foto
 Naam, van en tot zijn verplicht.|Le nom, le début et la fin sont obligatoires.|Name, start and end are required.
 naam|nom|name
 Naam|Nom|Name
-naar Aanduidingen|vers Désignations|go to Assignments
+naar Beschikbaarheden|vers Disponibilités|go to Availability
 Naar de app|Vers l'app|To the app
 Naar de inhoud|Aller au contenu|Skip to content
 naar deze ploeg vertrokken vandaag al {} berichten. Probeer het morgen opnieuw|{} messages sont déjà partis à cette équipe aujourd'hui. Réessaie demain|{} messages already went to this team today. Try again tomorrow
@@ -1682,7 +1682,6 @@ Zet op beginscherm|Sur l'écran d'accueil|Add to Home Screen
 ziek|malade|ill
 Ziek|Malade|Ill
 Ziek of gekwetst|Malade ou blessé|Ill or injured
-Ziet de vergoedingen en sluit ze af.|Voit les indemnités et les clôture.|Sees the allowances and closes them.
 Zo herkent de app je bij wedstrijden die de bond je geeft. Laat leeg als je naam klopt. Een andere naam werkt pas na de volgende nacht.|Ainsi l'app te reconnaît aux matchs que la fédération te donne. Laisse vide si ton nom est correct. Un autre nom ne fonctionne qu'après la nuit suivante.|This is how the app recognises you at games the federation gives you. Leave empty if your name is right. A different name only works after the next night.
 zondag|dimanche|Sunday
 zonder eigen e-mailadres gaan de berichten altijd naar de ouders|sans adresse e-mail propre, les messages vont toujours aux parents|without an email address of their own, the messages always go to the parents
@@ -1974,7 +1973,6 @@ Aanmelden lukte niet. Vraag een code.|La connexion a échoué. Demande un code.|
 Nieuwe mail gevraagd.|Nouvel e-mail demandé.|New e-mail requested.
 Deze link werkt niet meer. Een link werkt één keer, en een half uur lang. Vraag een nieuwe mail.|Ce lien ne fonctionne plus. Un lien fonctionne une seule fois, pendant une demi-heure. Demande un nouvel e-mail.|This link no longer works. A link works once, for half an hour. Ask for a new e-mail.
 Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe mail. Na vijf foute pogingen werkt een code niet meer.|Ce code est incorrect ou n’est plus valable. Vérifie-le, ou demande un nouvel e-mail. Après cinq essais incorrects, un code ne fonctionne plus.|That code is wrong or no longer valid. Check it, or ask for a new e-mail. After five wrong attempts a code stops working.
-Gekopieerd|Copié|Copied
 Ingesteld op {}|Configuré le {}|Set up on {}
 Niet gelukt: {}|Échec : {}|Failed: {}
 Ingesteld. De volgende keer kies je op het aanmeldscherm „Aanmelden met Face ID of vingerafdruk”.|Configuré. La prochaine fois, choisis « Se connecter avec Face ID ou une empreinte » sur l’écran de connexion.|Set up. Next time, choose “Sign in with Face ID or fingerprint” on the sign-in screen.
@@ -2150,4 +2148,32 @@ gaat niet door, er is forfait gegeven|n'a pas lieu, forfait|is cancelled because
 Niets te beantwoorden als youth official|Rien à répondre comme youth official|Nothing to answer as a youth official
 Niets te beantwoorden voor {} als youth official|Rien à répondre pour {} comme youth official|Nothing to answer for {} as a youth official
 Niets te beantwoorden als youth official — {}|Rien à répondre comme youth official — {}|Nothing to answer as a youth official — {}
+Ziet de vergoedingen en sluit ze af. Beheert het lidgeld.|Voit les indemnités et les clôture. Gère la cotisation.|Sees the allowances and closes them. Manages the membership fees.
+Lidgeld|Cotisation|Membership fee
+Nog te betalen|À payer|Still to pay
+Nog te betalen, {} is al betaald|À payer, {} déjà payé|Still to pay, {} already paid
+Betaald|Payé|Paid
+Betaald, en {} te veel. Neem contact op met de club.|Payé, et {} de trop. Prends contact avec le club.|Paid, and {} too much. Contact the club.
+Niets te betalen|Rien à payer|Nothing to pay
+De club vulde nog geen bedrag in|Le club n'a pas encore indiqué de montant|The club has not entered an amount yet
+Kopiëren|Copier|Copy
+Er is nu geen lidgeld om te tonen.|Il n'y a pas de cotisation à afficher pour le moment.|There is no membership fee to show right now.
+Ben je jonger dan 18, dan zien je ouders het in hun app.|Si tu as moins de 18 ans, tes parents la voient dans leur app.|If you are under 18, your parents see it in their app.
+QR-code om te betalen|Code QR pour payer|QR code to pay
+Open je bankapp op een ander toestel, kies om een QR-code te scannen, en kijk na wat er staat voor je bevestigt. Betaal je op dit toestel, kopieer dan de gegevens.|Ouvre ton app bancaire sur un autre appareil, choisis de scanner un code QR et vérifie ce qui s'affiche avant de confirmer. Si tu paies sur cet appareil, copie les données.|Open your banking app on another device, choose to scan a QR code, and check what it shows before you confirm. If you pay on this device, copy the details.
+Op naam van|Au nom de|Account holder
+Rekening|Compte|Account
+Rekening kopiëren|Copier le compte|Copy account
+Bedrag|Montant|Amount
+Bedrag kopiëren|Copier le montant|Copy amount
+Mededeling|Communication|Reference
+Mededeling kopiëren|Copier la communication|Copy reference
+Gebruik deze mededeling zoals ze er staat: zo weet de club voor wie je betaalt.|Utilise cette communication telle quelle : ainsi, le club sait pour qui tu paies.|Use this reference exactly as it is: that is how the club knows who you are paying for.
+Ontvangen|Reçu|Received
+Een betaling staat hier pas als de club ze verwerkt heeft. Dat kan enkele dagen duren: betaal dus geen tweede keer.|Un paiement n'apparaît ici qu'une fois traité par le club. Cela peut prendre quelques jours : ne paie donc pas une deuxième fois.|A payment only appears here once the club has processed it. That can take a few days, so do not pay a second time.
+De app zet het rekeningnummer van de club nooit in een mail. Vertrouw een mail met een rekeningnummer niet, en kijk het hier na.|L'app ne met jamais le numéro de compte du club dans un e-mail. Ne te fie pas à un e-mail avec un numéro de compte, et vérifie-le ici.|The app never puts the club's account number in an email. Do not trust an email with an account number, and check it here.
+Gekopieerd|Copié|Copied
+Kopiëren lukte niet vanzelf. De tekst is geselecteerd: kopieer hem zelf.|La copie automatique n'a pas fonctionné. Le texte est sélectionné : copie-le toi-même.|Copying did not work automatically. The text is selected: copy it yourself.
+Hoeveel lidgeld je moet betalen, en wat je wanneer betaalde. Nooit je rekeningnummer, en ook niet waarom een bedrag anders is.|Combien de cotisation tu dois payer, et ce que tu as payé et quand. Jamais ton numéro de compte, ni pourquoi un montant est différent.|How much membership fee you have to pay, and what you paid and when. Never your account number, nor why an amount is different.
+Weten wie betaalde, en je tonen hoe je betaalt.|Savoir qui a payé, et te montrer comment payer.|Knowing who paid, and showing you how to pay.
 `;

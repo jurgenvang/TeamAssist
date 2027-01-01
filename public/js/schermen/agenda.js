@@ -11,7 +11,7 @@
 //  - training en wedstrijd: aanwezig of afwezig opgeven, met een reden bij
 //    afwezig; een uitsluiting door de coach blijft zichtbaar;
 //  - fluiten en taak: enkel tonen en een probleem melden. Beschikbaarheid
-//    opgeven blijft in Aanduidingen; bovenaan staat hoeveel er nog wacht.
+//    opgeven blijft in Beschikbaarheden; bovenaan staat hoeveel er nog wacht.
 // Daaronder, voor wie een ploeg begeleidt, een lijst per functie (T23): de
 // trainingen en wedstrijden van die ploeg, met een link naar de aanwezigheid.
 // Een gezin ziet elke activiteit één keer (S70, 0.97.0), met een regel per persoon. Wie al
@@ -142,9 +142,9 @@ export function openstaand(agenda, wie, grens = grensMaand()) {
 }
 
 /** Hetzelfde voor wat er nu op het scherm staat: enkel wat je ziet, beantwoord je samen. */
-/** De weg naar Aanduidingen voor een official, ook als er niets te beantwoorden valt (S107). */
+/** De weg naar Beschikbaarheden voor een official, ook als er niets te beantwoorden valt (S107). */
 export function fluitTeller(o) {
-  const naar = `<button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Aanduidingen</button>`;
+  const naar = `<button type="button" class="alslink" data-naar-aanduidingen="${o.ik ? '' : veilig(o.id)}">naar Beschikbaarheden</button>`;
   if (!o.aantal) return `<p class="teller klaar"><b>✓</b> <span>${o.ik ? 'Niets te beantwoorden als youth official' : `Niets te beantwoorden voor ${veilig(wieTekst(o))} als youth official`} — ${naar}</span></p>`;
   return `<p class="teller open"><b>${o.aantal}</b>
     <span>te fluiten: kan ${o.ik ? 'je' : veilig(wieTekst(o))}? —

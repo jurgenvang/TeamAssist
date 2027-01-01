@@ -12,6 +12,7 @@ import { koppelAfdruk } from './afdruk.js';
 import { koppelOffline } from './schermen/offline.js';
 import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
 import { toonLidkaart } from './schermen/lidkaart.js';
+import { koppelLidgeld, toonLidgeld } from './schermen/lidgeld.js';
 import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
 import { toonDocumenten } from './schermen/documenten.js';
 import { koppelDelen } from './delen.js';
@@ -166,6 +167,7 @@ function toonApp(gegevens) {
   startTeller();
   toonMededelingen();
   el('naammenu-lidkaart').hidden = gegevens.lidkaart !== true;
+  el('naammenu-lidgeld').hidden = gegevens.lidgeld !== true;
 
   // Vanuit het keuzescherm: de testpersoon instellen. Eén keer openen.
   const fiche = alsKeuze()?.fiche;
@@ -418,6 +420,11 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
 el('naammenu-lidkaart').addEventListener('click', () => {
   sluitNaammenu();
   toonLidkaart();
+});
+koppelLidgeld();
+el('naammenu-lidgeld').addEventListener('click', () => {
+  sluitNaammenu();
+  toonLidgeld();
 });
 el('naammenu-over').addEventListener('click', () => {
   sluitNaammenu();

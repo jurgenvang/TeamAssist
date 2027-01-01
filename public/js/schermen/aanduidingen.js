@@ -1,4 +1,4 @@
-// Aanduidingen: het scherm van een official (0.38.0, uit YOAssist).
+// Beschikbaarheden (tot 0.103.0: Aanduidingen): het scherm van een official (0.38.0, uit YOAssist).
 //
 // Drie secties, in de volgorde van wat er van je verwacht wordt: wat vastligt
 // (aangeduid), wat nog een antwoord vraagt, en onderaan wat je al beantwoordde.

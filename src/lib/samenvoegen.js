@@ -29,7 +29,7 @@ export const VERWIJZINGEN = [
   ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
   ['clubvragen', 'persoon_id'], ['clubvragen', 'over_id'], ['clubvragen', 'afgehandeld_door'], ['passkeys', 'persoon_id'], ['passkey_uitdagingen', 'persoon_id'],
   ['activiteit_notas', 'door'], ['ploegberichten', 'persoon_id'], ['indeling_spelers', 'persoon_id'], ['indeling_spelers', 'door'],
-  ['blijfantwoorden', 'persoon_id'], ['blijfantwoorden', 'door'],
+  ['blijfantwoorden', 'persoon_id'], ['blijfantwoorden', 'door'], ['lidgelden', 'persoon_id'], ['lidgeld_betalingen', 'door'],
 ];
 
 /** Wat de beheerder per veld kan kiezen. */
@@ -74,6 +74,12 @@ export function opdrachtenSamenvoegen(db, houd, weg, uitWeg, accounts) {
   doe(
     `DELETE FROM aanwezigheden WHERE persoon_id = ?1 AND opgave_status IS NULL AND vaststelling_status IS NULL
         AND EXISTS (SELECT 1 FROM aanwezigheden w WHERE w.persoon_id = ?2 AND w.soort = aanwezigheden.soort AND w.activiteit_id = aanwezigheden.activiteit_id)`,
+    houd.id, weg.id
+  );
+  // Hadden ze allebei lidgeld voor hetzelfde seizoen, dan blijft één rij over: wat bij de andere betaald was, verhuist eerst mee.
+  doe(
+    `UPDATE lidgeld_betalingen SET lidgeld_id = (SELECT h.id FROM lidgelden h JOIN lidgelden w ON w.seizoen = h.seizoen WHERE h.persoon_id = ?1 AND w.id = lidgeld_betalingen.lidgeld_id)
+      WHERE lidgeld_id IN (SELECT w.id FROM lidgelden w JOIN lidgelden h ON h.seizoen = w.seizoen AND h.persoon_id = ?1 WHERE w.persoon_id = ?2)`,
     houd.id, weg.id
   );
   for (const [tabel, kolom] of VERWIJZINGEN) {

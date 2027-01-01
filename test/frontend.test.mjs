@@ -428,7 +428,7 @@ test('het naammenu: enkel kijken en aanmelden als iemand anders, en daaronder wa
   // De beheerschermen staan sinds 0.60.0 bij het tabblad Beheer.
   const menu = html.slice(html.indexOf('id="naammenu"'), html.indexOf('</header>'));
   const ids = [...menu.matchAll(/id="(naammenu-\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-platform', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding',
+  assert.deepEqual(ids, ['naammenu-testrol', 'naammenu-als', 'naammenu-platform', 'naammenu-scheiding', 'naammenu-berichten', 'naammenu-vergoeding', 'naammenu-lidgeld',
     'naammenu-lidkaart', 'naammenu-gegevens', 'naammenu-voorkeuren', 'naammenu-documenten', 'naammenu-melden', 'naammenu-handleiding', 'naammenu-privacy', 'naammenu-over', 'naammenu-afmelden']);
   for (const id of ['naammenu-scheiding', 'naammenu-testrol', 'naammenu-als', 'naammenu-platform']) {
     const start = html.indexOf(`id="${id}"`);

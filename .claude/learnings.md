@@ -437,3 +437,10 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 
 ## Een proef die nu en dan omvalt, heeft een oorzaak (0.103.0)
 `schil (chromium)` mislukte drie keer op GitHub, telkens met dezelfde regel: `waiting installed`, en `schil-0.98.2-x` naast de juiste kopie. Opnieuw laten lopen hielp, dus bleef het staan. Chrome laat een nieuwe service worker wachten zolang de vorige nog werk heeft, ook met `skipWaiting`. De app werkt dan gewoon; enkel de proef eiste te veel. Leg de uitvoer van een tweede mislukking naast de eerste voor je ze opnieuw start.
+
+## Lidgeld, QR-codes en bankbestanden (0.104.0)
+- **Een QR-code op je eigen scherm kan je met dat toestel niet scannen.** Zet de gegevens er altijd naast, met een knop om ze te kopiëren.
+- **Een bank telt stortingen soms samen in één regel**, met de losse stortingen eronder (CODA soort 1 met 5, CAMT met meerdere `TxDtls`). Tel dan enkel de losse, anders staat alles dubbel.
+- **Een verwijzing van de bank is niet altijd uniek.** Het kenmerk van een storting telt daarom ook rekening, dag, bedrag en mededeling mee, en het hoeveelste gelijke exemplaar het is.
+- **Een `input` zonder `type="text"` krijgt geen opmaak**: de stijl kiest op het type. Een test ziet dat niet, een schermafdruk wel.
+- **Een keuzelijst met een eerste naam die al klaarstaat, wijst vroeg of laat de verkeerde toe.** Weet de app het niet, begin dan met *Kies een lid*.

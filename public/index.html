@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.103.0">
+<meta name="versie" content="0.104.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -20,6 +20,7 @@
 <link rel="modulepreload" href="/js/schermen/offline.js">
 <link rel="modulepreload" href="/js/schermen/rondleiding.js">
 <link rel="modulepreload" href="/js/schermen/lidkaart.js">
+<link rel="modulepreload" href="/js/schermen/lidgeld.js">
 <link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
 <link rel="modulepreload" href="/js/schermen/documenten.js">
 <link rel="modulepreload" href="/js/delen.js">
@@ -45,6 +46,8 @@
 <link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/teller.js">
 <link rel="modulepreload" href="/js/traag.js">
+<link rel="modulepreload" href="/js/officials-hulp.js">
+<link rel="modulepreload" href="/js/qr.js">
 <link rel="modulepreload" href="/js/bestand.js">
 <link rel="modulepreload" href="/js/schermen/toestemming.js">
 <link rel="modulepreload" href="/js/schermen/bondaccount.js">
@@ -54,7 +57,6 @@
 <link rel="modulepreload" href="/js/contact.js">
 <link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/sleutels.js">
-<link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/iconen.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/blijven.js">
@@ -124,6 +126,7 @@
         <div class="naammenu-scheiding" role="separator" id="naammenu-scheiding" hidden></div>
         <button type="button" role="menuitem" id="naammenu-berichten">Mijn berichten</button>
         <button type="button" role="menuitem" id="naammenu-vergoeding" hidden>Mijn vergoeding</button>
+        <button type="button" role="menuitem" id="naammenu-lidgeld" hidden>Lidgeld</button>
         <button type="button" role="menuitem" id="naammenu-lidkaart" hidden>Mijn lidkaart</button>
         <button type="button" role="menuitem" id="naammenu-gegevens">Mijn gegevens</button>
         <button type="button" role="menuitem" id="naammenu-voorkeuren">Mijn voorkeuren</button>
@@ -283,13 +286,13 @@
     <!-- Een scherm dat niet kon laden (S61, 0.93.0) -->
     <div id="laadfout" class="melding" role="status" hidden></div>
 
-    <!-- Aanduidingen: het scherm van een official (0.38.0) -->
+    <!-- Beschikbaarheden: het scherm van een official (0.38.0) -->
     <section id="tab-aanduidingen" hidden>
       <div id="aanduidingennamens"></div>
       <div id="aanduidingenlijst"></div>
     </section>
 
-    <!-- Cluboverzicht: aanduiden (0.39.0) -->
+    <!-- Aanduidingen: wie fluit wat (0.39.0) -->
     <section id="tab-cluboverzicht" translate="no" hidden>
       <form>
         <button type="button" id="cluboverzichtauto">Automatisch aanvullen (voorstel)</button>
@@ -371,6 +374,56 @@
           <label class="veld"><span>Adressen, gescheiden door een komma</span><textarea id="coachontvangers" rows="2"></textarea></label>
           <form><button type="button" id="coachontvangersbewaar">Ontvangers bewaren</button></form>
         </details>
+      </div>
+    </section>
+
+    <!-- Lidgeld beheren (C64 tot C67, 0.104.0) -->
+    <section id="tab-lidgeld" translate="no" aria-label="Lidgeld" hidden>
+      <h2>Lidgeld <span id="lidgeldseizoen"></span></h2>
+      <div id="lidgeldmelding" class="melding" role="status" hidden></div>
+      <div id="lidgeldlijf" hidden>
+        <p id="lidgeldaan" class="melding"></p>
+        <details class="deel" id="lidgelddeelrekening">
+        <summary>Aan of uit, en de rekening</summary>
+        <div id="lidgeldstand"></div>
+        </details>
+
+        <details class="deel" id="lidgelddeelbedragen">
+        <summary>Bedrag per ploeg</summary>
+        <p class="klein">Wie in twee ploegen speelt, betaalt één keer: het hoogste bedrag. Laat leeg als er voor een ploeg niets te betalen is via de app.</p>
+        <form>
+          <label class="veld-rij">Voor alle ploegen € <input type="text" id="lidgeldalle" class="lidgeldbedrag" inputmode="decimal" autocomplete="off"></label>
+          <button type="button" class="stil" id="lidgeldoveral">Overal invullen</button>
+        </form>
+        <table class="stapel">
+          <thead><tr><th>Ploeg</th><th>Spelers</th><th>Bedrag</th></tr></thead>
+          <tbody id="lidgeldbedragen"></tbody>
+        </table>
+        <button type="button" id="lidgeldbedragbewaar">Bedragen bewaren</button>
+        </details>
+
+        <p id="lidgeldleeg">Zodra er een bedrag bij een ploeg staat, komen de leden hier.</p>
+        <div id="lidgeldwerk" hidden>
+          <h3>Bankbestand</h3>
+          <p class="klein">Download bij je bank de rekeninguittreksels als <strong>CODA</strong> of <strong>CAMT.053</strong>. De app zoekt de stortingen met een mededeling van het lidgeld. Het bestand blijft op dit toestel: het gaat niet naar de server en wordt nergens bewaard.</p>
+          <label class="veld"><span>Bankbestand kiezen</span><input type="file" id="lidgeldbestand"></label>
+          <div id="lidgeldbankuit"></div>
+
+          <h3>Wie betaalde?</h3>
+          <div id="lidgeldtegels"></div>
+          <div class="personenfilters">
+            <select id="lidgeldploeg" aria-label="Ploeg"></select>
+            <input type="search" id="lidgeldzoek" autocomplete="off" aria-label="Naam of mededeling" placeholder="zoek op naam">
+          </div>
+          <button type="button" class="alslink" id="lidgeldalles"></button>
+          <div id="lidgeldlijst"></div>
+          <div id="lidgeldsamen" class="lidgeldsamen" hidden>
+            <label class="veld-rij">Betaald op <input type="date" id="lidgeldsamendatum"></label>
+            <button type="button" id="lidgeldsamenknop"></button>
+          </div>
+          <details class="deel" id="lidgeldblind" hidden></details>
+          <button type="button" class="stil" id="lidgeldcsv">Lijst downloaden</button>
+        </div>
       </div>
     </section>
 
@@ -1563,6 +1616,12 @@
     <section id="lidkaartscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Mijn lidkaart" hidden>
       <div class="paneel-kop"><h2>Mijn lidkaart</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
       <div id="lidkaarten"></div>
+    </section>
+
+    <!-- Lidgeld betalen (C66, 0.104.0) -->
+    <section id="lidgeldscherm" class="paneel" role="dialog" aria-modal="true" aria-label="Lidgeld" hidden>
+      <div class="paneel-kop"><h2>Lidgeld</h2><button type="button" class="sluit" data-sluit aria-label="Sluiten">&times;</button></div>
+      <div id="lidgeldkaarten"></div>
     </section>
 
     <!-- Vraag, probleem of idee (S37, 0.89.0). Eerst kiezen: een vraag over de club

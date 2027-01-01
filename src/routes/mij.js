@@ -8,6 +8,7 @@ import { leesVerborgen } from '../lib/tabbladen.js';
 import { isPlatformbeheerder } from '../platform/platform.js';
 import { VERSIE } from '../versie.js';
 import { magTestrolGebruiken, zietRechtentabel } from '../lib/rechten.js';
+import { heeftLidgeld } from './lidgeld.js';
 import { heeftLidkaart } from './lidkaart.js';
 import { instellingLezen } from './admin/instellingen.js';
 
@@ -118,5 +119,6 @@ export async function mij(ctx) {
     // De rondleiding (C20) tot je ze zag of wegklikte, en de lidkaart (C32) voor wie speelt of een kind heeft dat speelt.
     rondleiding: !als && !persoon.rondleiding_op,
     lidkaart: await heeftLidkaart(db, persoon.id, seizoen.code),
+    lidgeld: rechten.heeftModule('lidgeld') && (await heeftLidgeld(db, persoon, seizoen.code)),
   });
 }

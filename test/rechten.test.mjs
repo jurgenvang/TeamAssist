@@ -48,12 +48,13 @@ const VERWACHT = {
     'officials.beheren',
     'officials.vergoedingen',
     'coaches.vergoedingen',
+    'lidgeld.beheren',
   ],
   // De IT-beheerder (0.75.0): geen personen, geen ploegen, geen rollen.
   ITADM: ['techniek.beheren', 'logboek.bekijken', 'instellingen.wijzigen'],
   // De zaalbeheerder (0.83.0): enkel de zalen, geen leden en geen ploegen.
   ZAALADM: ['zalen.beheren'],
-  FINADM: ['financieel.bekijken', 'officials.vergoedingen', 'coaches.vergoedingen'],
+  FINADM: ['financieel.bekijken', 'officials.vergoedingen', 'coaches.vergoedingen', 'lidgeld.beheren'],
   // De module Officials (0.30.0). YOADM beheert de officials en niets anders:
   // geen personen, geen zalen, geen aanwezigheden.
   YOADM: ['officials.beheren', 'officials.vergoedingen', 'wedstrijden.beheren'],

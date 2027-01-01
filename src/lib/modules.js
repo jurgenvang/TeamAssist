@@ -56,7 +56,7 @@ export const MODULES = [
   {
     code: 'officials',
     naam: 'Youth officials',
-    uitleg: 'Beschikbaarheid en aanduidingen, het cluboverzicht, Regio en de woensdaglijst.',
+    uitleg: 'Beschikbaarheden, aanduidingen, Regio en de woensdaglijst.',
     rechten: ['officials.opgeven', 'officials.vanaf_u14', 'officials.beheren'],
     // /api/kalender/ is de agendalink van een official; /alles/ hoort bij iedereen (PADEN_BASIS).
     paden: ['/api/officials', '/api/admin/officials', '/api/extern', '/api/kalender'],
@@ -81,6 +81,16 @@ export const MODULES = [
     uitleg: 'Wat een coach per maand krijgt: een vast bedrag, of een tarief volgens functie en diploma.',
     rechten: ['coaches.vergoedingen'],
     paden: ['/api/coachvergoeding', '/api/admin/coachvergoeding'],
+    taken: [],
+  },
+  // De module aan laat enkel het beheerscherm zien. Leden zien pas iets als de club het daar aanzet.
+  {
+    code: 'lidgeld',
+    naam: 'Lidgeld',
+    uitleg: 'Een bedrag per ploeg, betalen met een QR-code, en bijhouden wie betaalde. Leden zien het pas als je het bij Lidgeld aanzet.',
+    vraagt: ['leden'],
+    rechten: ['lidgeld.beheren'],
+    paden: ['/api/lidgeld', '/api/admin/lidgeld'],
     taken: [],
   },
 ];

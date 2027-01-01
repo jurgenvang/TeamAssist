@@ -116,13 +116,13 @@ export function watJeDoet(rij, uitgezet = new Set()) {
   }
   if (k.official) {
     uit.push(
-      'Als official: in het tabblad "Aanduidingen" zeg je bij elke wedstrijd of je kan fluiten, ook als het nee is. ' +
+      'Als official: in het tabblad "Beschikbaarheden" zeg je bij elke wedstrijd of je kan fluiten, ook als het nee is. ' +
       'Ja betekent dat je beschikbaar bent. Word je aangeduid, dan krijg je daar apart bericht van. ' +
       'Lukt het toch niet, meld dat dan bij die wedstrijd in de app.'
     );
   }
   if (k.ouder_official) {
-    uit.push('Als ouder van een official: in het tabblad "Aanduidingen" kan je de beschikbaarheid van je kind invullen.');
+    uit.push('Als ouder van een official: in het tabblad "Beschikbaarheden" kan je de beschikbaarheid van je kind invullen.');
   }
   if (k.coach) {
     uit.push('Als coach of coördinator: in het tabblad "Ploegen" zie je wie er komt, stel je de aanwezigheden vast en maak je de selectie.');
@@ -134,7 +134,7 @@ export function watJeDoet(rij, uitgezet = new Set()) {
     uit.push('Als beheerder: onder je naam rechtsboven staat "Beheer".');
   } else {
     if (k.zaaladm) uit.push('Als zaalbeheerder: in het tabblad "Beheer" staan de zalen met hun uren en sluitingen. Voegt een coach een losse training toe, dan krijg je bericht.');
-    if (k.yoadm) uit.push('Als beheerder van de officials: in het tabblad "Cluboverzicht" duid je aan wie welke wedstrijd fluit.');
+    if (k.yoadm) uit.push('Als beheerder van de officials: in het tabblad "Aanduidingen" duid je aan wie welke wedstrijd fluit.');
     if (k.finadm) uit.push('Voor de vergoedingen: onder je naam rechtsboven staat "Vergoedingen club".');
   }
   return uit;

@@ -10,6 +10,7 @@ export const GROEPEN = {
   activiteiten: ['Activiteiten', 'Feesten, stages en vergaderingen, met de antwoorden. Ook wat nog moet komen.', true],
   officials: ['Beschikbaarheid en aanduidingen van officials', 'Afgesloten maanden bij Vergoedingen club blijven staan.', false],
   seizoen: ['Volgend seizoen', 'De ploegindeling, en wie blijft of stopt.', false],
+  lidgeld: ['Betaald lidgeld', 'Iedereen staat daarna weer op open. De bedragen per ploeg blijven staan.', false],
 };
 
 let stand = null;

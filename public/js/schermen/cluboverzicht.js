@@ -1,4 +1,4 @@
-// Cluboverzicht: aanduiden (0.39.0, uit YOAssist).
+// Aanduidingen (tot 0.103.0: Cluboverzicht): wie fluit wat (0.39.0, uit YOAssist).
 //
 // Wat aandacht vraagt bovenaan, dan U10/U12 en de rest, en onderaan — enkel op
 // vraag — wat voorbij is, om achteraf recht te zetten. De cijfers gaan over de

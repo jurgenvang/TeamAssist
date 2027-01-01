@@ -38,6 +38,7 @@ import { laadMededelingBeheer, koppelMededelingBeheer } from './schermen/mededel
 import { laadCluboverzicht, koppelCluboverzicht } from './schermen/cluboverzicht.js';
 import { laadVergoedingen, koppelVergoedingen } from './schermen/vergoedingen-club.js';
 import { koppelCijfers, laadCijfers } from './schermen/cijfers.js';
+import { koppelLidgeldBeheer, laadLidgeldBeheer } from './schermen/lidgeld-beheer.js';
 import { koppelBereik } from './schermen/bereik.js';
 import { koppelCoaches, laadCoaches } from './schermen/vergoeding-coaches.js';
 import { laadRegio } from './schermen/regio.js';
@@ -71,6 +72,9 @@ export function laadWerk(tab, rechten) {
   if (tab === 'vergoedingen') {
     if (mag('officials.vergoedingen')) laadVergoedingen(rechten);
     if (mag('coaches.vergoedingen')) laadCoaches();
+  }
+  if (tab === 'lidgeld') {
+    laadLidgeldBeheer();
   }
   if (tab === 'cijfers') {
     laadCijfers();
@@ -190,6 +194,7 @@ export function koppelWerk(gaNaar) {
   koppelPloeg({ terug: laadPloegen });
   koppelCluboverzicht();
   koppelVergoedingen();
+  koppelLidgeldBeheer();
   koppelLogboek();
   koppelOfficialsBeheer();
   koppelEigenWedstrijden();

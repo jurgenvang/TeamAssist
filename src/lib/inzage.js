@@ -209,6 +209,12 @@ export const GROEPEN = [
           UNION ALL SELECT 'vanaf ' || vanaf, 'vast bedrag per maand', NULL, NULL, bedrag_cent / 100.0 FROM coach_vast WHERE persoon_id = ?1 ORDER BY 1 DESC`,
   },
   {
+    naam: 'Lidgeld', tabellen: ['lidgelden', 'lidgeld_betalingen'],
+    wie: 'De financieel beheerder en de beheerders. Wie meerderjarig is zelf, en de ouders. Coaches niet.', hoelang: TOT_VERTREK,
+    sql: `SELECT l.seizoen, 'betaald op ' || b.datum AS wat, b.bedrag_cent / 100.0 AS euro FROM lidgelden l JOIN lidgeld_betalingen b ON b.lidgeld_id = l.id WHERE l.persoon_id = ?1
+          UNION ALL SELECT seizoen, 'eigen bedrag', eigen_bedrag_cent / 100.0 FROM lidgelden WHERE persoon_id = ?1 AND eigen_bedrag_cent IS NOT NULL ORDER BY 1 DESC, 2`,
+  },
+  {
     naam: 'Account van Basketbal Vlaanderen', tabellen: ['bond_accounts'], wie: 'Jij ziet je gebruikersnaam. Het wachtwoord toont de app aan niemand.',
     hoelang: 'Tot je het wist. Ben je geen lid meer, dan verdwijnt het binnen een dag.',
     sql: `SELECT 'versleuteld bewaard' AS account, getest_op AS 'laatst getest', geweigerd_op AS 'geweigerd op' FROM bond_accounts WHERE persoon_id = ?1`,

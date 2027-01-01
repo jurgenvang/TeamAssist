@@ -389,7 +389,7 @@ const MACHTIG = {
   ADMIN: 'alles van de club bekijken en wijzigen, en zelf rollen geven',
   ITADM: 'de technische instellingen, het logboek en de backup beheren',
   ZAALADM: 'de zalen en de trainingen van elke ploeg beheren',
-  FINADM: 'de vergoedingen van officials en coaches beheren',
+  FINADM: 'de vergoedingen van officials en coaches beheren, en het lidgeld',
   YOADM: 'de officials en hun aanduidingen beheren',
   BACKUP: 'alle persoonsgegevens van de club downloaden en terugzetten',
 };

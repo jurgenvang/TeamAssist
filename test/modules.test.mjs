@@ -90,7 +90,7 @@ test('het langste pad wint: de vergoeding is niet van de officials, en de gewone
 });
 
 test('wat niet zonder een andere module kan, gaat mee uit, en komt vanzelf terug', () => {
-  assert.deepEqual([...effectiefUit(['leden'])].sort(), ['leden', 'ploegwerking']);
+  assert.deepEqual([...effectiefUit(['leden'])].sort(), ['leden', 'lidgeld', 'ploegwerking']);
   assert.deepEqual([...effectiefUit(['officials'])].sort(), ['officials', 'vergoedingen']);
   assert.deepEqual([...effectiefUit([])], []);
   assert.deepEqual(leesGekozen('zalen, bestaat-niet,'), ['zalen']);
@@ -159,7 +159,7 @@ test('een module die op een andere wacht, kan niet eerst aan, en onthoudt haar e
   const { vraag } = zetKlaar();
   const zet = async (code, aan) => vraag('/api/admin/modules', { body: { code, aan } });
   const stand = async () => Object.fromEntries((await vraag('/api/admin/modules')).body.modules.map((m) => [m.code, m]));
-  assert.deepEqual((await stand()).leden.neemt_mee, ['Ploegwerking']);
+  assert.deepEqual((await stand()).leden.neemt_mee, ['Ploegwerking', 'Lidgeld']);
   assert.deepEqual((await stand()).officials.neemt_mee, ['Vergoeding officials']);
   await zet('leden', false);
   let nu = await stand();

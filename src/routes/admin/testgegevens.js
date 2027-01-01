@@ -35,6 +35,8 @@ export const GROEPEN = {
   activiteiten: [{ doe: [`DELETE FROM activiteit_antwoorden`, `DELETE FROM activiteit_ploegen`] }, wis('activiteiten')],
   officials: [wis('officials_beschikbaarheid'), wis('officials_aanduidingen'), wis('officials_problemen')],
   seizoen: [wis('indeling_spelers'), wis('indeling_ploegen'), wis('blijfantwoorden'), wis('blijfvragen')],
+  // Enkel wat betaald heet: de bedragen en de mededelingen blijven (0.104.0).
+  lidgeld: [wis('lidgeld_betalingen')],
 };
 
 async function tel(db) {

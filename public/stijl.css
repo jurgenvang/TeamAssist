@@ -1390,6 +1390,31 @@ body.website main { max-width: none; padding: .5rem; margin: 0; }
 .lidkaart dl { margin: 0; display: grid; gap: .5rem; }
 .lidkaart dt { color: var(--gedempt); font-size: .8rem; }
 .lidkaart dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Lidgeld (C64 tot C67, 0.104.0). De code is op elk scherm minstens vijf centimeter: kleiner leest niet elke camera. */
+svg.qr { display: block; width: 14rem; height: 14rem; max-width: 100%; margin: .8rem auto; border-radius: 8px; }
+.lidgeldkaart h3 { margin: 0; }
+.lidgeldkaart h4 { margin: .8rem 0 .2rem; }
+.lidgeldkaart dd { display: flex; align-items: center; justify-content: space-between; gap: .6rem; overflow-wrap: anywhere; }
+.lidgeldkaart dd button { flex: none; margin: 0; min-height: 40px; }
+.lidgeldstatus b { font-size: 1.5rem; }
+.lidgeldstatus:is(.open, .deels) { color: var(--amber-tekst); }
+.lidgeldstatus.betaald { color: var(--groen-tekst); font-weight: 600; }
+input.lidgeldbedrag[type=text] { display: inline-block; width: 7rem; margin: 0; }
+.lidgeldrij { border-bottom: 1px solid var(--lijn); padding: .5rem 0; }
+.lidgeldkop { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
+.lidgeldkop input, .lidgeldkop .geenvink { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; }
+.lidgeldkop button { min-height: 44px; margin: 0; text-align: left; font-weight: 600; }
+.lidgeldbedragen { margin-left: auto; font-variant-numeric: tabular-nums; }
+.lidgeldvlag { font-size: .8rem; color: var(--gedempt); margin-right: .3rem; }
+.lidgeldvlag:is(.open, .deels, .teveel) { color: var(--amber-tekst); }
+.lidgeldvlag.betaald { color: var(--groen-tekst); }
+.lidgeldsamen { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .7rem 0; }
+.lidgeldsamen button, .lidgeldsamen input { margin: 0; width: auto; }
+#lidgeldbankuit li { overflow-wrap: anywhere; }
+#tab-lidgeld h3 { margin-top: 1.8rem; }
+#lidgeldtegels strong { white-space: nowrap; }
+#lidgeldbedragbewaar, #lidgeldcsv { margin-top: .9rem; }
+.lidgeldkaart dl { margin: .9rem 0; }
 #rondleidinginhoud { min-height: 9rem; }
 #rondleidinginhoud li { margin: .4rem 0; }
 #rondleidingkop:focus { outline: none; }

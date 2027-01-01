@@ -21,6 +21,7 @@ export const CLUBTABELLEN = {
   activiteiten: { uitleg: 'vrije tekst, daar kan een naam in staan', plaats: 'soms bij iemand thuis', prijs: 'vrije tekst', gemaakt_door: 'een persoon' },
   activiteit_ploegen: {},
   coach_tarieven: {},
+  lidgeld_bedragen: {},
   periodes: {},
   trainingsreeksen: {},
   trainingsplannen: {},
@@ -47,6 +48,7 @@ export const ENKEL_VOLLEDIG = {
   standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
   coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen', app_meldingen: 'vrije tekst, en van wie ze komt',
   activiteit_notas: 'vrije tekst', ploegberichten: 'vrije tekst, en van wie ze komt', indeling_ploegen: 'hoort bij de indeling', indeling_spelers: 'wie waar gaat spelen',
+  lidgelden: 'wat iemand moet betalen', lidgeld_betalingen: 'wat iemand betaalde',
   blijfvragen: 'hoort bij de antwoorden', blijfantwoorden: 'wie blijft en wie stopt',
 };
 
@@ -68,7 +70,9 @@ export const CLUBINSTELLINGEN = [
 
 // Deze keren enkel terug als ze ontbreken. Anders zet een oude backup ongemerkt
 // de berichten aan de leden weer aan, of een module die de club net uitzette.
-export const INSTELLING_BLIJFT = ['bericht_modus', 'officials_automatisch', 'testrol_toegelaten', 'modules_uit', 'nachtbackup_sleutel', 'nachtbackup_stand'];
+export const INSTELLING_BLIJFT = ['bericht_modus', 'officials_automatisch', 'testrol_toegelaten', 'modules_uit', 'nachtbackup_sleutel', 'nachtbackup_stand',
+  // De rekening voor het lidgeld zit in geen enkele clubbackup, en een volledige zet geen oude terug (0.104.0).
+  'lidgeld_aan', 'lidgeld_rekening', 'lidgeld_begunstigde'];
 
 // Wat de club zelf instelt, neemt de waarde van de backup over. Al de rest
 // vult enkel aan wat weg is. Wedstrijden horen bij die rest: de bond weet het
@@ -77,7 +81,7 @@ export const INSTELLING_BLIJFT = ['bericht_modus', 'officials_automatisch', 'tes
 // krijgt het oude niet terug.
 export const BIJWERKEN = [
   'teams', 'instellingen', 'zalen', 'zaal_blokken', 'zaal_sluitingen', 'periodes', 'trainingsreeksen', 'trainingen', 'officials_categorieen',
-  'coach_tarieven', 'activiteiten',
+  'coach_tarieven', 'lidgeld_bedragen', 'activiteiten',
 ];
 
 // Nooit teruggezet: een aanmeldpoging, een afgelopen taak of een mail die toen

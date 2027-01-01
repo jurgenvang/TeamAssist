@@ -74,6 +74,8 @@ import { ploegBericht, ploegBerichten } from './routes/admin/ploegbericht.js';
 import { notaBewaren } from './routes/admin/nota.js';
 import { mailsTonen } from './routes/admin/mails.js';
 import { lidkaart } from './routes/lidkaart.js';
+import { mijnLidgeld } from './routes/lidgeld.js';
+import { lidgeldBedragen, lidgeldBetaald, lidgeldBetalingWeg, lidgeldInstellen, lidgeldLid, lidgeldOverzicht } from './routes/admin/lidgeld.js';
 import { gezond } from './routes/gezond.js';
 import { websiteWedstrijden } from './routes/website.js';
 import { nachtNu, nachtSleutel, nachtStuk, nachtTonen } from './routes/admin/nachtbackup.js';
@@ -293,6 +295,14 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/coachvergoeding/tarieven', recht: 'coaches.vergoedingen', doe: coachTarieven },
   { methode: 'POST', pad: '/api/admin/coachvergoeding/ontvangers', recht: 'coaches.vergoedingen', doe: coachOntvangers },
   { methode: 'GET', pad: '/api/coachvergoeding', doe: mijnCoachvergoeding },
+  // Lidgeld (C64 tot C67, 0.104.0): ADMIN en FINADM; een lid en een ouder zien het hunne.
+  { methode: 'GET', pad: '/api/admin/lidgeld', recht: 'lidgeld.beheren', doe: lidgeldOverzicht },
+  { methode: 'POST', pad: '/api/admin/lidgeld/instellen', recht: 'lidgeld.beheren', enkelZelf: true, doe: lidgeldInstellen },
+  { methode: 'POST', pad: '/api/admin/lidgeld/bedragen', recht: 'lidgeld.beheren', doe: lidgeldBedragen },
+  { methode: 'POST', pad: '/api/admin/lidgeld/lid', recht: 'lidgeld.beheren', doe: lidgeldLid },
+  { methode: 'POST', pad: '/api/admin/lidgeld/betaald', recht: 'lidgeld.beheren', enkelZelf: true, doe: lidgeldBetaald },
+  { methode: 'POST', pad: '/api/admin/lidgeld/betaling-weg', recht: 'lidgeld.beheren', enkelZelf: true, doe: lidgeldBetalingWeg },
+  { methode: 'GET', pad: '/api/lidgeld', doe: mijnLidgeld },
   // Regio (0.37.0).
   { methode: 'GET', pad: '/api/admin/officials/volg-clubs', recht: 'officials.beheren', doe: volgClubsTonen },
   { methode: 'POST', pad: '/api/admin/officials/volg-clubs', recht: 'officials.beheren', doe: volgClubToevoegen },

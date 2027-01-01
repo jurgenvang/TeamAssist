@@ -221,6 +221,9 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`UPDATE activiteit_antwoorden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE activiteiten SET gemaakt_door = NULL WHERE gemaakt_door = ?`).bind(id).run();
     await db.prepare(`DELETE FROM coach_vast WHERE persoon_id = ?`).bind(id).run();
+    // Sinds 0.104.0: zijn lidgeld, en daarmee wat hij betaalde (ON DELETE CASCADE). De app is de boekhouding niet.
+    await db.prepare(`DELETE FROM lidgelden WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE lidgeld_betalingen SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`DELETE FROM ouder_vragen WHERE kind_id = ? OR aanvrager_id = ?`).bind(id, id).run();
     // Sinds 0.89.0: het probleem blijft nuttig, van wie het kwam niet.
     await db.prepare(`UPDATE app_meldingen SET persoon_id = NULL WHERE persoon_id = ?`).bind(id).run();

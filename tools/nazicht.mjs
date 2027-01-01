@@ -157,6 +157,8 @@ db._sqlite.exec(`
     (2, '2026-27', 'Paasstage', '${dag(8)}', '${dag(10)}', '09:00', '16:00', 'Sportoase Kessel-Lo', NULL, 'iedereen', 'jurgen');
   UPDATE team_spelers SET rugnummer = '7' WHERE persoon_id = 'max';
   UPDATE personen SET rel_guid = 'NAZ-MAX' WHERE id = 'max';
+  INSERT INTO lidgeld_bedragen (seizoen, team_guid, bedrag_cent) SELECT seizoen, guid, 25000 FROM teams WHERE gevolgd = 1;
+  INSERT INTO instellingen (sleutel, waarde) VALUES ('lidgeld_aan', '1'), ('lidgeld_rekening', 'BE68539007547034'), ('lidgeld_begunstigde', 'Basket Voorbeeld vzw');
   UPDATE personen SET gsm_delen = 'team' WHERE id IN ('petra', 'carl');
   UPDATE personen SET foto_toestemming = 0, foto_op = '2026-09-01 10:00:00', foto_door = 'petra' WHERE id = 'max';
   INSERT INTO ouder_vragen (kind_id, aanvrager_id, voornaam, achternaam, email, gsm) VALUES ('max', 'petra', 'Bert', 'Tweede', 'bert@x.be', '+32 470 11 22 33'), ('lena', 'petra', 'Carl', 'Coach', 'carl@x.be', NULL);
@@ -912,6 +914,10 @@ for (const t of tabs) {
       await p.click('#ploegterug'); await p.waitForTimeout(400);
       if (!(await p.isVisible('#ploegenlijf'))) fouten.push('terug toont de lijst van ploegen niet');
     }
+  }
+  if (t === 'lidgeld') { // een lid openen; het bankbestand heeft eigen tests
+    await p.waitForSelector('#lidgeldlijst [data-open]'); await p.click('#lidgeldlijst [data-open]'); await foto('tab-lidgeld-lid');
+    console.log(`    lidgeld: ${await p.$$eval('.lidgeldrij', (x) => x.length)} leden, code ${await p.$$eval('#tab-lidgeld svg.qr', (x) => x.length)}`);
   }
   if (t === 'wedstrijdbeheer') await eigenWedstrijden();
   if (t === 'berichtenbeheer') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }

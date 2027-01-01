@@ -237,6 +237,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);
       INSERT INTO app_meldingen (soort, titel, uitleg, belang, persoon_id) VALUES ('idee', 'melding ${p}', 'uitleg', 1, '${p}');
       INSERT INTO clubvragen (persoon_id, tekst) VALUES ('${p}', 'vraag ${p}');
+      INSERT INTO lidgelden (persoon_id, seizoen) VALUES ('${p}', 'lidgeld ${p}');
+      INSERT INTO lidgeld_betalingen (lidgeld_id, bedrag_cent, datum, bron) SELECT id, 25000, '2026-10-01', 'manueel' FROM lidgelden WHERE persoon_id = '${p}';
       INSERT INTO passkeys (id, persoon_id, email, sleutel, alg, toestel) VALUES ('s${p}', '${p}', '${p}@x.be', 'x', -7, 'sleutel van ${p}');
       INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst) VALUES ('T1', 'S', '${p}', 'iedereen', 'x', 'schreef ${p}');
       INSERT INTO blijfantwoorden (seizoen, persoon_id, als, antwoord) VALUES ('2027-28', '${p}', 'speler', 'ja');
@@ -251,7 +253,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
   const { groepen } = (await vraag('/api/mij/inzage')).body;
   assert.deepEqual(groepen.filter((g) => !g.rijen.length).map((g) => g.naam), [], 'elke groep heeft iets');
   const tekst = JSON.stringify(groepen);
-  for (const w of ['auto', 'ploeg', 'mail', 'gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie', 'schreef', 'volgend']) {
+  for (const w of ['auto', 'ploeg', 'mail', 'gsm van', 'bond', 'uitleg', 'reis', 'probleem', 'oud probleem', 'Thuis', 'actie', 'schreef', 'volgend', 'lidgeld']) {
     assert.ok(tekst.includes(`${w} mama`), w);
     assert.ok(!tekst.includes(`${w} ander`), w);
   }
@@ -270,8 +272,8 @@ test('elke tabel en kolom met iets over een persoon zit in de inzage', () => {
   const { s } = zetKlaar();
   const tabellen = s.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((t) => t.name);
   const metPersoon = tabellen.filter((t) => s.prepare(`PRAGMA table_info(${t})`).all().some((k) => ['persoon_id', 'ouder_id', 'kind_id', 'wie'].includes(k.name)));
-  // `activiteit_notas` heeft enkel wie ze schreef (`door`).
-  assert.deepEqual([...metPersoon, 'personen', 'activiteit_notas'].sort(), GROEPEN.flatMap((g) => g.tabellen).sort());
+  // `activiteit_notas` heeft enkel wie ze schreef (`door`), een betaling hangt aan het lidgeld.
+  assert.deepEqual([...metPersoon, 'personen', 'activiteit_notas', 'lidgeld_betalingen'].sort(), GROEPEN.flatMap((g) => g.tabellen).sort());
   const sql = GROEPEN[0].sql;
   for (const { name } of s.prepare('PRAGMA table_info(personen)').all()) {
     assert.notEqual(new RegExp(`\\b${name}\\b`).test(sql.replace('WHERE id', '')), name in NIET_GETOOND, `${name}: toon het, of zeg waarom niet`);

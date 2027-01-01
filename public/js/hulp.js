@@ -113,7 +113,7 @@ export const ROLUITLEG = {
   YO: 'Fluit wedstrijden van de club tot en met U12.',
   YOPLUS: 'Fluit ook wedstrijden vanaf U14.',
   YOADM: 'Beheert de officials: aanduiden, wedstrijden en vergoedingen. Geen personen of zalen.',
-  FINADM: 'Ziet de vergoedingen en sluit ze af.',
+  FINADM: 'Ziet de vergoedingen en sluit ze af. Beheert het lidgeld.',
   ADMIN: 'Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de techniek zolang er geen IT-beheerder is. Geef dit aan zo weinig mogelijk mensen.',
   ITADM: 'Volgt de techniek op: geplande taken, mails, de backup zonder persoonsgegevens en technische instellingen. Ziet geen personen en geeft geen rollen.',
   ZAALADM: 'Beheert de zalen: zaaluren, sluitingen en rijtijden. Krijgt bericht als een coach een losse training toevoegt. Ziet geen personen.',

@@ -292,7 +292,8 @@ test('de server kijkt elk stuk zelf na', async () => {
   // Een bundel is alles of niets.
   assert.equal(await zet({ tabel: 'zaal_blokken', nieuw: [{ id: 8, zaal_id: 'Z', seizoen: 'S', weekdag: 5, begin: '18:00', einde: '19:00' }, { id: 9, zaal_id: 'weg', seizoen: 'S', weekdag: 5, begin: '18:00', einde: '19:00' }] }), 409);
   assert.equal(alles(db, 'SELECT * FROM zaal_blokken').length, 2);
-  assert.ok(INSTELLING_BLIJFT.every((k) => CLUBINSTELLINGEN.includes(k) || k.startsWith('nachtbackup_')));
+  assert.ok(INSTELLING_BLIJFT.every((k) => CLUBINSTELLINGEN.includes(k) || k.startsWith('nachtbackup_') || k.startsWith('lidgeld_')));
+  assert.ok(!CLUBINSTELLINGEN.some((k) => k.startsWith('lidgeld_')), 'wie enkel de techniek beheert, zet er geen andere rekening mee terug');
 });
 
 test('versleuteld: leesbaar met het wachtwoord, en met geen ander', async () => {
