@@ -111,7 +111,8 @@ gezien worden uiteraard." Gaat verder op S100 (vervoer binnen het gezin bij een 
 - **Voorstel**: een vaste gewoonte per training in de week (*elke dinsdag met de fiets, papa haalt*), en enkel wat anders is pas je die dag aan. Anders moet een gezin het elke week opnieuw invullen.
 - **Voorstel**: nog niet ingevuld staat er als een rustige knop, niet als iets dat nog moet. Geen herinneringen en geen berichten; ouders en kind kunnen het allebei invullen, zoals bij S100.
 - **Techniek**: eigen tabellen, los van de ploeg, zoals `vervoer_gezin`. Met SQL. Mee in de inzage, in de opkuis van het seizoen, bij het verwijderen van een persoon en in de privacyverklaring. Wordt een training afgelast of verplaatst, dan vervalt wat voor die dag was ingevuld; de gewoonte blijft.
-- **Te beslissen**: (1) dezelfde keuzes ook bij een wedstrijd, waar nu enkel een ouder kan staan? Voorstel: ja. (2) Ook voor een volwassen speler zonder gezin in de app? Voorstel: neen, dan ziet toch niemand het.
+- **Beslist (Jurgen, 1 januari 2027)**: dezelfde keuzes ook bij een wedstrijd: "Ja, ook wedstrijden". Wat een gezin daar nu al aanduidde (welke ouder brengt), blijft staan als *heen*. De auto met plaatsen voor de ploeg blijft apart.
+- **Nog te bevestigen**: niet voor een volwassen speler zonder gezin in de app, want dan ziet toch niemand het.
 
 ### S113 Een script van Cloudflare in de pagina — gebouwd 1 januari 2027, voor de volgende versie
 Jurgen zette functies aan bij Cloudflare, en sindsdien staat hun script in elke pagina. Het controlegetal van `/` klopte niet meer, dus een toestel bewaarde geen nieuwe kopie voor zonder internet. Jurgen: "Los het op in de app". Zonder SQL.
