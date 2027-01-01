@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.102.0** (op `main` sinds 1 januari 2027)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.103.0** (op `main` sinds 1 januari 2027)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.101.0 is uitgevoerd. Nog uit te voeren: `migratie-0.103.0.sql`, voor 0.103.0 op `main` gaat. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.103.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -121,7 +121,7 @@ Gevraagd door Jurgen: "Als er manueel een e-mailadres wordt toegevoegd zou er oo
 - Techniek: `aanmeldcodes` herbruiken met een eigen doel en enkel de hash van de link (de CHECK op `doel` laat dat nu niet toe, dus een eigen tabel is eenvoudiger), een rem per adres, en meetellen in de daggrens van de mails. Met SQL.
 - Te beslissen: (1) gaan berichten al naar een adres dat niet bevestigd is? Voorstel: ja voor gewone berichten, zodat niemand iets mist, maar geen persoonsgegevens van een kind; (2) de mensen die er al in staan: wie zich ooit aanmeldde, geldt als bevestigd.
 
-### S108 Rechts in de kopbalk: lidnummer, of iets zinvols — voorstel, 1 januari 2027
+### S108 Rechts in de kopbalk: lidnummer, of iets zinvols — voorstel, 1 januari 2027; Jurgen beslist later
 Gevraagd door Jurgen: het lidnummer tonen, en voor wie er geen heeft iets anders op die plaats. Nu staat het lidnummer er op een computer; op een telefoon enkel in het menu.
 Voorstel: ook op een telefoon, als derde regel onder de functie. Zonder lidnummer: een ouder ziet zijn kinderen (*Lotte +1*), wie begeleidt zijn ploegen (*U14 A +2*), en anders het seizoen. Nooit *geen lidnummer*: dat leest als een fout. Zonder SQL.
 
@@ -858,7 +858,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.103.0 | Klaar voor `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S103: een training afgelasten of verplaatsen vanuit *Mijn agenda*. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. S105: lidkaart instelbaar, standaard uit. S106: *Ploegen* bij *Beheer*. S107: altijd een weg naar *Aanduidingen*. 2017 tests. |
+| 0.103.0 | Staat op `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S103: een training afgelasten of verplaatsen vanuit *Mijn agenda*. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. S105: lidkaart instelbaar, standaard uit. S106: *Ploegen* bij *Beheer*. S107: altijd een weg naar *Aanduidingen*. 2017 tests. |
 | 0.102.0 | Staat op `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
 | 0.101.1 | Zit in 0.102.0. *Trainingen plannen* ging live niet open ("er is geen actief seizoen ingesteld"): het scherm vroeg `?seizoen=nu`, en dat leest de app overal als een seizoenscode. Gemeld door Jurgen (1 januari 2027). Ook vier tests die op sommige dagen faalden, en twee tests voor berichten die nog geen test hadden (aanduiding ingetrokken, ouder weigert het uitzetten van de kopie): elke plaats die een bericht stuurt, is nu bewaakt. Zonder SQL. 1988 tests. |
 | 0.101.0 | Staat op `main`. S96 en S97, gevraagd door Jurgen (31 december 2026): *Trainingen plannen*, een raster met alle zaalblokken waar je de ploegen op sleept, voor dit seizoen en het volgende, en het seizoen in de kopbalk. Details bij *Gebouwd in 0.101.0*. SQL: `migratie-0.101.0.sql`. 1986 tests. |
