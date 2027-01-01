@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.104.0-803860be';
+const SET = 'toestel-0.105.0-6254595d';
 const BESTANDEN = {
- "/": "69cbd087adb229ff",
+ "/": "4f850c49f9341dde",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -138,7 +138,7 @@ const BESTANDEN = {
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "849d5b76a74546ad",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
- "/js/schermen/vervoer.js": "3f71432913b1eac3",
+ "/js/schermen/vervoer.js": "5fde6de9b7829cc8",
  "/js/schermen/voorkeuren.js": "900394a84f068100",
  "/js/schermen/vrijespelers.js": "f93e34a6c685afe0",
  "/js/schermen/website.js": "7f5b13fa84cb5b32",
@@ -160,7 +160,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "345892389198853f",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "ea388254ad6cbf68"
+ "/stijl.css": "9cc6d151180c03fb"
 };
 // bestanden:einde
 

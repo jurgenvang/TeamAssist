@@ -453,3 +453,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 
 ## Cloudflare kan de pagina zelf wijzigen (1 januari 2027)
 - **Kijk na elke push of de live bestanden nog dezelfde zijn als in de repo.** Met *Bot Fight Mode* zet Cloudflare een script in elke HTML-pagina (`__CF$cv$params`), en dat blijft staan als je *Bot Fight Mode* weer uitzet: `enable_js` is een aparte instelling. Onze CSP houdt dat script tegen, maar het controlegetal in `sw.js` klopt dan niet en het toestel bewaart geen kopie.
+
+## Een recht voor één ploeg, op gegevens van de hele club (0.105.0)
+- **Geef een coach een antwoord, geen lijst om in te zoeken.** De server beslist wie in aanmerking komt en stuurt enkel naam en geboortejaar; wie twijfelachtig is, wordt een aantal. Filteren op het scherm is te laat.
+- **Nakijken en bewaren zijn twee momenten.** Twee coaches kunnen dezelfde speler kiezen: de voorwaarde staat daarom ook in de `INSERT … SELECT … WHERE NOT EXISTS`, en daarna leest de app terug wie het echt werd. De test bootst dat na met een trigger.
+- **Een eigen tabel is niet genoeg als een beheerder zich als iemand anders kan aanmelden.** *Aanmelden als* en *meekijken* toonden het vervoer van een gezin gewoon mee. Wat enkel een gezin mag zien, kijkt dus ook naar `ctx.als`.
+- **Een zin met een losse staart is niet te vertalen.** `Niemand toegevoegd.${rest}` wordt één onbekende tekst. Maak hele zinnen en plak ze met een spatie of een nieuwe regel.

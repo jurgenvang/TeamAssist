@@ -87,7 +87,7 @@ function keuzeRij(p, richting) {
 function gewoonteHtml(p) {
   if (p.gewoonte === undefined) return '';
   const zo = isZelfde(p.heen, p.gewoonte?.heen) && isZelfde(p.terug, p.gewoonte?.terug);
-  const knop = (aan, tekst) => `<button type="button" data-gewoonte="${aan ? 'aan' : 'uit'}" data-kind="${veilig(p.id)}">${tekst}</button>`;
+  const knop = (aan, tekst) => `<button type="button" class="stil" data-gewoonte="${aan ? 'aan' : 'uit'}" data-kind="${veilig(p.id)}">${tekst}</button>`;
   if (p.gewoonte && zo) return `<div class="gewoonte"><p class="klein">Dit geldt elke week op deze dag.</p>${knop(false, 'Niet meer elke week')}</div>`;
   const anders = p.gewoonte ? `<p class="klein"><span>Anders dan elke week op deze dag:</span> ${afspraakHtml(p.gewoonte)}</p>` : '';
   return p.heen || p.terug ? `<div class="gewoonte">${anders}${knop(true, 'Elke week zo')}</div>` : anders ? `<div class="gewoonte">${anders}</div>` : '';
@@ -98,7 +98,7 @@ function gezinHtml({ gezin, ploeg, wijzigen }) {
   if (!gezin.length) return '';
   const rij = (p) => {
     if (!wijzigen) return `<p>${p.heen || p.terug ? afspraakHtml({ kind: p.ik ? null : p.naam, ...p }) : 'Niets afgesproken.'}</p>`;
-    const terugOok = p.heen && !p.terug ? `<p><button type="button" data-terug-ook data-rit="terug" data-kind="${veilig(p.id)}" data-hoe="${veilig(p.heen.hoe)}" data-ouder="${veilig(p.heen.ouder_id ?? '')}">Terug op dezelfde manier</button></p>` : '';
+    const terugOok = p.heen && !p.terug ? `<p><button type="button" class="stil" data-terug-ook data-rit="terug" data-kind="${veilig(p.id)}" data-hoe="${veilig(p.heen.hoe)}" data-ouder="${veilig(p.heen.ouder_id ?? '')}">Terug op dezelfde manier</button></p>` : '';
     return `<div class="gezinslid">${keuzeRij(p, 'heen')}${keuzeRij(p, 'terug')}${terugOok}${gewoonteHtml(p)}</div>`;
   };
   // Enkel voor een ouder die zelf kan brengen: een kind heeft geen auto, en wie al rijdt weet het.

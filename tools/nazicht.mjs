@@ -473,6 +473,22 @@ const trainingWijzigen = async () => {
   await deel('spelers');
   console.log(`  spelers: ${(await p.$eval('#spelerslijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`);
   await foto('ploeg-spelers');
+  // Een coach vult zijn ploeg aan (S115, 0.105.0): enkel bij wie geen beheerder is.
+  if (await p.isVisible('#vrijvak')) {
+    await p.click('#vrijvak > summary'); await p.waitForTimeout(600);
+    console.log(`  spelers zonder ploeg: ${(await p.$eval('#vrijlijst', (x) => x.innerText)).replace(/\s+/g, ' ').slice(0, 200)}`);
+    await foto('vrije-spelers');
+    const keuze = p.locator('#vrijlijst input').first();
+    if (!(await keuze.count())) { if (wie === 'carl') fouten.push('spelers zonder ploeg: niemand om toe te voegen'); }
+    else {
+      p.removeAllListeners('dialog'); p.on('dialog', (d) => d.accept());
+      await keuze.check(); await p.click('#vrijlijst button[type=submit]'); await p.waitForTimeout(1200);
+      p.removeAllListeners('dialog'); p.on('dialog', (d) => d.dismiss());
+      const uit = await p.$eval('#vrijmelding', (x) => x.innerText); console.log(`    ${uit}`);
+      if (!/^1 speler toegevoegd/.test(uit)) fouten.push(`spelers zonder ploeg: ${uit}`);
+      await foto('vrije-spelers-klaar');
+    }
+  }
   await deel('instellingen');
   await foto('ploeg-instellingen');
   await p.check('#herinneringaan'); await p.check('#selectieaan'); await p.waitForTimeout(100);

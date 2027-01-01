@@ -24,6 +24,9 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.104.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
+**Eerst**
+- SQL van 0.105.0: `migratie-0.105.0.sql`, dan `schema-controle.sql`. Daarna pas live.
+
 **Vóór de leden uitgenodigd worden (M14)**
 - **M2** proefperiode met twee ploegen. Jurgen, 31 december 2026: 'Nog niet'.
 - **M16** `leuvenbears.clubassist.org` toevoegen bij Cloudflare en als adres van de app kiezen (README, *De app naar een ander adres*).
@@ -37,7 +40,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 
 **Instellen in de app of bij Cloudflare**
 - *Lidgeld* (0.104.0): rekening en bedragen invullen, de proefcode scannen met de apps van enkele banken, en één echt bankbestand proberen. Pas dan aanzetten.
-- *Personen*: de rol IT-beheerder (eerst jezelf) en Zaalbeheerder geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
+- *Personen*: de rol IT Admin (eerst jezelf) en Zaal Admin geven, *Telefoonnummers en adressen gelijkzetten*, *Wie hoort nergens meer bij?* nalopen.
 - *Zalen*: het aantal terreinen per zaal invullen, in de lijst van alle zalen. *Trainingen*: *Begin van de trainingen* per ploeg.
 - *Club*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit). *Techniek*: *Modules* bekijken.
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
@@ -73,15 +76,15 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-**0.105.0** (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
+**0.105.0**, gebouwd op 1 januari 2027, wacht op de SQL en een akkoord (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-### S117 Lid bij een andere club: clubs voorstellen, en zelf invullen — beslist 1 januari 2027, voor 0.105.0
+### S117 Lid bij een andere club: clubs voorstellen, en zelf invullen — gebouwd in 0.105.0
 Jurgen vroeg of de app met een zoekopdracht bij de bond iemand kan voorstellen en koppelen. Op naam niet: de bond heeft voor zover bekend geen zoekfunctie voor één persoon, enkel de volledige ledenlijst van een club, en die van een andere club halen we niet op (zie T33). Wel, en goedgekeurd ("Neem mee in 0.105.0"):
 - **Club voorstellen** bij *Lid bij een andere club*: de namen van de clubs waar de eigen ploegen tegen spelen, uit de wedstrijden die de app al heeft. Vrije tekst blijft mogelijk.
 - **Zelf invullen**: wie elders aangesloten is, geeft in *Mijn gegevens* zijn club en lidnummer op. Op de fiche ziet de beheerder dat de persoon het zelf invulde, en of het bevestigd is via het eigen account van de bond.
 - Een lidnummer van de eigen club blijft vast: dat past een lid niet zelf aan. Een bevestigd nummer evenmin, tenzij opnieuw via het account van de bond.
 
-### S118 Namen van de rollen met Admin — beslist 1 januari 2027, voor 0.105.0
+### S118 Namen van de rollen met Admin — gebouwd in 0.105.0
 Jurgen: "De naam van de rol 'Beheerder van de officials' mag Youth Official Admin worden. Eigenlijk mag elke naam van een rol met 'beheerder' eerder iets met Admin worden." Voorstel goedgekeurd ("ok").
 - Clubbeheerder wordt **Club Admin**, IT-beheerder **IT Admin**, Zaalbeheerder **Zaal Admin**, Financieel beheerder **Financieel Admin**, Beheerder van de officials **Youth Official Admin**. Codes, rechten en wie welke rol heeft blijven. Zonder SQL.
 - *Volledige backup*, het menu *Beheer* en het woord *beheerder* in gewone zinnen (iedereen die beheert) blijven.
@@ -124,7 +127,7 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
 
-### S115 Een coach vult zelf zijn ploeg aan — gevraagd 1 januari 2027, nog niet gebouwd
+### S115 Een coach vult zelf zijn ploeg aan — gebouwd in 0.105.0
 Gevraagd door Jurgen: "een coach moet ook zijn team kunnen vullen met spelers die nog niet aan een team zijn toegewezen". Gaat verder op S40 en S42: het scherm *Toevoegen uit de ledenlijst van de bond* bestaat, maar vraagt `leden.beheren`, dus enkel een clubbeheerder.
 - **Vast**: bij *Ploegen*, *Spelers*, voor de eigen ploeg, en enkel met spelers die dit seizoen nog in geen enkele ploeg zitten.
 - **Voorstel, privacy**: een coach krijgt niet de hele ledenlijst. De server geeft hem enkel wie geen ploeg heeft, de leeftijd van de ploeg heeft en als *Speler* geregistreerd is, met naam en geboortejaar. Geen gsm, adres of e-mail, en geen zoekveld over de hele club. Wie jonger of ouder is, zet een beheerder erbij.
@@ -132,8 +135,9 @@ Gevraagd door Jurgen: "een coach moet ook zijn team kunnen vullen met spelers di
 - **Voorstel**: de coach kan weghalen wie met de hand werd toegevoegd, niet wie de bond in de ploeg zette.
 - **Voorstel**: een nieuw recht `team.spelers.toevoegen` voor COACH en COORD. Niet voor een ploegverantwoordelijke. Zonder SQL.
 - **Beslist (Jurgen, 1 januari 2027: "Meteen, met bericht")**: de speler staat meteen in de ploeg. De coördinator van de ploeg krijgt bericht, of de clubbeheerders als die er niet is, en het staat in het logboek. Geen goedkeuring vooraf.
+- **Gebouwd**: `src/routes/admin/vrijespelers.js` en `schermen/vrijespelers.js`. Ook ADMIN heeft het recht, zodat *Kijken als coach* hetzelfde toont, maar wie `leden.beheren` heeft ziet enkel de volledige ledenlijst. Twee mensen die op elkaar lijken, of een lid dat niet meer actief is, staat er enkel als aantal: daar kiest een beheerder. Hoogstens 30 tegelijk. In het logboek staat het aantal, geen namen.
 
-### S114 Binnen het gezin: hoe gaat en komt iemand van de training? — gevraagd 1 januari 2027, nog niet gebouwd
+### S114 Binnen het gezin: hoe gaat en komt iemand van de training? — gebouwd in 0.105.0
 Gevraagd door Jurgen: "ook voor trainingen moet binnen het gezin ook gezien kunnen worden hoe iemand naar de training gaat en terugkomt: fiets / bus of om iemand v ouders brengt/haalt... Dit moet dan zeker ook met symbolen. Enkel binnen gezin mag dit
 gezien worden uiteraard." Gaat verder op S100 (vervoer binnen het gezin bij een wedstrijd).
 - **Vast**: heen en terug apart; fiets, bus, of welke ouder brengt of haalt; met symbolen; enkel het gezin ziet het. Dus niet de coach, de ploeg of een beheerder in een scherm, en niet in de agendalink, een bericht of een lijst.
@@ -142,9 +146,9 @@ gezien worden uiteraard." Gaat verder op S100 (vervoer binnen het gezin bij een 
 - **Voorstel**: nog niet ingevuld staat er als een rustige knop, niet als iets dat nog moet. Geen herinneringen en geen berichten; ouders en kind kunnen het allebei invullen, zoals bij S100.
 - **Techniek**: eigen tabellen, los van de ploeg, zoals `vervoer_gezin`. Met SQL. Mee in de inzage, in de opkuis van het seizoen, bij het verwijderen van een persoon en in de privacyverklaring. Wordt een training afgelast of verplaatst, dan vervalt wat voor die dag was ingevuld; de gewoonte blijft.
 - **Beslist (Jurgen, 1 januari 2027)**: dezelfde keuzes ook bij een wedstrijd: "Ja, ook wedstrijden". Wat een gezin daar nu al aanduidde (welke ouder brengt), blijft staan als *heen*. De auto met plaatsen voor de ploeg blijft apart.
-- **Nog te bevestigen**: niet voor een volwassen speler zonder gezin in de app, want dan ziet toch niemand het.
+- **Gebouwd**: `src/lib/gezinsvervoer.js`, tabellen `gezinsritten` (één dag) en `gezinsgewoonten` (elke week). Niet voor een volwassen speler zonder gezin in de app, want dan ziet toch niemand het. De oude tabel `vervoer_gezin` wordt niet meer gebruikt; een latere versie met SQL haalt ze weg.
 
-### S113 Een script van Cloudflare in de pagina — gebouwd 1 januari 2027, voor de volgende versie
+### S113 Een script van Cloudflare in de pagina — gebouwd in 0.105.0
 Jurgen zette functies aan bij Cloudflare, en sindsdien staat hun script in elke pagina. Het controlegetal van `/` klopte niet meer, dus een toestel bewaarde geen nieuwe kopie voor zonder internet. Jurgen: "Los het op in de app". Zonder SQL.
 - `sw.js` haalt een script met `/cdn-cgi/challenge-platform/` uit de pagina voor het controlegetal berekend wordt, en bewaart de pagina zonder dat script. Wat overblijft moet nog altijd letterlijk onze pagina zijn: iets anders erin, en er komt geen kopie.
 - Niet met `cache-control: no-transform`: dan comprimeert Cloudflare de pagina niet meer (116 kB in plaats van 26 kB).
@@ -966,6 +970,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.105.0 | Gebouwd, met SQL; wacht op de controle en een akkoord. S114, gevraagd door Jurgen (1 januari 2027): binnen het gezin met symbolen kiezen hoe een kind gaat en terugkomt, bij trainingen en wedstrijden, met een gewoonte per week; enkel het gezin ziet het. S115, gevraagd door Jurgen: een coach of coördinator zet zelf spelers zonder ploeg in zijn ploeg (`team.spelers.toevoegen`), meteen en met bericht. S117: clubs voorstellen bij *Lid bij een andere club*, en zelf invullen. S118: rolnamen met Admin. S113: een script van Cloudflare houdt de kopie voor zonder internet niet meer tegen. Niet: S116. SQL: `migratie-0.105.0.sql`. 2077 tests. |
 | 0.104.0 | Staat op `main`, met SQL. C64 tot C67, gevraagd door Jurgen (1 januari 2027): lidgeld met een bedrag per ploeg, een eigen mededeling en QR-code per lid, en *betaald* met de hand of uit een bankbestand (CODA, CAMT.053) dat de browser niet verlaat. Standaard uit. S109: *Aanduidingen* heet *Beschikbaarheden*, *Cluboverzicht* heet *Aanduidingen*, en Regio gaat bij iedereen één keer uit. S111: *Beheer* in vijf thema's, en alles van de officials bij *YO*. S112: *Club* toont vier weken vooruit, en ook de tweede ronde van de jeugd. Het bankbestand is enkel met zelfgemaakte voorbeelden getest. Details bij *Lidgeld*, *S111* en *S112*. SQL: `migratie-0.104.0.sql`. 2061 tests. |
 | 0.103.0 | Staat op `main`, met SQL. S101, na een vraag van Jurgen (1 januari 2027): bericht als een wedstrijd niet doorgaat (geschrapt, uitgesteld, forfait), en als ze toch doorgaat. S102: *Trainingen per week en duur* boven het raster. S103: een training afgelasten of verplaatsen vanuit *Mijn agenda*. S100, gevraagd door Jurgen (1 januari 2027): binnen het gezin afspreken welke ouder een kind brengt, ook thuis, apart van de auto met plaatsen voor de ploeg. Details bij *Gebouwd in 0.103.0*. S105: lidkaart instelbaar, standaard uit. S106: *Ploegen* bij *Beheer*. S107: altijd een weg naar *Aanduidingen*. 2017 tests. |
 | 0.102.0 | Staat op `main`. S98, gevraagd door Jurgen (1 januari 2027): de fiche van een persoon in zes duidelijke vakken. S99, ook gevraagd door Jurgen: de taal in de kopbalk, en een standaardtaal voor de club. Met 0.101.1 erin. Zonder SQL. 1992 tests. |
