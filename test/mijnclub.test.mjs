@@ -18,16 +18,16 @@ const seizoen = { code: '2026-27', naam: '2026-2027' };
 
 // --- het venster -----------------------------------------------------------------
 
-test('het venster: van de zaterdag van het vorige weekend tot de zondag van het komende', () => {
+test('het venster: van de zaterdag van het vorige weekend tot vier weken verder', () => {
   // 20 november 2026 is een vrijdag.
-  assert.deepEqual(mijnclubVenster('2026-11-20'), { van: '2026-11-14', tot: '2026-11-22' });
+  assert.deepEqual(mijnclubVenster('2026-11-20'), { van: '2026-11-14', tot: '2026-12-13' });
   // Tijdens het weekend telt dat weekend als het komende; het vorige staat er nog in.
-  assert.deepEqual(mijnclubVenster('2026-11-21'), { van: '2026-11-14', tot: '2026-11-22' });
-  assert.deepEqual(mijnclubVenster('2026-11-22'), { van: '2026-11-14', tot: '2026-11-22' });
+  assert.deepEqual(mijnclubVenster('2026-11-21'), { van: '2026-11-14', tot: '2026-12-13' });
+  assert.deepEqual(mijnclubVenster('2026-11-22'), { van: '2026-11-14', tot: '2026-12-13' });
   // Vanaf maandag schuift het een week op.
-  assert.deepEqual(mijnclubVenster('2026-11-23'), { van: '2026-11-21', tot: '2026-11-29' });
+  assert.deepEqual(mijnclubVenster('2026-11-23'), { van: '2026-11-21', tot: '2026-12-20' });
   // Over de jaargrens.
-  assert.deepEqual(mijnclubVenster('2026-12-31'), { van: '2026-12-26', tot: '2027-01-03' });
+  assert.deepEqual(mijnclubVenster('2026-12-31'), { van: '2026-12-26', tot: '2027-01-24' });
 });
 
 // --- welke ploegen ------------------------------------------------------------------

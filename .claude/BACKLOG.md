@@ -99,16 +99,23 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
 
-### S111 Beheer in thema's — voorstel, 1 januari 2027; nog niet bouwen
+### S112 Mijn club: vier weken, en de tweede ronde van de jeugd — 1 januari 2027, in 0.104.0
+Gevraagd door Jurgen: "Bij mijn club mag je vier weken tonen ipv nu één." En: "ik zie ook nog altijd de rangschikking van de eerste ronde. Bij de jeugd zijn er twee rondes en wordt er heringedeeld. Beide zouden getoond moeten worden in de volgorde vanop
+basketbal vlaanderen."
+- Het venster: het vorige weekend en de komende vier (`WEKEN_VOORUIT` in `lib/mijnclub.js`).
+- De tweede ronde zat al in de app, maar zonder rang werd ze verborgen. Een competitiereeks staat er nu ook voor ze begint, met *nog niet begonnen*, en in de volgorde van de bond. De nieuwste ronde staat bovenaan, zoals op hun pagina.
+- Bij de U8, U10 en U12 houdt de bond geen stand bij (nagekeken op alle reeksen van de club: na een hele ronde alles op nul). Die blijven weg, en de app zegt dat nu ook. Een beker of oefenreeks zonder rang ook.
+
+### S111 Beheer in thema's — beslist 1 januari 2027, in 0.104.0
 Gevraagd door Jurgen, met een schermafdruk: "Dit wordt ook wat veel onder Beheer en het is niet goed gestructureerd. Kan je een voorstel doen om dit beter te organiseren? (nog niet implementeren)". Nu dertien schermen op een
 computer in één rij zonder titels, veertien met *Lidgeld*. De delen van de keuzelijst op een telefoon (`deel`) staan er op een computer niet. Gaat verder op S84 en S106.
-- **Vijf thema's, met daaronder enkel de schermen van dat thema**: *Opvolgen* (Aandacht, Berichten, Logboek), *Leden en ploegen* (Personen, Ploegen, Volgend seizoen, Rollen), *Kalender en zalen* (Wedstrijden, Trainingen, Zalen),
-  *Geld* (Lidgeld, Vergoedingen, Cijfers), *Instellingen* (Club, Techniek). Op een telefoon blijft de keuzelijst, met dezelfde thema's als titels. Wie maar één thema heeft, ziet de rij met thema's niet.
+- **Vijf thema's, met daaronder enkel de schermen van dat thema**: *Opvolging* (Aandacht, Berichten, Logboek), *Leden en ploegen* (Personen, Ploegen, Volgend seizoen, Rollen), *Kalender en zalen* (Wedstrijden, Trainingen, Zalen),
+  *Financieel* (Lidgeld, Vergoedingen, Cijfers), *Instellingen* (Club, Techniek). Op een telefoon blijft de keuzelijst, met dezelfde thema's als titels. Wie maar één thema heeft, ziet de rij met thema's niet.
 - **Delen die verhuizen**: *Nieuw seizoen* van Configuratie naar Volgend seizoen; *Begin van de trainingen*, *Trainingsuren-sjabloon* en de vakanties van Zaalbeheer naar Trainingen; *Meldingen over de app* en *Mails* van
   Berichten, en *Gegevens van de bond bekijken* van Wedstrijden, naar Techniek; Configuratie valt uiteen in Club en Techniek.
 - **Officials naar YO**: Regio, Forfait, Extern lezen, de woensdaglijst, de synchronisatie en de aanduidingen van de bond samen in een scherm *Instellingen* bij YO, voor wie `officials.beheren` heeft.
 - De id's van de schermen blijven (ze staan in `verborgen_tabs`), de rechten ook. Zonder SQL. Wel: handleiding, nazicht, de zoekfunctie bij *Aandacht* en verwijzingen in teksten.
-- **Te beslissen**: de officials naar YO (voorstel: ja).
+- **Beslist door Jurgen**: ok, met *Opvolging* in plaats van *Opvolgen* en *Financieel* in plaats van *Geld*, en "Alles voor YO samen: zeker ok!"
 
 ### S109 Namen bij YO, en Regio uit — beslist 1 januari 2027, in 0.104.0
 Gevraagd door Jurgen: "Tab Aanduidingen moet Beschikbaarheden worden en Cluboverzicht moet Aanduidingen worden. Regio moet standaard uitstaan voor iedereen maar dus wel te activeren via menu."

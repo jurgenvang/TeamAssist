@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.104.0-99b999f4';
+const SET = 'toestel-0.104.0-c2bf482b';
 const BESTANDEN = {
- "/": "98eb6475e73fbe3c",
+ "/": "2de15c60a1605efa",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -102,7 +102,7 @@ const BESTANDEN = {
  "/js/schermen/mijn-gegevens.js": "dab0a873f9b819dc",
  "/js/schermen/mijn-ploegen.js": "ee9b67f5b0070ec0",
  "/js/schermen/mijn-vergoeding.js": "efb550db0a939acd",
- "/js/schermen/mijnclub.js": "40cbdf49d7137d58",
+ "/js/schermen/mijnclub.js": "b51b8014467c674d",
  "/js/schermen/modules.js": "d9ff784b55543775",
  "/js/schermen/nachtbackup.js": "b2a6da735aad3a85",
  "/js/schermen/nota.js": "143c6ff4494cea66",
@@ -148,7 +148,7 @@ const BESTANDEN = {
  "/js/schil.js": "6afe35bae666ce1e",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "12cfcdbcadffafa3",
- "/js/talen.js": "30eb8aacf6564ed7",
+ "/js/talen.js": "fbe3d4dddcdc5c7b",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "9c7777c73bfee5cb",

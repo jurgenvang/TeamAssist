@@ -4,6 +4,10 @@
 // van de wedstrijd zonder de laatste twee tekens. Een oefenwedstrijd of een
 // kwartfinale zit ook in zo'n reeks, maar zonder rang: die tonen we niet.
 //
+// De jeugd speelt twee rondes, en wordt na de eerste opnieuw ingedeeld. Zo'n nieuwe reeks
+// heeft pas een rang als er gespeeld is, maar wie tegen wie speelt, wil iedereen vooraf weten.
+// Een competitiereeks tonen we dus ook zonder rang (S112, 0.104.0).
+//
 // Een ophaling is één oproep per reeks, en een Worker mag er maar vijftig doen. Dus
 // een paar keer per dag telkens twintig, de langst geleden opgehaalde eerst, en enkel
 // waar er intussen gespeeld is.
@@ -19,6 +23,17 @@ export const pouleUrl = (guid, basis = VBL_BASIS) => `${basis}/PouleByGuid?poule
 const POULE = `rtrim(substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2))`;
 
 const getal = (v) => Number.parseInt(String(v ?? '').trim(), 10) || 0;
+
+/**
+ * Een competitie waar de bond een stand van bijhoudt. Bij de U8, U10 en U12 doet hij dat niet:
+ * nagekeken op 1 januari 2027, na een hele ronde stond alles daar nog op nul.
+ */
+export function heeftStand(pouleGuid) {
+  const reeks = /^BVBL\d{8}([A-Z]{2}.*)$/.exec(String(pouleGuid ?? '').trim())?.[1];
+  if (!reeks || reeks.startsWith('OR') || reeks.startsWith('B')) return false;
+  const jeugd = /^IN[A-Z](\d\d)/.exec(reeks);
+  return !jeugd || Number(jeugd[1]) >= 14;
+}
 
 /** Het antwoord van de bond, tot wat het scherm toont. De bond stuurt cijfers als tekst met spaties. */
 export function leesStand(data) {
@@ -36,7 +51,8 @@ export function leesStand(data) {
     voor: getal(t.ptVoor),
     tegen: getal(t.ptTegen),
   }));
-  rijen.sort((a, b) => (a.rang ?? 999) - (b.rang ?? 999) || b.punten - a.punten || a.naam.localeCompare(b.naam));
+  // Zonder rang blijft de volgorde die van de bond, zoals op hun eigen pagina.
+  rijen.sort((a, b) => (a.rang ?? 999) - (b.rang ?? 999) || b.punten - a.punten);
   return { naam: String(poule.naam ?? '').trim() || null, rijen };
 }
 
@@ -81,7 +97,10 @@ export async function haalStanden({ db, seizoen }, fetcher = fetch) {
   return { opgehaald: nieuw.length, fouten };
 }
 
-/** De standen van deze ploegen, enkel waar er een rang is. De reeks met de laatste wedstrijd eerst. */
+/**
+ * De standen van deze ploegen: waar er een rang is, en elke competitiereeks die nog moet beginnen.
+ * De reeks met de laatste wedstrijd eerst, dus de tweede ronde boven de eerste, zoals bij de bond.
+ */
 export async function standenVan(db, seizoen, guids) {
   const rijen = (
     await db
@@ -94,5 +113,5 @@ export async function standenVan(db, seizoen, guids) {
       .bind(seizoen, JSON.stringify(guids))
       .all()
   ).results ?? [];
-  return rijen.map((r) => ({ ...r, rijen: JSON.parse(r.rijen) })).filter((r) => r.rijen.some((x) => x.rang));
+  return rijen.map((r) => ({ ...r, rijen: JSON.parse(r.rijen) })).filter((r) => r.rijen.some((x) => x.rang) || (r.rijen.length && heeftStand(r.poule_guid)));
 }

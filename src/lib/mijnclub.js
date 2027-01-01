@@ -2,7 +2,7 @@
 // netwerk, zodat ze apart te testen zijn (test/mijnclub.test.mjs).
 //
 // Beslist met Jurgen, 20 november 2026:
-//  - het venster is het vorige en het komende weekend;
+//  - het venster is het vorige weekend en de komende vier (tot 0.104.0 enkel het komende);
 //  - wie nog niets koos, ziet zijn eigen ploegen, en alle ploegen als hij aan
 //    geen enkele hangt;
 //  - 'op de hoogte houden' meldt een gewijzigde datum, uur of zaal, en een
@@ -12,22 +12,24 @@ import { plusDagen } from './klok.js';
 
 /**
  * Het venster van Mijn club: van de zaterdag van het vorige weekend tot de
- * zondag van het komende. Tijdens een weekend is dat weekend het komende, en
+ * zondag van het vierde komende (S112). Tijdens een weekend is dat weekend het komende, en
  * staat het weekend ervoor er nog in — zo staan de uitslagen van gisteren er
  * altijd bij.
  *
- * vrijdag 20/11/2026  → za 14/11 – zo 22/11
- * zaterdag 21/11/2026 → za 14/11 – zo 22/11
- * maandag 23/11/2026  → za 21/11 – zo 29/11
+ * vrijdag 20/11/2026  → za 14/11 – zo 13/12
+ * zaterdag 21/11/2026 → za 14/11 – zo 13/12
+ * maandag 23/11/2026  → za 21/11 – zo 20/12
  */
+export const WEKEN_VOORUIT = 4;
+
 export function mijnclubVenster(vandaag) {
   const dag = new Date(`${vandaag}T00:00:00Z`).getUTCDay(); // 0 = zondag
   const weekdag = dag === 0 ? 7 : dag; // 1 = maandag … 7 = zondag
   // De zondag van het komende weekend: deze week, of vandaag als het zondag is.
-  const tot = plusDagen(vandaag, 7 - weekdag);
+  const zondag = plusDagen(vandaag, 7 - weekdag);
   // De zaterdag daarvoor is die van het komende weekend; een week vroeger die
   // van het vorige.
-  return { van: plusDagen(tot, -8), tot };
+  return { van: plusDagen(zondag, -8), tot: plusDagen(zondag, 7 * (WEKEN_VOORUIT - 1)) };
 }
 
 /**

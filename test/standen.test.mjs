@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakDb } from './d1.mjs';
 import { voerGeplandeTakenUit } from '../src/lib/geplandetaken.js';
-import { haalStanden, leesStand, PER_RONDE, pouleUrl } from '../src/lib/standen.js';
+import { haalStanden, heeftStand, leesStand, PER_RONDE, pouleUrl } from '../src/lib/standen.js';
 import { mijnclubStanden } from '../src/routes/mijnclub.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 import { standenHtml } from '../public/js/schermen/mijnclub.js';
@@ -103,6 +103,27 @@ test('je ziet de stand van je eigen ploegen, zonder oefenreeksen', async () => {
   r = await scherm();
   assert.deepEqual(r, { ploegen: [], getoond: 1 });
   assert.match(standenHtml(r), /nog geen rangschikking/);
+});
+
+test('de tweede ronde van de jeugd staat erbij voor ze begint, boven de eerste', async () => {
+  const { ctx, fetcher, scherm, sql } = zetKlaar();
+  const R2 = 'BVBL26279170ING1422H'; // zo noemt de bond de nieuwe reeks na de herindeling
+  const nul = { wedAant: '0', wedPunt: '0', wedWinst: '0', wedVerloren: '0', ptVoor: '0', ptTegen: '0' };
+  sql(`INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, bron) VALUES ('${R2}AB', 'T1', 'S', '${plusDagen(vandaag, 20)}', '10:00', 1, 'vbl')`);
+  const tweede = [{ guid: R2, naam: 'U14 Niveau 2 R2 H', teams: [team('Z', ' -', 'Zonhoven', nul), team('T1', ' -', 'Bears', nul), team('A', ' -', 'Aarschot', nul)] }];
+  await haalStanden(ctx, fetcher((u) => (u.endsWith(R2) ? tweede : u.includes('OEFEN') ? [{ guid: 'o', naam: 'OEFEN', teams: [] }] : REEKS)));
+  const r = await scherm();
+  assert.deepEqual(r.ploegen[0].standen.map((s) => s.naam), ['U14 Niveau 2 R2 H', 'U14 Niveau 1']);
+  assert.deepEqual(r.ploegen[0].standen[0].rijen.map((x) => x.naam), ['Zonhoven', 'Bears', 'Aarschot'], 'de volgorde van de bond');
+  const html = standenHtml(r);
+  assert.match(html, /U14 A: nog niet begonnen/);
+  assert.match(html, /U14 A: 2e van 3/);
+  assert.equal(html.match(/<details class="stand" open>/g).length, 2, 'één ploeg: beide rondes open');
+});
+
+test('geen lege stand bij de U8 tot U12, een beker, een oefenreeks of een peanuts-event', () => {
+  for (const g of ['BVBL26279170INJ1622E', 'BVBL26279170INM1912F', 'BVBL26279120VBHSE21A', 'BVBL26279100NAHSE21B']) assert.equal(heeftStand(g), true, g);
+  for (const g of ['BVBL26279170ING1222A', 'BVBL26279170ING0842V', 'BVBL26279170ING08PE3', 'BVBL26279140BVBJ1604', 'BVBL26271125OR001210', '', null]) assert.equal(heeftStand(g), false, String(g));
 });
 
 test('een naam van de bond komt nooit als HTML op het scherm', () => {

@@ -644,7 +644,6 @@ er is geen actief seizoen ingesteld|aucune saison active n'est définie|no activ
 Er is geen lidkaart: dit seizoen speel je bij geen ploeg.|Pas de carte de membre : tu ne joues dans aucune équipe cette saison.|There is no membership card: you do not play for a team this season.
 er is geen ouder gekoppeld|aucun parent n'est lié|no parent is linked
 Er is nog geen bedrag ingesteld.|Aucun montant n'est encore fixé.|No amount has been set yet.
-Er is nog geen rangschikking voor je ploegen. Ze komt er zodra er gespeeld is.|Il n'y a pas encore de classement pour tes équipes. Il arrive dès que des matchs sont joués.|There are no standings for your teams yet. They appear as soon as games have been played.
 Er is nog niets gekozen.|Rien n'est encore choisi.|Nothing has been chosen yet.
 Er kan maar een aantal mails per dag weg. Een dringend bericht gaat voor. Gaat een training niet door, gebruik dan|Un nombre limité d'e-mails peut partir par jour. Un message urgent passe en priorité. Si un entraînement n'a pas lieu, utilise plutôt|Only a limited number of emails can go out per day. An urgent message goes first. If a practice is cancelled, use
 Er komt een training bij voor {}: {}.{}|Un entraînement s'ajoute pour {} : {}.{}|A practice has been added for {}: {}.{}
@@ -2176,4 +2175,6 @@ Gekopieerd|Copié|Copied
 Kopiëren lukte niet vanzelf. De tekst is geselecteerd: kopieer hem zelf.|La copie automatique n'a pas fonctionné. Le texte est sélectionné : copie-le toi-même.|Copying did not work automatically. The text is selected: copy it yourself.
 Hoeveel lidgeld je moet betalen, en wat je wanneer betaalde. Nooit je rekeningnummer, en ook niet waarom een bedrag anders is.|Combien de cotisation tu dois payer, et ce que tu as payé et quand. Jamais ton numéro de compte, ni pourquoi un montant est différent.|How much membership fee you have to pay, and what you paid and when. Never your account number, nor why an amount is different.
 Weten wie betaalde, en je tonen hoe je betaalt.|Savoir qui a payé, et te montrer comment payer.|Knowing who paid, and showing you how to pay.
+Er is nog geen rangschikking voor je ploegen. Bij de U8, U10 en U12 houdt Basketbal Vlaanderen er geen bij.|Il n'y a pas encore de classement pour tes équipes. Pour les U8, U10 et U12, Basketbal Vlaanderen n'en tient pas.|There are no standings for your teams yet. Basketbal Vlaanderen does not keep any for U8, U10 and U12.
+nog niet begonnen|pas encore commencé|not started yet
 `;
