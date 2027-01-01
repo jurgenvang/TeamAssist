@@ -226,7 +226,9 @@ test('een forfait wordt overgenomen en gemeld', async () => {
   assert.ok(db._sqlite.prepare(`SELECT 1 FROM logboek WHERE wat LIKE 'forfait:%'`).get());
 });
 
-test('nul wedstrijden terwijl er bewaard zijn: niets gewijzigd', async () => {
+test('nul wedstrijden terwijl er bewaard zijn: niets gewijzigd', async (t) => {
+  // In de zomer zegt de app dat het seizoen voorbij is, en niet dit.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-12T10:00:00Z') });
   const db = zetKlaar();
   await metWedstrijden(db);
   const uit = await sync(db, []);

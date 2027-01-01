@@ -196,7 +196,7 @@ function teken() {
 
 export async function laadPlanning() {
   const welk = staat.welk;
-  const uit = await api(`${PAD}?seizoen=${welk}`);
+  const uit = await api(`${PAD}?welk=${welk}`);
   if (welk !== staat.welk) return;
   if (uit.status !== 200) {
     toon('planmelding', `De planning ophalen lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);

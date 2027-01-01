@@ -116,6 +116,8 @@ test('loopt de taak twee keer op dezelfde avond, dan vertrekt er maar één keer
 
 test('boven de grens: de rest krijgt niets, en dat staat open in het logboek', async () => {
   const { db, loop, sql } = zetKlaar();
+  // Ruim onder de daggrens: anders wacht een deel in de rij, en zodra de vaste dag hierboven voorbij is, telt dat niet meer mee.
+  sql(`INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('mail_daggrens', '1000')`);
   for (let i = 0; i < MAX_PERSONEN; i += 1) sql(`INSERT INTO personen (id, voornaam, email, geboortedatum) VALUES ('x${i}', 'X', 'x${i}@x.be', '1990-01-01'); INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('x${i}', 'T1', 'S')`);
   const r = await loop();
   assert.deepEqual([r.uit.personen, r.uit.verstuurd], [MAX_PERSONEN + 3, MAX_PERSONEN]);

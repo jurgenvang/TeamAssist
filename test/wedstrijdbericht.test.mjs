@@ -20,7 +20,10 @@ const w = (guid, team, n, uur = '10.30', extra = {}) => ({
 async function zetKlaar(bond, modus = 'normaal') {
   const db = maakDb();
   const sql = (q) => db._sqlite.exec(q);
+  // Een stille periode die nooit valt: anders faalt dit bestand van 28 december
+  // tot 3 januari en in de zomer. Een lege lijst betekent 'de standaard'.
   sql(`
+    INSERT OR REPLACE INTO instellingen (sleutel, waarde) VALUES ('stille_periodes', '[{"van_dag":"99-01","tot_dag":"99-02"}]');
     INSERT INTO seizoenen (code, naam, actief) VALUES ('S', 'S', 1);
     INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd, selectie_aan) VALUES
       ('T1', 'S', 'Bears G14 A', 'U14 A', 'G14', 1, 1), ('T2', 'S', 'Bears J16 A', 'U16 A', 'J16', 1, 0);

@@ -35,6 +35,7 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT_MAP ?? '/opt/node-tool
 const TA = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const { maakDb } = await import(`${TA}/test/d1.mjs`);
 const { koekje } = await import(`${TA}/test/aanmelden.mjs`);
+const { seizoenUitVerzoek } = await import(`${TA}/src/lib/seizoen.js`);
 const { rechtenVoor } = await import(`${TA}/src/lib/rechten-db.js`);
 const { neemAan } = await import(`${TA}/src/lib/aanmeldenals.js`);
 const { ROUTES } = await import(`${TA}/src/index.js`);
@@ -249,14 +250,16 @@ const server = http.createServer(async (req, res) => {
     if (als) ({ persoon, rechten } = als);
     const vast = { '/api/config': { versie: VERSIE }, '/api/sessie/vernieuw': { ok: true } };
     const route = ROUTES.find((r) => r.methode === req.method && (r.prefix ? url.pathname.startsWith(r.pad) : r.pad === url.pathname));
-    let a;
+    let a, seizoen;
     try {
       if (url.pathname.startsWith('/api/platform')) a = await platformVerzoek(new Request(`https://${PCLUBS[0].adressen[0]}${req.url}`, { method: req.method, headers: { cookie }, body: req.method === 'POST' ? body : undefined }), env, PCLUBS);
       else if (vast[url.pathname]) a = new Response(JSON.stringify(vast[url.pathname]));
       else if (!route) a = new Response('{"fout":"geen route"}', { status: 404 });
       else if ((await modulesUit(db)).has(moduleVanPad(route.pad.replace(/\/$/, '')))) a = new Response(JSON.stringify({ fout: 'dit onderdeel staat uit', reden: 'module' }), { status: 404 });
       else if (route.recht && !rechten.mag(route.recht, route.team ? route.team(new Request(url)) : null)) a = new Response(JSON.stringify({ fout: 'geen recht' }), { status: 403 });
-      else a = await route.doe({ db, env, seizoen: SZ, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
+      // Zoals src/index.js: een `?seizoen=` dat niet bestaat, weigert hier ook (0.101.1).
+      else if (!(seizoen = await seizoenUitVerzoek(db, url))) a = new Response(JSON.stringify({ fout: 'er is geen actief seizoen ingesteld' }), { status: 409 });
+      else a = await route.doe({ db, env, seizoen, persoon, rechten, als, request: new Request(url, { method: req.method, body: req.method === 'POST' ? body : undefined }) });
     } catch (e) {
       a = new Response(JSON.stringify({ fout: String(e.message) }), { status: 500 });
     }

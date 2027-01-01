@@ -176,13 +176,9 @@ test('genereren voor een onbestaande reeks geeft 404', async () => {
 
 test('trainingenTonen toont de geplande trainingen voor wie het team mag bekijken', async () => {
   const db = zetKlaar();
-  // Relatief tegenover vandaag: trainingenTonen toont enkel wat niet ouder is
-  // dan een week. Met de vaste septemberreeks van maakReeks() werd deze test
-  // vanzelf rood zodra september voorbij was, zonder dat er iets aan de code
-  // veranderde.
-  const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-  const { id } = await maakReeks(db, { van: dag(0), tot: dag(28) });
-  await reeksGenereren({ db, persoon, request: verzoek(`/x?reeks=${id}&uitvoeren=1`, null, 'POST') });
+  // Relatief tegenover vandaag: de lijst toont enkel wat niet ouder is dan een week. Rechtstreeks
+  // erin en niet langs de generator: die maakt na 30 juni niets meer voor dit seizoen.
+  db._sqlite.exec(`INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde, locatie_tekst) VALUES ('${T1}', '2026-27', date('now', '+3 days'), '18:30', '20:00', 'Sporthal A')`);
 
   const coachRechten = bouwRechten({ rollen: [{ rol: 'COACH', team_guid: T1 }] });
   const res = await trainingenTonen({

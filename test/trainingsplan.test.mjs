@@ -2,8 +2,10 @@
 
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
-import { ROUTES } from '../src/index.js';
+import { koekje } from './aanmelden.mjs';
+import { ROUTES, maakWorker } from '../src/index.js';
 import { planTonen, planToepassen, planWijzigen } from '../src/routes/admin/trainingsplan.js';
 import { kuisRedenenOp } from '../src/lib/opkuis.js';
 import { seizoenStarten, seizoenTonen } from '../src/routes/admin/seizoen.js';
@@ -40,7 +42,7 @@ function zetKlaar() {
     const res = await fn({ db, persoon: { id: 'baas' }, seizoen: NU, rechten: { mag: () => true }, request: new Request(`https://x${pad}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
     return { status: res.status, body: await res.json() };
   };
-  const toon = async (welk = 'nu') => (await vraag(planTonen, null, `/x?seizoen=${welk}`)).body;
+  const toon = async (welk = 'nu') => (await vraag(planTonen, null, `/x?welk=${welk}`)).body;
   const doe = (wat, body = {}, seizoen = 'nu') => vraag(planWijzigen, { doe: wat, seizoen, ...body });
   const pasToe = async (body = {}) => vraag(planToepassen, { versie: (await toon()).versie, ...body });
   /** Wie waar staat, in één regel per training. */
@@ -48,6 +50,23 @@ function zetKlaar() {
   const nog = (b) => Object.fromEntries(b.ploegen.map((p) => [p.naam, p.aantal - p.geplaatst]));
   return { db, alle, vraag, toon, doe, pasToe, raster, nog };
 }
+
+// Door de echte Worker, met het adres dat het scherm zelf maakt: de andere tests roepen de route
+// rechtstreeks op, en zagen niet dat `?seizoen=nu` als een seizoenscode gelezen werd (0.101.1).
+test('het adres dat het scherm vraagt, komt door de Worker, voor nu en voor volgend seizoen', async () => {
+  const k = zetKlaar();
+  k.db._sqlite.exec(`UPDATE personen SET email = 'baas@x.be' WHERE id = 'baas'; INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN')`);
+  const scherm = readFileSync(new URL('../public/js/schermen/trainingsplan.js', import.meta.url), 'utf8');
+  const pad = /const PAD = '([^']+)'/.exec(scherm)[1];
+  const [, naam] = /\$\{PAD\}\?(\w+)=\$\{welk\}/.exec(scherm);
+  const haal = (welk) => maakWorker().fetch(new Request(`https://x${pad}?${naam}=${welk}`, { headers: { cookie: koekje(k.db, 'baas@x.be') } }), { DB: k.db }, { waitUntil() {} });
+  for (const [welk, seizoen] of [['nu', '2026-2027'], ['volgend', '2027-2028']]) {
+    const res = await haal(welk);
+    assert.equal(res.status, 200, welk);
+    const b = await res.json();
+    assert.deepEqual([b.welk, b.seizoen.naam], [welk, seizoen]);
+  }
+});
 
 test('bij het openen staan de blokken en de trainingen van nu er al, en elke ploeg heeft er twee nodig', async () => {
   const k = zetKlaar();
@@ -328,7 +347,7 @@ test('het seizoen starten neemt de geplande zaaluren mee; de trainingen blijven 
     assert.deepEqual([klaar.van, klaar.regels.length], ['2027-08-01', 2]);
     assert.equal(k.alle(`SELECT count(*) AS n FROM trainingen WHERE seizoen = '2027-28' AND team_guid = 'D'`)[0].n > 40, true);
     // Teruggeschakeld naar het oude seizoen: dan is er van het nieuwe al een echt seizoen.
-    assert.equal((await k.vraag(planTonen, null, '/x?seizoen=volgend')).status, 409);
+    assert.equal((await k.vraag(planTonen, null, '/x?welk=volgend')).status, 409);
   } finally {
     mock.timers.setTime(new Date('2026-09-07T10:00:00Z').getTime());
   }

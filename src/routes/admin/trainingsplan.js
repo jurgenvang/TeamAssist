@@ -103,9 +103,9 @@ function beeld(t, huidig) {
 
 const welkSeizoen = (waarde) => (waarde === 'volgend' ? 'volgend' : 'nu');
 
-/** GET /api/admin/trainingsplan?seizoen=nu|volgend */
+/** GET /api/admin/trainingsplan?welk=nu|volgend. Niet `seizoen`: dat leest src/index.js overal als een seizoenscode (0.101.1). */
 export async function planTonen(ctx) {
-  const t = await leesToestand(ctx, welkSeizoen(new URL(ctx.request.url).searchParams.get('seizoen')));
+  const t = await leesToestand(ctx, welkSeizoen(new URL(ctx.request.url).searchParams.get('welk')));
   return t.fout ?? json(beeld(t, ctx.seizoen));
 }
 
