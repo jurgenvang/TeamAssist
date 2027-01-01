@@ -103,6 +103,16 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
 
+### S114 Binnen het gezin: hoe gaat en komt iemand van de training? — gevraagd 1 januari 2027, nog niet gebouwd
+Gevraagd door Jurgen: "ook voor trainingen moet binnen het gezin ook gezien kunnen worden hoe iemand naar de training gaat en terugkomt: fiets / bus of om iemand v ouders brengt/haalt... Dit moet dan zeker ook met symbolen. Enkel binnen gezin mag dit
+gezien worden uiteraard." Gaat verder op S100 (vervoer binnen het gezin bij een wedstrijd).
+- **Vast**: heen en terug apart; fiets, bus, of welke ouder brengt of haalt; met symbolen; enkel het gezin ziet het. Dus niet de coach, de ploeg of een beheerder in een scherm, en niet in de agendalink, een bericht of een lijst.
+- **Voorstel**: op de kaart van de training een regel met twee symbolen, zoals *heen: fiets, terug: auto Mama*. Ook *te voet* en *rijdt mee met iemand anders* (zonder naam: die persoon hoort niet bij het gezin).
+- **Voorstel**: een vaste gewoonte per training in de week (*elke dinsdag met de fiets, papa haalt*), en enkel wat anders is pas je die dag aan. Anders moet een gezin het elke week opnieuw invullen.
+- **Voorstel**: nog niet ingevuld staat er als een rustige knop, niet als iets dat nog moet. Geen herinneringen en geen berichten; ouders en kind kunnen het allebei invullen, zoals bij S100.
+- **Techniek**: eigen tabellen, los van de ploeg, zoals `vervoer_gezin`. Met SQL. Mee in de inzage, in de opkuis van het seizoen, bij het verwijderen van een persoon en in de privacyverklaring. Wordt een training afgelast of verplaatst, dan vervalt wat voor die dag was ingevuld; de gewoonte blijft.
+- **Te beslissen**: (1) dezelfde keuzes ook bij een wedstrijd, waar nu enkel een ouder kan staan? Voorstel: ja. (2) Ook voor een volwassen speler zonder gezin in de app? Voorstel: neen, dan ziet toch niemand het.
+
 ### S113 Een script van Cloudflare in de pagina — gebouwd 1 januari 2027, voor de volgende versie
 Jurgen zette functies aan bij Cloudflare, en sindsdien staat hun script in elke pagina. Het controlegetal van `/` klopte niet meer, dus een toestel bewaarde geen nieuwe kopie voor zonder internet. Jurgen: "Los het op in de app". Zonder SQL.
 - `sw.js` haalt een script met `/cdn-cgi/challenge-platform/` uit de pagina voor het controlegetal berekend wordt, en bewaart de pagina zonder dat script. Wat overblijft moet nog altijd letterlijk onze pagina zijn: iets anders erin, en er komt geen kopie.
