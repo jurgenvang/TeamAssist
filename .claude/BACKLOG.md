@@ -73,7 +73,13 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 Alles wat goedgekeurd is, is gebouwd. Wat rest, op het teken van Jurgen: **M14** uitnodigen, en **1.0.0** (M10, I1 fase 5): YOAssist gaat over naar
 TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen is afgesloten, en niet in een druk weekend.
 
-**0.105.0** (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
+**0.105.0** (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
+
+### S117 Lid bij een andere club: clubs voorstellen, en zelf invullen — beslist 1 januari 2027, voor 0.105.0
+Jurgen vroeg of de app met een zoekopdracht bij de bond iemand kan voorstellen en koppelen. Op naam niet: de bond heeft voor zover bekend geen zoekfunctie voor één persoon, enkel de volledige ledenlijst van een club, en die van een andere club halen we niet op (zie T33). Wel, en goedgekeurd ("Neem mee in 0.105.0"):
+- **Club voorstellen** bij *Lid bij een andere club*: de namen van de clubs waar de eigen ploegen tegen spelen, uit de wedstrijden die de app al heeft. Vrije tekst blijft mogelijk.
+- **Zelf invullen**: wie elders aangesloten is, geeft in *Mijn gegevens* zijn club en lidnummer op. Op de fiche ziet de beheerder dat de persoon het zelf invulde, en of het bevestigd is via het eigen account van de bond.
+- Een lidnummer van de eigen club blijft vast: dat past een lid niet zelf aan. Een bevestigd nummer evenmin, tenzij opnieuw via het account van de bond.
 
 ### S116 Een blad voor het DWF — idee, 1 januari 2027; niet in 0.105.0 (Jurgen: "Zonder DWF-blad")
 Schrijven naar het DWF van de bond kan niet: hun dienst is voor clubs enkel om te lezen. Dus een blad om over te nemen.
