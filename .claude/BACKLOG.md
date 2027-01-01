@@ -103,6 +103,15 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
 
+### S115 Een coach vult zelf zijn ploeg aan — gevraagd 1 januari 2027, nog niet gebouwd
+Gevraagd door Jurgen: "een coach moet ook zijn team kunnen vullen met spelers die nog niet aan een team zijn toegewezen". Gaat verder op S40 en S42: het scherm *Toevoegen uit de ledenlijst van de bond* bestaat, maar vraagt `leden.beheren`, dus enkel een clubbeheerder.
+- **Vast**: bij *Ploegen*, *Spelers*, voor de eigen ploeg, en enkel met spelers die dit seizoen nog in geen enkele ploeg zitten.
+- **Voorstel, privacy**: een coach krijgt niet de hele ledenlijst. De server geeft hem enkel wie geen ploeg heeft, de leeftijd van de ploeg heeft en als *Speler* geregistreerd is, met naam en geboortejaar. Geen gsm, adres of e-mail, en geen zoekveld over de hele club. Wie jonger of ouder is, zet een beheerder erbij.
+- **Voorstel**: de server kijkt bij het toevoegen alles opnieuw na (eigen ploeg, dit seizoen, nog zonder ploeg), ook als twee coaches tegelijk dezelfde speler kiezen. Eerst een overzicht, dan bevestigen.
+- **Voorstel**: de coach kan weghalen wie met de hand werd toegevoegd, niet wie de bond in de ploeg zette.
+- **Voorstel**: een nieuw recht `team.spelers.toevoegen` voor COACH en COORD. Niet voor een ploegverantwoordelijke. Zonder SQL.
+- **Te beslissen**: staat de speler er meteen in, of keurt een beheerder het goed? Voorstel: meteen, met een bericht aan de coördinator van de ploeg, of aan de clubbeheerders als die er niet is, en een regel in het logboek.
+
 ### S114 Binnen het gezin: hoe gaat en komt iemand van de training? — gevraagd 1 januari 2027, nog niet gebouwd
 Gevraagd door Jurgen: "ook voor trainingen moet binnen het gezin ook gezien kunnen worden hoe iemand naar de training gaat en terugkomt: fiets / bus of om iemand v ouders brengt/haalt... Dit moet dan zeker ook met symbolen. Enkel binnen gezin mag dit
 gezien worden uiteraard." Gaat verder op S100 (vervoer binnen het gezin bij een wedstrijd).
