@@ -50,6 +50,55 @@ export async function standaardVan(db, kinderen) {
   return uit;
 }
 
+/**
+ * De vaste trainingsmomenten van deze kinderen, met wat er elke week op die dag geldt (S126, 0.110.0): per
+ * kind een lijst van { team_guid, ploeg, weekdag, uren, heen, terug, bus }. Ploeg en weekdag samen zijn
+ * één moment, want zo bewaart `gezinsgewoonten` het. `uren` zijn de uren van nu; loopt er nog niets, dan
+ * die van de eerste reeks die komt. Een gewoonte op een dag zonder reeks staat er ook, zonder uur:
+ * anders geldt er iets wat niemand ziet.
+ */
+export async function momentenVan(db, kinderen, seizoen, vandaag) {
+  if (!kinderen.length) return new Map();
+  const wie = JSON.stringify(kinderen);
+  const [reeksen, gewoonten, bussen] = await Promise.all([
+    db.prepare(`SELECT ts.persoon_id AS kind_id, ts.team_guid, coalesce(tm.naam_kort, tm.naam) AS ploeg, r.weekdag, r.begin, r.van
+                  FROM team_spelers ts JOIN teams tm ON tm.guid = ts.team_guid AND tm.seizoen = ts.seizoen
+                  LEFT JOIN trainingsreeksen r ON r.team_guid = ts.team_guid AND r.seizoen = ts.seizoen AND r.actief = 1 AND r.tot >= ?3
+                 WHERE ts.seizoen = ?2 AND ts.persoon_id IN (SELECT value FROM json_each(?1)) ORDER BY r.van, r.begin`).bind(wie, seizoen, vandaag).all(),
+    db.prepare(`SELECT g.team_guid, g.weekdag, ${VELDEN} FROM gezinsgewoonten g ${OUDER}
+                 WHERE g.seizoen = ?2 AND g.kind_id IN (SELECT value FROM json_each(?1)) AND ${GELDT}`).bind(wie, seizoen).all(),
+    db.prepare(`SELECT * FROM gezinsbussen WHERE seizoen = ?2 AND kind_id IN (SELECT value FROM json_each(?1))`).bind(wie, seizoen).all(),
+  ]);
+  const uit = new Map(kinderen.map((k) => [k, []]));
+  const ploegen = new Map();
+  const moment = (kind, team, weekdag) => {
+    const er = uit.get(kind).find((m) => m.team_guid === team && m.weekdag === weekdag);
+    if (er) return er;
+    const nieuw = { team_guid: team, ploeg: ploegen.get(`${kind}|${team}`), weekdag, reeksen: [], heen: null, terug: null, bus: {} };
+    uit.get(kind).push(nieuw);
+    return nieuw;
+  };
+  for (const r of reeksen.results ?? []) {
+    ploegen.set(`${r.kind_id}|${r.team_guid}`, r.ploeg);
+    if (r.weekdag) moment(r.kind_id, r.team_guid, r.weekdag).reeksen.push(r);
+  }
+  // Enkel van een ploeg waar het kind nog in speelt.
+  for (const g of gewoonten.results ?? []) if (ploegen.has(`${g.kind_id}|${g.team_guid}`)) moment(g.kind_id, g.team_guid, g.weekdag)[g.richting] = rit(g);
+  for (const b of bussen.results ?? []) {
+    const m = uit.get(b.kind_id).find((x) => x.team_guid === b.team_guid && x.weekdag === b.weekdag);
+    if (m) m.bus[b.richting] = b;
+  }
+  for (const lijst of uit.values()) {
+    for (const m of lijst) {
+      const nu = m.reeksen.filter((r) => r.van <= vandaag);
+      m.uren = [...new Set((nu.length ? nu : m.reeksen.filter((r) => r.van === m.reeksen[0].van)).map((r) => r.begin))].sort();
+      delete m.reeksen;
+    }
+    lijst.sort((a, b) => a.weekdag - b.weekdag || (a.uren[0] ?? '').localeCompare(b.uren[0] ?? '') || a.ploeg.localeCompare(b.ploeg));
+  }
+  return uit;
+}
+
 /** Wie van deze wedstrijd in het gezin al vervoer heen heeft. Enkel de id's: hoe, weet de ploeg niet. */
 export async function geregeldInGezin(db, wedstrijdId) {
   const r = await db
@@ -104,7 +153,7 @@ export async function rittenVan(db, soort, activiteiten, kinderen) {
 export const zelfde = (a, b) => (a?.hoe ?? null) === (b?.hoe ?? null) && (a?.ouder_id ?? null) === (b?.ouder_id ?? null);
 
 /** `sleutel` is waaraan de kaart de live stand herkent. */
-const busTekst = (b) => ({ sleutel: b.sleutel, lijn: b.lijn_publiek, uur: b.uur, halte: b.halte_naam, bestemming: b.bestemming });
+export const busTekst = (b) => ({ sleutel: b.sleutel, lijn: b.lijn_publiek, uur: b.uur, halte: b.halte_naam, bestemming: b.bestemming });
 
 /** Voor het scherm: hoe, en van een ouder de roepnaam. */
 export const ritTekst = (r, kijker) => (r ? { hoe: r.hoe, wie: r.ouder ? roepnaam(r.ouder) : null, ik: r.ouder_id === kijker && Boolean(r.ouder_id), ...(r.bus ? { bus: busTekst(r.bus) } : {}) } : null);

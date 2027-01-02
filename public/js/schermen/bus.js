@@ -13,7 +13,7 @@ const NADIEN = 30;
 const ELKE = 60_000;
 
 /** 'Lijn 3 om 17:42, Kerkplein' */
-const busTekst = (b) => `${icoon('bus')}<span><span>Lijn ${veilig(b.lijn)} om ${veilig(b.uur)}</span> · <span translate="no">${veilig(b.halte)}</span>${b.bestemming ? ` <span class="klein" translate="no">→ ${veilig(b.bestemming)}</span>` : ''}</span>`;
+export const busTekst = (b) => `${icoon('bus')}<span><span>Lijn ${veilig(b.lijn)} om ${veilig(b.uur)}</span> · <span translate="no">${veilig(b.halte)}</span>${b.bestemming ? ` <span class="klein" translate="no">→ ${veilig(b.bestemming)}</span>` : ''}</span>`;
 
 /** Onder de keuze heen of terug: de bus die er al is, of de knop om er een te kiezen. */
 export function busHtml(p, richting) {

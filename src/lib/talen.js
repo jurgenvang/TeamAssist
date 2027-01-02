@@ -2228,7 +2228,6 @@ speler toegevoegd|joueur ajouté|player added
 speler weggehaald|joueur retiré|player removed
 Klopt dat niet? Je ziet de spelers bij Ploegen.|Ce n'est pas correct ? Tu vois les joueurs sous Équipes.|Is that wrong? You can see the players under Teams.
 Toon in Mijn agenda bij elke training hoe we gaan en terugkomen|Afficher dans Mon agenda, à chaque entraînement, comment nous y allons et revenons|Show in My calendar, at every practice, how we get there and back
-Enkel je gezin ziet dit. Kies je hieronder iets, dan geldt dat bij elke training. Is het één keer anders, kies dat dan bij die training.|Seule ta famille voit ceci. Ce que tu choisis ci-dessous vaut pour chaque entraînement. Une fois autrement ? Choisis-le alors à cet entraînement.|Only your family sees this. What you choose below applies to every practice. Different just once? Then choose it at that practice.
 Lijn {} om {}|Ligne {} à {}|Line {} at {}
 Andere bus|Autre bus|Another bus
 Geen bus meer|Plus de bus|No bus any more
@@ -2330,6 +2329,12 @@ je nummer is al bevestigd|ton numéro est déjà confirmé|your number is alread
 met een sms naar {}|avec un SMS au {}|with a text message to {}
 niet van deze persoon|pas de cette personne|not this person's
 Bevestigen: {}|Confirmer : {}|Confirm: {}
+Enkel je gezin ziet dit. Wat je bij Altijd kiest, geldt bij elke training, tot je er bij een vaste training iets anders kiest. Is het één keer anders, kies dat dan in Mijn agenda bij die training.|Seule ta famille voit ceci. Ce que tu choisis sous Toujours vaut pour chaque entraînement, sauf si tu choisis autre chose pour un entraînement fixe. Une fois autrement ? Choisis-le alors dans Mon agenda, à cet entraînement.|Only your family sees this. What you choose under Always applies to every practice, unless you choose something else for a regular practice. Different just once? Then choose it in My calendar at that practice.
+Altijd|Toujours|Always
+Per training|Par entraînement|Per practice
+Zoals altijd|Comme toujours|As always
+Heen|Aller|There
+dat trainingsmoment is er niet meer|ce moment d'entraînement n'existe plus|that practice time no longer exists
 `;
 
 export const KOLOM = { fr: 1, en: 2 };

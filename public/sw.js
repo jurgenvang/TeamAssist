@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.109.0-c75e01e8';
+const SET = 'toestel-0.110.0-4365e7f0';
 const BESTANDEN = {
- "/": "5fb6a9083e32a43a",
+ "/": "cad97ed49da14023",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -78,7 +78,7 @@ const BESTANDEN = {
  "/js/schermen/blijven-beheer.js": "11c60a2503ac82f7",
  "/js/schermen/blijven.js": "a0e128308c1566c6",
  "/js/schermen/bondaccount.js": "b3fc4a448c70ea65",
- "/js/schermen/bus.js": "7cdc7691803c3a44",
+ "/js/schermen/bus.js": "956c40f9d6d1b0bb",
  "/js/schermen/cijfers.js": "c261f120d3c605ae",
  "/js/schermen/clubinfo.js": "d0d7cd0695b1f6f6",
  "/js/schermen/cluboverzicht.js": "1c24a5ff61003bba",
@@ -87,7 +87,7 @@ const BESTANDEN = {
  "/js/schermen/documenten.js": "6caa80d17327e7e4",
  "/js/schermen/eigen-wedstrijden.js": "e9b166f6723c792a",
  "/js/schermen/gezin.js": "cdb311c3c32240f7",
- "/js/schermen/heenenterug.js": "14290477d79d7ae8",
+ "/js/schermen/heenenterug.js": "39692bd13c0b4356",
  "/js/schermen/herinner.js": "e224a86b7d4e3dbd",
  "/js/schermen/indeling.js": "710e4a165f0dfc8e",
  "/js/schermen/instellingen.js": "fcd57fb1454c8112",
@@ -154,8 +154,8 @@ const BESTANDEN = {
  "/js/schil.js": "3377ec7f87cd0f7f",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "6765664504ece480",
- "/js/talen/en.js": "443207e01b952354",
- "/js/talen/fr.js": "6c9487905795d086",
+ "/js/talen/en.js": "627a0311b8c03b0e",
+ "/js/talen/fr.js": "2844fdbe35600164",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "15dc8ba3faf5f284",
@@ -166,7 +166,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "c62325427f8f8451",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "66ed5a0931ee7e58"
+ "/stijl.css": "22f5762cafdcc5da"
 };
 // bestanden:einde
 

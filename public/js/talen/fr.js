@@ -2221,7 +2221,6 @@ speler toegevoegd|joueur ajouté
 speler weggehaald|joueur retiré
 Klopt dat niet? Je ziet de spelers bij Ploegen.|Ce n'est pas correct ? Tu vois les joueurs sous Équipes.
 Toon in Mijn agenda bij elke training hoe we gaan en terugkomen|Afficher dans Mon agenda, à chaque entraînement, comment nous y allons et revenons
-Enkel je gezin ziet dit. Kies je hieronder iets, dan geldt dat bij elke training. Is het één keer anders, kies dat dan bij die training.|Seule ta famille voit ceci. Ce que tu choisis ci-dessous vaut pour chaque entraînement. Une fois autrement ? Choisis-le alors à cet entraînement.
 Lijn {} om {}|Ligne {} à {}
 Andere bus|Autre bus
 Geen bus meer|Plus de bus
@@ -2323,4 +2322,10 @@ je nummer is al bevestigd|ton numéro est déjà confirmé
 met een sms naar {}|avec un SMS au {}
 niet van deze persoon|pas de cette personne
 Bevestigen: {}|Confirmer : {}
+Enkel je gezin ziet dit. Wat je bij Altijd kiest, geldt bij elke training, tot je er bij een vaste training iets anders kiest. Is het één keer anders, kies dat dan in Mijn agenda bij die training.|Seule ta famille voit ceci. Ce que tu choisis sous Toujours vaut pour chaque entraînement, sauf si tu choisis autre chose pour un entraînement fixe. Une fois autrement ? Choisis-le alors dans Mon agenda, à cet entraînement.
+Altijd|Toujours
+Per training|Par entraînement
+Zoals altijd|Comme toujours
+Heen|Aller
+dat trainingsmoment is er niet meer|ce moment d'entraînement n'existe plus
 `;

@@ -17,6 +17,7 @@ import { vervoerAuto, vervoerPlaats, vervoerTonen, vervoerGezin, vervoerGewoonte
 import { activiteitAfgelasten, activiteitBewaren, activiteitenTonen, activiteitWie } from '../src/routes/activiteiten.js';
 import { standHtml, standVan, vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
 import { standaardHtml } from '../public/js/schermen/heenenterug.js';
+import { weekdagVan } from '../src/lib/gezinsvervoer.js';
 import { formulier, voorbeeld, wieHtml } from '../public/js/schermen/activiteiten.js';
 import { acties, inschrijfRegel, item, openstaand } from '../public/js/schermen/agenda.js';
 import { maandagVan, maandHtml, maandPlus, perDag, weekHtml } from '../public/js/schermen/agenda-weergave.js';
@@ -556,11 +557,11 @@ test('de standaard geldt bij elke training; een vaste weekdag en één dag gaan 
   const stand = async (id) => { const [g] = (await z.kaart('mia', id, 'training')).gezin; return [g.heen?.hoe ?? null, g.terug?.hoe ?? null]; };
   const zet = (wie, richting, hoe, ouder = null, kind = 'kim') => z.doe(standaardBewaren, wie, { kind_id: kind, richting, hoe, ouder_id: ouder });
   const kim = { id: 'kim', naam: 'Kim', ik: false, ouders: [{ id: 'mia', naam: 'Mia', ik: true }, { id: 'jan', naam: 'Jan', ik: false }] };
-  assert.deepEqual((await z.doe(standaardTonen, 'mia')).body.gezin, [{ ...kim, heen: null, terug: null }]);
+  assert.deepEqual((await z.doe(standaardTonen, 'mia')).body.gezin, [{ ...kim, heen: null, terug: null, momenten: [] }]);
   await zet('mia', 'heen', 'zelf');
   const r = await zet('kim', 'terug', 'ouder', 'jan');
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual((await z.doe(standaardTonen, 'mia')).body.gezin, [{ ...kim, heen: { ...met('zelf'), ouder_id: null }, terug: { ...auto('Jan'), ouder_id: 'jan' } }]);
+  assert.deepEqual((await z.doe(standaardTonen, 'mia')).body.gezin, [{ ...kim, heen: { ...met('zelf'), ouder_id: null }, terug: { ...auto('Jan'), ouder_id: 'jan' }, momenten: [] }]);
   assert.deepEqual([await stand(1), await stand(2), await stand(4)], [['zelf', 'ouder'], ['zelf', 'ouder'], ['zelf', 'ouder']]);
   assert.deepEqual((await z.kaart('mia')).gezin, [{ kind: 'Kim', heen: null, terug: null }], 'een wedstrijd volgt ze niet');
   assert.ok((await z.toon('coach')).zonder.includes('Kim Kind'));
@@ -644,6 +645,100 @@ test('bij een training staat welke standaard er geldt, en in Mijn voorkeuren kie
   assert.match(html, /data-terug-ook/);
   assert.doesNotMatch(html, /data-gewoonte|<b translate/);
   assert.match(standaardHtml([kim, { ...kim, id: 'bo', naam: '<Bo' }]), /<b translate="no">&lt;Bo</);
+});
+
+// --- Per trainingsmoment (S126, 0.110.0) ------
+
+/** Kim traint met T1 op de weekdag van training 1 en 2 (18:00) en op die van training 4. Zoe zit in T2. */
+function metMomenten() {
+  const z = metGezin();
+  const [d1, d4] = [dag(2), dag(3)].map(weekdagVan);
+  const reeks = (team, weekdag, begin, van, tot, actief = 1) => z.s.prepare(`INSERT INTO trainingsreeksen (team_guid, seizoen, weekdag, begin, einde, locatie_tekst, van, tot, actief) VALUES (?, 'S', ?, ?, '23:00', 'Zaal', ?, ?, ?)`).run(team, weekdag, begin, van, tot, actief);
+  reeks('T1', d1, '18:00', dag(-30), dag(60));
+  reeks('T1', d1, '20:00', dag(61), dag(90));
+  reeks('T1', d4, '17:30', dag(10), dag(60));
+  reeks('T1', d4, '19:30', dag(40), dag(60));
+  reeks('T1', weekdagVan(dag(4)), '16:00', dag(-60), dag(-1));
+  reeks('T1', weekdagVan(dag(5)), '16:00', dag(-60), dag(60), 0);
+  reeks('T2', d1, '16:00', dag(-30), dag(60));
+  const stand = async (id) => { const [g] = (await z.kaart('mia', id, 'training')).gezin; return [g.heen?.hoe ?? null, g.terug?.hoe ?? null]; };
+  const zet = (wie, body) => z.doe(standaardBewaren, wie, { kind_id: 'kim', richting: 'heen', hoe: 'zelf', ...body });
+  const momenten = async (wie = 'mia') => (await z.doe(standaardTonen, wie)).body.gezin[0].momenten;
+  return { ...z, d1, d4, stand, zet, momenten };
+}
+
+test('elk vast trainingsmoment staat er één keer, met het uur van nu, en volgt altijd', async () => {
+  const z = metMomenten();
+  const uit = await z.momenten();
+  const leeg = { team_guid: 'T1', ploeg: 'U14 A', heen: null, terug: null, bussen: [] };
+  // Een reeks die voorbij is of uit staat, en die van een andere ploeg, niet.
+  assert.deepEqual(uit, [{ ...leeg, weekdag: z.d1, uren: ['18:00'] }, { ...leeg, weekdag: z.d4, uren: ['17:30'] }].sort((a, b) => a.weekdag - b.weekdag));
+  assert.deepEqual((await z.momenten('kim')).length, 2, 'het kind zelf ook');
+});
+
+test('een moment wint van altijd, en één dag wint van het moment; zoals altijd haalt het weg', async () => {
+  const z = metMomenten();
+  await z.zet('mia', { hoe: 'zelf' });
+  await z.zet('mia', { hoe: 'zelf', richting: 'terug' });
+  const r = await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: 'ouder', ouder_id: 'jan' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const van = (lijst, d) => lijst.find((m) => m.weekdag === d);
+  assert.deepEqual([van(r.body.gezin[0].momenten, z.d1).heen, van(r.body.gezin[0].momenten, z.d1).terug, van(r.body.gezin[0].momenten, z.d4).terug], [null, { ...auto('Jan'), ouder_id: 'jan' }, null]);
+  assert.deepEqual([await z.stand(1), await z.stand(2), await z.stand(4)], [['zelf', 'ouder'], ['zelf', 'ouder'], ['zelf', 'zelf']]);
+  await z.rit('mia', 'kim', 'terug', 'ander', { soort: 'training', id: 2 });
+  assert.deepEqual([await z.stand(1), await z.stand(2)], [['zelf', 'ouder'], ['zelf', 'ander']]);
+  // Nog eens kiezen verandert het, en leeg is weer zoals altijd. Altijd zelf blijft staan.
+  await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: 'ander' });
+  assert.deepEqual(await z.stand(1), ['zelf', 'ander']);
+  await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: null });
+  assert.deepEqual([await z.stand(1), await z.stand(4), z.alles('SELECT * FROM gezinsgewoonten').length], [['zelf', 'zelf'], ['zelf', 'zelf'], 0]);
+  // Wat bij een training elke week zo gezet wordt, staat hier ook.
+  await z.rit('mia', 'kim', 'heen', 'ander', { soort: 'training', id: 4 });
+  await z.doe(vervoerGewoonte, 'mia', { training_id: 4, kind_id: 'kim', aan: true });
+  assert.equal(van(await z.momenten(), z.d4).heen.hoe, 'ander');
+});
+
+test('een moment is van het gezin, en enkel een dag waarop het kind traint', async () => {
+  const z = metMomenten();
+  const op = { team_guid: 'T1', weekdag: z.d1 };
+  for (const wie of ['pol', 'coach', 'pv', 'an']) assert.equal((await z.zet(wie, op)).status, 403, wie);
+  const vrij = [1, 2, 3, 4, 5, 6, 7].find((d) => d !== z.d1 && d !== z.d4);
+  for (const mis of [{ weekdag: vrij }, { team_guid: 'T2' }, { team_guid: 'weg' }, { weekdag: 9 }, { weekdag: null }, { team_guid: undefined }, { weekdag: undefined }, { hoe: 'ouder', ouder_id: 'pol' }]) assert.equal((await z.zet('mia', { ...op, ...mis })).status, 400, JSON.stringify(mis));
+  assert.deepEqual([z.alles('SELECT * FROM gezinsgewoonten'), z.alles('SELECT * FROM gezinsstandaard')], [[], []]);
+  await z.zet('mia', { ...op, hoe: 'ouder', ouder_id: 'jan' });
+  for (const wie of ['coach', 'pol', 'gus']) assert.doesNotMatch(JSON.stringify((await z.doe(standaardTonen, wie)).body), /Jan|"jan"/, wie);
+  // Jan is geen ouder meer: dan geldt altijd weer.
+  z.s.exec(`DELETE FROM ouder_kind WHERE ouder_id = 'jan'`);
+  assert.equal((await z.momenten()).find((m) => m.weekdag === z.d1).heen, null);
+});
+
+test('een gewoonte op een dag zonder vaste training staat er zonder uur, en de bus staat bij het moment', async () => {
+  const z = metMomenten();
+  const los = weekdagVan(dag(6));
+  const bus = z.s.prepare(`INSERT INTO gezinsbussen (kind_id, team_guid, seizoen, weekdag, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, uur) VALUES ('kim', 'T1', 'S', ?, ?, '300001', 'Kerkplein', 3, 'HEEN', '3', '17:10')`);
+  bus.run(z.d1, 'heen');
+  z.s.exec(`INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe) VALUES ('kim', 'T1', 'S', ${los}, 'heen', 'voet'), ('kim', 'T2', 'S', ${z.d1}, 'heen', 'voet')`);
+  const op = async (d) => (await z.momenten()).find((m) => m.weekdag === d);
+  assert.equal((await z.momenten()).length, 3, 'een ploeg waar Kim niet in zit, telt niet');
+  assert.deepEqual([(await op(los)).uren, (await op(los)).heen.hoe], [[], 'zelf']);
+  assert.deepEqual((await op(z.d1)).bussen, [], 'nog niet zelf: dan ook geen bus');
+  await z.zet('mia', { hoe: 'zelf' });
+  assert.deepEqual((await op(z.d1)).bussen.map((b) => [b.richting, b.lijn, b.uur, b.halte]), [['heen', '3', '17:10', 'Kerkplein']]);
+  await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, hoe: 'ander' });
+  assert.deepEqual((await op(z.d1)).bussen, []);
+  // Weg met de gewoonte op die losse dag: dan is er niets meer te tonen.
+  assert.equal((await z.zet('mia', { team_guid: 'T1', weekdag: los, hoe: null })).status, 200);
+  assert.equal(await op(los), undefined);
+});
+
+test('het scherm: twee keuzelijsten per moment, met wat er geldt', () => {
+  const kim = { id: 'kim', naam: 'Kim', ik: false, ouders: [{ id: 'mia', naam: 'Mia', ik: true }, { id: 'jan', naam: '<Jan', ik: false }], heen: null, terug: null };
+  const html = standaardHtml([{ ...kim, momenten: [{ team_guid: 'T"1', ploeg: 'U14 <A', weekdag: 2, uren: ['18:30'], heen: null, terug: { hoe: 'ouder', ouder_id: 'jan' }, bussen: [] }] }]);
+  const [heen, terug] = html.match(/<select.*?<\/select>/gs);
+  assert.match(heen, /data-moment="heen" data-kind="kim" data-team="T&quot;1" data-weekdag="2"><option value="" selected>Zoals altijd<.*>Zelf<.*<option value="ouder:mia">Ik<.*translate="no">&lt;Jan<.*>Iemand anders</s);
+  assert.match(terug, /<option value="">Zoals altijd<.*<option value="ouder:jan" selected/s);
+  assert.match(html, /dinsdag<\/b> <b>18:30<.*U14 &lt;A/s);
+  assert.doesNotMatch(standaardHtml([{ ...kim, momenten: [] }]), /Per training|<select/);
 });
 
 test('krijgt het kind een plaats bij de ploeg, dan vervalt de keuze in het gezin', async () => {

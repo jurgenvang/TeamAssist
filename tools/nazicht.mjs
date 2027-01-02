@@ -657,6 +657,22 @@ if (await gezinsvervoer.count()) {
   await p.locator(`${vak}[data-terug-ook]`).click(); await vastWacht(2);
   await p.locator('#heenterugdeel').scrollIntoViewIfNeeded();
   await meet('heen-en-terug'); await p.screenshot({ path: `${UIT}/heen-en-terug.png` });
+  // Eén trainingsmoment anders (S126, 0.110.0), en weer zoals altijd.
+  const moment = p.locator(`#heenterug [data-moment="terug"][data-kind="${kindVanKaart}"]`).first();
+  if (await moment.count()) {
+    const zetMoment = async (w) => {
+      await moment.selectOption(w);
+      await p.waitForFunction((x) => { const s = document.querySelector(x); return s && !s.disabled; }, `#heenterug [data-moment="terug"][data-kind="${kindVanKaart}"]`, { timeout: 4000 }).catch(() => null);
+      const er = await moment.inputValue();
+      const zei = await p.locator('#heenterugmelding').innerText();
+      if (er !== w || zei !== 'Bewaard.') fouten.push(`heen en terug per training: '${er}' in plaats van '${w}' (${zei})`);
+    };
+    await zetMoment('ander');
+    await moment.scrollIntoViewIfNeeded();
+    await meet('heen-en-terug-moment'); await p.screenshot({ path: `${UIT}/heen-en-terug-moment.png` });
+    await zetMoment('');
+    console.log(`  heen en terug per training: ${await p.locator('#heenterug .moment').count()} momenten`);
+  } else fouten.push('heen en terug: geen vaste trainingsmomenten');
   const sluitVast = async (nogNiet) => {
     await p.locator('#voorkeuren [data-sluit]').click();
     for (let n = 0; n < 40 && nogNiet.test(await knop.innerText()); n += 1) await p.waitForTimeout(100);

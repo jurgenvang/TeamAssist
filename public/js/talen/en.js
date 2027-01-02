@@ -2221,7 +2221,6 @@ speler toegevoegd|player added
 speler weggehaald|player removed
 Klopt dat niet? Je ziet de spelers bij Ploegen.|Is that wrong? You can see the players under Teams.
 Toon in Mijn agenda bij elke training hoe we gaan en terugkomen|Show in My calendar, at every practice, how we get there and back
-Enkel je gezin ziet dit. Kies je hieronder iets, dan geldt dat bij elke training. Is het één keer anders, kies dat dan bij die training.|Only your family sees this. What you choose below applies to every practice. Different just once? Then choose it at that practice.
 Lijn {} om {}|Line {} at {}
 Andere bus|Another bus
 Geen bus meer|No bus any more
@@ -2323,4 +2322,10 @@ je nummer is al bevestigd|your number is already confirmed
 met een sms naar {}|with a text message to {}
 niet van deze persoon|not this person's
 Bevestigen: {}|Confirm: {}
+Enkel je gezin ziet dit. Wat je bij Altijd kiest, geldt bij elke training, tot je er bij een vaste training iets anders kiest. Is het één keer anders, kies dat dan in Mijn agenda bij die training.|Only your family sees this. What you choose under Always applies to every practice, unless you choose something else for a regular practice. Different just once? Then choose it in My calendar at that practice.
+Altijd|Always
+Per training|Per practice
+Zoals altijd|As always
+Heen|There
+dat trainingsmoment is er niet meer|that practice time no longer exists
 `;

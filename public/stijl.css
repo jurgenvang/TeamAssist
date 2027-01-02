@@ -1276,6 +1276,11 @@ section.paneel details.toevoegen { border-top: 0; }
 .gewoonte { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin-top: .6rem; }
 .gewoonte p { margin: 0; }
 .gezinslid .gewoonte button, .gezinslid > p button { width: auto; margin: 0; min-height: 44px; }
+.momenten { margin-top: .9rem; }
+.moment { padding: .4rem 0 .6rem; border-top: 1px solid var(--lijn); }
+.moment > p { margin: 0 0 .3rem; }
+.momentkeuze { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr)); gap: .6rem; }
+.momentkeuze label, .momentkeuze select { width: 100%; min-width: 0; margin: 0; }
 .afspraken { display: flex; flex-direction: column; gap: .2rem; }
 .ritten { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; }
 .rit, .ritwijze { display: inline-flex; align-items: center; gap: .25rem; }

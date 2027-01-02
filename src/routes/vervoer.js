@@ -16,7 +16,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum, brusselMoment, dagTekst } from '../lib/klok.js';
-import { RICHTINGEN, WIJZEN, geregeldInGezin, gezinKort, inDatabank, metOuders, ritTekst, rittenVan, roepnaam, standaardVan, weekdagVan, wijzeVan, zelfde } from '../lib/gezinsvervoer.js';
+import { RICHTINGEN, WIJZEN, busTekst, geregeldInGezin, gezinKort, inDatabank, metOuders, momentenVan, ritTekst, rittenVan, roepnaam, standaardVan, weekdagVan, wijzeVan, zelfde } from '../lib/gezinsvervoer.js';
 import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { magBijActiviteit } from '../lib/rechten.js';
 import { magNamens } from '../lib/namens.js';
@@ -343,15 +343,28 @@ async function standaardAntwoord(ctx) {
       .all()
   ).results ?? [];
   const gezin = await metKeuzes(db, spelers, persoon.id);
-  const vast = await standaardVan(db, gezin.map((p) => p.id));
+  const kinderen = gezin.map((p) => p.id);
+  const [vast, momenten] = await Promise.all([standaardVan(db, kinderen), momentenVan(db, kinderen, ctx.seizoen?.code ?? '', brusselDatum())]);
   // Staat het uit (S122, 0.107.0), dan vraagt het scherm niets. Wat er al stond, blijft bewaard.
-  return json({ aan: persoon.vervoer_training === 1, gezin: gezin.map((p) => ({ ...p, heen: gekozen(vast.get(p.id)?.heen ?? null, persoon.id), terug: gekozen(vast.get(p.id)?.terug ?? null, persoon.id) })) });
+  return json({ aan: persoon.vervoer_training === 1, gezin: gezin.map((p) => {
+    const altijd = (r) => vast.get(p.id)?.[r] ?? null;
+    return { ...p, heen: gekozen(altijd('heen'), persoon.id), terug: gekozen(altijd('terug'), persoon.id), momenten: momenten.get(p.id).map((m) => voorScherm(m, altijd, persoon.id)) };
+  }) });
 }
 
-/** GET /api/vervoer/standaard — wat bij elke training geldt, voor jou en je kinderen (S119, 0.106.0). */
+/** Eén moment (S126). De bus staat erbij als het kind dan zelf gaat; kiezen doe je ze bij een training, want de uren hangen aan die dag. */
+const voorScherm = (m, altijd, kijker) => ({
+  team_guid: m.team_guid, ploeg: m.ploeg, weekdag: m.weekdag, uren: m.uren, heen: gekozen(m.heen, kijker), terug: gekozen(m.terug, kijker),
+  bussen: RICHTINGEN.filter((r) => m.bus[r] && (m[r] ?? altijd(r))?.hoe === 'zelf').map((r) => ({ richting: r, ...busTekst(m.bus[r]) })),
+});
+
+/** GET /api/vervoer/standaard — wat bij elke training geldt, voor jou en je kinderen (S119, 0.106.0), en per trainingsmoment (S126, 0.110.0). */
 export const standaardTonen = (ctx) => standaardAntwoord(ctx);
 
-/** POST /api/vervoer/standaard { kind_id, richting, hoe, ouder_id? } — `hoe: null` haalt de keuze weg. */
+/**
+ * POST /api/vervoer/standaard { kind_id, richting, hoe, ouder_id?, team_guid?, weekdag? } — `hoe: null` haalt de
+ * keuze weg. Met een ploeg en een weekdag geldt het enkel voor dat trainingsmoment (S126), en is weg: zoals altijd.
+ */
 export async function standaardBewaren(ctx) {
   const { db, persoon } = ctx;
   const body = (await leesJson(ctx.request)) ?? {};
@@ -361,6 +374,18 @@ export async function standaardBewaren(ctx) {
   const keuze = await leesKeuze(db, body, kind);
   if (keuze.nee) return keuze.nee;
   const { richting, hoe, ouder } = keuze;
+  if (body.team_guid !== undefined || body.weekdag !== undefined) {
+    const seizoen = ctx.seizoen?.code ?? '';
+    const moment = (await momentenVan(db, [kind], seizoen, brusselDatum())).get(kind).find((m) => m.team_guid === body.team_guid && m.weekdag === body.weekdag);
+    if (!moment) return fout(400, 'dat trainingsmoment is er niet meer');
+    const plek = [kind, moment.team_guid, seizoen, moment.weekdag, richting];
+    await (hoe === null
+      ? db.prepare(`DELETE FROM gezinsgewoonten WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND richting = ?`).bind(...plek)
+      : db.prepare(`INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (kind_id, team_guid, seizoen, weekdag, richting) DO UPDATE SET hoe = excluded.hoe, ouder_id = excluded.ouder_id`).bind(...plek, inDatabank(hoe), ouder)
+    ).run();
+    return standaardAntwoord(ctx);
+  }
   await (hoe === null
     ? db.prepare(`DELETE FROM gezinsstandaard WHERE kind_id = ? AND richting = ?`).bind(kind, richting)
     : db.prepare(`INSERT INTO gezinsstandaard (kind_id, richting, hoe, ouder_id) VALUES (?, ?, ?, ?)
