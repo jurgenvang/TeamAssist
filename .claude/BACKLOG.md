@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.109.0** (op `main` sinds 2 januari 2027)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.110.0** (op `main` sinds 2 januari 2027)
 
 ---
 
@@ -77,7 +77,7 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** (S126, zonder SQL) staat op de werktak.
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL.
 
 ### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
 Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
@@ -1038,7 +1038,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.110.0 | Op de werktak, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |
+| 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |
 | 0.109.0 | Staat op `main`, zonder SQL. S125, gevraagd door Jurgen (2 januari 2027): sneller openen. Wie je bent en je agenda vertrekken samen met de pagina, 46 in plaats van 61 bestanden bij het openen, en één bestand per taal. Ook: een melding bij een bericht over iets dat niet meer in je agenda staat. 2134 tests. |
 | 0.108.0 | Staat op `main`, met SQL. S104 en S123, gevraagd door Jurgen (2 januari 2027). Een e-mailadres of gsm-nummer laten bevestigen, nooit verplicht: op de fiche, bij een nieuwe persoon, voor een groep na een overzicht, of door het lid zelf. *Dit ben ik niet* haalt het adres meteen weg. Aanmelden met een code per sms, enkel als de club `SMS_SLEUTEL` instelt. De eerste berichten in drie talen zolang er geen taal gekozen is. Nooit met een echte sms-dienst geprobeerd. SQL: `migratie-0.108.0.sql`. 2126 tests. |
 | 0.107.0 | Staat op `main`, met SQL. S120, S121 en S122, gevraagd door Jurgen (1 januari 2027). De bus van De Lijn bij een training, apart voor heen en terug en elke week op die dag, met op de kaart of hij op tijd is; enkel voor het gezin, en enkel als de club `DELIJN_SLEUTEL` instelt. Vervoer bij trainingen staat standaard uit: ieder zet het voor zichzelf aan in *Mijn voorkeuren*. *Doorsturen* is weg van de kaarten. Nooit met een echte sleutel geprobeerd. Het nazicht draait met een nagebootste De Lijn en controleert ook dat het vervoer standaard uit staat |
