@@ -742,7 +742,7 @@ await p.click('#naammenu-gegevens'); await foto('paneel-gegevens');
 const melding = async (id) => { await p.waitForTimeout(400); return p.$eval(`#${id}`, (x) => (x.hidden ? '(geen melding)' : x.innerText.replace(/\n/g, ' '))); };
 await p.fill('[data-gegeven=gemeente]', 'Leuven'); await p.click('#gegevensform [type=submit]');
 console.log(`  gegevens: ${await melding('gegevensmelding')}`);
-await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', 'max@x.be'); await p.click('#emailform button');
+await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', wie === 'max' ? 'petra@x.be' : 'max@x.be'); await p.click('#emailform button');
 console.log(`  e-mail: ${await melding('emailmelding')}`);
 // Het eigen account bij de bond (0.73.0), met een nagebootste bond.
 if (await p.isVisible('#mijnbonddeel')) {
