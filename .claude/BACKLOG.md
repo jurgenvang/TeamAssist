@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.110.0** (op `main` sinds 2 januari 2027)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.112.0** (op `main` sinds 2 januari 2027)
 
 ---
 
@@ -21,7 +21,7 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.111.0 live zetten**: de SQL is uitgevoerd en nagekeken op 2 januari 2027. Zet het snel live: wat een gezin tussen de SQL en de nieuwe versie kiest, gaat niet mee.
+- **Lid bij een andere club** (0.112.0) proberen met een echt lid van een andere club, op *Mijn gegevens* of op de fiche.
 - **Woensdaglijst**: `vbl@clubassist.org` is het adres (akkoord van Jurgen, 2 januari 2027). Nog na te kijken: of er een echte mail van de bond aankomt.
 
 Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.111.0 is uitgevoerd. Wat hier wegviel, stond
@@ -1081,8 +1081,8 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.112.0 | Klaar, nog niet op `main`, zonder SQL. S129, gevraagd door Jurgen (2 januari 2027): bij *Lid bij een andere club* staan alle clubs van de bond, en de app zoekt het lidnummer op naam en geboortedatum bij de gekozen club. De README beschrijft stap voor stap hoe er een club bijkomt. 2153 tests. |
-| 0.111.0 | Klaar, nog niet op `main`, met SQL (uitgevoerd op 2 januari 2027). S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
+| 0.112.0 | Staat op `main`, zonder SQL. S129, gevraagd door Jurgen (2 januari 2027): bij *Lid bij een andere club* staan alle clubs van de bond, en de app zoekt het lidnummer op naam en geboortedatum bij de gekozen club. De README beschrijft stap voor stap hoe er een club bijkomt. 2153 tests. |
+| 0.111.0 | Staat op `main`, met SQL (uitgevoerd op 2 januari 2027). S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
 | 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |
 | 0.109.0 | Staat op `main`, zonder SQL. S125, gevraagd door Jurgen (2 januari 2027): sneller openen. Wie je bent en je agenda vertrekken samen met de pagina, 46 in plaats van 61 bestanden bij het openen, en één bestand per taal. Ook: een melding bij een bericht over iets dat niet meer in je agenda staat. 2134 tests. |
 | 0.108.0 | Staat op `main`, met SQL. S104 en S123, gevraagd door Jurgen (2 januari 2027). Een e-mailadres of gsm-nummer laten bevestigen, nooit verplicht: op de fiche, bij een nieuwe persoon, voor een groep na een overzicht, of door het lid zelf. *Dit ben ik niet* haalt het adres meteen weg. Aanmelden met een code per sms, enkel als de club `SMS_SLEUTEL` instelt. De eerste berichten in drie talen zolang er geen taal gekozen is. Nooit met een echte sms-dienst geprobeerd. SQL: `migratie-0.108.0.sql`. 2126 tests. |
