@@ -331,7 +331,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
   nieuwe versie al toont. Wacht en vraag opnieuw (0.84.0).
 - **Het nazicht opende ook verborgen secties**, en die vragen dan iets op dat een gebruiker nooit vraagt (0.84.0).
 - **Een object met een tekst per actie rekent ze allemaal uit**, ook die met een ontbrekende datum. Zet er functies in (0.83.0).
-- **Elke nieuwe tekst voor leden hoort in `public/js/talen.js`** (`nl|fr|en`, `{}` voor wat wisselt), of met reden in `tools/talen-niet.txt`; `talen.test.mjs` faalt tot dat
+- **Elke nieuwe tekst voor leden hoort in `src/lib/talen.js`** (`nl|fr|en`, `{}` voor wat wisselt), of met reden in `tools/talen-niet.txt`; `talen.test.mjs` faalt tot dat
   gebeurd is. `node tools/teksten.mjs` zoekt de teksten. De code blijft Nederlands schrijven; `vertaal.js` vertaalt bij het tonen en bij het versturen (0.88.0).
 - **Wat iemand zelf typte, mag de vertaler nooit raken**: `translate="no"` in het scherm, en `vrij:` bij `verwittigen.js`. Een coach die 'Selectie' typt, krijgt anders 'Sélection' (0.88.0).
 - **`translate="no"` op een beheerscherm** houdt het Nederlands. Een nieuw scherm voor beheerders heeft dat nodig, een scherm voor leden mag het niet hebben (0.88.0).
@@ -459,3 +459,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Nakijken en bewaren zijn twee momenten.** Twee coaches kunnen dezelfde speler kiezen: de voorwaarde staat daarom ook in de `INSERT … SELECT … WHERE NOT EXISTS`, en daarna leest de app terug wie het echt werd. De test bootst dat na met een trigger.
 - **Een eigen tabel is niet genoeg als een beheerder zich als iemand anders kan aanmelden.** *Aanmelden als* en *meekijken* toonden het vervoer van een gezin gewoon mee. Wat enkel een gezin mag zien, kijkt dus ook naar `ctx.als`.
 - **Een zin met een losse staart is niet te vertalen.** `Niemand toegevoegd.${rest}` wordt één onbekende tekst. Maak hele zinnen en plak ze met een spatie of een nieuwe regel.
+
+## Sneller openen (0.109.0)
+- **Meet eerst waar de tijd zit.** De winst zat niet in kleinere bestanden maar in rondes na elkaar: pagina, bestanden, wie ben je, agenda. Op een zwak net kost elke ronde 300 ms.
+- **Een `preload` van een API-adres is voor één gebruiker.** Een browser kijkt niet altijd naar de koppen: wie als een ander kijkt, kon zijn eigen antwoord krijgen. Daarom heeft het vooraf gevraagde een eigen adres (`?vooraf`), en gebruikt `api.js` dat enkel voor wie zichzelf is, één keer.
+- **Meten met een testcertificaat**: met `ignoreHTTPSErrors` bewaart Chromium niets, en lijkt de tweede keer even traag als de eerste. Gebruik `--ignore-certificate-errors-spki-list`.
+- **Op de server: `src/lib/vertalen.js`, nooit `public/js/vertaal.js`.** Dat laatste kent nog geen enkele taal.

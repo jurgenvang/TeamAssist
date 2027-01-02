@@ -4,14 +4,17 @@
 // heeft: op een traag netwerk wordt dat wachten in vijf of zes rondes. Een test
 // (laden.test.mjs) zegt wanneer dit opnieuw moet lopen.
 //
+// Maakt ook public/js/talen/ uit src/lib/talen.js: één bestand per taal (S125, 0.109.0).
+//
 // sw.js krijgt elk bestand met zijn controlegetal: na elke wijziging in public/ dus opnieuw.
 //
 //   node tools/genereer-preload.mjs
 
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { KOLOM, lijst } from '../src/lib/talen.js';
 import { VERSIE } from '../src/versie.js';
 
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url));
@@ -34,6 +37,9 @@ export const metLijst = (html) =>
 
 export const metVersie = (html) => html.replace(/(<meta name="versie" content=")[^"]*/, `$1${VERSIE}`);
 
+/** De woorden van één taal, zoals public/js/taal.js ze laadt. */
+export const taalBestand = (taal) => `// Niet met de hand: de bron is src/lib/talen.js, en dan node tools/genereer-preload.mjs.\nexport const REGELS = \`\n${lijst(taal)}\n\`;\n`;
+
 const kort = (inhoud) => createHash('sha256').update(inhoud).digest('hex').slice(0, 16);
 
 /** Wat de app nodig heeft om te openen zonder net (de kopie van sw.js): elk bestand met zijn controlegetal. */
@@ -51,6 +57,8 @@ export const metBestanden = (sw) => {
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  mkdirSync(`${PUBLIC}/js/talen`, { recursive: true });
+  for (const taal of Object.keys(KOLOM)) writeFileSync(`${PUBLIC}/js/talen/${taal}.js`, taalBestand(taal));
   writeFileSync(`${PUBLIC}/index.html`, metVersie(metLijst(lees('/index.html'))));
   writeFileSync(`${PUBLIC}/sw.js`, metBestanden(lees('/sw.js')));
   console.log(`${modules().length} modules in index.html, ${Object.keys(bestanden()).length} bestanden in sw.js`);

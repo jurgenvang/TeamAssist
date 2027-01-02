@@ -54,7 +54,7 @@ Wijzigde er iets in `public/`: `node tools/genereer-preload.mjs`, als laatste.
   bouwen*) bijwerken; afgewerkte punten markeren.
 - `.claude/learnings.md`: een nieuwe valkuil erbij als er een boven kwam.
 - `.claude/instructions.md`: enkel als de werkafspraken veranderen.
-- `public/handleiding.html`: als een knop of een gedrag wijzigt. Teksten voor leden: `public/js/talen.js`.
+- `public/handleiding.html`: als een knop of een gedrag wijzigt. Teksten voor leden: `src/lib/talen.js`, en dan `node tools/genereer-preload.mjs`.
 - De online backlog: de versie bovenaan, *Laatste versies*, en wat live is naar *Afgewerkt*.
 - `README.md`: als er een tool of een stap bij het installeren bijkwam.
 - `WIJZIGINGEN-<versie>.md`: wat, waarom, de databankactie, de tests (en

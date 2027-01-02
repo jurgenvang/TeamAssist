@@ -55,7 +55,7 @@ test('documenten: de eigen links van de club, met die van de begeleiding apart',
 test('documenten: voor iedereen in het naammenu, in een paneel', () => {
   assert.match(html, /<button type="button" role="menuitem" id="naammenu-documenten">Documenten<\/button>/);
   assert.match(html, /<section id="documentenscherm" class="paneel"[^>]*hidden>/);
-  assert.match(lees('js/app.js'), /el\('naammenu-documenten'\)\.addEventListener\('click', \(\) => \{\s*sluitNaammenu\(\);\s*toonDocumenten\(\);/);
+  assert.match(lees('js/app.js'), /el\('naammenu-documenten'\)\.addEventListener\('click', \(\) => \{\s*sluitNaammenu\(\);\s*uitMenu\(\(m\) => m\.toonDocumenten\(\)\);/);
 });
 
 /** Net genoeg pagina om het scherm van de official te laten werken. */

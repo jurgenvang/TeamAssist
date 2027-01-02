@@ -1,10 +1,8 @@
 // Nederlands naar Frans of Engels (C11, 0.88.0). Zuivere functies: het scherm (taal.js)
 // en de berichten (src/lib/verwittigen.js) gebruiken dezelfde.
 //
-// De Nederlandse tekst is de sleutel (talen.js). Wat er niet in staat, blijft Nederlands:
+// De Nederlandse tekst is de sleutel (src/lib/talen.js). Wat er niet in staat, blijft Nederlands:
 // een naam, een zaal, of wat een coach zelf schreef. {} is een stuk dat ingevuld wordt.
-
-import { REGELS } from './talen.js';
 
 export const TALEN = { nl: 'Nederlands', fr: 'Français', en: 'English' };
 export const geldigeTaal = (t) => Object.hasOwn(TALEN, t ?? '');
@@ -26,18 +24,22 @@ const ontsnap = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Alleen deze woorden rond een onbekend stuk zeggen niets: 'Jan van Damme' is geen zin.
 const LEEG = new Set(['van', 'tot', 'en', 'om', 'in', 'op', 'uur', 'bij', 'voor']);
 
+/** De woorden van een taal. Het scherm leert enkel de zijne (taal.js), de server alle (src/lib/vertalen.js). */
+const geleerd = new Map();
+export const leer = (taal, regels) => { geleerd.set(taal, regels); };
+
 const klaar = new Map();
 function woorden(taal) {
   if (klaar.has(taal)) return klaar.get(taal);
-  const kolom = taal === 'fr' ? 1 : 2;
   const vast = new Map();
   const patronen = [];
-  for (const regel of REGELS.split('\n')) {
+  const bron = geleerd.get(taal);
+  for (const regel of (typeof bron === 'function' ? bron() : bron).split('\n')) {
     const delen = regel.split('|');
-    if (delen.length !== 3) continue;
-    if (!delen[0].includes('{}')) { vast.set(delen[0], delen[kolom]); continue; }
+    if (delen.length !== 2) continue;
+    if (!delen[0].includes('{}')) { vast.set(delen[0], delen[1]); continue; }
     const kaal = delen[0].replace(/\{\}/g, ' ');
-    patronen.push({ bron: delen[0], naar: delen[kolom], gewicht: letters(kaal).length, leeg: letters(kaal) === '' || !/[:?]/.test(kaal) && plat(kaal.replace(/[^\p{L}\s]/gu, '')).split(' ').every((w) => LEEG.has(w)) });
+    patronen.push({ bron: delen[0], naar: delen[1], gewicht: letters(kaal).length, leeg: letters(kaal) === '' || !/[:?]/.test(kaal) && plat(kaal.replace(/[^\p{L}\s]/gu, '')).split(' ').every((w) => LEEG.has(w)) });
   }
   patronen.sort((a, b) => b.gewicht - a.gewicht || a.bron.split('{}').length - b.bron.split('{}').length);
   const datum = new Map(dagen[taal].split(' ').map((w, i) => [NL[i], w]));
@@ -136,7 +138,7 @@ function perStuk(t, w, diep, naad, alle = false) {
 
 /** Eén stuk tekst. Witruimte vooraan en achteraan blijft: op het scherm staat er iets naast. */
 export function vertaal(tekst, taal) {
-  if (taal !== 'fr' && taal !== 'en') return tekst;
+  if (!geleerd.has(taal)) return tekst;
   const kern = String(tekst ?? '').trim();
   if (!/\p{L}{2}/u.test(kern)) return tekst;
   const w = woorden(taal);
@@ -153,7 +155,7 @@ export function vertaal(tekst, taal) {
  * @param {string} [vrij]  wat iemand zelf schreef: dat blijft zoals het is.
  */
 export function vertaalBericht(tekst, taal, vrij = '') {
-  if (!tekst || (taal !== 'fr' && taal !== 'en')) return tekst;
+  if (!tekst || !geleerd.has(taal)) return tekst;
   // Langste eerst: 'Zaal dicht, zie mail' gaat voor 'Zaal dicht'.
   const eigen = String(vrij ?? '').split('\n').map((r) => r.trim()).filter((r) => r.length > 1).sort((a, b) => b.length - a.length);
   return String(tekst).split('\n').map((r) => {

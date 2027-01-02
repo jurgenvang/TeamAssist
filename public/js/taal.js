@@ -2,7 +2,7 @@
 //
 // De schermen maken hun tekst in het Nederlands. Koos je Frans of Engels, dan vertaalt
 // dit bestand wat er op de pagina komt, ook wat er later bij komt. Zo hoeft geen enkel
-// scherm iets van talen te weten. De woordenlijst laadt enkel wie ze nodig heeft.
+// scherm iets van talen te weten. Een toestel laadt enkel de woorden van zijn eigen taal.
 //
 // translate="no" houdt een stuk zoals het is: wat een coach of de club zelf schreef, en
 // de schermen van het beheer.
@@ -47,7 +47,10 @@ function boom(knoop) {
 /** De pagina staat er in het Nederlands: vanaf nu in `nieuw`. */
 async function begin(nieuw) {
   try {
-    ({ vertaal } = await import('./vertaal.js'));
+    // Tegelijk, niet na elkaar: op een zwak net scheelt dat een halve seconde.
+    const [deel, { REGELS }] = await Promise.all([import('./vertaal.js'), import(`./talen/${nieuw}.js`)]);
+    deel.leer(nieuw, REGELS);
+    ({ vertaal } = deel);
   } catch {
     return; // Geen woordenlijst (geen internet): dan Nederlands, en de app werkt.
   }

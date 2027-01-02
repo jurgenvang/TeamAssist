@@ -28,7 +28,8 @@ const { kaartenHtml } = await import('../public/js/schermen/lidkaart.js');
 
 const LIJST = '/api/admin/aanwezigheid?soort=training&activiteit=5';
 const wereld = { plat: false, wacht: null, verstuurd: [], antwoord: {} };
-globalThis.fetch = async (pad, o = {}) => {
+globalThis.fetch = async (adres, o = {}) => {
+  const pad = adres.replace('?vooraf', ''); // hetzelfde verzoek, vertrokken uit index.html (0.109.0)
   if (wereld.wacht) await wereld.wacht;
   if (wereld.plat) throw new TypeError('Failed to fetch');
   if (pad.startsWith('/api/sessie/')) return Response.json({ access_token: 't' });
@@ -197,7 +198,8 @@ test('bij het openen staat er na één seconde wat er laatst stond, en vult de a
   const poort = new Promise((r) => { laatDoor = r; });
   try {
     // De eerste keren hangt elk verzoek voor altijd, zoals het op een iPhone gebeurt.
-    globalThis.fetch = async (pad, o) => {
+    globalThis.fetch = async (adres, o) => {
+      const pad = adres.replace('?vooraf', '');
       vertrokken.push(pad);
       if (vertrokken.filter((x) => x === pad).length <= 2 && o?.method !== 'POST') return new Promise(() => {});
       await poort;
@@ -400,6 +402,18 @@ test('de service worker: een kopie telt pas als ze volledig is, en tot dan blijf
   await assert.rejects(leeg.haal('https://x/', start), /weg/);
 });
 
+test('de kopie heeft enkel de taal van dit toestel, en een nieuwe taal komt er later bij (0.109.0)', async () => {
+  const talen = (w) => [...w.sets.get(SETNAAM).keys()].filter((p) => p.includes('/talen/'));
+  const w = werker({ net: echt });
+  await w.doe('message', { data: { type: 'vul', taal: 'nl' } });
+  assert.deepEqual([talen(w), w.sets.get(SETNAAM).has('/')], [[], true]);
+  await w.doe('message', { data: { type: 'vul', taal: 'fr' } });
+  assert.deepEqual(talen(w), ['/js/talen/fr.js']);
+  const meteen = werker({ net: echt });
+  await meteen.doe('message', { data: { type: 'vul', taal: 'en' } });
+  assert.deepEqual(talen(meteen), ['/js/talen/en.js']);
+});
+
 // Zoals Cloudflare het live in de pagina zette, ingekort.
 const VAN_CLOUDFLARE = `<script>(function(){function c(){d.innerHTML="window.__CF$cv$params={r:'a730',t:'MTc5'};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a730';"}})();</script>`;
 test('de service worker: een script van Cloudflare in de pagina houdt de kopie niet tegen, iets anders wel (0.105.0)', async () => {
@@ -556,13 +570,13 @@ test('de kopie wordt gevraagd aan de actieve service worker, ook als de pagina n
     zet('document', { visibilityState: 'hidden', querySelector: () => ({ content: '1.0.0' }), addEventListener: () => {} });
     zet('window', { addEventListener: (n, fn) => { luister[n] = fn; } });
     zet('setTimeout', (fn) => later.push(fn));
-    zet('navigator', { serviceWorker: { controller: null, ready: Promise.resolve({ active: { postMessage: (b) => gevraagd.push(b.type) } }), addEventListener: (n, fn) => { luister[n] = fn; }, register: async () => { throw new Error('hangt'); } } });
+    zet('navigator', { serviceWorker: { controller: null, ready: Promise.resolve({ active: { postMessage: (b) => gevraagd.push(`${b.type} ${b.taal}`) } }), addEventListener: (n, fn) => { luister[n] = fn; }, register: async () => { throw new Error('hangt'); } } });
     (await import('../public/js/schil.js?vul')).koppelSchil(async () => '1.0.0');
     await luister.load();
     assert.deepEqual(gevraagd, [], 'de app openen gaat voor');
     await later.shift()();
     luister.controllerchange(); await later.shift()();
-    assert.deepEqual(gevraagd, ['vul', 'vul'], 'ook opnieuw als een nieuwe sw.js overneemt');
+    assert.deepEqual(gevraagd, ['vul nl', 'vul nl'], 'ook opnieuw als een nieuwe sw.js overneemt');
   } finally {
     for (const [n, d] of Object.entries(bewaar)) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n];
   }

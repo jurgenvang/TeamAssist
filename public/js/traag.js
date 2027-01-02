@@ -5,6 +5,9 @@
 // verzoek, ook als de app dan gesloten wordt; api.js stuurt het naar het logboek zodra er weer
 // iets lukt. Enkel technische gegevens: welk verzoek, hoelang, en langs welke weg.
 
+/** Wat index.html al opvraagt voor er een script is, heeft dit achter zijn adres (metVooraf in api.js). */
+export const VROEG = '?vooraf';
+
 const OPSLAG = 'teamassist.traag';
 const lading = () => globalThis.performance?.timeOrigin ?? 0;
 let gewisseld = 0;
@@ -20,7 +23,8 @@ export function kwamToch(pad, begin, uitkomst) {
   let w;
   try { w = JSON.parse(localStorage.getItem(OPSLAG) || 'null'); } catch { return; }
   if (!w || w.begin !== begin || w.pad !== pad.split('?')[0]) return;
-  const meting = globalThis.performance?.getEntriesByName?.(new URL(pad, globalThis.location?.href ?? 'https://x').href).at(-1);
+  // Het eerste verzoek vertrok misschien al uit index.html (0.109.0).
+  const meting = [pad, pad + VROEG].flatMap((p) => globalThis.performance?.getEntriesByName?.(new URL(p, globalThis.location?.href ?? 'https://x').href) ?? []).at(-1);
   bewaar({ ...w, uitkomst, seconden: Math.round((Date.now() - begin) / 1000), langs: meting?.nextHopProtocol || '', achtergrond: gewisseld > begin });
 }
 

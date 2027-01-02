@@ -38,7 +38,7 @@ import { stuurPush } from './push.js';
 import { brusselTijd } from './klok.js';
 import { logBegrensd, logSchrijf, logSchrijfAlle } from './logboek.js';
 import { meelezen, oudersVan } from './namens.js';
-import { vertaal, vertaalBericht } from '../../public/js/vertaal.js';
+import { vertaal, vertaalBericht } from './vertalen.js';
 
 // Aangemeld als iemand anders (T12): een derde begrenzing, naast bericht_modus.
 // Er vertrekt enkel iets naar de gekozen persoon zelf, en dat zegt dat het een

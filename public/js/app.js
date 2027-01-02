@@ -9,14 +9,10 @@ import { openPaneel, koppelPanelen } from './paneel.js';
 import { koppelTerug } from './terug.js';
 import { gekozenBijAanmelden, koppelTaalknoppen, standaardTaal, startTaal, zetTaal } from './taal.js';
 import { koppelAfdruk } from './afdruk.js';
+import { zeg } from './vraag.js';
 import { koppelOffline } from './schermen/offline.js';
 import { koppelRondleiding, startRondleiding, toonOver } from './schermen/rondleiding.js';
-import { toonLidkaart } from './schermen/lidkaart.js';
-import { koppelLidgeld, toonLidgeld } from './schermen/lidgeld.js';
-import { toonMijnGegevens, koppelMijnGegevens } from './schermen/mijn-gegevens.js';
-import { toonDocumenten } from './schermen/documenten.js';
 import { handleidingAdres } from './handleiding-delen.js';
-import { koppelMelden, toonMelden } from './schermen/melden.js';
 import { koppelMeelezen } from './schermen/meelezen.js';
 import { toonVoorkeuren, koppelVoorkeuren, bewaarLokaleModus, pasDonkereModusToe, toonTaalInBalk, toonTabbladkeuze } from './schermen/voorkeuren.js';
 import { toonMijnPloegen, koppelMijnPloegen } from './schermen/mijn-ploegen.js';
@@ -30,7 +26,6 @@ import { startTeller, ververTeller, toonBerichten, allesGelezen, toonMededelinge
 import { hervatMeldingen, zetMeldingenAan, zetMeldingenUit, stuurTestbericht, luisterNaarServiceWorker } from './schermen/meldingen.js';
 import { EIGEN_VERSIE, koppelSchil } from './schil.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
-import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
 import { koppelAanmelden, metLink, onthoudAdres, toonAanmeldscherm, toonSms } from './schermen/aanmelden.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
@@ -159,6 +154,8 @@ function toonApp(gegevens) {
   // ook als de zaal straks geen internet heeft (C34).
   if (tabbalkTabbladen(rechten, navigatie.extra).some((t) => !ZONDER_WERK.includes(t.id))) setTimeout(() => haalWerk().then((m) => m.werkTeller(rechten)).catch(() => {}), 1500);
 
+  setTimeout(() => haalMenu().catch(() => {}), 1500);
+
   if (gegevens.meldingen_gekoppeld === false) hervatMeldingen().catch(() => {});
   toonBeheerInMenu(rechten, gegevens.testrol_mogelijk === true);
   toonSectiesVolgensRechten(rechten);
@@ -188,7 +185,7 @@ function toonApp(gegevens) {
   // De tweede snelkoppeling op het icoon (manifest.json, S75).
   if (new URLSearchParams(location.search).get('open') === 'gegevens') {
     history.replaceState(history.state, '', location.pathname);
-    toonMijnGegevens();
+    uitMenu((m) => m.toonMijnGegevens());
   }
 
   // Als laatste: de rondleiding wijkt voor alles wat al openstaat.
@@ -219,6 +216,15 @@ function haalWerk() {
   werk.catch(() => { werk = null; });
   return werk;
 }
+
+/** Wat achter het naammenu zit, komt binnen nadat de app open is (S125, 0.109.0; menu.js). */
+let menu = null;
+function haalMenu() {
+  menu ??= import('./menu.js');
+  menu.catch(() => { menu = null; });
+  return menu;
+}
+const uitMenu = (toon) => haalMenu().then(toon, () => zeg('Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.'));
 
 const ZONDER_WERK = ['mij', 'mijnclub', 'aanduidingen'];
 
@@ -277,13 +283,13 @@ async function start() {
   // in het verkeerde schema bij het laden.
   pasDonkereModusToe();
   huisstijl = pasHuisstijlToe();
-  await startTaal();
-  koppelTaalknoppen(el('taalknoppen'));
-
   // Meteen mee vragen wie er is: na elkaar wachten kost op een gsm merkbaar tijd.
   const link = leesLink();
   const ik = link ? null : api('/api/mij');
-  const config = await haalConfig();
+  const instellingen = haalConfig();
+  await startTaal();
+  koppelTaalknoppen(el('taalknoppen'));
+  const config = await instellingen;
   // De versie die hier draait. Die op de server kan nieuwer zijn.
   const versie = EIGEN_VERSIE || config.versie;
   el('versieregel').textContent = `TeamAssist ${versie ?? ''}`;
@@ -418,12 +424,11 @@ el('naammenu-voorkeuren').addEventListener('click', () => {
 
 el('naammenu-lidkaart').addEventListener('click', () => {
   sluitNaammenu();
-  toonLidkaart();
+  uitMenu((m) => m.toonLidkaart());
 });
-koppelLidgeld();
 el('naammenu-lidgeld').addEventListener('click', () => {
   sluitNaammenu();
-  toonLidgeld();
+  uitMenu((m) => m.toonLidgeld());
 });
 el('naammenu-over').addEventListener('click', () => {
   sluitNaammenu();
@@ -442,22 +447,20 @@ koppelOffline((status) => {
 koppelSchil(serverVersie);
 el('naammenu-vergoeding').addEventListener('click', () => {
   sluitNaammenu();
-  toonMijnVergoeding();
+  uitMenu((m) => m.toonMijnVergoeding());
 });
 el('naammenu-documenten').addEventListener('click', () => {
   sluitNaammenu();
-  toonDocumenten();
+  uitMenu((m) => m.toonDocumenten());
 });
 el('naammenu-melden').addEventListener('click', () => {
   sluitNaammenu();
-  toonMelden();
+  uitMenu((m) => m.toonMelden());
 });
-koppelMelden();
 el('naammenu-gegevens').addEventListener('click', () => {
   sluitNaammenu();
-  toonMijnGegevens();
+  uitMenu((m) => m.toonMijnGegevens());
 });
-koppelMijnGegevens();
 koppelAfdruk();
 
 el('naammenu-afmelden').addEventListener('click', async () => {

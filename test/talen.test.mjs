@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { maakDb } from './d1.mjs';
 import { LEDEN, ledenTeksten } from '../tools/teksten.mjs';
-import { REGELS } from '../public/js/talen.js';
-import { vertaal, vertaalBericht } from '../public/js/vertaal.js';
+import { REGELS } from '../src/lib/talen.js';
+import { vertaal, vertaalBericht } from '../src/lib/vertalen.js';
 import { verwittig, verwittigBundel, verwittigVelen } from '../src/lib/verwittigen.js';
 import { mailHtml } from '../src/lib/mailhtml.js';
 import { tekstWijziging } from '../src/routes/admin/trainingwijzigen.js';
@@ -19,7 +19,7 @@ const regels = REGELS.trim().split('\n').map((r) => r.split('|'));
 test('elke tekst voor leden is vertaald, of staat bij wat Nederlands blijft', () => {
   const niet = new Set(lees('tools/talen-niet.txt').split('\n'));
   const mist = [...ledenTeksten()].filter(([t]) => vertaal(t, 'fr') === t && vertaal(t, 'en') === t && !niet.has(t)).map(([t, f]) => `${f}: ${t}`);
-  assert.deepEqual(mist, [], 'zet ze in public/js/talen.js');
+  assert.deepEqual(mist, [], 'zet ze in src/lib/talen.js');
   assert.ok(ledenTeksten().size > 1500, 'het zoeken zelf werkt');
 });
 

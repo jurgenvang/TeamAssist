@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.108.0-a1a43e9d';
+const SET = 'toestel-0.109.0-c75e01e8';
 const BESTANDEN = {
- "/": "0334e3407b86ac2b",
+ "/": "5fb6a9083e32a43a",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -32,8 +32,8 @@ const BESTANDEN = {
  "/js/afspraak.js": "81bdb41167a224a7",
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
- "/js/api.js": "4b82561e475413d1",
- "/js/app.js": "565e6455465ca56a",
+ "/js/api.js": "f3f47d2ce86e72d5",
+ "/js/app.js": "d71271a2b7555587",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bankbestand.js": "d93815252b5f448d",
  "/js/bestand.js": "2a63bcde65f31988",
@@ -47,6 +47,7 @@ const BESTANDEN = {
  "/js/hulp.js": "206692ba7c146597",
  "/js/iconen.js": "7894b65968954c93",
  "/js/kaart.js": "48e1f7223b1173f7",
+ "/js/menu.js": "2700331b89ae77fd",
  "/js/nachtbackup.js": "7410d5ffc1ae0124",
  "/js/navigatie.js": "983d1d5e533c50cd",
  "/js/officials-hulp.js": "c9b05fd9797e1eb7",
@@ -68,7 +69,7 @@ const BESTANDEN = {
  "/js/schermen/activiteiten.js": "112b4157d4f540e7",
  "/js/schermen/afwezig.js": "3c5596c877b13238",
  "/js/schermen/agenda-weergave.js": "37ea1467c58070ce",
- "/js/schermen/agenda.js": "0cdc8adba1732272",
+ "/js/schermen/agenda.js": "f4c2c46dc3ba9dab",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "494fb8f0fe6d24aa",
  "/js/schermen/backup.js": "a348915220e45e4b",
@@ -150,15 +151,17 @@ const BESTANDEN = {
  "/js/schermen/zaalbeheer.js": "0132384aaa91e9b5",
  "/js/schermen/zaaltoekennen.js": "829b380d088b2166",
  "/js/schermen/zaalweek.js": "061d2964e21aae17",
- "/js/schil.js": "6afe35bae666ce1e",
+ "/js/schil.js": "3377ec7f87cd0f7f",
  "/js/slang.js": "99a348b45d16161c",
- "/js/taal.js": "12cfcdbcadffafa3",
- "/js/talen.js": "923d6b7e7719d88b",
+ "/js/taal.js": "6765664504ece480",
+ "/js/talen/en.js": "443207e01b952354",
+ "/js/talen/fr.js": "6c9487905795d086",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
- "/js/traag.js": "9c7777c73bfee5cb",
- "/js/vertaal.js": "9ddb97019debd26b",
+ "/js/traag.js": "15dc8ba3faf5f284",
+ "/js/vertaal.js": "4f85b820efd517ca",
  "/js/vraag.js": "59d87d0c9853a0cb",
+ "/js/vroeg.js": "90d5961514952632",
  "/js/wedstrijden-tekst.js": "aa8eb979346c07e9",
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "c62325427f8f8451",
@@ -207,13 +210,16 @@ async function haal(pad) {
   return [pad, new Response(inhoud, { headers: koppen })];
 }
 
+// Enkel de taal van dit toestel (S125, 0.109.0): talen die hier niemand leest, waren een vijfde van de kopie.
+const taalVan = (pad) => /^\/js\/talen\/(\w+)\.js$/.exec(pad)?.[1];
+
 /** De pagina van de kopie haalt ook haar bestanden uit die kopie. De modules verwijzen zelf relatief. */
 const naarKopie = (html) => html.replace(/(href|src)="(\/(?:js\/|stijl\.css))/g, `$1="/bewaard/${SET}$2`);
 
-async function vul() {
+async function vul(taal) {
   const set = await caches.open(SET);
   if (!(await set.match('/'))) {
-    const paden = Object.keys(BESTANDEN);
+    const paden = Object.keys(BESTANDEN).filter((pad) => !taalVan(pad) || taalVan(pad) === taal);
     const binnen = [];
     while (paden.length) binnen.push(...(await Promise.all(paden.splice(0, TEGELIJK).map(haal))));
     for (const [pad, r] of binnen.filter(([pad]) => pad !== '/')) await set.put(pad, r);
@@ -221,10 +227,13 @@ async function vul() {
     const pagina = binnen.find(([pad]) => pad === '/')[1];
     await set.put('/', new Response(naarKopie(await pagina.text()), { headers: pagina.headers }));
   }
+  // Koos iemand daarna een andere taal, dan komt die er bij het volgende openen bij.
+  const eigen = Object.keys(BESTANDEN).find((pad) => taal && taalVan(pad) === taal);
+  if (eigen && !(await set.match(eigen))) await set.put(...(await haal(eigen)));
   await ruimOp((naam) => naam !== SET);
 }
 let bezig = null;
-const vulEens = () => { bezig ??= vul().catch(() => {}).finally(() => { bezig = null; }); return bezig; };
+const vulEens = (taal) => { bezig ??= vul(taal).catch(() => {}).finally(() => { bezig = null; }); return bezig; };
 
 const ruimOp = async (weg) => Promise.all((await caches.keys()).filter((n) => /^toestel-/.test(n) && weg(n)).map((n) => caches.delete(n)));
 
@@ -281,7 +290,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
 ));
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'vul' && BEWAART) event.waitUntil(vulEens());
+  if (event.data?.type === 'vul' && BEWAART) event.waitUntil(vulEens(event.data.taal));
 });
 
 // Het cijfer op het icoon (C54, 0.97.0; zie js/teller.js). De app legt de juiste stand

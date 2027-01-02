@@ -9,7 +9,7 @@ import { maakWorker } from '../src/index.js';
 import { wedstrijdenSync } from '../src/routes/admin/wedstrijden.js';
 import { officialsSync } from '../src/officials/sync-route.js';
 import { tekstToestanden } from '../src/lib/wedstrijdbericht.js';
-import { vertaalBericht } from '../public/js/vertaal.js';
+import { vertaalBericht } from '../src/lib/vertalen.js';
 import { kaart, gaatNietDoor, statusRegel } from '../public/js/kaart.js';
 import { brusselDatum, plusDagen } from '../src/lib/klok.js';
 

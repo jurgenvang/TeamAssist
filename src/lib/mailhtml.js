@@ -3,7 +3,7 @@
 //
 // Een regel 'Aanwezig: https://…' wordt een knop, een code van zes cijfers staat er groot. Al de rest wordt ontsmet.
 
-import { vertaal } from '../../public/js/vertaal.js';
+import { vertaal } from './vertalen.js';
 
 const ontsmet = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const KNOP = /^(Aanwezig|Afwezig|Aanmelden|Bevestigen): (https:\/\/\S+)$/;

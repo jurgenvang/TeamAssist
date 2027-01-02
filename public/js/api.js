@@ -13,7 +13,7 @@ import {
   configBewaard, configBewaren, magWachten, metWachtrij, mislukt, onthoud, teOnthouden, uitGeheugen, uitWacht, wachtrij, wisOffline, zetInWacht,
 } from './offline.js';
 import { zetIcoon } from './teller.js';
-import { bleefHangen, kwamToch, neemTraag } from './traag.js';
+import { bleefHangen, kwamToch, neemTraag, VROEG } from './traag.js';
 
 export let config = null;
 
@@ -52,7 +52,7 @@ function leesMeerdereKeren(pad, opties) {
     let volgende = setTimeout(opnieuw, TWEEDE_POGING);
     const lang = setTimeout(() => bleefHangen(pad, begin), GEDULD);
     const stop = (uitkomst) => { clearTimeout(volgende); clearTimeout(lang); kwamToch(pad, begin, uitkomst); };
-    fetch(pad, opties).then(goed('eerste poging'), fout);
+    fetch(metVooraf(pad), opties).then(goed('eerste poging'), fout);
   });
 }
 
@@ -74,6 +74,17 @@ export async function haalConfig() {
 export const serverVersie = async () => (await (await fetch('/api/config', { cache: 'no-store', ...hoogstens(5) })).json()).versie;
 
 let lopend = null;
+
+/**
+ * Wat index.html al vroeg vóór dit script er was (S125, 0.109.0): wie je bent en je agenda vertrekken
+ * samen met de pagina, in plaats van na de laatste module. Onder een eigen adres, en daardoor nooit
+ * het antwoord voor iemand anders: wie als een ander kijkt, stuurt een kop mee en vraagt het gewone adres.
+ * Eén keer, en enkel bij het openen: daarna is het antwoord oud.
+ */
+const VOORAF = 20000;
+const vooraf = new Set(['/api/mij', '/api/mij/agenda']);
+const vergeetVooraf = () => vooraf.clear();
+const metVooraf = (pad) => (vooraf.delete(pad) && alsZichzelf() && performance.now() < VOORAF ? pad + VROEG : pad);
 
 // --- zonder internet (C23 en C34, 0.88.0; zie offline.js) --------------------
 
@@ -184,8 +195,10 @@ export function stuurDoor() {
   return sturen ?? Promise.resolve();
 }
 
-const sessieOproep = (stap, body) =>
-  fetch(`/api/sessie/${stap}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}), ...hoogstens(20) });
+const sessieOproep = (stap, body) => {
+  vergeetVooraf();
+  return fetch(`/api/sessie/${stap}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}), ...hoogstens(20) });
+};
 
 /**
  * Ben ik aangemeld? 'ok', 'weg' of 'storing'. Zet ook een aanmelding van voor 0.96.0 om naar de
@@ -331,7 +344,7 @@ async function voerUit(pad, opties) {
 
 export async function api(pad, methode = 'GET', body = null) {
   // Na een wijziging is wat pas binnenkwam misschien al oud.
-  if (methode !== 'GET' && pad !== TOESTELFOUT) pasBinnen.clear();
+  if (methode !== 'GET' && pad !== TOESTELFOUT) { pasBinnen.clear(); vergeetVooraf(); }
   const pas = alsZichzelf() ? pasBinnen.get(pad) : null;
   if (methode === 'GET' && pas && Date.now() - pas.op < PAS) return pas.uit;
   const vers = vraag(pad, methode, body);

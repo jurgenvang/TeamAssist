@@ -584,10 +584,10 @@ Na elke wijziging in `public/`:
 node tools/genereer-preload.mjs
 ```
 
-Dat vernieuwt de lijst van bestanden in `index.html` en de controlegetallen in `sw.js`. Zonder neemt een toestel de
+Dat maakt de taalbestanden in `public/js/talen/`, en vernieuwt de lijst van bestanden in `index.html` en de controlegetallen in `sw.js`. Zonder neemt een toestel de
 nieuwe versie niet over.
 
-Een nieuwe tekst voor leden krijgt een vertaling in `public/js/talen.js`, of een regel met de reden in
+Een nieuwe tekst voor leden krijgt een vertaling in `src/lib/talen.js`, of een regel met de reden in
 `tools/talen-niet.txt`. `node tools/teksten.mjs --nieuw` toont wat ontbreekt.
 
 Een scherm nakijken zoals een gebruiker het ziet (sinds 0.46.1):

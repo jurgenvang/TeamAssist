@@ -1,5 +1,8 @@
 // De vertalingen (C11, 0.88.0): Nederlands|Frans|Engels, één per regel, op alfabet.
 //
+// Dit is de bron, voor alle talen samen. Een toestel krijgt enkel zijn eigen taal (S125, 0.109.0):
+// na een wijziging maakt `node tools/genereer-preload.mjs` public/js/talen/fr.js en en.js opnieuw.
+//
 // {} wordt ingevuld; staat de volgorde anders in de vertaling, schrijf dan {1}, {2}.
 // Nieuwe tekst in de app? test/talen.test.mjs zegt wat hier nog ontbreekt.
 
@@ -2328,3 +2331,8 @@ met een sms naar {}|avec un SMS au {}|with a text message to {}
 niet van deze persoon|pas de cette personne|not this person's
 Bevestigen: {}|Confirmer : {}|Confirm: {}
 `;
+
+export const KOLOM = { fr: 1, en: 2 };
+
+/** Eén taal: Nederlands|vertaling, zoals public/js/vertaal.js ze leest. */
+export const lijst = (taal) => REGELS.trim().split('\n').map((r) => r.split('|')).map((d) => `${d[0]}|${d[KOLOM[taal]]}`).join('\n');

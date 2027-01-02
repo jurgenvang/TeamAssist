@@ -16,7 +16,7 @@ import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { dagTekst } from '../lib/klok.js';
 import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, stempel, SLEUTEL } from '../lib/ics.js';
 import { agendaVan } from './agenda.js';
-import { vertaalBericht } from '../../public/js/vertaal.js';
+import { vertaalBericht } from '../lib/vertalen.js';
 import { afspraakTekst } from '../../public/js/afspraak.js';
 
 const PAD = '/api/kalender/alles/';

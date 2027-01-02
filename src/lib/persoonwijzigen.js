@@ -6,7 +6,7 @@
 // op één plaats — twee kopieën van deze logica zouden vroeg of laat
 // uiteenlopen.
 
-import { geldigeTaal } from '../../public/js/vertaal.js';
+import { geldigeTaal } from './vertalen.js';
 import { maakGelijk } from '../../public/js/contact.js';
 
 // Wat aangepast mag worden, en welke bron-vlag daarbij hoort. Velden die de

@@ -31,7 +31,6 @@ import { koppelBlijven, toonBlijf } from './blijven.js';
 import { keuzeHtml, maandHtml, maandPlus, maandagVan, plus, weekHtml, WEERGAVEN } from './agenda-weergave.js';
 import { koppelBussen, volgBussen } from './bus.js';
 import { schakelVervoer, vervoerKnop } from './vervoer.js';
-import { openWijzigen } from './training-wijzigen.js';
 import { REDENEN, MAX_SAMEN, redenKeuzes, wieTekst, personenIn, filterHtml, vanSoort, soortenIn, wachtendHtml, samenTekst, zonderPloegTekst, metTaken, perActiviteit } from './gezin.js';
 import { bevestig, vraagTekst, zeg } from '../vraag.js';
 
@@ -619,10 +618,12 @@ export function koppelAgenda(opties = {}) {
       if (!staat.alles.delete(sleutel)) staat.alles.add(sleutel);
       teken();
     } else if (d.trainingWijzigen) {
-      openWijzigen(knop.closest('article').querySelector('[data-wijzigvak]'), teWijzigen(staat.gegevens, Number(d.trainingWijzigen)), {
+      // Enkel een coach heeft dit nodig, dus pas bij de tik (S125, 0.109.0).
+      const vak = knop.closest('article').querySelector('[data-wijzigvak]');
+      import('./training-wijzigen.js').then(({ openWijzigen }) => openWijzigen(vak, teWijzigen(staat.gegevens, Number(d.trainingWijzigen)), {
         zalen: staat.gegevens.zalen ?? [],
         klaar: async (tekst) => { await laadAgenda(); meldKort(tekst); },
-      });
+      }), () => zeg('Dit scherm kon niet laden. Kijk je verbinding na en tik er opnieuw op.'));
     } else if (knop.dataset.naarAanwezigheid) {
       naarAanwezigheid({ team: knop.dataset.team, soort: knop.dataset.naarAanwezigheid, id: Number(knop.dataset.id) });
     } else if (knop.dataset.schrijfIn || knop.dataset.schrijfUit) {

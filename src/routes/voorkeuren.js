@@ -8,7 +8,7 @@
 // request body.
 
 import { json, fout } from '../lib/http.js';
-import { TALEN, geldigeTaal } from '../../public/js/vertaal.js';
+import { TALEN, geldigeTaal } from '../lib/vertalen.js';
 import { keurVerborgenGoed, leesVerborgen } from '../lib/tabbladen.js';
 
 const GELDIGE_MODUS = ['systeem', 'licht', 'donker'];

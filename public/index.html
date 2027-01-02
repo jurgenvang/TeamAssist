@@ -6,8 +6,14 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.108.0">
+<meta name="versie" content="0.109.0">
 <link rel="stylesheet" href="/stijl.css">
+<!-- Tegelijk met de modules, en niet pas erna (S125, 0.109.0; metVooraf in js/api.js). Wie niet aangemeld is, krijgt hier een 401. -->
+<link rel="preload" as="fetch" crossorigin href="/api/config">
+<link rel="preload" as="fetch" crossorigin href="/api/branding">
+<link rel="preload" as="fetch" crossorigin href="/api/mij?vooraf">
+<link rel="preload" as="fetch" crossorigin href="/api/mij/agenda?vooraf">
+<script type="module" async src="/js/vroeg.js"></script>
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
 <link rel="modulepreload" href="/js/api.js">
@@ -17,14 +23,10 @@
 <link rel="modulepreload" href="/js/terug.js">
 <link rel="modulepreload" href="/js/taal.js">
 <link rel="modulepreload" href="/js/afdruk.js">
+<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/schermen/offline.js">
 <link rel="modulepreload" href="/js/schermen/rondleiding.js">
-<link rel="modulepreload" href="/js/schermen/lidkaart.js">
-<link rel="modulepreload" href="/js/schermen/lidgeld.js">
-<link rel="modulepreload" href="/js/schermen/mijn-gegevens.js">
-<link rel="modulepreload" href="/js/schermen/documenten.js">
 <link rel="modulepreload" href="/js/handleiding-delen.js">
-<link rel="modulepreload" href="/js/schermen/melden.js">
 <link rel="modulepreload" href="/js/schermen/meelezen.js">
 <link rel="modulepreload" href="/js/schermen/voorkeuren.js">
 <link rel="modulepreload" href="/js/schermen/mijn-ploegen.js">
@@ -38,36 +40,25 @@
 <link rel="modulepreload" href="/js/schermen/meldingen.js">
 <link rel="modulepreload" href="/js/schil.js">
 <link rel="modulepreload" href="/js/schermen/aanduidingen.js">
-<link rel="modulepreload" href="/js/schermen/mijn-vergoeding.js">
 <link rel="modulepreload" href="/js/schermen/agendalink.js">
 <link rel="modulepreload" href="/js/schermen/aanmelden.js">
 <link rel="modulepreload" href="/js/schermen/officials-voorkeuren.js">
 <link rel="modulepreload" href="/js/offline.js">
 <link rel="modulepreload" href="/js/teller.js">
 <link rel="modulepreload" href="/js/traag.js">
-<link rel="modulepreload" href="/js/officials-hulp.js">
-<link rel="modulepreload" href="/js/qr.js">
-<link rel="modulepreload" href="/js/bestand.js">
-<link rel="modulepreload" href="/js/schermen/toestemming.js">
-<link rel="modulepreload" href="/js/schermen/bondaccount.js">
-<link rel="modulepreload" href="/js/schermen/toestellen.js">
-<link rel="modulepreload" href="/js/contactvelden.js">
-<link rel="modulepreload" href="/js/clubs.js">
-<link rel="modulepreload" href="/js/contact.js">
-<link rel="modulepreload" href="/js/kaart.js">
 <link rel="modulepreload" href="/js/schermen/heenenterug.js">
 <link rel="modulepreload" href="/js/schermen/sleutels.js">
+<link rel="modulepreload" href="/js/contact.js">
+<link rel="modulepreload" href="/js/kaart.js">
+<link rel="modulepreload" href="/js/officials-hulp.js">
 <link rel="modulepreload" href="/js/iconen.js">
 <link rel="modulepreload" href="/js/schermen/afwezig.js">
 <link rel="modulepreload" href="/js/schermen/blijven.js">
 <link rel="modulepreload" href="/js/schermen/agenda-weergave.js">
 <link rel="modulepreload" href="/js/schermen/bus.js">
 <link rel="modulepreload" href="/js/schermen/vervoer.js">
-<link rel="modulepreload" href="/js/schermen/training-wijzigen.js">
 <link rel="modulepreload" href="/js/schermen/gezin.js">
-<link rel="modulepreload" href="/js/vraag.js">
 <link rel="modulepreload" href="/js/schermen/meekijken.js">
-<link rel="modulepreload" href="/js/schermen/vergoeding-coaches.js">
 <link rel="modulepreload" href="/js/passkey.js">
 <link rel="modulepreload" href="/js/afspraak.js">
 <!-- modules:einde -->

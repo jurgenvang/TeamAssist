@@ -9,7 +9,7 @@
 
 import { json, fout, leesJson } from '../../lib/http.js';
 import { DOELGROEPEN, inDoelgroep, ontvangers } from '../../lib/doelgroep.js';
-import { vertaal } from '../../../public/js/vertaal.js';
+import { vertaal } from '../../lib/vertalen.js';
 import { pushNaarToestellen, verwittigVelen } from '../../lib/verwittigen.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { korteRegel } from '../berichten.js';

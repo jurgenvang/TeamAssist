@@ -42,7 +42,7 @@ Antwoord in het Nederlands.
 - **Wijzig je de vorm van een API-respons**, zoek dan in `public/js/` en
   `test/` naar de oude veldnamen.
 - **Wijzig je iets in `public/`**: `node tools/genereer-preload.mjs`, en open de app één keer in het nazicht. Een nieuwe tekst voor leden
-  krijgt een vertaling (`public/js/talen.js`), een gewijzigde knop of uitleg ook de handleiding.
+  krijgt een vertaling (`src/lib/talen.js`), een gewijzigde knop of uitleg ook de handleiding.
 - **Schrijf commentaar dat het waarom uitlegt**, niet het wat. Nederlands.
 - **Getoetst tegen echte gegevens waar het kan.** Een backup van de Worker
   (Beheer → Configuratie → Backup) mag in het gesprek gebruikt worden, maar

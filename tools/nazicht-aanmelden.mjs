@@ -165,7 +165,8 @@ export async function aanmelden({ b, opties, uit, mis }) {
   await tab.addInitScript(() => {
     if (!sessionStorage.getItem('hangt')) return;
     const echt = window.fetch; const al = new Set();
-    window.fetch = (p, o) => { if (String(p).startsWith('/api/') && !al.has(p)) { al.add(p); return new Promise(() => {}); } return echt(p, o); };
+    // Het eerste verzoek komt uit index.html, onder een eigen adres (0.109.0): het tweede moet wel lukken.
+    window.fetch = (p, o) => { const k = String(p).replace('?vooraf', ''); if (k.startsWith('/api/') && !al.has(k)) { al.add(k); return new Promise(() => {}); } return echt(p, o); };
   });
   await tab.evaluate(() => sessionStorage.setItem('hangt', '1')); const van = Date.now(); await tab.goto(adres);
   await tab.waitForFunction(() => !document.getElementById('app').hidden, null, { timeout: 7000, polling: 100 }).catch(() => mis('hangende verzoeken: de app blijft laden'));

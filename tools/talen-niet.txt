@@ -1,6 +1,7 @@
 # Teksten die in het Nederlands blijven (C11): code, beheer en techniek. Eén per regel.
-# Zie test/talen.test.mjs. Ziet een lid, ouder, coach of official de tekst? Vertaal ze dan in public/js/talen.js.
+# Zie test/talen.test.mjs. Ziet een lid, ouder, coach of official de tekst? Vertaal ze dan in src/lib/talen.js.
 &times;
+?vooraf
 'ADMIN'
 'COACH', 'COORD'
 'FINADM'

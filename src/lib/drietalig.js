@@ -4,7 +4,7 @@
 // aanmeldcode, de vraag om te bevestigen en elke sms vertrekken dan in het Nederlands, het Frans en
 // het Engels. Zodra de taal gekend is (taal.js), is het er weer één.
 
-import { TALEN, vertaal, vertaalBericht } from '../../public/js/vertaal.js';
+import { TALEN, vertaal, vertaalBericht } from './vertalen.js';
 
 /** Waar elke taal begint. Het eerste deel heeft geen kop: daar staat waar de andere staan. */
 const KOP = { fr: '— Français —', en: '— English —' };
