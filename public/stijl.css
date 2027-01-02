@@ -366,14 +366,14 @@
     background: var(--achtergrond);
     color: var(--inkt);
   }
-  input[type=email] {
+  input[type=email], #smsnummer {
     flex: 1 1 16rem;
     padding: .55rem .7rem;
     border: 1px solid var(--lijn);
     border-radius: var(--radius);
     font: inherit;
   }
-  input[type=email]:focus-visible, button:focus-visible {
+  input[type=email]:focus-visible, #smsnummer:focus-visible, button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -1475,7 +1475,7 @@ main a { color: var(--inkt); }
 /* Bezig is niet hetzelfde als uit: de tekst moet leesbaar blijven. */
 #aanmelden button[aria-busy="true"] { opacity: .8; cursor: progress; }
 #codeform + .klein { margin-top: .6rem; }
-.aanmeldacties { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; margin: .4rem 0 0; }
+.aanmeldacties { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .4rem 0 0; }
 .aanmeldacties .alslink { min-height: 44px; }
 /* De taal kiezen op het aanmeldscherm (C11, 0.88.0) */
 .taalkeuze { display: flex; gap: 1rem; margin-top: 1.5rem; }

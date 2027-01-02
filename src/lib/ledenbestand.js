@@ -13,7 +13,7 @@
 //  - rollen staan er niet in: een bestand mag niemand beheerder maken.
 
 import { normaliseerNaam } from './naam.js';
-import { ENIGE_BEHEERDER, klaarmaken } from './persoonwijzigen.js';
+import { ENIGE_BEHEERDER, GEWEIGERD, klaarmaken } from './persoonwijzigen.js';
 
 export const KOLOMMEN = [
   'id', 'lidnummer', 'naam_bond', 'voornaam', 'achternaam', 'geboortedatum', 'email', 'email_ouder',
@@ -117,6 +117,8 @@ export function maakLedenplan(rijen, nu, { vandaag, nieuwId }) {
   const opLidnr = groepeer((p) => zonderNullen(p.lid_nr));
   const opNaam = groepeer((p) => normaliseerNaam(naamVan(p)));
 
+  // Wat iemand zelf weigerde (0.108.0), zet een bestand niet stil terug.
+  const geweigerd = new Set((nu.geweigerd ?? []).map((g) => `${g.persoon_id}|${g.waarde}`));
   const gezien = new Map(); // persoon → regel
   const adressen = new Map(); // adres in dit bestand → id
   const nieuweNamen = new Map();
@@ -182,6 +184,7 @@ export function maakLedenplan(rijen, nu, { vandaag, nieuwId }) {
       if (bezet && bezet.id !== persoon?.id) fouten.push(`dat e-mailadres staat al bij ${naamVan(bezet) || 'iemand anders'}`);
       else if (adressen.has(velden.email)) fouten.push('dat e-mailadres staat twee keer in het bestand');
     }
+    if (nieuwAdres && velden.email && persoon && geweigerd.has(`${persoon.id}|${velden.email}`)) fouten.push(GEWEIGERD);
     if (nieuwAdres && persoon?.email && persoon.id === nu.enigeBeheerder) fouten.push(ENIGE_BEHEERDER);
     if (fouten.length) return sla(regel, naam, [...new Set(fouten)].join('; '));
 
@@ -225,6 +228,7 @@ function koppelen(plan, verder, nu, { opEmail, opId, adressen, nieuwId, sla }) {
       let ouderId = adressen.get(email) ?? bestaand?.id;
       if (ouderId && gekoppeld.has(`${ouderId}|${id}`)) continue;
       if (!ouderId && (!/^[^@\s]+@[^@\s]+$/.test(email) || email.length > 100)) { sla(regel, naam, `ouder '${email}' is geen e-mailadres`); continue; }
+      if (!ouderId && (nu.geweigerd ?? []).some((g) => g.waarde === email)) { sla(regel, naam, `ouder ${email}: ${GEWEIGERD}`); continue; }
       if (ouderId === id) { sla(regel, naam, 'iemand is niet zijn eigen ouder'); continue; }
       const ouder = opId.get(ouderId);
       if (ouder && (!ouder.actief || ouder.is_testpersoon)) { sla(regel, naam, `ouder ${email} staat op te verwijderen`); continue; }

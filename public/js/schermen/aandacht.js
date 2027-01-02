@@ -18,6 +18,7 @@ export const PUNTEN = {
   oudervragen: { tekst: (n) => aantal(n, 'ouder om goed te keuren', 'ouders om goed te keuren'), tab: 'personen', deel: 'oudervragen' },
   aanmeldingen: { tekst: (n) => aantal(n, 'persoon raakt niet binnen', 'personen raken niet binnen'), tab: 'personen', deel: 'aanmeldingen' },
   mails: { tekst: (n) => aantal(n, 'persoon krijgt geen mails: het adres werd geweigerd', 'personen krijgen geen mails: hun adres werd geweigerd'), tab: 'personen', deel: 'bereik' },
+  verkeerdadres: { tekst: (n) => aantal(n, 'e-mailadres is niet van de persoon bij wie het staat', 'e-mailadressen zijn niet van de persoon bij wie ze staan'), tab: 'personen' },
   officials: { tekst: (n) => aantal(n, 'probleem gemeld door een official', 'problemen gemeld door officials'), tab: 'cluboverzicht' },
   botsingen: { tekst: (n) => aantal(n, 'training botst met een thuiswedstrijd', 'trainingen botsen met een thuiswedstrijd'), tab: 'zaalbeheer' },
   appmeldingen: { tekst: (n) => aantal(n, 'nieuwe melding over de app', 'nieuwe meldingen over de app'), tab: 'techniek', deel: 'appmeldingenblok' },

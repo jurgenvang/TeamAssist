@@ -31,8 +31,9 @@
 //               in `berichten`; bij een mislukking enkel in het logboek.
 
 import { mailAfzender } from './club.js';
-import { mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
-import { mailHtml } from './mailhtml.js';
+import { alsTijd, mailOfWacht, mailsOfWacht, DRINGEND } from './maildienst.js';
+import { WIJZER, onderwerpDrie, stukkenDrie, tekstDrie } from './drietalig.js';
+import { mailHtml, mailHtmlTalen } from './mailhtml.js';
 import { stuurPush } from './push.js';
 import { brusselTijd } from './klok.js';
 import { logBegrensd, logSchrijf, logSchrijfAlle } from './logboek.js';
@@ -432,6 +433,7 @@ async function testmail({ db, env }, persoon_id, modus) {
  *   functie die ze per ontvanger maakt (de welkomstmail, 0.53.0). Bij omleiden
  *   vertrekt dan de tekst van de eerste ontvanger, als voorbeeld.
  * @param {string} [bericht.geldigTot]  zie verwittig()
+ * Een ontvanger met `drietalig` krijgt de mail in drie talen: zijn taal is nog niet gekend (0.108.0).
  * @returns {{verstuurd, uitgesteld, mislukt, zonderMail, omgeleid?, reden?}}
  */
 export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort = null, kort = null, geldigTot = null, vrij = '' }) {
@@ -469,9 +471,10 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
       });
       return { ...uitkomst, reden: 'geen omleidadres' };
     }
-    const tekst = `[Omgeleid: bedoeld voor ${metMail.length} ontvanger(s)]\n\n${tekstVoor(metMail[0])}`;
+    const drie = metMail[0].drietalig;
+    const tekst = `[Omgeleid: bedoeld voor ${metMail.length} ontvanger(s)]\n\n${drie ? tekstDrie(tekstVoor(metMail[0]), vrij) : tekstVoor(metMail[0])}`;
     try {
-      await mailOfWacht({ db, env }, { van, naar: omleidadres, onderwerp, tekst }, { geldigTot });
+      await mailOfWacht({ db, env }, { van, naar: omleidadres, onderwerp: drie ? onderwerpDrie(onderwerp, vrij) : onderwerp, tekst }, { geldigTot });
     } catch (e) {
       await logSchrijf(db, {
         soort: 'fout',
@@ -493,6 +496,7 @@ export async function verwittigVelen(ctx, ontvangers, { onderwerp, inhoud, soort
   for (let i = 0; i < metMail.length; i += 100) {
     const groep = metMail.slice(i, i + 100).map((o) => {
       const bron = tekstVoor(o);
+      if (o.drietalig) return { id: o.id, email: o.email, bron, onderwerp: onderwerpDrie(onderwerp, vrij), tekst: tekstDrie(bron, vrij) };
       return { id: o.id, email: o.email, bron, onderwerp: vertaalBericht(onderwerp, talen.get(o.id), vrij), tekst: vertaalBericht(bron, talen.get(o.id), vrij) };
     });
     const uit = await mailsOfWacht({ db, env }, groep, { van, onderwerp, geldigTot });
@@ -546,15 +550,16 @@ const MAX_ZOEKEN = 16;
  * ploeg), dan is dat één mail.
  *
  * @param {Array<{persoon_id, onderwerp, inhoud, kort?, mailInhoud?, geldigTot?, activiteit?, antwoordAan?}>} berichten
- *   hoogstens één per persoon. De velden: zie verwittig().
+ *   hoogstens één per persoon. De velden: zie verwittig(). `enkelZelf`: geen kopie naar de ouders.
+ *   `drietalig`: de mail in drie talen (drietalig.js).
  * @param {string} [opties.afzender]  krijgt zelf geen mail, maar wel het bericht in
  *   Mijn berichten: zo kan hij nalezen wat hij stuurde. Hij ziet op zijn scherm wie
  *   niets kreeg; zonder afzender komt dat in het logboek.
  * @param {boolean} [opties.ookVertrokken]  ook wie niet meer actief is: wie stopt met
  *   fluiten, krijgt zijn laatste vergoeding nog te zien.
- * @returns {{verstuurd, uitgesteld, niet, namen, omgeleid?, reden}}  in personen, niet in mails
+ * @returns {{verstuurd, uitgesteld, niet, namen, ids, omgeleid?, reden}}  in personen, niet in mails; met `metIds` ook `ids`: wie het kreeg
  */
-export async function verwittigBundel(ctx, berichten, { soort = null, dringend = DRINGEND.includes(soort), afzender = null, ookVertrokken = false } = {}) {
+export async function verwittigBundel(ctx, berichten, { soort = null, dringend = DRINGEND.includes(soort), afzender = null, ookVertrokken = false, metIds = false } = {}) {
   const { db, env } = ctx;
   if (env?.ALS_PERSOON) {
     // Aangemeld als iemand anders: verwittig() houdt alles tegen, behalve naar hem.
@@ -594,7 +599,8 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
       .bind(JSON.stringify([...kinderen.keys()]), afzender)
       .all()
   ).results ?? [];
-  for (const o of ouders) voegToe(o, kinderen.get(o.kind_id), false);
+  // Een eerste bericht (0.108.0) gaat enkel naar de persoon zelf, en in drie talen zolang we de zijne niet kennen.
+  for (const o of ouders) if (!van.get(o.kind_id).enkelZelf) voegToe(o, kinderen.get(o.kind_id), false);
 
   const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
   if (modus !== 'normaal') return bundelProef(ctx, modus, [...stukken.values()], personen.length);
@@ -616,7 +622,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
     const wie = (f) => m.voor.map(f).join(' en ');
     const roep = zelf ? '' : wie((p) => p.voornaam || naam(p));
     const kop = zelf ? '' : `Dit bericht is voor ${wie(naam)}.\n\n`;
-    const onderwerp = vertaalBericht(zelf ? b.onderwerp : `Voor ${roep}: ${b.onderwerp}`, o.taal, b.vrij);
+    const onderwerp = b.drietalig ? onderwerpDrie(b.onderwerp, b.vrij) : vertaalBericht(zelf ? b.onderwerp : `Voor ${roep}: ${b.onderwerp}`, o.taal, b.vrij);
     let push = 0;
     if (['push', 'beide'].includes(o.kanaal_voorkeur) && meldingen < MAX_PUSH) {
       const uit = await pushNaarToestellen(ctx, o.id, {
@@ -631,7 +637,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
       logs.push({ soort: 'beheer', wat: 'bericht via mail, terwijl de voorkeur push is', details: `${o.id}: ${b.onderwerp}` });
     }
     const tekst = kop + (b.mailInhoud ? await b.mailInhoud(o, { test: false }) : b.inhoud);
-    mails.push({ id: o.id, email: o.email, onderwerp, tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null, voor: m.voor });
+    mails.push({ id: o.id, email: o.email, onderwerp, tekst: b.drietalig ? tekstDrie(tekst, b.vrij) : vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null, voor: m.voor });
   }
 
   const afzenderAdres = await mailAfzender(db);
@@ -683,7 +689,7 @@ export async function verwittigBundel(ctx, berichten, { soort = null, dringend =
   }
   if (logs.length) await logSchrijfAlle(db, logs);
   return {
-    verstuurd: bereikt.size, uitgesteld: later.size, niet: nietBereikt.length, namen: nietBereikt.map(naam),
+    verstuurd: bereikt.size, ...(metIds ? { ids: [...bereikt.keys()] } : {}), uitgesteld: later.size, niet: nietBereikt.length, namen: nietBereikt.map(naam),
     reden: nietBereikt.length ? reden ?? 'geen e-mailadres' : null,
   };
 }
@@ -721,7 +727,7 @@ async function bundelProef({ db, env }, modus, stukken, aantal) {
   for (const { o, b, n } of teksten) {
     // Een link die op het testadres getikt wordt, mag niets bewaren.
     const tekst = `[Omgeleid: bedoeld voor ${n} ontvanger(s)]\n\n${b.mailInhoud ? await b.mailInhoud(o, { test: true }) : b.inhoud}`;
-    mails.push({ id: null, email: omleidadres, onderwerp: vertaalBericht(b.onderwerp, o.taal, b.vrij), tekst: vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null });
+    mails.push({ id: null, email: omleidadres, onderwerp: b.drietalig ? onderwerpDrie(b.onderwerp, b.vrij) : vertaalBericht(b.onderwerp, o.taal, b.vrij), tekst: b.drietalig ? tekstDrie(tekst, b.vrij) : vertaalBericht(tekst, o.taal, b.vrij), html: b.mailInhoud ? mailHtml(tekst, o.taal) : null, geldigTot: b.geldigTot ?? null, antwoordAan: b.antwoordAan ?? null });
   }
   const van = await mailAfzender(db);
   for (let i = 0; i < mails.length; i += 100) {
@@ -819,16 +825,99 @@ export async function meldOudAdres(ctx, { oud, nieuw, taal }) {
  *
  * De code staat vooraan in het onderwerp, dan is ze te lezen zonder de mail te openen. Ze komt
  * nooit in `berichten` of in het logboek. Gooit als de mail niet vertrekt.
+ *
+ * `drietalig`: zijn taal is nog niet gekend (0.108.0). De code staat dan één keer bovenaan, met de
+ * uitleg eronder in elke taal.
  */
-export async function verstuurCode({ db, env }, { naar, taal, code, link }) {
+export async function verstuurCode({ db, env }, { naar, taal, code, link, drietalig = false }) {
+  const slot = ['', 'Ze werkt een half uur, en één keer.', '', 'Vroeg je dit niet zelf? Dan hoef je niets te doen. Geef de code aan niemand door, ook niet aan iemand van de club.'];
+  if (drietalig) {
+    const uitleg = ['Dit is je code voor TeamAssist.', 'Typ ze in de app of op de pagina waar je ze vroeg. Of tik hier:', `Aanmelden: ${link}`, ...slot].join('\n');
+    await mailOfWacht({ db, env }, {
+      van: await mailAfzender(db), naar, onderwerp: `${code} · code TeamAssist`, tekst: `${code}\n\n${tekstDrie(uitleg)}`, html: mailHtmlTalen(stukkenDrie(uitleg), `${code}\n${WIJZER}`),
+    }, { altijd: true });
+    return;
+  }
   const regels = link
     ? ['Dit is je code om je aan te melden bij TeamAssist:', '', code, '', 'Typ ze in de app of op de pagina waar je ze vroeg. Of tik hier:', `Aanmelden: ${link}`]
     : ['Met deze code bevestig je je nieuwe e-mailadres bij TeamAssist:', '', code];
-  regels.push('', 'Ze werkt een half uur, en één keer.', '', 'Vroeg je dit niet zelf? Dan hoef je niets te doen. Geef de code aan niemand door, ook niet aan iemand van de club.');
+  regels.push(...slot);
   const tekst = regels.join('\n');
   await mailOfWacht(
     { db, env },
     { van: await mailAfzender(db), naar, onderwerp: `${code} ${vertaal('is je code voor TeamAssist', taal)}`, tekst: vertaalBericht(tekst, taal), html: mailHtml(tekst, taal ?? 'nl') },
     { altijd: true }
   );
+}
+
+export const VRAAG_ADRES = 'Is dit e-mailadres van jou?';
+
+/** De tekst van de vraag. Enkel de voornaam en de club: misschien leest een ander dit. */
+export const vraagAdresTekst = ({ voornaam, club, link }) => [
+  `Hallo ${voornaam || 'daar'},`, '', `${club || 'De club'} vraagt of dit e-mailadres van jou is.`, '', `Bevestigen: ${link}`, '',
+  'Kreeg je deze mail per vergissing? Ook dat kan je daar zeggen. De link werkt zeven dagen, en één keer.', '', 'Doe je niets, dan verandert er niets.',
+].join('\n');
+
+export const VRAAG_NUMMER = 'Klopt je gsm-nummer nog?';
+export const vraagNummerTekst = ({ club, gsm, app }) => [
+  `${club || 'De club'} vraagt of ${gsm} je gsm-nummer is.`, '',
+  'Open in de app Mijn gegevens en tik bij je nummer op Bevestigen. Je krijgt dan een sms met een code. Klopt het nummer niet, verbeter het dan eerst.', '',
+  'Doe je niets, dan verandert er niets.', '', `Naar de app: ${app}`,
+].join('\n');
+
+/**
+ * Vraagt mensen of hun e-mailadres klopt (S104, 0.108.0). Enkel naar dat adres zelf: geen kopie
+ * naar een ouder, geen melding op een toestel, en niets in Mijn berichten. Wie de link heeft, kan
+ * ermee antwoorden, dus hij staat nergens anders.
+ *
+ * @param {Array<{id, email, taal, drietalig, link, voornaam}>} mensen
+ * @param {string} proef  de link voor het testadres: die toont de pagina en bewaart niets
+ * @returns {{verstuurd, uitgesteld, niet: string[], omgeleid?, reden?}}  `niet`: de id's van wie ze niet kreeg
+ */
+export async function vraagAdressen(ctx, mensen, { club, proef, dringend = false }) {
+  const { db, env } = ctx;
+  const allemaal = mensen.map((m) => m.id);
+  const niets = (reden) => ({ verstuurd: 0, uitgesteld: 0, niet: allemaal, reden });
+  if (!mensen.length) return niets(null);
+  if (env?.ALS_PERSOON) {
+    await logTegengehouden(db, `${mensen.length} ontvangers`, VRAAG_ADRES);
+    return niets(REDEN_ALS);
+  }
+  const modus = (await instelling(db, 'bericht_modus')) || 'omleiden';
+  if (modus === 'uit') {
+    await logSchrijf(db, { soort: 'beheer', wat: 'bericht niet verstuurd (modus uit)', details: `${mensen.length} ontvangers: ${VRAAG_ADRES}` });
+    return niets('modus uit');
+  }
+  const maak = (m, link, naar, kop = '') => {
+    const bron = vraagAdresTekst({ voornaam: m.voornaam, club, link });
+    const samen = { id: kop ? null : m.id, email: naar };
+    return m.drietalig
+      ? { ...samen, onderwerp: onderwerpDrie(VRAAG_ADRES), tekst: kop + tekstDrie(bron), html: mailHtmlTalen(stukkenDrie(bron), `${kop}${WIJZER}`) }
+      : { ...samen, onderwerp: vertaalBericht(VRAAG_ADRES, m.taal), tekst: kop + vertaalBericht(bron, m.taal), html: mailHtml(kop + bron, m.taal) };
+  };
+  const van = await mailAfzender(db);
+  // Zolang de link geldt, heeft een mail die moet wachten nog zin; een dag speling om te antwoorden.
+  const opties = { van, onderwerp: VRAAG_ADRES, dringend, geldigTot: alsTijd(new Date(Date.now() + 6 * 86400000)) };
+
+  if (modus === 'omleiden') {
+    const omleidadres = await instelling(db, 'bericht_omleidadres');
+    if (!omleidadres) return niets('geen omleidadres');
+    const uit = await mailsOfWacht({ db, env }, [maak(mensen[0], proef, omleidadres, `[Omgeleid: bedoeld voor ${mensen.length} ontvanger(s)]\n\n`)], opties);
+    if (uit.mislukt) await logSchrijf(db, { soort: 'fout', wat: 'bericht versturen mislukt', details: `${omleidadres}: ${VRAAG_ADRES} — ${uit.mislukt.message}`, afgehandeld: 0 });
+    return uit.mislukt ? niets('versturen mislukt') : { ...niets(null), omgeleid: true };
+  }
+
+  const uitkomst = { verstuurd: 0, uitgesteld: 0, niet: [], reden: null };
+  for (let i = 0; i < mensen.length; i += 100) {
+    const groep = mensen.slice(i, i + 100).map((m) => maak(m, m.link, m.email));
+    const uit = await mailsOfWacht({ db, env }, groep, opties);
+    uitkomst.verstuurd += uit.verstuurd;
+    uitkomst.uitgesteld += uit.uitgesteld;
+    const mis = [...(uit.mislukt ? uit.geprobeerd.map((o) => ({ o, fout: uit.mislukt })) : []), ...(uit.geweigerd ?? [])];
+    if (!mis.length) continue;
+    uitkomst.reden = 'versturen mislukt';
+    uitkomst.niet.push(...mis.map(({ o }) => o.id));
+    await logSchrijfAlle(db, mis.slice(0, 20).map(({ o, fout: e }) => ({ soort: 'fout', wat: 'bericht versturen mislukt', details: `${o.email}: ${VRAAG_ADRES} — ${e.message}`, afgehandeld: 0 })));
+  }
+  return uitkomst;
 }

@@ -7,7 +7,7 @@
 // al vastligt (zie de backlog), geen actie die telkens bevestigd moet worden.
 
 import { instellingLezen } from '../routes/admin/instellingen.js';
-import { sluitSessies } from './sessies.js';
+import { HOORT_BIJ, sluitSessies } from './sessies.js';
 import { grensVorigSeizoen, OPKUIS_STANDAARD } from './seizoensgrens.js';
 import { brusselDatum } from './klok.js';
 
@@ -129,10 +129,11 @@ export async function kuisWachtrijOp(db) {
  */
 export async function kuisSessiesOp(db) {
   const a = await db.prepare(`DELETE FROM aanmeldcodes WHERE geldig_tot < datetime('now')`).run();
+  await db.prepare(`DELETE FROM gsmcodes WHERE geldig_tot < datetime('now')`).run();
   const b = await sluitSessies(db, `geldig_tot < datetime('now')
-    OR (persoon_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = sessies.persoon_id AND p.actief = 1 AND lower(p.email) = sessies.email))`);
+    OR (persoon_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = sessies.persoon_id AND p.actief = 1 AND ${HOORT_BIJ('sessies.email')}))`);
   // Een sleutel voor Face ID of een vingerafdruk (0.98.0) geldt enkel met het adres waarmee ze gemaakt werd.
-  const c = await db.prepare(`DELETE FROM passkeys WHERE NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = passkeys.persoon_id AND p.actief = 1 AND lower(p.email) = passkeys.email)`).run();
+  const c = await db.prepare(`DELETE FROM passkeys WHERE NOT EXISTS (SELECT 1 FROM personen p WHERE p.id = passkeys.persoon_id AND p.actief = 1 AND ${HOORT_BIJ('passkeys.email')})`).run();
   await db.prepare(`DELETE FROM passkey_uitdagingen WHERE geldig_tot < datetime('now')`).run();
   return (a.meta?.changes ?? 0) + b + (c.meta?.changes ?? 0);
 }
@@ -195,6 +196,10 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM accounts WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM sessies WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM aanmeldcodes WHERE persoon_id = ? OR email = (SELECT email FROM personen WHERE id = ?)`).bind(id, id).run();
+    // Sinds 0.108.0: codes per sms, en wat er over zijn adres en nummer bevestigd is.
+    await db.prepare(`DELETE FROM gsmcodes WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM contactbewijzen WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`UPDATE contactbewijzen SET gevraagd_door = NULL WHERE gevraagd_door = ?`).bind(id).run();
     await db.prepare(`DELETE FROM team_spelers WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM rollen WHERE persoon_id = ?`).bind(id).run();
     // Sinds 0.32.0: een openstaande vraag om toestemming, als kind of als ouder.

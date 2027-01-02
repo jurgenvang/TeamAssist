@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.107.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.108.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -33,6 +33,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_gezinsritten_kind'),
   ('index', 'idx_gezinsritten_ouder'),
   ('index', 'idx_gezinsstandaard_ouder'),
+  ('index', 'idx_gsmcodes_poging'),
   ('index', 'idx_indeling_spelers_ploeg'),
   ('index', 'idx_lidgeld_betalingen_lid'),
   ('index', 'idx_logboek_open'),
@@ -96,11 +97,13 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'coach_tarieven'),
   ('table', 'coach_vast'),
   ('table', 'coach_vergoeding_regels'),
+  ('table', 'contactbewijzen'),
   ('table', 'gewiste_personen'),
   ('table', 'gezinsbussen'),
   ('table', 'gezinsgewoonten'),
   ('table', 'gezinsritten'),
   ('table', 'gezinsstandaard'),
+  ('table', 'gsmcodes'),
   ('table', 'indeling_ploegen'),
   ('table', 'indeling_spelers'),
   ('table', 'instellingen'),
@@ -321,6 +324,15 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('coach_vergoeding_regels', 'functie'),
   ('coach_vergoeding_regels', 'diploma'),
   ('coach_vergoeding_regels', 'bedrag_cent'),
+  ('contactbewijzen', 'persoon_id'),
+  ('contactbewijzen', 'soort'),
+  ('contactbewijzen', 'waarde'),
+  ('contactbewijzen', 'stand'),
+  ('contactbewijzen', 'gevraagd_op'),
+  ('contactbewijzen', 'gevraagd_door'),
+  ('contactbewijzen', 'beantwoord_op'),
+  ('contactbewijzen', 'link_hash'),
+  ('contactbewijzen', 'geldig_tot'),
   ('gewiste_personen', 'id'),
   ('gewiste_personen', 'gewist_op'),
   ('gezinsbussen', 'kind_id'),
@@ -352,6 +364,15 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('gezinsstandaard', 'richting'),
   ('gezinsstandaard', 'hoe'),
   ('gezinsstandaard', 'ouder_id'),
+  ('gsmcodes', 'id'),
+  ('gsmcodes', 'gsm'),
+  ('gsmcodes', 'doel'),
+  ('gsmcodes', 'persoon_id'),
+  ('gsmcodes', 'poging_hash'),
+  ('gsmcodes', 'code_hash'),
+  ('gsmcodes', 'pogingen'),
+  ('gsmcodes', 'gemaakt'),
+  ('gsmcodes', 'geldig_tot'),
   ('indeling_ploegen', 'id'),
   ('indeling_ploegen', 'seizoen'),
   ('indeling_ploegen', 'naam'),
@@ -617,6 +638,7 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('personen', 'foto_op'),
   ('personen', 'foto_door'),
   ('personen', 'vervoer_training'),
+  ('personen', 'taal_gekozen'),
   ('personen', 'rondleiding_op'),
   ('personen', 'diploma'),
   ('ploegberichten', 'id'),
@@ -841,7 +863,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.107.0' AS naam
+       'structuur versie 0.108.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

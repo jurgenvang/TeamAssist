@@ -48,6 +48,7 @@ const MAG_ZONDER = {
   'officials/voorkeuren.js': [1, EEN],
   'officials/vrijgeven-periode.js': [1, AANGEDUID],
   'routes/aanmeldlink.js': [1, 'aanmelden: de testpersoon mag een eigen adres hebben'],
+  'routes/bevestig.js': [1, 'de persoon bij de link uit een mail die nooit naar de testpersoon gaat'],
   'routes/aanwezigheid-opgave.js': [2, ZELF],
   'routes/activiteiten.js': [1, ZELF],
   'routes/clubvragen.js': [3, 'de naam bij wie iets vroeg of antwoordde; de testpersoon kan niets vragen'],

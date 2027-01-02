@@ -25,6 +25,7 @@
 // niet naast het project, zet dan PLAYWRIGHT_MAP op de map met node_modules.
 import { maakLink, antwoordSleutel } from '../src/lib/antwoordlink.js';
 import { aanmelden } from './nazicht-aanmelden.mjs';
+import { afdruk } from '../src/lib/sessies.js';
 import http from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -158,7 +159,7 @@ db._sqlite.exec(`
   UPDATE team_spelers SET rugnummer = '7' WHERE persoon_id = 'max';
   UPDATE personen SET rel_guid = 'NAZ-MAX' WHERE id = 'max';
   INSERT INTO lidgeld_bedragen (seizoen, team_guid, bedrag_cent) SELECT seizoen, guid, 25000 FROM teams WHERE gevolgd = 1;
-  INSERT INTO instellingen (sleutel, waarde) VALUES ('lidgeld_aan', '1'), ('lidgeld_rekening', 'BE68539007547034'), ('lidgeld_begunstigde', 'Basket Voorbeeld vzw');
+  INSERT INTO instellingen (sleutel, waarde) VALUES ('sms_dienst', 'spryng'), ('lidgeld_aan', '1'), ('lidgeld_rekening', 'BE68539007547034'), ('lidgeld_begunstigde', 'Basket Voorbeeld vzw');
   UPDATE personen SET gsm_delen = 'team' WHERE id IN ('petra', 'carl');
   UPDATE personen SET foto_toestemming = 0, foto_op = '2026-09-01 10:00:00', foto_door = 'petra' WHERE id = 'max';
   INSERT INTO ouder_vragen (kind_id, aanvrager_id, voornaam, achternaam, email, gsm) VALUES ('max', 'petra', 'Bert', 'Tweede', 'bert@x.be', '+32 470 11 22 33'), ('lena', 'petra', 'Carl', 'Coach', 'carl@x.be', NULL);
@@ -211,7 +212,7 @@ const ALS = process.env.ALS;
 if (ALS) db._sqlite.prepare('UPDATE personen SET aanmelden_als = 1 WHERE id = ?').run(wie);
 
 // PLATFORM=1: een centrale databank, en een tweede club waar de SQL nog moet lopen.
-const env = { BOND_SLEUTEL: 'A'.repeat(43), DELIJN_SLEUTEL: 'nazicht' };
+const env = { BOND_SLEUTEL: 'A'.repeat(43), DELIJN_SLEUTEL: 'nazicht', SMS_SLEUTEL: 'nazicht' };
 let cookie = '';
 const PCLUBS = ['leuvenbears', 'gent', 'mechelen'].map((code, i) => ({ code, binding: ['DB', 'DB_GENT', 'DB_MECHELEN'][i], adressen: [`${code}.clubassist.org`] }));
 // NACHT=1: een opslagruimte in het geheugen, voor de nachtelijke backup.
@@ -310,6 +311,7 @@ const delijn = ({ pathname, searchParams }) => {
 const nuInBelgie = (plus = 0) => new Date(Date.now() + plus * 60000).toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 16);
 globalThis.fetch = async (url) => {
   if (new URL(url).hostname === 'api.delijn.be') return Response.json(delijn(new URL(url)));
+  if (new URL(url).hostname === 'api.spryng.nl') return Response.json({ data: {} }, { status: 202 });
   if (String(url).includes('RelatiesByOrgGuid')) return new Response(JSON.stringify(BONDSLEDEN));
   const stap = BONDSTAPPEN[new URL(url).pathname.split('/').pop()];
   if (stap) return stap();
@@ -1045,6 +1047,10 @@ for (const t of tabs) {
     console.log(`    lidgeld: ${await p.$$eval('.lidgeldrij', (x) => x.length)} leden, code ${await p.$$eval('#tab-lidgeld svg.qr', (x) => x.length)}`);
   }
   if (t === 'wedstrijdbeheer') await eigenWedstrijden();
+  if (t === 'techniek' && await p.isVisible('#smsblok')) {
+    await p.$eval('#smsblok', (d) => { d.open = true; }); await p.waitForSelector('#smstest:not([hidden])'); await p.click('#smstest'); await p.waitForSelector('#smsmelding:not([hidden])');
+    console.log(`  sms: ${await p.$eval('#smsblok', (x) => x.innerText.replace(/\n+/g, ' | '))}`); await (await p.$('#smsblok')).screenshot({ path: join(UIT, 'smsblok.png') });
+  }
   if (t === 'techniek') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); }
   if (t === 'berichtenbeheer') { if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
   if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
@@ -1089,6 +1095,12 @@ if (tabs.includes('personen')) {
     console.log(`  personen ${waarde}: ${await tekst('#zoekmelding')} ${await tekst('#zoeklijf')}`);
     if (waarde === 'COACH') await foto('personen-filter');
     await p.selectOption(`#${id}`, '');
+  }
+  // Vragen om te bevestigen (S104, 0.108.0): eerst wie het krijgt.
+  for (const waarde of ['mailopen', 'gsmopen']) {
+    await p.selectOption('#filtermist', waarde); await p.waitForSelector('#bevestigvragen:not([hidden])'); await p.click('#bevestigbekijk'); await p.waitForTimeout(400);
+    console.log(`  ${waarde}: ${await tekst('#bevestigplan')}`); await foto(`personen-${waarde}`);
+    await p.selectOption('#filtermist', '');
   }
   // Gelijkzetten (0.76.0): bekijken, uitvoeren, en vanaf de lijst naar de fiche.
   if (!uitgezet.has('leden')) {
@@ -1178,6 +1190,28 @@ if (!uitgezet.has('ploegwerking')) {
     console.log(`  kapotte link: ${await q.$eval('#antwoordmelding', (x) => x.innerText)}, formulier ${await q.isVisible('#antwoordform')}`);
     await q.close();
   }
+}
+// Een e-mailadres bevestigen vanuit een mail (S104, 0.108.0), zonder aanmelding: eerst kijken, dan ja of nee.
+{
+  const wie2 = db._sqlite.prepare(`SELECT id, lower(email) AS email FROM personen WHERE email IS NOT NULL AND actief = 1 AND is_testpersoon = 0 AND id NOT IN (SELECT persoon_id FROM rollen) AND id <> ? LIMIT 1`).get(wie);
+  const q = await b.newPage({ viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' });
+  q.on('pageerror', (e) => fouten.push(`bevestig: ${e.message}`));
+  const open = async (geheim) => {
+    db._sqlite.prepare(`INSERT OR REPLACE INTO contactbewijzen (persoon_id, soort, waarde, stand, link_hash, geldig_tot) VALUES (?, 'email', ?, 'gevraagd', ?, datetime('now', '+1 day'))`).run(wie2.id, wie2.email, await afdruk(geheim));
+    await q.goto('about:blank'); await q.goto(`http://localhost:${poort}/bevestig.html#${geheim}`); await q.waitForSelector('#bevestigknoppen:not([hidden])');
+  };
+  const kijk = async (naam) => {
+    if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fouten.push(`${naam}: breder dan het scherm`);
+    await q.screenshot({ path: `${UIT}/${naam}.png` });
+  };
+  const uitslag = async () => { await q.waitForSelector('#bevestigmelding:not([hidden])'); return q.$eval('#bevestigmelding', (x) => x.innerText); };
+  await open('nazicht1'); await kijk('bevestig-open'); await q.click('#bevestigknoppen [data-antwoord=ja]'); console.log(`  bevestigen, ja: ${await uitslag()}`);
+  await q.goto('about:blank'); await q.goto(`http://localhost:${poort}/bevestig.html#nazicht1`); console.log(`  nog eens: ${await uitslag()}`);
+  await open('nazicht2'); await q.click('#taalknoppen [data-taal=fr]'); await q.waitForSelector('#bevestigknoppen:not([hidden])'); await kijk('bevestig-frans');
+  await q.click('#bevestigknoppen [data-antwoord=nee]'); await q.waitForSelector('#bevestigzeker:not([hidden])'); await kijk('bevestig-zeker'); await q.click('#bevestignee'); console.log(`  bevestigen, nee: ${await uitslag()}`); await kijk('bevestig-klaar');
+  if (db._sqlite.prepare('SELECT email FROM personen WHERE id = ?').get(wie2.id).email !== null) fouten.push('bevestigen: het adres staat nog op de fiche');
+  db._sqlite.prepare('UPDATE personen SET email = ? WHERE id = ?').run(wie2.email, wie2.id);
+  await q.close();
 }
 // Het aanmeldscherm, en de balk zonder internet (0.95.1).
 await aanmelden({ b, uit: UIT, mis: (tekst) => fouten.push(tekst), opties: { viewport: p.viewportSize(), colorScheme: process.argv[4] === 'donker' ? 'dark' : 'light' } });

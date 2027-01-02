@@ -8,8 +8,24 @@
 //
 // Een sessie hoort bij een persoon én bij het adres dat hij bewees. Wijzigt dat adres, of
 // is hij geen lid meer, dan geldt ze niet langer, zonder dat iemand iets moet wissen.
+//
+// Meldde hij zich aan met een code per sms (0.108.0), dan staat er in `email` zijn nummer, als
+// 'gsm:+32470123456'. Dan hoort de sessie bij dat nummer.
 
+import { bevestigd } from './contactbewijs.js';
+import { GSM_KAAL } from './gsm.js';
 import { logSchrijf } from './logboek.js';
+import { BEHEERROLLEN } from './rechten.js';
+
+export const VIA_GSM = 'gsm:';
+
+/**
+ * In SQL: hoort deze aanmelding nog bij `p`? Op één plaats, want sessies, sleutels en de opkuis
+ * moeten hetzelfde zeggen. Krijgt iemand een rol waarmee hij iets beheert, dan telt een sms niet
+ * meer: dan meldt hij zich aan met zijn e-mailadres.
+ */
+export const HOORT_BIJ = (kolom) => `(lower(p.email) = ${kolom} OR ('${VIA_GSM}' || ${GSM_KAAL} = ${kolom}
+  AND NOT EXISTS (SELECT 1 FROM rollen r WHERE r.persoon_id = p.id AND r.rol IN (${BEHEERROLLEN.map((r) => `'${r}'`).join(', ')}))))`;
 
 // `__Host-`: de browser aanvaardt de cookie enkel van dit adres zelf, over https. Een ander
 // adres onder clubassist.org kan er dus geen in de plaats zetten.
@@ -78,6 +94,8 @@ export async function maakSessie(db, { email, persoon = null, request, id = nieu
       ).bind(`${EIGEN}${crypto.randomUUID()}`, persoon.id, email),
       // Binnen: dan hoeft een beheerder er niet meer naar te kijken (0.68.0).
       db.prepare(`DELETE FROM aanmeldingen_wachtrij WHERE email = ?`).bind(email),
+      // Hij las de code die daarheen ging: dan is het adres of het nummer van hem (0.108.0).
+      email.startsWith(VIA_GSM) ? bevestigd(db, persoon.id, 'gsm', email.slice(VIA_GSM.length)) : bevestigd(db, persoon.id, 'email', email.toLowerCase()),
       db.prepare(`DELETE FROM sessies WHERE persoon_id = ?1 AND id NOT IN (SELECT id FROM sessies WHERE persoon_id = ?1 ORDER BY laatst_gezien DESC, gemaakt DESC, rowid DESC LIMIT ${HOOGSTENS})`).bind(persoon.id)
     );
   }
@@ -102,7 +120,7 @@ export async function leesSessie(db, request) {
   const rij = await db
     .prepare(
       `SELECT s.id AS sessie_id, s.push_endpoint IS NOT NULL AS sessie_push, s.email AS sessie_email, s.persoon_id AS sessie_persoon, s.laatst_gezien < datetime('now', '-1 hour') AS sessie_oud, p.*
-         FROM sessies s LEFT JOIN personen p ON p.id = s.persoon_id AND p.actief = 1 AND lower(p.email) = s.email
+         FROM sessies s LEFT JOIN personen p ON p.id = s.persoon_id AND p.actief = 1 AND ${HOORT_BIJ('s.email')}
         WHERE s.sleutel_hash = ? AND s.geldig_tot > datetime('now')`
     )
     .bind(await afdruk(geheim))

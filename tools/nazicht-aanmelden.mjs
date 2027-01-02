@@ -28,10 +28,14 @@ async function zetServer() {
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('S', '2026-2027', 1);
     INSERT INTO personen (id, voornaam, achternaam, email, rondleiding_op) VALUES ('petra', 'Petra', 'Peeters', 'petra@x.be', datetime('now'));
+    INSERT INTO personen (id, voornaam, achternaam, tel_gsm, rondleiding_op) VALUES ('mia', 'Mia', 'Maes', '+32 470 11 22 33', datetime('now')), ('pol', 'Pol', 'Maes', '+32 470 11 22 33', datetime('now'));
+    INSERT INTO instellingen (sleutel, waarde) VALUES ('sms_dienst', 'spryng');
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';`);
   const mails = [];
+  const sms = [];
   const echt = globalThis.fetch;
   globalThis.fetch = async (url, o) => {
+    if (String(url).startsWith('https://api.spryng.nl/')) { sms.push(JSON.parse(o.body).body.text); return Response.json({}, { status: 202 }); }
     if (!String(url).startsWith('https://api.resend.com/')) return echt(url, o);
     mails.push(JSON.parse(o.body));
     return Response.json({ id: `m${mails.length}` });
@@ -42,7 +46,7 @@ async function zetServer() {
     const stukken = []; for await (const s of q) stukken.push(s);
     const verzoek = new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, ...(stukken.length ? { body: Buffer.concat(stukken) } : {}) });
     const env = {
-      DB: db, RESEND_API_KEY: 'x',
+      DB: db, RESEND_API_KEY: 'x', SMS_SLEUTEL: 'x',
       ASSETS: { fetch: async (v) => {
         const pad = new URL(v.url).pathname; const f = join(PUBLIEK, pad === '/' ? 'index.html' : pad);
         return existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': SOORT[extname(f)] ?? 'application/octet-stream' } }) : new Response('', { status: 404 });
@@ -53,12 +57,12 @@ async function zetServer() {
     r.writeHead(a.status, [...a.headers].flat()); r.end(Buffer.from(await a.arrayBuffer()));
   });
   await new Promise((k) => server.listen(0, k));
-  return { db, mails, st, adres: `http://localhost:${server.address().port}/`, dicht: () => { globalThis.fetch = echt; server.closeAllConnections(); server.close(); } };
+  return { db, mails, sms, st, adres: `http://localhost:${server.address().port}/`, dicht: () => { globalThis.fetch = echt; server.closeAllConnections(); server.close(); } };
 }
 
 /** @param {{ b: object, opties: object, uit: string, mis: (tekst: string) => void }} w */
 export async function aanmelden({ b, opties, uit, mis }) {
-  const { db, mails, st, adres, dicht } = await zetServer();
+  const { db, mails, sms, st, adres, dicht } = await zetServer();
   const klopt = (naam, is, hoort) => { if (is !== hoort) mis(`aanmelden, ${naam}: ${JSON.stringify(is)}, en niet ${JSON.stringify(hoort)}`); };
   /** Een ander toestel, met de hulpjes om het te bekijken. */
   const toestel = async ({ ua, app = false } = {}) => {
@@ -180,6 +184,18 @@ export async function aanmelden({ b, opties, uit, mis }) {
   klopt('geannuleerd', /^Niet aangemeld\./.test(await tab.$eval('#aanmeldmelding', (x) => x.textContent)), true);
   await wa.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true }); db._sqlite.exec('DELETE FROM passkeys'); await tab.click('#sleutelknop');
   await tab.waitForFunction(() => /niet meer ingesteld/.test(document.getElementById('aanmeldmelding').textContent), null, { timeout: 5000 }).catch(() => mis('aanmelden: een sleutel die niet meer bestaat'));
+
+  // --- met een sms (S123, 0.108.0): twee volwassenen met hetzelfde nummer, en daarna de vraag naar een adres ---
+  const gsm = await toestel({ ua: IPHONE, app: true });
+  await gsm.q.goto(adres); await gsm.q.waitForSelector('#smsvak:not([hidden])'); await gsm.q.click('#smsknop'); await gsm.q.fill('#smsnummer', '0470/11.22.33'); await gsm.foto('aanmelden-14-sms');
+  await gsm.q.click('#smsstuur'); await gsm.q.waitForSelector('#codepersms:not([hidden])'); await gsm.foto('aanmelden-15-sms-code');
+  klopt('uitleg per mail bij een sms', await gsm.q.isVisible('#codepermail'), false);
+  for (let i = 0; i < 50 && !sms.length; i += 1) await new Promise((k) => setTimeout(k, 50));
+  await gsm.q.reload(); await gsm.q.waitForSelector('#codepersms:not([hidden])');
+  await gsm.q.fill('#code', sms[0].match(/\d{6}/)[0]); await gsm.q.click('#codeknop'); await gsm.q.waitForSelector('#wiebenje:not([hidden])'); await gsm.foto('aanmelden-16-wie');
+  await gsm.q.click('[data-wie=pol]'); await gsm.binnen(); await gsm.q.waitForSelector('[data-aanvul=email]'); await gsm.q.waitForTimeout(300); await gsm.q.screenshot({ path: `${uit}/aanmelden-17-aanvullen.png` });
+  klopt("sms'en", sms.length, 1); klopt('wie binnen is', await gsm.q.evaluate(async () => (await (await fetch('/api/mij')).json()).persoon.id), 'pol');
+  await gsm.c.close();
 
   console.log(`  aanmelden: ${mails.length} mails, met een code en met een link binnen, met Face ID binnen, en één toestel afgemeld`);
   for (const x of [een, pc, ander]) await x.c.close();

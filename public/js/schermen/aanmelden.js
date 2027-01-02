@@ -10,7 +10,8 @@
 //
 // Alles hier is voor elk adres hetzelfde. Of een adres bij de club hoort, zegt dit scherm nooit.
 
-import { kijkSessie, meldAan, meldAanMetSleutel, vraagAanmeldhulp, vraagAanmeldlink, vraagUitdaging } from '../api.js';
+import { kijkSessie, meldAan, meldAanMetSleutel, vraagAanmeldhulp, vraagAanmeldlink, vraagAanmeldsms, vraagUitdaging } from '../api.js';
+import { telefoon } from '../contact.js';
 import { el, toon, veilig } from '../hulp.js';
 import { kanSleutel, tekenMet, vergeetSleutel } from '../passkey.js';
 
@@ -22,9 +23,13 @@ const UUR = 60 * 60 * 1000;
 // antwoord zou verklappen dat het adres bestaat. Het scherm mag het wel zeggen: het telt zelf.
 export const WACHT = 60 * 1000;
 export const HOOGSTENS = 5;
+/** Zoveel sms'en per uur (routes/aanmeldsms.js): elke sms kost de club geld. */
+export const SMS_HOOGSTENS = 3;
+const grensVan = (poging) => (poging.sms ? SMS_HOOGSTENS : HOOGSTENS);
 
 /**
  * De vorige poging op dit toestel, zolang haar code nog kan gelden: { email, keren, pogingen }, of null.
+ * Met `sms` is het een code per sms, en staat in `email` het gsm-nummer (S123, 0.108.0).
  * In localStorage, want een iPhone sluit de app zodra je naar je mail gaat kijken. Stond het
  * enkel in het geheugen, dan kwam je terug op een leeg scherm, vroeg je een nieuwe mail, en
  * werkte de code die je net gelezen had niet meer.
@@ -33,7 +38,7 @@ export function leesPoging(nu = Date.now()) {
   try {
     const p = JSON.parse(localStorage.getItem(OPSLAG) || 'null');
     const keren = (p?.keren ?? []).filter((t) => t <= nu && nu - t < UUR);
-    return p?.email && keren.length ? { email: p.email, keren, pogingen: p.pogingen ?? [] } : null;
+    return p?.email && keren.length ? { email: p.email, keren, pogingen: p.pogingen ?? [], ...(p.sms ? { sms: true } : {}) } : null;
   } catch {
     return null;
   }
@@ -152,7 +157,8 @@ async function metSleutel() {
 /** Hoeveel seconden er nog te wachten zijn voor een nieuwe mail kan vertrekken; 0 = nu. */
 export function wachtNog(poging, nu = Date.now()) {
   if (!poging) return 0;
-  const tot = poging.keren.length >= HOOGSTENS ? poging.keren.at(-HOOGSTENS) + UUR : poging.keren.at(-1) + WACHT;
+  const grens = grensVan(poging);
+  const tot = poging.keren.length >= grens ? poging.keren.at(-grens) + UUR : poging.keren.at(-1) + WACHT;
   return Math.max(0, Math.ceil((tot - nu) / 1000));
 }
 
@@ -224,6 +230,7 @@ function maakLeeg() {
   el('aanmeldmelding').hidden = true;
   el('hulpmelding').hidden = true;
   el('code').value = '';
+  el('wiebenje').hidden = true;
 }
 
 function tikt() {
@@ -243,13 +250,21 @@ function toonStap(nieuw) {
   clearInterval(klok);
   klok = null;
   if (!poging) return tekenAdressen();
-  el('codeadres').textContent = poging.email;
-  el('codeinapp').hidden = !opIphoneAlsApp();
-  el('codeinbrowser').hidden = opIphoneAlsApp();
-  toonHulp(poging.email);
+  const { sms = false } = poging;
+  el(sms ? 'codenummer' : 'codeadres').textContent = poging.email;
+  el('codepermail').hidden = sms;
+  el('codepersms').hidden = !sms;
+  el('codeinapp').hidden = sms || !opIphoneAlsApp();
+  el('codeinbrowser').hidden = sms || opIphoneAlsApp();
+  // Hulp vragen gaat over een e-mailadres.
+  if (sms) el('hulpsectie').hidden = true;
+  else toonHulp(poging.email);
   klok = setInterval(tikt, 1000);
   tikt();
 }
+
+/** Aanmelden met een sms: enkel als de club sms'en kan sturen (huisstijl.js weet het van de server). */
+export const toonSms = (kan) => { el('smsvak').hidden = !kan; };
 
 /** Hulp vragen (0.68.0): pas na een poging, en voor het adres van die poging. */
 function toonHulp(email) {
@@ -266,25 +281,51 @@ export function toonAanmeldscherm() {
   if (!poging) toonStap(leesPoging());
 }
 
-async function vraagMail(email, knop) {
+/** Vraagt een code, per mail of per sms. `email` is dan het nummer. */
+async function vraagMail(email, knop, sms = false) {
   maakLeeg();
   const terug = zetBezig(knop, 'Bezig met versturen …');
   let mis = null;
   let geheim = null;
   try {
-    geheim = await vraagAanmeldlink(email);
+    geheim = await (sms ? vraagAanmeldsms(email) : vraagAanmeldlink(email));
   } catch (fout) {
-    mis = foutTekst(fout, 'Versturen lukte niet. Probeer het straks opnieuw.');
+    mis = sms && fout?.status === 400 ? 'Dat is geen gsm-nummer. Kijk het na.' : foutTekst(fout, 'Versturen lukte niet. Probeer het straks opnieuw.');
   }
   terug();
   if (mis) return toon('aanmeldmelding', mis, true);
   const vorige = leesPoging();
   const eerder = vorige?.email === email ? vorige : { keren: [], pogingen: [] };
-  const nieuw = { email, keren: [...eerder.keren, Date.now()], pogingen: [...eerder.pogingen, geheim].slice(-HOOGSTENS) };
+  const nieuw = { email, keren: [...eerder.keren, Date.now()], pogingen: [...eerder.pogingen, geheim].slice(-HOOGSTENS), ...(sms ? { sms: true } : {}) };
   bewaarPoging(nieuw);
   toonStap(nieuw);
-  if (nieuw.keren.length > 1) toon('aanmeldmelding', 'Nieuwe mail gevraagd.');
+  if (nieuw.keren.length > 1) toon('aanmeldmelding', 'Nieuwe code gevraagd.');
   el('code').focus();
+}
+
+/** De volwassenen die dit gsm-nummer delen: wie ben jij? */
+export const wieHtml = (mensen) => mensen.map((m) => `<button type="button" class="stil" data-wie="${veilig(m.id)}" translate="no">${veilig(m.naam)}</button>`).join(' ');
+
+/** Met de code. `wie`: gekozen uit wie dat nummer deelt. */
+async function metCode(wie) {
+  // Uit een mail gekopieerd, komt er soms een spatie of een punt mee.
+  const code = el('code').value.replace(/\D/g, '');
+  if (bezig || !poging || !code) return;
+  el('aanmeldmelding').hidden = true;
+  const terug = zetBezig('codeknop', 'Bezig met aanmelden …');
+  try {
+    const uit = await meldAan({ code, pogingen: poging.pogingen, ...(poging.sms ? { sms: true } : {}), ...(wie ? { wie } : {}) });
+    if (uit?.kies) {
+      el('wiekeuze').innerHTML = wieHtml(uit.kies);
+      el('wiebenje').hidden = false;
+      el('wiekeuze').querySelector('button').focus();
+    } else await binnen();
+  } catch (fout) {
+    el('wiebenje').hidden = true;
+    toon('aanmeldmelding', foutTekst(fout, 'Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe code. Na vijf foute pogingen werkt een code niet meer.'), true);
+    el('code').select();
+  }
+  terug();
 }
 
 /** Aangemeld: alles van het scherm, en verder in de app. */
@@ -363,7 +404,7 @@ export function koppelAanmelden(na) {
   el('sleutelknop').addEventListener('click', metSleutel);
 
   el('mailopnieuw').addEventListener('click', () => {
-    if (!bezig && poging && !wachtNog(poging)) vraagMail(poging.email, 'mailopnieuw');
+    if (!bezig && poging && !wachtNog(poging)) vraagMail(poging.email, 'mailopnieuw', Boolean(poging.sms));
   });
 
   el('anderadres').addEventListener('click', () => {
@@ -375,21 +416,32 @@ export function koppelAanmelden(na) {
     el('email').focus();
   });
 
-  el('codeform').addEventListener('submit', async (e) => {
+  el('smsknop').addEventListener('click', () => {
+    el('smsform').hidden = false;
+    el('smsknop').hidden = true;
+    el('smsnummer').focus();
+  });
+  el('smsform').addEventListener('submit', (e) => {
     e.preventDefault();
-    // Uit een mail gekopieerd, komt er soms een spatie of een punt mee.
-    const code = el('code').value.replace(/\D/g, '');
-    if (bezig || !poging || !code) return;
-    el('aanmeldmelding').hidden = true;
-    const terug = zetBezig('codeknop', 'Bezig met aanmelden …');
-    try {
-      await meldAan({ code, pogingen: poging.pogingen });
-      await binnen();
-    } catch (fout) {
-      toon('aanmeldmelding', foutTekst(fout, 'Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe mail. Na vijf foute pogingen werkt een code niet meer.'), true);
-      el('code').select();
+    if (bezig) return;
+    const { waarde, fout } = telefoon(el('smsnummer').value);
+    if (!waarde || fout) return toon('aanmeldmelding', 'Dat is geen gsm-nummer. Kijk het na.', true);
+    const vorige = leesPoging();
+    if (vorige?.sms && vorige.email === waarde && wachtNog(vorige)) {
+      maakLeeg();
+      toonStap(vorige);
+      return;
     }
-    terug();
+    vraagMail(waarde, 'smsstuur', true);
+  });
+  el('wiekeuze').addEventListener('click', (e) => {
+    const { wie } = e.target.dataset;
+    if (wie) metCode(wie);
+  });
+
+  el('codeform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    metCode();
   });
 
   // Op de link getikt in dezelfde browser: dan is er nu een sessie, en hoeft de code niet meer.

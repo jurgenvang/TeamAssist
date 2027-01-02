@@ -59,6 +59,15 @@ export function inzageHtml(groepen) {
   }).join('');
 }
 
+/** Je adres en je nummer, met wat er bevestigd is (S104, 0.108.0). Het nummer enkel als de club sms'en kan sturen. */
+export function bevestigHtml({ email, velden, bevestigd, gsm_kan: gsm }) {
+  if (!bevestigd) return '';
+  const rij = (soort, waarde, stand) => `<li><span><span translate="no">${veilig(waarde)}</span><br><span class="klein">${
+    stand === 'ja' ? 'Bevestigd' : stand === 'gevraagd' ? 'De club vraagt om dit te bevestigen' : 'Nog niet bevestigd'}</span></span>${
+    stand === 'ja' ? '' : `<button type="button" class="stil" data-bevestig="${soort}">Bevestigen</button>`}</li>`;
+  return [email && rij('email', email, bevestigd.email), gsm && rij('gsm', velden.tel_gsm, bevestigd.gsm)].filter(Boolean).join('');
+}
+
 const vanWie = () => (gegevens && gegevens.id !== ik ? gegevens.id : undefined);
 const alsVraag = (voor) => (voor ? `?voor=${encodeURIComponent(voor)}` : '');
 
@@ -76,6 +85,8 @@ async function laad(voor) {
   el('gegevensvelden').innerHTML = veldenHtml(gegevens.velden, gegevens.vast);
   toonToestemming(gegevens, voor, () => laad(voor));
   el('emaildeel').hidden = !gegevens.email_aanpasbaar;
+  el('bevestiglijst').innerHTML = bevestigHtml(gegevens);
+  el('bevestigdeel').hidden = !el('bevestiglijst').innerHTML;
   // Enkel voor jezelf, nooit voor je kind.
   sluitToestellen(!voor);
   if (voor) el('mijnbonddeel').hidden = true;
@@ -109,8 +120,9 @@ async function bewaarAndereClub(e) {
 
 export async function toonMijnGegevens() {
   openPaneel('gegevensscherm');
-  for (const id of ['gegevensmelding', 'emailmelding', 'mijnbondmelding', 'vraagmelding']) el(id).hidden = true;
+  for (const id of ['gegevensmelding', 'bevestigmelding', 'emailmelding', 'mijnbondmelding', 'vraagmelding']) el(id).hidden = true;
   el('emailcodeform').hidden = true;
+  el('bevestigcodeform').hidden = true;
   if (!(await laad())) return;
   el('gegevenswieblok').hidden = !gegevens.kinderen.length;
   el('gegevenswie').innerHTML = [{ id: '', naam: 'mezelf' }, ...gegevens.kinderen]
@@ -150,6 +162,33 @@ async function bevestig(e) {
   const uit = await api('/api/mij/email', 'POST', { code, pogingen: [codeGeheim] });
   if (uit.status !== 200) return toon('emailmelding', `Niet gewijzigd: ${uit.body?.fout}`, true);
   location.reload();
+}
+
+// Wat er nu bevestigd wordt: { soort, geheim }.
+let teBewijzen = null;
+
+async function vraagBewijs(e) {
+  const soort = e.target.closest('[data-bevestig]')?.dataset.bevestig;
+  if (!soort) return;
+  e.target.disabled = true;
+  const uit = soort === 'gsm' ? await api('/api/mij/gsm/code', 'POST', {}) : await api('/api/mij/email/code', 'POST', { email: gegevens.email.toLowerCase() });
+  e.target.disabled = false;
+  if (uit.status !== 200) return toon('bevestigmelding', `Niet gelukt: ${uit.body?.fout}`, true);
+  teBewijzen = { soort, geheim: uit.body.poging };
+  el('bevestigcodeform').hidden = false;
+  el('bevestigcode').value = '';
+  el('bevestigcode').focus();
+  toon('bevestigmelding', soort === 'gsm' ? 'Er is een sms met een code onderweg. Typ de code hierboven.' : 'Er is een mail met een code onderweg. Typ de code hierboven.');
+}
+
+async function stuurBewijs(e) {
+  e.preventDefault();
+  const code = el('bevestigcode').value.replace(/\D/g, '');
+  const uit = await api(`/api/mij/${teBewijzen.soort}`, 'POST', { code, pogingen: [teBewijzen.geheim] });
+  if (uit.status !== 200) return toon('bevestigmelding', `Niet gelukt: ${uit.body?.fout}`, true);
+  el('bevestigcodeform').hidden = true;
+  await laad();
+  toon('bevestigmelding', 'Bevestigd.');
 }
 
 async function haalInzage() {
@@ -193,6 +232,8 @@ export function koppelMijnGegevens() {
   el('mijnclubdeel').addEventListener('toggle', clubsVoorstellen);
   el('mijnclubform').addEventListener('submit', bewaarAndereClub);
   koppelContactvelden(el('gegevensvelden'), (vak) => vak.dataset.gegeven);
+  el('bevestiglijst').addEventListener('click', vraagBewijs);
+  el('bevestigcodeform').addEventListener('submit', stuurBewijs);
   el('emailform').addEventListener('submit', vraagCode);
   el('emailcodeform').addEventListener('submit', bevestig);
   el('inzagedeel').addEventListener('toggle', haalInzage);

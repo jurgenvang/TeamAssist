@@ -159,6 +159,7 @@ test('een adres van iemand anders: geen mail, geen verklikker, en geen wijziging
 test('codes zijn begrensd, en zonder logregel vertrekt er niets', async () => {
   const { s, vraag, verstuurd } = zetKlaar();
   const code = () => vraag('/api/mij/email/code', { body: { email: 'nieuw@x.be' } });
+  s.exec(`INSERT INTO contactbewijzen (persoon_id, soort, waarde, stand) VALUES ('mama', 'email', 'mama@x.be', 'ja')`);
   for (const email of ['geen adres', 'a@b', 'mama@x.be', 'x@'.repeat(60)]) assert.equal((await vraag('/api/mij/email/code', { body: { email } })).status, 400, email);
   for (let i = 0; i < CODES_PER_DAG; i += 1) {
     assert.equal((await code()).status, 200);
@@ -243,6 +244,7 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO clubvragen (persoon_id, tekst) VALUES ('${p}', 'vraag ${p}');
       INSERT INTO lidgelden (persoon_id, seizoen) VALUES ('${p}', 'lidgeld ${p}');
       INSERT INTO lidgeld_betalingen (lidgeld_id, bedrag_cent, datum, bron) SELECT id, 25000, '2026-10-01', 'manueel' FROM lidgelden WHERE persoon_id = '${p}';
+      INSERT INTO contactbewijzen (persoon_id, soort, waarde, stand) VALUES ('${p}', 'gsm', 'nummer van ${p}', 'ja');
       INSERT INTO passkeys (id, persoon_id, email, sleutel, alg, toestel) VALUES ('s${p}', '${p}', '${p}@x.be', 'x', -7, 'sleutel van ${p}');
       INSERT INTO ploegberichten (team_guid, seizoen, persoon_id, groep, onderwerp, tekst) VALUES ('T1', 'S', '${p}', 'iedereen', 'x', 'schreef ${p}');
       INSERT INTO blijfantwoorden (seizoen, persoon_id, als, antwoord) VALUES ('2027-28', '${p}', 'speler', 'ja');
@@ -342,7 +344,7 @@ test('het lidnummer staat in de balk of in het menu, nooit in allebei', async ()
 
 test('aanvullen: enkel wat ontbreekt, en enkel aan wie erover beslist', async () => {
   const { s, vraag, rij } = zetKlaar();
-  const wat = async (wie) => (await vraag('/api/mij/aanvullen', { wie })).body;
+  const wat = async (wie) => { const { email, ...rest } = (await vraag('/api/mij/aanvullen', { wie })).body; assert.equal(email, false, 'enkel na een sms'); return rest; };
   assert.deepEqual(await wat('mama'), { gsm: true, foto: [{ id: 'mama', zelf: true }, { id: 'kind', naam: 'Kim Kind' }] }, 'niet voor een meerderjarig kind');
   assert.deepEqual(await wat('kind'), { gsm: false, foto: [] }, 'over een minderjarige beslist zijn ouder');
   assert.deepEqual(await wat('ander'), { gsm: true, foto: [{ id: 'ander', zelf: true }] }, 'zonder ouder in de app wel');

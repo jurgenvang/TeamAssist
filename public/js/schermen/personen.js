@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { el, toon, veilig, rolNaam } from '../hulp.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { bijSluitenVan, openPaneel } from '../paneel.js';
-import { ficheGewijzigd, toonPersoon } from './persoon.js';
+import { ficheGewijzigd, toonPersoon, uitslagTekst } from './persoon.js';
 import { laadRollen } from './rollen.js';
 import { bevestig } from '../vraag.js';
 
@@ -20,8 +20,10 @@ export function functieTekst({ rol, bij }) {
 export function kaartHtml(p) {
   const stand = [
     !p.actief && 'op te verwijderen',
-    p.actief && !p.email && 'geen e-mailadres',
+    p.actief && p.niet_van_hem && 'e-mailadres niet van deze persoon',
+    p.actief && !p.email && !p.niet_van_hem && 'geen e-mailadres',
     p.actief && p.email && !p.laatste_aanmelding && 'nog nooit aangemeld',
+    p.actief && p.email && p.mail_ok === 0 && 'e-mail niet bevestigd',
   ].filter(Boolean);
   const wat = p.functies.map(functieTekst).join(', ');
   return `<li><button type="button" class="persoonkaart" data-persoon="${veilig(p.id)}">
@@ -40,6 +42,7 @@ let beurt = 0;
 
 export async function zoekPersonen() {
   const mijn = ++beurt;
+  sluitBevestigen();
   const vraag = new URLSearchParams();
   const term = el('zoekterm').value.trim();
   if (term) vraag.set('zoek', term);
@@ -62,6 +65,46 @@ export async function laadPersonen() {
     for (const t of uit.body?.teams ?? []) el('filterploeg').add(new Option(t.naam_kort ?? t.naam, t.guid));
   }
   await zoekPersonen();
+}
+
+// --- Vragen om te bevestigen (S104, 0.108.0) -----------------------------------
+//
+// Aan wie er nu in de lijst staat, dus met dezelfde zoekterm en filters. Eerst altijd het overzicht.
+
+const TE_BEVESTIGEN = { mailopen: 'email', gsmopen: 'gsm' };
+
+export function bevestigplanHtml({ ontvangers, niet, al_gevraagd: al, cent }) {
+  const n = ontvangers.length;
+  const perReden = new Map();
+  for (const x of niet) perReden.set(x.reden, [...(perReden.get(x.reden) ?? []), x.naam]);
+  return [
+    `<p>${n ? `${n === 1 ? '1 persoon krijgt' : `${n} personen krijgen`} de vraag: <span class="klein">${veilig(ontvangers.join(', '))}</span>` : 'Niemand krijgt de vraag.'}</p>`,
+    cent ? `<p>Vraagt iedereen dan een sms, dan kost dat ongeveer ${(cent / 100).toFixed(2).replace('.', ',')} euro. De sms vertrekt pas als iemand er zelf om vraagt.</p>` : '',
+    al ? `<p class="klein">${al === 1 ? '1 persoon kreeg' : `${al} personen kregen`} de vraag de voorbije zeven dagen al, en ${al === 1 ? 'krijgt' : 'krijgen'} ze niet opnieuw.</p>` : '',
+    ...[...perReden].map(([reden, namen]) => `<p class="klein">Niet gevraagd (${veilig(reden)}): ${veilig(namen.join(', '))}</p>`),
+  ].join('');
+}
+
+/** Wat er klaarstond, hoort bij de vorige lijst. */
+function sluitBevestigen() {
+  el('bevestigvragen').hidden = !TE_BEVESTIGEN[el('filtermist').value];
+  el('bevestigstuur').hidden = true;
+  el('bevestigplan').innerHTML = '';
+  el('bevestigvragenmelding').hidden = true;
+}
+
+async function vraagBevestigen(uitvoeren) {
+  const knoppen = [el('bevestigbekijk'), el('bevestigstuur')];
+  for (const k of knoppen) k.disabled = true;
+  const uit = await api('/api/admin/bevestiging', 'POST', {
+    soort: TE_BEVESTIGEN[el('filtermist').value], zoek: el('zoekterm').value.trim(), ploeg: el('filterploeg').value, rol: el('filterrol').value, uitvoeren,
+  }).catch(() => ({ status: 0 }));
+  for (const k of knoppen) k.disabled = false;
+  if (uit.status !== 200) return toon('bevestigvragenmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}.`, true);
+  el('bevestigplan').innerHTML = uitvoeren ? '' : bevestigplanHtml(uit.body);
+  el('bevestigstuur').hidden = uitvoeren || !uit.body.ontvangers.length;
+  el('bevestigvragenmelding').hidden = !uitvoeren;
+  if (uitvoeren) toon('bevestigvragenmelding', uitslagTekst(uit.body), Boolean(uit.body.mislukt));
 }
 
 // --- Iemand toevoegen ---------------------------------------------------------
@@ -89,7 +132,7 @@ function vraagToch(bestaat) {
 }
 
 /** Koppelt zo nodig aan het kind, en opent dan de fiche. */
-async function rondAf(id, melding) {
+async function rondAf(id, melding, mis = false) {
   const kind = ouderVan;
   if (kind) {
     const uit = await api('/api/admin/persoon/ouder-koppelen', 'POST', { ouder_id: id, kind_id: kind.id });
@@ -101,12 +144,12 @@ async function rondAf(id, melding) {
   }
   await toonPersoon(kind ? kind.id : id);
   zoekPersonen();
-  toon('persoonmelding', kind ? `${melding} Gekoppeld als ouder van ${kind.naam}.` : melding);
+  toon('persoonmelding', kind ? `${melding} Gekoppeld als ouder van ${kind.naam}.` : melding, mis);
 }
 
 async function voegToe(toch) {
   const form = el('persoonnieuwform');
-  const velden = Object.fromEntries(new FormData(form));
+  const { bevestigen, ...velden } = Object.fromEntries(new FormData(form));
   const knoppen = [form.querySelector('[type=submit]'), el('persoonnieuwtoch')];
   for (const k of knoppen) k.disabled = true;
   const uit = await api('/api/admin/persoon/nieuw', 'POST', { ...velden, toch }).catch(() => ({ status: 0 }));
@@ -116,7 +159,11 @@ async function voegToe(toch) {
     vraagToch(uit.body.bestaat);
     return toon('persoonnieuwmelding', 'Deze naam staat er al. Is het dezelfde persoon?', true);
   }
-  await rondAf(uit.body.id, `${velden.voornaam} ${velden.achternaam} is toegevoegd.`);
+  const klaar = `${velden.voornaam} ${velden.achternaam} is toegevoegd.`;
+  if (!bevestigen || !velden.email) return rondAf(uit.body.id, klaar);
+  const vraag = await api('/api/admin/bevestiging', 'POST', { soort: 'email', persoon_id: uit.body.id, uitvoeren: true }).catch(() => ({ status: 0 }));
+  const gelukt = vraag.status === 200 && (vraag.body.verstuurd || vraag.body.uitgesteld || vraag.body.omgeleid);
+  await rondAf(uit.body.id, `${klaar} ${gelukt ? uitslagTekst(vraag.body) : `De vraag om te bevestigen vertrok niet: ${vraag.body?.fout ?? vraag.body?.reden ?? 'geen verbinding'}.`}`, !gelukt);
 }
 
 export function koppelPersonen() {
@@ -138,6 +185,8 @@ export function koppelPersonen() {
   });
   // De lijst klopt pas weer als wat er op de fiche wijzigde, erin staat.
   bijSluitenVan('persoon', () => { if (ficheGewijzigd()) { zoekPersonen(); if (!el('tab-rollen').hidden) laadRollen(); } });
+  el('bevestigbekijk').addEventListener('click', () => vraagBevestigen(false));
+  el('bevestigstuur').addEventListener('click', () => vraagBevestigen(true));
   el('persoonnieuwknop').addEventListener('click', () => openNieuw());
   el('persoonnieuwform').addEventListener('submit', (e) => { e.preventDefault(); voegToe(false); });
   koppelContactvelden(el('persoonnieuwform'), (vak) => vak.name);

@@ -11,6 +11,7 @@ import { json, fout, leesJson } from '../../lib/http.js';
 import { logSchrijf } from '../../lib/logboek.js';
 import { appAdres } from '../../lib/adres.js';
 import { verwittig } from '../../lib/verwittigen.js';
+import { BEHEERROLLEN } from '../../lib/rechten.js';
 import { pasPersoonAan } from '../../lib/persoonwijzigen.js';
 import { normaliseerEmail } from '../aanmeldlink.js';
 import { VRAAG } from '../aanmeldhulp.js';
@@ -81,7 +82,7 @@ export async function aanmeldingKoppelen(ctx) {
   }
   // Wie iets beheert, kan bij gegevens van anderen. Zijn adres vervangen op vraag van iemand die zich
   // enkel zo noemt, is te riskant voor één tik in een lijst.
-  if (vorig && (await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'BACKUP') LIMIT 1`).bind(doel.id).first())) {
+  if (vorig && (await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol IN (SELECT value FROM json_each(?)) LIMIT 1`).bind(doel.id, JSON.stringify(BEHEERROLLEN)).first())) {
     return fout(409, 'dit is een beheerder; die wijzigt zijn adres zelf bij Mijn gegevens');
   }
 

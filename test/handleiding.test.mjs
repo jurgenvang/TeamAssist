@@ -18,7 +18,7 @@ const js = readdirSync(new URL('../public/js/', import.meta.url), { recursive: t
   .map(String).filter((f) => f.endsWith('.js') && f !== 'handleiding.js')
   .map((f) => lees(`js/${f}`).replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')).join('\n');
 // De namen van de instellingen komen uit de backend (0.60.0).
-const app = plat(`${lees('index.html')}\n${js}\n${lees('../src/routes/admin/instellingen.js')}`);
+const app = plat(`${lees('index.html')}\n${lees('bevestig.html')}\n${js}\n${lees('../src/routes/admin/instellingen.js')}`);
 
 test('elke knop, titel of keuze die de handleiding noemt, bestaat letterlijk in de app', () => {
   assert.ok(genoemd.length > 60);

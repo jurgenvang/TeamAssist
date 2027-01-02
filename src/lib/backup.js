@@ -48,7 +48,7 @@ export const ENKEL_VOLLEDIG = {
   standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
   coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen', app_meldingen: 'vrije tekst, en van wie ze komt',
   activiteit_notas: 'vrije tekst', ploegberichten: 'vrije tekst, en van wie ze komt', indeling_ploegen: 'hoort bij de indeling', indeling_spelers: 'wie waar gaat spelen',
-  lidgelden: 'wat iemand moet betalen', lidgeld_betalingen: 'wat iemand betaalde',
+  lidgelden: 'wat iemand moet betalen', lidgeld_betalingen: 'wat iemand betaalde', contactbewijzen: 'adressen en nummers van personen',
   blijfvragen: 'hoort bij de antwoorden', blijfantwoorden: 'wie blijft en wie stopt',
 };
 
@@ -59,13 +59,13 @@ export const ENKEL_VOLLEDIG = {
  */
 export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaanderen', bond_controles: 'maakt de app elke dag opnieuw',
   te_wissen_accounts: 'accounts die weg moeten', ledenbestand_invoer: 'oude gegevens van leden, hoogstens dertig dagen',
-  sessies: 'waarmee iemand aangemeld is', aanmeldcodes: 'codes die een half uur gelden',
+  sessies: 'waarmee iemand aangemeld is', aanmeldcodes: 'codes die een half uur gelden', gsmcodes: 'codes die een half uur gelden',
   clubvragen: 'vrije tekst, en van wie ze komt', passkeys: 'waarmee iemand zich aanmeldt', passkey_uitdagingen: 'getallen die vijf minuten gelden' };
 
 /** Instellingen in een clubbackup. Adressen van personen staan er niet bij. */
 export const CLUBINSTELLINGEN = [
   'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'mail_dienst', 'bond_account', 'opkuis_vorig_seizoen', 'vertrekplaats', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
-  'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen', 'modules_uit', 'website_kalender', 'eigen_documenten', 'standaardtaal', 'lidkaart_tonen',
+  'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen', 'modules_uit', 'website_kalender', 'eigen_documenten', 'standaardtaal', 'lidkaart_tonen', 'sms_dienst', 'sms_account', 'sms_per_dag',
 ];
 
 // Deze keren enkel terug als ze ontbreken. Anders zet een oude backup ongemerkt

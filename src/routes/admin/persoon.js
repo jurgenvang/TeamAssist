@@ -5,7 +5,9 @@
 // eromheen: uitpakken van het verzoek, valideren wat er binnenkomt, en
 // loggen.
 
-import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
+import { standVan } from '../../lib/contactbewijs.js';
+import { smsAan } from '../../lib/smsdienst.js';
+import { TAAL_GEKEND, TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { meldPloegwijziging } from '../../lib/ploegwijziging.js';
 import { meldOudAdres } from '../../lib/verwittigen.js';
 import { meldClubbeheerders } from '../../officials/ontvangers.js';
@@ -26,12 +28,12 @@ const OP_DE_FICHE = [
 ];
 
 export async function persoonTonen(ctx) {
-  const { db, request, seizoen } = ctx;
+  const { db, env, request, seizoen } = ctx;
   const id = new URL(request.url).searchParams.get('id');
   if (!id) return fout(400, 'id ontbreekt');
 
   // Enkel wat de fiche toont (0.96.0): een sleutel of een stempel van de app zelf hoort hier niet.
-  const { ouders_meelezen: gekozen, ...persoon } = (await db.prepare(`SELECT ${OP_DE_FICHE.join(', ')}, ouders_meelezen FROM personen WHERE id = ?`).bind(id).first()) ?? {};
+  const { ouders_meelezen: gekozen, gekend, ...persoon } = (await db.prepare(`SELECT ${OP_DE_FICHE.map((k) => `p.${k}`).join(', ')}, p.ouders_meelezen, ${TAAL_GEKEND} AS gekend FROM personen p WHERE p.id = ?`).bind(id).first()) ?? {};
   if (!persoon.id) return fout(404, 'die persoon bestaat niet');
 
   const ploegen = await db
@@ -65,10 +67,15 @@ export async function persoonTonen(ctx) {
     ouders_meelezen: meelezen(k).aan,
   }));
 
+  const stand = await standVan(db, persoon);
   const account = await db.prepare(`SELECT eerste_aanmelding, laatste_aanmelding FROM accounts WHERE persoon_id = ?`).bind(id).first();
 
   return json({
     persoon,
+    // Bevestigd of niet (S104, 0.108.0), en of de club sms'en kan sturen.
+    bevestigd: { email: stand.email, gsm: stand.gsm }, geweigerd: stand.geweigerd, sms: await smsAan(db, env),
+    // Zo niet, dan vertrekken zijn eerste berichten in drie talen.
+    taal_gekend: gekend === 1,
     account: account ?? null,
     minderjarig: persoon.geboortedatum ? isMinderjarig(persoon.geboortedatum) : null,
     ploegen: ploegen.results ?? [],
@@ -135,12 +142,17 @@ export async function persoonBewaren(ctx) {
   if (!Object.keys(velden).length) return fout(400, 'er valt niets te wijzigen');
 
   const voordien = await db.prepare(`SELECT email, taal FROM personen WHERE id = ?`).bind(id).first();
+  // Geen taal: nog niet gekozen (0.108.0). Dan geldt die van de club, en gaan de eerste berichten in drie talen.
+  const taalKeuze = Object.hasOwn(velden, 'taal') ? Number(velden.taal !== null) : null;
+  if (taalKeuze === 0) velden.taal = await db.prepare(`SELECT ${TAAL_VAN_DE_CLUB} AS taal`).first('taal');
   const uitkomst = await pasPersoonAan(db, id, velden);
   if (uitkomst.fout === 'bestaat niet') return fout(404, 'die persoon bestaat niet');
   if (uitkomst.fout) {
     const isConflict = uitkomst.fout.includes('iemand anders');
     return fout(isConflict ? 409 : 400, uitkomst.fout);
   }
+
+  if (taalKeuze !== null) await db.prepare(`UPDATE personen SET taal_gekozen = ? WHERE id = ?`).bind(taalKeuze, id).run();
 
   if (uitkomst.gewijzigd.length) {
     await logSchrijf(db, {

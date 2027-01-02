@@ -42,6 +42,7 @@ al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in d
 - *Club*: *Documenten en contactpersonen* (met het aanspreekpunt integriteit). *Techniek*: *Modules* bekijken.
 - Rijtijd: de *Vertrekplaats* en `REISTIJD_SLEUTEL` (README). De dienst is nog nooit met een echte sleutel geprobeerd.
 - De bus (0.107.0, naar keuze): een gratis account op data.delijn.be en `DELIJN_SLEUTEL` (README). Daarna één keer een bus kiezen en zien of de kaart klopt.
+- Codes per sms (0.108.0, naar keuze): een account bij een sms-dienst (voorstel: Spryng) en `SMS_SLEUTEL` (README), de dienst kiezen bij *Instellingen*, en *Een test-sms naar mezelf*. Ook een verwerkersovereenkomst met die dienst.
 - Naar keuze (README): bucket voor de nachtelijke backup, webhook van Resend, een dienst die `/api/gezond` opvraagt, mails via Cloudflare.
 
 **Bij Cloudflare**
@@ -76,7 +77,7 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK).
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** (S104, S123, met SQL) staat op de werktak.
 
 ### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
 Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
@@ -256,14 +257,34 @@ In schijven betalen vermenigvuldigt dat. Een vereniging zonder btw-nummer krijgt
 **Eerst te beslissen door de club**: (1) hoe gebeurt het nu, en in welk programma; (2) één bedrag of schijven; (3) per ploeg, per categorie of per leeftijd; (4) korting voor een tweede kind; (5) wie ziet of iemand betaald heeft;
 (6) welke bank, en kan de club daar CODA of CAMT.053 downloaden; (7) gebeurt er iets als iemand niet betaalt: enkel een herinnering, of meer? Voorstel: enkel een herinnering, nooit automatisch uitsluiten.
 
-### S104 Een ingevuld e-mailadres laten bevestigen — idee, 1 januari 2027
-Gevraagd door Jurgen: "Als er manueel een e-mailadres wordt toegevoegd zou er ook de optie moeten zijn om dat adres te laten bevestigen door een e-mail met een link." Nog niet bouwen, enkel uitleggen.
-- Nu: wie zijn adres zelf wijzigt, bewijst het met een code. Vult een beheerder het in (fiche, nieuwe persoon, ledenbestand, andere ouder), dan kijkt niemand of het klopt. Een tikfout valt dan pas laat op.
-- Voorstel: kolom `email_bevestigd_op` bij `personen`, leeg bij elk nieuw of gewijzigd adres. Op de fiche *Nog niet bevestigd* en de knop *Bevestiging vragen*; een vinkje bij het toevoegen; voor een ledenbestand samen, na een overzicht van wie het krijgt.
-- De mail noemt de club en enkel de voornaam, met een link die zeven dagen en één keer geldt. Die opent een pagina met *Ja, dit is mijn adres* en *Dit ben ik niet*: twee stappen, zodat een mailscanner niets bevestigt. De link meldt niemand aan.
-- *Dit ben ik niet*: het adres gaat van de fiche, en de beheerder ziet het bij *Aandacht*. Wie zich met een code aanmeldt, bevestigt daarmee ook.
-- Techniek: `aanmeldcodes` herbruiken met een eigen doel en enkel de hash van de link (de CHECK op `doel` laat dat nu niet toe, dus een eigen tabel is eenvoudiger), een rem per adres, en meetellen in de daggrens van de mails. Met SQL.
-- Te beslissen: (1) gaan berichten al naar een adres dat niet bevestigd is? Voorstel: ja voor gewone berichten, zodat niemand iets mist, maar geen persoonsgegevens van een kind; (2) de mensen die er al in staan: wie zich ooit aanmeldde, geldt als bevestigd.
+### S104 E-mailadres en gsm-nummer laten bevestigen — 0.108.0
+Jurgen, 2 januari 2027: "108: Enkel met het bevestigen van e-mail. [...] Zowel gsm als e-mail moeten mogelijkheid krijgen om te laten bevestigen. Maar dit mag niet verplicht zijn." Zonder S108 (kopbalk). Zijn keuzes:
+- **Wie vraagt het**: een beheerder, met een knop op de fiche, een vinkje bij een nieuwe persoon, of in één keer voor een groep na een overzicht van wie het krijgt. Een lid kan het ook zelf, in *Mijn gegevens*. Nooit vanzelf.
+- **E-mail**: een mail met een link, zeven dagen en één keer geldig. Die opent *Ja, dit is mijn adres* en *Dit ben ik niet*: twee stappen, zodat een mailscanner niets bevestigt. De link meldt niemand aan. De mail noemt de club en enkel de voornaam.
+- **Gsm**: een sms met enkel zes cijfers, geen link (dat lijkt op phishing). In te vullen in *Mijn gegevens*. De vraag van een beheerder komt als bericht in de app en per mail. Wie zich met een sms aanmeldt, bevestigt zijn nummer daarmee ook.
+- **Niet bevestigd**: alles blijft gewoon werken. De beheerder ziet het op de fiche en kan erop filteren. Geen herinneringen.
+- **Dit ben ik niet**: er gaat meteen niets meer naar dat adres, en niemand kan er nog mee aanmelden. Het blijft op de fiche staan als *niet van deze persoon*, en staat bij *Aandacht* tot een beheerder het aanpast.
+- **Wie er al in staat**: wie zich ooit met dit adres aanmeldde, geldt als bevestigd. Een gewijzigd adres of nummer begint opnieuw.
+- **Drie talen** (Jurgen, 2 januari 2027: "Zorg dat deze initiële berichten in de 3 talen kunnen uitgaan als er nog geen taal werd gezet"): de welkomstmail, de mail met een aanmeldcode, de vraag om een adres of nummer te bevestigen en elke sms vertrekken in het Nederlands, Frans en Engels zolang niemand een taal koos. Gekozen is: door de persoon zelf, door een beheerder op de fiche, of door zich ooit aan te melden (daar staan de taalknoppen). Andere berichten blijven in de taal van de club.
+
+### S123 Aanmelden met een code per sms — 0.108.0
+Jurgen, 2 januari 2027: "kijk ook eens of we de eerste keer niet ook kunnen laten aanloggen met gsm, waarbij we code via sms zouden sturen". Zijn keuzes:
+- **In dezelfde versie als S104**, met één SQL-bestand. Zonder sleutel van een sms-dienst staat er nergens iets over sms.
+- **Kost**: ongeveer € 0,07 tot € 0,10 per sms naar België, vooraf te betalen. Dus een grens per persoon en voor de hele club per dag.
+- **Wie**: leden van wie het gsm-nummer op de fiche staat. Wie een rol met beheersrechten heeft, niet: wie een nummer overneemt, zou zo binnen raken.
+- **Later opnieuw**: na de eerste keer stelt de app voor, niet verplicht, om een e-mailadres of Face ID in te stellen. Wie één van beide heeft, meldt zich daarmee aan; wie geen heeft, kan opnieuw een sms krijgen.
+- **Eén nummer bij meer mensen**: de volwassene komt binnen, als zichzelf. Delen twee volwassenen een nummer, dan kiezen ze na de code wie ze zijn. Een kind met het nummer van een ouder komt er niet mee binnen.
+- **Dienst**: Spryng of Brevo, gebouwd op hun openbare code. Nooit met een echte sleutel geprobeerd. In België vervangt de operator de afzender meestal door een kort nummer, dus staat de club in de tekst.
+- **Grenzen**: één per minuut, drie per uur en vijf per dag per persoon, en standaard vijftig per dag voor de club. Vertrekt er geen logregel, dan ook geen sms.
+- **Een aanmelding met een sms stopt** als het nummer op de fiche wijzigt, of als iemand een rol krijgt waarmee hij iets beheert.
+- **Zelfde regels als bij e-mail**: het antwoord is altijd hetzelfde, of het nummer bekend is of niet; de code werkt enkel in de browser die ze vroeg.
+
+### S124 Meer talen, en één plaats voor alle vertalingen — idee, 2 januari 2027
+Jurgen: "Zijn er trouwens andere talen die makkelijk zouden kunnen toegevoegd worden. Zou het trouwens niet nuttig zijn om alles wat vertaald moet worden in een aparte tabel te zetten zodat alles samen staat?"
+- Alles staat al samen, in `public/js/talen.js`: één regel per tekst, met Nederlands, Frans en Engels. Scherm, mail en melding gebruiken dezelfde lijst, en een test meldt elke tekst die ontbreekt.
+- Geen tabel in de databank: de lijst hoort bij de versie, werkt zonder internet en kost zo geen leesbeurten.
+- Wel zinvol als er een taal bij komt: één bestand per taal, zodat een toestel enkel zijn eigen taal laadt, en een blad om te laten nalezen door iemand die de taal spreekt.
+- Een taal erbij: ongeveer 2300 teksten, de dagen en maanden, de taalknoppen, de sms (past die nog in één bericht?) en SQL voor de keuze op de fiche. Makkelijk: Duits, Spaans, Italiaans, Portugees. Ook Turks en Pools, al past een sms dan niet altijd in één bericht. Arabisch vraagt meer: dan draait het hele scherm om. De eerste berichten gaan nu in alle talen tegelijk; met vijf talen wordt dat te lang.
 
 ### S108 Rechts in de kopbalk: lidnummer, of iets zinvols — voorstel, 1 januari 2027; Jurgen beslist later
 Gevraagd door Jurgen: het lidnummer tonen, en voor wie er geen heeft iets anders op die plaats. Nu staat het lidnummer er op een computer; op een telefoon enkel in het menu.
@@ -1002,6 +1023,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.108.0 | Op de werktak, met SQL. S104 en S123, gevraagd door Jurgen (2 januari 2027). Een e-mailadres of gsm-nummer laten bevestigen, nooit verplicht: op de fiche, bij een nieuwe persoon, voor een groep na een overzicht, of door het lid zelf. *Dit ben ik niet* haalt het adres meteen weg. Aanmelden met een code per sms, enkel als de club `SMS_SLEUTEL` instelt. De eerste berichten in drie talen zolang er geen taal gekozen is. Nooit met een echte sms-dienst geprobeerd. SQL: `migratie-0.108.0.sql`. 2126 tests. |
 | 0.107.0 | Staat op `main`, met SQL. S120, S121 en S122, gevraagd door Jurgen (1 januari 2027). De bus van De Lijn bij een training, apart voor heen en terug en elke week op die dag, met op de kaart of hij op tijd is; enkel voor het gezin, en enkel als de club `DELIJN_SLEUTEL` instelt. Vervoer bij trainingen staat standaard uit: ieder zet het voor zichzelf aan in *Mijn voorkeuren*. *Doorsturen* is weg van de kaarten. Nooit met een echte sleutel geprobeerd. Het nazicht draait met een nagebootste De Lijn en controleert ook dat het vervoer standaard uit staat |
 | 0.106.0 | Staat op `main`, met SQL. S119, gevraagd door Jurgen (1 januari 2027): per kind een standaard voor heen en terug naar de training, in te stellen in *Mijn voorkeuren* of vanuit een training met *Altijd zo*; één dag wint van een vaste weekdag, die wint van de standaard. Fiets, bus en te voet zijn één keuze: *Zelf*. |
 | 0.105.0 | Staat op `main`, met SQL. S114, gevraagd door Jurgen (1 januari 2027): binnen het gezin met symbolen kiezen hoe een kind gaat en terugkomt, bij trainingen en wedstrijden, met een gewoonte per week; enkel het gezin ziet het. S115, gevraagd door Jurgen: een coach of coördinator zet zelf spelers zonder ploeg in zijn ploeg (`team.spelers.toevoegen`), meteen en met bericht. S117: clubs voorstellen bij *Lid bij een andere club*, en zelf invullen. S118: rolnamen met Admin. S113: een script van Cloudflare houdt de kopie voor zonder internet niet meer tegen. Niet: S116. SQL: `migratie-0.105.0.sql`. 2077 tests. |

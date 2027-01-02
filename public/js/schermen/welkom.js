@@ -34,6 +34,7 @@ export function planHtml(b) {
 
   if (b.voorbeeld) {
     delen.push(`<details open><summary>${n > 1 ? `Voorbeeld: de mail aan ${veilig(b.voorbeeld.voor)}` : 'De mail'}</summary>
+      ${b.voorbeeld.drietalig ? `<p class="klein">${b.voorbeeld.drietalig === 1 ? 'Eén ontvanger koos' : `${b.voorbeeld.drietalig} ontvangers kozen`} nog geen taal: die mail is in het Nederlands, het Frans en het Engels.</p>` : ''}
       <p class="mailvoorbeeld">${veilig(b.voorbeeld.tekst)}</p></details>`);
   }
   return delen.join('');

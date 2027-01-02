@@ -45,9 +45,9 @@ export async function voorkeurenBewaren(ctx) {
   const nieuwVerborgen = verborgen === undefined ? persoon.verborgen_tabs ?? null : JSON.stringify(verborgen);
 
   await db
-    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, agenda_weergave = coalesce(?, agenda_weergave), taal = coalesce(?, taal), vervoer_training = coalesce(?, vervoer_training),
+    .prepare(`UPDATE personen SET donkere_modus = ?, kanaal_voorkeur = ?, verborgen_tabs = ?, agenda_weergave = coalesce(?, agenda_weergave), taal = coalesce(?, taal), taal_gekozen = CASE WHEN ? THEN 1 ELSE taal_gekozen END, vervoer_training = coalesce(?, vervoer_training),
               rondleiding_op = CASE WHEN ? THEN coalesce(rondleiding_op, datetime('now')) ELSE rondleiding_op END, gewijzigd = datetime('now') WHERE id = ?`)
-    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, agenda_weergave ?? null, taal ?? null, vervoer_training === undefined ? null : Number(vervoer_training), rondleiding === true ? 1 : 0, persoon.id)
+    .bind(nieuweModus, nieuwKanaal, nieuwVerborgen, agenda_weergave ?? null, taal ?? null, taal === undefined ? 0 : 1, vervoer_training === undefined ? null : Number(vervoer_training), rondleiding === true ? 1 : 0, persoon.id)
     .run();
 
   return json({ donkere_modus: nieuweModus, kanaal_voorkeur: nieuwKanaal, verborgen_tabs: leesVerborgen(nieuwVerborgen) });

@@ -18,7 +18,7 @@ const MAX_TEKENS = 2_000_000;
 
 async function stand(db, seizoen) {
   const alle = (sql, ...w) => db.prepare(sql).bind(...w).all().then((r) => r.results ?? []);
-  const [personen, ouders, teams, spelers, oudSpelers, enige] = await Promise.all([
+  const [personen, ouders, teams, spelers, oudSpelers, geweigerd, enige] = await Promise.all([
     alle(
       `SELECT id, voornaam, achternaam, naam_vbl, lid_nr, geboortedatum, email, tel_vast, tel_gsm, straat, nummer, bus,
               postcode, gemeente, actief, is_testpersoon, naam_bron, geboortedatum_bron FROM personen ORDER BY achternaam, voornaam, id`
@@ -28,9 +28,10 @@ async function stand(db, seizoen) {
     alle(`SELECT persoon_id, team_guid FROM team_spelers WHERE seizoen = ? AND (bij_bond = 1 OR bron = 'club')`, seizoen),
     // Wie er al een rij heeft, maar niet meer in de ploeg zit: enkel voor het terugdraaien.
     alle(`SELECT persoon_id, team_guid FROM team_spelers WHERE seizoen = ? AND bij_bond = 0 AND bron <> 'club'`, seizoen),
+    alle(`SELECT persoon_id, waarde FROM contactbewijzen WHERE soort = 'email' AND stand = 'nee'`),
     enigeBeheerder(db),
   ]);
-  return { personen, ouders, teams, spelers, oudSpelers, enigeBeheerder: enige };
+  return { personen, ouders, teams, spelers, oudSpelers, geweigerd, enigeBeheerder: enige };
 }
 
 /** GET /api/admin/ledenbestand */

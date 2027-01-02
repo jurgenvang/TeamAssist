@@ -19,6 +19,7 @@
 // aanduidingen. Eén alinea per hoedanigheid.
 
 import { inDoelgroep } from './doelgroep.js';
+import { TAAL_GEKEND } from './taal.js';
 
 export const WELKOM_GROEPEN = ['officials', 'begeleiding', 'ploeg', 'iedereen'];
 
@@ -48,7 +49,7 @@ const HOEDANIGHEDEN = `
 const NAMEN = ['admin', 'itadm', 'zaaladm', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
 
 const VELDEN = `
-  p.id, p.voornaam, p.achternaam, p.email,
+  p.id, p.voornaam, p.achternaam, p.email, NOT ${TAAL_GEKEND} AS drietalig,
   EXISTS (SELECT 1 FROM accounts a WHERE a.persoon_id = p.id) AS heeft_account,
   (SELECT max(b.verzonden) FROM berichten b
     WHERE b.persoon_id = p.id AND b.soort = 'welkom' AND b.is_test = 0) AS verwelkomd_op,

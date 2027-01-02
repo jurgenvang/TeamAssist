@@ -8,6 +8,7 @@
 // altijd al stond. Elk deel volgt het recht van dat scherm.
 
 import { json, fout, leesJson } from '../../lib/http.js';
+import { ADRES_GEWEIGERD } from '../../lib/contactbewijs.js';
 import { brusselDatum } from '../../lib/klok.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { PUBLIEK as NACHTBACKUP } from '../../lib/nachtbackup.js';
@@ -26,6 +27,7 @@ const PUNTEN = [
     sql: `SELECT count(*) AS n FROM personen p WHERE p.actief = 1 AND p.is_testpersoon = 0 AND p.email IS NOT NULL
              AND (SELECT m.soort FROM mail_problemen m WHERE m.email = lower(p.email) ORDER BY m.tijdstip DESC LIMIT 1) IN ('geweigerd', 'spam')`,
   },
+  { code: 'verkeerdadres', recht: 'personen.beheren', sql: `SELECT count(*) AS n FROM personen p WHERE p.actief = 1 AND p.is_testpersoon = 0 AND ${ADRES_GEWEIGERD}` },
   { code: 'officials', recht: 'officials.beheren', sql: `SELECT count(*) AS n FROM officials_problemen WHERE afgehandeld = 0` },
   {
     code: 'botsingen', recht: 'zalen.beheren',

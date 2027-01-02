@@ -24,6 +24,7 @@ function zetKlaar(modus = 'normaal') {
     UPDATE personen SET actief = 0 WHERE id = 'weg';
     INSERT INTO personen (id, voornaam, achternaam, email, is_testpersoon) VALUES ('proef', 'Test', 'Persoon', 'proef@x.be', 1);
     INSERT INTO accounts (sub, persoon_id, email) VALUES ('s1', 'baas', 'bea@x.be');
+    UPDATE personen SET taal_gekozen = 1;
     INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN'), ('fluit', 'YO'), ('weg', 'YO'), ('proef', 'YO');
     INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES
       ('coach', 'COACH', 'T1', 'S'), ('pv', 'PLOEGV', 'T2', 'S'), ('oud', 'COACH', 'T1', 'OUD');

@@ -9,6 +9,7 @@ import { logSchrijf } from '../../lib/logboek.js';
 import { DAGGRENS_STANDAARD } from '../../lib/maildienst.js';
 import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { STANDAARD, magAdresZijn } from '../../lib/adres.js';
+import { DIENSTEN, PER_DAG_STANDAARD } from '../../lib/smsdienst.js';
 import { taalMeenemen } from '../../lib/taal.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
@@ -61,6 +62,17 @@ export const INSTELBAAR = {
     techniek: true, soort: 'keuze', groep: 'Berichten', naam: 'Mails vertrekken via', standaard: 'resend',
     keuzes: ['resend', 'cloudflare'], namen: ['Resend', 'Cloudflare, met Resend als reserve'],
     uitleg: 'Cloudflare vraagt het betalende plan van Workers. Zolang de stappen niet gezet zijn, vertrekt alles via Resend.', stappen: 'cloudflaremail',
+  },
+  // Codes per sms (S123, 0.108.0, src/lib/smsdienst.js). Zonder sleutel bij de Worker blijft het uit.
+  sms_dienst: {
+    techniek: true, soort: 'keuze', groep: 'Codes per sms', naam: 'Sms versturen via', standaard: '',
+    keuzes: DIENSTEN, namen: ['Uit', 'Spryng', 'Brevo'],
+    uitleg: 'Dan kan een lid zich de eerste keer aanmelden met zijn gsm-nummer, en zijn nummer bevestigen. Elke sms kost de club ongeveer 7 cent. Berichten gaan nooit per sms.', stappen: 'sms',
+  },
+  sms_account: { techniek: true, soort: 'tekst', groep: 'Codes per sms', naam: 'Accountnummer bij Spryng', uitleg: 'Het begint met SPNL of SPBE en staat in je account bij Spryng. Bij Brevo laat je dit leeg.' },
+  sms_per_dag: {
+    techniek: true, soort: 'getal', van: 1, tot: 1000, groep: 'Codes per sms', naam: "Hoogstens zoveel sms'en per dag", standaard: String(PER_DAG_STANDAARD),
+    uitleg: 'Een rem op de kosten. Is het getal bereikt, dan vertrekt er tot de volgende dag geen sms meer.',
   },
   // Het eigen account bij de bond (0.73.0, src/routes/bondaccount.js).
   bond_account: {
@@ -173,6 +185,10 @@ export async function instellingBewaren(ctx) {
 
   if (sleutel === 'mail_dienst' && waarde === 'cloudflare' && !ctx.env?.MAIL) {
     return fout(400, 'de mails van Cloudflare staan nog niet aan bij de Worker: volg eerst de stappen');
+  }
+
+  if (sleutel === 'sms_dienst' && waarde && !ctx.env?.SMS_SLEUTEL) {
+    return fout(400, 'de sleutel van de sms-dienst staat nog niet bij de Worker: volg eerst de stappen');
   }
 
   if (def.soort === 'getal' && !(/^\d{1,6}$/.test(waarde) && Number(waarde) >= def.van && Number(waarde) <= def.tot)) {

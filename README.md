@@ -347,6 +347,34 @@ Naar De Lijn gaan haltenummers, een datum en wat iemand als halte intikt, nooit 
 beperkt het aantal vragen zonder te zeggen hoeveel. Is de grens bereikt of wordt de sleutel geweigerd,
 dan staat dat in het logboek en toont de kaart enkel het gewone uur.
 
+### Codes per sms (sinds 0.108.0, niet verplicht)
+
+Zonder sleutel staat er nergens iets over sms. Met een sleutel kan een lid zonder e-mailadres zich de
+eerste keer aanmelden met zijn gsm-nummer, en kan iedereen zijn nummer bevestigen. De app stuurt enkel
+codes, nooit berichten. Een sms kost ongeveer 7 cent.
+
+Met Spryng, zonder abonnement (je koopt vooraf een aantal sms'en):
+
+1. Maak een account op https://www.spryng.be en koop een tegoed.
+2. Maak in het portaal bij *Developer Tools* een *API key*, en noteer je accountnummer. Dat begint
+   met `SPNL` of `SPBE`.
+3. Cloudflare → *Workers & Pages* → de Worker → *Settings* → *Variables and
+   Secrets* → *Add*: type *Secret*, naam `SMS_SLEUTEL`, waarde de sleutel.
+4. In de app: *Beheer → Instellingen → Club → Instellingen → Codes per sms*. Kies *Spryng* en vul het
+   accountnummer in. Heeft de club een IT Admin, dan doet die dit.
+5. *Beheer → Instellingen → Techniek → Codes per sms → Een test-sms naar mezelf*. Wat de dienst antwoordt,
+   staat op het scherm.
+
+Met Brevo gaat het net zo: de sleutel staat daar bij *SMTP & API*, een accountnummer is niet nodig, en
+Brevo kan vragen om de afzender `TeamAssist` eerst te registreren.
+
+De grens per dag (standaard 50) houdt de kosten in toom. Per persoon vertrekken er hoogstens drie per
+uur en vijf per dag. Is de grens bereikt of weigert de dienst, dan staat dat in het logboek. In België
+vervangt de operator de afzender meestal door een kort nummer; daarom staat de naam van de club in de tekst.
+
+Wie een rol met beheer heeft, krijgt nooit een code per sms: een gsm-nummer is over te nemen. Naar de
+dienst gaan enkel het nummer en de code. Sluit met de dienst ook een verwerkersovereenkomst.
+
 ### Pushmeldingen (sinds 0.29.0)
 
 ```
@@ -524,6 +552,7 @@ code of in `wrangler.toml`.
 | `BOND_SLEUTEL` | het eigen account van Basketbal Vlaanderen versleuteld bewaren | enkel daarvoor |
 | `REISTIJD_SLEUTEL` | de rijtijd naar uitwedstrijden opzoeken | anders vult een beheerder ze in |
 | `DELIJN_SLEUTEL` | een bus kiezen bij een training, en zien of hij op tijd is | anders staat er niets over een bus |
+| `SMS_SLEUTEL` | een code per sms, om aan te melden of een nummer te bevestigen | anders staat er niets over sms |
 | `RESEND_WEBHOOK_SECRET` | zien welke mails niet aankomen | naar keuze |
 | `MELDINGEN_SLEUTEL` | problemen en ideeën over de app uitlezen | naar keuze |
 | `EXTERN_API_SLEUTEL` | de externe API van de officials | naar keuze |

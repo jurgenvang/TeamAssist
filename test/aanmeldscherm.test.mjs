@@ -119,7 +119,7 @@ test('een nieuwe mail: de code en de melding van daarnet gaan weg', async (t) =>
   laatDoor();
   await s.klaar();
   assert.deepEqual([s.mails().length, vak('aanmeldmelding').klassen.fout], [2, false]);
-  assert.equal(s.melding(), 'Nieuwe mail gevraagd.');
+  assert.equal(s.melding(), 'Nieuwe code gevraagd.');
   // De code uit de eerste mail werkt nog: dit toestel geeft het geheim van allebei mee.
   vak('code').value = '222222';
   s.stuur('codeform');

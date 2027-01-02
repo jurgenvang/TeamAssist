@@ -6,8 +6,8 @@
 import { vertaal } from '../../public/js/vertaal.js';
 
 const ontsmet = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const KNOP = /^(Aanwezig|Afwezig|Aanmelden): (https:\/\/\S+)$/;
-const KLEUR = { Aanwezig: '#1a7f37', Afwezig: '#b3261e', Aanmelden: '#1f4e8c' };
+const KNOP = /^(Aanwezig|Afwezig|Aanmelden|Bevestigen): (https:\/\/\S+)$/;
+const KLEUR = { Aanwezig: '#1a7f37', Afwezig: '#b3261e', Aanmelden: '#1f4e8c', Bevestigen: '#1f4e8c' };
 
 function regel(r, taal) {
   const k = KNOP.exec(r);
@@ -20,6 +20,12 @@ function regel(r, taal) {
   return `${ontsmet(vertaal(r, taal)).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`)}<br>`;
 }
 
-export const mailHtml = (tekst, taal = 'nl') =>
-  `<!doctype html><html lang="${taal || 'nl'}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#12161c">` +
-  `${String(tekst).split('\n').map((r) => regel(r, taal)).join('')}</body></html>`;
+const regels = (tekst, taal) => String(tekst).split('\n').map((r) => regel(r, taal)).join('');
+const blad = (taal, inhoud) => `<!doctype html><html lang="${taal || 'nl'}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#12161c">${inhoud}</body></html>`;
+
+export const mailHtml = (tekst, taal = 'nl') => blad(taal, regels(tekst, taal));
+
+/** Dezelfde mail in meer talen onder elkaar (0.108.0). `boven`: wat voor elke taal hetzelfde is. Zie drietalig.js. */
+export const mailHtmlTalen = (stukken, boven = '') => blad('nl', regels(boven, 'nl') + stukken
+  .map(({ taal, kop, tekst }) => `<div lang="${taal}"${kop ? ' style="margin-top:28px;padding-top:12px;border-top:1px solid #c9d1d9"' : ''}>${kop ? `<strong>${ontsmet(kop.replace(/— ?/g, '').trim())}</strong><br>` : ''}${regels(tekst, taal)}</div>`)
+  .join(''));

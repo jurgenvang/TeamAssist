@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.107.0">
+<meta name="versie" content="0.108.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- modules:begin — niet met de hand: node tools/genereer-preload.mjs -->
 <link rel="modulepreload" href="/js/app.js">
@@ -201,6 +201,15 @@
         <p class="klein">Eerder gebruikt op dit toestel</p>
         <div id="eerderlijst"></div>
       </div>
+      <!-- Enkel als de club sms'en kan sturen (S123, 0.108.0) -->
+      <div id="smsvak" class="sleutelvak" hidden>
+        <p class="klein">Geen e-mailadres bij de club, en staat je gsm-nummer er wel?</p>
+        <button type="button" class="stil" id="smsknop">Aanmelden met een sms</button>
+        <form id="smsform" hidden>
+          <input type="tel" id="smsnummer" name="tel" placeholder="+32 470 12 34 56" aria-label="Je gsm-nummer" maxlength="30" required autocomplete="tel">
+          <button type="submit" id="smsstuur">Stuur me een sms</button>
+        </form>
+      </div>
       <!-- Staat bovenaan waar het al eens lukte: zie toonSleutel() in schermen/aanmelden.js (C61, 0.98.0) -->
       <div id="sleutelvak" class="sleutelvak" hidden>
         <p class="klein" id="sleuteluitleg">Stelde je Face ID of je vingerafdruk al in?</p>
@@ -208,20 +217,29 @@
       </div>
     </div>
     <div id="aanmeldstap2" hidden>
-      <p>Kent de club <strong id="codeadres" translate="no"></strong>, dan is er een mail met een code onderweg. Dat kan een minuut duren.</p>
+      <p id="codepermail">Kent de club <strong id="codeadres" translate="no"></strong>, dan is er een mail met een code onderweg. Dat kan een minuut duren.</p>
+      <div id="codepersms" hidden>
+        <p>Kent de club <strong id="codenummer" translate="no"></strong>, dan is er een sms met een code onderweg. Typ die hieronder.</p>
+        <p class="klein">Meldde je je al eens aan met een e-mailadres of met Face ID, dan komt er geen sms: gebruik dat opnieuw. Ook met het nummer van je ouder kan je niet aanmelden. Komt er niets, vraag het dan aan de club.</p>
+      </div>
       <p id="codeinapp" class="melding" hidden><strong>Typ de code hieronder.</strong> De link in die mail opent Safari, en niet deze app.</p>
       <p id="codeinbrowser">Typ de code hieronder, of klik op de link in de mail.</p>
       <form id="codeform">
-        <label class="codevak">Code uit de mail
+        <label class="codevak">Code
           <input type="text" id="code" inputmode="numeric" maxlength="20" placeholder="123456" required autocomplete="one-time-code">
         </label>
         <button type="submit" id="codeknop">Aanmelden</button>
       </form>
+      <!-- Meer dan één volwassene met dit gsm-nummer -->
+      <div id="wiebenje" hidden>
+        <p><strong>Wie ben je?</strong> Dit nummer staat bij meer dan één persoon.</p>
+        <p class="aanmeldacties" id="wiekeuze"></p>
+      </div>
       <p class="klein">Een code werkt een half uur, en enkel op het toestel waar je ze vroeg.</p>
       <p class="aanmeldacties">
-        <button type="button" class="alslink" id="mailopnieuw">Nieuwe mail vragen</button> <span id="mailwacht" class="klein"></span>
+        <button type="button" class="alslink" id="mailopnieuw">Nieuwe code vragen</button> <span id="mailwacht" class="klein"></span>
       </p>
-      <p class="aanmeldacties"><button type="button" class="alslink" id="anderadres">Een ander e-mailadres gebruiken</button></p>
+      <p class="aanmeldacties"><button type="button" class="alslink" id="anderadres">Terug naar het begin</button></p>
     </div>
 
     <!-- Hulp vragen (0.68.0): pas zichtbaar na een poging -->
@@ -847,11 +865,20 @@
           <option value="adres">Geen e-mailadres</option>
           <option value="aanmelding">Nog nooit aangemeld</option>
           <option value="ouder">Minderjarig, zonder ouder</option>
+          <option value="nietvanhem">E-mailadres niet van deze persoon</option>
+          <option value="mailopen">E-mailadres niet bevestigd</option>
+          <option value="gsmopen">Gsm-nummer niet bevestigd</option>
           <option value="weg">Op te verwijderen</option>
         </select>
       </div>
       <button type="button" class="stil" id="persoonnieuwknop">Persoon toevoegen</button>
       <p id="zoekmelding" class="klein" role="status"></p>
+      <!-- Vragen om te bevestigen aan wie er in de lijst staat (S104, 0.108.0): bij een van de twee filters hierboven -->
+      <div id="bevestigvragen" hidden>
+        <p class="aanmeldacties"><button type="button" class="stil" id="bevestigbekijk">Vragen om te bevestigen</button> <button type="button" id="bevestigstuur" hidden>Versturen</button></p>
+        <div id="bevestigplan"></div>
+        <div id="bevestigvragenmelding" class="melding" role="status" hidden></div>
+      </div>
       <ul id="zoeklijf" class="personenlijst"></ul>
       </div>
       <div class="kolom">
@@ -1024,6 +1051,14 @@
       <details data-recht="techniek.beheren" id="mailsblok">
         <summary>Mails</summary>
         <div id="mailslijf"></div>
+      </details>
+
+      <!-- Codes per sms (S123, 0.108.0); gevuld door sms.js -->
+      <details data-recht="techniek.beheren" id="smsblok">
+        <summary>Codes per sms</summary>
+        <div id="smslijf"></div>
+        <button type="button" class="stil" id="smstest" hidden>Een test-sms naar mezelf</button>
+        <div id="smsmelding" class="melding" role="status" hidden></div>
       </details>
 
       <details data-recht="techniek.beheren persoonsgegevens.backup">
@@ -1535,6 +1570,18 @@
         <div id="oudervraagmelding" class="melding" role="status" hidden></div>
       </div>
 
+      <!-- Bevestigen (S104, 0.108.0): niet verplicht. Gevuld door mijn-gegevens.js -->
+      <div id="bevestigdeel" hidden>
+        <h3>Bevestigen</h3>
+        <p class="klein">Zo weet de club dat je berichten bij jou aankomen. Het moet niet: alles werkt ook zonder.</p>
+        <ul class="lijst-rijen koppelrijen" id="bevestiglijst"></ul>
+        <form id="bevestigcodeform" hidden>
+          <input type="text" id="bevestigcode" inputmode="numeric" pattern="[0-9 ]*" maxlength="10" placeholder="123456" aria-label="De code die je kreeg" autocomplete="one-time-code" required>
+          <button type="submit">Bevestigen</button>
+        </form>
+        <div id="bevestigmelding" class="melding" role="status" hidden></div>
+      </div>
+
       <details class="deel" id="emaildeel">
         <summary>E-mailadres wijzigen</summary>
         <p class="klein">Met dit adres meld je je aan. We sturen eerst een code naar het nieuwe adres; pas als je die intypt, verandert er iets. Op je andere toestellen meld je je daarna opnieuw aan.</p>
@@ -1985,6 +2032,7 @@
           <label class="veld"><span>Gsm</span><input type="tel" name="tel_gsm" placeholder="+32 470 12 34 56" maxlength="100" autocomplete="off"></label>
           <label class="veld"><span>Geboortedatum</span><input type="date" name="geboortedatum"></label>
         </div>
+        <label class="vinkje"><input type="checkbox" name="bevestigen"> Vraag meteen per mail of het e-mailadres klopt</label>
         <button type="submit">Toevoegen</button>
       </form>
       <div id="persoonnieuwmelding" class="melding" role="status" hidden></div>

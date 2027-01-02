@@ -72,8 +72,8 @@ test('een IT-beheerder komt aan geen enkele route met personen, ploegen of rolle
   const open = ROUTES.filter((r) => r.recht && ivo.mag(r.recht)).map((r) => `${r.methode} ${r.pad}`).sort();
   assert.deepEqual(open, [
     'GET /api/admin/backup', 'GET /api/admin/backup/tabel', 'GET /api/admin/instellingen', 'GET /api/admin/logboek', 'GET /api/admin/mails', 'GET /api/admin/meldingen',
-    'GET /api/admin/modules', 'GET /api/admin/taken', 'POST /api/admin/backup/terugzetten', 'POST /api/admin/instellingen', 'POST /api/admin/logboek/afvinken', 'POST /api/admin/logboek/alles-afvinken', 'POST /api/admin/meldingen',
-    'POST /api/admin/modules',
+    'GET /api/admin/modules', 'GET /api/admin/sms', 'GET /api/admin/taken', 'POST /api/admin/backup/terugzetten', 'POST /api/admin/instellingen', 'POST /api/admin/logboek/afvinken', 'POST /api/admin/logboek/alles-afvinken', 'POST /api/admin/meldingen',
+    'POST /api/admin/modules', 'POST /api/admin/sms/test',
   ]);
   const beheer = zichtbareTabbladen(ivo.overzicht()).filter((t) => t.groep === 'beheer').map((t) => t.id);
   assert.deepEqual(beheer, ['aandacht', 'logboek', 'configuratie', 'techniek']);
@@ -81,7 +81,7 @@ test('een IT-beheerder komt aan geen enkele route met personen, ploegen of rolle
 
 test('technische instellingen zijn van de IT-beheerder, de rest van de club', async () => {
   const db = zetKlaar();
-  const TECHNISCH = ['app_adres', 'club_guid', 'mail_afzender', 'mail_daggrens', 'mail_dienst'];
+  const TECHNISCH = ['app_adres', 'club_guid', 'mail_afzender', 'mail_daggrens', 'mail_dienst', 'sms_account', 'sms_dienst', 'sms_per_dag'];
   const sleutels = async (id) => Object.keys((await van(instellingenTonen({ db, rechten: await rechten(db, id) }))).instellingen).sort();
   assert.deepEqual(await sleutels('ivo'), TECHNISCH);
   assert.deepEqual(await sleutels('baas'), Object.keys(INSTELBAAR).filter((k) => !TECHNISCH.includes(k)).sort());

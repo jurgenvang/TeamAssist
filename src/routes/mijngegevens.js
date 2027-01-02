@@ -10,7 +10,10 @@ import { schoon, pasPersoonAan, zelfInTeVullen } from '../lib/persoonwijzigen.js
 import { isMinderjarig, kinderenVan, magOpContactlijst, oudersVan } from '../lib/namens.js';
 import { inzageVan } from '../lib/inzage.js';
 import { gebruikCode } from '../lib/aanmeldcodes.js';
-import { nieuwGeheim, sluitSessies } from '../lib/sessies.js';
+import { bevestigd, standVan } from '../lib/contactbewijs.js';
+import { gsmNummer } from '../lib/gsm.js';
+import { smsAan } from '../lib/smsdienst.js';
+import { VIA_GSM, nieuwGeheim, sluitSessies } from '../lib/sessies.js';
 import { verwittig } from '../lib/verwittigen.js';
 import { stelVraag } from './clubvragen.js';
 import { normaliseerEmail, neemBeurt, stuurCode } from './aanmeldlink.js';
@@ -45,18 +48,22 @@ async function vast(db, { doel, namens }) {
 }
 
 /** GET /api/mij/gegevens?voor= */
-export async function gegevensTonen({ db, persoon, request }) {
+export async function gegevensTonen({ db, env, persoon, request }) {
   const wie = await doelwit(db, persoon, new URL(request.url).searchParams.get('voor'));
   if (!wie) return fout(403, 'dat mag enkel voor jezelf of je minderjarig kind');
   const { doel } = wie;
   const kinderen = (await kinderenVan(db, persoon.id)).filter((k) => isMinderjarig(k.geboortedatum));
   const ouders = await oudersVan(db, doel.id);
+  const stand = await standVan(db, doel);
   return json({
     id: doel.id,
     velden: Object.fromEntries(ZELF_AANPASBAAR.map((v) => [v, doel[v] ?? null])),
     vast: await vast(db, wie),
     email: doel.email ?? null,
     email_aanpasbaar: !wie.namens,
+    // Of het bevestigd is (S104, 0.108.0): niet verplicht, en enkel voor jezelf. `gsm_kan`: de club stuurt sms'en.
+    bevestigd: wie.namens ? null : { email: stand.email?.stand ?? null, gsm: stand.gsm?.stand ?? null },
+    gsm_kan: !wie.namens && Boolean(gsmNummer(doel.tel_gsm)) && (await smsAan(db, env)),
     lid_nr: doel.lid_nr ?? null,
     lid_club: doel.lid_club ?? null,
     lid_zelf: zelfInTeVullen(doel),
@@ -80,12 +87,14 @@ const magFotoZetten = (wie, ouders) => wie.namens || !isMinderjarig(wie.doel.geb
  * Aan een minderjarige met ouders in de app vragen we niets: over foto's beslist zijn ouder, en
  * de begeleiding belt de ouder.
  */
-export async function aanvullenTonen({ db, persoon }) {
+export async function aanvullenTonen({ db, persoon, met }) {
   const zelf = magFotoZetten({ doel: persoon, namens: false }, await oudersVan(db, persoon.id));
   const kinderen = (await kinderenVan(db, persoon.id)).filter((k) => isMinderjarig(k.geboortedatum));
   const nietGezegd = (p) => (p.foto_toestemming ?? null) === null;
   return json({
     gsm: zelf && !schoon(persoon.tel_gsm),
+    // Binnengekomen met een sms (S123, 0.108.0): met een e-mailadres of Face ID kost de volgende keer niets.
+    email: Boolean(met?.startsWith(VIA_GSM)) && (await standVan(db, persoon)).email?.stand !== 'ja',
     foto: [
       ...(zelf && nietGezegd(persoon) ? [{ id: persoon.id, zelf: true }] : []),
       ...kinderen.filter(nietGezegd).map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim() })),
@@ -166,7 +175,9 @@ export async function emailCode(ctx) {
   const { db, persoon, request } = ctx;
   const email = normaliseerEmail((await leesJson(request))?.email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > MAX_LENGTE) return fout(400, 'dat is geen e-mailadres');
-  if (email === String(persoon.email ?? '').toLowerCase()) return fout(400, 'dat is al je adres');
+  // Je eigen adres kan ook: dan bevestig je het enkel (S104, 0.108.0).
+  const eigen = email === String(persoon.email ?? '').toLowerCase();
+  if (eigen && (await standVan(db, persoon)).email?.stand === 'ja') return fout(400, 'dat is al je adres');
 
   if ((await vandaagAl(db, persoon.id, CODE_LOGREGEL)) >= CODES_PER_DAG) return fout(429, 'dat was de laatste poging voor vandaag; vraag de club om je adres te wijzigen');
   if (!(await neemBeurt(db, persoon.id))) return fout(429, 'er vertrok net al een mail; wacht een minuut');
@@ -176,7 +187,7 @@ export async function emailCode(ctx) {
   // Staat het adres al bij iemand, dan vertrekt er niets, en is het antwoord
   // hetzelfde: anders kan elk lid uitzoeken wie er nog lid is.
   const poging = nieuwGeheim(16);
-  const bezet = await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ?`).bind(email).first();
+  const bezet = await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ? AND id <> ?`).bind(email, persoon.id).first();
   if (!bezet) {
     try {
       await stuurCode(ctx, { email, taal: persoon.taal, doel: 'adres', persoonId: persoon.id, poging });
@@ -201,8 +212,14 @@ export async function emailWijzigen(ctx) {
   if (await db.prepare(`SELECT 1 AS ja FROM personen WHERE email = ? AND id <> ?`).bind(email, persoon.id).first()) {
     return fout(409, 'dat e-mailadres staat al bij iemand anders');
   }
+  if (persoon.email && persoon.email.toLowerCase() === email) {
+    // Hetzelfde adres: er verandert niets, dus blijft hij overal aangemeld.
+    await bevestigd(db, persoon.id, 'email', email).run();
+    await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: 'e-mailadres bevestigd' });
+    return json({ email });
+  }
   // Naar het oude adres, dus voor de wijziging: wie dit niet zelf deed, moet het weten.
-  if (persoon.email && persoon.email.toLowerCase() !== email) {
+  if (persoon.email) {
     await verwittig(ctx, {
       persoon_id: persoon.id, soort: 'systeem', onderwerp: 'Je e-mailadres is gewijzigd', kort: 'Je e-mailadres is gewijzigd',
       inhoud: `Je meldt je voortaan aan met ${email}.\n\nWas jij dit niet? Laat het meteen weten aan de club.`,
@@ -217,6 +234,7 @@ export async function emailWijzigen(ctx) {
     // Face ID of een vingerafdruk (0.98.0): enkel wat op dit toestel dient, gaat mee naar het nieuwe adres.
     db.prepare(`DELETE FROM passkeys WHERE persoon_id = ? AND sessie_id IS NOT ?`).bind(persoon.id, sessie ?? ''),
     db.prepare(`UPDATE passkeys SET email = ? WHERE persoon_id = ?`).bind(email, persoon.id),
+    bevestigd(db, persoon.id, 'email', email),
   ]);
   await sluitSessies(db, 'persoon_id = ? AND id <> ?', persoon.id, sessie ?? '');
   await logSchrijf(db, { soort: 'beheer', wie: persoon.id, wat: 'eigen e-mailadres gewijzigd' });

@@ -61,6 +61,12 @@ export const RECHTEN = [
   'persoonsgegevens.backup',
 ];
 
+/**
+ * Rollen waarmee iemand bij gegevens of geld van anderen kan. Wie er een heeft, meldt zich nooit
+ * aan met een sms (0.108.0), en zijn adres wijzigt niemand vanuit een lijst.
+ */
+export const BEHEERROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'BACKUP'];
+
 // Rechten die clubbreed gelden, los van een ploeg.
 const ADMIN_RECHTEN = [
   'systeem.beheren',

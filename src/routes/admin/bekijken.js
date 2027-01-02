@@ -10,6 +10,7 @@
 // controle staat niet in de routetabel maar hier, want ze bepaalt niet óf je
 // binnen mag maar hoeveel je te zien krijgt.
 
+import { ADRES_GEWEIGERD, EMAIL_BEVESTIGD, GSM_BEVESTIGD } from '../../lib/contactbewijs.js';
 import { json, fout } from '../../lib/http.js';
 import { isMinderjarig } from '../../lib/namens.js';
 
@@ -135,6 +136,10 @@ const MIST = {
             WHERE ok.kind_id = p.id AND o.actief = 1 AND o.is_testpersoon = 0 AND o.email IS NOT NULL)`,
   aanmelding: `p.email IS NOT NULL AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.persoon_id = p.id)`,
   ouder: `p.geboortedatum > date('now', '-18 years') AND NOT EXISTS (SELECT 1 FROM ouder_kind ok WHERE ok.kind_id = p.id)`,
+  // Nog niet bevestigd (S104, 0.108.0). Niemand moet dat doen.
+  mailopen: `p.email IS NOT NULL AND NOT ${EMAIL_BEVESTIGD}`,
+  gsmopen: `p.tel_gsm IS NOT NULL AND NOT ${GSM_BEVESTIGD}`,
+  nietvanhem: ADRES_GEWEIGERD,
 };
 const ROLFILTER = {
   SPELER: `p.id IN (SELECT persoon_id FROM team_spelers WHERE seizoen = ?2 AND (bij_bond = 1 OR bron = 'club'))`,
@@ -143,25 +148,18 @@ const ROLFILTER = {
 const HEEFT_ROL = `p.id IN (SELECT persoon_id FROM rollen WHERE rol = ?4 AND (seizoen IS NULL OR seizoen = ?2))`;
 
 /**
- * GET /api/admin/personen?zoek=&ploeg=&rol=&mist=
- *
- * Zoeken, filteren, of allebei. Met een filter hoort enkel wie actief is; met
- * enkel een zoekterm ook wie op te verwijderen staat, want die moet terug te
- * vinden zijn. `mist=weg` toont net die laatsten.
+ * De voorwaarden bij zoeken en filteren. Apart, want de vraag om te bevestigen (bevestiging.js) moet
+ * net dezelfde mensen kiezen als wat er in de lijst staat.
+ * @returns {{waar: string, waarden: Array}|{fout: string}}  met ?1 tot ?4 in `waar`
  */
-export async function personenZoeken(ctx) {
-  const { db, request, seizoen } = ctx;
-  const vraag = new URL(request.url).searchParams;
-  const zoek = (vraag.get('zoek') ?? '').trim();
-  const ploeg = vraag.get('ploeg') || null;
-  const rol = vraag.get('rol') || null;
-  const mist = vraag.get('mist') || null;
-  if (mist && mist !== 'weg' && !Object.hasOwn(MIST, mist)) return fout(400, 'die filter bestaat niet');
+export function personenFilter({ zoek: tekst, ploeg = null, rol = null, mist = null }, seizoen) {
+  const zoek = String(tekst ?? '').trim();
+  if (mist && mist !== 'weg' && !Object.hasOwn(MIST, mist)) return { fout: 'die filter bestaat niet' };
 
   // Zonder zoekterm of filter de volledige ledenlijst teruggeven is een
   // uitnodiging om ze ergens anders te laten belanden.
   const filter = Boolean(ploeg || rol || mist);
-  if (zoek.length < 2 && !(filter && !zoek)) return fout(400, 'geef minstens twee tekens om op te zoeken');
+  if (zoek.length < 2 && !(filter && !zoek)) return { fout: 'geef minstens twee tekens om op te zoeken' };
 
   const waar = [];
   if (zoek) {
@@ -176,18 +174,34 @@ export async function personenZoeken(ctx) {
   if (rol) waar.push(Object.hasOwn(ROLFILTER, rol) ? ROLFILTER[rol] : HEEFT_ROL);
   if (mist && mist !== 'weg') waar.push(`(${MIST[mist]})`);
   if (filter) waar.push(`p.actief = ${mist === 'weg' ? 0 : 1}`);
+  return { waar: `${waar.join(' AND ')} AND ?1 IS ?1 AND ?2 IS ?2 AND ?3 IS ?3 AND ?4 IS ?4`, waarden: [`%${zoek.toLowerCase()}%`, seizoen, ploeg || null, rol || null] };
+}
+
+/**
+ * GET /api/admin/personen?zoek=&ploeg=&rol=&mist=
+ *
+ * Zoeken, filteren, of allebei. Met een filter hoort enkel wie actief is; met
+ * enkel een zoekterm ook wie op te verwijderen staat, want die moet terug te
+ * vinden zijn. `mist=weg` toont net die laatsten.
+ */
+export async function personenZoeken(ctx) {
+  const { db, request, seizoen } = ctx;
+  const vraag = new URL(request.url).searchParams;
+  const filter = personenFilter({ zoek: vraag.get('zoek'), ploeg: vraag.get('ploeg'), rol: vraag.get('rol'), mist: vraag.get('mist') }, seizoen.code);
+  if (filter.fout) return fout(400, filter.fout);
 
   const rijen = await db
     .prepare(
       `SELECT p.id, p.voornaam, p.achternaam, p.naam_vbl, p.naam_bron, p.lid_nr, p.geboortedatum,
               p.email, p.actief, p.rel_guid, count(*) OVER () AS totaal,
+              p.email IS NULL OR ${EMAIL_BEVESTIGD} AS mail_ok, p.tel_gsm IS NULL OR ${GSM_BEVESTIGD} AS gsm_ok, ${ADRES_GEWEIGERD} AS niet_van_hem,
               (SELECT a.laatste_aanmelding FROM accounts a WHERE a.persoon_id = p.id) AS laatste_aanmelding
          FROM personen p
-        WHERE p.is_testpersoon = 0 AND ${waar.join(' AND ')} AND ?1 IS ?1 AND ?2 IS ?2 AND ?3 IS ?3 AND ?4 IS ?4
+        WHERE p.is_testpersoon = 0 AND ${filter.waar}
         ORDER BY p.actief DESC, lower(p.achternaam), lower(p.voornaam)
         LIMIT ${ZOEK_MAXIMUM}`
     )
-    .bind(`%${zoek.toLowerCase()}%`, seizoen.code, ploeg, rol)
+    .bind(...filter.waarden)
     .all();
   const gevonden = rijen.results ?? [];
   const totaal = gevonden[0]?.totaal ?? 0;

@@ -16,6 +16,7 @@ import { isPlatformbeheerder } from '../platform/platform.js';
 import { logSchrijf, logBegrensd } from '../lib/logboek.js';
 import { maakCode } from '../lib/aanmeldcodes.js';
 import { eigenHerkomst, nieuwGeheim } from '../lib/sessies.js';
+import { TAAL_GEKEND } from '../lib/taal.js';
 import { techniekbeheerders } from '../lib/techniek.js';
 import { pushNaarToestellen, verstuurCode } from '../lib/verwittigen.js';
 
@@ -49,9 +50,9 @@ export function normaliseerEmail(waarde) {
 }
 
 /** Maakt een code en stuurt ze. Faalt luid; de route vangt dat op. */
-export async function stuurCode(ctx, { email, taal = null, doel, persoonId = null, poging }) {
+export async function stuurCode(ctx, { email, taal = null, drietalig = false, doel, persoonId = null, poging }) {
   const { code, link } = await maakCode(ctx.db, { email, doel, persoonId, poging });
-  await verstuurCode(ctx, { naar: email, taal, code, link: link && `${new URL(ctx.request.url).origin}/#aanmelden=${link}` });
+  await verstuurCode(ctx, { naar: email, taal, drietalig, code, link: link && `${new URL(ctx.request.url).origin}/#aanmelden=${link}` });
 }
 
 const STUK = 'aanmeldlink niet verstuurd';
@@ -92,8 +93,8 @@ async function verstuur(ctx, email, poging) {
   const { db, env } = ctx;
   const persoon = await db
     .prepare(
-      `SELECT id, taal, laatste_aanmeldlink FROM personen
-        WHERE email = ? AND actief = 1`
+      `SELECT p.id, p.taal, ${TAAL_GEKEND} AS taal_gekend, p.laatste_aanmeldlink FROM personen p
+        WHERE p.email = ? AND p.actief = 1`
     )
     .bind(email)
     .first();
@@ -138,7 +139,7 @@ async function verstuur(ctx, email, poging) {
   if (!(await neemBeurt(db, persoon.id))) return;
 
   try {
-    await stuurCode(ctx, { email, taal: persoon.taal, doel: 'aanmelden', poging });
+    await stuurCode(ctx, { email, taal: persoon.taal, drietalig: !persoon.taal_gekend, doel: 'aanmelden', poging });
   } catch (e) {
     // Er vertrok niets, dus moet iemand het meteen opnieuw kunnen proberen.
     await db.prepare(`UPDATE personen SET laatste_aanmeldlink = ? WHERE id = ?`).bind(persoon.laatste_aanmeldlink, persoon.id).run();

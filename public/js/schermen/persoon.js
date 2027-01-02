@@ -44,28 +44,38 @@ const naamVan = (p) => `${p.voornaam} ${p.achternaam}`.trim() || p.email || 'Zon
 const dagTekst = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Wat er ontbreekt, als zinnen. */
-export function signalen({ persoon: p, account, ouders, minderjarig }) {
+export function signalen({ persoon: p, account, ouders, minderjarig, geweigerd, sms }) {
   if (!p.actief) return ['Staat op te verwijderen. Aanmelden kan niet meer.'];
   return [
-    !p.email && (ouders.length ? 'Geen eigen e-mailadres. Berichten gaan naar de ouders.' : 'Geen e-mailadres: deze persoon kan niet aanmelden en krijgt geen berichten.'),
+    geweigerd && `Wie mails kreeg op ${geweigerd.email}, zei: dit ben ik niet. Er gaat niets meer naartoe. Vraag het juiste adres.`,
+    !p.email && !geweigerd && (ouders.length ? 'Geen eigen e-mailadres. Berichten gaan naar de ouders.' : sms && p.tel_gsm ? 'Geen e-mailadres: deze persoon krijgt geen mails. Aanmelden kan met een sms.' : 'Geen e-mailadres: deze persoon kan niet aanmelden en krijgt geen berichten.'),
     p.email && !account && 'Heeft zich nog nooit aangemeld.',
     minderjarig && !ouders.length && 'Minderjarig, maar er is nog geen ouder gekoppeld.',
   ].filter(Boolean);
 }
 
+/** Bevestigd, gevraagd of geen van beide, met de knop om het te vragen (S104, 0.108.0). */
+function bewijsHtml(soort, { persoon: p, bevestigd }) {
+  const b = bevestigd?.[soort];
+  if (b?.stand === 'ja') return `<br><span class="klein">bevestigd${b.op ? ` op ${veilig(momentTekst(b.op))}` : ''}</span>`;
+  const knop = p.actief ? ` <button type="button" class="alslink" data-bevestiging="${soort}">${b ? 'Opnieuw vragen' : 'Vragen om te bevestigen'}</button>` : '';
+  return `<br><span class="klein">${b ? `gevraagd op ${veilig(momentTekst(b.op))}` : 'niet bevestigd'}</span>${knop}`;
+}
+
 export function overzichtHtml(body) {
-  const { persoon: p, account } = body;
+  const { persoon: p, account, geweigerd } = body;
   const adres = [[p.straat, p.nummer, p.bus && `bus ${p.bus}`].filter(Boolean).join(' '), [p.postcode, p.gemeente].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const bel = (nr) => `<a href="${belLink(nr)}">${veilig(nr)}</a>`;
   const rijen = [
-    ['E-mail', p.email && `<a href="mailto:${veilig(encodeURIComponent(p.email).replace('%40', '@'))}">${veilig(p.email)}</a>`],
-    ['Gsm', p.tel_gsm && bel(p.tel_gsm)],
+    ['E-mail', p.email && `<a href="mailto:${veilig(encodeURIComponent(p.email).replace('%40', '@'))}">${veilig(p.email)}</a>${bewijsHtml('email', body)}`],
+    ['E-mail', geweigerd && `<s>${veilig(geweigerd.email)}</s> <span class="klein">niet van deze persoon</span> <button type="button" class="alslink" data-geweigerd-weg>Weghalen</button>`],
+    ['Gsm', p.tel_gsm && `${bel(p.tel_gsm)}${body.sms ? bewijsHtml('gsm', body) : ''}`],
     ['Telefoon', p.tel_vast && bel(p.tel_vast)],
     ['Geboren', p.geboortedatum && veilig(dagTekst(p.geboortedatum))],
     ['Adres', adres && veilig(adres)],
     ['Lidnummer', p.lid_nr && `${veilig(p.lid_nr)}${p.lid_club ? ` bij ${veilig(p.lid_club)}` : ''}${p.lid_club_bewezen_op ? ' <span class="klein">(bevestigd door aan te melden bij de bond)</span>' : p.lid_club_zelf_op ? ' <span class="klein">(zelf ingevuld, nog niet nagekeken)</span>' : ''}`],
     ['Bij de bond', p.naam_vbl && p.naam_vbl !== naamVan(p) && veilig(p.naam_vbl)],
-    ['Taal', p.taal && p.taal !== 'nl' && TALEN[p.taal]],
+    ['Taal', body.taal_gekend === false ? 'nog niet gekozen: de eerste berichten gaan in drie talen' : p.taal && p.taal !== 'nl' && TALEN[p.taal]],
     ['Aangemeld', account && `laatst op ${veilig(momentTekst(account.laatste_aanmelding))}`],
   ].filter(([, waarde]) => waarde);
   return signalen(body).map((s) => `<p class="persoonsignaal">${veilig(s)}</p>`).join('') +
@@ -117,8 +127,8 @@ export async function toonPersoon(id) {
   el('persoonvelden').innerHTML = VELDEN.map(
     ([veld, naam, breedte, soort]) => `<label class="veld ${breedte}"><span>${naam}</span>
       <input type="${soort}" data-veld="${veld}"${soort === 'tel' ? ' placeholder="+32 470 12 34 56"' : ''} maxlength="100" autocomplete="off" value="${veilig(huidige[veld] ?? '')}"></label>`
-  ).join('') + `<label class="veld breed"><span>Taal van de app en de berichten</span><select data-veld="taal">${
-    Object.entries(TALEN).map(([t, naam]) => `<option value="${t}"${huidige.taal === t ? ' selected' : ''}>${naam}</option>`).join('')}</select></label>`;
+  ).join('') + `<label class="veld breed"><span>Taal van de app en de berichten</span><select data-veld="taal">${body.taal_gekend ? '' : '<option value="" selected>Nog niet gekozen</option>'}${
+    Object.entries(TALEN).map(([t, naam]) => `<option value="${t}"${body.taal_gekend && huidige.taal === t ? ' selected' : ''}>${naam}</option>`).join('')}</select></label>`;
   zetForm(false);
 
   el('persoonploegenlijf').innerHTML = ploegenHtml(body);
@@ -179,6 +189,24 @@ function bewaar(e) {
     (b) => (b.gewijzigd.length ? `Bewaard: ${b.gewijzigd.map((v) => naam[v] ?? v).join(', ')}.` : 'Er was niets gewijzigd.'));
 }
 
+/** Eén persoon: geen droogloop, wel een vraag vooraf. Waarom het niet kon, zegt de server. */
+async function vraagBevestiging(soort) {
+  const wat = soort === 'gsm' ? 'Je vraagt met een bericht of het gsm-nummer klopt. De sms met de code vertrekt pas als deze persoon er zelf om vraagt.' : 'Je vraagt met een mail of dit e-mailadres klopt.';
+  if (!(await bevestig(wat, { ja: 'Versturen' }))) return;
+  doe(async (persoon_id) => {
+    const uit = await api('/api/admin/bevestiging', 'POST', { soort, persoon_id, uitvoeren: true });
+    const nee = uit.status === 200 && (uit.body.niet[0]?.reden ?? (uit.body.verstuurd || uit.body.uitgesteld || uit.body.omgeleid ? null : uit.body.reden ?? 'versturen mislukt'));
+    return nee ? { status: 400, body: { fout: nee } } : uit;
+  }, uitslagTekst);
+}
+
+/** Wat er met een vraag om te bevestigen gebeurde; ook voor een groep (personen.js). */
+export const uitslagTekst = (b) => [
+  b.omgeleid ? 'Eén voorbeeld ging naar het testadres: berichten gaan nog niet naar de leden zelf.' : `Gevraagd aan ${b.verstuurd + b.uitgesteld === 1 ? '1 persoon' : `${b.verstuurd + b.uitgesteld} personen`}.`,
+  b.uitgesteld && `${b.uitgesteld} vertrekken later, want de daggrens van de mails is bereikt.`,
+  b.mislukt && `${b.mislukt} niet: ${b.reden ?? 'niet bereikbaar'}.`,
+].filter(Boolean).join(' ');
+
 async function zoekFamilie(e) {
   e.preventDefault();
   const uit = await api(`/api/admin/personen?zoek=${encodeURIComponent(el('persoonfamiliezoek').value.trim())}`);
@@ -197,6 +225,11 @@ export function koppelPersoonscherm(nieuweOuder) {
   el('persoonwijzigen').addEventListener('click', () => {
     zetForm(true);
     el('persoonmelding').hidden = true;
+  });
+  el('persoonoverzicht').addEventListener('click', async (e) => {
+    const { bevestiging: soort } = e.target.dataset;
+    if (soort) return vraagBevestiging(soort);
+    if ('geweigerdWeg' in e.target.dataset) doe((persoon_id) => api('/api/admin/bevestiging/wissen', 'POST', { persoon_id }), 'Van de fiche gehaald.');
   });
   el('persoonannuleren').addEventListener('click', () => toonPersoon(huidige.id));
   el('persoonform').addEventListener('submit', bewaar);

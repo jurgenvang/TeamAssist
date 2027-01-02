@@ -86,6 +86,8 @@ DROP TABLE IF EXISTS teams;
 DROP TABLE IF EXISTS aanmeldingen_wachtrij;
 DROP TABLE IF EXISTS passkey_uitdagingen;
 DROP TABLE IF EXISTS passkeys;
+DROP TABLE IF EXISTS contactbewijzen;
+DROP TABLE IF EXISTS gsmcodes;
 DROP TABLE IF EXISTS aanmeldcodes;
 DROP TABLE IF EXISTS sessies;
 DROP TABLE IF EXISTS accounts;
@@ -210,6 +212,9 @@ CREATE TABLE personen (
   -- Toont Mijn agenda bij een training hoe iemand gaat en terugkomt (S122, 0.107.0)? Standaard niet.
   -- Ieder kiest dat voor zichzelf, ook binnen één gezin.
   vervoer_training   INTEGER NOT NULL DEFAULT 0 CHECK (vervoer_training IN (0, 1)),
+  -- 1: de taal is gekozen, door de persoon zelf of op de fiche. Zolang niet vertrekken de eerste
+  -- berichten in drie talen (0.108.0, src/lib/drietalig.js).
+  taal_gekozen       INTEGER NOT NULL DEFAULT 0 CHECK (taal_gekozen IN (0, 1)),
   -- Wanneer de rondleiding bekeken of weggeklikt werd (C20, 0.88.0).
   rondleiding_op     TEXT,
   -- Het trainersdiploma, voor de vergoeding van coaches (S34, 0.88.0). NULL: niet
@@ -268,6 +273,40 @@ CREATE TABLE aanmeldcodes (
 );
 
 CREATE INDEX idx_aanmeldcodes_poging ON aanmeldcodes (poging_hash);
+
+-- Dezelfde codes, maar per sms (S123, 0.108.0): om aan te melden, of om een nummer te bevestigen.
+CREATE TABLE gsmcodes (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  gsm         TEXT NOT NULL,
+  doel        TEXT NOT NULL CHECK (doel IN ('aanmelden', 'bevestigen')),
+  persoon_id  TEXT,                                 -- enkel bij 'bevestigen'
+  poging_hash TEXT NOT NULL,
+  code_hash   TEXT NOT NULL,
+  pogingen    INTEGER NOT NULL DEFAULT 0,
+  gemaakt     TEXT NOT NULL DEFAULT (datetime('now')),
+  geldig_tot  TEXT NOT NULL,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gsmcodes_poging ON gsmcodes (poging_hash);
+
+-- Is dit adres of dit nummer echt van deze persoon? (S104, 0.108.0, src/lib/contactbewijs.js)
+-- `waarde` is waarover het gaat: wijzigt het adres, dan telt een oud antwoord vanzelf niet meer.
+-- Bij 'nee' staat hier nog het adres dat van de fiche verdween.
+CREATE TABLE contactbewijzen (
+  persoon_id    TEXT NOT NULL,
+  soort         TEXT NOT NULL CHECK (soort IN ('email', 'gsm')),
+  waarde        TEXT NOT NULL,
+  stand         TEXT NOT NULL CHECK (stand IN ('gevraagd', 'ja', 'nee')),
+  gevraagd_op   TEXT,
+  gevraagd_door TEXT,
+  beantwoord_op TEXT,
+  link_hash     TEXT UNIQUE,                        -- de link in de mail, enkel als afdruk
+  geldig_tot    TEXT,
+  PRIMARY KEY (persoon_id, soort),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (gevraagd_door) REFERENCES personen (id)
+);
 
 -- Aanmelden met Face ID of een vingerafdruk (C61, 0.98.0): enkel de publieke sleutel, waarmee
 -- niemand iets kan openen. `sessie_id` zegt op welk toestel ze het laatst diende, zodat

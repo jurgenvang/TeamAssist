@@ -43,10 +43,11 @@ test('publieke routes geven geen persoonsgegevens terug', () => {
   // (T20) geeft enkel een toegangstoken, en enkel tegen een geldig
   // verversingstoken (sessie.test.mjs). Antwoorden vanuit een mail (0.66.0) geeft
   // de voornaam en de activiteit, enkel tegen een ondertekende link (antwoordlink.test.mjs).
+  // Je adres bevestigen (0.108.0) geeft de club en de voornaam, enkel met de link uit de mail (bevestig.test.mjs).
   // Resend meldt een mail die niet aankwam, met een handtekening (personen-beheer.test.mjs).
   const publiek = ROUTES.filter((r) => r.publiek).map((r) => r.pad);
   assert.deepEqual(publiek.sort(), [
-    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/antwoord', '/api/antwoord/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/extern/meldingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
+    '/api/aanmeldhulp', '/api/aanmeldlink', '/api/aanmeldsms', '/api/antwoord', '/api/antwoord/bekijken', '/api/bevestig', '/api/bevestig/bekijken', '/api/branding', '/api/config', '/api/extern/aanduidingen', '/api/extern/meldingen', '/api/gezond', '/api/kalender/', '/api/kalender/alles/', '/api/mailgebeurtenis', '/api/privacy',
     '/api/sessie/sleutel', '/api/sessie/start', '/api/sessie/stop', '/api/sessie/uitdaging', '/api/sessie/vernieuw', '/api/versie', '/api/website/wedstrijden',
   ]);
 });
@@ -102,6 +103,9 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       '/api/mij/meldingen',
       '/api/mij/email/code',
       '/api/mij/email',
+      // Je eigen gsm-nummer bevestigen (0.108.0).
+      '/api/mij/gsm/code',
+      '/api/mij/gsm',
       // Het eigen account bij de bond (0.73.0): enkel van wie aangemeld is.
       '/api/mij/bond',
       '/api/mij/bond',

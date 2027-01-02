@@ -206,13 +206,14 @@ export function kijkSessie() {
 
 /**
  * Aanmelden met een code of een link. Geeft null, of { bevestig: adres } als er nog een klik
- * nodig is: de link werd dan in een andere browser gevraagd. Gooit met `status` als het niet lukt.
+ * nodig is: de link werd dan in een andere browser gevraagd. Of { kies: [{ id, naam }] } als meer dan
+ * één volwassene dat gsm-nummer heeft (S123, 0.108.0). Gooit met `status` als het niet lukt.
  */
 export async function meldAan(bewijs) {
   const antwoord = await sessieOproep('start', bewijs);
   if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
   const uit = await antwoord.json().catch(() => null);
-  return uit?.bevestig ? uit : null;
+  return uit?.bevestig || uit?.kies ? uit : null;
 }
 
 /** Het getal dat het toestel ondertekent voor Face ID of een vingerafdruk (C61, 0.98.0). */
@@ -462,6 +463,13 @@ export async function vraagAanmeldlink(email) {
   return (await antwoord.json()).poging;
 }
 
+/** Een code per sms (S123, 0.108.0). Het antwoord zegt nooit of de club dat nummer kent. */
+export async function vraagAanmeldsms(gsm) {
+  const antwoord = await fetch('/api/aanmeldsms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gsm }), ...hoogstens(20) });
+  if (!antwoord.ok) throw metStatus(`status ${antwoord.status}`, antwoord.status);
+  return (await antwoord.json()).poging;
+}
+
 /** Laat de club weten dat je niet binnenraakt (0.68.0). Geeft null, of wat er misging. */
 export async function vraagAanmeldhulp(email, naam) {
   const antwoord = await fetch('/api/aanmeldhulp', {
@@ -523,8 +531,12 @@ export async function haalWebsitekalender(ploeg) {
 }
 
 /** Antwoorden vanuit een mail (0.66.0): publiek, de link is het bewijs. */
-export async function antwoordLink(deel, gegevens) {
-  const antwoord = await fetch(`/api/antwoord${deel}`, {
+export const antwoordLink = (deel, gegevens) => metLink(`/api/antwoord${deel}`, gegevens);
+/** Je e-mailadres bevestigen vanuit een mail (S104, 0.108.0): ook zonder aanmelding. */
+export const bevestigLink = (deel, gegevens) => metLink(`/api/bevestig${deel}`, gegevens);
+
+async function metLink(pad, gegevens) {
+  const antwoord = await fetch(pad, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(gegevens),
   });
   return { status: antwoord.status, body: await antwoord.json().catch(() => null) };

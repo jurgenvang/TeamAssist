@@ -567,3 +567,19 @@ busZoek
 busHaltes
 busRit
 plek van {}
+Code
+— Français —
+— English —
+Français plus bas · English below
+TeamAssist ({})
+{} = code TeamAssist{}, 30 min. Geef ze aan niemand. Ne la donnez à personne. Do not share it.
+enkel of de taal gekozen is
+style="margin-top:28px;padding-top:12px;border-top:1px solid #c9d1d9"
+dat adres is niet van deze persoon, zei wie de mail kreeg. Wil je het toch, zet het dan op de fiche
+Spryng
+Brevo
+{} · code TeamAssist
+persoon_id = ? AND email = ?
+e-mailadres bevestigd
+e-mailadres is niet van deze persoon
+gsm-nummer bevestigd

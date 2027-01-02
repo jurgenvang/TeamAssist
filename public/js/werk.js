@@ -16,6 +16,7 @@ import { koppelLedenbestand } from './schermen/ledenbestand.js';
 import { koppelRollen, laadRollen } from './schermen/rollen.js';
 import { koppelGelijkzetten, koppelPersonen, koppelZonderPloeg, laadPersonen, openNieuw } from './schermen/personen.js';
 import { laadMails } from './schermen/mails.js';
+import { koppelSms } from './schermen/sms.js';
 import { laadModules, koppelModules } from './schermen/modules.js';
 import { laadMeekijken, koppelMeekijken } from './schermen/meekijken.js';
 import { laadAanmeldingen, koppelAanmeldingen } from './schermen/aanmeldingen.js';
@@ -170,6 +171,7 @@ export function koppelWerk(gaNaar) {
   el('sjabloondownload').addEventListener('click', downloadSjabloon);
   el('sjabloonupload').addEventListener('click', uploadSjabloon);
   koppelPersonen();
+  koppelSms();
   koppelZonderPloeg();
   koppelGelijkzetten();
   koppelLedenbestand();

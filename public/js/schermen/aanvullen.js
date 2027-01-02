@@ -23,9 +23,15 @@ const gezicht = (id) => `gezicht.${id}`;
 const onthoud = (id) => { try { localStorage.setItem(sleutel(id), '1'); } catch { /* zie hierboven */ } };
 
 /** Zuiver, dus te testen zonder browser. Leeg als er niets te vragen valt. */
-export function aanvulHtml({ gsm = false, foto = [], meldingen = false, sleutel: metSleutel = false }) {
+export function aanvulHtml({ email = false, gsm = false, foto = [], meldingen = false, sleutel: metSleutel = false }) {
   const deel = (wat, kop, uitleg, inhoud) => `<section class="aanvuldeel" data-aanvul="${wat}"><h3>${kop}</h3><p class="klein">${uitleg}</p>${inhoud}<p class="melding" role="status" hidden></p></section>`;
   return [
+    // Binnengekomen met een sms (S123, 0.108.0).
+    email && deel('email', 'Je e-mailadres', 'Dan meld je je de volgende keer aan met een mail, en krijg je ook de berichten van de club. Het moet niet. Je kan ook Face ID of je vingerafdruk instellen, of weer een sms vragen.',
+      `<form data-aanvulemail class="gegevensform"><label class="veld"><span>E-mailadres</span><input type="email" maxlength="100" autocomplete="email" placeholder="jouw@adres.be" required></label>
+        <button type="submit">Stuur een code</button></form>
+      <form data-aanvulcode class="gegevensform" hidden><label class="veld"><span>Code</span><input type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="123456" required></label>
+        <button type="submit">Bevestigen</button></form>`),
     gsm && deel('gsm', 'Je gsm-nummer', 'Voor de begeleiding van je ploeg (of die van je kind) en de beheerders, als er dringend iets is. Andere leden zien het niet, tenzij je dat zelf aanzet.',
       `<form data-aanvulgsm class="gegevensform"><label class="veld"><span>Gsm</span><input type="tel" data-gegeven="tel_gsm" maxlength="100" autocomplete="tel" placeholder="+32 470 12 34 56" required></label>
         <button type="submit">Bewaren</button></form>`),
@@ -52,6 +58,26 @@ async function bewaar(deel, pad, body) {
   const gelukt = uit.status === 200;
   zeg(deel, gelukt ? 'Bewaard.' : `Niet bewaard: ${uit.body?.fout ?? 'geen verbinding'}`, !gelukt);
   return gelukt;
+}
+
+// Hiermee werkt de code uit de mail enkel hier.
+let codeGeheim = null;
+
+/** Eerst de code vragen, dan ze intypen: dezelfde twee stappen als bij Mijn gegevens. */
+async function zetEmail(deel, form) {
+  const waarde = form.querySelector('input').value.trim();
+  const vraag = 'aanvulemail' in form.dataset;
+  const uit = await api(vraag ? '/api/mij/email/code' : '/api/mij/email', 'POST',
+    vraag ? { email: waarde.toLowerCase() } : { code: waarde.replace(/\D/g, ''), pogingen: [codeGeheim] }).catch(() => ({ status: 0 }));
+  if (uit.status !== 200) return zeg(deel, `Niet gelukt: ${uit.body?.fout ?? 'geen verbinding'}`, true);
+  if (!vraag) {
+    for (const f of deel.querySelectorAll('form')) f.hidden = true;
+    return zeg(deel, 'Bewaard.');
+  }
+  codeGeheim = uit.body.poging;
+  deel.querySelector('[data-aanvulcode]').hidden = false;
+  deel.querySelector('[data-aanvulcode] input').focus();
+  zeg(deel, 'Er is een mail met een code onderweg. Kwam er niets aan, kijk dan na of het adres juist is.');
 }
 
 /** Bij het openen van de app, na de rondleiding. Wijkt voor alles wat al openstaat. */
@@ -82,8 +108,10 @@ export function koppelAanvullen() {
   lijst.addEventListener('submit', async (e) => {
     e.preventDefault();
     const knop = e.target.querySelector('button');
+    const deel = e.target.closest('.aanvuldeel');
     knop.disabled = true;
-    await bewaar(e.target.closest('.aanvuldeel'), '/api/mij/gegevens', { tel_gsm: e.target.querySelector('input').value });
+    if (deel.dataset.aanvul === 'email') await zetEmail(deel, e.target);
+    else await bewaar(deel, '/api/mij/gegevens', { tel_gsm: e.target.querySelector('input').value });
     knop.disabled = false;
   });
   lijst.addEventListener('click', async (e) => {

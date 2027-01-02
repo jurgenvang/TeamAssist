@@ -27,6 +27,7 @@ function zetKlaar({ env: extra = {} } = {}) {
     INSERT INTO personen (id, voornaam, achternaam, email, taal) VALUES ('mia', 'Mia', 'Mama', 'mia@x.be', 'nl'), ('fay', 'Fay', 'Frans', 'fay@x.be', 'fr'), ('baas', 'Bea', 'Baas', 'baas@x.be', 'nl');
     INSERT INTO personen (id, voornaam, achternaam, email, actief) VALUES ('weg', 'Weg', 'Gegaan', 'weg@x.be', 0);
     INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN');
+    UPDATE personen SET taal_gekozen = 1;
   `);
   const env = { DB: db, RESEND_API_KEY: 'x', ASSETS: { fetch: async () => new Response('') }, ...extra };
   const mails = [];

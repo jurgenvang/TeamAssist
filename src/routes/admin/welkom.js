@@ -70,7 +70,7 @@ export async function welkomVersturen(ctx) {
       ...tellers,
       verwelkomd_op: body.persoon_id ? eerste.verwelkomd_op : undefined,
       account: body.persoon_id ? Boolean(eerste.heeft_account) : undefined,
-      voorbeeld: eerste ? { voor: naam(eerste), onderwerp: ONDERWERP, tekst: welkomTekst(eerste, info) } : null,
+      voorbeeld: eerste ? { voor: naam(eerste), onderwerp: ONDERWERP, tekst: welkomTekst(eerste, info), drietalig: w.krijgt.filter((k) => k.drietalig).length } : null,
     });
   }
 
@@ -82,6 +82,7 @@ export async function welkomVersturen(ctx) {
     onderwerp: ONDERWERP,
     inhoud: (k) => welkomTekst(k, info),
     soort: 'welkom',
+    vrij: extra,
     // Aan de hele club duurt op het gratis plan meerdere dagen, en ze blijft kloppen.
     geldigTot: alsTijd(new Date(Date.now() + 14 * 86400000)),
     kort: KORT,

@@ -4,7 +4,8 @@
 // dubbels. Alles wat naar de fiche verwijst die verdwijnt, verhuist. Staat het bij beide
 // (dezelfde ploeg, hetzelfde antwoord), dan wint wat er bij de blijvende fiche stond.
 
-import { EIGEN } from './sessies.js';
+import { gsmNummer } from './gsm.js';
+import { EIGEN, VIA_GSM } from './sessies.js';
 
 /**
  * Elke kolom die naar een persoon verwijst: [tabel, kolom]. Een nieuwe tabel hoort hier
@@ -29,6 +30,7 @@ export const VERWIJZINGEN = [
   ['coach_vast', 'persoon_id'], ['coach_maanden', 'afgesloten_door'], ['coach_vergoeding_regels', 'persoon_id'],
   ['ledenbestand_invoer', 'door'], ['app_meldingen', 'persoon_id'],
   ['clubvragen', 'persoon_id'], ['clubvragen', 'over_id'], ['clubvragen', 'afgehandeld_door'], ['passkeys', 'persoon_id'], ['passkey_uitdagingen', 'persoon_id'],
+  ['gsmcodes', 'persoon_id'], ['contactbewijzen', 'persoon_id'], ['contactbewijzen', 'gevraagd_door'],
   ['activiteit_notas', 'door'], ['ploegberichten', 'persoon_id'], ['indeling_spelers', 'persoon_id'], ['indeling_spelers', 'door'],
   ['blijfantwoorden', 'persoon_id'], ['blijfantwoorden', 'door'], ['lidgelden', 'persoon_id'], ['lidgeld_betalingen', 'door'],
 ];
@@ -83,6 +85,10 @@ export function opdrachtenSamenvoegen(db, houd, weg, uitWeg, accounts) {
       WHERE lidgeld_id IN (SELECT w.id FROM lidgelden w JOIN lidgelden h ON h.seizoen = w.seizoen AND h.persoon_id = ?1 WHERE w.persoon_id = ?2)`,
     houd.id, weg.id
   );
+  // Eén antwoord per adres en per nummer (0.108.0): dat van wat er straks op de fiche staat, blijft.
+  for (const [soort, veld] of [['email', 'email'], ['gsm', 'tel_gsm']]) {
+    doe(`DELETE FROM contactbewijzen WHERE persoon_id = ? AND soort = ?`, (uitWeg.includes(veld) ? houd : weg).id, soort);
+  }
   for (const [tabel, kolom] of VERWIJZINGEN) {
     doe(`UPDATE OR IGNORE ${tabel} SET ${kolom} = ? WHERE ${kolom} = ?`, houd.id, weg.id);
     if (tabel !== 'personen') doe(`DELETE FROM ${tabel} WHERE ${kolom} = ?`, weg.id);
@@ -90,7 +96,8 @@ export function opdrachtenSamenvoegen(db, houd, weg, uitWeg, accounts) {
 
   // Eén aanmelding per persoon: die van het adres dat blijft.
   const email = (uitWeg.includes('email') ? weg : houd).email ?? null;
-  const past = (a) => a && String(a.email).toLowerCase() === String(email ?? '').toLowerCase();
+  const gsm = gsmNummer((uitWeg.includes('tel_gsm') ? weg : houd).tel_gsm);
+  const past = (a) => a && (String(a.email).toLowerCase() === String(email ?? '').toLowerCase() || (gsm !== null && a.email === `${VIA_GSM}${gsm}`));
   const blijft = past(accounts.weg) && !past(accounts.houd) ? accounts.weg : accounts.houd ?? (past(accounts.weg) ? accounts.weg : null);
   for (const a of [accounts.houd, accounts.weg]) {
     if (!a || a === blijft) continue;

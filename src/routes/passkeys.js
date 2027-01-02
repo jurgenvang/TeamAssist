@@ -5,7 +5,8 @@
 import { fout, json, leesJson } from '../lib/http.js';
 import { logSchrijf } from '../lib/logboek.js';
 import { ALGORITMES, HOOGSTENS, keurNieuweSleutel, maakUitdaging, naarB64 } from '../lib/passkeys.js';
-import { toestelnaam } from '../lib/sessies.js';
+import { gsmTekst } from '../lib/gsm.js';
+import { VIA_GSM, toestelnaam } from '../lib/sessies.js';
 import { verwittig } from '../lib/verwittigen.js';
 
 const vanMij = async (db, persoonId) =>
@@ -15,15 +16,16 @@ const vanMij = async (db, persoonId) =>
 export const sleutelsTonen = async ({ db, persoon }) => json({ sleutels: await vanMij(db, persoon.id) });
 
 /** POST /api/mij/sleutels/begin — wat het toestel nodig heeft om een sleutel te maken. */
-export async function sleutelBegin({ db, persoon, request }) {
-  if (!persoon.email) return fout(400, 'je hebt geen e-mailadres in de app');
+export async function sleutelBegin({ db, persoon, request, met }) {
+  // Bij wat hij bewees hoort ook zijn sleutel: zijn adres, of zijn nummer als hij met een sms binnenkwam (0.108.0).
+  if (!(met ?? persoon.email)) return fout(400, 'je hebt geen e-mailadres in de app');
   const uitdaging = await maakUitdaging(db, persoon.id);
   if (!uitdaging) return fout(429, 'dat waren te veel pogingen; probeer het over vijf minuten opnieuw');
   return json({
     uitdaging,
     plaats: new URL(request.url).hostname,
     // Het nummer dat het toestel erbij bewaart, mag volgens de afspraken niets over iemand zeggen; onze id's zijn willekeurig.
-    gebruiker: { id: naarB64(new TextEncoder().encode(persoon.id).slice(0, 64)), adres: persoon.email, naam: `${persoon.voornaam} ${persoon.achternaam}`.trim() },
+    gebruiker: { id: naarB64(new TextEncoder().encode(persoon.id).slice(0, 64)), adres: met?.startsWith(VIA_GSM) ? gsmTekst(met.slice(VIA_GSM.length)) : persoon.email, naam: `${persoon.voornaam} ${persoon.achternaam}`.trim() },
     algoritmes: ALGORITMES,
     al: (await vanMij(db, persoon.id)).map((s) => s.id),
   });
@@ -31,7 +33,7 @@ export async function sleutelBegin({ db, persoon, request }) {
 
 /** POST /api/mij/sleutels  { client, auth, sleutel, alg } */
 export async function sleutelBewaren(ctx) {
-  const { db, persoon, sessie, request } = ctx;
+  const { db, persoon, sessie, request, met } = ctx;
   const nieuw = await keurNieuweSleutel(db, request, (await leesJson(request)) ?? {}, persoon.id);
   if (!nieuw) return fout(400, 'dat lukte niet; probeer het opnieuw');
   const toestel = toestelnaam(request.headers.get('user-agent'));
@@ -40,7 +42,7 @@ export async function sleutelBewaren(ctx) {
       `INSERT INTO passkeys (id, persoon_id, email, sleutel, alg, teller, toestel, sessie_id)
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE (SELECT count(*) FROM passkeys WHERE persoon_id = ?2) < ${HOOGSTENS} ON CONFLICT (id) DO NOTHING`
     )
-    .bind(nieuw.id, persoon.id, persoon.email.toLowerCase(), nieuw.sleutel, nieuw.alg, nieuw.teller, toestel, sessie ?? null)
+    .bind(nieuw.id, persoon.id, (met ?? persoon.email).toLowerCase(), nieuw.sleutel, nieuw.alg, nieuw.teller, toestel, sessie ?? null)
     .run();
   if (!uit.meta.changes) return fout(409, `dat kan niet: je hebt er al ${HOOGSTENS}, of deze bestaat al. Haal er eerst een weg`);
   await logSchrijf(db, { soort: 'aanmelding', wie: persoon.id, wat: 'Face ID of vingerafdruk ingesteld', details: toestel });

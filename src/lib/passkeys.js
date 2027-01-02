@@ -11,7 +11,7 @@
 // De controles zijn die van https://www.w3.org/TR/webauthn-3/ §7.1 en §7.2. We vragen geen bewijs
 // van het merk van het toestel (attestation): dat zegt enkel iets wat we niet hoeven te weten.
 
-import { afdruk, nieuwGeheim } from './sessies.js';
+import { HOORT_BIJ, afdruk, nieuwGeheim } from './sessies.js';
 
 export const MINUTEN = 5;
 export const HOOGSTENS = 10;
@@ -138,7 +138,7 @@ export async function keurAanmelding(db, request, body) {
   const rij = await db
     .prepare(
       `SELECT k.id, k.email, k.sleutel, k.alg, k.teller, p.id AS persoon_id
-         FROM passkeys k JOIN personen p ON p.id = k.persoon_id AND p.actief = 1 AND lower(p.email) = k.email WHERE k.id = ?`
+         FROM passkeys k JOIN personen p ON p.id = k.persoon_id AND p.actief = 1 AND ${HOORT_BIJ('k.email')} WHERE k.id = ?`
     )
     .bind(body.id)
     .first();

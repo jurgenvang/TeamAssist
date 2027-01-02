@@ -102,6 +102,9 @@ export function berekenWijziging(bestaand, velden) {
   return { gewijzigd, bronnen: [...bronnen] };
 }
 
+/** Wie op dat adres de mail kreeg, zei dat hij deze persoon niet is (S104, 0.108.0). */
+export const GEWEIGERD = 'dat adres is niet van deze persoon, zei wie de mail kreeg. Wil je het toch, zet het dan op de fiche';
+
 export const ENIGE_BEHEERDER =
   'dit is de enige beheerder: geef eerst iemand anders de rol ADMIN, anders sluit een tikfout iedereen buiten';
 
@@ -125,8 +128,9 @@ export async function enigeBeheerder(db) {
  *
  * `bewezen`: het nieuwe adres is al bevestigd met een code (mijngegevens.js).
  * Een tikfout kan dan niet meer, dus ook de enige beheerder mag.
+ * `uitBestand`: niemand keek naar dit ene adres, dus wat iemand weigerde (0.108.0), komt er zo niet terug.
  */
-export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}) {
+export async function pasPersoonAan(db, id, aangeboden, { bewezen = false, uitBestand = false } = {}) {
   const bestaand = await db.prepare(`SELECT * FROM personen WHERE id = ?`).bind(id).first();
   if (!bestaand) return { fout: 'bestaat niet' };
 
@@ -141,6 +145,10 @@ export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}
   const nieuwAdres = Object.hasOwn(velden, 'email') && velden.email !== String(bestaand.email ?? '').toLowerCase();
   if (!bewezen && nieuwAdres && bestaand.email && (await enigeBeheerder(db)) === id) {
     return { fout: ENIGE_BEHEERDER };
+  }
+
+  if (uitBestand && nieuwAdres && velden.email && (await db.prepare(`SELECT 1 AS ja FROM contactbewijzen WHERE persoon_id = ? AND soort = 'email' AND stand = 'nee' AND waarde = ?`).bind(id, velden.email).first())) {
+    return { fout: GEWEIGERD };
   }
 
   const stukken = gewijzigd.map(([veld]) => `${veld} = ?`);
@@ -159,6 +167,9 @@ export async function pasPersoonAan(db, id, aangeboden, { bewezen = false } = {}
     }
     throw e;
   }
+
+  // Er staat weer een adres: dan is het geweigerde niet meer nodig.
+  if (nieuwAdres && velden.email) await db.prepare(`DELETE FROM contactbewijzen WHERE persoon_id = ? AND soort = 'email' AND stand = 'nee'`).bind(id).run();
 
   return { gewijzigd: gewijzigd.map(([veld]) => veld), bronnen };
 }

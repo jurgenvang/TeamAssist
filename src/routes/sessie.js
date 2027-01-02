@@ -6,7 +6,9 @@ import { json, fout, leesJson } from '../lib/http.js';
 import { logBegrensd } from '../lib/logboek.js';
 import { gebruikCode, gebruikLink } from '../lib/aanmeldcodes.js';
 import { keurAanmelding, maakUitdaging } from '../lib/passkeys.js';
-import { eigenHerkomst, leesSessie, maakSessie, sessieCookie, stopSessie } from '../lib/sessies.js';
+import { gsmTekst } from '../lib/gsm.js';
+import { geefPogingTerug, keurGsmcode, neemGsmcode, wieMetGsm } from '../lib/gsmcodes.js';
+import { VIA_GSM, eigenHerkomst, leesSessie, maakSessie, sessieCookie, stopSessie } from '../lib/sessies.js';
 import { OUDE_COOKIE_WEG, zetOver } from '../lib/overzetten.js';
 import { isPlatformbeheerder } from '../platform/platform.js';
 
@@ -27,6 +29,7 @@ function metCookies(antwoord, ...cookies) {
 export async function sessieStarten({ db, env, request }) {
   if (!eigenHerkomst(request)) return VREEMD();
   const body = (await leesJson(request)) ?? {};
+  if (body.sms === true) return metSms({ db, request }, body);
   const uit = body.link
     ? await gebruikLink(db, { link: body.link, pogingen: body.pogingen, bevestigd: body.bevestigd === true })
     : await gebruikCode(db, { code: body.code, pogingen: body.pogingen, doel: 'aanmelden' });
@@ -42,6 +45,31 @@ export async function sessieStarten({ db, env, request }) {
   // Was hier al iemand aangemeld, dan is die sessie voorbij.
   await stopSessie(db, request);
   return metCookies(json({ ok: true }), sessieCookie(await maakSessie(db, { email: uit.email, persoon, request })), OUDE_COOKIE_WEG);
+}
+
+/**
+ * Met een code per sms (S123, 0.108.0): { sms: true, code, pogingen, wie? }. Delen volwassenen een
+ * nummer, dan komt eerst de vraag wie het is (`kies`), en daarna hetzelfde verzoek met `wie`.
+ */
+async function metSms({ db, request }, body) {
+  const code = await keurGsmcode(db, { code: body.code, pogingen: body.pogingen, doel: 'aanmelden' });
+  const nee = async () => {
+    await logBegrensd(db, { soort: 'aanmelding', wat: 'foute of te oude code of link' });
+    return fout(401, 'die code of link is niet meer geldig');
+  };
+  if (!code) return nee();
+  // Nu pas kijken wie het is: intussen kan iemand beheerder geworden zijn, of een ander nummer hebben.
+  const { mensen, kiezen } = await wieMetGsm(db, code.gsm);
+  if (kiezen && body.wie === undefined && mensen.length) {
+    await geefPogingTerug(db, code.id);
+    return json({ kies: mensen.map((m) => ({ id: m.id, naam: `${m.voornaam} ${m.achternaam}`.trim() })) });
+  }
+  const persoon = kiezen ? mensen.find((m) => m.id === body.wie) : mensen[0];
+  if (!persoon || !(await neemGsmcode(db, code.id))) return nee();
+  // Stond het nog anders geschreven, dan nu in de vaste vorm: daarop vergelijkt elk verzoek.
+  await db.prepare(`UPDATE personen SET tel_gsm = ? WHERE id = ?`).bind(gsmTekst(code.gsm), persoon.id).run();
+  await stopSessie(db, request);
+  return metCookies(json({ ok: true }), sessieCookie(await maakSessie(db, { email: `${VIA_GSM}${code.gsm}`, persoon: { id: persoon.id }, request })), OUDE_COOKIE_WEG);
 }
 
 /** POST /api/sessie/uitdaging — het getal dat het toestel ondertekent, bij Face ID of een vingerafdruk (C61, 0.98.0). */

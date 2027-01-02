@@ -898,8 +898,6 @@ Je berichten gaan nog altijd ook naar je ouders|Tes messages vont toujours aussi
 Je berichten gaan nu enkel nog naar jou|Tes messages ne vont plus qu'à toi|Your messages now only go to you
 Je doet {} niet meer bij {}. {}|Tu ne fais plus {} à {}. {}|You are no longer doing {} at {}. {}
 Je e-mailadres is gewijzigd|Ton adresse e-mail a été modifiée|Your email address has been changed
-Je e-mailadres, en wanneer je je aanmeldde.|Ton adresse e-mail, et quand tu t'es connecté.|Your email address, and when you signed in.
-Je e-mailadres|Ton adresse e-mail|Your email address
 Je eigen keuze.|Ton propre choix.|Your own choice.
 Je eigen kind telt mee in de plaatsen.|Ton propre enfant compte dans les places.|Your own child counts towards the seats.
 Je fluit {} om {} {}|Tu arbitres {} à {} {}|You are refereeing {} at {} {}
@@ -1802,7 +1800,6 @@ Dit vragen we op dit toestel maar één keer. Overslaan mag: je vindt het later 
 Nog even aanvullen|Encore à compléter|A few things to add
 Waarom zou je het wel doen? Basketbal Vlaanderen toont het verloop van jeugdwedstrijden enkel aan wie daar aangemeld is. Met jouw account vraagt TeamAssist dat in jouw naam op. Je ziet dan bij een gespeelde wedstrijd van je ploeg de knop Verloop: de score per periode, wie scoorde en de fouten. Voor de senioren heb je geen account nodig.|Pourquoi le faire quand même ? Basketbal Vlaanderen ne montre le déroulement des matchs de jeunes qu'aux personnes connectées. Avec ton compte, TeamAssist le demande en ton nom. Pour un match joué de ton équipe, tu vois alors le bouton Déroulement : le score par période, qui a marqué et les fautes. Pour les seniors, tu n'as pas besoin de compte.|Why would you? Basketbal Vlaanderen only shows the play-by-play of youth games to people who are signed in there. With your account, TeamAssist requests it on your behalf. For a played game of your team you then see the Play-by-play button: the score per period, who scored and the fouls. For the senior teams you do not need an account.
 Dan zie je meteen dat een training verplaatst is of dat je nog moet antwoorden. Je krijgt je mails ook nog.|Tu vois alors tout de suite qu'un entraînement est déplacé ou que tu dois encore répondre. Tu reçois toujours tes e-mails aussi.|You then see right away that a training session has moved or that you still need to answer. You still get your emails too.
-Je gsm-nummer|Ton numéro de GSM|Your mobile number
 Van jezelf|De toi-même|Of yourself
 Voor de begeleiding van je ploeg (of die van je kind) en de beheerders, als er dringend iets is. Andere leden zien het niet, tenzij je dat zelf aanzet.|Pour l'encadrement de ton équipe (ou de celle de ton enfant) et les administrateurs, en cas d'urgence. Les autres membres ne le voient pas, sauf si tu l'actives toi-même.|For the staff of your team (or your child's team) and the administrators, if something is urgent. Other members do not see it unless you turn that on yourself.
 Gelukt: de meldingen staan aan op dit toestel.|Réussi : les notifications sont activées sur cet appareil.|Done: notifications are on for this device.
@@ -1814,8 +1811,6 @@ Tik niet op de link in die mail.|Ne touche pas le lien dans cet e-mail.|Do not t
 Die opent Safari in plaats van deze app, en daarna werkt de code niet meer. Typ de code hieronder.|Il ouvre Safari au lieu de cette app, et le code ne fonctionne plus ensuite. Tape le code ci-dessous.|It opens Safari instead of this app, and after that the code no longer works. Type the code below.
 Typ de code hieronder, of klik op de link in de mail.|Tape le code ci-dessous, ou clique sur le lien dans l'e-mail.|Type the code below, or click the link in the email.
 Kreeg je meer dan één mail? Enkel de code uit de laatste werkt. Een code blijft een uur geldig.|Tu as reçu plusieurs e-mails ? Seul le code du dernier fonctionne. Un code reste valable une heure.|Did you get more than one email? Only the code from the last one works. A code stays valid for an hour.
-Nieuwe mail vragen|Demander un nouvel e-mail|Ask for a new email
-Een ander e-mailadres gebruiken|Utiliser une autre adresse e-mail|Use another email address
 kan over {} seconden|possible dans {} secondes|possible in {} seconds
 Je vroeg er al veel. Een nieuwe kan over {} minuten.|Tu en as déjà demandé beaucoup. Un nouveau dans {} minutes.|You already asked for a lot of them. A new one in {} minutes.
 Dat waren te veel pogingen na elkaar. Wacht een minuut en probeer het dan opnieuw.|Trop d'essais à la suite. Attends une minute et réessaie.|Too many attempts in a row. Wait a minute and try again.
@@ -1960,9 +1955,7 @@ Weggehaald.|Supprimé.|Removed.
 Dit is hier niet meer ingesteld. Meld je aan met een code, en stel het daarna opnieuw in bij Mijn voorkeuren.|Ce n’est plus configuré ici. Connecte-toi avec un code, puis configure-le à nouveau dans Mes préférences.|This is no longer set up here. Sign in with a code, then set it up again under My preferences.
 Niet aangemeld. Stelde je het nog niet in? Vraag dan een code.|Pas connecté. Tu ne l’as pas encore configuré ? Demande alors un code.|Not signed in. Have you not set it up yet? Then ask for a code.
 Aanmelden lukte niet. Vraag een code.|La connexion a échoué. Demande un code.|Signing in failed. Ask for a code.
-Nieuwe mail gevraagd.|Nouvel e-mail demandé.|New e-mail requested.
 Deze link werkt niet meer. Een link werkt één keer, en een half uur lang. Vraag een nieuwe mail.|Ce lien ne fonctionne plus. Un lien fonctionne une seule fois, pendant une demi-heure. Demande un nouvel e-mail.|This link no longer works. A link works once, for half an hour. Ask for a new e-mail.
-Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe mail. Na vijf foute pogingen werkt een code niet meer.|Ce code est incorrect ou n’est plus valable. Vérifie-le, ou demande un nouvel e-mail. Après cinq essais incorrects, un code ne fonctionne plus.|That code is wrong or no longer valid. Check it, or ask for a new e-mail. After five wrong attempts a code stops working.
 Ingesteld op {}|Configuré le {}|Set up on {}
 Niet gelukt: {}|Échec : {}|Failed: {}
 Ingesteld. De volgende keer kies je op het aanmeldscherm „Aanmelden met Face ID of vingerafdruk”.|Configuré. La prochaine fois, choisis « Se connecter avec Face ID ou une empreinte » sur l’écran de connexion.|Set up. Next time, choose “Sign in with Face ID or fingerprint” on the sign-in screen.
@@ -2270,4 +2263,68 @@ een bus kies je enkel bij Zelf|un bus se choisit seulement avec Autonome|you can
 die bus rijdt die dag niet; kies een andere|ce bus ne roule pas ce jour-là ; choisis-en un autre|that bus does not run that day; choose another
 zeg of het aan of uit moet|dis si cela doit être activé ou désactivé|say whether it should be on or off
 Hoe je naar een training of wedstrijd gaat en terugkomt, en welke ouder rijdt. Koos je een bus: ook je halte en het uur.|Comment tu vas à un entraînement ou à un match et comment tu en reviens, et quel parent conduit. Si tu as choisi un bus : aussi ton arrêt et l'heure.|How you get to and from a practice or game, and which parent drives. If you chose a bus: also your stop and the time.
+De code die je kreeg|Le code que tu as reçu|The code you received
+Geen e-mailadres bij de club, en staat je gsm-nummer er wel?|Le club n'a pas ton adresse e-mail, mais bien ton numéro de GSM ?|The club does not have your email address, but it does have your mobile number?
+Aanmelden met een sms|Se connecter avec un SMS|Sign in with a text message
+Stuur me een sms|Envoie-moi un SMS|Send me a text message
+Je gsm-nummer|Ton numéro de GSM|Your mobile number
+, dan is er een sms met een code onderweg. Typ die hieronder.|, un SMS avec un code est en route. Tape-le ci-dessous.|, a text message with a code is on its way. Type it below.
+Meldde je je al eens aan met een e-mailadres of met Face ID, dan komt er geen sms: gebruik dat opnieuw. Ook met het nummer van je ouder kan je niet aanmelden. Komt er niets, vraag het dan aan de club.|Tu t'es déjà connecté avec une adresse e-mail ou Face ID ? Alors tu ne reçois pas de SMS : utilise-les à nouveau. Tu ne peux pas non plus te connecter avec le numéro de ton parent. Tu ne reçois rien ? Demande au club.|If you have signed in with an email address or Face ID before, no text message is sent: use that again. You cannot sign in with your parent's number either. If nothing arrives, ask the club.
+Wie ben je?|Qui es-tu ?|Who are you?
+Dit nummer staat bij meer dan één persoon.|Plusieurs personnes ont ce numéro.|More than one person has this number.
+Nieuwe code vragen|Demander un nouveau code|Ask for a new code
+Terug naar het begin|Retour au début|Back to the start
+Zo weet de club dat je berichten bij jou aankomen. Het moet niet: alles werkt ook zonder.|Ainsi, le club sait que tes messages t'arrivent. Ce n'est pas obligatoire : tout fonctionne aussi sans.|This tells the club that your messages reach you. You don't have to: everything works without it too.
+Is dit e-mailadres van jou?|Cette adresse e-mail est-elle la tienne ?|Is this your email address?
+TeamAssist — e-mailadres bevestigen|TeamAssist — confirmer l'adresse e-mail|TeamAssist — confirm email address
+Ja, dit is mijn adres|Oui, c'est mon adresse|Yes, this is my address
+Dit ben ik niet|Ce n'est pas moi|This is not me
+Ja, dit ben ik niet|Oui, ce n'est pas moi|Yes, this is not me
+Ben je zeker?|Es-tu sûr ?|Are you sure?
+De club stuurt dan niets meer naar dit adres, en aanmelden met dit adres kan niet meer.|Le club n'enverra alors plus rien à cette adresse, et il ne sera plus possible de se connecter avec elle.|The club will then send nothing more to this address, and signing in with it will no longer work.
+Dat lukt nu even niet. Probeer het straks opnieuw.|Cela ne fonctionne pas pour le moment. Réessaie plus tard.|That is not working right now. Try again later.
+Deze link werkt niet meer, of je antwoordde al. Je hoeft niets te doen.|Ce lien ne fonctionne plus, ou tu as déjà répondu. Tu ne dois rien faire.|This link no longer works, or you already answered. You don't need to do anything.
+De club wil weten of ze je op dit adres bereikt. Ben jij dit?|Le club veut savoir s'il te joint à cette adresse. Est-ce toi ?|The club wants to know if it reaches you at this address. Is this you?
+Dit is een voorbeeld: je antwoord wordt niet bewaard.|Ceci est un exemple : ta réponse n'est pas enregistrée.|This is an example: your answer is not saved.
+Bedankt. Je adres is bevestigd.|Merci. Ton adresse est confirmée.|Thank you. Your address is confirmed.
+Bedankt. Er komen geen mails meer, en de club kijkt het na.|Merci. Tu ne recevras plus d'e-mails, et le club va vérifier.|Thank you. You will get no more emails, and the club will look into it.
+Dat is geen gsm-nummer. Kijk het na.|Ce n'est pas un numéro de GSM. Vérifie-le.|That is not a mobile number. Please check it.
+Nieuwe code gevraagd.|Nouveau code demandé.|New code requested.
+Die code klopt niet, of ze is niet meer geldig. Kijk ze na, of vraag een nieuwe code. Na vijf foute pogingen werkt een code niet meer.|Ce code est incorrect ou n'est plus valable. Vérifie-le, ou demande un nouveau code. Après cinq essais incorrects, un code ne fonctionne plus.|That code is wrong or no longer valid. Check it, or ask for a new code. After five wrong attempts a code stops working.
+Je e-mailadres|Ton adresse e-mail|Your email address
+Dan meld je je de volgende keer aan met een mail, en krijg je ook de berichten van de club. Het moet niet. Je kan ook Face ID of je vingerafdruk instellen, of weer een sms vragen.|La prochaine fois, tu te connectes avec un e-mail, et tu reçois aussi les messages du club. Ce n'est pas obligatoire. Tu peux aussi configurer Face ID ou ton empreinte, ou redemander un SMS.|Next time you sign in with an email, and you also get the club's messages. You don't have to. You can also set up Face ID or your fingerprint, or ask for a text message again.
+Er is een mail met een code onderweg. Kwam er niets aan, kijk dan na of het adres juist is.|Un e-mail avec un code est en route. Rien reçu ? Vérifie si l'adresse est correcte.|An email with a code is on its way. If nothing arrives, check that the address is correct.
+Bevestigd|Confirmé|Confirmed
+Bevestigd.|Confirmé.|Confirmed.
+De club vraagt om dit te bevestigen|Le club te demande de confirmer ceci|The club asks you to confirm this
+Nog niet bevestigd|Pas encore confirmé|Not confirmed yet
+Er is een sms met een code onderweg. Typ de code hierboven.|Un SMS avec un code est en route. Tape le code ci-dessus.|A text message with a code is on its way. Type the code above.
+Er is een mail met een code onderweg. Typ de code hierboven.|Un e-mail avec un code est en route. Tape le code ci-dessus.|An email with a code is on its way. Type the code above.
+Je e-mailadres of gsm-nummer, en wanneer je je aanmeldde.|Ton adresse e-mail ou ton numéro de GSM, et quand tu t'es connecté.|Your email address or mobile number, and when you signed in.
+Of je e-mailadres en je gsm-nummer bevestigd zijn, en wanneer.|Si ton adresse e-mail et ton numéro de GSM sont confirmés, et depuis quand.|Whether your email address and mobile number are confirmed, and when.
+Weten of we de juiste persoon bereiken.|Savoir si nous joignons la bonne personne.|Knowing whether we reach the right person.
+{}: het versturen van een code per sms. Ze krijgt enkel je nummer en de code.|{} : l'envoi d'un code par SMS. Cette société ne reçoit que ton numéro et le code.|{}: sending a code by text message. It only gets your number and the code.
+{} is je code voor {}. Ze werkt een half uur. Geef ze aan niemand door.|{} est ton code pour {}. Il est valable une demi-heure. Ne le donne à personne.|{} is your code for {}. It works for half an hour. Do not share it with anyone.
+Dit is je code voor TeamAssist.|Voici ton code pour TeamAssist.|This is your code for TeamAssist.
+{} vraagt of dit e-mailadres van jou is.|{} demande si cette adresse e-mail est la tienne.|{} asks whether this email address is yours.
+Kreeg je deze mail per vergissing? Ook dat kan je daar zeggen. De link werkt zeven dagen, en één keer.|Tu as reçu cet e-mail par erreur ? Tu peux aussi le dire là. Le lien fonctionne pendant sept jours, et une seule fois.|Did you get this email by mistake? You can say that there too. The link works for seven days, and once.
+Doe je niets, dan verandert er niets.|Si tu ne fais rien, rien ne change.|If you do nothing, nothing changes.
+Klopt je gsm-nummer nog?|Ton numéro de GSM est-il toujours correct ?|Is your mobile number still correct?
+{} vraagt of {} je gsm-nummer is.|{} demande si {} est ton numéro de GSM.|{} asks whether {} is your mobile number.
+Open in de app Mijn gegevens en tik bij je nummer op Bevestigen. Je krijgt dan een sms met een code. Klopt het nummer niet, verbeter het dan eerst.|Ouvre Mes données dans l'app et touche Confirmer à côté de ton numéro. Tu reçois alors un SMS avec un code. Le numéro n'est pas correct ? Corrige-le d'abord.|Open My details in the app and tap Confirm next to your number. You then get a text message with a code. If the number is wrong, correct it first.
+aanmelden met een sms staat niet aan|la connexion par SMS n'est pas activée|signing in with a text message is not switched on
+dat is geen gsm-nummer|ce n'est pas un numéro de GSM|that is not a mobile number
+Hoort dat nummer bij iemand van de club, dan is er een code onderweg.|Si ce numéro appartient à quelqu'un du club, un code est en route.|If that number belongs to someone in the club, a code is on its way.
+kies een antwoord|choisis une réponse|choose an answer
+dat kan hier niet. Laat het weten aan de club|ce n'est pas possible ici. Préviens le club|that is not possible here. Let the club know
+er vertrok net al een sms; wacht een minuut|un SMS vient déjà d'être envoyé ; attends une minute|a text message was just sent; wait a minute
+dat waren al veel sms'en; probeer het morgen opnieuw|cela fait déjà beaucoup de SMS ; réessaie demain|that was already a lot of text messages; try again tomorrow
+vandaag vertrekken er geen sms'en meer; probeer het morgen opnieuw|plus aucun SMS ne part aujourd'hui ; réessaie demain|no more text messages are sent today; try again tomorrow
+de sms kon niet vertrekken; probeer het straks opnieuw|le SMS n'a pas pu partir ; réessaie plus tard|the text message could not be sent; try again later
+een nummer bevestigen staat niet aan|la confirmation d'un numéro n'est pas activée|confirming a number is not switched on
+vul eerst je gsm-nummer in|indique d'abord ton numéro de GSM|enter your mobile number first
+je nummer is al bevestigd|ton numéro est déjà confirmé|your number is already confirmed
+met een sms naar {}|avec un SMS au {}|with a text message to {}
+niet van deze persoon|pas de cette personne|not this person's
+Bevestigen: {}|Confirmer : {}|Confirm: {}
 `;

@@ -22,7 +22,7 @@ const WEEKDAG = `CASE g.weekdag WHEN 1 THEN 'maandag' WHEN 2 THEN 'dinsdag' WHEN
 export const NIET_GETOOND = {
   id: 'intern nummer', rel_guid: 'interne sleutel van de bond', is_testpersoon: 'nooit een echte persoon',
   agenda_sleutel: 'geheim: wie de sleutel heeft, leest de agenda', agenda_sleutel_alles: 'idem',
-  laatste_aanmeldlink: 'staat bij Aanmelden', gsm_delen: 'staat bij Voorkeuren', agenda_weergave: 'idem', vervoer_training: 'staat bij Voorkeuren', rondleiding_op: 'enkel of je de rondleiding al zag',
+  laatste_aanmeldlink: 'staat bij Aanmelden', gsm_delen: 'staat bij Voorkeuren', agenda_weergave: 'idem', vervoer_training: 'staat bij Voorkeuren', taal_gekozen: 'enkel of de taal gekozen is', rondleiding_op: 'enkel of je de rondleiding al zag',
   foto_door: 'jijzelf of je ouder',
   aanmelden_als: 'enkel voor beheerders', verborgen_tabs: 'staat bij Voorkeuren', donkere_modus: 'idem',
   kanaal_voorkeur: 'idem', ouders_meelezen: 'idem',
@@ -43,12 +43,17 @@ export const GROEPEN = [
   },
   {
     naam: 'Aanmelden', tabellen: ['accounts'], wie: 'De beheerders.', hoelang: TOT_VERTREK,
-    sql: `SELECT a.email AS 'e-mail', a.eerste_aanmelding AS 'eerste keer', a.laatste_aanmelding AS 'laatste keer',
+    sql: `SELECT CASE WHEN a.email LIKE 'gsm:%' THEN 'met een sms naar ' || substr(a.email, 5) ELSE a.email END AS 'aangemeld met', a.eerste_aanmelding AS 'eerste keer', a.laatste_aanmelding AS 'laatste keer',
                  p.laatste_aanmeldlink AS 'laatste link of code'
             FROM accounts a JOIN personen p ON p.id = a.persoon_id WHERE a.persoon_id = ?1`,
   },
   {
-    naam: 'Waar je aangemeld bent', tabellen: ['sessies', 'aanmeldcodes'], wie: 'Niemand anders.',
+    naam: 'Bevestigd', tabellen: ['contactbewijzen'], wie: 'De beheerders.', hoelang: TOT_VERTREK,
+    sql: `SELECT CASE soort WHEN 'email' THEN 'e-mail' ELSE 'gsm' END AS wat, waarde, CASE stand WHEN 'ja' THEN 'bevestigd' WHEN 'nee' THEN 'niet van deze persoon' ELSE 'gevraagd' END AS stand,
+                 gevraagd_op AS 'gevraagd op', beantwoord_op AS 'beantwoord op' FROM contactbewijzen WHERE persoon_id = ?1 ORDER BY soort`,
+  },
+  {
+    naam: 'Waar je aangemeld bent', tabellen: ['sessies', 'aanmeldcodes', 'gsmcodes'], wie: 'Niemand anders.',
     hoelang: 'Tot je afmeldt, of tot je er meer dan een jaar niet langskomt. Een code een half uur.',
     sql: `SELECT coalesce(toestel, 'onbekend toestel') AS toestel, gemaakt AS 'aangemeld op', laatst_gezien AS 'laatst gebruikt' FROM sessies WHERE persoon_id = ?1 ORDER BY laatst_gezien DESC`,
   },

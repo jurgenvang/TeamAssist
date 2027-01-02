@@ -9,7 +9,7 @@
 import { TAAL_VAN_DE_CLUB } from '../../lib/taal.js';
 import { json, fout } from '../../lib/http.js';
 import { csvSchrijven, csvLezen } from '../../lib/csv.js';
-import { pasPersoonAan } from '../../lib/persoonwijzigen.js';
+import { GEWEIGERD, pasPersoonAan } from '../../lib/persoonwijzigen.js';
 import { maakSjabloonplan } from '../../lib/sjabloonplan.js';
 import { logSchrijf } from '../../lib/logboek.js';
 
@@ -151,7 +151,7 @@ export async function sjabloonImporteren(ctx) {
     // iemand anders is ingenomen). Dat komt in het logboek terecht in plaats
     // van de hele import te laten stoppen — de andere rijen zijn onafhankelijk
     // van elkaar.
-    const uitkomst = await pasPersoonAan(db, w.id, w.velden);
+    const uitkomst = await pasPersoonAan(db, w.id, w.velden, { uitBestand: true });
     if (uitkomst.fout) {
       await logSchrijf(db, {
         soort: 'fout',
@@ -165,6 +165,10 @@ export async function sjabloonImporteren(ctx) {
 
   for (const k of plan.nieuweOuderkoppelingen) {
     let ouderId = k.bestaande_persoon_id;
+    if (!ouderId && (await db.prepare(`SELECT 1 AS ja FROM contactbewijzen WHERE soort = 'email' AND stand = 'nee' AND waarde = ?`).bind(k.email.toLowerCase()).first())) {
+      await logSchrijf(db, { soort: 'fout', wie: beheerder.id, wat: 'sjabloonrij niet toegepast', details: `ouder ${k.email}: ${GEWEIGERD}`, afgehandeld: 0 });
+      continue;
+    }
     if (!ouderId) {
       ouderId = nieuwId('p');
       await db

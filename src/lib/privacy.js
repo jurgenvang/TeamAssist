@@ -10,12 +10,14 @@
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { GROEPEN } from './inzage.js';
 import { WACHTRIJ_DAGEN } from './opkuis.js';
+import { smsInstelling } from './smsdienst.js';
 import { dagMaandTekst, OPKUIS_STANDAARD } from './seizoensgrens.js';
 
 /** Wat elke groep van inzage.js inhoudt, en waarvoor ze dient. */
 export const WAT_EN_WAAROM = {
   'Wie je bent': ['Naam, geboortedatum, lidnummer, e-mailadres, telefoon, adres en taal, of we foto\'s mogen gebruiken, en van een coach het trainersdiploma.', 'Weten wie lid is en je kunnen bereiken.'],
-  Aanmelden: ['Je e-mailadres, en wanneer je je aanmeldde.', 'Je veilig laten aanmelden zonder wachtwoord.'],
+  Aanmelden: ['Je e-mailadres of gsm-nummer, en wanneer je je aanmeldde.', 'Je veilig laten aanmelden zonder wachtwoord.'],
+  Bevestigd: ['Of je e-mailadres en je gsm-nummer bevestigd zijn, en wanneer.', 'Weten of we de juiste persoon bereiken.'],
   'Waar je aangemeld bent': ['Op welke toestellen je aangemeld bent, en wanneer je de app daar laatst gebruikte.', 'Je aangemeld houden, en je laten nakijken of het jouw toestellen zijn.'],
   Voorkeuren: ['Hoe je de app en je berichten wil.', 'De app laten werken zoals jij kiest.'],
   'Toestellen voor meldingen': ['Het soort toestel en het adres waar meldingen heen gaan.', 'Meldingen sturen, als je dat aanzet.'],
@@ -47,7 +49,7 @@ export const WAT_EN_WAAROM = {
 };
 
 /** De hele verklaring, als titels en tekst. `gegevens` is de tabel. */
-export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, supabase = false, nacht = false, delijn = false }) {
+export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = false, platform = false, supabase = false, nacht = false, delijn = false, sms = '' }) {
   const naam = club || 'De club';
   const adres = contact || '(nog in te vullen)';
   return {
@@ -114,6 +116,7 @@ export function verklaring({ club, zetel, contact, opkuisdag, externVoluit = fal
           'Cloudflare: de app en de databank.',
           ...(supabase ? ['Supabase: daar liep het aanmelden vroeger. Er staat enkel nog je e-mailadres en wanneer je je aanmeldde, tot we dat project sluiten.'] : []),
           'Resend: het versturen van mails, ook die met je aanmeldcode.',
+          ...(sms ? [`${sms}: het versturen van een code per sms. Ze krijgt enkel je nummer en de code.`] : []),
           ...(platform ? ['De beheerder van het platform TeamAssist, dat meerdere clubs delen. Die ziet geen leden, tenzij de club dat tijdelijk toelaat om te helpen.'] : []),
         ],
         slot: [...(delijn ? ['Kiest een gezin een bus naar de training, dan vraagt de app aan De Lijn de uren van die halte. Je naam gaat daar niet bij.'] : []), 'Zet je meldingen aan, dan gaan die via de maker van je toestel of browser, zoals Apple, Google of Mozilla. De inhoud is versleuteld.', 'Een deel van deze bedrijven is Amerikaans. Gaan er gegevens buiten de Europese Unie, dan enkel met de waarborgen die de wet vraagt.'],
@@ -149,5 +152,5 @@ export async function privacyVan(db, env = null) {
   const sinds = aan === '1'
     ? await db.prepare(`SELECT date(gewijzigd) AS dag FROM instellingen WHERE sleutel = 'privacy_gepubliceerd'`).first('dag')
     : null;
-  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), delijn: Boolean(env?.DELIJN_SLEUTEL), supabase: Boolean(env?.SUPABASE_URL), nacht: Boolean(env?.NACHTBACKUP) }) };
+  return { gepubliceerd: aan === '1' && contact !== '', contact, sinds, ...verklaring({ club, zetel, contact, opkuisdag: dagMaandTekst(dag), externVoluit: extern === 'volledig', platform: Boolean(env?.PLATFORM), delijn: Boolean(env?.DELIJN_SLEUTEL), supabase: Boolean(env?.SUPABASE_URL), nacht: Boolean(env?.NACHTBACKUP), sms: { spryng: 'Spryng', brevo: 'Brevo' }[(await smsInstelling(db, env))?.dienst] ?? '' }) };
 }

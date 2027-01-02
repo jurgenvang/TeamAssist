@@ -72,6 +72,9 @@ import { blijfVraag } from './routes/admin/blijfvraag.js';
 import { indelingBekend, indelingPlaats, indelingPloegen, indelingTonen } from './routes/admin/indeling.js';
 import { opgaveZetten, opgavenZetten, mijnOpgaven } from './routes/aanwezigheid-opgave.js';
 import { aanmeldlink } from './routes/aanmeldlink.js';
+import { aanmeldsms } from './routes/aanmeldsms.js';
+import { bevestigAntwoord, bevestigBekijken, gsmBevestigen, gsmCode } from './routes/bevestig.js';
+import { bevestigingVragen, geweigerdWissen, smsStand, smsTesten } from './routes/admin/bevestiging.js';
 import { ploegBericht, ploegBerichten } from './routes/admin/ploegbericht.js';
 import { notaBewaren } from './routes/admin/nota.js';
 import { mailsTonen } from './routes/admin/mails.js';
@@ -191,6 +194,10 @@ export const ROUTES = [
   // en antwoordt altijd hetzelfde zodat ze niet te gebruiken is om uit te zoeken
   // wie er lid is.
   { methode: 'POST', pad: '/api/aanmeldlink', publiek: true, doe: aanmeldlink },
+  { methode: 'POST', pad: '/api/aanmeldsms', publiek: true, doe: aanmeldsms },
+  // De link zelf is het bewijs, zoals bij een antwoord vanuit een mail (S104, 0.108.0).
+  { methode: 'POST', pad: '/api/bevestig/bekijken', publiek: true, doe: bevestigBekijken },
+  { methode: 'POST', pad: '/api/bevestig', publiek: true, doe: bevestigAntwoord },
   // Wie niet binnenraakt (0.68.0): ook altijd hetzelfde antwoord, en begrensd per dag.
   { methode: 'POST', pad: '/api/aanmeldhulp', publiek: true, doe: aanmeldhulp },
   // Resend meldt een mail die niet aankwam (S26, 0.88.0): de handtekening is de toegang.
@@ -222,6 +229,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/mij/inzage', enkelZelf: true, doe: inzage },
   { methode: 'POST', pad: '/api/mij/email/code', enkelZelf: true, doe: emailCode },
   { methode: 'POST', pad: '/api/mij/email', enkelZelf: true, doe: emailWijzigen },
+  { methode: 'POST', pad: '/api/mij/gsm/code', enkelZelf: true, doe: gsmCode },
+  { methode: 'POST', pad: '/api/mij/gsm', enkelZelf: true, doe: gsmBevestigen },
   // Het eigen account bij Basketbal Vlaanderen (0.73.0): enkel door de persoon zelf.
   // Waar ben je aangemeld? (0.96.0)
   { methode: 'GET', pad: '/api/mij/toestellen', enkelZelf: true, doe: toestellenTonen },
@@ -351,6 +360,8 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/admin/mededeling/intrekken', recht: 'systeem.beheren', doe: mededelingIntrekken },
   // De welkomstmail (0.53.0): naar een groep of één persoon.
   { methode: 'POST', pad: '/api/admin/welkom', recht: 'personen.beheren', enkelZelf: true, doe: welkomVersturen },
+  { methode: 'POST', pad: '/api/admin/bevestiging', recht: 'personen.beheren', enkelZelf: true, doe: bevestigingVragen },
+  { methode: 'POST', pad: '/api/admin/bevestiging/wissen', recht: 'personen.beheren', doe: geweigerdWissen },
 
   // Aanwezigheid opgeven. Geen route.recht: het team waar het over gaat komt
   // pas na een databankoproep boven water (via de activiteit), en of iemand
@@ -444,6 +455,8 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingenTonen },
   { methode: 'POST', pad: '/api/admin/meldingen', recht: 'techniek.beheren', doe: appMeldingZetten },
   { methode: 'GET', pad: '/api/admin/mails', recht: 'techniek.beheren', doe: mailsTonen },
+  { methode: 'GET', pad: '/api/admin/sms', recht: 'techniek.beheren', doe: smsStand },
+  { methode: 'POST', pad: '/api/admin/sms/test', recht: 'techniek.beheren', enkelZelf: true, doe: smsTesten },
   { methode: 'GET', pad: '/api/admin/vragen', recht: 'personen.beheren', doe: vragenTonen },
   { methode: 'POST', pad: '/api/admin/vragen', recht: 'personen.beheren', enkelZelf: true, doe: vraagBeantwoorden },
   { methode: 'GET', pad: '/api/admin/oudervragen', recht: 'personen.beheren', doe: ouderVragenTonen },
@@ -742,7 +755,7 @@ async function contextVan(request, env, route, gevonden) {
     return { fout: fout(403, 'geen recht op deze actie') };
   }
 
-  if (!als) return { ctx: { db: env.DB, env, request, persoon, rechten, seizoen, als, sessie: gevonden.id, meldt: gevonden.meldt } };
+  if (!als) return { ctx: { db: env.DB, env, request, persoon, rechten, seizoen, als, sessie: gevonden.id, met: gevonden.email, meldt: gevonden.meldt } };
 
   if (route.enkelZelf) return { fout: fout(403, 'dat kan enkel als je onder je eigen naam werkt') };
   // Wat hij wijzigt, staat elders op naam van de gekozen persoon. Deze regel

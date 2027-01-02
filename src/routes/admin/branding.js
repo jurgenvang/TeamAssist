@@ -13,6 +13,7 @@ import { haalVbl, orgDetailUrl, teamDetailUrl, clubLogoUrl, zoekShirtkleur, zoek
 import { geldigeHex, keurAccentkleurGoed, keurAchtergrondkleurGoed, kiesLeesbareTekstkleur } from '../../lib/kleur.js';
 import { clubGuid } from '../../lib/club.js';
 import { logSchrijf } from '../../lib/logboek.js';
+import { smsAan } from '../../lib/smsdienst.js';
 
 export async function brandingVoorstel(ctx) {
   const { db, persoon } = ctx;
@@ -71,7 +72,7 @@ export async function brandingVoorstel(ctx) {
  * gegevens — dezelfde grens als bij /api/config.
  */
 export async function brandingTonen(ctx) {
-  const { db } = ctx;
+  const { db, env } = ctx;
   const rijen = await db
     .prepare(
       `SELECT sleutel, waarde FROM instellingen
@@ -97,6 +98,8 @@ export async function brandingTonen(ctx) {
     logo_url: gevonden.clublogo_url || null,
     // De taal van het aanmeldscherm, op een toestel waar nog niemand er een koos (S99, 0.102.0).
     taal: gevonden.standaardtaal || 'nl',
+    // Kan iemand een code per sms vragen? (S123, 0.108.0)
+    sms: await smsAan(db, env),
     // Waar de app woont, als een beheerder dat koos: het oude adres verwijst ernaar (0.78.0).
     adres: await gekozenAdres(db),
     // Of er een privacyverklaring te lezen is; het adres zelf hoort hier niet.

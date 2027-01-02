@@ -32,7 +32,7 @@ import { EIGEN_VERSIE, koppelSchil } from './schil.js';
 import { zetOfficialsPersonen, laadAanduidingen, koppelAanduidingen } from './schermen/aanduidingen.js';
 import { toonMijnVergoeding } from './schermen/mijn-vergoeding.js';
 import { koppelAllesAgenda } from './schermen/agendalink.js';
-import { koppelAanmelden, metLink, onthoudAdres, toonAanmeldscherm } from './schermen/aanmelden.js';
+import { koppelAanmelden, metLink, onthoudAdres, toonAanmeldscherm, toonSms } from './schermen/aanmelden.js';
 import { toonOfficialsVoorkeuren, koppelOfficialsVoorkeuren } from './schermen/officials-voorkeuren.js';
 
 /** Weg met 'Bezig met laden': er staat iets op het scherm (0.76.1). */
@@ -41,7 +41,7 @@ const klaarMetLaden = () => { el('laden').hidden = true; };
 function toonAanmelden() {
   klaarMetLaden();
   // Wie aangemeld is, heeft een eigen taal; hier geldt die van de club (S99, 0.102.0).
-  huisstijl?.then((h) => standaardTaal(h?.taal));
+  huisstijl?.then((h) => { standaardTaal(h?.taal); toonSms(h?.sms === true); });
   el('aanmelden').hidden = false;
   el('app').hidden = true;
   toonAanmeldscherm();

@@ -91,6 +91,7 @@ export const STAPPEN = {
   cloudflaremail: 'mails-via-cloudflare-sinds-0930-niet-verplicht',
   nachtbackup: 'elke-nacht-een-backup-sinds-0880',
   mailgevolg: 'weten-welke-mails-niet-aankomen-sinds-0880',
+  sms: 'codes-per-sms-sinds-01080-niet-verplicht',
   rijtijd: 'de-rijtijd-naar-een-uitwedstrijd-sinds-0820',
   woensdaglijst: 'de-woensdaglijst-van-de-bond-sinds-0340',
 };
