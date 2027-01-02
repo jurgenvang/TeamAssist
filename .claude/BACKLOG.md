@@ -149,7 +149,12 @@ worden gezet op basis van de mededeling? Moet ook manueel kunnen gebeuren uitera
 - **Rekeningnummer wijzigen**: elke beheerder met dit recht krijgt daar een bericht van. Het nummer staat nooit in een mail, enkel in de app na aanmelden, en zit niet in de clubbackup: zo kan wie enkel de techniek beheert het niet vervangen.
 - **Niet in deze versie**: herinneringen, schijven met vervaldagen, korting voor een tweede kind (een eigen bedrag kan wel), online betalen (C68).
 
-### S110 Elke club een eigen adres, en teamassist als demo — gevraagd 1 januari 2027, nog niet gebouwd
+### S110 Elke club een eigen adres, en de demo ook — gevraagd 1 januari 2027, nog niet gebouwd
+**Bijgestuurd door Jurgen op 2 januari 2027**: "ik heb ook beslist dat het demodomein ook een subdomein moet worden. Doe een voorstel". Voorstel: **`demo.clubassist.org`**, op dezelfde manier als een club. Dat vervangt hieronder alles wat `teamassist.clubassist.org` de demo maakt.
+- `teamassist.clubassist.org` blijft een adres van Leuven Bears. Na M16 zegt het waar de app nu is (gebouwd in 0.78.0). Zo belandt een lid met een oude link of een oud beginscherm nooit in een club met verzonnen namen, en hoeft de demo niet te wachten tot iedereen verhuisd is.
+- `clubassist.org` zelf kan later een korte pagina worden: wat is het, *Bekijk de demo*, en *Ik ben lid* met een keuze van de club. Apart te beslissen.
+- Blijft te beslissen: mag iedereen met de link binnen, zonder e-mailadres? Voorstel: ja.
+
 Gevraagd door Jurgen: "Voor elke club die via clubassist wordt beheerd zou er een subdomein moeten komen. Te starten dus met leuvenbears.clubassist.org. Wat zijn de stappen? De huidige teamassist.clubassist.org mag blijven staan en moet als demo
 gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op M16, S31 en S32.
 - **Meerdere clubs blijft de bedoeling** (Jurgen, 1 januari 2027): dezelfde app, een adres per club, en het adres kiest de databank. Zo werkt het al (`src/clubs.js`), met tests die twee clubs door de hele app laten lopen. Een tweede
@@ -157,7 +162,7 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Kan al**: een club per adres met een eigen databank (0.85.0). `leuvenbears.clubassist.org` staat al in `src/clubs.js`; het moet enkel nog bij Cloudflare toegevoegd en in de app gekozen worden (M16). Geen nieuwe versie nodig.
 - **Te bouwen**: een club `demo` op `teamassist.clubassist.org`, met een eigen databank `teamassist-demo` en verzonnen gegevens. `uid` van de eerste club blijft `teamassist.clubassist.org`, anders staat elke afspraak dubbel. `STANDAARD` in
   `adres.js` wordt het nieuwe adres. In de demo: geen bond, geen mail en geen push, binnenkomen zonder e-mailadres door een rol te kiezen (ouder, coach, official, beheerder), een balk *Demo: verzonnen gegevens*, en elke nacht opnieuw gevuld.
-- **Volgorde is belangrijk**: eerst werkt iedereen op `leuvenbears.…`, pas daarna wordt `teamassist.…` de demo. Anders staat een lid plots in een club met verzonnen namen.
+- **Volgorde is belangrijk** (vervallen met `demo.clubassist.org`): eerst werkt iedereen op `leuvenbears.…`, pas daarna wordt `teamassist.…` de demo. Anders staat een lid plots in een club met verzonnen namen.
 - **Mee te nemen bij de verhuis**: opnieuw aanmelden, beginscherm, meldingen, Face ID en agendalink; en wie het oude adres gebruikt: de webhook van Resend, een dienst die `/api/gezond` opvraagt, wie de externe API leest.
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
 - **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
