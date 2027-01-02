@@ -281,6 +281,15 @@ Jurgen, 2 januari 2027: "kijk ook eens of we de eerste keer niet ook kunnen late
 - **Een aanmelding met een sms stopt** als het nummer op de fiche wijzigt, of als iemand een rol krijgt waarmee hij iets beheert.
 - **Zelfde regels als bij e-mail**: het antwoord is altijd hetzelfde, of het nummer bekend is of niet; de code werkt enkel in de browser die ze vroeg.
 
+### S128 Youth Official Mentor — gevraagd door Jurgen op 2 januari 2027, nog niet gebouwd
+"Begeleiden van YO tijdens wedstrijden... Dat is een specifieke rol die moet gegeven worden. Iemand met die rol kan indien beschikbaar voor de wedstrijd ook worden aangeduid als begeleider. Zoek een beter woord hiervoor. De vergoeding hiervoor moet apart configureerbaar zijn en moet apart vermeld worden bij de berekening. We voegen daar later nog een evaluatieproces bij."
+- **Voorstel voor het woord: Youth Official Mentor**, kort *Mentor*. *Begeleider* en *coach* zijn in de app al de begeleiding van een ploeg. Het past naast *Youth Official Plus* en *Youth Official Admin*, en is in het Engels en het Frans hetzelfde woord.
+- **Een eigen rol**, zoals `YOPLUS`. Wie ze heeft, duidt zijn beschikbaarheid apart aan als official en als mentor: wie komt begeleiden, wil niet altijd zelf fluiten.
+- **Een eigen aanduiding**: een mentor telt niet mee bij het aantal officials dat een wedstrijd nodig heeft, niet bij de woensdagregel en niet bij het automatisch aanvullen. Wel dezelfde controle op uren: fluiten en begeleiden op hetzelfde moment gaat niet. De official ziet wie zijn mentor is, en omgekeerd.
+- **Vergoeding**: een eigen tarief, en een eigen regel in de berekening, de mail en het overzicht van Financieel Admin. `officials_vergoeding_regels.soort` kent nu enkel `wedstrijd` en `correctie`, en de sleutel van `officials_vergoeding_verwerkt` één regel per persoon en wedstrijd: een nieuwe tabel, geen ALTER.
+- **Te beslissen**: het woord; één bedrag per wedstrijd of per categorie; hoogstens één mentor per wedstrijd; ziet een mentor zelf welke wedstrijden een mentor kunnen gebruiken, of duidt enkel de Youth Official Admin aan.
+- **Daarna: C18/V29, de evaluatie** van een youth official door zijn mentor. Te beslissen: welke criteria, ziet de official het, wie nog, en hoe lang het bewaard blijft. Gaat over minderjarigen: in de privacyverklaring, en in *Mijn gegevens*.
+
 ### T38 Vaste test voor het laden — 0.111.0
 Jurgen, 2 januari 2027: "je hebt recent de tijd om te laden getest. kan je hier een standaardtest van maken met de laatste resultaten als baseline waar niet te veel van mag afgeweken worden?"
 - `tools/meet-laden.mjs` meet in een echte browser hoe lang het duurt tot de agenda er staat, op een zwak net en op goed 4G, de eerste keer en daarna. De grens staat in `tools/laden-grenzen.json`: 10% voor de tijd, 8 kB, twee verzoeken en twee vragen aan de databank. 10% is minder dan één ronde naar de server op een zwak net, dus een extra ronde valt op.
@@ -639,7 +648,7 @@ Niets: alles hieronder is gebouwd of bewust niet gekozen. Het blijft staan om de
     taal, die van de ontvanger. Wat een coach zelf typt, wordt niet vertaald (voorstel).
   - **C19, C20, C21, C22, C23, C34, C35, C37, C38** goedgekeurd: maand vrijgeven, rondleiding, Over TeamAssist, toegankelijkheid, agenda en aanduiden
     zonder internet, alarm van buitenaf, uitleg beginscherm, ledenbestand ongedaan maken.
-  - **C18** evaluatie van officials: voorlopig niet gekozen.
+  - **C18** evaluatie van officials: voorlopig niet gekozen. Op 2 januari 2027 opnieuw gevraagd, voor na S128.
   - **S38** (gebouwd in 0.89.0; 28 december 2026, gevraagd door Jurgen) `zaal_blokken.terreinen` (1 tot 6, standaard 1). `terreinstand()` in `zaalgebruik.js` is de
     enige bron voor hoeveel er vrij is; twee gelijke blokken tellen op. Toekennen, verplaatsen en weghalen vanuit Zaalbeheer (`reekstoekennen.js`),
     recht `trainingen.plannen`, dus niet voor de zaalbeheerder. Beslist: volzet is een waarschuwing; een thuiswedstrijd neemt de hele zaal in; geen bericht.
