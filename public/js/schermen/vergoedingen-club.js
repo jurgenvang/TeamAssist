@@ -84,7 +84,7 @@ function officialHtml(o, { weghalen = false } = {}) {
         (w) => `<li>${veilig(wedstrijdTekst(w))}${
           weghalen && staat.magVrijgeven && w.soort !== 'correctie' && w.wedstrijdId
             ? ` <button type="button" class="mini" data-weg="${w.wedstrijdId}" data-persoon="${veilig(o.persoonId)}"
-                 data-naam="${veilig(o.naam)}" data-wat="${veilig(w.wedstrijd)}">weg</button>`
+                 data-naam="${veilig(o.naam)}" data-wat="${veilig(w.wedstrijd)}"${w.catCode === 'MENTOR' ? ' data-mentor' : ''}>weg</button>`
             : ''
         }</li>`
       )
@@ -106,6 +106,9 @@ async function toonVoorbeeld(maand) {
     const codes = [...new Set(r.zonder_tarief.map((z) => z.catCode))].join(', ');
     waarschuwingen.push(`<p class="melding fout">${r.zonder_tarief.length} aanduiding(en) op een categorie zonder tarief
       (${veilig(codes)}). Vul hieronder een tarief in, of geef die aanduidingen vrij.</p>`);
+  }
+  if (r.mentors_zonder_bedrag) {
+    waarschuwingen.push(`<p class="melding">Het bedrag voor een mentor staat op € 0,00. Klopt dat niet, vul het dan hieronder in bij Tarieven voor je afsluit.</p>`);
   }
   if (r.verdwenen.length) {
     waarschuwingen.push(`<p class="melding">${r.verdwenen.length} aanduiding(en) op een wedstrijd die niet meer bij de bond staat.
@@ -130,7 +133,7 @@ async function toonVoorbeeld(maand) {
           'De aanduiding wordt vrijgegeven en telt niet meer mee voor de vergoeding. ' +
           'Omdat de wedstrijd voorbij is, krijgt de official geen bericht.', { ja: 'Weghalen' }))) return;
       k.disabled = true;
-      const v = await api('/api/admin/officials/vrijgeven', 'POST', { wedstrijd_id: Number(k.dataset.weg), persoon_id: k.dataset.persoon });
+      const v = await api('mentor' in k.dataset ? '/api/admin/officials/mentor/vrijgeven' : '/api/admin/officials/vrijgeven', 'POST', { wedstrijd_id: Number(k.dataset.weg), persoon_id: k.dataset.persoon });
       if (v.status !== 200) {
         k.disabled = false;
         await zeg(v.body?.fout);

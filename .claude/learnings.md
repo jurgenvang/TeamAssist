@@ -471,3 +471,9 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een kolom in de sleutel erbij vraagt in SQLite een nieuwe tabel.** De oude blijft staan zolang de vorige versie ze kan lezen; opkuis, inzage, samenvoegen en backup blijven ze intussen kennen.
 - **De bond heeft een lijst van alle clubs**: `OrgList?p=1` geeft er 301 met guid, naam, plaats en regio; `p=2` is leeg, zonder `p` volgt 404. Wij dachten tot 0.112.0 dat ze niet bestond. Een naam kan dubbel zijn (*CEP Fleurus*), en een plaats leeg.
 - **Het event `toggle` van een `<details>` kan na `input` komen** op een traag toestel: laat het nooit iets sluiten of leegmaken wat de gebruiker intussen vulde (0.112.0, gezien toen het nazicht met vijf tegelijk liep).
+
+## Een rol of een persoon erbij in iets wat geteld wordt (0.113.0)
+- **Zet een nieuw soort deelnemer niet in een tabel waar elders op geteld wordt.** Een mentor als derde official had bij het aanvullen, de woensdagregel en het bericht aan de ploegen telkens een plaats ingenomen, zonder fout.
+- **Zolang er één club in `src/clubs.js` staat, is elk adres die club.** Koppel een nieuw adres dus pas nadat de club live in de code staat.
+- **Een API-antwoord met een veld `status` overschrijft de HTTP-status** in een test die ze samenvoegt: zet `status: res.status` achteraan.
+- **Is het laden net te traag, meet dan eerst de vorige versie op dezelfde computer** (`git worktree add`). Bij 0.113.0 zat 0.112.0 er even ver over: de machine was die dag trager. De grens verhoog je daar niet voor.

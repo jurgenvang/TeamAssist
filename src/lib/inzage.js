@@ -209,6 +209,16 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
+    naam: 'Begeleiden als mentor', tabellen: ['officials_mentor_beschikbaarheid', 'officials_mentors', 'officials_mentor_verwerkt'],
+    wie: 'De Youth Official Admins. Ben je aangeduid, dan ook de andere officials.', hoelang: TOT_VERTREK,
+    sql: `SELECT ${WEDSTRIJD} AS wedstrijd, b.status AS beschikbaar,
+                 CASE WHEN EXISTS (SELECT 1 FROM officials_mentors m WHERE m.wedstrijd_id = b.wedstrijd_id AND m.persoon_id = b.persoon_id) THEN 'ja' ELSE 'nee' END AS aangeduid
+            FROM officials_mentor_beschikbaarheid b JOIN wedstrijden w ON w.id = b.wedstrijd_id WHERE b.persoon_id = ?1
+          UNION ALL SELECT ${WEDSTRIJD}, NULL, 'ja' FROM officials_mentors m JOIN wedstrijden w ON w.id = m.wedstrijd_id
+           WHERE m.persoon_id = ?1 AND NOT EXISTS (SELECT 1 FROM officials_mentor_beschikbaarheid b WHERE b.wedstrijd_id = m.wedstrijd_id AND b.persoon_id = m.persoon_id)
+          ORDER BY 1 DESC`,
+  },
+  {
     naam: 'Vergoedingen', tabellen: ['officials_vergoeding_regels', 'officials_vergoeding_verwerkt'],
     wie: 'De Financieel Admin en de beheerders.', hoelang: 'Blijft met je naam bewaard, voor de boekhouding van de club.',
     sql: `SELECT maand, soort, cat_label AS reeks, aantal, bedrag_cent / 100.0 AS euro FROM officials_vergoeding_regels

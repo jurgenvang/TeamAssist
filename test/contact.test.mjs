@@ -2,6 +2,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+import { koekje } from './aanmelden.mjs';
 import { maakDb } from './d1.mjs';
 import { ROUTES } from '../src/index.js';
 import { belLink, maakGelijk, plaatsnaam, telefoon } from '../public/js/contact.js';
@@ -155,27 +157,38 @@ test('het veld toont meteen wat er bewaard wordt, en een fout bij het vak zelf',
   assert.equal(v.voornaam.value, 'KIM', 'een naam blijft zoals getypt');
 });
 
-test('Rollen: wie dit seizoen welke rol heeft, met uitleg, en de namen als tekst', async () => {
+test('Medewerkers met extra rechten: wie dit seizoen welke rol heeft, met uitleg, en de namen als tekst', async () => {
   const db = maakDb();
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('S', 'Nu', 1), ('OUD', 'Vorig', 0);
     INSERT INTO teams (guid, seizoen, naam, naam_kort) VALUES ('T1', 'S', 'Club U12 A', 'U12 A'), ('T2', 'S', 'Club U14 A', NULL), ('T1', 'OUD', 'Oud', 'Oud');
     INSERT INTO personen (id, voornaam, achternaam, actief, is_testpersoon) VALUES
       ('baas', 'Bea', 'Baas', 1, 0), ('co', 'Cas', '<b>Coach', 1, 0), ('weg', 'Wim', 'Weg', 0, 0), ('test', 'Test', 'Persoon', 1, 1), ('kind', 'Kim', 'Kind', 1, 0), ('exkind', 'Ex', 'Kind', 1, 0), ('mama', 'Mia', 'Mama', 1, 0);
-    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('co', 'COACH', 'T1', 'S'), ('co', 'COACH', 'T2', 'S'), ('mama', 'COACH', 'T1', 'OUD');
-    INSERT INTO rollen (persoon_id, rol) VALUES ('baas', 'ADMIN'), ('weg', 'ADMIN'), ('test', 'ADMIN');
+    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen, bron) VALUES ('co', 'COACH', 'T1', 'S', 'vbl'), ('co', 'COACH', 'T2', 'S', 'club'), ('mama', 'COACH', 'T1', 'OUD', 'club');
+    INSERT INTO rollen (persoon_id, rol, bron) VALUES ('baas', 'ADMIN', 'club'), ('weg', 'ADMIN', 'club'), ('test', 'ADMIN', 'club');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen, bij_bond, bron) VALUES ('kind', 'T1', 'S', 1, 'vbl'), ('kind', 'T2', 'S', 1, 'vbl'), ('exkind', 'T1', 'S', 0, 'vbl'), ('weg', 'T1', 'S', 1, 'vbl'), ('mama', 'T1', 'OUD', 1, 'vbl');
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('mama', 'kind'), ('mama', 'exkind'), ('baas', 'weg'), ('weg', 'kind');
   `);
-  const uit = await (await rollenTonen({ db, seizoen: { code: 'S' } })).json();
+  const uit = await (await rollenTonen({ db, seizoen: { code: 'S' }, persoon: { id: 'baas' } })).json();
   assert.deepEqual(uit.rollen.map((r) => [r.rol, r.id, r.ploeg]), [['ADMIN', 'baas', null], ['COACH', 'co', 'Club U14 A'], ['COACH', 'co', 'U12 A']]);
   assert.deepEqual(uit.tellingen, { SPELER: 1, OUVO: 1 });
   const html = rollenHtml(uit);
   assert.equal(html.split('data-persoon="co"').length, 2, 'een coach van twee ploegen staat er één keer');
-  assert.match(html, /Club U14 A, U12 A/);
-  assert.ok(html.includes('&lt;b&gt;Coach') && !html.includes('<b>'));
-  assert.match(html, /IT Admin <span class="klein">niemand/);
-  assert.match(html, /Speler <span class="klein">1</);
+  // Waar de rol vandaan komt, en enkel wat de club zelf gaf is weg te halen (S131).
+  assert.match(html, /Club U14 A <span class="herkomst" data-bron="club">zelf gegeven<\/span><button[^>]*data-weg="COACH"[^>]*data-team="T2"/);
+  assert.match(html, /U12 A <span class="herkomst" data-bron="vbl">via de bond<\/span><\/span>/);
+  assert.ok(!html.includes('data-weg="ADMIN"'), 'je eigen rol als Club Admin niet');
+  assert.match(rollenHtml({ ...uit, ik: 'co' }), /data-weg="ADMIN"[^>]*data-wie="baas"/);
+  assert.match(html, /<details class="roldeel" data-rol="COACH">/, 'dichtgeklapt');
+  assert.match(rollenHtml(uit, { open: new Set(['COACH']) }), /data-rol="COACH" open/);
+  // Filteren: op naam zonder accenten, en op herkomst. Wat niets heeft, valt weg.
+  const bond = rollenHtml(uit, { bron: 'vbl' });
+  assert.ok(bond.includes('data-team') === false && /data-rol="COACH" open/.test(bond) && !bond.includes('data-rol="ADMIN"') && !bond.includes('Volgt vanzelf'));
+  assert.ok(rollenHtml(uit, { zoek: ' béa ' }).includes('data-rol="ADMIN" open'));
+  assert.match(rollenHtml(uit, { zoek: 'niemand zo' }), /Niemand gevonden/);
+  assert.ok(html.includes('&lt;b&gt;Coach') && !html.includes('Cas <b>Coach'));
+  assert.match(html, /IT Admin<\/b> <span class="rolaantal">niemand/);
+  assert.match(html, /Speler<\/b> <span class="rolaantal">1</);
   for (const tekst of Object.values(ROLUITLEG)) assert.ok(html.includes(tekst), tekst);
   assert.deepEqual([...VOLGORDE].sort(), Object.keys(ROLUITLEG).sort(), 'elke rol die je kan geven, staat in het scherm');
   assert.match(rollenHtml({ ...uit, rollen: [{ rol: 'NIEUW', id: 'x', voornaam: 'X', achternaam: 'Y', ploeg: null }] }), /NIEUW/);
@@ -183,4 +196,28 @@ test('Rollen: wie dit seizoen welke rol heeft, met uitleg, en de namen als tekst
 
 test('beide routes zijn enkel voor wie personen beheert', () => {
   for (const [pad, recht] of [['/api/admin/rollen', 'personen.beheren'], ['/api/admin/personen/gelijkzetten', 'leden.beheren']]) assert.equal(ROUTES.find((r) => r.pad === pad).recht, recht);
+});
+
+test('Medewerkers met extra rechten: geven en weghalen door de echte Worker, en een rol van de bond blijft (S131)', async () => {
+  const db = maakDb();
+  db._sqlite.exec(`INSERT INTO seizoenen (code, naam, actief) VALUES ('S', 'Nu', 1); INSERT INTO teams (guid, seizoen, naam, naam_kort, gevolgd) VALUES ('T1', 'S', 'Club G12 A', 'U12 A', 1), ('T2', 'S', 'Club G14 A', 'U14 A', 1);
+    INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('baas', 'Bea', 'Baas', 'bea@x.be'), ('co', 'Cas', 'Coach', 'cas@x.be');
+    INSERT INTO rollen (persoon_id, rol, team_guid, seizoen, bron) VALUES ('baas', 'ADMIN', NULL, NULL, 'club'), ('co', 'COACH', 'T1', 'S', 'vbl')`);
+  const roep = async (wie, pad, body) => {
+    const kop = { cookie: koekje(db, `${wie}@x.be`) };
+    const res = await worker.fetch(new Request(`https://teamassist.clubassist.org${pad}`, body ? { method: 'POST', body: JSON.stringify(body), headers: { ...kop, 'content-type': 'application/json', origin: 'https://teamassist.clubassist.org' } } : { headers: kop }), { DB: db }, { waitUntil() {} });
+    return { ...(await res.json()), status: res.status };
+  };
+  assert.equal((await roep('cas', '/api/admin/rollen')).status, 403);
+  // Wat het scherm nodig heeft om te geven: zoeken op naam, en de ploegen.
+  assert.deepEqual((await roep('bea', '/api/admin/personen?zoek=cas')).personen.map((p) => [p.id, p.actief]), [['co', 1]]);
+  assert.equal((await roep('bea', '/api/admin/teams')).teams.length, 2);
+  assert.equal((await roep('bea', '/api/admin/persoon/rol-koppelen', { persoon_id: 'co', rol: 'COACH', team_guid: 'T2' })).status, 200);
+  assert.equal((await roep('bea', '/api/admin/persoon/rol-koppelen', { persoon_id: 'co', rol: 'MENTOR' })).status, 200);
+  const uit = await roep('bea', '/api/admin/rollen');
+  assert.equal(uit.ik, 'baas');
+  assert.deepEqual(uit.rollen.filter((r) => r.id === 'co').map((r) => [r.rol, r.team_guid, r.bron]).sort(), [['COACH', 'T1', 'vbl'], ['COACH', 'T2', 'club'], ['MENTOR', null, 'club']]);
+  assert.match((await roep('bea', '/api/admin/persoon/rol-ontkoppelen', { persoon_id: 'co', rol: 'COACH', team_guid: 'T1' })).fout, /van de bond/);
+  assert.equal((await roep('bea', '/api/admin/persoon/rol-ontkoppelen', { persoon_id: 'co', rol: 'MENTOR' })).status, 200);
+  assert.match((await roep('bea', '/api/admin/persoon/rol-ontkoppelen', { persoon_id: 'baas', rol: 'ADMIN' })).fout, /eigen rol/);
 });

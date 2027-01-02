@@ -39,6 +39,7 @@ export async function thuisdag(ctx, { nu = new Date() } = {}) {
               o.off_namen, o.off_aantal, o.bond_officials, o.forfait,
               (SELECT json_group_array(trim(p.voornaam || ' ' || p.achternaam)) FROM officials_aanduidingen a JOIN personen p ON p.id = a.persoon_id AND p.is_testpersoon = 0
                 WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS aangeduid,
+              (SELECT trim(p.voornaam || ' ' || p.achternaam) FROM officials_mentors m JOIN personen p ON p.id = m.persoon_id AND p.is_testpersoon = 0 WHERE m.wedstrijd_id = w.id) AS mentor,
               (SELECT json_group_array(json_object('taak', k.taak, 'naam', trim(p.voornaam || ' ' || p.achternaam)) ORDER BY k.id) FROM wedstrijdtaken k LEFT JOIN personen p ON p.id = k.persoon_id AND p.is_testpersoon = 0
                 WHERE k.wedstrijd_id = w.id) AS taken
          FROM wedstrijden w
@@ -58,6 +59,7 @@ export async function thuisdag(ctx, { nu = new Date() } = {}) {
     wedstrijden: results.map((w) => ({
       begin: w.begin, ploeg: w.ploeg, tegenstander: w.tegenstander, zaal: w.zaal, forfait: Boolean(w.forfait),
       officials: metOfficials ? [...namen(w.off_namen), ...namen(w.aangeduid)] : [],
+      mentor: metOfficials ? w.mentor ?? null : null,
       // Hoeveel de club er zelf nog moet zetten: een lege lijn om in te vullen.
       officials_open: metOfficials && !w.forfait ? Math.max(0, aantalNodig(w.off_aantal ?? 0, { bondOfficials: w.bond_officials }) - namen(w.aangeduid).length) : 0,
       taken: rechten.mag('team.selectie.beheren', w.team_guid) ? namen(w.taken).map((k) => ({ taak: k.taak, naam: k.naam || null })) : [],

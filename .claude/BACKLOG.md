@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.112.0** (op `main` sinds 2 januari 2027)
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.112.0** (op `main` sinds 2 januari 2027); **0.113.0** staat klaar
 
 ---
 
@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **0.113.0**: `migratie-0.113.0.sql` uitvoeren, daarna `schema-controle.sql`. Dan het bedrag voor een mentor invullen (*Vergoedingen*, *Tarieven*) en de rol geven (*Medewerkers met extra rechten*).
+- **Demo (S110)**: de databank `demo` aanmaken (EU), de *Database ID* doorgeven, en het secret `DEMO_WACHTWOORD` zetten.
 - **Lid bij een andere club** (0.112.0) proberen met een echt lid van een andere club, op *Mijn gegevens* of op de fiche.
 - **Woensdaglijst**: `vbl@clubassist.org` is het adres (akkoord van Jurgen, 2 januari 2027). Nog na te kijken: of er een echte mail van de bond aankomt.
 
@@ -80,7 +82,7 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL. **0.111.0** staat klaar: S127 en T38, met één SQL-bestand, nog uit te voeren.
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL. **0.111.0** staat op `main` sinds 2 januari 2027: S127 en T38, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.112.0** staat op `main` sinds 2 januari 2027: S129, zonder SQL. **0.113.0** staat klaar: S128, S130, S131 en S132, met één SQL-bestand, nog uit te voeren.
 
 ### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
 Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
@@ -164,14 +166,15 @@ worden gezet op basis van de mededeling? Moet ook manueel kunnen gebeuren uitera
 - `teamassist.clubassist.org` blijft een adres van Leuven Bears. Na M16 zegt het waar de app nu is (gebouwd in 0.78.0). Zo belandt een lid met een oude link of een oud beginscherm nooit in een club met verzonnen namen, en hoeft de demo niet te wachten tot iedereen verhuisd is.
 - `clubassist.org` zelf kan later een korte pagina worden: wat is het, *Bekijk de demo*, en *Ik ben lid* met een keuze van de club. Apart te beslissen.
 - **Beslist door Jurgen op 2 januari 2027**: "demo.clubassist.org : ok en voorstel: ok , behalve dat je zomaar binnen mag. ik stel voor om er wel een standaardwachtwoord op te zetten". Dus eerst één wachtwoord, hetzelfde voor iedereen, en dan een rol kiezen. Het wachtwoord staat als secret bij Cloudflare (`DEMO_WACHTWOORD`), nooit in de repo; wijzigen sluit iedereen uit die nog binnen is. Zonder secret is de demo dicht. Met een grens op het aantal pogingen.
-- Vraagt één nieuwe databank, `teamassist-demo`, die Jurgen aanmaakt op het moment dat dit gebouwd wordt.
+- Vraagt één nieuwe databank, `demo`, die Jurgen aanmaakt. Jurgen, 2 januari 2027: "Ik stel voor dat de naam van de databank telkens het eerste deel van de url is (dus voor .clubassist.org)". Geldt voor elke club (README, *Een club erbij*).
+- **Het adres `demo.clubassist.org` pas koppelen als de demo live staat.** Zolang er maar één club in `src/clubs.js` staat, toont elk adres die club: de demo zou dan de echte app van Leuven Bears zijn.
 
 Gevraagd door Jurgen: "Voor elke club die via clubassist wordt beheerd zou er een subdomein moeten komen. Te starten dus met leuvenbears.clubassist.org. Wat zijn de stappen? De huidige teamassist.clubassist.org mag blijven staan en moet als demo
 gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op M16, S31 en S32.
 - **Meerdere clubs blijft de bedoeling** (Jurgen, 1 januari 2027): dezelfde app, een adres per club, en het adres kiest de databank. Zo werkt het al (`src/clubs.js`), met tests die twee clubs door de hele app laten lopen. Een tweede
   club vraagt geen nieuwe code, enkel de stappen in de README, *Een club erbij*.
 - **Kan al**: een club per adres met een eigen databank (0.85.0). `leuvenbears.clubassist.org` staat al in `src/clubs.js`; het moet enkel nog bij Cloudflare toegevoegd en in de app gekozen worden (M16). Geen nieuwe versie nodig.
-- **Te bouwen**: een club `demo` op `teamassist.clubassist.org`, met een eigen databank `teamassist-demo` en verzonnen gegevens. `uid` van de eerste club blijft `teamassist.clubassist.org`, anders staat elke afspraak dubbel. `STANDAARD` in
+- **Te bouwen**: een club `demo` op `teamassist.clubassist.org`, met een eigen databank `demo` en verzonnen gegevens. `uid` van de eerste club blijft `teamassist.clubassist.org`, anders staat elke afspraak dubbel. `STANDAARD` in
   `adres.js` wordt het nieuwe adres. In de demo: geen bond, geen mail en geen push, binnenkomen zonder e-mailadres door een rol te kiezen (ouder, coach, official, beheerder), een balk *Demo: verzonnen gegevens*, en elke nacht opnieuw gevuld.
 - **Volgorde is belangrijk** (vervallen met `demo.clubassist.org`): eerst werkt iedereen op `leuvenbears.…`, pas daarna wordt `teamassist.…` de demo. Anders staat een lid plots in een club met verzonnen namen.
 - **Mee te nemen bij de verhuis**: opnieuw aanmelden, beginscherm, meldingen, Face ID en agendalink; en wie het oude adres gebruikt: de webhook van Resend, een dienst die `/api/gezond` opvraagt, wie de externe API leest.
@@ -208,7 +211,7 @@ Jurgen zette functies aan bij Cloudflare, en sindsdien staat hun script in elke 
 ### S112 Mijn club: vier weken, en de tweede ronde van de jeugd — 1 januari 2027, in 0.104.0
 Gevraagd door Jurgen: "Bij mijn club mag je vier weken tonen ipv nu één." En: "ik zie ook nog altijd de rangschikking van de eerste ronde. Bij de jeugd zijn er twee rondes en wordt er heringedeeld. Beide zouden getoond moeten worden in de volgorde vanop
 basketbal vlaanderen."
-- Het venster: het vorige weekend en de komende vier (`WEKEN_VOORUIT` in `lib/mijnclub.js`).
+- Het venster: het vorige weekend en de komende vier. Sinds S132 (0.113.0) één week, met knoppen voor meer.
 - De tweede ronde zat al in de app, maar zonder rang werd ze verborgen. Een competitiereeks staat er nu ook voor ze begint, met *nog niet begonnen*, en in de volgorde van de bond. De nieuwste ronde staat bovenaan, zoals op hun pagina.
 - Bij de U8, U10 en U12 houdt de bond geen stand bij (nagekeken op alle reeksen van de club: na een hele ronde alles op nul). Die blijven weg, en de app zegt dat nu ook. Een beker of oefenreeks zonder rang ook.
 
@@ -297,15 +300,32 @@ Jurgen, 2 januari 2027: "kijk ook eens of we de eerste keer niet ook kunnen late
 - **Een aanmelding met een sms stopt** als het nummer op de fiche wijzigt, of als iemand een rol krijgt waarmee hij iets beheert.
 - **Zelfde regels als bij e-mail**: het antwoord is altijd hetzelfde, of het nummer bekend is of niet; de code werkt enkel in de browser die ze vroeg.
 
-### S128 Youth Official Mentor — gevraagd door Jurgen op 2 januari 2027, nog niet gebouwd
-"Begeleiden van YO tijdens wedstrijden... Dat is een specifieke rol die moet gegeven worden. Iemand met die rol kan indien beschikbaar voor de wedstrijd ook worden aangeduid als begeleider. Zoek een beter woord hiervoor. De vergoeding hiervoor moet apart configureerbaar zijn en moet apart vermeld worden bij de berekening. We voegen daar later nog een evaluatieproces bij."
-- **Voorstel voor het woord: Youth Official Mentor**, kort *Mentor*. *Begeleider* en *coach* zijn in de app al de begeleiding van een ploeg. Het past naast *Youth Official Plus* en *Youth Official Admin*, en is in het Engels en het Frans hetzelfde woord.
-- **Een eigen rol**, zoals `YOPLUS`. Wie ze heeft, duidt zijn beschikbaarheid apart aan als official en als mentor: wie komt begeleiden, wil niet altijd zelf fluiten.
-- **Een eigen aanduiding**: een mentor telt niet mee bij het aantal officials dat een wedstrijd nodig heeft, niet bij de woensdagregel en niet bij het automatisch aanvullen. Wel dezelfde controle op uren: fluiten en begeleiden op hetzelfde moment gaat niet. De official ziet wie zijn mentor is, en omgekeerd.
-- **Vergoeding**: een eigen tarief, en een eigen regel in de berekening, de mail en het overzicht van Financieel Admin. `officials_vergoeding_regels.soort` kent nu enkel `wedstrijd` en `correctie`, en de sleutel van `officials_vergoeding_verwerkt` één regel per persoon en wedstrijd: een nieuwe tabel, geen ALTER.
-- **Beslist door Jurgen op 2 januari 2027**: "mentor is ok, één bedrag per wedstrijd en hoogstens één mentor per wedstrijd".
-- **Nog te bekijken bij het bouwen**: ziet een mentor zelf welke wedstrijden een mentor kunnen gebruiken, of duidt enkel de Youth Official Admin aan? Voorstel: de Youth Official Admin duidt aan, uit wie zich als mentor beschikbaar opgaf.
+### S128 Youth Official Mentor — gebouwd in 0.113.0
+Jurgen, 2 januari 2027: "Begeleiden van YO tijdens wedstrijden... Dat is een specifieke rol die moet gegeven worden. Iemand met die rol kan indien beschikbaar voor de wedstrijd ook worden aangeduid als begeleider. Zoek een beter woord hiervoor. De vergoeding hiervoor moet apart configureerbaar zijn en moet apart vermeld worden bij de berekening. We voegen daar later nog een evaluatieproces bij." Beslist: "mentor is ok, één bedrag per wedstrijd en hoogstens één mentor per wedstrijd".
+- **Het woord**: *Youth Official Mentor*, kort *Mentor*. *Begeleider* en *coach* zijn in de app al de begeleiding van een ploeg.
+- **Een eigen rol `MENTOR`** met het recht `officials.begeleiden`. Beschikbaarheid apart van fluiten. De Youth Official Admin duidt aan, uit wie zich opgaf; een nee of een botsing kan enkel na bevestigen.
+- **Eigen tabellen**: `officials_mentor_beschikbaarheid`, `officials_mentors` (de sleutel is de wedstrijd, dus hoogstens één) en `officials_mentor_verwerkt`. Als derde official zou hij overal een plaats innemen waar geteld wordt. Waar hij wel meetelt (agenda, herinnering, botsing, forfait, vergoeding), leest de query `OP_WEDSTRIJD` in `mentor.js`.
+- **Vergoeding**: categorie `MENTOR` bij de tarieven, begint op nul. Eigen regel in de berekening, de mail en het overzicht.
+- **Bewust niet**: automatisch aanvullen, de woensdagregel, *vul nog in* en de externe API kennen geen mentor.
 - **Daarna: C18/V29, de evaluatie** van een youth official door zijn mentor. Te beslissen: welke criteria, ziet de official het, wie nog, en hoe lang het bewaard blijft. Gaat over minderjarigen: in de privacyverklaring, en in *Mijn gegevens*.
+
+### S130 Wie mag een taak bij een wedstrijd doen? — gebouwd in 0.113.0
+Jurgen, 2 januari 2027: "Iemand die een tafelfunctie (dwf, tijdopnemer, 24) opneemt of ploegafgevaardigde is, moet aangesloten zijn bij basketbal vlaanderen en kan dus enkel iemand met een lidnummer op zich nemen. Een ploegafgevaardigde moet aangesloten zijn bij de club zelf en moet 18 jaar zijn. Als iemand zonder lidnummer dit probeert op te nemen, moet er verwezen worden naar een configureerbare pagina met info over hoe aan te sluiten bij basketbal vlaanderen. Als er bij iemand een geboortedatum staat en persoon is nog geen 18: foutmelding en weigeren. Bij geen geboortedatum: aanvaarden maar melden dat persoon 18 moet zijn."
+- **Hoe het gelezen is**: 18 op de dag van de wedstrijd, en enkel voor de ploegafgevaardigde. Het gaat over de taak, niet over de rol Ploegverantwoordelijke. Een lidnummer bij een andere club telt voor de tafel, ook als iemand het zelf invulde. Ook als de begeleiding iemand aanduidt. Wie al een taak had, blijft staan: de coach ziet wat er scheelt.
+- Eén functie, `taakRegel()` in `src/lib/taakregels.js`. De pagina is de instelling `aansluiten_adres`; standaard de handleiding van de bond die Jurgen opgaf.
+
+### S131 *Medewerkers met extra rechten* in plaats van *Rollen* — gebouwd in 0.113.0
+Jurgen, 2 januari 2027: "Rollen moet een aparte tab worden onder beheer. Dit scherm mag ook overzichtelijker worden. Op het scherm met de rollen moet je ook een rol kunnen toevoegen. Het moet wel duidelijk blijven welke rollen manueel werden toegevoegd en welke automatisch vanuit basketbal vlaanderen komen. Stel ook een betere benaming voor dan rollen."
+- **De naam**, gekozen door Jurgen: *Medewerkers met extra rechten*. Niet *Wie doet wat* ("te vrijblijvend. het gaat over rollen die meer kunnen dan standaard....") en niet *Bevoegdheden*. Het woord *rol* blijft in de knoppen. Het id `rollen` blijft ook: het staat in de voorkeuren.
+- Een eigen thema. Het heeft maar één scherm, dus de tweede rij toont die knop niet.
+- *via de bond* of *zelf gegeven* volgt uit `rollen.bron`. Zonder SQL.
+
+### S132 *Club*: van maandagmiddag tot maandagmiddag, en de rangschikking helemaal open — gebouwd in 0.113.0
+Jurgen, 2 januari 2027: "bij wedstrijden, wedstrijden van voorbije week en weekend (en ev maandag) tonen tem maandagmiddag. Vanaf maandagmiddag wedstrijden vanaf maandagmiddag tem volgende maandagmiddag. Wel steeds bovenaan mogelijkheid geven om voorbije wedstrijden te bekijken en onderaan volgende. Rangschikking: Splits sowieso al op tussen huidige rangschikking en voorbije rangschikkingen. toon ook enkel de rangschikkingen van de competities (dus niet van beker) met de eigen ploeg / ploegen bovenaan. En dus ook geen expand meer: alles tonen."
+- **Wedstrijden**: één week, van maandag 12 uur tot maandag 12 uur, in Brusselse tijd. Vervangt de vier weken van S112. *Vorige wedstrijden* en *Volgende wedstrijden* zetten er de eerstvolgende week met een wedstrijd bij; een vakantie springt zo in één tik voorbij. Er is enkel een knop als er nog iets is.
+- **Huidig of voorbij**: voorbij is een reeks waarin de ploeg haar laatste wedstrijd speelde, als er een nieuwere is. Na het seizoen blijft de laatste stand dus de huidige.
+- **Eigen ploegen bovenaan**: die van jezelf of je kind, dan de andere die je toont. Zitten twee ploegen van de club in dezelfde reeks, dan staat die er één keer.
+- Zonder SQL.
 
 ### T38 Vaste test voor het laden — 0.111.0
 Jurgen, 2 januari 2027: "je hebt recent de tijd om te laden getest. kan je hier een standaardtest van maken met de laatste resultaten als baseline waar niet te veel van mag afgeweken worden?"
@@ -1081,6 +1101,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.113.0 | Staat klaar, met SQL (nog uit te voeren). S128, S130, S131 en S132, gevraagd door Jurgen (2 januari 2027): de Youth Official Mentor, een lidnummer voor elke taak bij een wedstrijd en 18 jaar voor de ploegafgevaardigde, *Rollen* wordt *Medewerkers met extra rechten*, en *Club* toont één week en alle rangschikkingen open. 2164 tests. |
 | 0.112.0 | Staat op `main`, zonder SQL. S129, gevraagd door Jurgen (2 januari 2027): bij *Lid bij een andere club* staan alle clubs van de bond, en de app zoekt het lidnummer op naam en geboortedatum bij de gekozen club. De README beschrijft stap voor stap hoe er een club bijkomt. 2153 tests. |
 | 0.111.0 | Staat op `main`, met SQL (uitgevoerd op 2 januari 2027). S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
 | 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |

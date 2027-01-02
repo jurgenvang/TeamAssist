@@ -15,7 +15,7 @@ export function thuisdagHtml({ wedstrijden, met_officials: officials, met_taken:
     `<b>${veilig(w.begin)}</b>`,
     `${veilig(w.ploeg)} – ${veilig(w.tegenstander ?? '?')}${w.forfait ? ' (forfait)' : ''}`,
     veilig(w.zaal ?? ''),
-    officials && [...w.officials.map(veilig), ...Array(w.officials_open).fill(LEEG)].join('<br>'),
+    officials && [...w.officials.map(veilig), ...Array(w.officials_open).fill(LEEG), ...(w.mentor ? [`Mentor: ${veilig(w.mentor)}`] : [])].join('<br>'),
     taken && w.taken.map((t) => `${veilig(TAAK[t.taak] ?? t.taak)}: ${t.naam ? veilig(t.naam) : LEEG}`).join('<br>'),
   ].filter((x) => x !== false);
   const koppen = ['Uur', 'Wedstrijd', 'Zaal', officials && 'Officials', taken && 'Taken'].filter(Boolean);

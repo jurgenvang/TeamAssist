@@ -29,6 +29,7 @@ function zetKlaar() {
     INSERT INTO personen (id, voornaam, achternaam, email, rel_guid) VALUES
       ('baas', 'Bea', 'Baas', 'bea@x.be', NULL), ('cas', 'Cas', 'Coach', 'cas@x.be', NULL), ('pia', 'Pia', 'Ploeg', 'pia@x.be', NULL), ('mia', 'Mia', 'Mama', 'mia@x.be', NULL), ('pol', 'Pol', 'Papa', 'pol@x.be', NULL),
       ('a', 'Ada', 'Een', 'a@x.be', 'A'), ('b', 'Bo', 'Twee', 'b@x.be', 'B'), ('c', 'Cis', 'Drie', 'c@x.be', 'C'), ('d', 'Dré', 'Vier', 'd@x.be', NULL);
+    UPDATE personen SET lid_nr = '90000' || rowid; -- S130: wie een taak doet, is aangesloten
     INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('baas', 'ADMIN', NULL, NULL), ('cas', 'COACH', '${T1}', 'S'), ('cas', 'COACH', '${T2}', 'S'), ('pia', 'PLOEGV', '${T1}', 'S');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('a', '${T1}', 'S'), ('b', '${T1}', 'S'), ('c', '${T1}', 'S');
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('mia', 'a'), ('pol', 'b');

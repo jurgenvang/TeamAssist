@@ -7,8 +7,8 @@
 import { api, testrol, bewaarTestrol } from '../api.js';
 import { el, veilig } from '../hulp.js';
 
-const ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV', 'SPELER', 'OUVO'];
-const CLUBBREED = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP', 'COORD', 'COACH', 'PLOEGV', 'SPELER', 'OUVO'];
+const CLUBBREED = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP'];
 
 export function toonTestbalk(gegevens) {
   const keuze = testrol();

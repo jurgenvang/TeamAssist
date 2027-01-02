@@ -17,6 +17,7 @@ import { aantalNodig } from './regels.js';
 import { plan } from './autotoewijzing.js';
 import { verwittigAanduiding } from './routes.js';
 import { alsBezetting, bondAanduidingen } from './bond.js';
+import { OP_WEDSTRIJD, alsMentorBezetting } from './mentor.js';
 
 const LIJST = `FROM wedstrijden w
   JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -102,8 +103,8 @@ export async function automatischAanvullen(ctx) {
   // De huidige belasting en agenda van elke official, dit seizoen.
   const a = await db
     .prepare(
-      `SELECT a.persoon_id, w.id, w.datum, w.begin, w.vbl_acc_guid
-         FROM officials_aanduidingen a JOIN wedstrijden w ON w.id = a.wedstrijd_id
+      `SELECT a.persoon_id, a.mentor, w.id, w.datum, w.begin, w.vbl_acc_guid
+         FROM ${OP_WEDSTRIJD} a JOIN wedstrijden w ON w.id = a.wedstrijd_id
         WHERE a.status = 'toegewezen' AND w.bij_bond = 1 AND w.seizoen = ?`
     )
     .bind(seizoen.code)
@@ -111,11 +112,11 @@ export async function automatischAanvullen(ctx) {
   const telling = new Map();
   const agenda = new Map();
   for (const x of a.results ?? []) {
-    telling.set(x.persoon_id, (telling.get(x.persoon_id) ?? 0) + 1);
-    agenda.set(x.persoon_id, [
-      ...(agenda.get(x.persoon_id) ?? []),
-      { id: x.id, datum: x.datum, uur: x.begin, accGuid: x.vbl_acc_guid },
-    ]);
+    const bezet = { id: x.id, datum: x.datum, uur: x.begin, accGuid: x.vbl_acc_guid };
+    // Begeleiden houdt iemand bezet, maar is geen wedstrijd die hij fluit (S128).
+    if (!x.mentor) telling.set(x.persoon_id, (telling.get(x.persoon_id) ?? 0) + 1);
+    else if (kandidaten.has(x.id)) kandidaten.set(x.id, kandidaten.get(x.id).filter((k) => k !== x.persoon_id));
+    agenda.set(x.persoon_id, [...(agenda.get(x.persoon_id) ?? []), x.mentor ? alsMentorBezetting(bezet) : bezet]);
   }
 
   // Wat de bond gaf, houdt iemand bezet, maar telt niet mee in de verdeling.

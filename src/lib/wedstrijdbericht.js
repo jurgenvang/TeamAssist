@@ -45,6 +45,7 @@ function teDoen(w, als, app) {
   if (als.has('begeleiding') && w.selectie && andereDag(w)) uit.push('De selectie is niet meer gepubliceerd. Kijk ze na en publiceer ze opnieuw.');
   if (als.has('taak')) uit.push('Je hebt een taak bij deze wedstrijd. Lukt dat niet meer, meld het in de app.');
   if (als.has('official')) uit.push('Je bent aangeduid als official. Lukt dat niet meer, meld het in de app.');
+  if (als.has('mentor')) uit.push('Je bent aangeduid als mentor. Lukt dat niet meer, meld het in de app.');
   return uit;
 }
 
@@ -99,7 +100,9 @@ async function betrokkenen(db, ids, { officials, taken }) {
                     UNION ALL
                     SELECT l.id, t.persoon_id, 'taak' FROM l JOIN wedstrijdtaken t ON t.wedstrijd_id = l.id AND ?3 = 1
                     UNION ALL
-                    SELECT l.id, a.persoon_id, 'official' FROM l JOIN officials_aanduidingen a ON a.wedstrijd_id = l.id AND a.status = 'toegewezen' AND ?2 = 1)
+                    SELECT l.id, a.persoon_id, 'official' FROM l JOIN officials_aanduidingen a ON a.wedstrijd_id = l.id AND a.status = 'toegewezen' AND ?2 = 1
+                    UNION ALL
+                    SELECT l.id, m.persoon_id, 'mentor' FROM l JOIN officials_mentors m ON m.wedstrijd_id = l.id AND ?2 = 1)
          SELECT b.wedstrijd, b.persoon_id, b.als FROM b JOIN personen p ON p.id = b.persoon_id
           WHERE p.actief = 1 AND p.is_testpersoon = 0`
       )
@@ -139,9 +142,11 @@ function teDoenToestand(w, als, app) {
     if (als.has('speler') && w.antwoorden) uit.push(`Kijk na of je antwoord nog klopt: ${app}`);
     if (als.has('taak')) uit.push('Je taak bij deze wedstrijd telt dus opnieuw. Lukt dat niet, meld het in de app.');
     if (als.has('official')) uit.push('Je aanduiding als official telt dus opnieuw. Lukt dat niet, meld het in de app.');
+    if (als.has('mentor')) uit.push('Je aanduiding als mentor telt dus opnieuw. Lukt dat niet, meld het in de app.');
   } else {
     if (als.has('taak')) uit.push('Je taak bij deze wedstrijd vervalt.');
     if (als.has('official')) uit.push('Je hoeft niet te komen als official.');
+    if (als.has('mentor')) uit.push('Je hoeft niet te komen als mentor.');
   }
   return uit;
 }
@@ -185,7 +190,7 @@ export async function meldToestanden(ctx, lijst, { officials = true, ploegwerkin
     const w = ploegwerking ? ruw : { ...ruw, antwoorden: false };
     const mensen = wie.get(w.id);
     for (const [persoon, als] of mensen) {
-      if (w.wat === 'forfait') als.delete('official');
+      if (w.wat === 'forfait') for (const x of ['official', 'mentor']) als.delete(x);
       if (!als.size) mensen.delete(persoon);
       else vanPersoon.set(persoon, [...(vanPersoon.get(persoon) ?? []), { w, als }]);
     }

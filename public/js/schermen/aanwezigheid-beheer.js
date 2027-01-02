@@ -262,9 +262,13 @@ export function koppelAanwezigheid() {
   koppelWisselschema();
 }
 
+const NIET_KORT = { jong: 'nog geen 18', lidnummer: 'geen lidnummer', andereclub: 'lid van een andere club' };
+
 /** De keuzelijst bij een taak: de ouders van de ploeg eerst, met hoe vaak iemand dit seizoen al een taak had. */
-export function kandidaatOpties(kandidaten) {
-  const optie = (p) => `<option value="${veilig(p.id)}">${veilig(p.voornaam)} ${veilig(p.achternaam)}${p.keer ? ` (al ${p.keer} keer)` : ''}</option>`;
+export function kandidaatOpties(kandidaten, taak = null) {
+  // Wie ze volgens de bond niet mag doen, blijft zichtbaar met de reden (S130): anders zoekt een coach naar een naam die er niet staat.
+  const waarom = (p) => NIET_KORT[p.niet?.[taak === 'ploegafgevaardigde' ? taak : 'tafel']];
+  const optie = (p) => `<option value="${veilig(p.id)}"${waarom(p) ? ' disabled' : ''}>${veilig(p.voornaam)} ${veilig(p.achternaam)}${waarom(p) ? ` (${waarom(p)})` : p.keer ? ` (al ${p.keer} keer)` : ''}</option>`;
   const groep = (naam, lijst) => (lijst.length ? `<optgroup label="${naam}">${lijst.map(optie).join('')}</optgroup>` : '');
   const ouders = kandidaten.filter((p) => p.ouder);
   if (!ouders.length) return kandidaten.map(optie).join('');
@@ -298,7 +302,7 @@ async function toonTaken(soort, activiteitId) {
                 ? ` — <strong>probleem gemeld</strong>${t.probleem_reden ? `: ${veilig(t.probleem_reden)}` : ''}`
                 : '')
             : 'nog niemand'
-        }</td>
+        }${t.let_op ? `<br><span class="klein">Let op: ${veilig(t.let_op)}.</span>` : ''}</td>
         <td>
           <select data-taak-keuze="${t.id}"></select>
           <button type="button" class="stil" data-taak-toewijzen="${t.id}">Bewaren</button>
@@ -311,15 +315,15 @@ async function toonTaken(soort, activiteitId) {
   // beperking tot ouders van spelers in dat team. Zij staan wel bovenaan, wie het
   // minst deed eerst (S79, 0.97.0).
   const personen = await api(`/api/admin/wedstrijdtaken/kandidaten?wedstrijd_id=${activiteitId}`);
-  const opties = kandidaatOpties(personen.body?.kandidaten ?? []);
+  const kandidaten = personen.body?.kandidaten ?? [];
 
   for (const keuze of el('taaklijf').querySelectorAll('[data-taak-keuze]')) {
     const taakId = Number(keuze.dataset.taakKeuze);
     const taak = uit.body.taken.find((t) => t.id === taakId);
-    keuze.innerHTML = `<option value="">${taak?.persoon_id ? '— niemand —' : '— kies —'}</option>${opties}`;
+    keuze.innerHTML = `<option value="">${taak?.persoon_id ? '— niemand —' : '— kies —'}</option>${kandidaatOpties(kandidaten, taak?.taak)}`;
     if (taak?.persoon_id) keuze.value = taak.persoon_id;
     // Eén taak per persoon bij dezelfde wedstrijd (0.98.6).
-    for (const o of keuze.options) o.disabled = Boolean(o.value) && uit.body.taken.some((t) => t.id !== taakId && t.persoon_id === o.value);
+    for (const o of keuze.options) o.disabled ||= Boolean(o.value) && uit.body.taken.some((t) => t.id !== taakId && t.persoon_id === o.value);
   }
 
   for (const knop of el('taaklijf').querySelectorAll('[data-taak-toewijzen]')) {
@@ -333,7 +337,10 @@ async function toonTaken(soort, activiteitId) {
         wedstrijdtaak_id: taakId,
         persoon_id: persoonId,
       });
-      if (res.status === 200) await toonTaken('wedstrijd', activiteitId);
+      if (res.status === 200) {
+        await toonTaken('wedstrijd', activiteitId);
+        if (res.body.let_op) toon('taakmelding', res.body.let_op);
+      }
       else toon('taakmelding', res.body?.fout, true);
     });
   }

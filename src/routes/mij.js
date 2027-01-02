@@ -57,16 +57,17 @@ export async function ploegenVan(db, persoonId, seizoen, alles) {
 async function officialsKinderen(db, ouderId) {
   const r = await db
     .prepare(
-      `SELECT DISTINCT p.id, p.voornaam, p.achternaam
+      `SELECT p.id, p.voornaam, p.achternaam, max(r.rol IN ('YO', 'YOPLUS')) AS fluit, max(r.rol = 'MENTOR') AS mentor
          FROM ouder_kind ok
          JOIN personen p ON p.id = ok.kind_id AND p.actief = 1
-         JOIN rollen r ON r.persoon_id = p.id AND r.rol IN ('YO', 'YOPLUS')
+         JOIN rollen r ON r.persoon_id = p.id AND r.rol IN ('YO', 'YOPLUS', 'MENTOR')
         WHERE ok.ouder_id = ?
+        GROUP BY p.id
         ORDER BY p.voornaam, p.achternaam`
     )
     .bind(ouderId)
     .all();
-  return (r.results ?? []).map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim() }));
+  return (r.results ?? []).map((k) => ({ id: k.id, naam: `${k.voornaam} ${k.achternaam}`.trim(), fluit: k.fluit === 1, mentor: k.mentor === 1 }));
 }
 
 export async function mij(ctx) {

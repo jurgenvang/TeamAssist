@@ -103,7 +103,7 @@ export function datum(waarde) {
 }
 
 const ROLNAMEN = {
-  ADMIN: 'Club Admin', ITADM: 'IT Admin', ZAALADM: 'Zaal Admin', FINADM: 'Financieel Admin', YOADM: 'Youth Official Admin', YO: 'Youth Official', YOPLUS: 'Youth Official Plus', BACKUP: 'Volledige backup',
+  ADMIN: 'Club Admin', ITADM: 'IT Admin', ZAALADM: 'Zaal Admin', FINADM: 'Financieel Admin', YOADM: 'Youth Official Admin', YO: 'Youth Official', YOPLUS: 'Youth Official Plus', MENTOR: 'Youth Official Mentor', BACKUP: 'Volledige backup',
   COORD: 'Coördinator', COACH: 'Coach', PLOEGV: 'Ploegverantwoordelijke', SPELER: 'Speler', OUVO: 'Ouder of voogd',
 };
 /** Wat elke rol mag, in één zin: bij het geven van een rol (0.74.0). */
@@ -113,6 +113,7 @@ export const ROLUITLEG = {
   PLOEGV: 'Kijkt mee bij één ploeg, regelt haar instellingen en stuurt berichten. Geen selectie en geen aanwezigheden vaststellen.',
   YO: 'Fluit wedstrijden van de club tot en met U12.',
   YOPLUS: 'Fluit ook wedstrijden vanaf U14.',
+  MENTOR: 'Begeleidt een youth official bij een wedstrijd. Zegt zelf waar hij kan komen; de Youth Official Admin duidt aan. Fluit hij ook, geef dan ook die rol.',
   YOADM: 'Beheert de officials: aanduiden, wedstrijden en vergoedingen. Geen personen of zalen.',
   FINADM: 'Ziet de vergoedingen en sluit ze af. Beheert het lidgeld.',
   ADMIN: 'Beheert de club: personen, rollen, ploegen, zalen en trainingen. Doet ook de techniek zolang er geen IT Admin is. Geef dit aan zo weinig mogelijk mensen.',
@@ -124,7 +125,7 @@ export const ROLUITLEG = {
 export const rolNaam = (code) => ROLNAMEN[code] ?? code;
 
 // Van veel naar weinig: wat iemand vooral is, staat in de kopbalk.
-const ROLVOLGORDE = ['ADMIN', 'ITADM', 'ZAALADM', 'YOADM', 'FINADM', 'COORD', 'COACH', 'PLOEGV', 'YOPLUS', 'YO', 'BACKUP'];
+const ROLVOLGORDE = ['ADMIN', 'ITADM', 'ZAALADM', 'YOADM', 'FINADM', 'COORD', 'COACH', 'PLOEGV', 'YOPLUS', 'YO', 'MENTOR', 'BACKUP'];
 /** Eén rol in gewone woorden, met '+2' als er meer zijn (S46, 0.93.0). */
 export function rolKort(rollen = [], ploegen = []) {
   const op = [...new Set(rollen)].sort((a, b) => (ROLVOLGORDE.indexOf(a) + 1 || 99) - (ROLVOLGORDE.indexOf(b) + 1 || 99));

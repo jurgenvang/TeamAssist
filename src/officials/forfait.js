@@ -16,6 +16,7 @@ import { verwittig } from '../lib/verwittigen.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { beheerders, verwittigAllen } from './ontvangers.js';
 import { maandVan } from './vergoeding.js';
+import { OP_WEDSTRIJD } from './mentor.js';
 
 export function tekstForfaitBeheer({ vrijgegeven = [], teBekijken = [] }) {
   const regel = (w) => `- ${dagTekst(w.datum)} ${w.uur} ${w.wedstrijd}: ${w.officials.join(', ')}`;
@@ -54,8 +55,8 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
     // forfaits er ook tegelijk binnenkomen.
     const r = await db
       .prepare(
-        `SELECT a.persoon_id, p.voornaam, p.achternaam, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
-           FROM officials_aanduidingen a
+        `SELECT a.persoon_id, a.mentor, p.voornaam, p.achternaam, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
+           FROM ${OP_WEDSTRIJD} a
            JOIN personen p ON p.id = a.persoon_id
            JOIN wedstrijden w ON w.id = a.wedstrijd_id
            JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
@@ -73,7 +74,7 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
     if (!vooraf && afgesloten.has(maandVan(m.datum))) continue;
 
     const wedstrijd = `${m.ploeg} - ${m.tegenstander ?? '?'}`;
-    const item = { id: f.id, datum: m.datum, uur: m.begin, wedstrijd, officials: op.map((a) => `${a.voornaam} ${a.achternaam}`.trim()) };
+    const item = { id: f.id, datum: m.datum, uur: m.begin, wedstrijd, officials: op.map((a) => `${a.voornaam} ${a.achternaam}${a.mentor ? ' (mentor)' : ''}`.trim()) };
     if (!(vooraf && modus === 'vrijgeven')) {
       uitkomst.teBekijken.push(item);
       continue;
@@ -82,7 +83,9 @@ export async function verwerkForfaits(ctx, nieuwe, nu = new Date()) {
     for (const a of op) {
       await db
         .prepare(
-          `UPDATE officials_aanduidingen SET status = 'vrijgegeven', gewijzigd_op = datetime('now')
+          a.mentor
+            ? `DELETE FROM officials_mentors WHERE wedstrijd_id = ? AND persoon_id = ?`
+            : `UPDATE officials_aanduidingen SET status = 'vrijgegeven', gewijzigd_op = datetime('now')
             WHERE wedstrijd_id = ? AND persoon_id = ? AND status = 'toegewezen'`
         )
         .bind(f.id, a.persoon_id)

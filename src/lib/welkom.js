@@ -40,13 +40,14 @@ const HOEDANIGHEDEN = `
   ${rol('p.id', `'YOADM'`)} AS yoadm,
   ${rol('p.id', `'FINADM'`)} AS finadm,
   ${rol('p.id', OFFICIAL)} AS official,
+  ${rol('p.id', `'MENTOR'`)} AS mentor,
   ${rol('p.id', `'COACH', 'COORD'`)} AS coach,
   ${rol('p.id', `'PLOEGV'`)} AS ploegv,
   ${speelt('p.id')} AS speler,
   ${kind(speelt)} AS ouder_speler,
   ${kind((id) => rol(id, OFFICIAL))} AS ouder_official`;
 
-const NAMEN = ['admin', 'itadm', 'zaaladm', 'yoadm', 'finadm', 'official', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
+const NAMEN = ['admin', 'itadm', 'zaaladm', 'yoadm', 'finadm', 'official', 'mentor', 'coach', 'ploegv', 'speler', 'ouder_speler', 'ouder_official'];
 
 const VELDEN = `
   p.id, p.voornaam, p.achternaam, p.email, NOT ${TAAL_GEKEND} AS drietalig,
@@ -62,7 +63,7 @@ const VELDEN = `
  * krijgen over een app waarin hij niets ziet.
  */
 export async function welkomKandidaten(db, { groep, team_guid = null, seizoen }) {
-  const inGroep = groep === 'officials' ? 'x.official = 1' : inDoelgroep('x.id', 'x');
+  const inGroep = groep === 'officials' ? '(x.official = 1 OR x.mentor = 1)' : inDoelgroep('x.id', 'x');
   const rijen = await db
     .prepare(
       `SELECT x.* FROM (
@@ -106,7 +107,7 @@ export function watJeDoet(rij, uitgezet = new Set()) {
   const uit = [];
   const k = { ...rij };
   if (uitgezet.has('ploegwerking')) k.coach = k.ploegv = k.speler = k.ouder_speler = 0;
-  if (uitgezet.has('officials')) k.official = k.ouder_official = k.yoadm = 0;
+  if (uitgezet.has('officials')) k.official = k.mentor = k.ouder_official = k.yoadm = 0;
   if (uitgezet.has('vergoedingen')) k.finadm = 0;
   if (uitgezet.has('zalen')) k.zaaladm = 0;
   if (k.speler) {
@@ -121,6 +122,9 @@ export function watJeDoet(rij, uitgezet = new Set()) {
       'Ja betekent dat je beschikbaar bent. Word je aangeduid, dan krijg je daar apart bericht van. ' +
       'Lukt het toch niet, meld dat dan bij die wedstrijd in de app.'
     );
+  }
+  if (k.mentor) {
+    uit.push('Als mentor: in het tabblad "Beschikbaarheden", bij Mentor, zeg je bij welke wedstrijden je een official kan begeleiden. Word je aangeduid, dan krijg je daar bericht van.');
   }
   if (k.ouder_official) {
     uit.push('Als ouder van een official: in het tabblad "Beschikbaarheden" kan je de beschikbaarheid van je kind invullen.');

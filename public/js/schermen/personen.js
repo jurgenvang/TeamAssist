@@ -9,7 +9,7 @@ import { laadRollen } from './rollen.js';
 import { bevestig } from '../vraag.js';
 
 const FILTERS = { ploeg: 'filterploeg', rol: 'filterrol', mist: 'filtermist' };
-const ROLLEN = ['SPELER', 'OUVO', 'COACH', 'COORD', 'PLOEGV', 'YO', 'YOPLUS', 'YOADM', 'FINADM', 'ZAALADM', 'ITADM', 'ADMIN', 'BACKUP'];
+const ROLLEN = ['SPELER', 'OUVO', 'COACH', 'COORD', 'PLOEGV', 'YO', 'YOPLUS', 'MENTOR', 'YOADM', 'FINADM', 'ZAALADM', 'ITADM', 'ADMIN', 'BACKUP'];
 
 /** 'Speler bij U14 A', 'Ouder van Kim Kind', 'Beheerder'. */
 export function functieTekst({ rol, bij }) {

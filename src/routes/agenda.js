@@ -24,6 +24,7 @@ import { FORFAIT, GAAT_NIET_DOOR, magNogOpgeven } from '../lib/aanwezigheidregel
 import { rechtenVoor } from '../lib/rechten-db.js';
 import { botst, opkomstUur } from '../officials/regels.js';
 import { bondAanduidingen } from '../officials/bond.js';
+import { OP_WEDSTRIJD } from '../officials/mentor.js';
 import { aantalTeBeantwoorden, wedstrijdbladUrl } from '../officials/routes.js';
 import { afspraakVan } from '../../public/js/afspraak.js';
 import { ploegVolgendSeizoen } from './admin/indeling.js';
@@ -311,13 +312,13 @@ export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, {
       .all()
   ).results ?? [];
 
-  // Fluiten: enkel wat aangeduid is.
+  // Fluiten: enkel wat aangeduid is, ook als mentor (S128).
   const fluiten = (
     !metOfficials ? geen : await db
       .prepare(
         `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.vbl_acc_guid AS acc, w.status,
-                w.uitslag, o.forfait, c.label AS cat_label, tm.naam AS ploeg_naam, tm.naam_kort, a.persoon_id
-           FROM officials_aanduidingen a
+                w.uitslag, o.forfait, c.label AS cat_label, tm.naam AS ploeg_naam, tm.naam_kort, a.persoon_id, a.mentor
+           FROM ${OP_WEDSTRIJD} a
            JOIN wedstrijden w ON w.id = a.wedstrijd_id
            JOIN teams tm ON tm.guid = w.team_guid AND tm.seizoen = w.seizoen
            LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -415,7 +416,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, {
       geregelde_taken: geregeld.get(r.id) ?? [],
     })),
     ...fluiten.map((r) => ({
-      soort: 'fluiten', sleutel: `fluiten-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
+      soort: 'fluiten', ...(r.mentor ? { mentor: true } : {}), sleutel: `${r.mentor ? 'mentor' : 'fluiten'}-${r.id}-${r.persoon_id}`, id: r.id, wedstrijd_id: r.id, voor: voor(r.persoon_id),
       datum: r.datum, uur: r.begin, ploeg: ploegNaam(r), tegenstander: r.tegenstander, thuis: true, status: r.status,
       locatie: r.locatie_tekst, acc: r.acc ?? null, uitslag: r.uitslag ?? null, forfait: r.forfait ?? null,
       cat_label: r.cat_label ?? null, opkomst: opkomstUur(r.begin), wedstrijdblad: wedstrijdbladUrl(r.wedstrijd_guid),
@@ -453,7 +454,11 @@ export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, {
   let isOfficial = false;
   for (const p of personen) {
     const r = p.ik ? rechten : await rechtenVoor(db, p.id, seizoen.code);
-    if (!r.mag('officials.opgeven')) continue;
+    if (!r.mag('officials.opgeven')) {
+      // Een mentor krijgt geen teller: hij vult in waar hij kan, niemand wacht op een nee.
+      if (r.mag('officials.begeleiden')) isOfficial = true;
+      continue;
+    }
     isOfficial = true;
     const aantal = await aantalTeBeantwoorden(db, seizoen.code, p.id, r.mag('officials.vanaf_u14'), grens);
     // Ook bij nul: anders weet een official niet waar hij moet zijn (Jurgen, 1 januari 2027, S107).

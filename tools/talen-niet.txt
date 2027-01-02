@@ -586,3 +586,21 @@ e-mailadres bevestigd
 e-mailadres is niet van deze persoon
 gsm-nummer bevestigd
 ouder:{}
+mentor-{}
+noopener noreferrer
+'MENTOR'
+(x.official = 1 OR x.mentor = 1)
+DO NOTHING
+DO UPDATE SET aantal = excluded.aantal
+(mentor)
+(als mentor)
+{} (als mentor)
+geef eerst de mentor vrij
+die persoon is geen Youth Official Mentor
+{} fluit deze wedstrijd zelf
+deze wedstrijd heeft al een mentor; geef die eerst vrij
+deze wedstrijd heeft geen mentor
+Youth Official Mentor
+Mentor
+MENTOR
+?van={}&tot={}

@@ -227,6 +227,8 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO mededeling_gezien (mededeling_id, persoon_id) VALUES (1, '${p}');
       INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) VALUES ('${p}', 1, 'ja');
       INSERT INTO officials_aanduidingen (persoon_id, wedstrijd_id) VALUES ('${p}', 1);
+      INSERT INTO officials_mentor_beschikbaarheid (persoon_id, wedstrijd_id, status) VALUES ('${p}', ${p === 'mama' ? 1 : 2}, 'ja');
+      INSERT INTO officials_mentors (persoon_id, wedstrijd_id) VALUES ('${p}', ${p === 'mama' ? 1 : 2});
       INSERT INTO officials_problemen (persoon_id, wedstrijd_id, bericht) VALUES ('${p}', 1, 'probleem ${p}'), ('${p}', 2, 'oud probleem ${p}');
       INSERT INTO officials_vbl_aanduidingen (guid, persoon_id, datum, uur, thuis_naam, uit_naam) VALUES ('B', '${p}', '2026-11-01', '12:00', 'Thuis ${p}', 'Uit');
       INSERT INTO officials_vergoeding_regels (maand, persoon_id, naam, cat_code, aantal, tarief_cent, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'G12', 1, 1250, 1250);

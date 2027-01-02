@@ -25,6 +25,7 @@ function titel(it) {
   const duel = it.thuis === false ? `${it.tegenstander ?? '?'} - ${it.ploeg}` : `${it.ploeg} - ${it.tegenstander ?? '?'}`;
   if (it.soort === 'training') return `Training ${it.ploeg}`;
   if (it.soort === 'activiteit') return it.ploeg;
+  if (it.mentor) return `Mentor: ${duel}`;
   if (it.soort === 'fluiten') return `Fluiten: ${duel}`;
   if (it.soort === 'taak') return `${it.taak_naam}: ${duel}`;
   return duel;
@@ -41,7 +42,7 @@ function titel(it) {
 export function afspraken({ agenda, begeleiding }, kenmerk = agendakenmerk()) {
   const per = new Map();
   const zet = (it, wie) => {
-    const sleutel = `${it.bond ? 'bond' : it.soort}-${it.id}`;
+    const sleutel = `${it.bond ? 'bond' : it.mentor ? 'mentor' : it.soort}-${it.id}`;
     if (!per.has(sleutel)) per.set(sleutel, { sleutel, it, wie: [] });
     const a = per.get(sleutel);
     // Eén kind op de selectie en het andere niet: dan telt wie wel mee moet.

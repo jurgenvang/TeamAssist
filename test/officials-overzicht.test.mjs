@@ -104,7 +104,7 @@ test('het scherm: ontsmet, bevestigen enkel waar de backend erom vraagt, voorste
     assert.ok(scherm.includes(veld.startsWith('veilig') ? veld : `veilig(${veld}`), veld);
   }
   assert.match(scherm, /status === 409 && \/bevestig\/i\.test/);
-  assert.match(scherm, /return wijsAan\(id, persoonId, true\)/);
+  assert.match(scherm, /return wijsAan\(id, persoonId, als, true\)/);
   const auto = scherm.slice(scherm.indexOf('async function automatisch'));
   assert.match(auto.slice(0, 400), /\{ dagen: 21 \}\)/, 'eerst zonder uitvoeren');
   assert.match(scherm, /\{ dagen: 21, uitvoeren: true \}/);

@@ -57,7 +57,7 @@ export const MODULES = [
     code: 'officials',
     naam: 'Youth officials',
     uitleg: 'Beschikbaarheden, aanduidingen, Regio en de woensdaglijst.',
-    rechten: ['officials.opgeven', 'officials.vanaf_u14', 'officials.beheren'],
+    rechten: ['officials.opgeven', 'officials.vanaf_u14', 'officials.begeleiden', 'officials.beheren'],
     // /api/kalender/ is de agendalink van een official; /alles/ hoort bij iedereen (PADEN_BASIS).
     paden: ['/api/officials', '/api/admin/officials', '/api/extern', '/api/kalender'],
     taken: [

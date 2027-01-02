@@ -756,7 +756,7 @@ textarea {
   border-radius: 4px; padding: .08rem .35rem; }
 .soort-label[data-soort="training"] { background: var(--blauw-zacht); color: var(--blauw-tekst); }
 .soort-label[data-soort="wedstrijd"] { background: var(--amber-zacht); color: var(--amber-tekst); }
-.soort-label[data-soort="fluiten"] { background: var(--groen-zacht); color: var(--groen-tekst); }
+.soort-label[data-soort="fluiten"], .soort-label[data-soort="mentor"] { background: var(--groen-zacht); color: var(--groen-tekst); }
 /* Van de bond, niet van de club: ook de kaart zelf heeft een andere kleur. */
 .wed[data-soort="bond"] { background: var(--blauw-zacht); }
 .soort-label[data-soort="bond"] { background: var(--blauw); color: #fff; }
@@ -821,6 +821,7 @@ ul.lijst li.fout b { color: var(--accent); }
 .ref-plaats { display: inline-flex; align-items: center; gap: .3rem; border-radius: 5px; padding: .14rem .4rem .14rem .16rem; }
 .wed-refs .ref-plaats { display: flex; width: 100%; max-width: 20rem; gap: .4rem; }
 .ref-plaats.gevuld { background: #17191c; color: #fff; }
+.ref-plaats.zonder-nr { padding-left: .5rem; }
 .ref-plaats.gevuld.ik { background: var(--groen); }
 .ref-plaats.gevuld a { color: #fff; }
 .ref-plaats .contact { margin-left: auto; display: flex; gap: .5rem; }
@@ -1180,12 +1181,30 @@ section.paneel details.toevoegen { border-top: 0; }
 .fiche-weg { border-left: 4px solid var(--rood); }
 .fiche-weg > h3 { color: var(--rood-tekst); }
 
-/* Rollen (0.76.0): elke rol met wie ze heeft; namen naast elkaar waar het past. */
-.roldeel { padding: .75rem 0; border-bottom: 1px solid var(--lijn); }
-.roldeel h3 { margin: 0; color: var(--inkt); }
-.roldeel li, .roldeel button.persoonkaart { border: 0; }
-.roldeel p { margin: .15rem 0 0; }
-.roldeel .personenlijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; margin: .4rem 0 0; }
+/* Medewerkers met extra rechten (0.113.0): elke rol dichtgeklapt met de eerste namen, en bij elke naam waar de rol vandaan komt. */
+#rollenoverzicht h3 { margin: 1.5rem 0 .25rem; }
+.roldeel { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--lijn); }
+.roldeel > summary { min-height: 44px; padding: .6rem 0; }
+.roldeel[open] { padding-bottom: .9rem; }
+.roldeel p { margin: .15rem 0 .4rem; }
+.rolaantal { color: var(--gedempt); font-variant-numeric: tabular-nums; }
+.rolnamen { display: block; padding-left: 1.1rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roldeel[open] .rolnamen { display: none; }
+.rolwie > li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; }
+.rolwie > li > button.alslink { flex: 1 1 11rem; min-height: 40px; text-align: left; }
+.rolbijen { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+.rolbij { display: inline-flex; align-items: center; gap: .4rem; }
+.herkomst { display: inline-block; padding: .05rem .45rem; border: 1px solid var(--lijn); border-radius: 999px; font-size: .78rem; white-space: nowrap; color: var(--gedempt); }
+.herkomst[data-bron="club"] { border-color: currentColor; color: var(--groen-tekst); }
+.rollegende { list-style: none; padding: 0; }
+.rollegende li { margin: .25rem 0; }
+.rolvanzelf { margin: .6rem 0; }
+.rolfilter { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.rolfilter input { flex: 1 1 12rem; min-width: 0; margin: 0; }
+.rolfilter select { flex: 0 1 auto; max-width: 100%; margin: 0; }
+#rolgeefform { display: block; }
+.rolgeefwie { max-width: 26rem; }
+#rolgeefgekozen { margin: .4rem 0; }
 
 /* Tot de app klaar is (0.76.1). */
 .laden { text-align: center; padding: 3rem 1rem; color: var(--inkt); }
@@ -1219,6 +1238,11 @@ section.paneel details.toevoegen { border-top: 0; }
 .keuzeknoppen button + button { border-left: 1px solid var(--lijn); }
 .keuzeknoppen button[aria-pressed="true"] { background: var(--vlak); font-weight: 600; box-shadow: inset 0 -3px var(--accent); }
 .standtabel { width: 100%; font-size: .9rem; }
+.reeks { margin: .8rem 0 1.4rem; }
+.reeks h5 { margin: 0 0 .3rem; font-size: 1rem; }
+.reeks h5 .klein { display: block; font-weight: 400; }
+.reeks h5 > span + span:not(.klein)::before { content: '· '; }
+.meerweken { text-align: center; margin: .8rem 0; }
 .standtabel :is(th, td) { padding: .3rem .35rem; text-align: right; }
 .standtabel :is(th, td):nth-child(2) { text-align: left; }
 .standtabel abbr { text-decoration: none; }

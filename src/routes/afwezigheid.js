@@ -10,6 +10,7 @@ import { magNamens } from '../lib/namens.js';
 import { bouwOpgave } from '../lib/aanwezigheidregels.js';
 import { brusselDatum, isDatum, plusDagen } from '../lib/klok.js';
 import { haalWeg, inPerioden, vulIn, werkAfwezighedenBij } from '../lib/afwezigheid.js';
+import { OP_WEDSTRIJD } from '../officials/mentor.js';
 
 /** Langer is bijna zeker een tikfout in het jaar. */
 export const MAX_DAGEN = 366;
@@ -35,7 +36,7 @@ const alBezet = (p) => fout(409, `er is al een afwezigheid opgegeven van ${p.van
 async function ookNog(db, persoon, van, tot) {
   const r = await db
     .prepare(
-      `SELECT (SELECT COUNT(*) FROM officials_aanduidingen a JOIN wedstrijden w ON w.id = a.wedstrijd_id
+      `SELECT (SELECT COUNT(*) FROM ${OP_WEDSTRIJD} a JOIN wedstrijden w ON w.id = a.wedstrijd_id
                 WHERE a.persoon_id = ?1 AND a.status = 'toegewezen' AND w.datum BETWEEN ?2 AND ?3) AS fluiten,
               (SELECT COUNT(*) FROM wedstrijdtaken k JOIN wedstrijden w ON w.id = k.wedstrijd_id
                 WHERE k.persoon_id = ?1 AND w.datum BETWEEN ?2 AND ?3) AS taken`

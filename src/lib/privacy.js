@@ -41,6 +41,7 @@ export const WAT_EN_WAAROM = {
   'Mijn club': ['Welke andere ploegen je volgt.', 'Je hun kalender tonen.'],
   'Fluiten: beschikbaar': ['Wanneer je kan fluiten.', 'Scheidsrechters vinden.'],
   'Fluiten: aangeduid': ['Welke wedstrijden je fluit.', 'Scheidsrechters aanduiden.'],
+  'Begeleiden als mentor': ['Waar je een official kan begeleiden, en waar je dat doet.', 'Mentors aanduiden.'],
   Vergoedingen: ['Wat je als scheidsrechter kreeg.', 'Je uitbetalen en de boekhouding.'],
   'Vergoeding als coach': ['Wat je als coach krijgt, volgens je functie en je diploma.', 'Je uitbetalen en de boekhouding.'],
   Lidgeld: ['Hoeveel lidgeld je moet betalen, en wat je wanneer betaalde. Nooit je rekeningnummer, en ook niet waarom een bedrag anders is.', 'Weten wie betaalde, en je tonen hoe je betaalt.'],

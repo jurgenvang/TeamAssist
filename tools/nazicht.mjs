@@ -85,7 +85,7 @@ db._sqlite.exec(`
     ('jurgen', 'ADMIN', NULL, NULL), ('jurgen', 'YOPLUS', NULL, NULL), ('jurgen', 'BACKUP', NULL, NULL), ('jurgen', 'COACH', '${C}G14  1', '2026-27'),
     ('ann', 'YOPLUS', NULL, NULL), ('max', 'YO', NULL, NULL), ('carl', 'COACH', '${C}G12  1', '2026-27'),
     ('cora', 'COORD', '${C}G12  1', '2026-27'), ('cora', 'COORD', '${C}G14  1', '2026-27'), ('cora', 'PLOEGV', '${C}G14  1', '2026-27'),
-    ('yara', 'YOADM', NULL, NULL), ('finn', 'FINADM', NULL, NULL);
+    ('ann', 'MENTOR', NULL, NULL), ('carl', 'MENTOR', NULL, NULL), ('yara', 'YOADM', NULL, NULL), ('finn', 'FINADM', NULL, NULL);
   INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('jurgen', 'max'), ('petra', 'lena'), ('petra', 'max');
   INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('max', '${C}G12  1', '2026-27'), ('lena', '${C}G14  1', '2026-27');
   INSERT INTO zalen (id, naam, adres, vbl_acc_guid) VALUES ('tb', 'Sporthal Ter Bank', 'Tervuursevest, Leuven', 'A1'), ('kl', 'Sportoase Kessel-Lo', NULL, 'A2');
@@ -130,6 +130,17 @@ db._sqlite.exec(`
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'jurgen', id, 'ja' FROM wedstrijden WHERE wedstrijd_guid = 'M3';
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'jurgen', id, 'nee' FROM wedstrijden WHERE wedstrijd_guid = 'M5';
   INSERT INTO officials_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'ann', id, 'ja' FROM wedstrijden WHERE wedstrijd_guid = 'M2';
+  -- De mentor (0.113.0): Ann begeleidt Max bij M3, en kan ook bij M5.
+  INSERT INTO officials_mentors (wedstrijd_id, persoon_id, toegewezen_door) SELECT id, 'ann', 'yara' FROM wedstrijden WHERE wedstrijd_guid = 'M3';
+  INSERT INTO officials_mentor_beschikbaarheid (persoon_id, wedstrijd_id, status) SELECT 'ann', id, 'ja' FROM wedstrijden WHERE wedstrijd_guid = 'M5';
+  -- Twee rondes van de U14, en een beker die niet mag verschijnen (S132).
+  INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, bron) VALUES
+    ('BVBL26279170ING1411AAB', '${C}G14  1', '2026-27', '${dag(-40)}', '10:00', 1, 'Diest', 'vbl'), ('BVBL26279170ING1422HAB', '${C}G14  1', '2026-27', '${dag(60)}', '10:00', 1, 'Zonhoven', 'vbl'),
+    ('BVBL26279140BVBG1404AB', '${C}G14  1', '2026-27', '${dag(-50)}', '10:00', 1, 'Beker Diest', 'vbl');
+  INSERT INTO standen (poule_guid, seizoen, naam, rijen)
+    SELECT poule, '2026-27', naam, json_array(json_object('guid', 'X', 'naam', 'Koninklijke Basketbalclub Sint-Katelijne-Waver A', 'rang', r, 'gespeeld', 9, 'gewonnen', 8, 'gelijk', 0, 'verloren', 1, 'punten', 25, 'voor', 633, 'tegen', 467),
+      json_object('guid', '${C}G14  1', 'naam', 'Leuven Bears G14 A', 'rang', r + 1, 'gespeeld', 9, 'gewonnen', 6, 'gelijk', 0, 'verloren', 3, 'punten', 21, 'voor', 512, 'tegen', 520))
+    FROM (SELECT 'BVBL26279170ING1411A' AS poule, 'U14 Niveau 1 R1 A' AS naam, 1 AS r UNION ALL SELECT 'BVBL26279170ING1422H', 'U14 Niveau 2 R2 H', NULL UNION ALL SELECT 'BVBL26279140BVBG1404', 'Beker U14', 1);
   INSERT INTO officials_vbl_clubs (guid, geprobeerd) VALUES ('BVBL1125', '2026-11-18T22:00:00.000Z'), ('BVBL1053', NULL);
   INSERT INTO officials_vbl_aanduidingen (guid, persoon_id, club, datum, uur, cat_code, thuis_naam, uit_naam, acc_naam, acc_guid) VALUES
     ('B1', 'jurgen', 'BVBL1053', '${dag(1)}', '11:00', 'G14', 'GSG Aarschot G14 C', 'Koninklijke Basketbalclub Sint-Katelijne-Waver G14 B', 'Sporthal Demervallei', 'A8'),
@@ -1089,7 +1100,19 @@ for (const t of tabs) {
   }
   if (t === 'techniek') { if (await p.isVisible('#mailsblok')) await (await p.$('#mailsblok')).screenshot({ path: join(UIT, 'mailsblok.png') }); }
   if (t === 'berichtenbeheer') { if (await p.isVisible('#welkomgroep')) await p.selectOption('#welkomgroep', 'iedereen'); await welkom('welkom', 'groep'); }
-  if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies'); }
+  if (t === 'mijnclub') { await p.click('#mijnclubkies'); await foto('tab-mijnclub-kiezer'); await p.click('#mijnclubkies');
+    // De volgende en de vorige wedstrijden (S132), en de rangschikkingen: alles open.
+    for (const welke of ['later', 'eerder']) {
+      const voor = await p.$$eval('#mijnclublijst .wed', (x) => x.length);
+      if (!(await p.$(`#mijnclublijst [data-${welke}]`))) continue;
+      await p.click(`#mijnclublijst [data-${welke}]`);
+      await p.waitForFunction((n) => document.querySelectorAll('#mijnclublijst .wed').length > n, voor, { timeout: 5000 }).catch(() => fouten.push(`Club: de knop ${welke} toont niets nieuws`));
+    }
+    await foto('tab-mijnclub-meer');
+    await p.click('[data-mijnclub="standen"]'); await p.waitForSelector('#mijnclublijst :is(.reeks, .melding)'); await foto('tab-mijnclub-standen');
+    console.log(`  rangschikking: ${await p.$$eval('#mijnclublijst :is(h4, h5)', (x) => x.map((y) => y.innerText.replace(/\s+/g, ' ')).join(' | '))}`);
+    await p.click('[data-mijnclub="wedstrijden"]');
+  }
   if (t === 'cluboverzicht') {
     const v = await p.$('#cluboverzichtlijst [data-voorbij]');
     if (v) { await v.click(); await foto('tab-cluboverzicht-voorbij'); }
@@ -1159,10 +1182,22 @@ if (tabs.includes('personen')) {
   await p.click('#ledenbestanduitvoeren'); await p.waitForTimeout(600);
   console.log(`    ${await tekst('#ledenbestandmelding')}`);
   }
-  // Rollen (0.76.0): een naam opent de fiche.
+  // Medewerkers met extra rechten (0.76.0, vernieuwd in 0.113.0): een rol geven, weghalen, filteren, en een naam opent de fiche.
   await naarTab('rollen'); await p.waitForTimeout(400); await foto('rollen');
-  await p.click('#rollenoverzicht [data-persoon]'); await p.waitForTimeout(400);
-  await eis('een naam bij Rollen opent geen fiche', '#persoonkop'); await p.keyboard.press('Escape');
+  const open = (rol) => p.$eval(`#rollenoverzicht [data-rol="${rol}"]`, (x) => { x.open = true; });
+  await open('COACH'); await foto('rollen-coach');
+  await p.click('#rollenoverzicht [data-geef="COACH"]'); await p.fill('#rolgeefzoek', 'petra');
+  await p.click('#rolgeeftreffers [data-kies]'); await foto('rollen-geven');
+  await p.click('#rolgeefknop'); await p.locator('#rollenoverzicht [data-weg="COACH"][data-wie="petra"]').waitFor();
+  console.log(`  rol geven: ${await tekst('#rollenmelding')}`);
+  p.removeAllListeners('dialog'); p.once('dialog', (d) => d.accept());
+  await p.click('#rollenoverzicht [data-weg="COACH"][data-wie="petra"]');
+  await p.locator('#rollenoverzicht [data-weg="COACH"][data-wie="petra"]').waitFor({ state: 'detached' });
+  p.on('dialog', (d) => d.dismiss());
+  console.log(`  rol weg: ${await tekst('#rollenmelding')}`);
+  await p.fill('#rolzoek', 'ann'); await foto('rollen-zoek'); await p.fill('#rolzoek', ''); await open('COACH');
+  await p.click('#rollenoverzicht [data-rol="COACH"] [data-persoon]'); await p.waitForTimeout(400);
+  await eis('een naam bij Medewerkers met extra rechten opent geen fiche', '#persoonkop'); await p.keyboard.press('Escape');
   await naarTab('personen');
   await p.fill('#zoekterm', 'Anna'); await p.waitForTimeout(700);
   await p.click('#zoeklijf button'); await p.waitForTimeout(500);

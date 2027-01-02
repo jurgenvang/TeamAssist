@@ -11,6 +11,7 @@ import { isDagMaand, OPKUIS_STANDAARD } from '../../lib/seizoensgrens.js';
 import { STANDAARD, magAdresZijn } from '../../lib/adres.js';
 import { DIENSTEN, PER_DAG_STANDAARD } from '../../lib/smsdienst.js';
 import { taalMeenemen } from '../../lib/taal.js';
+import { AANSLUITEN_STANDAARD } from '../../lib/taakregels.js';
 import { keurAccentkleurGoed, keurAchtergrondkleurGoed } from '../../lib/kleur.js';
 
 // `groep`, `naam`, `uitleg` en `namen` (bij elke keuze) zijn wat het scherm toont
@@ -79,6 +80,11 @@ export const INSTELBAAR = {
     soort: 'keuze', groep: 'Basketbal Vlaanderen', naam: 'Eigen account van de bond invullen kan door', standaard: 'begeleiding',
     keuzes: ['niemand', 'begeleiding', 'iedereen'], namen: ['Niemand', 'Coaches, coördinatoren, ploegverantwoordelijken en beheerders', 'Iedereen'],
     uitleg: 'Bij Mijn gegevens, en nooit verplicht. Het wachtwoord wordt getest en versleuteld bewaard. Begin met een kleine groep.',
+  },
+  // Wie geen lidnummer heeft en een taak bij een wedstrijd wil doen, komt hier terecht (S130, src/lib/taakregels.js).
+  aansluiten_adres: {
+    soort: 'tekst', vorm: 'webadres', groep: 'Basketbal Vlaanderen', naam: 'Pagina over aansluiten', standaard: AANSLUITEN_STANDAARD,
+    uitleg: 'Wie geen lidnummer heeft, kan geen tafelfunctie of ploegafgevaardigde zijn. De app verwijst dan naar deze pagina. Leeg: de handleiding van Basketbal Vlaanderen.',
   },
   // Een dag van het jaar, als 'mm-dd' (0.63.0).
   opkuis_vorig_seizoen: {

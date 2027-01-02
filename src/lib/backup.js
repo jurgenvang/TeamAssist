@@ -42,6 +42,7 @@ export const ENKEL_VOLLEDIG = {
   mededeling_gezien: 'personen', aanwezigheden: 'personen', afwezigheden: 'personen', wedstrijdselecties: 'personen', wedstrijdtaken: 'personen',
   taak_runs: 'geen nut na een herstel', officials_beschikbaarheid: 'personen', officials_aanduidingen: 'personen',
   officials_problemen: 'personen', officials_maanden: 'adressen en personen', officials_vergoeding_regels: 'vergoedingen van personen',
+  officials_mentor_beschikbaarheid: 'personen', officials_mentors: 'personen', officials_mentor_verwerkt: 'vergoedingen van personen',
   officials_vergoeding_verwerkt: 'vergoedingen van personen', officials_voorkeuren: 'personen', officials_vbl_clubs: 'komt vanzelf terug',
   officials_vbl_aanduidingen: 'personen', mijnclub_ploegen: 'personen', officials_volg_wedstrijden: 'namen van scheidsrechters, en komt vanzelf terug',
   officials_vbl_lijsten: 'namen van scheidsrechters', vervoer_autos: 'personen', vervoer_passagiers: 'personen', vervoer_gezin: 'personen', gezinsritten: 'gezinnen', gezinsgewoonten: 'gezinnen', gezinsstandaard: 'gezinnen', gezinsbussen: 'gezinnen', gezinsmomenten: 'gezinnen', gezinsmomentbussen: 'gezinnen', activiteit_antwoorden: 'personen',
@@ -66,6 +67,7 @@ export const NOOIT_IN_BACKUP = { bond_accounts: 'wachtwoorden bij Basketbal Vlaa
 export const CLUBINSTELLINGEN = [
   'clubnaam', 'club_guid', 'bericht_modus', 'mail_daggrens', 'mail_dienst', 'bond_account', 'opkuis_vorig_seizoen', 'vertrekplaats', 'officials_automatisch', 'clubkleur_accent', 'clubkleur_topbalk',
   'clublogo_url', 'testrol_toegelaten', 'stille_periodes', 'forfait_aanduiding', 'extern_namen', 'modules_uit', 'website_kalender', 'eigen_documenten', 'standaardtaal', 'lidkaart_tonen', 'sms_dienst', 'sms_account', 'sms_per_dag',
+  'aansluiten_adres',
 ];
 
 // Deze keren enkel terug als ze ontbreken. Anders zet een oude backup ongemerkt

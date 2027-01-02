@@ -10,8 +10,8 @@
 
 import { FORFAIT } from '../lib/aanwezigheidregels.js';
 import { json, fout, leesJson } from '../lib/http.js';
-import { brusselDatum } from '../lib/klok.js';
-import { mijnclubVenster, toonPloegen, netteUitslag } from '../lib/mijnclub.js';
+import { brusselDatum, brusselUur, isDatum } from '../lib/klok.js';
+import { mijnclubVenster, toonPloegen, netteUitslag, WISSELUUR } from '../lib/mijnclub.js';
 import { standenVan } from '../lib/standen.js';
 import { ploegenVan } from './mij.js';
 import { wedstrijdbladUrl } from '../officials/routes.js';
@@ -48,15 +48,21 @@ async function ploegenVoor(ctx) {
   };
 }
 
-/** GET /api/mijnclub[?van=&tot=] — de wedstrijden in het venster, en de ploegen. */
+const MOMENT = `w.datum || ' ' || w.begin`;
+
+/**
+ * GET /api/mijnclub[?van=&tot=] — de wedstrijden van maandagmiddag tot maandagmiddag, en de ploegen.
+ * `eerder` en `later` zijn het venster waar er de vorige of de volgende wedstrijden staan: zo
+ * springt het scherm over een vakantie in één tik. Null als er geen meer zijn.
+ */
 export async function mijnclubTonen(ctx) {
   const { db, request, seizoen } = ctx;
   const url = new URL(request.url);
-  const standaard = mijnclubVenster(brusselDatum());
-  const datum = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s ?? '') ? s : null);
+  const standaard = mijnclubVenster(brusselDatum(), `${String(brusselUur()).padStart(2, '0')}:00`);
+  const datum = (s) => (isDatum(s) ? s : null);
   const van = datum(url.searchParams.get('van')) ?? standaard.van;
   const tot = datum(url.searchParams.get('tot')) ?? standaard.tot;
-  if (tot < van) return fout(400, 'tot moet na van liggen');
+  if (tot <= van) return fout(400, 'tot moet na van liggen');
 
   const { ploegen, gekozen } = await ploegenVoor(ctx);
   const getoond = new Set(ploegen.filter((p) => p.tonen).map((p) => p.guid));
@@ -71,6 +77,7 @@ export async function mijnclubTonen(ctx) {
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
         WHERE w.seizoen = ?1 AND t.gevolgd = 1 AND w.bij_bond = 1 AND w.datum >= ?2 AND w.datum <= ?3
+          AND (${MOMENT}) >= ?2 || ' ${WISSELUUR}' AND (${MOMENT}) < ?3 || ' ${WISSELUUR}'
         ORDER BY w.datum, w.begin`
     )
     .bind(seizoen.code, van, tot)
@@ -93,20 +100,41 @@ export async function mijnclubTonen(ctx) {
       wedstrijdblad: wedstrijdbladUrl(w.wedstrijd_guid),
     }));
 
-  return json({ van, tot, gekozen, ploegen, wedstrijden });
+  const rand = await db
+    .prepare(
+      `SELECT max(CASE WHEN (${MOMENT}) < ?3 || ' ${WISSELUUR}' THEN (${MOMENT}) END) AS eerder,
+              min(CASE WHEN (${MOMENT}) >= ?4 || ' ${WISSELUUR}' THEN (${MOMENT}) END) AS later
+         FROM wedstrijden w
+        WHERE w.seizoen = ?1 AND w.bij_bond = 1 AND w.team_guid IN (SELECT value FROM json_each(?2))`
+    )
+    .bind(seizoen.code, JSON.stringify([...getoond]), van, tot)
+    .first();
+  const venster = (moment) => (moment ? mijnclubVenster(...moment.split(' ')) : null);
+
+  return json({ van, tot, gekozen, ploegen, wedstrijden, eerder: venster(rand?.eerder)?.van ?? null, later: venster(rand?.later)?.tot ?? null });
 }
 
-/** GET /api/mijnclub/standen — de rangschikking van de ploegen die je toont (S8, 0.88.0). */
+/**
+ * GET /api/mijnclub/standen — de rangschikkingen van de ploegen die je toont (S8, 0.88.0), de huidige
+ * apart van de voorbije (S132). Eén keer per reeks, ook als er twee ploegen van de club in zitten,
+ * en die van je eigen ploegen eerst.
+ */
 export async function mijnclubStanden(ctx) {
   const { ploegen } = await ploegenVoor(ctx);
-  const getoond = ploegen.filter((p) => p.tonen);
-  const standen = await standenVan(ctx.db, ctx.seizoen.code, getoond.map((p) => p.guid));
-  return json({
-    ploegen: getoond
-      .map((p) => ({ guid: p.guid, naam: p.naam_kort || p.naam, standen: standen.filter((s) => s.team_guid === p.guid).map(({ team_guid, ...s }) => s) }))
-      .filter((p) => p.standen.length),
-    getoond: getoond.length,
-  });
+  const getoond = ploegen.filter((p) => p.tonen).sort((a, b) => b.eigen - a.eigen);
+  const standen = await standenVan(ctx.db, ctx.seizoen.code, getoond.map((p) => p.guid), brusselDatum());
+  const reeksen = new Map();
+  for (const p of getoond) {
+    for (const { team_guid, poule_guid, voorbij, ...stand } of standen.filter((s) => s.team_guid === p.guid)) {
+      const reeks = reeksen.get(poule_guid) ?? { ...stand, voorbij: true, ploegen: [] };
+      reeks.ploegen.push({ guid: p.guid, naam: p.naam_kort || p.naam });
+      // Voor één ploeg nog bezig, dan is de reeks niet voorbij.
+      if (!voorbij) reeks.voorbij = false;
+      reeksen.set(poule_guid, reeks);
+    }
+  }
+  const deel = (voorbij) => [...reeksen.values()].filter((r) => r.voorbij === voorbij).map(({ voorbij: _, ...r }) => r);
+  return json({ huidig: deel(false), voorbij: deel(true), getoond: getoond.length });
 }
 
 /** GET /api/mijnclub/ploegen — enkel de keuze, voor Mijn voorkeuren. */

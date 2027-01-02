@@ -140,6 +140,14 @@ function kaart(w) {
        ${nee.length ? `<div class="ov-regel"><span class="ov-label">Niet</span>${nee.map((p) => persoon(p, 'nee', 'Toch aanduiden')).join('')}</div>` : ''}`}`
     : '';
 
+  // De mentor (S128): hoogstens één, en hij telt niet mee bij wat er nog nodig is.
+  const mentorOver = w.kan_begeleiden.filter((p) => !alToe.has(p.id));
+  const mentor = !w.in_scope || !(w.mentor || (staat.o.met_mentors && !w.forfait && w.nodig > 0)) ? '' : `<div class="ov-regel"><span class="ov-label">Mentor</span>${
+    w.mentor
+      ? `<span class="ref-plaats gevuld zonder-nr">${veilig(w.mentor.naam)} <button type="button" class="mini" data-mentorvrij title="Mentor vrijgeven" aria-label="Mentor vrijgeven">×</button></span>`
+      : `${mentorOver.map((p) => `<button type="button" class="chip ja klik" data-mentor="${veilig(p.id)}" title="Aanduiden als mentor">${veilig(p.naam)}</button>`).join('') || chip('niemand gaf zich op', 'geen')}
+         <button type="button" class="mini" data-mentorander>Andere mentor aanduiden</button>`}</div>`;
+
   const klassen = ['ov'];
   if (w.voorbij) klassen.push('voorbij');
   if (!w.in_scope || w.forfait) klassen.push('buiten');
@@ -160,17 +168,20 @@ function kaart(w) {
     <div class="ov-regel klein">${veilig(w.locatie ?? 'locatie onbekend')} · <a href="${veilig(w.wedstrijdblad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a></div>
     ${vbl}
     ${lijstRegels}
+    ${mentor}
     <div class="ov-actie">${scope}${w.in_scope && !w.forfait && kanNog ? '<button type="button" class="mini" data-ander>Iemand anders aanduiden</button>' : ''}</div>
   </article>`;
 }
 
 const fout = (uit) => uit.body?.fout;
 
-async function wijsAan(id, persoonId, forceer = false) {
-  const uit = await api('/api/admin/officials/aanduiden', 'POST', { wedstrijd_id: id, persoon_id: persoonId, forceer });
+const AANDUIDEN = { official: '/api/admin/officials/aanduiden', mentor: '/api/admin/officials/mentor' };
+
+async function wijsAan(id, persoonId, als = 'official', forceer = false) {
+  const uit = await api(AANDUIDEN[als], 'POST', { wedstrijd_id: id, persoon_id: persoonId, forceer });
   // 'bevestig' in de reden: iets wat de beheerder mag overrulen (een 'nee', een botsing).
   if (uit.status === 409 && /bevestig/i.test(uit.body?.fout ?? '') && !forceer) {
-    if ((await bevestig(`${uit.body.fout}.\n\nToch aanduiden?`, { ja: 'Toch aanduiden' }))) return wijsAan(id, persoonId, true);
+    if ((await bevestig(`${uit.body.fout}.\n\nToch aanduiden?`, { ja: 'Toch aanduiden' }))) return wijsAan(id, persoonId, als, true);
     return;
   }
   if (uit.status !== 200) await zeg(fout(uit));
@@ -184,15 +195,20 @@ async function geefVrij(id, persoonId) {
   await laadCluboverzicht();
 }
 
-async function iemandAnders(id) {
-  const uit = await api(`/api/admin/officials/kandidaten?wedstrijd_id=${id}`);
+async function mentorVrij(id) {
+  if (!(await bevestig('Deze mentor vrijgeven? Bij een wedstrijd die nog moet komen, krijgt hij bericht.', { ja: 'Vrijgeven' }))) return;
+  await post('/api/admin/officials/mentor/vrijgeven', { wedstrijd_id: id });
+}
+
+async function iemandAnders(id, als = 'official') {
+  const uit = await api(`${als === 'mentor' ? AANDUIDEN.mentor : '/api/admin/officials/kandidaten'}?wedstrijd_id=${id}`);
   if (uit.status !== 200) return zeg(fout(uit));
   const lijst = uit.body.kandidaten.filter((k) => !k.toegewezen);
   if (!lijst.length) return zeg('Er is niemand die hier nog in aanmerking komt.');
-  const wie = await vraagKeuze('Wie wil je aanduiden?', lijst.map((k) => ({
+  const wie = await vraagKeuze(als === 'mentor' ? 'Wie wil je aanduiden als mentor?' : 'Wie wil je aanduiden?', lijst.map((k) => ({
     id: k.id, naam: `${k.naam}${k.beschikbaarheid ? ` (${k.beschikbaarheid})` : ''}${k.botsingen.length ? `, staat al op ${k.botsingen.join(', ')}` : ''}`,
   })), { ja: 'Aanduiden' });
-  if (wie) await wijsAan(id, wie);
+  if (wie) await wijsAan(id, wie, als);
 }
 
 async function post(pad, body) {
@@ -319,5 +335,8 @@ export function koppelCluboverzicht() {
     if (knop.dataset.scope) return post('/api/admin/officials/scope', { wedstrijd_id: id, scope: knop.dataset.scope === '1' });
     if (knop.dataset.refs) return post('/api/admin/officials/refs-bevestigd', { wedstrijd_id: id, bevestigd: knop.dataset.refs === '1' });
     if (knop.hasAttribute('data-ander')) return iemandAnders(id);
+    if (knop.dataset.mentor) return wijsAan(id, knop.dataset.mentor, 'mentor');
+    if (knop.hasAttribute('data-mentorvrij')) return mentorVrij(id);
+    if (knop.hasAttribute('data-mentorander')) return iemandAnders(id, 'mentor');
   });
 }

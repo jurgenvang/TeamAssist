@@ -6,6 +6,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { voorWie } from './routes.js';
+import { heeftBeschikbaarheden } from './mentor.js';
 import { leesBondNaam, vergeetBondAanduidingen } from './bond.js';
 
 const VINKJES = ['herinner_avond', 'herinner_ochtend', 'gsm_delen', 'bond_agenda'];
@@ -29,7 +30,7 @@ async function lees(db, persoonId) {
 export async function officialsVoorkeurenTonen(ctx) {
   const wie = await voorWie(ctx, new URL(ctx.request.url).searchParams.get('namens'));
   if (wie.fout) return wie.fout;
-  if (!wie.rechten.mag('officials.opgeven')) return fout(403, 'geen Youth Official');
+  if (!heeftBeschikbaarheden(wie.rechten)) return fout(403, 'geen Youth Official');
   return json({ namens: wie.namens, ...(await lees(ctx.db, wie.id)) });
 }
 
@@ -39,7 +40,7 @@ export async function officialsVoorkeurenBewaren(ctx) {
   const body = (await leesJson(ctx.request)) ?? {};
   const wie = await voorWie(ctx, body.namens);
   if (wie.fout) return wie.fout;
-  if (!wie.rechten.mag('officials.opgeven')) return fout(403, 'geen Youth Official');
+  if (!heeftBeschikbaarheden(wie.rechten)) return fout(403, 'geen Youth Official');
 
   // Enkel wat meegegeven is, verandert; de rest blijft wat het was.
   const nu = await lees(db, wie.id);

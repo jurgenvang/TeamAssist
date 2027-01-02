@@ -18,6 +18,7 @@ import { verwittigBundel, verwittigExtern } from '../lib/verwittigen.js';
 import { alsTijd } from '../lib/maildienst.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
+import { MENTOR_CAT, OP_WEDSTRIJD, VERWERKT } from './mentor.js';
 import {
   maandBereik, maandVan, magAfsluiten, bouwRegels, perOfficial, alsBedrag,
   wedstrijdenPerOfficial, verwerktAlsItems, wedstrijdRegel,
@@ -33,6 +34,11 @@ const OFFICIALS_WEDSTRIJD = `(SELECT w.id, w.wedstrijd_guid, w.seizoen, w.datum,
      FROM wedstrijden w
      JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
      JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen)`;
+
+// Een mentor heeft een eigen bedrag per wedstrijd, los van de reeks (S128).
+const CAT = `CASE a.mentor WHEN 1 THEN '${MENTOR_CAT}' ELSE m.cat_code END`;
+// Dezelfde wedstrijd kan iemand eerst fluiten en later begeleiden: dan zijn het twee bedragen.
+const sleutelVan = (x) => `${x.wedstrijd_guid}|${x.persoon_id}|${x.mentor}`;
 
 const naamVan = (r) => `${r.voornaam ?? ''} ${r.achternaam ?? ''}`.trim();
 
@@ -52,11 +58,11 @@ export async function berekenMaand(db, maand) {
   const r = await db
     .prepare(
       `SELECT a.persoon_id, m.id AS wedstrijd_id, m.wedstrijd_guid, m.datum, m.bij_bond, m.thuis_naam, m.uit_naam,
-              m.cat_code, m.forfait, p.voornaam, p.achternaam, c.label AS cat_label, c.tarief_cent
-         FROM officials_aanduidingen a
+              ${CAT} AS cat_code, m.forfait, p.voornaam, p.achternaam, c.label AS cat_label, c.tarief_cent
+         FROM ${OP_WEDSTRIJD} a
          JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
          JOIN personen p ON p.id = a.persoon_id
-         LEFT JOIN officials_categorieen c ON c.code = m.cat_code
+         LEFT JOIN officials_categorieen c ON c.code = ${CAT}
         WHERE a.status = 'toegewezen' AND m.datum BETWEEN ? AND ?
         ORDER BY m.datum, p.achternaam`
     )
@@ -89,12 +95,12 @@ export async function berekenMaand(db, maand) {
   // Correcties: wat er al verwerkt is in andere maanden, naast wat er nu hoort.
   const e = await db
     .prepare(
-      `SELECT v.wedstrijd_guid, v.persoon_id, v.maand AS verwerkt_in, v.cat_code, v.tarief_cent, v.aantal AS verwerkt_aantal,
+      `SELECT v.wedstrijd_guid, v.persoon_id, v.mentor, v.maand AS verwerkt_in, v.cat_code, v.tarief_cent, v.aantal AS verwerkt_aantal,
               m.datum, m.bij_bond, m.thuis_naam, m.uit_naam, a.status AS aanduiding_status,
               p.voornaam, p.achternaam, c.label AS cat_label
-         FROM officials_vergoeding_verwerkt v
+         FROM ${VERWERKT} v
          LEFT JOIN ${OFFICIALS_WEDSTRIJD} m ON m.wedstrijd_guid = v.wedstrijd_guid
-         LEFT JOIN officials_aanduidingen a ON a.wedstrijd_id = m.id AND a.persoon_id = v.persoon_id
+         LEFT JOIN ${OP_WEDSTRIJD} a ON a.wedstrijd_id = m.id AND a.persoon_id = v.persoon_id AND a.mentor = v.mentor
          LEFT JOIN personen p ON p.id = v.persoon_id
          LEFT JOIN officials_categorieen c ON c.code = v.cat_code
         WHERE v.maand != ?`
@@ -104,7 +110,7 @@ export async function berekenMaand(db, maand) {
 
   const verwerkt = new Map();
   for (const x of e.results ?? []) {
-    const s = `${x.wedstrijd_guid}|${x.persoon_id}`;
+    const s = sleutelVan(x);
     const b = verwerkt.get(s) ?? { ...x, saldo: 0, betreftMaand: x.datum ? maandVan(x.datum) : x.verwerkt_in };
     b.saldo += x.verwerkt_aantal;
     verwerkt.set(s, b);
@@ -132,12 +138,12 @@ export async function berekenMaand(db, maand) {
   if (afgesloten.size) {
     const n = await db
       .prepare(
-        `SELECT a.persoon_id, m.wedstrijd_guid, m.datum, m.cat_code, m.thuis_naam, m.uit_naam,
+        `SELECT a.persoon_id, a.mentor, m.wedstrijd_guid, m.datum, ${CAT} AS cat_code, m.thuis_naam, m.uit_naam,
                 p.voornaam, p.achternaam, c.label AS cat_label, c.tarief_cent
-           FROM officials_aanduidingen a
+           FROM ${OP_WEDSTRIJD} a
            JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
            JOIN personen p ON p.id = a.persoon_id
-           LEFT JOIN officials_categorieen c ON c.code = m.cat_code
+           LEFT JOIN officials_categorieen c ON c.code = ${CAT}
           WHERE a.status = 'toegewezen' AND m.bij_bond = 1 AND m.datum < ?`
       )
       .bind(bereik.van)
@@ -145,7 +151,7 @@ export async function berekenMaand(db, maand) {
     for (const x of n.results ?? []) {
       const maandVanWedstrijd = maandVan(x.datum);
       if (!afgesloten.has(maandVanWedstrijd)) continue;
-      if (verwerkt.has(`${x.wedstrijd_guid}|${x.persoon_id}`)) continue;
+      if (verwerkt.has(sleutelVan(x))) continue;
       if (x.tarief_cent === null) continue;
       correcties.push({
         wedstrijdGuid: x.wedstrijd_guid, persoonId: x.persoon_id, naam: naamVan(x), betreftMaand: maandVanWedstrijd,
@@ -200,7 +206,7 @@ export async function facturatieOverzicht(ctx) {
   const m = await db
     .prepare(
       `SELECT substr(m.datum, 1, 7) AS maand, COUNT(*) AS aanduidingen
-         FROM officials_aanduidingen a JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
+         FROM ${OP_WEDSTRIJD} a JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
         WHERE a.status = 'toegewezen'
         GROUP BY maand ORDER BY maand`
     )
@@ -231,6 +237,8 @@ export async function facturatieVoorbeeld(ctx) {
     officials: b.officials.map((o) => metBedragen(o, b.wedstrijden)),
     zonder_tarief: b.zonderTarief,
     verdwenen: b.verdwenen,
+    // Op nul kan de bedoeling zijn; vergeten ook. Na het afsluiten ligt het vast, dus zeggen.
+    mentors_zonder_bedrag: b.teVergoeden.filter((w) => w.catCode === MENTOR_CAT && !w.tariefCent).length,
     aantal_correcties: b.correcties.length,
     kan_afsluiten: b.zonderTarief.length === 0 && magAfsluiten(maand, vandaag()).mag,
   });
@@ -275,26 +283,21 @@ export async function facturatieAfsluiten(ctx) {
   }
   // Het spoor: ook de correcties zelf, anders duikt dezelfde rechtzetting
   // elke maand opnieuw op.
-  for (const w of b.teVergoeden) {
-    opdrachten.push(
-      db
+  const spoor = (w, aantal, bijDubbel) => (w.catCode === MENTOR_CAT
+    ? db
+        .prepare(
+          `INSERT INTO officials_mentor_verwerkt (wedstrijd_guid, persoon_id, maand, tarief_cent, aantal)
+           VALUES (?, ?, ?, ?, ?) ON CONFLICT (wedstrijd_guid, persoon_id, maand) ${bijDubbel}`
+        )
+        .bind(w.wedstrijdGuid, w.persoonId, maand, w.tariefCent, aantal)
+    : db
         .prepare(
           `INSERT INTO officials_vergoeding_verwerkt (wedstrijd_guid, persoon_id, maand, cat_code, tarief_cent, aantal)
-           VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (wedstrijd_guid, persoon_id, maand) DO NOTHING`
+           VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (wedstrijd_guid, persoon_id, maand) ${bijDubbel}`
         )
-        .bind(w.wedstrijdGuid, w.persoonId, maand, w.catCode, w.tariefCent)
-    );
-  }
-  for (const c of b.correcties) {
-    opdrachten.push(
-      db
-        .prepare(
-          `INSERT INTO officials_vergoeding_verwerkt (wedstrijd_guid, persoon_id, maand, cat_code, tarief_cent, aantal)
-           VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (wedstrijd_guid, persoon_id, maand) DO UPDATE SET aantal = excluded.aantal`
-        )
-        .bind(c.wedstrijdGuid, c.persoonId, maand, c.catCode, c.tariefCent, c.aantal)
-    );
-  }
+        .bind(w.wedstrijdGuid, w.persoonId, maand, w.catCode, w.tariefCent, aantal));
+  for (const w of b.teVergoeden) opdrachten.push(spoor(w, 1, 'DO NOTHING'));
+  for (const c of b.correcties) opdrachten.push(spoor(c, c.aantal, 'DO UPDATE SET aantal = excluded.aantal'));
   await db.batch(opdrachten);
 
   await logSchrijf(db, {
@@ -370,7 +373,7 @@ async function verwerktDetail(db, { maand = null, persoonId = null }) {
     .prepare(
       `SELECT v.maand, v.wedstrijd_guid, v.persoon_id, v.cat_code, v.aantal,
               m.datum, m.thuis_naam, m.uit_naam, m.forfait, c.label AS cat_label
-         FROM officials_vergoeding_verwerkt v
+         FROM ${VERWERKT} v
          JOIN officials_maanden am ON am.maand = v.maand
          LEFT JOIN ${OFFICIALS_WEDSTRIJD} m ON m.wedstrijd_guid = v.wedstrijd_guid
          LEFT JOIN officials_categorieen c ON c.code = v.cat_code
@@ -533,10 +536,10 @@ export async function mijnVergoeding(ctx) {
   const dicht = new Set(((await db.prepare(`SELECT maand FROM officials_maanden`).all()).results ?? []).map((x) => x.maand));
   const l = await db
     .prepare(
-      `SELECT m.wedstrijd_guid, m.datum, m.thuis_naam, m.uit_naam, m.cat_code, m.forfait, c.label AS cat_label, c.tarief_cent
-         FROM officials_aanduidingen a
+      `SELECT m.wedstrijd_guid, m.datum, m.thuis_naam, m.uit_naam, ${CAT} AS cat_code, m.forfait, c.label AS cat_label, c.tarief_cent
+         FROM ${OP_WEDSTRIJD} a
          JOIN ${OFFICIALS_WEDSTRIJD} m ON m.id = a.wedstrijd_id
-         LEFT JOIN officials_categorieen c ON c.code = m.cat_code
+         LEFT JOIN officials_categorieen c ON c.code = ${CAT}
         WHERE a.status = 'toegewezen' AND a.persoon_id = ? AND m.bij_bond = 1 AND m.datum <= ?
         ORDER BY m.datum`
     )

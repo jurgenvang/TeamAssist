@@ -33,7 +33,7 @@ export const GROEPEN = {
   // De welkomstmail blijft: die rij is het enige bewijs dat iemand ze al kreeg (welkom.js).
   berichten: [wis('berichten', ` WHERE coalesce(soort, '') <> 'welkom'`), wis('ploegberichten')],
   activiteiten: [{ doe: [`DELETE FROM activiteit_antwoorden`, `DELETE FROM activiteit_ploegen`] }, wis('activiteiten')],
-  officials: [wis('officials_beschikbaarheid'), wis('officials_aanduidingen'), wis('officials_problemen')],
+  officials: [wis('officials_beschikbaarheid'), wis('officials_aanduidingen'), wis('officials_problemen'), wis('officials_mentor_beschikbaarheid'), wis('officials_mentors')],
   seizoen: [wis('indeling_spelers'), wis('indeling_ploegen'), wis('blijfantwoorden'), wis('blijfvragen')],
   // Enkel wat betaald heet: de bedragen en de mededelingen blijven (0.104.0).
   lidgeld: [wis('lidgeld_betalingen')],

@@ -219,7 +219,8 @@ test('het scherm: enkel Bekijken bij een nieuwe training, en alles ontsmet', asy
 });
 
 test('migratie-0.83.0.sql geeft het schema van nu, met alle rollen, en een tweede keer verliest niets', () => {
-  const nieuw = schemaVoor088(lees('schema.sql'));
+  // Zonder MENTOR, die pas in 0.113.0 kwam (officials-mentor.test.mjs).
+  const nieuw = schemaVoor088(lees('schema.sql')).replaceAll("'YOPLUS', 'MENTOR'", "'YOPLUS'");
   const oud = nieuw.replaceAll("'ITADM', 'ZAALADM'", "'ITADM'");
   const maak = (sql) => { const db = maakDb({ metSchema: false }); db._sqlite.exec(sql); return db; };
   const alles = (db, sql) => db._sqlite.prepare(sql).all().map((r) => ({ ...r }));

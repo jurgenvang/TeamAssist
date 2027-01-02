@@ -23,7 +23,8 @@ const fout = (db, sql) => assert.throws(() => db._sqlite.exec(sql));
 test('de categorieën en tarieven staan klaar, U10/U12 automatisch in de lijst', () => {
   const db = zetKlaar();
   const rijen = db._sqlite.prepare(`SELECT code, tarief_cent, auto_scope FROM officials_categorieen ORDER BY volgorde`).all();
-  assert.equal(rijen.length, 12);
+  assert.equal(rijen.length, 13);
+  assert.deepEqual({ ...rijen.at(-1) }, { code: 'MENTOR', tarief_cent: 0, auto_scope: 0 }, 'de mentor onderaan, zonder bedrag tot de club het invult');
   assert.deepEqual(rijen.filter((r) => r.auto_scope).map((r) => r.code), ['G10', 'G12', 'M12']);
   assert.equal(rijen.find((r) => r.code === 'HSE').tarief_cent, 2500);
 });

@@ -349,8 +349,8 @@ export async function ontkoppelSpeler(ctx, { persoon_id, team_guid }) {
 
 // YOADM, YO en YOPLUS sinds 0.30.0 (de module Officials): clubbreed, zoals
 // ADMIN en FINADM — een official fluit voor de club, niet voor één ploeg.
-const GELDIGE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV'];
-const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+const GELDIGE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP', 'COORD', 'COACH', 'PLOEGV'];
+const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP'];
 
 /**
  * Koppelt een bestaande persoon handmatig aan een rol, met bron 'club'.
@@ -387,7 +387,7 @@ export async function rolKoppelen(ctx) {
 
   // Zonder ADMIN doet BACKUP niets; dat hoort niemand achteraf te ontdekken.
   if (rol === 'BACKUP' && !(await db.prepare(`SELECT 1 AS ja FROM rollen WHERE persoon_id = ? AND rol = 'ADMIN'`).bind(persoon_id).first())) {
-    return fout(400, 'BACKUP kan enkel bij iemand die ook ADMIN is');
+    return fout(400, 'Volledige backup kan enkel bij iemand die ook Club Admin is');
   }
 
   let teamNaam = null;
@@ -467,7 +467,7 @@ export async function rolOntkoppelen(ctx) {
   if (!persoon_id || !rol) return fout(400, 'persoon_id en rol zijn verplicht');
 
   if (rol === 'ADMIN' && persoon_id === beheerder.id) {
-    return fout(400, 'je kan je eigen ADMIN-rol niet verwijderen');
+    return fout(400, 'je kan je eigen rol als Club Admin niet weghalen');
   }
 
   const clubbreed = CLUBBREDE_ROLLEN.includes(rol);

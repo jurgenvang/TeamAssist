@@ -31,7 +31,7 @@ const VELDEN = [
   ['gemeente', 'Gemeente', 'rest', 'text'],
 ];
 const TALEN = { nl: 'Nederlands', fr: 'Frans', en: 'Engels' };
-const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP'];
+export const CLUBBREDE_ROLLEN = ['ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP'];
 
 let huidige = null;
 let welkom = null;
@@ -91,6 +91,13 @@ export function ploegenHtml({ ploegen, persoon }) {
     return `<li><span>${veilig(pl.naam)}<br><span class="klein">${herkomst}</span></span>${
       pl.bron === 'club' ? `<button type="button" class="stil" data-team-ontkoppelen="${veilig(pl.guid)}">Weghalen</button>` : ''}</li>`;
   }).join('');
+}
+
+/** Bij een rol die veel opent of verschuift eerst zeggen wat dat betekent. Ook voor *Medewerkers met extra rechten*. */
+export async function magGeven(naam, rol) {
+  if (rol === 'ADMIN') return await bevestig(`${naam} Club Admin maken? Die persoon mag dan personen beheren en rollen geven.`, { ja: 'Rol geven' });
+  if (rol === 'ITADM') return await bevestig(`${naam} IT Admin maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de Club Admins, tenzij ze deze rol ook hebben.`, { ja: 'Rol geven' });
+  return true;
 }
 
 export function rollenHtml({ rollen }) {
@@ -265,8 +272,7 @@ export function koppelPersoonscherm(nieuweOuder) {
     const rol = el('persoonrolkeuze').value;
     const team_guid = CLUBBREDE_ROLLEN.includes(rol) ? undefined : el('persoonrolteam').value;
     if (team_guid === '') return;
-    if (rol === 'ADMIN' && !(await bevestig(`${naamVan(huidige)} Club Admin maken? Die persoon mag dan personen beheren en rollen geven.`, { ja: 'Rol geven' }))) return;
-    if (rol === 'ITADM' && !(await bevestig(`${naamVan(huidige)} IT Admin maken? Mails, geplande taken, de backup zonder persoonsgegevens en de technische instellingen zijn dan niet meer voor de Club Admins, tenzij ze deze rol ook hebben.`, { ja: 'Rol geven' }))) return;
+    if (!(await magGeven(naamVan(huidige), rol))) return;
     doe((persoon_id) => api('/api/admin/persoon/rol-koppelen', 'POST', { persoon_id, rol, team_guid }), `${rolNaam(rol)}: gegeven.`);
   });
 

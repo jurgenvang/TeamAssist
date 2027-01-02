@@ -36,7 +36,7 @@ export const TABBLADEN = [
   // geen recht heeft maar namens zijn kind invult (`ouder: true`).
   // Namen gewijzigd door Jurgen (1 januari 2027, S109): hier geef je op wanneer je kan, en bij
   // Aanduidingen duidt de beheerder aan. De id's bleven, want ze staan in ieders voorkeuren.
-  { id: 'aanduidingen', groep: 'fluiten', naam: 'Beschikbaarheden', recht: 'officials.opgeven', ouder: true, verbergbaar: true },
+  { id: 'aanduidingen', groep: 'fluiten', naam: 'Beschikbaarheden', recht: ['officials.opgeven', 'officials.begeleiden'], ouder: true, verbergbaar: true },
   // Het cluboverzicht van de officials (0.39.0): in de tabbalk, zoals in
   // YOAssist — een YOADM werkt er dagelijks in.
   { id: 'cluboverzicht', groep: 'fluiten', naam: 'Aanduidingen', recht: 'officials.beheren', verbergbaar: true },
@@ -52,7 +52,7 @@ export const TABBLADEN = [
   // De ploegen van volgend seizoen (C45, 0.93.0): enkel een paar weken per jaar in gebruik, dus zelf te verbergen.
   // Een nieuw seizoen starten staat er ook: dat blijft nodig als de club zonder ploegwerking werkt.
   { id: 'indeling', groep: 'ploegen', naam: 'Volgend seizoen', recht: ['team.indeling.beheren', 'systeem.beheren'], verbergbaar: true },
-  // Beheer in vijf thema's (`deel`, S111, 0.104.0): op een computer een rij met thema's en daaronder
+  // Beheer in zes thema's (`deel`, S111, 0.104.0): op een computer een rij met thema's en daaronder
   // enkel de schermen van dat thema, op een telefoon de titels in de keuzelijst. Tot dan stonden er
   // dertien knoppen door elkaar. De id's bleven wat ze waren.
   // Tot 0.59.0 openden Dagelijks beheer, Vergoedingen, Configuratie en Zaalbeheer als paneel uit het naammenu. Nu er een
@@ -71,8 +71,9 @@ export const TABBLADEN = [
   // standaard aan: een probleem dat openstaat, moet iemand zien.
   { id: 'logboek', groep: 'beheer', deel: 'Opvolging', naam: 'Logboek', recht: 'logboek.bekijken', verbergbaar: true },
   { id: 'personen', groep: 'beheer', deel: 'Leden en ploegen', naam: 'Personen', recht: 'personen.beheren', verbergbaar: true },
-  // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien.
-  { id: 'rollen', groep: 'beheer', deel: 'Leden en ploegen', naam: 'Rollen', recht: 'personen.beheren' },
+  // Wie heeft welke rol (0.76.0). Enkel voor wie personen mag zien. Een eigen thema, en een naam die
+  // zegt wat je er vindt (S131, gevraagd door Jurgen op 2 januari 2027): tot dan 'Rollen'.
+  { id: 'rollen', groep: 'beheer', deel: 'Medewerkers met extra rechten', naam: 'Medewerkers met extra rechten', recht: 'personen.beheren' },
   // Ook voor wie enkel de officials beheert: die zet er een oefenwedstrijd in (0.41.0).
   { id: 'wedstrijdbeheer', groep: 'beheer', deel: 'Kalender en zalen', naam: 'Wedstrijden', recht: ['systeem.beheren', 'officials.beheren', 'wedstrijden.beheren'] },
   // Welke ploeg wanneer in welke zaal (S96, 0.101.0): een raster heeft de hele breedte nodig.
@@ -101,7 +102,7 @@ function bijBeheer(tabs, rechten) {
   const verhuisd = tabs.filter(clubbreed).map((t) => ({ ...t, groep: 'beheer', deel: 'Leden en ploegen', verbergbaar: t.id !== 'indeling' }));
   const rest = tabs.filter((t) => !clubbreed(t));
   if (!verhuisd.length) return rest;
-  // Na Personen, voor Rollen. Mag iemand die niet zien, dan voor de kalender.
+  // Na Personen, voor Medewerkers met extra rechten. Mag iemand die niet zien, dan voor de kalender.
   const personen = TABBLADEN.findIndex((t) => t.id === 'personen');
   const plek = rest.findIndex((t) => TABBLADEN.indexOf(t) > personen);
   return plek < 0 ? [...rest, ...verhuisd] : [...rest.slice(0, plek), ...verhuisd, ...rest.slice(plek)];
@@ -185,7 +186,9 @@ export function schermrijHtml(tabs, id) {
   const rij = themas.length
     ? `<div class="themas" role="group" aria-label="Thema's">${themas.map((d) => `<button type="button" data-thema="${d}" aria-current="${d === open}">${d}</button>`).join('')}</div>`
     : '';
-  return rij + tabs.filter((t) => !themas.length || t.deel === open).map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}">${t.naam}</button>`).join('');
+  // Een thema met één scherm toont die knop niet: dan stond dezelfde naam er twee keer onder elkaar.
+  const hier = tabs.filter((t) => !themas.length || t.deel === open);
+  return rij + hier.map((t) => `<button type="button" data-tab="${t.id}" aria-current="${t.id === id}"${themas.length && hier.length === 1 ? ' hidden' : ''}>${t.naam}</button>`).join('');
 }
 
 /** Hoeveel er op Beheer aandacht vraagt (S58): een getal op de knop van Beheer. */

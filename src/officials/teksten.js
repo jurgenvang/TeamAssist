@@ -122,13 +122,14 @@ export function tekstAvondcontrole({ wedstrijden }) {
 /** Aan wie aangeduid is: morgen of vandaag fluiten. Eén bericht per persoon, ook bij twee wedstrijden. */
 export function tekstHerinnering({ voornaam, wanneer, wedstrijden }) {
   const lijst = wedstrijden
-    .map((w) => `- ${w.uur} ${w.wedstrijd} (${w.locatie || 'locatie volgt'}) — ${w.bond ? 'aangeduid door Basketbal Vlaanderen' : `op het terrein om ${w.opkomst}`}`)
+    .map((w) => `- ${w.uur} ${w.wedstrijd} (${w.locatie || 'locatie volgt'}) — ${w.bond ? 'aangeduid door Basketbal Vlaanderen' : w.mentor ? `als mentor, op het terrein om ${w.opkomst}` : `op het terrein om ${w.opkomst}`}`)
     .join('\n');
+  const enkelMentor = wedstrijden.every((w) => w.mentor);
   return {
     kort: wedstrijden.map((w) => `${w.uur} ${w.wedstrijd}`).join(', ').slice(0, 200),
     onderwerp:
       wedstrijden.length === 1 ? `Herinnering: ${wedstrijden[0].wedstrijd}` : `Herinnering: ${wedstrijden.length} wedstrijden`,
-    tekst: `Hallo ${voornaam},\n\n${wanneer} moet je fluiten:\n\n${lijst}\n\nTot dan.`,
+    tekst: `Hallo ${voornaam},\n\n${enkelMentor ? `${wanneer} begeleid je een official:` : `${wanneer} moet je fluiten:`}\n\n${lijst}\n\nTot dan.`,
   };
 }
 

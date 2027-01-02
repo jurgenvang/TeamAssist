@@ -24,7 +24,8 @@ const indeling = (rechten, extra) => Object.fromEntries(groepenVan(tabbalkTabbla
 // Wie alle ploegen mag openen, vindt ze bij Beheer, na Personen (S106). Zo staan ze per thema (S111).
 const THEMAS = {
   Opvolging: ['aandacht', 'berichtenbeheer', 'logboek'],
-  'Leden en ploegen': ['personen', 'ploegen', 'indeling', 'rollen'],
+  'Leden en ploegen': ['personen', 'ploegen', 'indeling'],
+  'Medewerkers met extra rechten': ['rollen'],
   'Kalender en zalen': ['wedstrijdbeheer', 'planning', 'zaalbeheer'],
   Financieel: ['lidgeld', 'vergoedingen', 'cijfers'],
   Instellingen: ['configuratie', 'techniek'],
@@ -211,10 +212,15 @@ test('een hoofdtabblad opent zijn eerste scherm, en daarna het laatst gekozene',
   assert.deepEqual(s.geladen, ['mij', 'aandacht', 'logboek', 'mij', 'logboek'], 'elk scherm laadt bij het openen');
 });
 
-test('Beheer in vijf thema\'s: de rij toont er één, en elk thema onthoudt zijn scherm (S111)', async () => {
+test('Beheer in zes thema\'s: de rij toont er één, en elk thema onthoudt zijn scherm (S111)', async () => {
   const s = await maakScherm(['regio']);
   s.groep('beheer');
-  assert.deepEqual(s.themas(), ['*Opvolging', 'Leden en ploegen', 'Kalender en zalen', 'Financieel', 'Instellingen']);
+  // Een thema met één scherm toont die ene knop niet (S131): dan stond de naam er twee keer.
+  const { schermrijHtml, TABBLADEN } = await import('../public/js/navigatie.js');
+  const beheerTabs = TABBLADEN.filter((t) => t.groep === 'beheer');
+  assert.match(schermrijHtml(beheerTabs, 'rollen'), /data-tab="rollen" aria-current="true" hidden>/);
+  assert.doesNotMatch(schermrijHtml(beheerTabs, 'logboek'), / hidden/);
+  assert.deepEqual(s.themas(), ['*Opvolging', 'Leden en ploegen', 'Medewerkers met extra rechten', 'Kalender en zalen', 'Financieel', 'Instellingen']);
   for (const [thema, schermen] of Object.entries(THEMAS)) {
     s.scherm(thema);
     assert.deepEqual([s.open(), s.rij(), s.gefocust()], [[schermen[0]], [`*${schermen[0]}`, ...schermen.slice(1)], thema]);

@@ -22,7 +22,7 @@ const NAMEN = {
   ouder_kind: 'Ouders en kinderen', ouder_toestemming: 'Toestemmingen van ouders', aanwezigheden: 'Aanwezigheden', afwezigheden: 'Langere afwezigheden', berichten: 'Berichten',
   logboek: 'Logboek', mededelingen: 'Belangrijk nieuws', mededeling_gezien: 'Weggeklikt nieuws', push_abonnementen: 'Toestellen voor meldingen',
   wedstrijdselecties: 'Selecties', wedstrijdtaken: 'Wedstrijdtaken', officials_beschikbaarheid: 'Beschikbaarheden van officials',
-  officials_aanduidingen: 'Aanduidingen', officials_problemen: 'Gemelde problemen', officials_maanden: 'Afgesloten maanden',
+  officials_aanduidingen: 'Aanduidingen', officials_mentor_beschikbaarheid: 'Beschikbaarheden van mentors', officials_mentors: 'Mentors bij een wedstrijd', officials_mentor_verwerkt: 'Verwerkte vergoedingen van mentors', officials_problemen: 'Gemelde problemen', officials_maanden: 'Afgesloten maanden',
   officials_vergoeding_regels: 'Vergoedingen', officials_vergoeding_verwerkt: 'Verwerkte vergoedingen', officials_voorkeuren: 'Voorkeuren van officials',
   officials_vbl_aanduidingen: 'Aanduidingen door de bond', officials_vbl_clubs: 'Clubs bij de bond', officials_volg_wedstrijden: 'Wedstrijden van gevolgde clubs',
   officials_vbl_lijsten: 'Woensdaglijsten', mijnclub_ploegen: 'Gevolgde ploegen', gewiste_personen: 'Gewiste personen',

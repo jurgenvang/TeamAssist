@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.112.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.113.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -44,6 +44,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_mijnclub_op_de_hoogte'),
   ('index', 'idx_officials_aanduidingen_persoon'),
   ('index', 'idx_officials_beschikbaarheid_wedstrijd'),
+  ('index', 'idx_officials_mentor_beschikbaarheid_wedstrijd'),
+  ('index', 'idx_officials_mentors_persoon'),
   ('index', 'idx_officials_problemen_open'),
   ('index', 'idx_officials_vbl_aanduidingen_persoon'),
   ('index', 'idx_officials_vbl_lijsten_weekend'),
@@ -125,6 +127,9 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'officials_beschikbaarheid'),
   ('table', 'officials_categorieen'),
   ('table', 'officials_maanden'),
+  ('table', 'officials_mentor_beschikbaarheid'),
+  ('table', 'officials_mentor_verwerkt'),
+  ('table', 'officials_mentors'),
   ('table', 'officials_problemen'),
   ('table', 'officials_vbl_aanduidingen'),
   ('table', 'officials_vbl_clubs'),
@@ -498,6 +503,19 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('officials_maanden', 'aantal_officials'),
   ('officials_maanden', 'verstuurd_op'),
   ('officials_maanden', 'verstuurd_naar'),
+  ('officials_mentor_beschikbaarheid', 'persoon_id'),
+  ('officials_mentor_beschikbaarheid', 'wedstrijd_id'),
+  ('officials_mentor_beschikbaarheid', 'status'),
+  ('officials_mentor_beschikbaarheid', 'gewijzigd'),
+  ('officials_mentor_verwerkt', 'wedstrijd_guid'),
+  ('officials_mentor_verwerkt', 'persoon_id'),
+  ('officials_mentor_verwerkt', 'maand'),
+  ('officials_mentor_verwerkt', 'tarief_cent'),
+  ('officials_mentor_verwerkt', 'aantal'),
+  ('officials_mentors', 'wedstrijd_id'),
+  ('officials_mentors', 'persoon_id'),
+  ('officials_mentors', 'toegewezen_door'),
+  ('officials_mentors', 'toegewezen_op'),
   ('officials_problemen', 'id'),
   ('officials_problemen', 'wedstrijd_id'),
   ('officials_problemen', 'persoon_id'),
@@ -887,7 +905,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.112.0' AS naam
+       'structuur versie 0.113.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

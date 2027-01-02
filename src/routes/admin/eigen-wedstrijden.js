@@ -17,6 +17,7 @@ import {
 } from '../../lib/eigenwedstrijd.js';
 import { verwittigVolgers, wedstrijdBeschrijving } from './wedstrijden.js';
 import { brusselDatum } from '../../lib/klok.js';
+import { OP_WEDSTRIJD, VERWERKT } from '../../officials/mentor.js';
 
 const MAX_RIJEN = 300;
 const vandaag = () => brusselDatum();
@@ -126,7 +127,7 @@ export async function eigenTonen(ctx) {
     .prepare(
       `SELECT w.id, w.team_guid, w.datum, w.begin, w.thuis, w.tegenstander, w.locatie_tekst,
               t.naam AS ploeg_naam, t.naam_kort, coalesce(o.scope, 0) AS in_lijst,
-              (SELECT count(*) FROM officials_aanduidingen a WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS aangeduid
+              (SELECT count(*) FROM ${OP_WEDSTRIJD} a WHERE a.wedstrijd_id = w.id AND a.status = 'toegewezen') AS aangeduid
          FROM wedstrijden w
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          LEFT JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -241,8 +242,8 @@ export async function eigenVerwijderen(ctx) {
   if (!w) return fout(404, 'die eigen wedstrijd bestaat niet');
   const vast = await db
     .prepare(
-      `SELECT (SELECT count(*) FROM officials_aanduidingen WHERE wedstrijd_id = ? AND status = 'toegewezen') AS aangeduid,
-              (SELECT count(*) FROM officials_vergoeding_verwerkt WHERE wedstrijd_guid = ?) AS verrekend,
+      `SELECT (SELECT count(*) FROM ${OP_WEDSTRIJD} WHERE wedstrijd_id = ? AND status = 'toegewezen') AS aangeduid,
+              (SELECT count(*) FROM ${VERWERKT} WHERE wedstrijd_guid = ?) AS verrekend,
               (SELECT count(*) FROM aanwezigheden WHERE soort = 'wedstrijd' AND activiteit_id = ? AND vaststelling_status IS NOT NULL) AS vastgesteld`
     )
     .bind(w.id, w.wedstrijd_guid, w.id)

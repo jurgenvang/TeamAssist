@@ -14,6 +14,7 @@ import { json, fout } from '../lib/http.js';
 import { instellingLezen } from '../routes/admin/instellingen.js';
 import { voorWie } from './routes.js';
 import { bondAanduidingen } from './bond.js';
+import { heeftBeschikbaarheden, mentorAgenda } from './mentor.js';
 import { agendaAntwoord, ics, lokaal, nieuweSleutel, plusTweeUur, SLEUTEL } from '../lib/ics.js';
 import { brusselDatum } from '../lib/klok.js';
 
@@ -109,7 +110,8 @@ export async function kalender({ db, request }) {
   const vanDeBond = (await bondAanduidingen(db, [p.id], { van: brusselDatum(), voorAgenda: true })).map((b) => ({
     guid: b.guid, datum: b.datum, uur: b.uur, thuis: `VBL: ${b.thuis_naam}`, uit: b.uit_naam, locatie: b.acc_naam,
   }));
-  const events = [...(await komendeAanduidingen(db, { persoonId: p.id })), ...vanDeBond].map((w) =>
+  const alsMentor = (await mentorAgenda(db, p.id, brusselDatum())).map((w) => ({ ...w, guid: `mentor-${w.guid}`, thuis: `Mentor: ${w.thuis}` }));
+  const events = [...(await komendeAanduidingen(db, { persoonId: p.id })), ...alsMentor, ...vanDeBond].map((w) =>
     [
       'BEGIN:VEVENT',
       // Dezelfde UID als in YOAssist: een overgezet abonnement ziet dezelfde
@@ -141,7 +143,7 @@ export async function agendaLink(ctx) {
   const body = (await ctx.request.json().catch(() => null)) ?? {};
   const wie = await voorWie(ctx, body.namens);
   if (wie.fout) return wie.fout;
-  if (!wie.rechten.mag('officials.opgeven')) return fout(403, 'geen Youth Official');
+  if (!heeftBeschikbaarheden(wie.rechten)) return fout(403, 'geen Youth Official');
 
   const bestaand = await db.prepare(`SELECT agenda_sleutel FROM personen WHERE id = ?`).bind(wie.id).first('agenda_sleutel');
   if (body.uit === true) {

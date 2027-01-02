@@ -110,7 +110,7 @@ export const REGELS = `
 {} tegen {}|{} contre {}
 {} thuis tegen {}: {}|{} à domicile contre {} : {}
 {} tonen|Afficher {}
-{} tot {} — {} van {} ploegen{}.|{} au {} — {} équipes sur {}{}.
+{} 12 uur tot {} 12 uur — {} van {} ploegen{}.|{} midi au {} midi — {} équipes sur {}{}.
 {} tot {}|{} à {}
 {} trainingen botsen met een thuiswedstrijd|{} entraînements en conflit avec un match à domicile
 {} trainingen in {}|{} entraînements à {}
@@ -2341,4 +2341,49 @@ er zijn er meer met die naam en geboortedatum. Vul het lidnummer zelf in|il y en
 de bond antwoordt nu niet. Probeer het later opnieuw, of vul het lidnummer zelf in|la fédération ne répond pas pour l'instant. Réessaie plus tard, ou indique le numéro toi-même
 vul eerst de geboortedatum in: zonder kunnen we niet zeker zijn|indique d'abord la date de naissance : sans elle, nous ne pouvons pas être sûrs
 dat was de laatste poging voor vandaag. Vul het lidnummer zelf in|c'était la dernière tentative pour aujourd'hui. Indique le numéro toi-même
+Youth Official Mentor|Youth Official Mentor
+Begeleidt een youth official bij een wedstrijd. Zegt zelf waar hij kan komen; de Youth Official Admin duidt aan. Fluit hij ook, geef dan ook die rol.|Accompagne un youth official lors d'un match. Indique lui-même où il peut venir ; le Youth Official Admin désigne. S'il siffle aussi, donne-lui aussi ce rôle.
+Mentor|Mentor
+MENTOR|MENTOR
+Wat vul je in?|Que remplis-tu ?
+Waar kan je een official begeleiden? De Youth Official Admin duidt daarna aan.|Où peux-tu accompagner un officiel ? Le Youth Official Admin désigne ensuite.
+Deze wedstrijden begeleid je. Lukt het niet, meld dat dan.|Tu accompagnes lors de ces matchs. Si ça ne va pas, signale-le.
+Waar kan je komen?|Où peux-tu venir ?
+Aangeduid als mentor|Désigné comme mentor
+nog geen 18|pas encore 18 ans
+geen lidnummer|pas de numéro de membre
+lid van een andere club|membre d'un autre club
+Ben je al aangesloten, ook bij een andere club? Vul dan je lidnummer in bij Mijn gegevens.|Tu es déjà affilié, même dans un autre club ? Remplis ton numéro de membre dans Mes données.
+Hoe sluit ik aan?|Comment m'affilier ?
+Begeleiden als mentor|Accompagner comme mentor
+Waar je een official kan begeleiden, en waar je dat doet.|Où tu peux accompagner un officiel, et où tu le fais.
+Mentors aanduiden.|Désigner des mentors.
+Je bent aangeduid als mentor. Lukt dat niet meer, meld het in de app.|Tu es désigné comme mentor. Si ça ne va plus, signale-le dans l'app.
+Je aanduiding als mentor telt dus opnieuw. Lukt dat niet, meld het in de app.|Ta désignation comme mentor compte donc à nouveau. Si ça ne va pas, signale-le dans l'app.
+Je hoeft niet te komen als mentor.|Tu ne dois pas venir comme mentor.
+Als mentor: in het tabblad "Beschikbaarheden", bij Mentor, zeg je bij welke wedstrijden je een official kan begeleiden. Word je aangeduid, dan krijg je daar bericht van.|Comme mentor : dans l'onglet « Disponibilités », sous Mentor, tu indiques lors de quels matchs tu peux accompagner un officiel. Si tu es désigné, tu reçois un message.
+Mentor: {}|Mentor : {}
+{} is mentor bij deze wedstrijd|{} est mentor lors de ce match
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Ben je dat nog niet, laat het dan weten aan de begeleiding.|Un délégué d'équipe doit avoir au moins 18 ans. Si ce n'est pas ton cas, préviens le staff.
+als mentor, op het terrein om {}|comme mentor, sur le terrain à {}
+{} begeleid je een official:|{} tu accompagnes un officiel :
+een ploegafgevaardigde moet minstens 18 jaar zijn|un délégué d'équipe doit avoir au moins 18 ans
+voor deze taak moet je aangesloten zijn bij Basketbal Vlaanderen, en er staat bij jou geen lidnummer|pour cette tâche, tu dois être affilié à Basketbal Vlaanderen, et tu n'as pas de numéro de membre dans l'app
+een ploegafgevaardigde moet aangesloten zijn bij onze club, en jij bent aangesloten bij een andere|un délégué d'équipe doit être affilié à notre club, et tu es affilié à un autre
+een ploegafgevaardigde moet minstens 18 jaar zijn, en deze persoon is dat nog niet|un délégué d'équipe doit avoir au moins 18 ans, et ce n'est pas encore le cas de cette personne
+deze persoon heeft geen lidnummer van Basketbal Vlaanderen en kan deze taak dus niet doen|cette personne n'a pas de numéro de membre de Basketbal Vlaanderen et ne peut donc pas faire cette tâche
+een ploegafgevaardigde moet aangesloten zijn bij onze club, en deze persoon is aangesloten bij een andere|un délégué d'équipe doit être affilié à notre club, et cette personne est affiliée à un autre
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Je geboortedatum staat niet in de app: ben je nog geen 18, geef de taak dan terug.|Un délégué d'équipe doit avoir au moins 18 ans. Ta date de naissance n'est pas dans l'app : si tu n'as pas encore 18 ans, rends la tâche.
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Van deze persoon staat geen geboortedatum in de app.|Un délégué d'équipe doit avoir au moins 18 ans. La date de naissance de cette personne n'est pas dans l'app.
+geen Youth Official Mentor|pas de Youth Official Mentor
+je bent mentor bij deze wedstrijd; meld een probleem als het niet lukt|tu es mentor lors de ce match ; signale un problème si ça ne va pas
+Je begeleidt als mentor de youth officials bij:|Comme mentor, tu accompagnes les youth officials lors de :
+Wie er fluit, zie je in de app bij deze wedstrijd. Lukt het niet, meld dat dan daar.|Tu vois dans l'app qui siffle ce match. Si ça ne va pas, signale-le là.
+Niet meer mentor: {} — {}|Plus mentor : {} — {}
+Je bent niet langer mentor bij {}.|Tu n'es plus mentor lors de {}.
+Medewerkers met extra rechten|Collaborateurs avec des droits supplémentaires
+Vorige wedstrijden|Matchs précédents
+Volgende wedstrijden|Matchs suivants
+Huidige rangschikking|Classement actuel
+Voorbije rangschikkingen|Classements précédents
 `;

@@ -22,6 +22,7 @@ export const VERWIJZINGEN = [
   ['wedstrijdselecties', 'persoon_id'], ['wedstrijdtaken', 'persoon_id'], ['wedstrijdtaken', 'toegewezen_door'],
   ['officials_wedstrijd', 'refs_bevestigd_door'], ['officials_beschikbaarheid', 'persoon_id'],
   ['officials_aanduidingen', 'persoon_id'], ['officials_aanduidingen', 'toegewezen_door'], ['officials_problemen', 'persoon_id'],
+  ['officials_mentor_beschikbaarheid', 'persoon_id'], ['officials_mentors', 'persoon_id'], ['officials_mentors', 'toegewezen_door'], ['officials_mentor_verwerkt', 'persoon_id'],
   ['officials_maanden', 'afgesloten_door'], ['officials_vergoeding_regels', 'persoon_id'], ['officials_vergoeding_verwerkt', 'persoon_id'],
   ['officials_voorkeuren', 'persoon_id'], ['officials_vbl_aanduidingen', 'persoon_id'], ['officials_volg_clubs', 'toegevoegd_door'],
   ['mijnclub_ploegen', 'persoon_id'], ['vervoer_autos', 'persoon_id'], ['vervoer_passagiers', 'persoon_id'], ['vervoer_gezin', 'kind_id'], ['vervoer_gezin', 'ouder_id'],

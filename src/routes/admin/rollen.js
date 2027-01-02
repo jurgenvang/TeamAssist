@@ -7,14 +7,16 @@ import { ROLRECHTEN } from '../../lib/rechten.js';
 /**
  * GET /api/admin/rollen — de gegeven rollen van dit seizoen, met wie ze heeft.
  *
+ * `bron` zegt of de club de rol zelf gaf of ze van de bond komt: enkel die eerste is hier weg te halen.
+ *
  * Speler en ouder zijn geen rollen die iemand geeft: die volgen uit de ploeg en
  * uit de koppeling met een kind. Van hen enkel het aantal; de namen staan bij
  * Personen. Wie op te verwijderen staat, kan niet aanmelden en telt niet mee.
  */
-export async function rollenTonen({ db, seizoen }) {
+export async function rollenTonen({ db, seizoen, persoon }) {
   const [gegeven, telling] = await Promise.all([
     db.prepare(
-      `SELECT r.rol, p.id, p.voornaam, p.achternaam, ifnull(t.naam_kort, t.naam) AS ploeg
+      `SELECT r.rol, r.bron, r.team_guid, p.id, p.voornaam, p.achternaam, ifnull(t.naam_kort, t.naam) AS ploeg
          FROM rollen r
          JOIN personen p ON p.id = r.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
          LEFT JOIN teams t ON t.guid = r.team_guid AND t.seizoen = r.seizoen
@@ -33,5 +35,5 @@ export async function rollenTonen({ db, seizoen }) {
   // Een rol van een module die uit staat, geeft nu niets (0.84.0). Ze blijft wel staan.
   const weg = rechtenWeg(await modulesUit(db));
   const zonder_werking = Object.keys(ROLRECHTEN).filter((rol) => ROLRECHTEN[rol].rechten.every((x) => weg.has(x)));
-  return json({ zonder_werking, rollen: gegeven.results ?? [], tellingen: { SPELER: telling.results[0].spelers, OUVO: telling.results[0].ouders } });
+  return json({ ik: persoon?.id ?? null, zonder_werking, rollen: gegeven.results ?? [], tellingen: { SPELER: telling.results[0].spelers, OUVO: telling.results[0].ouders } });
 }

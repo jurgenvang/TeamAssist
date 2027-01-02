@@ -17,6 +17,7 @@ import { magNamens } from '../lib/namens.js';
 import { aantalNodig, conflicten, opkomstUur } from './regels.js';
 import { beheerders } from './ontvangers.js';
 import { alsBezetting, bondAanduidingen } from './bond.js';
+import { OP_WEDSTRIJD, isMentorVan, mentorRond, mentorsVanaf } from './mentor.js';
 import { EIGEN_GUID } from '../lib/eigenwedstrijd.js';
 
 const vandaag = () => brusselDatum();
@@ -55,7 +56,7 @@ const BASIS = `FROM wedstrijden w
 
 /** GET /api/officials/wedstrijden[?namens=] — de lijst van een official, vanaf vandaag. */
 export async function officialsWedstrijden(ctx) {
-  const { db, request, seizoen } = ctx;
+  const { db, request } = ctx;
   const wie = await voorWie(ctx, new URL(request.url).searchParams.get('namens'));
   if (wie.fout) return wie.fout;
   if (!wie.rechten.mag('officials.opgeven')) return fout(403, 'geen Youth Official');
@@ -63,6 +64,27 @@ export async function officialsWedstrijden(ctx) {
   // Een YO ziet enkel U10/U12; een YO+ alles wat in de lijst staat — ook wat
   // een beheerder of de woensdagregel erbij zette.
   const vanafU14 = wie.rechten.mag('officials.vanaf_u14');
+  const wedstrijden = await lijstVoor(ctx, wie.id, { vanafU14 });
+  const bond = await bondAanduidingen(db, [wie.id], { van: vandaag() });
+  return json({
+    namens: wie.namens,
+    vanaf_u14: vanafU14,
+    // Door de bond aangeduid (V43): enkel tonen, er valt hier niets te kiezen.
+    bond: bond.map((b) => ({
+      guid: b.guid, datum: b.datum, uur: b.uur, ploeg: b.thuis_naam, tegenstander: b.uit_naam,
+      locatie: b.acc_naam, cat_label: b.cat_label ?? b.cat_code, wedstrijdblad: wedstrijdbladUrl(b.guid),
+    })),
+    wedstrijden,
+  });
+}
+
+/**
+ * De lijst met wedstrijden voor één persoon, vanaf vandaag. Als official: zijn antwoord en
+ * zijn aanduiding. Als mentor (S128): dezelfde lijst, elke categorie, met zijn antwoord en
+ * zijn aanduiding als mentor.
+ */
+export async function lijstVoor(ctx, persoonId, { mentor = false, vanafU14 = true } = {}) {
+  const { db, seizoen } = ctx;
   const r = await db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.tegenstander, w.locatie_tekst, w.uitslag,
@@ -70,14 +92,15 @@ export async function officialsWedstrijden(ctx) {
               o.bond_officials, o.forfait, o.scope_reden, c.label AS cat_label, c.groep AS cat_groep,
               b.status AS beschikbaarheid, a.status AS aanduiding
          ${BASIS}
-         LEFT JOIN officials_beschikbaarheid b ON b.wedstrijd_id = w.id AND b.persoon_id = ?2
-         LEFT JOIN officials_aanduidingen a ON a.wedstrijd_id = w.id AND a.persoon_id = ?2
+         LEFT JOIN ${mentor ? 'officials_mentor_beschikbaarheid' : 'officials_beschikbaarheid'} b ON b.wedstrijd_id = w.id AND b.persoon_id = ?2
+         LEFT JOIN ${mentor ? `(SELECT wedstrijd_id, persoon_id, 'toegewezen' AS status FROM officials_mentors)` : 'officials_aanduidingen'} a ON a.wedstrijd_id = w.id AND a.persoon_id = ?2
         WHERE ${IN_LIJST} AND w.datum >= ?3 ${vanafU14 ? '' : "AND c.groep = 'U10U12'"}
         ORDER BY w.datum, w.begin, t.naam`
     )
-    .bind(seizoen.code, wie.id, vandaag())
+    .bind(seizoen.code, persoonId, vandaag())
     .all();
   const lijst = r.results ?? [];
+  const mentors = lijst.length ? await mentorsVanaf(db, seizoen.code, vandaag()) : new Map();
 
   // Wie er van de club op staat, in één query in plaats van per wedstrijd —
   // en niet met een IN-lijst van id's (D1: honderd parameters).
@@ -97,10 +120,12 @@ export async function officialsWedstrijden(ctx) {
       .all();
     const rijen = a.results ?? [];
     // Het nummer van een collega enkel bij een wedstrijd waar je samen op
-    // staat, en enkel als hij het deelt.
-    const ikSta = new Set(rijen.filter((x) => x.id === wie.id).map((x) => x.wedstrijd_id));
+    // staat, en enkel als hij het deelt. Een mentor staat er ook bij.
+    const ikSta = new Set(rijen.filter((x) => x.id === persoonId).map((x) => x.wedstrijd_id));
+    for (const [id, m] of mentors) if (m.id === persoonId) ikSta.add(id);
+    for (const [id, m] of mentors) if (!ikSta.has(id)) m.gsm = null;
     for (const x of rijen) {
-      const ikZelf = x.id === wie.id;
+      const ikZelf = x.id === persoonId;
       const nummer = !ikZelf && ikSta.has(x.wedstrijd_id) && x.gsm_delen === 1 ? x.tel_gsm || null : null;
       opWedstrijd.set(x.wedstrijd_id, [
         ...(opWedstrijd.get(x.wedstrijd_id) ?? []),
@@ -109,50 +134,42 @@ export async function officialsWedstrijden(ctx) {
     }
   }
 
-  const bond = await bondAanduidingen(db, [wie.id], { van: vandaag() });
-
-  return json({
-    namens: wie.namens,
-    vanaf_u14: vanafU14,
-    // Door de bond aangeduid (V43): enkel tonen, er valt hier niets te kiezen.
-    bond: bond.map((b) => ({
-      guid: b.guid, datum: b.datum, uur: b.uur, ploeg: b.thuis_naam, tegenstander: b.uit_naam,
-      locatie: b.acc_naam, cat_label: b.cat_label ?? b.cat_code, wedstrijdblad: wedstrijdbladUrl(b.guid),
-    })),
-    wedstrijden: lijst.map((w) => {
-      let vblRefs = [];
-      try {
-        vblRefs = w.off_namen ? JSON.parse(w.off_namen) : [];
-      } catch {
-        vblRefs = [];
-      }
-      const club = opWedstrijd.get(w.id) ?? [];
-      return {
-        id: w.id,
-        datum: w.datum,
-        uur: w.begin,
-        ploeg: w.ploeg,
-        tegenstander: w.tegenstander,
-        locatie: w.locatie_tekst,
-        poule: w.poule_naam,
-        cat_code: w.cat_code,
-        cat_label: w.cat_label,
-        cat_groep: w.cat_groep,
-        wedstrijdblad: wedstrijdbladUrl(w.wedstrijd_guid),
-        beschikbaarheid: w.beschikbaarheid ?? null,
-        // Aangeduid: de beschikbaarheid ligt vast, enkel een probleem melden kan nog.
-        toegewezen: w.aanduiding === 'toegewezen',
-        nodig: aantalNodig(w.off_aantal, { bondOfficials: w.bond_officials, forfait: w.forfait }),
-        bezet: club.length,
-        opkomst: opkomstUur(w.begin),
-        uitslag: w.uitslag ?? null,
-        forfait: w.forfait ?? null,
-        vbl_refs: vblRefs,
-        vbl_aantal: w.off_aantal,
-        vbl_namen_gewist: w.off_gewist === 1,
-        club_refs: club,
-      };
-    }),
+  return lijst.map((w) => {
+    let vblRefs = [];
+    try {
+      vblRefs = w.off_namen ? JSON.parse(w.off_namen) : [];
+    } catch {
+      vblRefs = [];
+    }
+    const club = opWedstrijd.get(w.id) ?? [];
+    const m = mentors.get(w.id);
+    return {
+      id: w.id,
+      datum: w.datum,
+      uur: w.begin,
+      ploeg: w.ploeg,
+      tegenstander: w.tegenstander,
+      locatie: w.locatie_tekst,
+      poule: w.poule_naam,
+      cat_code: w.cat_code,
+      cat_label: w.cat_label,
+      cat_groep: w.cat_groep,
+      wedstrijdblad: wedstrijdbladUrl(w.wedstrijd_guid),
+      beschikbaarheid: w.beschikbaarheid ?? null,
+      // Aangeduid: de beschikbaarheid ligt vast, enkel een probleem melden kan nog.
+      toegewezen: w.aanduiding === 'toegewezen',
+      nodig: aantalNodig(w.off_aantal, { bondOfficials: w.bond_officials, forfait: w.forfait }),
+      bezet: club.length,
+      opkomst: opkomstUur(w.begin),
+      uitslag: w.uitslag ?? null,
+      forfait: w.forfait ?? null,
+      vbl_refs: vblRefs,
+      vbl_aantal: w.off_aantal,
+      vbl_namen_gewist: w.off_gewist === 1,
+      club_refs: club,
+      // Een official ziet wie hem begeleidt (S128). Geen id: dat heeft dit scherm niet nodig.
+      mentor: m ? { naam: m.naam, ik_zelf: m.id === persoonId, gsm: m.id === persoonId ? null : m.gsm } : null,
+    };
   });
 }
 
@@ -179,7 +196,7 @@ export async function aantalTeBeantwoorden(db, seizoen, persoonId, vanafU14, gre
 }
 
 /** Staat deze wedstrijd in de lijst van deze official? Zo niet: null. */
-async function wedstrijdVoor(db, seizoen, id, vanafU14) {
+export async function wedstrijdVoor(db, seizoen, id, vanafU14) {
   return db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst,
@@ -234,7 +251,7 @@ export async function beschikbaarheidZetten(ctx) {
 }
 
 const PROBLEMEN_PER_DAG = 5;
-const omschrijving = (w) => `${w.ploeg} — ${w.tegenstander ?? '?'} (${dagTekst(w.datum)} om ${w.begin})`;
+export const omschrijving = (w) => `${w.ploeg} — ${w.tegenstander ?? '?'} (${dagTekst(w.datum)} om ${w.begin})`;
 
 /**
  * POST /api/officials/probleem  { wedstrijd_id, bericht, namens? }
@@ -256,8 +273,8 @@ export async function probleemMelden(ctx) {
 
   const a = await db
     .prepare(
-      `SELECT a.status, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg, p.voornaam, p.achternaam
-         FROM officials_aanduidingen a
+      `SELECT a.mentor, w.datum, w.begin, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg, p.voornaam, p.achternaam
+         FROM ${OP_WEDSTRIJD} a
          JOIN wedstrijden w ON w.id = a.wedstrijd_id
          JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
          JOIN personen p ON p.id = a.persoon_id
@@ -282,7 +299,7 @@ export async function probleemMelden(ctx) {
 
   // Naar elke beheerder, niet naar één vast adres: wie er dat seizoen ook
   // beheert, moet dit zien.
-  const naam = `${a.voornaam} ${a.achternaam}`.trim();
+  const naam = `${a.voornaam} ${a.achternaam}${a.mentor ? ' (mentor)' : ''}`.trim();
   for (const b of await beheerders(db)) {
     await verwittig(ctx, {
       persoon_id: b,
@@ -303,7 +320,7 @@ async function rollenVanOfficial(db, persoonId) {
   return { official: rollen.size > 0, vanafU14: rollen.has('YOPLUS') };
 }
 
-async function wedstrijdVoorBeheer(db, id) {
+export async function wedstrijdVoorBeheer(db, id) {
   return db
     .prepare(
       `SELECT w.id, w.wedstrijd_guid, w.datum, w.begin, w.vbl_acc_guid, w.tegenstander, w.locatie_tekst, w.bij_bond,
@@ -319,7 +336,7 @@ async function wedstrijdVoorBeheer(db, id) {
 }
 
 /** Wat de bond aan deze personen gaf rond die dag, per persoon: ook dat botst. */
-async function bondRond(db, persoonIds, datum) {
+export async function bondRond(db, persoonIds, datum) {
   const dag = (n) => new Date(Date.parse(`${datum}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   const per = new Map();
   for (const b of await bondAanduidingen(db, persoonIds, { van: dag(-1), tot: dag(1) })) {
@@ -328,8 +345,8 @@ async function bondRond(db, persoonIds, datum) {
   return per;
 }
 
-/** Andere aanduidingen van deze persoon rond die dag: de kandidaten voor een botsing. */
-async function aanduidingenRond(db, persoonId, datum) {
+/** Andere aanduidingen van deze persoon rond die dag, ook als mentor: de kandidaten voor een botsing. */
+export async function aanduidingenRond(db, persoonId, datum) {
   const r = await db
     .prepare(
       `SELECT w.id, w.datum, w.begin AS uur, w.vbl_acc_guid AS accGuid, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg
@@ -341,7 +358,7 @@ async function aanduidingenRond(db, persoonId, datum) {
     )
     .bind(persoonId, datum, datum)
     .all();
-  return r.results ?? [];
+  return [...(r.results ?? []), ...(await mentorRond(db, persoonId, datum))];
 }
 
 /**
@@ -427,6 +444,8 @@ export async function aanduiden(ctx) {
 
   const al = await db.prepare(`SELECT status FROM officials_aanduidingen WHERE wedstrijd_id = ? AND persoon_id = ?`).bind(id, persoonId).first();
   if (al?.status === 'toegewezen') return fout(409, 'deze official staat al op deze wedstrijd');
+  // Fluiten en begeleiden tegelijk gaat niet, ook niet met forceer.
+  if (await isMentorVan(db, id, persoonId)) return fout(409, `${official.voornaam} is mentor bij deze wedstrijd`);
 
   const bezet = await db.prepare(`SELECT count(*) AS n FROM officials_aanduidingen WHERE wedstrijd_id = ? AND status = 'toegewezen'`).bind(id).first('n');
   const nodig = aantalNodig(w.off_aantal, { bondOfficials: w.bond_officials });
@@ -540,8 +559,8 @@ export async function scopeZetten(ctx) {
   if (!w) return fout(404, 'onbekende wedstrijd');
 
   if (!body.scope) {
-    const bezet = await db.prepare(`SELECT count(*) AS n FROM officials_aanduidingen WHERE wedstrijd_id = ? AND status = 'toegewezen'`).bind(id).first('n');
-    if (bezet) return fout(409, 'geef eerst de aangeduide officials vrij');
+    const bezet = await db.prepare(`SELECT count(*) AS n, sum(mentor) AS mentor FROM ${OP_WEDSTRIJD} WHERE wedstrijd_id = ? AND status = 'toegewezen'`).bind(id).first();
+    if (bezet.n) return fout(409, bezet.mentor === bezet.n ? 'geef eerst de mentor vrij' : 'geef eerst de aangeduide officials vrij');
   }
   await db
     .prepare(`UPDATE officials_wedstrijd SET scope = ?, scope_reden = ?, scope_op = ?, scope_uit = ? WHERE wedstrijd_id = ?`)

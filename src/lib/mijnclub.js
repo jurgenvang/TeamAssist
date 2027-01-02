@@ -2,7 +2,7 @@
 // netwerk, zodat ze apart te testen zijn (test/mijnclub.test.mjs).
 //
 // Beslist met Jurgen, 20 november 2026:
-//  - het venster is het vorige weekend en de komende vier (tot 0.104.0 enkel het komende);
+//  - het venster: zie mijnclubVenster, gewijzigd in 0.104.0 en 0.113.0;
 //  - wie nog niets koos, ziet zijn eigen ploegen, en alle ploegen als hij aan
 //    geen enkele hangt;
 //  - 'op de hoogte houden' meldt een gewijzigde datum, uur of zaal, en een
@@ -11,25 +11,21 @@
 import { plusDagen } from './klok.js';
 
 /**
- * Het venster van Mijn club: van de zaterdag van het vorige weekend tot de
- * zondag van het vierde komende (S112). Tijdens een weekend is dat weekend het komende, en
- * staat het weekend ervoor er nog in — zo staan de uitslagen van gisteren er
- * altijd bij.
+ * Het venster van Mijn club: een week, van maandagmiddag tot maandagmiddag (S132, gevraagd door
+ * Jurgen). `van` en `tot` zijn allebei een maandag; 12:00 op `van` hoort erbij, 12:00 op `tot`
+ * niet meer. Zo staat tot maandagmiddag het voorbije weekend er nog, en daarna het volgende.
  *
- * vrijdag 20/11/2026  → za 14/11 – zo 13/12
- * zaterdag 21/11/2026 → za 14/11 – zo 13/12
- * maandag 23/11/2026  → za 21/11 – zo 20/12
+ * vrijdag 20/11/2026            → ma 16/11 – ma 23/11
+ * maandag 23/11/2026, 11:59 uur → ma 16/11 – ma 23/11
+ * maandag 23/11/2026, 12:00 uur → ma 23/11 – ma 30/11
  */
-export const WEKEN_VOORUIT = 4;
+export const WISSELUUR = '12:00';
 
-export function mijnclubVenster(vandaag) {
-  const dag = new Date(`${vandaag}T00:00:00Z`).getUTCDay(); // 0 = zondag
-  const weekdag = dag === 0 ? 7 : dag; // 1 = maandag … 7 = zondag
-  // De zondag van het komende weekend: deze week, of vandaag als het zondag is.
-  const zondag = plusDagen(vandaag, 7 - weekdag);
-  // De zaterdag daarvoor is die van het komende weekend; een week vroeger die
-  // van het vorige.
-  return { van: plusDagen(zondag, -8), tot: plusDagen(zondag, 7 * (WEKEN_VOORUIT - 1)) };
+export function mijnclubVenster(datum, uur) {
+  const dag = new Date(`${datum}T00:00:00Z`).getUTCDay(); // 0 = zondag, 1 = maandag
+  const terug = dag === 1 && uur < WISSELUUR ? 7 : (dag + 6) % 7;
+  const van = plusDagen(datum, -terug);
+  return { van, tot: plusDagen(van, 7) };
 }
 
 /**

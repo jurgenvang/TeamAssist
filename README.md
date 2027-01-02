@@ -707,16 +707,17 @@ staat nooit in de databank van de andere. Voorbeeld hieronder: `gent`, op `gent.
 werk, en daarna het invullen door de club zelf.
 
 ### Wat je vooraf nodig hebt
-- **Een code** voor de club: één woord, kleine letters en cijfers, zoals `gent`. Ze wordt het subdomein en staat in het mailadres voor de
-  woensdaglijst. Kies goed: ze later wijzigen betekent voor iedereen opnieuw aanmelden.
+- **Een code** voor de club: één woord, kleine letters en cijfers, zoals `gent`. Ze wordt het eerste deel van het adres, de naam van de databank,
+  en staat in het mailadres voor de woensdaglijst. Kies goed: ze later wijzigen betekent voor iedereen opnieuw aanmelden.
 - **Het nummer bij de bond**: `BVBL` en vier cijfers. Het staat in het adres van de club op `vblweb.wisseq.eu`.
 - **De eerste beheerder**: voornaam, achternaam en e-mailadres.
 - **Een afspraak over de gegevens**. De club beslist over de gegevens van haar leden, wie de app beheert verwerkt ze voor haar: dat vraagt een
   verwerkersovereenkomst.
 
 ### Stap 1. Een databank maken
-Cloudflare → *Storage & Databases* → *D1* → *Create* → naam `teamassist-gent`. Kies bij *Data location* → *Specify jurisdiction* →
-*European Union*: dat kan later niet meer. Neem de *Database ID* over.
+Cloudflare → *Storage & Databases* → *D1* → *Create* → naam `gent`: altijd het eerste deel van het adres, wat voor `.clubassist.org` staat. Kies bij *Data location* → *Specify jurisdiction* →
+*European Union*: dat kan later niet meer. Neem de *Database ID* over. Zo zie je aan de naam meteen bij welk adres een databank hoort. De eerste databank
+heet `teamassist`, zoals `teamassist.clubassist.org`, en blijft zo: een naam wijzigen kan niet in D1.
 
 ### Stap 2. De tabellen en de eerste beheerder
 1. Maak het SQL-bestand, op een computer met Node en deze repo:
@@ -734,7 +735,7 @@ Alles in één keer naar `main`:
    ```
    [[d1_databases]]
    binding = "DB_GENT"
-   database_name = "teamassist-gent"
+   database_name = "gent"
    database_id = "de Database ID uit stap 1"
    ```
 2. `wrangler.toml`: een eigen uurwerk bij `crons`, telkens een minuut later: `crons = ["0 * * * *", "1 * * * *"]`.

@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.112.0">
+<meta name="versie" content="0.113.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- Tegelijk met de modules, en niet pas erna (S125, 0.109.0; metVooraf in js/api.js). Wie niet aangemeld is, krijgt hier een 401. -->
 <link rel="preload" as="fetch" crossorigin href="/api/config">
@@ -300,6 +300,7 @@
     <!-- Beschikbaarheden: het scherm van een official (0.38.0) -->
     <section id="tab-aanduidingen" hidden>
       <div id="aanduidingennamens"></div>
+      <div id="aanduidingenrol"></div>
       <div id="aanduidingenlijst"></div>
     </section>
 
@@ -518,7 +519,7 @@
       <button type="button" class="stil" id="cijfersdruk" hidden>Afdrukken</button>
     </section>
 
-    <!-- Mijn club (T7): de wedstrijden van de gevolgde ploegen, van het vorige weekend tot vier weken verder -->
+    <!-- Mijn club (T7): de wedstrijden van de gevolgde ploegen, van maandagmiddag tot maandagmiddag (S132) -->
     <section id="tab-mijnclub" hidden>
       <div class="sectie-kop"><h3>Mijn club</h3>
         <button type="button" class="stil" id="mijnclubkies" aria-expanded="false">Ploegen kiezen</button></div>
@@ -937,10 +938,37 @@
       </div>
     </section>
 
-    <!-- Rollen (0.76.0); gevuld door rollen.js -->
+    <!-- Medewerkers met extra rechten (0.76.0, vernieuwd in 0.113.0); gevuld door rollen.js -->
     <section id="tab-rollen" translate="no" hidden>
-      <h2>Rollen</h2>
-      <p class="klein">Wie welke rol heeft dit seizoen, en wat die rol mag. Tik op iemand om een rol te geven of weg te nemen.</p>
+      <h2>Medewerkers met extra rechten</h2>
+      <p class="klein">Wie meer mag dan een gewoon lid. Elke rol geeft extra rechten: tik op een rol om te zien welke en wie ze heeft, en op een naam voor de fiche.</p>
+      <ul class="klein rollegende">
+        <li><span class="herkomst" data-bron="vbl">via de bond</span> komt vanzelf van Basketbal Vlaanderen. Wijzigen kan enkel daar.</li>
+        <li><span class="herkomst" data-bron="club">zelf gegeven</span> gaf een beheerder van de club. Weghalen kan met het kruisje.</li>
+      </ul>
+      <details class="toevoegen" id="rolgeven">
+        <summary>Een rol geven</summary>
+        <form id="rolgeefform">
+          <div class="rolgeefwie">
+            <p id="rolgeefgekozen" hidden></p>
+            <input type="search" id="rolgeefzoek" placeholder="Zoek op naam" aria-label="Aan wie" autocomplete="off">
+            <ul class="lijst-rijen" id="rolgeeftreffers"></ul>
+          </div>
+          <label class="veld"><span>Rol</span><select id="rolgeefrol"></select></label>
+          <label class="veld" id="rolgeefploegvak"><span>Ploeg</span><select id="rolgeefploeg"></select></label>
+          <p class="klein" id="rolgeefuitleg"></p>
+          <button type="submit" id="rolgeefknop" disabled>Geven</button>
+        </form>
+      </details>
+      <div id="rollenmelding" class="melding" role="status" hidden></div>
+      <div class="rolfilter">
+        <input type="search" id="rolzoek" placeholder="Filter op naam" aria-label="Filter op naam" autocomplete="off">
+        <select id="rolbron" aria-label="Waar komt de rol vandaan?">
+          <option value="">Alle rollen</option>
+          <option value="club">Enkel zelf gegeven</option>
+          <option value="vbl">Enkel via de bond</option>
+        </select>
+      </div>
       <div id="rollenoverzicht"></div>
     </section>
 
@@ -1957,6 +1985,7 @@
               <option value="PLOEGV">Ploegverantwoordelijke</option>
               <option value="YO">Youth Official</option>
               <option value="YOPLUS">Youth Official Plus</option>
+              <option value="MENTOR">Youth Official Mentor</option>
               <option value="YOADM">Youth Official Admin</option>
               <option value="FINADM">Financieel Admin</option>
               <option value="ITADM">IT Admin</option>

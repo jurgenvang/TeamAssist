@@ -12,6 +12,8 @@ import { magBijActiviteit } from '../../lib/rechten.js';
 import { brusselDatum, dagTekst, plusDagen } from '../../lib/klok.js';
 import { GAAT_NIET_DOOR } from '../../lib/aanwezigheidregels.js';
 import { haalAanwezigWeg, zetAanwezig } from '../../lib/taakaanwezig.js';
+import { AANSLUITEN_STANDAARD, ACHTTIEN_HEM, ACHTTIEN_JIJ, NIET_VOOR_HEM, NIET_VOOR_JOU, taakRegel } from '../../lib/taakregels.js';
+import { instellingLezen } from './instellingen.js';
 
 export const TAAKNAMEN = {
   // Namen volgens Jurgen (S7, 0.81.0); de codes in de databank bleven.
@@ -26,6 +28,10 @@ export const TERUG_TOT_DAGEN = 2;
 
 const wanneer = (t) => `de wedstrijd van ${dagTekst(t.datum)} om ${t.begin}${t.tegenstander ? ` tegen ${t.tegenstander}` : ''}`;
 
+/** De weigering (S130). Zonder lidnummer hoort er een verwijzing bij: hoe sluit je aan? */
+const weiger = async (db, niet, teksten) =>
+  fout(409, teksten[niet], niet === 'lidnummer' ? { reden: niet, aansluiten: (await instellingLezen(db, 'aansluiten_adres', '')) || AANSLUITEN_STANDAARD } : { reden: niet });
+
 const NIET_DOOR = GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ');
 const PROBLEEM = 'probleem gemeld bij wedstrijdtaak';
 const PROBLEMEN_PER_DAG = 5;
@@ -37,14 +43,14 @@ export async function wedstrijdtakenTonen(ctx) {
   const wedstrijdId = url.searchParams.get('wedstrijd_id');
   if (!wedstrijdId) return fout(400, 'wedstrijd_id ontbreekt');
 
-  const wed = await db.prepare(`SELECT id, team_guid, seizoen FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
+  const wed = await db.prepare(`SELECT id, team_guid, seizoen, datum FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
   if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
   const taken = await db
     .prepare(
       `SELECT t.id, t.taak, t.persoon_id, t.probleem_gemeld, t.probleem_reden,
-              p.voornaam, p.achternaam
+              p.voornaam, p.achternaam, p.lid_nr, p.lid_club, p.geboortedatum
          FROM wedstrijdtaken t
          LEFT JOIN personen p ON p.id = t.persoon_id
         WHERE t.wedstrijd_id = ?
@@ -63,6 +69,8 @@ export async function wedstrijdtakenTonen(ctx) {
       persoon_naam: t.persoon_id ? `${t.voornaam} ${t.achternaam}`.trim() : null,
       probleem_gemeld: Boolean(t.probleem_gemeld),
       probleem_reden: t.probleem_reden,
+      // Wie de taak al had voor de regel er was, blijft staan; de coach ziet wel wat er scheelt.
+      let_op: t.persoon_id ? NIET_VOOR_HEM[taakRegel(t, t.taak, wed.datum).niet] ?? null : null,
     })),
   });
 }
@@ -70,7 +78,8 @@ export async function wedstrijdtakenTonen(ctx) {
 /**
  * Wijst een persoon toe aan een taakslot. Om het even welk actief clublid
  * komt in aanmerking — geen beperking tot ouders van spelers in dat team
- * (bevestigd bij het uitklaren van dit punt). Wel hoogstens één taak per persoon
+ * (bevestigd bij het uitklaren van dit punt). Wel wie ze volgens de regels van de
+ * bond mag doen (S130, taakregels.js), en hoogstens één taak per persoon
  * bij dezelfde wedstrijd (Jurgen, 0.98.6), en wie een taak doet, is er.
  */
 export async function wedstrijdtaakToewijzen(ctx) {
@@ -92,11 +101,15 @@ export async function wedstrijdtaakToewijzen(ctx) {
   if (!taak) return fout(404, 'die wedstrijdtaak bestaat niet');
   if (!magBijActiviteit(ctx, 'team.selectie.beheren', taak)) return fout(403, 'geen recht op deze ploeg');
 
+  let letOp = null;
   if (persoon_id !== null) {
-    const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon FROM personen WHERE id = ?`).bind(persoon_id).first();
+    const persoonRij = await db.prepare(`SELECT id, actief, is_testpersoon, lid_nr, lid_club, geboortedatum FROM personen WHERE id = ?`).bind(persoon_id).first();
     if (!persoonRij) return fout(404, 'die persoon bestaat niet');
     if (persoonRij.is_testpersoon) return fout(400, 'de testpersoon kan geen taak krijgen: die komt in de echte lijsten');
     if (!persoonRij.actief) return fout(400, 'die persoon is niet actief');
+    const regel = taakRegel(persoonRij, taak.taak, taak.datum);
+    if (regel.niet) return weiger(db, regel.niet, NIET_VOOR_HEM);
+    if (regel.zonderDatum) letOp = ACHTTIEN_HEM;
   }
 
   // Dezelfde persoon opnieuw bewaren wist enkel een gemeld probleem; zijn tijdstip blijft.
@@ -137,11 +150,12 @@ export async function wedstrijdtaakToewijzen(ctx) {
   if (persoon_id !== null && persoon_id !== taak.was) {
     await verwittig(ctx, {
       persoon_id, onderwerp: `Taak toegewezen — ${taaknaam}`, soort: 'taak', activiteit: `wedstrijd:${taak.wedstrijd_id}`,
-      inhoud: `Je bent aangeduid voor ${taaknaam} bij ${wanneer(taak)}.`,
+      inhoud: `Je bent aangeduid voor ${taaknaam} bij ${wanneer(taak)}.` +
+        (letOp ? '\n\nEen ploegafgevaardigde moet minstens 18 jaar zijn. Ben je dat nog niet, laat het dan weten aan de begeleiding.' : ''),
     });
   }
 
-  return json({ id: taak.id, taak: taak.taak, persoon_id });
+  return json({ id: taak.id, taak: taak.taak, persoon_id, let_op: letOp });
 }
 
 /**
@@ -153,7 +167,8 @@ export async function wedstrijdtaakToewijzen(ctx) {
  * net wel nodig — T1 klaarde uit dat om het even welk actief clublid in
  * aanmerking komt — maar dan zonder de gevoelige velden die personenZoeken
  * wél meegeeft (e-mail, geboortedatum, lidnummer, rel_guid). Enkel wat een
- * keuzelijst nodig heeft.
+ * keuzelijst nodig heeft, en waarom iemand een taak niet kan doen (S130): `niet.tafel`
+ * en `niet.ploegafgevaardigde`.
  *
  * `ouder`: van een speler van deze ploeg; die staan bovenaan, wie het minst deed eerst.
  * `keer`: bij hoeveel andere wedstrijden iemand dit seizoen al een taak had (S79, 0.97.0).
@@ -164,7 +179,7 @@ export async function taakKandidaten(ctx) {
   const wedstrijdId = new URL(request.url).searchParams.get('wedstrijd_id');
   if (!wedstrijdId) return fout(400, 'wedstrijd_id ontbreekt');
 
-  const wed = await db.prepare(`SELECT team_guid, seizoen FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
+  const wed = await db.prepare(`SELECT team_guid, seizoen, datum FROM wedstrijden WHERE id = ?`).bind(wedstrijdId).first();
   if (!wed) return fout(404, 'die wedstrijd bestaat niet');
   if (!magBijActiviteit(ctx, 'team.selectie.beheren', wed)) return fout(403, 'geen recht op deze ploeg');
 
@@ -176,7 +191,7 @@ export async function taakKandidaten(ctx) {
        , ouders AS (
          SELECT DISTINCT ok.ouder_id AS id FROM team_spelers ts JOIN personen k ON k.id = ts.persoon_id AND k.actief = 1 AND k.is_testpersoon = 0
            JOIN ouder_kind ok ON ok.kind_id = ts.persoon_id WHERE ts.team_guid = ?1 AND ts.seizoen = ?2)
-       SELECT p.id, p.voornaam, p.achternaam, p.id IN (SELECT id FROM ouders) AS ouder, coalesce(b.keer, 0) AS keer
+       SELECT p.id, p.voornaam, p.achternaam, p.lid_nr, p.lid_club, p.geboortedatum, p.id IN (SELECT id FROM ouders) AS ouder, coalesce(b.keer, 0) AS keer
          FROM personen p LEFT JOIN beurten b ON b.persoon_id = p.id
         WHERE p.actief = 1 AND p.is_testpersoon = 0
         ORDER BY ouder DESC, CASE WHEN p.id IN (SELECT id FROM ouders) THEN coalesce(b.keer, 0) ELSE 0 END, lower(p.achternaam), lower(p.voornaam)`
@@ -184,7 +199,13 @@ export async function taakKandidaten(ctx) {
     .bind(wed.team_guid, wed.seizoen, Number(wedstrijdId))
     .all();
 
-  return json({ kandidaten: (rijen.results ?? []).map((p) => ({ ...p, ouder: p.ouder === 1 })) });
+  const waarom = (p, taak) => taakRegel(p, taak, wed.datum).niet ?? undefined;
+  return json({
+    kandidaten: (rijen.results ?? []).map(({ lid_nr, lid_club, geboortedatum, ...p }) => {
+      const wie = { lid_nr, lid_club, geboortedatum };
+      return { ...p, ouder: p.ouder === 1, niet: { tafel: waarom(wie, 'klok'), ploegafgevaardigde: waarom(wie, 'ploegafgevaardigde') } };
+    }),
+  });
 }
 
 /**
@@ -274,6 +295,9 @@ export async function wedstrijdtaakOpnemen(ctx) {
   if (taak.datum < brusselDatum()) return fout(409, 'deze wedstrijd is voorbij');
   if (taak.bij_bond !== 1 || GAAT_NIET_DOOR.includes(taak.status)) return fout(409, 'deze wedstrijd gaat niet door');
 
+  const regel = taakRegel(persoon, taak.taak, taak.datum);
+  if (regel.niet) return weiger(db, regel.niet, NIET_VOOR_JOU);
+
   // Beide voorwaarden in de opdracht zelf: twee ouders tikken soms op hetzelfde moment.
   const uit = await db
     .prepare(
@@ -294,7 +318,7 @@ export async function wedstrijdtaakOpnemen(ctx) {
     soort: 'beheer', wie: persoon.id, wat: 'wedstrijdtaak zelf opgenomen',
     details: `${TAAKNAMEN[taak.taak] ?? taak.taak} (wedstrijd ${taak.wedstrijd_id})`,
   });
-  return json({ id: taak.id, taak: taak.taak });
+  return json({ id: taak.id, taak: taak.taak, let_op: regel.zonderDatum ? ACHTTIEN_JIJ : null });
 }
 
 /** Kan iemand deze taak nog zelf teruggeven? Enkel wat hij zelf opnam, en niet op het laatste moment. */

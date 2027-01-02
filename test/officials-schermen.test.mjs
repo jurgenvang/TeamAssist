@@ -55,7 +55,7 @@ test('elke oproep van het official-scherm geeft namens mee', () => {
     assert.ok(start > 0, pad);
     assert.match(scherm.slice(start, start + 200), /namens: staat\.namens/, pad);
   }
-  assert.match(scherm, /metNamens\('\/api\/officials\/wedstrijden'\)/);
+  assert.match(scherm, /metNamens\(staat\.rol === 'mentor' \? '\/api\/officials\/mentor' : '\/api\/officials\/wedstrijden'\)/);
   assert.match(vergoeding, /\/api\/officials\/vergoeding\$\{namens \?/);
   assert.match(voorkeuren, /namens,\s*herinner_avond/);
   assert.match(voorkeuren, /'\/api\/officials\/agenda',\s*\(\) => \(\{ namens \}\)/);
@@ -83,7 +83,7 @@ test('een nieuwe agendalink vraagt bevestiging, want de oude stopt te werken', (
 });
 
 test('Aanduidingen, Mijn vergoeding en de voorkeuren hangen aan official of ouder van een official', () => {
-  assert.match(app, /metOfficials = isOfficial \|\| kinderen\.length > 0/);
+  assert.match(app, /metOfficials = isOfficial \|\| isMentor \|\| kinderen\.length > 0/);
   assert.match(app, /el\('naammenu-vergoeding'\)\.hidden = !metOfficials/);
   assert.match(app, /\{ ouderVanOfficial: kinderen\.length > 0, modulesUit: gegevens\.modules_uit \?\? \[\], verborgen: gegevens\.verborgen_tabs \?\? \[\] \}/);
   for (const id of ['tab-aanduidingen', 'vergoedingscherm', 'officialsvoorkeuren', 'naammenu-vergoeding']) {
@@ -123,7 +123,7 @@ test('/api/mij: de kinderen die official zijn, niet de andere', async () => {
   const db = zetKlaar();
   const c = await ctx(db, 'ouder');
   const r = await json(await mij({ ...c, persoon: { id: 'ouder', voornaam: 'Olga', achternaam: 'Kind' } }));
-  assert.deepEqual(r.officials_kinderen, [{ id: 'kind', naam: 'Kim Kind' }]);
+  assert.deepEqual(r.officials_kinderen, [{ id: 'kind', naam: 'Kim Kind', fluit: true, mentor: false }]);
   const a = await json(await mij({ ...(await ctx(db, 'ann')), persoon: { id: 'ann', voornaam: 'Ann', achternaam: 'Aerts' } }));
   assert.deepEqual(a.officials_kinderen, []);
 });

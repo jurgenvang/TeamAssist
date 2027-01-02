@@ -38,6 +38,7 @@ function zetKlaar() {
       ('p-coach', 'Co', 'Ach', 'coach@example.org'),
       ('p-inactief', 'Niet', 'Meer', 'weg@example.org');
     UPDATE personen SET actief = 0 WHERE id = 'p-inactief';
+    UPDATE personen SET lid_nr = '90000' || rowid, geboortedatum = '1985-01-01'; -- S130: aangesloten en volwassen
     INSERT INTO rollen (persoon_id, rol, team_guid, seizoen) VALUES ('p-coach', 'COACH', '${T1}', '2026-27');
     INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander)
          VALUES ('W1', '${T1}', '2026-27', '2026-09-12', '10:30', 1, 'Gastploeg');
@@ -295,7 +296,7 @@ test('de kandidatenlijst geeft geen gevoelige velden mee', async () => {
   const res = await taakKandidaten({ db, rechten: coachRechten, seizoen, request: verzoek('/x?wedstrijd_id=1') });
   const body = await res.json();
   const velden = Object.keys(body.kandidaten[0]).sort();
-  assert.deepEqual(velden, ['achternaam', 'id', 'keer', 'ouder', 'voornaam'], 'geen e-mail, geboortedatum, lidnummer of rel_guid');
+  assert.deepEqual(velden, ['achternaam', 'id', 'keer', 'niet', 'ouder', 'voornaam'], 'geen e-mail, geboortedatum, lidnummer of rel_guid');
 });
 
 test('een coach van een ander team krijgt de kandidatenlijst niet', async () => {
@@ -320,6 +321,7 @@ function gezinnen() {
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';
     UPDATE wedstrijden SET datum = '${over(10)}' WHERE id = 1;
     INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('kind', 'Kim', 'Peeters', NULL), ('kind2', 'Kas', 'Peeters', NULL), ('p-ouder2', 'Omar', 'Tweede', 'omar@example.org'), ('p-vreemd', 'Vera', 'Vreemd', 'vera@example.org'), ('kind3', 'K', 'Vreemd', NULL);
+    UPDATE personen SET lid_nr = '90000' || rowid, geboortedatum = '1985-01-01' WHERE id LIKE 'p-ouder%';
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('p-ouder', 'kind'), ('p-ouder', 'kind2'), ('p-ouder2', 'kind'), ('p-vreemd', 'kind3');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('kind', '${T1}', '2026-27'), ('kind2', '${T1}', '2026-27'), ('kind3', '${T2}', '2026-27');
   `);

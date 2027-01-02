@@ -10,7 +10,7 @@ export const DOELGROEPEN = ['ploegen', 'iedereen', 'begeleiding', 'officials'];
 export function hoortBij(p, a) {
   return `(${a}.doelgroep = 'iedereen'
     OR (${a}.doelgroep = 'begeleiding' AND EXISTS (SELECT 1 FROM rollen r WHERE r.persoon_id = ${p} AND r.seizoen = ${a}.seizoen AND r.rol IN ('COACH', 'COORD', 'PLOEGV')))
-    OR (${a}.doelgroep = 'officials' AND EXISTS (SELECT 1 FROM rollen r WHERE r.persoon_id = ${p} AND r.rol IN ('YO', 'YOPLUS')))
+    OR (${a}.doelgroep = 'officials' AND EXISTS (SELECT 1 FROM rollen r WHERE r.persoon_id = ${p} AND r.rol IN ('YO', 'YOPLUS', 'MENTOR')))
     OR (${a}.doelgroep = 'ploegen' AND (
           EXISTS (SELECT 1 FROM activiteit_ploegen ap JOIN team_spelers ts ON ts.team_guid = ap.team_guid AND ts.seizoen = ${a}.seizoen
                    WHERE ap.activiteit_id = ${a}.id AND ts.persoon_id = ${p})

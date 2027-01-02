@@ -1,5 +1,6 @@
-// Mijn club (T7): de wedstrijden van de gevolgde ploegen, van het vorige
-// weekend tot vier weken verder, als de gedeelde kaart (kaart.js) per dag.
+// Mijn club (T7): de wedstrijden van de gevolgde ploegen, van maandagmiddag tot
+// maandagmiddag (S132), als de gedeelde kaart (kaart.js) per dag. Bovenaan en
+// onderaan een knop naar de vorige en de volgende.
 //
 // Welke ploegen je ziet en welke je 'op de hoogte houdt', kies je op twee
 // plaatsen met dezelfde vinkjes (beslist met Jurgen, 20 november 2026): de
@@ -17,27 +18,22 @@ export function toestandMijnClub(w) {
   return null;
 }
 
-function tekenWedstrijden(gegevens) {
-  const doel = el('mijnclublijst');
+/** Wat er onder *Wedstrijden* staat. */
+export function wedstrijdenHtml(gegevens) {
   const getoond = gegevens.ploegen.filter((p) => p.tonen).length;
   // Wie niets koos, ziet zijn eigen ploegen — of alle, als hij aan geen
   // enkele hangt: dan klopt 'je eigen ploegen' niet.
   const heeftEigen = gegevens.ploegen.some((p) => p.eigen);
   const uitleg = gegevens.gekozen ? '' : heeftEigen ? ' (je eigen ploegen)' : ' (je hangt aan geen ploeg: je ziet ze allemaal)';
-  const kop = `<p class="klein">${veilig(dagTitel(gegevens.van))} tot ${veilig(dagTitel(gegevens.tot))} — ${getoond} van ${gegevens.ploegen.length} ploegen${uitleg}.</p>`;
+  const kop = `<p class="klein">${veilig(dagTitel(gegevens.van))} 12 uur tot ${veilig(dagTitel(gegevens.tot))} 12 uur — ${getoond} van ${gegevens.ploegen.length} ploegen${uitleg}.</p>`;
   if (!gegevens.ploegen.length) {
-    doel.innerHTML = '<p class="melding">De club volgt nog geen enkele ploeg in TeamAssist.</p>';
-    return;
+    return '<p class="melding">De club volgt nog geen enkele ploeg in TeamAssist.</p>';
   }
   if (!getoond) {
-    doel.innerHTML = `${kop}<p class="melding">Je toont geen enkele ploeg. Kies ploegen met de knop hierboven.</p>`;
-    return;
+    return `${kop}<p class="melding">Je toont geen enkele ploeg. Kies ploegen met de knop hierboven.</p>`;
   }
-  if (!gegevens.wedstrijden.length) {
-    doel.innerHTML = `${kop}<p class="melding">Geen wedstrijden van je ploegen in deze periode.</p>`;
-    return;
-  }
-  doel.innerHTML = kop + gegroepeerd(gegevens.wedstrijden, (w) => kaart({
+  const knop = (welke, tekst) => (gegevens[welke] ? `<p class="meerweken"><button type="button" class="stil" data-${welke}="${veilig(gegevens[welke])}">${tekst}</button></p>` : '');
+  const lijst = !gegevens.wedstrijden.length ? '<p class="melding">Geen wedstrijden van je ploegen in deze periode.</p>' : gegroepeerd(gegevens.wedstrijden, (w) => kaart({
     soort: 'wedstrijd',
     datum: w.datum,
     uur: w.uur,
@@ -51,33 +47,37 @@ function tekenWedstrijden(gegevens) {
     toestand: toestandMijnClub(w),
     inhoud: statusRegel(w),
   }));
+  return `${kop}${knop('eerder', 'Vorige wedstrijden')}${lijst}${knop('later', 'Volgende wedstrijden')}`;
 }
 
 let weergave = 'wedstrijden';
 
 const saldo = (n) => (n > 0 ? `+${n}` : String(n));
 
-/** De rangschikking van één reeks, met de eigen ploeg in het vet. */
-export function standHtml(ploeg, stand, open) {
-  const wij = stand.rijen.find((x) => x.guid === ploeg.guid);
+/** De rangschikking van één reeks, met de ploegen van de club in het vet. */
+export function standHtml(stand) {
+  const wij = new Set(stand.ploegen.map((p) => p.guid));
   const gelijk = stand.rijen.some((x) => x.gelijk);
-  const deelnemers = stand.rijen.length;
   const begonnen = stand.rijen.some((x) => x.rang);
-  return `<details class="stand"${open ? ' open' : ''}>
-    <summary>${veilig(ploeg.naam)}${wij?.rang ? `: ${wij.rang}e van ${deelnemers}` : begonnen ? '' : ': nog niet begonnen'} <span class="klein">${veilig(stand.naam ?? '')}</span></summary>
+  const plaats = (p) => {
+    const rang = stand.rijen.find((x) => x.guid === p.guid)?.rang;
+    return `<span>${veilig(p.naam)}${rang ? `: ${rang}e van ${stand.rijen.length}` : begonnen ? '' : ': nog niet begonnen'}</span>`;
+  };
+  return `<article class="reeks">
+    <h5>${stand.ploegen.map(plaats).join(' ')} <span class="klein">${veilig(stand.naam ?? '')}</span></h5>
     <div class="breed"><table class="standtabel">
       <thead><tr><th scope="col">#</th><th scope="col">Ploeg</th><th scope="col"><abbr title="gespeeld">G</abbr></th><th scope="col"><abbr title="gewonnen">W</abbr></th>${gelijk ? '<th scope="col"><abbr title="gelijk">=</abbr></th>' : ''}<th scope="col"><abbr title="verloren">V</abbr></th><th scope="col"><abbr title="verschil tussen gemaakte en gekregen punten">+/−</abbr></th><th scope="col"><abbr title="punten in de rangschikking">Ptn</abbr></th></tr></thead>
-      <tbody>${stand.rijen.map((x) => `<tr${x.guid === ploeg.guid ? ' class="wij"' : ''}><td>${x.rang ?? '-'}</td><td>${veilig(x.naam)}</td><td>${x.gespeeld}</td><td>${x.gewonnen}</td>${gelijk ? `<td>${x.gelijk}</td>` : ''}<td>${x.verloren}</td><td>${saldo(x.voor - x.tegen)}</td><td>${x.punten}</td></tr>`).join('')}</tbody>
+      <tbody>${stand.rijen.map((x) => `<tr${wij.has(x.guid) ? ' class="wij"' : ''}><td>${x.rang ?? '-'}</td><td>${veilig(x.naam)}</td><td>${x.gespeeld}</td><td>${x.gewonnen}</td>${gelijk ? `<td>${x.gelijk}</td>` : ''}<td>${x.verloren}</td><td>${saldo(x.voor - x.tegen)}</td><td>${x.punten}</td></tr>`).join('')}</tbody>
     </table></div>
     <p class="klein">Opgehaald bij Basketbal Vlaanderen: ${veilig(momentTekst(stand.opgehaald))}.</p>
-  </details>`;
+  </article>`;
 }
 
-export function standenHtml({ ploegen, getoond }) {
+/** Alles meteen open, de huidige en daaronder de voorbije (S132, gevraagd door Jurgen). */
+export function standenHtml({ huidig, voorbij, getoond }) {
   if (!getoond) return '<p class="melding">Je toont geen enkele ploeg. Kies ploegen met de knop hierboven.</p>';
-  if (!ploegen.length) return '<p class="melding">Er is nog geen rangschikking voor je ploegen. Bij de U8, U10 en U12 houdt Basketbal Vlaanderen er geen bij.</p>';
-  // Eén ploeg met twee rondes: allebei open, zoals bij de bond.
-  return ploegen.flatMap((p) => p.standen.map((s) => standHtml(p, s, ploegen.length === 1))).join('');
+  if (!huidig.length && !voorbij.length) return '<p class="melding">Er is nog geen rangschikking voor je ploegen. Bij de U8, U10 en U12 houdt Basketbal Vlaanderen er geen bij.</p>';
+  return `${huidig.length ? `<h4>Huidige rangschikking</h4>${huidig.map(standHtml).join('')}` : ''}${voorbij.length ? `<h4>Voorbije rangschikkingen</h4>${voorbij.map(standHtml).join('')}` : ''}`;
 }
 
 async function laadStanden() {
@@ -85,14 +85,20 @@ async function laadStanden() {
   el('mijnclublijst').innerHTML = uit.status === 200 ? standenHtml(uit.body) : `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
 }
 
-export async function laadMijnClub() {
+/** Zonder venster: de week van nu. Zo staat er na een week niet nog altijd de vorige. */
+export async function laadMijnClub(venster = null) {
   if (weergave === 'standen') return laadStanden();
-  const uit = await api('/api/mijnclub');
+  const uit = await api(`/api/mijnclub${venster ? `?van=${venster.van}&tot=${venster.tot}` : ''}`);
   if (uit.status !== 200) {
     el('mijnclublijst').innerHTML = `<p class="melding fout">${veilig(uit.body?.fout)}</p>`;
     return;
   }
-  tekenWedstrijden(uit.body);
+  const doel = el('mijnclublijst');
+  doel.innerHTML = wedstrijdenHtml(uit.body);
+  const { van, tot, eerder, later } = uit.body;
+  // Wat er al stond, blijft staan: de andere weken komen erbij.
+  doel.querySelector('[data-eerder]')?.addEventListener('click', () => laadMijnClub({ van: eerder, tot }));
+  doel.querySelector('[data-later]')?.addEventListener('click', () => laadMijnClub({ van, tot: later }));
 }
 
 /**

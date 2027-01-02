@@ -221,6 +221,8 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`DELETE FROM officials_beschikbaarheid WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_aanduidingen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_problemen WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM officials_mentor_beschikbaarheid WHERE persoon_id = ?`).bind(id).run();
+    await db.prepare(`DELETE FROM officials_mentors WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_vbl_aanduidingen WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM officials_voorkeuren WHERE persoon_id = ?`).bind(id).run();
     await db.prepare(`DELETE FROM bond_accounts WHERE persoon_id = ?`).bind(id).run();
@@ -256,6 +258,7 @@ export async function verwijderInactievePersonenOp(db) {
     await db.prepare(`UPDATE blijfantwoorden SET door = NULL WHERE door = ?`).bind(id).run();
     await db.prepare(`UPDATE personen SET foto_door = NULL WHERE foto_door = ?`).bind(id).run();
     await db.prepare(`UPDATE officials_aanduidingen SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
+    await db.prepare(`UPDATE officials_mentors SET toegewezen_door = NULL WHERE toegewezen_door = ?`).bind(id).run();
 
     // Sinds 0.72.0: de langere afwezigheden, en zijn spoor in die van zijn kind.
     await db.prepare(`UPDATE aanwezigheden SET afwezigheid_id = NULL WHERE persoon_id = ?`).bind(id).run();

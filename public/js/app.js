@@ -143,8 +143,9 @@ function toonApp(gegevens) {
 
   const isOfficial = 'officials.opgeven' in rechten;
   const kinderen = gegevens.officials_kinderen ?? [];
-  metOfficials = isOfficial || kinderen.length > 0;
-  zetOfficialsPersonen(gegevens.persoon, isOfficial, kinderen);
+  const isMentor = 'officials.begeleiden' in rechten;
+  metOfficials = isOfficial || isMentor || kinderen.length > 0;
+  zetOfficialsPersonen(gegevens.persoon, { fluit: isOfficial, mentor: isMentor }, kinderen);
   const isCoach = rollen.includes('COACH') && !(gegevens.modules_uit ?? []).includes('coaches');
   el('naammenu-vergoeding').hidden = !metOfficials && !isCoach;
 

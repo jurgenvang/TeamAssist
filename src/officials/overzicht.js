@@ -16,6 +16,7 @@ import { aantalNodig, vblOfficials } from './regels.js';
 import { wedstrijdbladUrl } from './routes.js';
 import { weekendVenster, vensterLabel, beginVorigeMaand } from './venster.js';
 import { brusselDatum, plusDagen } from '../lib/klok.js';
+import { mentorsVanaf } from './mentor.js';
 
 const VOORWAARDE = `w.seizoen = ?1 AND w.bij_bond = 1 AND t.officials = 1 AND w.thuis = 1 AND w.datum BETWEEN ?2 AND ?3`;
 const BASIS = `FROM wedstrijden w
@@ -82,6 +83,27 @@ export async function clubOverzicht(ctx) {
     .bind(...params)
     .all();
 
+  // De mentors (S128): wie er een is, en wie dat kan. Apart van wie fluit: een mentor telt nergens mee.
+  const [mentors, m, alsRol] = await Promise.all([
+    mentorsVanaf(db, seizoen.code, van, tot),
+    db
+      .prepare(
+        `SELECT b.wedstrijd_id, b.status, p.id, p.voornaam, p.achternaam
+           FROM officials_mentor_beschikbaarheid b
+           JOIN personen p ON p.id = b.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0
+           JOIN rollen r ON r.persoon_id = p.id AND r.rol = 'MENTOR'
+           JOIN wedstrijden w ON w.id = b.wedstrijd_id
+           JOIN teams t ON t.guid = w.team_guid AND t.seizoen = w.seizoen
+          WHERE ${VOORWAARDE} AND b.status = 'ja'
+          ORDER BY p.achternaam, p.voornaam`
+      )
+      .bind(...params)
+      .all(),
+    db.prepare(`SELECT 1 AS ja FROM rollen r JOIN personen p ON p.id = r.persoon_id AND p.actief = 1 AND p.is_testpersoon = 0 WHERE r.rol = 'MENTOR' LIMIT 1`).first(),
+  ]);
+  const kanBegeleiden = new Map();
+  for (const x of m.results ?? []) kanBegeleiden.set(x.wedstrijd_id, [...(kanBegeleiden.get(x.wedstrijd_id) ?? []), { id: x.id, naam: naam(x) }]);
+
   const antwoorden = new Map();
   for (const x of b.results ?? []) {
     const plek = antwoorden.get(x.wedstrijd_id) ?? { ja: [], nee: [] };
@@ -128,6 +150,8 @@ export async function clubOverzicht(ctx) {
       beschikbaar: antwoord.ja,
       niet_beschikbaar: antwoord.nee,
       toegewezen,
+      mentor: mentors.has(x.id) ? { id: mentors.get(x.id).id, naam: mentors.get(x.id).naam } : null,
+      kan_begeleiden: kanBegeleiden.get(x.id) ?? [],
       in_scope: x.scope === 1,
       scope_reden: x.scope_reden,
       scope_uit: x.scope_uit === 1,
@@ -147,6 +171,8 @@ export async function clubOverzicht(ctx) {
     van,
     tot,
     met_voorbij: metVoorbij,
+    // Zonder iemand met de rol zou op elke kaart een lege regel Mentor staan.
+    met_mentors: Boolean(alsRol),
     venster: { ...venster, label: vensterLabel(venster) },
     aantal: lijst.length,
     in_venster: inVenster.length,

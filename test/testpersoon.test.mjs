@@ -43,6 +43,8 @@ const MAG_ZONDER = {
   'officials/facturatie.js': [4, AANGEDUID],
   'officials/forfait.js': [1, AANGEDUID],
   'officials/herinneringen.js': [2, AANGEDUID],
+  'officials/mentor-routes.js': [1, 'de mentor van deze wedstrijd, en die is nooit de testpersoon'],
+  'officials/mentor.js': [1, 'wie al aangeduid staat als mentor'],
   'officials/overzicht.js': [1, AANGEDUID],
   'officials/routes.js': [5, `${AANGEDUID}; en ${EEN}`],
   'officials/voorkeuren.js': [1, EEN],

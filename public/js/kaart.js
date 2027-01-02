@@ -22,6 +22,7 @@ export const SOORTEN = {
   wedstrijd: 'Wedstrijd',
   fluiten: 'Fluiten',
   bond: 'Fluiten voor de bond',
+  mentor: 'Mentor',
   taak: 'Taak',
   activiteit: 'Activiteit',
 };
@@ -46,7 +47,7 @@ function typeVan(k) {
  * @param {object} k
  * @param {string} k.datum        'jjjj-mm-dd'
  * @param {string} [k.uur]        'uu:mm'
- * @param {string} [k.soort]      training | wedstrijd | fluiten | bond | taak — enkel voor het label
+ * @param {string} [k.soort]      training | wedstrijd | fluiten | mentor | bond | taak — enkel voor het label
  * @param {boolean} [k.label]     het label van het type tonen (in een gemengde lijst)
  * @param {string} [k.ploeg]      de eigen ploeg, of de thuisploeg
  * @param {string} [k.tegenstander]

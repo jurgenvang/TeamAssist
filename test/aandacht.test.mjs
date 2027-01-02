@@ -126,16 +126,18 @@ test('het blad van een thuisdag: officials van de bond en van de club, lege lijn
   assert.deepEqual((await z.roep(thuisdag, 'baas')).body.dagen, [{ datum: dag(4), aantal: 1 }]);
   const blad = (await z.roep(thuisdag, 'baas', { vraag: `?datum=${dag(4)}` })).body;
   assert.deepEqual(blad.wedstrijden, [{
-    begin: '10:00', ploeg: 'U12', tegenstander: 'Lier', zaal: 'Hal', forfait: false, officials: ['Ref Bond'], officials_open: 1,
+    begin: '10:00', ploeg: 'U12', tegenstander: 'Lier', zaal: 'Hal', forfait: false, officials: ['Ref Bond'], officials_open: 1, mentor: null,
     taken: [{ taak: 'klok', naam: 'Ma M' }, { taak: 'tablet', naam: null }],
   }]);
-  z.s.exec(`INSERT INTO officials_aanduidingen (wedstrijd_id, persoon_id) VALUES (1, 'yo')`);
+  z.s.exec(`INSERT INTO officials_aanduidingen (wedstrijd_id, persoon_id) VALUES (1, 'yo'); INSERT INTO officials_mentors (wedstrijd_id, persoon_id) VALUES (1, 'mama')`);
   const yo = (await z.roep(thuisdag, 'yo', { vraag: `?datum=${dag(4)}` })).body;
   assert.deepEqual([yo.met_taken, yo.wedstrijden[0].taken, yo.wedstrijden[0].officials, yo.wedstrijden[0].officials_open], [false, [], ['Ref Bond', 'Y O'], 0]);
+  assert.equal(yo.wedstrijden[0].mentor, 'Ma M');
   for (const wie of ['coach', 'it', 'fin']) assert.equal((await z.roep(thuisdag, wie)).status, 403, wie);
   assert.equal((await z.roep(thuisdag, 'baas', { vraag: '?datum=morgen' })).status, 400);
-  const html = thuisdagHtml({ met_officials: true, met_taken: true, wedstrijden: [{ begin: '10:00', ploeg: '<b>', tegenstander: '<i>', zaal: 'Z', officials: ['<u>'], officials_open: 1, taken: [{ taak: 'klok', naam: '<s>' }] }] });
-  assert.ok(!/<i>|<u>|<s>/.test(html));
+  const html = thuisdagHtml({ met_officials: true, met_taken: true, wedstrijden: [{ begin: '10:00', ploeg: '<b>', tegenstander: '<i>', zaal: 'Z', officials: ['<u>'], officials_open: 1, mentor: '<em>', taken: [{ taak: 'klok', naam: '<s>' }] }] });
+  assert.ok(!/<i>|<u>|<s>|<em>/.test(html));
+  assert.match(html, /\.{5,}<br>Mentor: &lt;em&gt;/);
   assert.match(html, /&lt;u&gt;<br>\.{5,}/);
   assert.doesNotMatch(thuisdagHtml({ met_officials: false, met_taken: false, wedstrijden: [{ begin: '1', officials: [], officials_open: 0, taken: [] }] }), /Officials|Taken/);
 });

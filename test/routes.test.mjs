@@ -126,6 +126,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // De rechten van wie het gaat om, eventueel een kind: in de route zelf.
       '/api/officials/wedstrijden',
       '/api/officials/beschikbaarheid',
+    '/api/officials/mentor', // lezen
+    '/api/officials/mentor', // opgeven
       '/api/officials/probleem',
       '/api/officials/vergoeding',
       '/api/officials/agenda',

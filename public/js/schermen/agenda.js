@@ -316,7 +316,7 @@ export function item(it, gezin) {
   inhoud.push(...[...leden, ...(it.taken ?? []).filter((t) => !leden.some((l) => l.voor.id === t.voor.id))].map((l, i, alle) => samenloop(l, alle.length > 1)));
   if (it.bond) return bondKaart(it, { voor: gezin ? wieTekst(it.voor) : null, inhoud: inhoud.join('') });
   return kaart({
-    soort: it.soort,
+    soort: it.mentor ? 'mentor' : it.soort,
     label: true,
     datum: it.datum,
     uur: it.uur,
@@ -425,7 +425,7 @@ function termijn(it) {
 /** @param {boolean} [o.kort]  wie al antwoordde, op één regel  @param {boolean} [o.uitleg]  de termijn erbij */
 export function acties(it, { kort = false, uitleg = true } = {}) {
   if (it.soort === 'fluiten') {
-    return `<div class="vast"><span><span class="aangeduid-merk">Aangeduid</span></span>
+    return `<div class="vast"><span><span class="aangeduid-merk">${it.mentor ? 'Aangeduid als mentor' : 'Aangeduid'}</span></span>
       <span>Aanwezig op het terrein om ${veilig(it.opkomst ?? it.uur)}.</span>
       <span class="vast-knoppen"><button type="button" data-probleem="${veilig(it.sleutel)}">Probleem melden</button></span></div>`;
   }
@@ -536,7 +536,11 @@ async function taak(pad, id, gelukt) {
   const uit = await api(pad, 'POST', { wedstrijdtaak_id: id }).catch(() => ({ status: 0 }));
   // Ook na een weigering opnieuw ophalen: iemand anders was misschien net voor.
   await laadAgenda();
-  meldKort(uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
+  // Geen lidnummer (S130): zeggen hoe je aansluit, in een venster dat blijft staan.
+  if (uit.body?.aansluiten) {
+    await zeg(`Dat lukte niet: ${uit.body.fout}.\nBen je al aangesloten, ook bij een andere club? Vul dan je lidnummer in bij Mijn gegevens.`, { link: uit.body.aansluiten, linknaam: 'Hoe sluit ik aan?' });
+  } else if (uit.status === 200 && uit.body.let_op) await zeg(`${gelukt}\n${uit.body.let_op}`);
+  else meldKort(uit.status === 200 ? gelukt : `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, uit.status !== 200);
   // De kaart is hertekend: wie met het toetsenbord werkt, blijft bij dezelfde taak.
   el('agendalijst').querySelector(`[data-taak-neem="${id}"], [data-taak-terug="${id}"]`)?.focus({ preventScroll: true });
 }

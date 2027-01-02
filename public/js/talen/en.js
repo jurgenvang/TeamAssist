@@ -110,7 +110,7 @@ export const REGELS = `
 {} tegen {}|{} v {}
 {} thuis tegen {}: {}|{} at home v {}: {}
 {} tonen|Show {}
-{} tot {} — {} van {} ploegen{}.|{} to {} — {} of {} teams{}.
+{} 12 uur tot {} 12 uur — {} van {} ploegen{}.|{} noon to {} noon — {} of {} teams{}.
 {} tot {}|{} to {}
 {} trainingen botsen met een thuiswedstrijd|{} practices clash with a home game
 {} trainingen in {}|{} practices in {}
@@ -2341,4 +2341,49 @@ er zijn er meer met die naam en geboortedatum. Vul het lidnummer zelf in|there i
 de bond antwoordt nu niet. Probeer het later opnieuw, of vul het lidnummer zelf in|the federation is not responding right now. Try again later, or fill in the number yourself
 vul eerst de geboortedatum in: zonder kunnen we niet zeker zijn|fill in the date of birth first: without it we cannot be sure
 dat was de laatste poging voor vandaag. Vul het lidnummer zelf in|that was the last attempt for today. Fill in the number yourself
+Youth Official Mentor|Youth Official Mentor
+Begeleidt een youth official bij een wedstrijd. Zegt zelf waar hij kan komen; de Youth Official Admin duidt aan. Fluit hij ook, geef dan ook die rol.|Supports a youth official at a game. Says where they can come; the Youth Official Admin assigns. If they also officiate, give them that role too.
+Mentor|Mentor
+MENTOR|MENTOR
+Wat vul je in?|What are you filling in?
+Waar kan je een official begeleiden? De Youth Official Admin duidt daarna aan.|Where can you support an official? The Youth Official Admin then assigns.
+Deze wedstrijden begeleid je. Lukt het niet, meld dat dan.|You are the mentor at these games. If you can't make it, report it.
+Waar kan je komen?|Where can you come?
+Aangeduid als mentor|Assigned as mentor
+nog geen 18|not yet 18
+geen lidnummer|no member number
+lid van een andere club|member of another club
+Ben je al aangesloten, ook bij een andere club? Vul dan je lidnummer in bij Mijn gegevens.|Already a member, even at another club? Enter your member number under My details.
+Hoe sluit ik aan?|How do I join?
+Begeleiden als mentor|Mentoring
+Waar je een official kan begeleiden, en waar je dat doet.|Where you can mentor an official, and where you do.
+Mentors aanduiden.|Assigning mentors.
+Je bent aangeduid als mentor. Lukt dat niet meer, meld het in de app.|You are assigned as a mentor. If you can no longer do it, report it in the app.
+Je aanduiding als mentor telt dus opnieuw. Lukt dat niet, meld het in de app.|So your assignment as mentor counts again. If you can't make it, report it in the app.
+Je hoeft niet te komen als mentor.|You don't need to come as mentor.
+Als mentor: in het tabblad "Beschikbaarheden", bij Mentor, zeg je bij welke wedstrijden je een official kan begeleiden. Word je aangeduid, dan krijg je daar bericht van.|As a mentor: in the "Availability" tab, under Mentor, you say at which games you can mentor an official. If you are assigned, you get a message.
+Mentor: {}|Mentor: {}
+{} is mentor bij deze wedstrijd|{} is the mentor at this game
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Ben je dat nog niet, laat het dan weten aan de begeleiding.|A team delegate must be at least 18. If you are not, let the team staff know.
+als mentor, op het terrein om {}|as mentor, on the court at {}
+{} begeleid je een official:|{} you are mentoring an official:
+een ploegafgevaardigde moet minstens 18 jaar zijn|a team delegate must be at least 18
+voor deze taak moet je aangesloten zijn bij Basketbal Vlaanderen, en er staat bij jou geen lidnummer|for this task you must be a member of Basketbal Vlaanderen, and there is no member number for you in the app
+een ploegafgevaardigde moet aangesloten zijn bij onze club, en jij bent aangesloten bij een andere|a team delegate must be a member of our club, and you are a member of another one
+een ploegafgevaardigde moet minstens 18 jaar zijn, en deze persoon is dat nog niet|a team delegate must be at least 18, and this person is not
+deze persoon heeft geen lidnummer van Basketbal Vlaanderen en kan deze taak dus niet doen|this person has no Basketbal Vlaanderen member number, so they can't do this task
+een ploegafgevaardigde moet aangesloten zijn bij onze club, en deze persoon is aangesloten bij een andere|a team delegate must be a member of our club, and this person is a member of another one
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Je geboortedatum staat niet in de app: ben je nog geen 18, geef de taak dan terug.|A team delegate must be at least 18. Your date of birth is not in the app: if you are not yet 18, give the task back.
+Een ploegafgevaardigde moet minstens 18 jaar zijn. Van deze persoon staat geen geboortedatum in de app.|A team delegate must be at least 18. This person's date of birth is not in the app.
+geen Youth Official Mentor|not a Youth Official Mentor
+je bent mentor bij deze wedstrijd; meld een probleem als het niet lukt|you are the mentor at this game; report a problem if you can't make it
+Je begeleidt als mentor de youth officials bij:|As a mentor you support the youth officials at:
+Wie er fluit, zie je in de app bij deze wedstrijd. Lukt het niet, meld dat dan daar.|You can see in the app who is officiating this game. If you can't make it, report it there.
+Niet meer mentor: {} — {}|No longer mentor: {} — {}
+Je bent niet langer mentor bij {}.|You are no longer the mentor at {}.
+Medewerkers met extra rechten|Staff with extra rights
+Vorige wedstrijden|Previous games
+Volgende wedstrijden|Next games
+Huidige rangschikking|Current standings
+Voorbije rangschikkingen|Past standings
 `;

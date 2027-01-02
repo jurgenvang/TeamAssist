@@ -11,23 +11,23 @@ import { mijnclubVenster, toonPloegen, volgerRegels, bundelPerPersoon, netteUits
 import { netteUitslag as netteUitslagKaart } from '../public/js/kaart.js';
 import { mijnclubTonen, mijnclubKeuzeBewaren } from '../src/routes/mijnclub.js';
 import { wedstrijdenSync } from '../src/routes/admin/wedstrijden.js';
-import { brusselDatum, plusDagen } from '../src/lib/klok.js';
+import { brusselDatum, brusselUur, plusDagen } from '../src/lib/klok.js';
+import { wedstrijdenHtml } from '../public/js/schermen/mijnclub.js';
 
 const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const seizoen = { code: '2026-27', naam: '2026-2027' };
 
 // --- het venster -----------------------------------------------------------------
 
-test('het venster: van de zaterdag van het vorige weekend tot vier weken verder', () => {
+test('het venster: van maandagmiddag tot maandagmiddag (S132)', () => {
   // 20 november 2026 is een vrijdag.
-  assert.deepEqual(mijnclubVenster('2026-11-20'), { van: '2026-11-14', tot: '2026-12-13' });
-  // Tijdens het weekend telt dat weekend als het komende; het vorige staat er nog in.
-  assert.deepEqual(mijnclubVenster('2026-11-21'), { van: '2026-11-14', tot: '2026-12-13' });
-  assert.deepEqual(mijnclubVenster('2026-11-22'), { van: '2026-11-14', tot: '2026-12-13' });
-  // Vanaf maandag schuift het een week op.
-  assert.deepEqual(mijnclubVenster('2026-11-23'), { van: '2026-11-21', tot: '2026-12-20' });
+  const week = { van: '2026-11-16', tot: '2026-11-23' };
+  for (const [dag, uur] of [['2026-11-16', '12:00'], ['2026-11-17', '00:00'], ['2026-11-20', '18:00'], ['2026-11-22', '23:59'], ['2026-11-23', '11:59']]) {
+    assert.deepEqual(mijnclubVenster(dag, uur), week, `${dag} ${uur}`);
+  }
+  assert.deepEqual(mijnclubVenster('2026-11-23', '12:00'), { van: '2026-11-23', tot: '2026-11-30' });
   // Over de jaargrens.
-  assert.deepEqual(mijnclubVenster('2026-12-31'), { van: '2026-12-26', tot: '2027-01-24' });
+  assert.deepEqual(mijnclubVenster('2027-01-02', '10:00'), { van: '2026-12-28', tot: '2027-01-04' });
 });
 
 // --- welke ploegen ------------------------------------------------------------------
@@ -99,7 +99,7 @@ const dag = (n) => plusDagen(brusselDatum(), n);
 
 function zetKlaar() {
   const db = maakDb();
-  const { van, tot } = mijnclubVenster(brusselDatum());
+  const { van, tot } = mijnclubVenster(brusselDatum(), `${String(brusselUur()).padStart(2, '0')}:00`);
   db._sqlite.exec(`
     INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1);
     INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd) VALUES
@@ -109,11 +109,11 @@ function zetKlaar() {
     INSERT INTO ouder_kind (ouder_id, kind_id) VALUES ('ouder', 'kind');
     INSERT INTO team_spelers (persoon_id, team_guid, seizoen) VALUES ('kind', 'A', '2026-27');
     INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, locatie_tekst, uitslag) VALUES
-      ('W1', 'A', '2026-27', '${van}', '10:00', 1, 'Tienen', 'Ter Bank', '45-40'),
-      ('W2', 'B', '2026-27', '${tot}', '14:00', 0, 'Gent', 'Gent Sportpaleis', NULL),
-      ('W3', 'A', '2026-27', '${plusDagen(van, -1)}', '10:00', 1, 'Te vroeg', NULL, NULL),
-      ('W4', 'A', '2026-27', '${plusDagen(tot, 1)}', '10:00', 1, 'Te laat', NULL, NULL),
-      ('W5', 'Z', '2026-27', '${van}', '11:00', 1, 'Niet gevolgd', NULL, NULL);
+      ('W1', 'A', '2026-27', '${van}', '12:00', 1, 'Tienen', 'Ter Bank', '45-40'),
+      ('W2', 'B', '2026-27', '${tot}', '11:59', 0, 'Gent', 'Gent Sportpaleis', NULL),
+      ('W3', 'A', '2026-27', '${van}', '11:59', 1, 'Te vroeg', NULL, NULL),
+      ('W4', 'A', '2026-27', '${tot}', '12:00', 1, 'Te laat', NULL, NULL),
+      ('W5', 'Z', '2026-27', '${van}', '13:00', 1, 'Niet gevolgd', NULL, NULL);
   `);
   return db;
 }
@@ -134,6 +134,35 @@ test('een ouder ziet standaard de ploeg van zijn kind, enkel in het venster en e
   assert.deepEqual(r.wedstrijden.map((w) => w.tegenstander), ['Tienen']);
   assert.equal(r.wedstrijden[0].ploeg, 'U12 A');
   assert.match(r.wedstrijden[0].wedstrijdblad, /wedguid=W1$/);
+});
+
+test('de vorige en de volgende wedstrijden: erbij met een knop, en over een lege periode heen', async () => {
+  const db = zetKlaar();
+  const { van, tot } = mijnclubVenster(brusselDatum(), `${String(brusselUur()).padStart(2, '0')}:00`);
+  const vraag = async (v, t) => (await mijnclubTonen(await ctx(db, 'ouder', { url: `https://x/api/mijnclub?van=${v}&tot=${t}` }))).json();
+  const namen = (r) => r.wedstrijden.map((w) => w.tegenstander);
+  let r = await (await mijnclubTonen(await ctx(db, 'ouder'))).json();
+  assert.deepEqual([r.van, r.tot, r.eerder, r.later], [van, tot, plusDagen(van, -7), plusDagen(tot, 7)]);
+  let html = wedstrijdenHtml(r);
+  assert.ok(html.indexOf('data-eerder') < html.indexOf('Tienen') && html.indexOf('Tienen') < html.indexOf('data-later'), 'de vorige bovenaan, de volgende onderaan');
+  // Wat erbij komt, staat bij wat er al stond.
+  r = await vraag(r.eerder, r.later);
+  assert.deepEqual(namen(r), ['Te vroeg', 'Tienen', 'Te laat']);
+  assert.deepEqual([r.eerder, r.later], [null, null]);
+  assert.doesNotMatch(wedstrijdenHtml(r), /<button/, 'niets meer te tonen: geen knop');
+  // Vijf weken zonder wedstrijd: in één tik naar de eerste die er weer is.
+  db._sqlite.exec(`UPDATE wedstrijden SET datum = '${plusDagen(tot, 35)}', begin = '12:00' WHERE wedstrijd_guid = 'W4'; DELETE FROM wedstrijden WHERE wedstrijd_guid = 'W1'`);
+  r = await (await mijnclubTonen(await ctx(db, 'ouder'))).json();
+  assert.equal(r.later, plusDagen(tot, 42));
+  html = wedstrijdenHtml(r);
+  assert.match(html, /Geen wedstrijden van je ploegen/);
+  assert.match(html, /data-later/, 'ook een lege week heeft een weg verder');
+  assert.deepEqual(namen(await vraag(r.van, r.later)), ['Te laat']);
+  // Een ploeg die hij niet toont, geeft geen knop.
+  db._sqlite.exec(`UPDATE wedstrijden SET team_guid = 'B' WHERE team_guid = 'A'`);
+  r = await (await mijnclubTonen(await ctx(db, 'ouder'))).json();
+  assert.deepEqual([r.eerder, r.later], [null, null]);
+  for (const fout of [`${van}&tot=${van}`, `${tot}&tot=${van}`]) assert.equal((await mijnclubTonen(await ctx(db, 'ouder', { url: `https://x/api/mijnclub?van=${fout}` }))).status, 400);
 });
 
 test('wie aan geen ploeg hangt, ziet alle gevolgde ploegen', async () => {

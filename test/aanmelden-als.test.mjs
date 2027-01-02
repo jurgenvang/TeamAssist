@@ -181,6 +181,7 @@ test('de Worker geeft de grens mee: wat de coach doet, mailt niemand anders', as
   const { db, vraag, log } = zetKlaar();
   db._sqlite.exec(`
     INSERT INTO wedstrijden (id, wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander) VALUES (1, 'W', 'T1', 'S', date('now', '+3 days'), '10:00', 1, 'Diest');
+    UPDATE personen SET lid_nr = '900001' WHERE id = 'mama';
     INSERT INTO wedstrijdtaken (id, wedstrijd_id, taak) VALUES (1, 1, 'klok');`);
   await kies(vraag, 'coach');
   const mails = await metMails(async () => {

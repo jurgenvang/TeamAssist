@@ -50,6 +50,7 @@ import {
   volgClubsTonen, volgClubToevoegen, volgClubWeg, regioTonen, regioSync, regioLeegmaken,
 } from './officials/regio.js';
 import { bondTonen, bondSync, bondNaamZetten } from './officials/bond.js';
+import { mentorAanduiden, mentorBeschikbaar, mentorKandidaten, mentorVrijgeven, mentorWedstrijden } from './officials/mentor-routes.js';
 import { kalenderAlles, agendalinkAlles } from './routes/agendalink.js';
 import { ploegInstellingenTonen, ploegInstellingenBewaren } from './routes/admin/ploeginstellingen.js';
 import { herinneren } from './routes/admin/herinneren.js';
@@ -271,6 +272,12 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/officials/wedstrijden', doe: officialsWedstrijden },
   { methode: 'POST', pad: '/api/officials/beschikbaarheid', doe: beschikbaarheidZetten },
   { methode: 'POST', pad: '/api/officials/probleem', doe: probleemMelden },
+  // De mentor van een official (S128, 0.113.0).
+  { methode: 'GET', pad: '/api/officials/mentor', doe: mentorWedstrijden },
+  { methode: 'POST', pad: '/api/officials/mentor', doe: mentorBeschikbaar },
+  { methode: 'GET', pad: '/api/admin/officials/mentor', recht: 'officials.beheren', doe: mentorKandidaten },
+  { methode: 'POST', pad: '/api/admin/officials/mentor', recht: 'officials.beheren', doe: mentorAanduiden },
+  { methode: 'POST', pad: '/api/admin/officials/mentor/vrijgeven', recht: 'officials.beheren', doe: mentorVrijgeven },
   { methode: 'POST', pad: '/api/admin/officials/sync', recht: 'officials.beheren', enkelZelf: true, doe: officialsSync },
   { methode: 'GET', pad: '/api/admin/officials/overzicht', recht: 'officials.beheren', doe: clubOverzicht },
   { methode: 'GET', pad: '/api/admin/officials/kandidaten', recht: 'officials.beheren', doe: kandidatenTonen },

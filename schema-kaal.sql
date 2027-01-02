@@ -41,9 +41,12 @@ DROP TABLE IF EXISTS mijnclub_ploegen;
 DROP TABLE IF EXISTS officials_vbl_aanduidingen;
 DROP TABLE IF EXISTS officials_vbl_clubs;
 DROP TABLE IF EXISTS officials_voorkeuren;
+DROP TABLE IF EXISTS officials_mentor_verwerkt;
 DROP TABLE IF EXISTS officials_vergoeding_verwerkt;
 DROP TABLE IF EXISTS officials_vergoeding_regels;
 DROP TABLE IF EXISTS officials_maanden;
+DROP TABLE IF EXISTS officials_mentors;
+DROP TABLE IF EXISTS officials_mentor_beschikbaarheid;
 DROP TABLE IF EXISTS officials_problemen;
 DROP TABLE IF EXISTS officials_aanduidingen;
 DROP TABLE IF EXISTS officials_beschikbaarheid;
@@ -284,7 +287,7 @@ CREATE TABLE rollen (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   persoon_id TEXT NOT NULL,
   rol        TEXT NOT NULL
-             CHECK (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP', 'COORD', 'COACH', 'PLOEGV')),
+             CHECK (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP', 'COORD', 'COACH', 'PLOEGV')),
   team_guid  TEXT,
   seizoen    TEXT,
   bron       TEXT NOT NULL DEFAULT 'club' CHECK (bron IN ('club', 'vbl')),
@@ -292,7 +295,7 @@ CREATE TABLE rollen (
   functie    TEXT CHECK (functie IN ('hoofd', 'assistent', 'geen')),
   FOREIGN KEY (persoon_id) REFERENCES personen (id),
   CHECK (
-    (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
+    (rol IN ('ADMIN', 'ITADM', 'ZAALADM', 'FINADM', 'YOADM', 'YO', 'YOPLUS', 'MENTOR', 'BACKUP') AND team_guid IS NULL AND seizoen IS NULL)
     OR
     (rol IN ('COORD', 'COACH', 'PLOEGV') AND team_guid IS NOT NULL AND seizoen IS NOT NULL)
   )
@@ -718,7 +721,8 @@ INSERT INTO officials_categorieen (code, label, groep, tarief_cent, auto_scope, 
   ('M19', 'U19 meisjes',    'U19',    2000, 0, 90),
   ('J21', 'U21',            'U21',    2000, 0, 100),
   ('HSE', 'Heren senioren', 'SEN',    2500, 0, 110),
-  ('DSE', 'Dames senioren', 'SEN',    2500, 0, 120);
+  ('DSE', 'Dames senioren', 'SEN',    2500, 0, 120),
+  ('MENTOR', 'Mentor',      'MENTOR', 0,    0, 900);
 
 CREATE TABLE officials_wedstrijd (
   wedstrijd_id        INTEGER PRIMARY KEY,
@@ -782,6 +786,29 @@ CREATE TABLE officials_problemen (
 
 CREATE INDEX idx_officials_problemen_open ON officials_problemen (afgehandeld, gemeld_op);
 
+CREATE TABLE officials_mentor_beschikbaarheid (
+  persoon_id   TEXT NOT NULL,
+  wedstrijd_id INTEGER NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ja', 'nee')),
+  gewijzigd    TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (persoon_id, wedstrijd_id),
+  FOREIGN KEY (persoon_id) REFERENCES personen (id),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_officials_mentor_beschikbaarheid_wedstrijd ON officials_mentor_beschikbaarheid (wedstrijd_id);
+
+CREATE TABLE officials_mentors (
+  wedstrijd_id    INTEGER PRIMARY KEY,
+  persoon_id      TEXT NOT NULL,
+  toegewezen_door TEXT,
+  toegewezen_op   TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (wedstrijd_id) REFERENCES wedstrijden (id) ON DELETE CASCADE,
+  FOREIGN KEY (persoon_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_officials_mentors_persoon ON officials_mentors (persoon_id);
+
 CREATE TABLE officials_maanden (
   maand            TEXT PRIMARY KEY,
   seizoen          TEXT NOT NULL,
@@ -822,6 +849,15 @@ CREATE TABLE officials_vergoeding_verwerkt (
 );
 
 CREATE INDEX idx_officials_verwerkt_persoon ON officials_vergoeding_verwerkt (persoon_id);
+
+CREATE TABLE officials_mentor_verwerkt (
+  wedstrijd_guid TEXT NOT NULL,
+  persoon_id     TEXT NOT NULL,
+  maand          TEXT NOT NULL,
+  tarief_cent    INTEGER NOT NULL,
+  aantal         INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (wedstrijd_guid, persoon_id, maand)
+);
 
 CREATE TABLE officials_voorkeuren (
   persoon_id       TEXT PRIMARY KEY,

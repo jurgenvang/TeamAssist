@@ -14,6 +14,7 @@ import { brusselDatum, plusDagen } from '../lib/klok.js';
 import { aantalNodig, opkomstUur } from './regels.js';
 import { beheerders, verwittigAllen } from './ontvangers.js';
 import { bondAanduidingen } from './bond.js';
+import { OP_WEDSTRIJD } from './mentor.js';
 import { tekstHerinnering, tekstVulNogIn, tekstWeekoverzicht } from './teksten.js';
 
 /** De wedstrijden in de lijst: seizoen, bij de bond, ploeg met officials, geen forfait. */
@@ -35,9 +36,9 @@ export async function herinner(ctx, { avond, nu = new Date() }) {
   const dag = plusDagen(brusselDatum(nu), avond ? 1 : 0);
   const r = await db
     .prepare(
-      `SELECT a.persoon_id, p.voornaam, w.begin, w.locatie_tekst, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg,
+      `SELECT a.persoon_id, a.mentor, p.voornaam, w.begin, w.locatie_tekst, w.tegenstander, coalesce(t.naam_kort, t.naam) AS ploeg,
               coalesce(v.herinner_avond, 1) AS wil_avond, coalesce(v.herinner_ochtend, 1) AS wil_ochtend
-         FROM officials_aanduidingen a
+         FROM ${OP_WEDSTRIJD} a
          JOIN personen p ON p.id = a.persoon_id AND p.actief = 1
          JOIN wedstrijden w ON w.id = a.wedstrijd_id
          JOIN officials_wedstrijd o ON o.wedstrijd_id = w.id
@@ -60,6 +61,7 @@ export async function herinner(ctx, { avond, nu = new Date() }) {
       wedstrijd: `${x.ploeg} - ${x.tegenstander ?? '?'}`,
       locatie: x.locatie_tekst,
       opkomst: opkomstUur(x.begin) ?? x.begin,
+      mentor: x.mentor === 1,
     });
     per.set(x.persoon_id, p);
   }

@@ -24,13 +24,19 @@ const POULE = `rtrim(substr(w.wedstrijd_guid, 1, length(w.wedstrijd_guid) - 2))`
 
 const getal = (v) => Number.parseInt(String(v ?? '').trim(), 10) || 0;
 
+/** De code van een competitiereeks, of null bij een oefenwedstrijd (OR…) of een beker (B…). */
+function competitie(pouleGuid) {
+  const reeks = /^BVBL\d{8}([A-Z]{2}.*)$/.exec(String(pouleGuid ?? '').trim())?.[1];
+  return !reeks || reeks.startsWith('OR') || reeks.startsWith('B') ? null : reeks;
+}
+
 /**
  * Een competitie waar de bond een stand van bijhoudt. Bij de U8, U10 en U12 doet hij dat niet:
  * nagekeken op 1 januari 2027, na een hele ronde stond alles daar nog op nul.
  */
 export function heeftStand(pouleGuid) {
-  const reeks = /^BVBL\d{8}([A-Z]{2}.*)$/.exec(String(pouleGuid ?? '').trim())?.[1];
-  if (!reeks || reeks.startsWith('OR') || reeks.startsWith('B')) return false;
+  const reeks = competitie(pouleGuid);
+  if (!reeks) return false;
   const jeugd = /^IN[A-Z](\d\d)/.exec(reeks);
   return !jeugd || Number(jeugd[1]) >= 14;
 }
@@ -98,14 +104,18 @@ export async function haalStanden({ db, seizoen }, fetcher = fetch) {
 }
 
 /**
- * De standen van deze ploegen: waar er een rang is, en elke competitiereeks die nog moet beginnen.
+ * De standen van deze ploegen: elke competitiereeks met een rang, en elke die nog moet beginnen.
+ * Geen beker: een rang in een poule van drie zegt niets over het seizoen (S132).
  * De reeks met de laatste wedstrijd eerst, dus de tweede ronde boven de eerste, zoals bij de bond.
+ *
+ * `voorbij`: de ploeg speelde er haar laatste wedstrijd, en er is een nieuwere reeks. Na het
+ * seizoen is er geen nieuwere, en dan blijft de laatste stand gewoon de huidige.
  */
-export async function standenVan(db, seizoen, guids) {
+export async function standenVan(db, seizoen, guids, vandaag) {
   const rijen = (
     await db
       .prepare(
-        `SELECT w.team_guid, s.poule_guid, s.naam, s.rijen, s.opgehaald
+        `SELECT w.team_guid, s.poule_guid, s.naam, s.rijen, s.opgehaald, max(w.datum) AS laatste
            FROM wedstrijden w JOIN standen s ON s.poule_guid = ${POULE}
           WHERE w.seizoen = ?1 AND w.bij_bond = 1 AND w.team_guid IN (SELECT value FROM json_each(?2))
           GROUP BY w.team_guid, s.poule_guid ORDER BY max(w.datum) DESC`
@@ -113,5 +123,13 @@ export async function standenVan(db, seizoen, guids) {
       .bind(seizoen, JSON.stringify(guids))
       .all()
   ).results ?? [];
-  return rijen.map((r) => ({ ...r, rijen: JSON.parse(r.rijen) })).filter((r) => r.rijen.some((x) => x.rang) || (r.rijen.length && heeftStand(r.poule_guid)));
+  const gezien = new Set();
+  return rijen
+    .map((r) => ({ ...r, rijen: JSON.parse(r.rijen) }))
+    .filter((r) => competitie(r.poule_guid) && (r.rijen.some((x) => x.rang) || (r.rijen.length && heeftStand(r.poule_guid))))
+    .map(({ laatste, ...r }) => {
+      const voorbij = gezien.has(r.team_guid) && laatste < vandaag;
+      gezien.add(r.team_guid);
+      return { ...r, voorbij };
+    });
 }

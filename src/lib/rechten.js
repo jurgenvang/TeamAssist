@@ -52,6 +52,7 @@ export const RECHTEN = [
   // de club, niet voor één ploeg.
   'officials.opgeven',      // eigen beschikbaarheid opgeven (YO, YO+)
   'officials.vanaf_u14',    // ook wedstrijden vanaf U14 zien (YO+)
+  'officials.begeleiden',   // zeggen waar je als mentor kan komen (S128, 0.113.0)
   'officials.beheren',      // aanduiden, woensdagregel, Regio, wedstrijden
   'officials.vergoedingen', // de vergoedingen van de club bekijken en afsluiten
   'lidgeld.beheren',        // bedragen, rekening en wie betaalde (C64 tot C67, 0.104.0)
@@ -134,6 +135,8 @@ export const ROLRECHTEN = {
   YOADM: { bereik: 'globaal', rechten: ['officials.beheren', 'officials.vergoedingen', 'wedstrijden.beheren'] },
   YO: { bereik: 'globaal', rechten: ['officials.opgeven'] },
   YOPLUS: { bereik: 'globaal', rechten: ['officials.opgeven', 'officials.vanaf_u14'] },
+  // De mentor (S128, 0.113.0) begeleidt een official. Fluit hij ook, dan heeft hij ook YO of YOPLUS.
+  MENTOR: { bereik: 'globaal', rechten: ['officials.begeleiden'] },
 
   BACKUP: { bereik: 'globaal', rechten: ['persoonsgegevens.backup'] },
 

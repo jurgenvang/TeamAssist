@@ -9,7 +9,7 @@
 
 const kan = () => typeof HTMLDialogElement !== 'undefined';
 
-function venster({ tekst, ja, nee = null, gevaar = false, veld = null }) {
+function venster({ tekst, ja, nee = null, gevaar = false, veld = null, link = null, linknaam = '' }) {
   return new Promise((klaar) => {
     const d = document.createElement('dialog');
     d.className = 'vraagvak';
@@ -22,6 +22,17 @@ function venster({ tekst, ja, nee = null, gevaar = false, veld = null }) {
     for (const regel of String(tekst ?? '').split('\n').filter((r) => r.trim())) {
       const p = document.createElement('p');
       p.textContent = regel;
+      zinnen.append(p);
+    }
+    // Enkel https: het adres komt uit een instelling van de club.
+    if (link && /^https:\/\//.test(link)) {
+      const a = document.createElement('a');
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = `${linknaam} ↗`;
+      const p = document.createElement('p');
+      p.append(a);
       zinnen.append(p);
     }
     d.append(zinnen);
@@ -57,10 +68,10 @@ function venster({ tekst, ja, nee = null, gevaar = false, veld = null }) {
 export const bevestig = async (tekst, { ja = 'Doorgaan', nee = 'Annuleren', gevaar = false } = {}) =>
   (kan() ? venster({ tekst, ja, nee, gevaar }) : globalThis.confirm(tekst));
 
-/** Iets zeggen dat iemand gezien moet hebben. */
-export async function zeg(tekst) {
-  if (kan()) await venster({ tekst, ja: 'OK' });
-  else globalThis.alert(tekst);
+/** Iets zeggen dat iemand gezien moet hebben, eventueel met een pagina waar het uitgelegd staat. */
+export async function zeg(tekst, { link = null, linknaam = '' } = {}) {
+  if (kan()) await venster({ tekst, ja: 'OK', link, linknaam });
+  else globalThis.alert(link ? `${tekst}\n${link}` : tekst);
 }
 
 /** Een antwoord in woorden, of null als iemand annuleert. */

@@ -293,8 +293,8 @@ test('zonder Ploegwerking toont een ploeg enkel wie erin zit, en leidt niets naa
 test('een rol die enkel bij een uitgezette module hoort, zegt dat ze niets doet', async () => {
   const { vraag } = zetKlaar('officials');
   const r = (await vraag('/api/admin/rollen')).body;
-  assert.deepEqual([...r.zonder_werking].sort(), ['YO', 'YOPLUS'], 'YOADM houdt de eigen wedstrijden, FINADM de financiën');
-  assert.equal(rollenHtml(r).match(/Doet nu niets/g).length, 2);
+  assert.deepEqual([...r.zonder_werking].sort(), ['MENTOR', 'YO', 'YOPLUS'], 'YOADM houdt de eigen wedstrijden, FINADM de financiën');
+  assert.equal(rollenHtml(r).match(/Doet nu niets/g).length, 3);
   assert.doesNotMatch(rollenHtml({ rollen: [], tellingen: {} }), /Doet nu niets/);
 });
 

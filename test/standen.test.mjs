@@ -94,14 +94,14 @@ test('je ziet de stand van je eigen ploegen, zonder oefenreeksen', async () => {
   const { ctx, fetcher, scherm, sql } = zetKlaar();
   await haalStanden(ctx, fetcher());
   let r = await scherm();
-  assert.deepEqual(r.ploegen.map((p) => [p.naam, p.standen.length]), [['U14 A', 1]]);
+  assert.deepEqual([r.huidig.map((x) => x.ploegen), r.voorbij], [[[{ guid: 'T1', naam: 'U14 A' }]], []]);
   const html = standenHtml(r);
   assert.match(html, /U14 A: 2e van 3/);
   assert.match(html, /class="wij"><td>2<\/td><td>Bears/);
   assert.match(html, />\+166</);
   sql(`INSERT INTO mijnclub_ploegen (persoon_id, team_guid, tonen, op_de_hoogte) VALUES ('sam', 'T1', 0, 0), ('sam', 'T2', 1, 0)`);
   r = await scherm();
-  assert.deepEqual(r, { ploegen: [], getoond: 1 });
+  assert.deepEqual(r, { huidig: [], voorbij: [], getoond: 1 });
   assert.match(standenHtml(r), /nog geen rangschikking/);
 });
 
@@ -113,12 +113,39 @@ test('de tweede ronde van de jeugd staat erbij voor ze begint, boven de eerste',
   const tweede = [{ guid: R2, naam: 'U14 Niveau 2 R2 H', teams: [team('Z', ' -', 'Zonhoven', nul), team('T1', ' -', 'Bears', nul), team('A', ' -', 'Aarschot', nul)] }];
   await haalStanden(ctx, fetcher((u) => (u.endsWith(R2) ? tweede : u.includes('OEFEN') ? [{ guid: 'o', naam: 'OEFEN', teams: [] }] : REEKS)));
   const r = await scherm();
-  assert.deepEqual(r.ploegen[0].standen.map((s) => s.naam), ['U14 Niveau 2 R2 H', 'U14 Niveau 1']);
-  assert.deepEqual(r.ploegen[0].standen[0].rijen.map((x) => x.naam), ['Zonhoven', 'Bears', 'Aarschot'], 'de volgorde van de bond');
+  assert.deepEqual([r.huidig.map((s) => s.naam), r.voorbij], [['U14 Niveau 2 R2 H', 'U14 Niveau 1'], []], 'de eerste ronde loopt nog');
+  assert.deepEqual(r.huidig[0].rijen.map((x) => x.naam), ['Zonhoven', 'Bears', 'Aarschot'], 'de volgorde van de bond');
   const html = standenHtml(r);
   assert.match(html, /U14 A: nog niet begonnen/);
   assert.match(html, /U14 A: 2e van 3/);
-  assert.equal(html.match(/<details class="stand" open>/g).length, 2, 'één ploeg: beide rondes open');
+  assert.doesNotMatch(html, /<details|Voorbije/, 'alles staat open');
+  // De laatste wedstrijd van de eerste ronde is gespeeld (S132).
+  sql(`UPDATE wedstrijden SET datum = '${plusDagen(vandaag, -1)}' WHERE wedstrijd_guid = '${P}AC'`);
+  const daarna = await scherm();
+  assert.deepEqual([daarna.huidig.map((s) => s.naam), daarna.voorbij.map((s) => s.naam)], [['U14 Niveau 2 R2 H'], ['U14 Niveau 1']]);
+  assert.match(standenHtml(daarna), /<h4>Huidige rangschikking<\/h4>.*Niveau 2 R2.*<h4>Voorbije rangschikkingen<\/h4>.*Niveau 1</s);
+  // Na het seizoen is er geen nieuwere reeks: de laatste stand blijft de huidige.
+  sql(`UPDATE wedstrijden SET datum = '${plusDagen(vandaag, -2)}' WHERE wedstrijd_guid = '${P}AB' OR wedstrijd_guid = '${P}AC'; UPDATE wedstrijden SET datum = '${plusDagen(vandaag, -1)}' WHERE wedstrijd_guid = '${R2}AB'`);
+  assert.deepEqual((await scherm()).huidig.map((s) => s.naam), ['U14 Niveau 2 R2 H']);
+});
+
+test('je eigen ploeg eerst, een reeks met twee ploegen van de club één keer, en geen beker (S132)', async () => {
+  const { scherm, sql } = zetKlaar();
+  const rij = (guid, rang) => ({ guid, naam: `Ploeg ${guid}`, rang, gespeeld: 1, gewonnen: 1, gelijk: 0, verloren: 0, punten: 3, voor: 9, tegen: 1 });
+  const [SAMEN, VOOR, BEKER] = ['BVBL26279170INJ1621F', 'BVBL26279170INA1412A', 'BVBL26279140BVBJ1604'];
+  sql(`DELETE FROM wedstrijden; DELETE FROM teams;
+    INSERT INTO teams (guid, seizoen, naam, naam_kort, categorie, gevolgd) VALUES ('A0', 'S', 'A', 'U14 B', 'A14', 1), ('T1', 'S', 'B', 'U16 A', 'J16', 1), ('T2', 'S', 'C', 'U16 B', 'J16', 1);
+    INSERT INTO mijnclub_ploegen (persoon_id, team_guid, tonen, op_de_hoogte) VALUES ('sam', 'A0', 1, 0), ('sam', 'T1', 1, 0), ('sam', 'T2', 1, 0)`);
+  for (const [g, ploegen] of [[SAMEN, ['T1', 'T2']], [VOOR, ['A0']], [BEKER, ['T1']]]) {
+    sql(`INSERT INTO standen (poule_guid, seizoen, naam, rijen) VALUES ('${g}', 'S', '${g}', '${JSON.stringify([rij('T2', 1), rij('T1', 2), rij('A0', 3)])}')`);
+    for (const p of ploegen) sql(`INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, bron) VALUES ('${g}AB', '${p}', 'S', '${plusDagen(vandaag, 3)}', '10:00', 1, 'vbl')`);
+  }
+  const r = await scherm();
+  assert.deepEqual(r.huidig.map((x) => [x.naam, x.ploegen.map((p) => p.guid)]), [[SAMEN, ['T1', 'T2']], [VOOR, ['A0']]]);
+  const html = standenHtml(r);
+  assert.match(html, /U16 A: 2e van 3<\/span> <span>U16 B: 1e van 3/);
+  assert.equal(html.match(/<table/g).length, 2);
+  assert.equal(html.slice(0, html.indexOf('</table>')).match(/class="wij"/g).length, 2, 'allebei in het vet');
 });
 
 test('geen lege stand bij de U8 tot U12, een beker, een oefenreeks of een peanuts-event', () => {
@@ -127,6 +154,6 @@ test('geen lege stand bij de U8 tot U12, een beker, een oefenreeks of een peanut
 });
 
 test('een naam van de bond komt nooit als HTML op het scherm', () => {
-  const html = standenHtml({ getoond: 1, ploegen: [{ guid: 'T', naam: '<b>', standen: [{ naam: '<i>', opgehaald: '2026-10-01 10:00:00', rijen: [{ ...leesStand(REEKS).rijen[0], naam: '<u>' }] }] }] });
+  const html = standenHtml({ getoond: 1, voorbij: [], huidig: [{ naam: '<i>', ploegen: [{ guid: 'T', naam: '<b>' }], opgehaald: '2026-10-01 10:00:00', rijen: [{ ...leesStand(REEKS).rijen[0], naam: '<u>' }] }] });
   assert.doesNotMatch(html, /<[biu]>/);
 });
