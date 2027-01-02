@@ -75,6 +75,7 @@ delta-zip. `.claude/` zit in beide, de volledige zip altijd.
 
 ## 6. Pushen
 
+- `node --no-warnings tools/meet-laden.mjs` bij elke versie die iets in `public/`, `index.js` of de agenda wijzigt: niet trager dan `tools/laden-grenzen.json`. De grens opschuiven (`--bewaar`) enkel met een reden in BACKLOG.
 - Altijd naar de werkbranch. Wacht tot `tests` en `nazicht` op GitHub groen zijn vóór je iets vraagt.
 - Naar `main` (Cloudflare deployt): **enkel na een uitdrukkelijk akkoord van Jurgen, elke versie opnieuw**. Met SQL: vraag eerst
   het resultaat van `schema-controle.sql` (`ALLES OK`), daarna pas het akkoord. Controleer

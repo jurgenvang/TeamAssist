@@ -609,6 +609,12 @@ Twee delen zijn ook apart te starten: `tools/nazicht-schil.mjs` (opent de app al
 internet?) en `tools/nazicht-vast.mjs` (werkt ze nog als de service worker vastloopt?). `tools/nazicht-aanmelden.mjs`,
 het aanmeldscherm, loopt mee met `nazicht.mjs`. Op GitHub lopen de tests en dit nazicht bij een push (`.github/workflows/`).
 
+**Hoe snel opent de app?** `node --no-warnings tools/meet-laden.mjs` (0.111.0) opent ze als ouder, met een nagebootste telefoon
+op een zwak net en op goed 4G, en vergelijkt met `tools/laden-grenzen.json`: hoogstens 10% trager, 8 kB zwaarder, twee
+verzoeken en twee vragen aan de databank meer. Wordt het met opzet zwaarder, of werd het sneller: zelfde opdracht met
+`--bewaar`, en in de backlog waarom. Het aantal bestanden en hun grootte kijken ook de gewone tests na. De meting is een
+nabootsing: op een echte telefoon zijn de tijden anders, maar wordt ze hier trager, dan daar ook.
+
 ## Hoe lang je aangemeld blijft (sinds 0.39.2)
 
 Tot je afmeldt. De Worker zet een cookie (`__Host-ta`: HttpOnly, Secure, SameSite=Strict, 400 dagen), en die

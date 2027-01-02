@@ -1,0 +1,45 @@
+{
+  "versie": "0.111.0",
+  "speling": {
+    "ms": "10%",
+    "kB": 8,
+    "verzoeken": 2,
+    "databank": 2
+  },
+  "gewicht": {
+    "modules": 46,
+    "openen": 177,
+    "frans": 58.8,
+    "engels": 55.6
+  },
+  "meting": {
+    "zwak net": {
+      "eerst": {
+        "verzoeken": 56,
+        "kB": 179,
+        "databank": 54,
+        "ms": 2174
+      },
+      "daarna": {
+        "verzoeken": 56,
+        "kB": 2,
+        "databank": 54,
+        "ms": 1359
+      }
+    },
+    "goed 4G": {
+      "eerst": {
+        "verzoeken": 56,
+        "kB": 179,
+        "databank": 54,
+        "ms": 892
+      },
+      "daarna": {
+        "verzoeken": 56,
+        "kB": 2,
+        "databank": 54,
+        "ms": 625
+      }
+    }
+  }
+}

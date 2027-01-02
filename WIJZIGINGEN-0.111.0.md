@@ -13,5 +13,8 @@
 - Komt de training later terug naar de vorige zaal, dan geldt de keuze van daar weer.
 - Traint een ploeg twee keer op dezelfde dag in twee zalen, dan heeft elk zijn eigen keuze.
 
+## Onder de motorkap
+- **Een vaste test voor het laden.** `tools/meet-laden.mjs` meet hoe lang het duurt tot je agenda er staat, en geeft een fout als dat meer dan 10% trager is dan nu (zwak net 2,2 s en daarna 1,4 s, goed 4G 0,9 s en daarna 0,6 s), of als de app merkbaar meer ophaalt.
+
 ## Tests
-2141 tests. Zestien fouten die met opzet ingebouwd werden, zagen de nieuwe tests allemaal: onder meer een keuze die toch naar de andere zaal meegaat, een bus van de vorige zaal die blijft staan, en SQL die de zaal van één verplaatste training neemt in plaats van de gewone.
+2144 tests. Zestien fouten die met opzet ingebouwd werden, zagen de nieuwe tests allemaal: onder meer een keuze die toch naar de andere zaal meegaat, een bus van de vorige zaal die blijft staan, en SQL die de zaal van één verplaatste training neemt in plaats van de gewone.
