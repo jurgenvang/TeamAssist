@@ -7,7 +7,7 @@
 // per dag aan de beurt, gespreid over de nacht (planner.js): een Worker mag
 // vijftig uitgaande oproepen doen per keer, en er zijn ongeveer 250 clubs.
 //
-// Een lijst van alle clubs bestaat evenmin. Ze groeit vanzelf uit de
+// De lijst van alle clubs (`OrgList`) kenden we hier nog niet. Ze groeit vanzelf uit de
 // tegenstanders, vertrekkend van de eigen club (nagemeten op 24 december 2026:
 // 248 clubs na vijf rondes, en dan niets nieuws meer).
 //

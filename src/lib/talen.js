@@ -2195,7 +2195,6 @@ terug|retour|back
 Aangesloten bij een andere club?|Affilié à un autre club ?|Affiliated with another club?
 Naam van de club|Nom du club|Name of the club
 Lidnummer bewaren|Enregistrer le numéro|Save number
-Kies je club of tik de naam in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.|Choisis ton club ou tape son nom. Les gestionnaires voient que tu l'as rempli toi-même. Vide le nom pour l'effacer.|Choose your club or type its name. The admins can see that you filled this in yourself. Clear the name to remove it.
 je lidnummer komt van de bond. Klopt het niet, vraag het dan aan de club|ton numéro de membre vient de la fédération. S'il n'est pas correct, demande au club|your member number comes from the federation. If it is wrong, ask the club
 dat heeft de club ingevuld. Klopt het niet, vraag het dan aan de club|c'est le club qui l'a rempli. Si ce n'est pas correct, demande au club|the club filled this in. If it is wrong, ask the club
 vul ook je lidnummer in|indique aussi ton numéro de membre|also fill in your member number
@@ -2336,6 +2335,19 @@ Zoals altijd|Comme toujours|As always
 Heen|Aller|There
 dat trainingsmoment is er niet meer|ce moment d'entraînement n'existe plus|that practice time no longer exists
 vanaf {}|à partir du {}|from {}
+Zoek mijn lidnummer|Chercher mon numéro de membre|Find my member number
+naam of gemeente|nom ou commune|name or town
+De app zoekt bij Basketbal Vlaanderen op naam en geboortedatum. Van anderen bij die club bewaren we niets.|L'app cherche auprès de Basketbal Vlaanderen par nom et date de naissance. Nous ne gardons rien des autres membres de ce club.|The app searches Basketbal Vlaanderen by name and date of birth. We keep nothing about other people at that club.
+Niet gevonden? Vul het nummer dan zelf in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.|Pas trouvé ? Indique alors le numéro toi-même. Les gestionnaires voient que tu l'as rempli toi-même. Vide le nom pour l'effacer.|Not found? Then fill in the number yourself. The admins can see that you filled this in yourself. Clear the name to remove it.
+Even zoeken bij de bond…|Recherche auprès de la fédération…|Searching at the federation…
+Gevonden en bewaard.|Trouvé et enregistré.|Found and saved.
+kies eerst een club|choisis d'abord un club|choose a club first
+die club staat niet bij de bond. Kies ze uit de lijst, of vul het lidnummer zelf in|ce club n'est pas connu de la fédération. Choisis-le dans la liste, ou indique le numéro toi-même|that club is not known to the federation. Choose it from the list, or fill in the number yourself
+niet gevonden bij die club. Kijk de naam en de geboortedatum na, of vul het lidnummer zelf in|pas trouvé dans ce club. Vérifie le nom et la date de naissance, ou indique le numéro toi-même|not found at that club. Check the name and date of birth, or fill in the number yourself
+er zijn er meer met die naam en geboortedatum. Vul het lidnummer zelf in|il y en a plusieurs avec ce nom et cette date de naissance. Indique le numéro toi-même|there is more than one with that name and date of birth. Fill in the number yourself
+de bond antwoordt nu niet. Probeer het later opnieuw, of vul het lidnummer zelf in|la fédération ne répond pas pour l'instant. Réessaie plus tard, ou indique le numéro toi-même|the federation is not responding right now. Try again later, or fill in the number yourself
+vul eerst de geboortedatum in: zonder kunnen we niet zeker zijn|indique d'abord la date de naissance : sans elle, nous ne pouvons pas être sûrs|fill in the date of birth first: without it we cannot be sure
+dat was de laatste poging voor vandaag. Vul het lidnummer zelf in|c'était la dernière tentative pour aujourd'hui. Indique le numéro toi-même|that was the last attempt for today. Fill in the number yourself
 `;
 
 export const KOLOM = { fr: 1, en: 2 };

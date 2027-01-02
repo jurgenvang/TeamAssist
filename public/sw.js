@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.111.0-955a8147';
+const SET = 'toestel-0.112.0-bce5ef70';
 const BESTANDEN = {
- "/": "9cad93bf1ec35f65",
+ "/": "d36363180fbefe2b",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -38,7 +38,7 @@ const BESTANDEN = {
  "/js/bankbestand.js": "d93815252b5f448d",
  "/js/bestand.js": "2a63bcde65f31988",
  "/js/bevestig.js": "e5ed7fc6a2e71ea5",
- "/js/clubs.js": "3d52ad43f9637b4e",
+ "/js/clubs.js": "502035351f474d20",
  "/js/contact.js": "c195540c1a2a1e19",
  "/js/contactvelden.js": "a8ff7927095daff1",
  "/js/handleiding-delen.js": "0435f3c14e03431f",
@@ -103,7 +103,7 @@ const BESTANDEN = {
  "/js/schermen/meelezen.js": "a9c756129d863216",
  "/js/schermen/melden.js": "b8e7ff674164377f",
  "/js/schermen/meldingen.js": "3ac90b488dae2304",
- "/js/schermen/mijn-gegevens.js": "03e53352f31501a8",
+ "/js/schermen/mijn-gegevens.js": "fa75884ddce3ec9c",
  "/js/schermen/mijn-ploegen.js": "ee9b67f5b0070ec0",
  "/js/schermen/mijn-vergoeding.js": "efb550db0a939acd",
  "/js/schermen/mijnclub.js": "39c30725ec48783f",
@@ -116,7 +116,7 @@ const BESTANDEN = {
  "/js/schermen/opkomst.js": "d4a91b9b992db0b4",
  "/js/schermen/oudervragen.js": "ae6720d35d3afc6f",
  "/js/schermen/personen.js": "3de4db19d3a58764",
- "/js/schermen/persoon.js": "6b5aa5ac66c28b24",
+ "/js/schermen/persoon.js": "a7afb7b23178d75c",
  "/js/schermen/ploeg-bericht.js": "544fd0e70e230e06",
  "/js/schermen/ploeg-spelers.js": "231789c17c9a8a13",
  "/js/schermen/ploeg.js": "7ce82f1aeb6cca27",
@@ -154,8 +154,8 @@ const BESTANDEN = {
  "/js/schil.js": "3377ec7f87cd0f7f",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "6765664504ece480",
- "/js/talen/en.js": "cab13b2ac2b6f024",
- "/js/talen/fr.js": "876428f57a19132c",
+ "/js/talen/en.js": "ad35fe28984f523a",
+ "/js/talen/fr.js": "23021e13535e044b",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "15dc8ba3faf5f284",
@@ -166,7 +166,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "c62325427f8f8451",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "22f5762cafdcc5da"
+ "/stijl.css": "75708dd7e4f4c023"
 };
 // bestanden:einde
 

@@ -491,12 +491,13 @@ test('het nummer van de eigen club of van een ander blijft eraf, en voor een and
   assert.equal(rij('kind').lid_club, 'BBC Voorbeeld');
 });
 
-test('de voorgestelde clubs komen uit de eigen wedstrijden, zonder ploeg erachter en zonder de eigen club', async () => {
+test('antwoordt de bond niet, dan komen de voorgestelde clubs uit de eigen wedstrijden, zonder ploeg erachter en zonder de eigen club', async () => {
   const { s, vraag } = zetKlaar();
   s.exec(`INSERT INTO teams (guid, seizoen, naam) VALUES ('T2', 'S', 'U14 B');
     INSERT INTO wedstrijden (wedstrijd_guid, team_guid, seizoen, datum, begin, thuis, tegenstander, bron) VALUES
       ('a', 'T1', 'S', '2026-10-01', '10:00', 1, 'BBC Voorbeeld G14 A', 'vbl'), ('b', 'T1', 'S', '2026-10-02', '10:00', 1, 'BBC Voorbeeld HSE C', 'vbl'),
       ('c', 'T1', 'S', '2026-10-03', '10:00', 1, 'as Basket 2000 J21 B', 'vbl'), ('d', 'T1', 'S', '2026-10-04', '10:00', 1, NULL, 'vbl'), ('e', 'T1', 'S', '2026-10-05', '10:00', 1, 'Paastornooi', 'vbl'),
       ('f', 'T1', 'S', '2026-10-06', '10:00', 1, 'BBC Eigen G14 B', 'handmatig'), ('g', 'T1', 'S', '2026-10-07', '10:00', 1, 'BBC Hier G14 B', 'vbl'), ('g', 'T2', 'S', '2026-10-07', '10:00', 0, 'BBC Hier G14 A', 'vbl')`);
-  assert.deepEqual((await vraag('/api/mij/clubs', { wie: 'groot' })).body, { clubs: ['as Basket 2000', 'BBC Voorbeeld'] });
+  // De bond antwoordt hier niet, dus dit is de terugval. Anders staan alle clubs er (test/bondclubs.test.mjs).
+  assert.deepEqual((await vraag('/api/mij/clubs', { wie: 'groot' })).body, { lijst: [{ naam: 'as Basket 2000', plaats: null }, { naam: 'BBC Voorbeeld', plaats: null }] });
 });

@@ -17,6 +17,8 @@ import { normaliseerNaam } from '../../lib/naam.js';
 import { AANPASBAAR, schoon, controleer, klaarmaken, pasPersoonAan } from '../../lib/persoonwijzigen.js';
 import { isMinderjarig, koppelOuder, meelezen, oudersVan, kinderenVan } from '../../lib/namens.js';
 import { rondAfAlsIedereenJa } from '../meelezen.js';
+import { NIET_GEVONDEN, ZONDER_DATUM, bewaarGevonden, vanEenAnder } from '../andereclub.js';
+import { zoekLidnummer } from '../../lib/bondclubs.js';
 
 export { AANPASBAAR, controleer };
 
@@ -175,7 +177,7 @@ export async function persoonBewaren(ctx) {
  * POST /api/admin/persoon/andere-club  { id, lid_nr, lid_club } (S23, 0.88.0)
  *
  * Wie bij een andere club aangesloten is maar hier meedoet (een coach, een ouder). Het
- * nummer vult iemand met de hand in: de ledenlijst van een andere club halen we nooit op.
+ * nummer vult iemand met de hand in, of de app zoekt het bij de gekozen club (S129).
  * Vulde iemand het zelf in (S117), dan is het hiermee nagekeken.
  * `lid_club` leeg: weer gewoon van onze club, en dan volgt de app de bond opnieuw.
  */
@@ -194,6 +196,25 @@ export async function persoonAndereClub({ db, persoon: beheerder, request }) {
     .run();
   await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: lid_club ? 'lid bij een andere club' : 'niet meer lid bij een andere club', details: `${body.id}${lid_club ? `: ${lid_club}` : ''}` });
   return json({ ok: true });
+}
+
+/** POST /api/admin/persoon/andere-club/zoeken { id, lid_club } — het lidnummer opzoeken bij de gekozen club, en bewaren (S129, 0.112.0). */
+export async function persoonAndereClubZoeken({ db, persoon: beheerder, request }) {
+  const body = (await leesJson(request)) ?? {};
+  const club = schoon(body.lid_club);
+  if (!club || club.length > 100) return fout(400, 'kies eerst een club');
+  const doel = await db.prepare(`SELECT id, voornaam, achternaam, geboortedatum FROM personen WHERE id = ? AND is_testpersoon = 0`).bind(body.id ?? '').first();
+  if (!doel) return fout(404, 'die persoon bestaat niet');
+  if (!doel.geboortedatum) return fout(409, ZONDER_DATUM);
+  const uit = await zoekLidnummer(doel, club);
+  if (!uit.lid_nr) {
+    return fout(404, uit.reden === 'datum' ? 'er is wel iemand met die naam, maar met een andere geboortedatum. Kijk de geboortedatum op de fiche na' : NIET_GEVONDEN[uit.reden]);
+  }
+  const ander = await vanEenAnder(db, uit.lid_nr, doel.id);
+  if (ander) return fout(409, `lidnummer ${uit.lid_nr} staat al bij ${volledigeNaam(ander)}. Is dat dezelfde persoon, voeg de twee fiches dan samen`);
+  await bewaarGevonden(db, doel.id, uit);
+  await logSchrijf(db, { soort: 'beheer', wie: beheerder.id, wat: 'lid bij een andere club', details: `${doel.id}: ${uit.club} (gevonden bij de bond)` });
+  return json({ ok: true, lid_club: uit.club, lid_nr: uit.lid_nr });
 }
 
 /**

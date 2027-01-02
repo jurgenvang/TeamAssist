@@ -21,9 +21,10 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **`migratie-0.111.0.sql`** uitvoeren in de D1-console van `teamassist`, daarna `schema-controle.sql`. Pas daarna gaat 0.111.0 naar `main`.
+- **0.111.0 live zetten**: de SQL is uitgevoerd en nagekeken op 2 januari 2027. Zet het snel live: wat een gezin tussen de SQL en de nieuwe versie kiest, gaat niet mee.
+- **Woensdaglijst**: `vbl@clubassist.org` is het adres (akkoord van Jurgen, 2 januari 2027). Nog na te kijken: of er een echte mail van de bond aankomt.
 
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.108.0 is uitgevoerd. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.111.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -113,7 +114,16 @@ Gevraagd door Jurgen, 1 januari 2027: "Voor naar training gaan en terugkomen van
 - De standaard hangt niet aan een ploeg of een seizoen: een gezin vult ze één keer in. Ze verdwijnt met de persoon.
 - **Techniek**: één nieuwe tabel `gezinsstandaard`. In de databank staat *zelf* als `voet`: de tabellen van 0.105.0 kennen `zelf` niet, een tabel heropbouwen is het risico niet waard, en zo blijft ook de vorige versie ermee werken. Wat er al stond met fiets of bus, leest de app als *zelf*.
 
+### S129 Lid bij een andere club: alle clubs, en het lidnummer laten zoeken — gebouwd in 0.112.0
+Jurgen, 2 januari 2027: "bij aangesloten bij andere club: ik zie niet alle clubs staan. hoe dan ook zou ik graag op basis van een query bij basketbal vlaanderen kunnen matchen met bestaande account."
+- **Alle clubs**: de bond heeft er toch een lijst van, `OrgList?p=1`: 301 clubs met hun gemeente, ook de Waalse. Alle 109 clubs uit onze wedstrijden staan erin. Zoeken op naam of gemeente, met een eigen lijstje onder het vak: een `<datalist>` toont op een iPhone maar een paar namen. Antwoordt de bond niet, dan de clubs waartegen we spelen, zoals vroeger.
+- **Koppelen**: de bond kan nog altijd niet op één persoon zoeken. De app haalt dus de ledenlijst op van de **ene gekozen club**, op het moment dat iemand zoekt, en vergelijkt naam én geboortedatum. Enkel het eigen lidnummer wordt bewaard; van de anderen niets, ook niet in het logboek. Dat draait de beslissing van T33 (nooit de lijst van een andere club) terug, op vraag van Jurgen. Alle clubs in één keer doorzoeken blijft uitgesloten: dat zijn de gegevens van alle leden in Vlaanderen.
+- **Wie**: iemand zelf of voor zijn minderjarig kind in *Mijn gegevens* (hoogstens tien keer per dag), en de beheerder op de fiche. Zonder geboortedatum, of met twee treffers, gebeurt er niets. Een lid hoort niet dat er een naamgenoot is; een beheerder wel.
+- De persoon krijgt geen `rel_guid`: dan zou de ophaling hem voor een lid van de eigen club houden.
+- Kan later: `officials/bond.js` laat zijn clubs groeien uit de tegenstanders, en kan ook van `OrgList` vertrekken.
+
 ### S117 Lid bij een andere club: clubs voorstellen, en zelf invullen — gebouwd in 0.105.0
+**Aangevuld met S129 (0.112.0): alle clubs, en het lidnummer zoeken in de ledenlijst van de gekozen club.**
 Jurgen vroeg of de app met een zoekopdracht bij de bond iemand kan voorstellen en koppelen. Op naam niet: de bond heeft voor zover bekend geen zoekfunctie voor één persoon, enkel de volledige ledenlijst van een club, en die van een andere club halen we niet op (zie T33). Wel, en goedgekeurd ("Neem mee in 0.105.0"):
 - **Club voorstellen** bij *Lid bij een andere club*: de namen van de clubs waar de eigen ploegen tegen spelen, uit de wedstrijden die de app al heeft. Vrije tekst blijft mogelijk.
 - **Zelf invullen**: wie elders aangesloten is, geeft in *Mijn gegevens* zijn club en lidnummer op. Op de fiche ziet de beheerder dat de persoon het zelf invulde, en of het bevestigd is via het eigen account van de bond.
@@ -153,7 +163,8 @@ worden gezet op basis van de mededeling? Moet ook manueel kunnen gebeuren uitera
 **Bijgestuurd door Jurgen op 2 januari 2027**: "ik heb ook beslist dat het demodomein ook een subdomein moet worden. Doe een voorstel". Voorstel: **`demo.clubassist.org`**, op dezelfde manier als een club. Dat vervangt hieronder alles wat `teamassist.clubassist.org` de demo maakt.
 - `teamassist.clubassist.org` blijft een adres van Leuven Bears. Na M16 zegt het waar de app nu is (gebouwd in 0.78.0). Zo belandt een lid met een oude link of een oud beginscherm nooit in een club met verzonnen namen, en hoeft de demo niet te wachten tot iedereen verhuisd is.
 - `clubassist.org` zelf kan later een korte pagina worden: wat is het, *Bekijk de demo*, en *Ik ben lid* met een keuze van de club. Apart te beslissen.
-- Blijft te beslissen: mag iedereen met de link binnen, zonder e-mailadres? Voorstel: ja.
+- **Beslist door Jurgen op 2 januari 2027**: "demo.clubassist.org : ok en voorstel: ok , behalve dat je zomaar binnen mag. ik stel voor om er wel een standaardwachtwoord op te zetten". Dus eerst één wachtwoord, hetzelfde voor iedereen, en dan een rol kiezen. Het wachtwoord staat als secret bij Cloudflare (`DEMO_WACHTWOORD`), nooit in de repo; wijzigen sluit iedereen uit die nog binnen is. Zonder secret is de demo dicht. Met een grens op het aantal pogingen.
+- Vraagt één nieuwe databank, `teamassist-demo`, die Jurgen aanmaakt op het moment dat dit gebouwd wordt.
 
 Gevraagd door Jurgen: "Voor elke club die via clubassist wordt beheerd zou er een subdomein moeten komen. Te starten dus met leuvenbears.clubassist.org. Wat zijn de stappen? De huidige teamassist.clubassist.org mag blijven staan en moet als demo
 gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op M16, S31 en S32.
@@ -165,7 +176,7 @@ gebruikt kunnen worden." Vervangt `demo.clubassist.org` (V30), en gaat verder op
 - **Volgorde is belangrijk** (vervallen met `demo.clubassist.org`): eerst werkt iedereen op `leuvenbears.…`, pas daarna wordt `teamassist.…` de demo. Anders staat een lid plots in een club met verzonnen namen.
 - **Mee te nemen bij de verhuis**: opnieuw aanmelden, beginscherm, meldingen, Face ID en agendalink; en wie het oude adres gebruikt: de webhook van Resend, een dienst die `/api/gezond` opvraagt, wie de externe API leest.
 - **Grenzen**: het gratis plan kent vijf uurwerken per account en tien databanken, dus de demo telt als een van de vijf. Elk SQL-bestand gaat voortaan in elke databank.
-- **Te beslissen**: mag iedereen met de link de demo openen? Voorstel: ja, want er staat niets echts in; niet te vinden via Google.
+- De demo is niet te vinden via Google.
 
 ### S115 Een coach vult zelf zijn ploeg aan — gebouwd in 0.105.0
 Gevraagd door Jurgen: "een coach moet ook zijn team kunnen vullen met spelers die nog niet aan een team zijn toegewezen". Gaat verder op S40 en S42: het scherm *Toevoegen uit de ledenlijst van de bond* bestaat, maar vraagt `leden.beheren`, dus enkel een clubbeheerder.
@@ -292,7 +303,8 @@ Jurgen, 2 januari 2027: "kijk ook eens of we de eerste keer niet ook kunnen late
 - **Een eigen rol**, zoals `YOPLUS`. Wie ze heeft, duidt zijn beschikbaarheid apart aan als official en als mentor: wie komt begeleiden, wil niet altijd zelf fluiten.
 - **Een eigen aanduiding**: een mentor telt niet mee bij het aantal officials dat een wedstrijd nodig heeft, niet bij de woensdagregel en niet bij het automatisch aanvullen. Wel dezelfde controle op uren: fluiten en begeleiden op hetzelfde moment gaat niet. De official ziet wie zijn mentor is, en omgekeerd.
 - **Vergoeding**: een eigen tarief, en een eigen regel in de berekening, de mail en het overzicht van Financieel Admin. `officials_vergoeding_regels.soort` kent nu enkel `wedstrijd` en `correctie`, en de sleutel van `officials_vergoeding_verwerkt` één regel per persoon en wedstrijd: een nieuwe tabel, geen ALTER.
-- **Te beslissen**: het woord; één bedrag per wedstrijd of per categorie; hoogstens één mentor per wedstrijd; ziet een mentor zelf welke wedstrijden een mentor kunnen gebruiken, of duidt enkel de Youth Official Admin aan.
+- **Beslist door Jurgen op 2 januari 2027**: "mentor is ok, één bedrag per wedstrijd en hoogstens één mentor per wedstrijd".
+- **Nog te bekijken bij het bouwen**: ziet een mentor zelf welke wedstrijden een mentor kunnen gebruiken, of duidt enkel de Youth Official Admin aan? Voorstel: de Youth Official Admin duidt aan, uit wie zich als mentor beschikbaar opgaf.
 - **Daarna: C18/V29, de evaluatie** van een youth official door zijn mentor. Te beslissen: welke criteria, ziet de official het, wie nog, en hoe lang het bewaard blijft. Gaat over minderjarigen: in de privacyverklaring, en in *Mijn gegevens*.
 
 ### T38 Vaste test voor het laden — 0.111.0
@@ -1069,7 +1081,8 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.111.0 | Klaar, nog niet op `main`, met SQL. S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
+| 0.112.0 | Klaar, nog niet op `main`, zonder SQL. S129, gevraagd door Jurgen (2 januari 2027): bij *Lid bij een andere club* staan alle clubs van de bond, en de app zoekt het lidnummer op naam en geboortedatum bij de gekozen club. De README beschrijft stap voor stap hoe er een club bijkomt. 2153 tests. |
+| 0.111.0 | Klaar, nog niet op `main`, met SQL (uitgevoerd op 2 januari 2027). S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
 | 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |
 | 0.109.0 | Staat op `main`, zonder SQL. S125, gevraagd door Jurgen (2 januari 2027): sneller openen. Wie je bent en je agenda vertrekken samen met de pagina, 46 in plaats van 61 bestanden bij het openen, en één bestand per taal. Ook: een melding bij een bericht over iets dat niet meer in je agenda staat. 2134 tests. |
 | 0.108.0 | Staat op `main`, met SQL. S104 en S123, gevraagd door Jurgen (2 januari 2027). Een e-mailadres of gsm-nummer laten bevestigen, nooit verplicht: op de fiche, bij een nieuwe persoon, voor een groep na een overzicht, of door het lid zelf. *Dit ben ik niet* haalt het adres meteen weg. Aanmelden met een code per sms, enkel als de club `SMS_SLEUTEL` instelt. De eerste berichten in drie talen zolang er geen taal gekozen is. Nooit met een echte sms-dienst geprobeerd. SQL: `migratie-0.108.0.sql`. 2126 tests. |

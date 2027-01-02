@@ -202,7 +202,7 @@ db._sqlite.exec(`
 
 // ALS=<persoon> doorloopt aanmelden als (0.51.0): het keuzescherm, en dan alles
 // als die persoon.
-if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
+if (wie === 'ivo' || process.env.IT) db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, geboortedatum, donkere_modus) VALUES ('ivo', 'Ivo', 'Techniek', 'ivo@x.be', '1988-02-02', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('ivo', 'ITADM')`);
 if (wie === 'zara') db._sqlite.exec(`INSERT INTO personen (id, voornaam, achternaam, email, donkere_modus) VALUES ('zara', 'Zara', 'Zalen', 'zara@x.be', '${modus}'); INSERT INTO rollen (persoon_id, rol) VALUES ('zara', 'ZAALADM')`);
 // RONDLEIDING=1: iedereen is nieuw (0.88.0). Anders staat de rondleiding over elk scherm.
 // De vraag wie volgend seizoen blijft (S77): Max antwoordde al. GEENVRAAG=1 om ze zelf te stellen.
@@ -276,6 +276,8 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(Number(poort), r));
 // Enkel de ledenlijst van de bond, met verzonnen leden (S40, 0.90.0); de rest is er niet.
+// Lid bij een andere club (S129, 0.112.0).
+const BONDSCLUBS = [...Array(12).keys()].map((i) => ({ guid: `BVBL90${String(i).padStart(2, '0')}`, naam: `BBC Voorbeeld ${['Noord', 'Zuid', 'Oost', 'West'][i % 4]} ${i}`, plaats: i % 3 ? 'Voorbeeldgemeente' : null }));
 const BONDSLEDEN = [['Noor', 'Peeters', 'G10'], ['Zoë', 'Van Ackerbroeck-Vandenbroucke', 'G10'], ['Bas', 'Claes', 'G10'], ['Lotte', 'Wouters', 'J12'], ['Rik', 'Lidmans', 'HSE', 'BVBLAL']]
   .map(([vnaam, naam, cat, soort = 'BVBLSL'], i) => ({ relGuid: `NAZ${i}`, vnaam, naam, lidNr: `90${i}`, gebdat: '03-04-2017', mvo: 'M', cat, orgLMS: `${soort}, 01-07-2026`, teams: i === 2 ? [{ teamGuid: `${C}G12  1`, info: 'Speler' }] : [] }));
 // Een verzonnen wedstrijdverloop dat uitkomt op 45-40 (0.94.0), en het aanmelden ervoor.
@@ -312,6 +314,10 @@ const nuInBelgie = (plus = 0) => new Date(Date.now() + plus * 60000).toLocaleStr
 globalThis.fetch = async (url) => {
   if (new URL(url).hostname === 'api.delijn.be') return Response.json(delijn(new URL(url)));
   if (new URL(url).hostname === 'api.spryng.nl') return Response.json({ data: {} }, { status: 202 });
+  if (String(url).includes('OrgList')) return Response.json(BONDSCLUBS);
+  if (String(url).includes('orgguid=BVBL90')) {
+    return Response.json([['Anna', 'Voorbeeld', '01-01-2005'], ['Ivo', 'Techniek', '02-02-1988']].map(([vnaam, naam, gebdat], i) => ({ relGuid: `elders-${i}`, lidNr: `7700${i}`, vnaam, naam, gebdat, teams: [] })));
+  }
   if (String(url).includes('RelatiesByOrgGuid')) return new Response(JSON.stringify(BONDSLEDEN));
   const stap = BONDSTAPPEN[new URL(url).pathname.split('/').pop()];
   if (stap) return stap();
@@ -760,6 +766,20 @@ await p.fill('[data-gegeven=gemeente]', 'Leuven'); await p.click('#gegevensform 
 console.log(`  gegevens: ${await melding('gegevensmelding')}`);
 await p.click('#gegevensscherm > details:has(#emailform) > summary'); await p.fill('#nieuwemail', wie === 'max' ? 'petra@x.be' : 'max@x.be'); await p.click('#emailform button');
 console.log(`  e-mail: ${await melding('emailmelding')}`);
+// Lid bij een andere club (S129, 0.112.0): een club kiezen, en het lidnummer laten zoeken.
+const andereClub = async (naam, lijst, knop, meldt, beeld) => {
+  await p.fill(naam, 'voorbeeldgem'); await p.waitForTimeout(400);
+  await p.$eval(naam, (x) => x.scrollIntoView({ block: 'start' }));
+  await meet(beeld); await p.screenshot({ path: `${UIT}/${beeld}.png` });
+  await p.click(`${lijst} button`); await p.click(knop); await p.waitForTimeout(600);
+  const t = await p.$eval(meldt, (x) => x.innerText.trim()); console.log(`  andere club: ${t}`);
+  if (!/^Gevonden en bewaard/.test(t)) fouten.push(`het lidnummer bij een andere club: ${t}`);
+  await p.screenshot({ path: `${UIT}/${beeld}-gevonden.png` });
+};
+if (await p.isVisible('#mijnclubdeel')) {
+  await p.click('#mijnclubdeel > summary');
+  await andereClub('#mijnclubnaam', '#mijnclubnaamlijst', '#mijnclubzoek', '#mijnclubmelding', 'andere-club');
+}
 // Het eigen account bij de bond (0.73.0), met een nagebootste bond.
 if (await p.isVisible('#mijnbonddeel')) {
   await p.click('#mijnbonddeel > summary'); await p.fill('#mijnbondgebruiker', 'max'); await p.fill('#mijnbondwachtwoord', 'x'); await p.click('#mijnbondbewaar');
@@ -1175,6 +1195,8 @@ if (tabs.includes('personen')) {
     console.log(`  ouder toegevoegd: ${await tekst('#persoonmelding')} — ${await tekst('#persoonfamilielijf')}`);
     if (!(await tekst('#persoonfamilielijf')).includes('Oma Nieuw')) fouten.push('de nieuwe ouder staat niet op de fiche');
   } else fouten.push('geen knop om een ouder toe te voegen');
+  await p.click('#persoon details:has(#andereclubform) > summary');
+  await andereClub('#andereclubnaam', '#andereclublijst', '#andereclubzoek', '#persoonmelding', 'fiche-andere-club');
   await p.click('#persoon details.deel summary');
   await welkom('persoonwelkom', 'fiche');
   await p.keyboard.press('Escape');

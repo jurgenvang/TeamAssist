@@ -5,7 +5,7 @@
 // server naast de persoon, niet erin. Bewust zonder `?? []`: dat verborg tot
 // 0.73.1 dat het scherm op de verkeerde plaats zocht.
 
-import { clubsVoorstellen } from '../clubs.js';
+import { koppelClubkeuze } from '../clubs.js';
 import { api } from '../api.js';
 import { el, toon, veilig, rolNaam, ROLUITLEG } from '../hulp.js';
 import { momentTekst } from '../kaart.js';
@@ -283,7 +283,14 @@ export function koppelPersoonscherm(nieuweOuder) {
   });
   el('persoonnieuweouder').addEventListener('click', () => nieuweOuder({ id: huidige.id, naam: naamVan(huidige) }));
 
-  el('andereclubnaam').closest('details').addEventListener('toggle', clubsVoorstellen);
+  koppelClubkeuze('andereclubnaam', 'andereclublijst');
+  el('andereclubzoek').addEventListener('click', async () => {
+    const lid_club = el('andereclubnaam').value.trim();
+    el('andereclubzoek').disabled = true;
+    toon('persoonmelding', 'Even zoeken bij de bond…');
+    await doe((id) => api('/api/admin/persoon/andere-club/zoeken', 'POST', { id, lid_club }), (b) => `Gevonden en bewaard: lidnummer ${b.lid_nr} bij ${b.lid_club}.`);
+    el('andereclubzoek').disabled = false;
+  });
   el('andereclubform').addEventListener('submit', (e) => {
     e.preventDefault();
     const club = el('andereclubnaam').value.trim();

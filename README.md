@@ -702,32 +702,105 @@ vraagt, blijft staan onder *Enkel open* tot iemand het afvinkt.
 
 ## Een club erbij (sinds 0.85.0)
 
-Elke club heeft een eigen databank en een eigen adres; het programma en het aanmelden zijn gedeeld.
-Voorbeeld: `gent`, op `gent.clubassist.org`. De code is één woord, kleine letters en cijfers.
+Eén programma voor alle clubs. Het adres kiest de club, en elke club heeft **haar eigen databank**: een lid van de ene club
+staat nooit in de databank van de andere. Voorbeeld hieronder: `gent`, op `gent.clubassist.org`. Reken op een uur
+werk, en daarna het invullen door de club zelf.
 
-1. **Cloudflare**: Storage & Databases → D1 → *Create* → `teamassist-gent`. Neem de *Database ID* over.
-2. **De tabellen**: `node tools/nieuwe-club.mjs --code gent --naam "Basket Gent" --bond BVBL1234 --seizoen 2026-27
-   --email … --voornaam … --achternaam …` maakt `club-gent.sql`, met de eerste beheerder erin. Plak het in de
-   *Console* van de **nieuwe** databank, daarna `schema-controle.sql`: `ALLES OK`. In de databank van een
-   bestaande club geplakt, stopt het bij de eerste tabel en verandert er niets.
-3. **De code**, in één keer naar `main`:
-   - `wrangler.toml`: een tweede `[[d1_databases]]` met `binding = "DB_GENT"` en de *Database ID*, en
-     `"1 * * * *"` erbij bij `crons`. Enkel in het dashboard gekoppeld is niet genoeg: de volgende deploy haalt het weg.
-   - `src/clubs.js`: een regel met `code`, `binding`, `cron` en `adressen`.
-   - Vanaf de tweede club moet **elk** adres in `src/clubs.js` staan, ook elk adres van de eerste club: een onbekend
-     adres toont niets meer.
-4. **Cloudflare**: Workers & Pages → `teamassist` → Settings → Domains & Routes → *Custom domain* → `gent.clubassist.org`.
-5. De beheerder van de club meldt zich aan op `https://gent.clubassist.org`. De berichten gaan bij een nieuwe club
-   naar het testadres tot die beheerder ze openzet.
-6. Enkel als de club de woensdaglijst wil: Email Routing → `vbl-gent@clubassist.org` → *Send to a Worker*.
-7. Enkel als ze de externe API wil: een secret `EXTERN_API_SLEUTEL_GENT`.
+### Wat je vooraf nodig hebt
+- **Een code** voor de club: één woord, kleine letters en cijfers, zoals `gent`. Ze wordt het subdomein en staat in het mailadres voor de
+  woensdaglijst. Kies goed: ze later wijzigen betekent voor iedereen opnieuw aanmelden.
+- **Het nummer bij de bond**: `BVBL` en vier cijfers. Het staat in het adres van de club op `vblweb.wisseq.eu`.
+- **De eerste beheerder**: voornaam, achternaam en e-mailadres.
+- **Een afspraak over de gegevens**. De club beslist over de gegevens van haar leden, wie de app beheert verwerkt ze voor haar: dat vraagt een
+  verwerkersovereenkomst.
 
-**Gedeeld door alle clubs**: de honderd mails per dag van Resend, de grenzen van
-Cloudflare, en de secrets voor meldingen, bondaccounts en rijtijden. Het gratis plan van Cloudflare kent vijf
-uurwerken per account en tien databanken.
+### Stap 1. Een databank maken
+Cloudflare → *Storage & Databases* → *D1* → *Create* → naam `teamassist-gent`. Kies bij *Data location* → *Specify jurisdiction* →
+*European Union*: dat kan later niet meer. Neem de *Database ID* over.
 
-**Bij elke versie met SQL**: uitvoeren in **elke** databank, en telkens `schema-controle.sql`. Is er een platform, dan
-zegt het platformbeheer bij welke club er nog iets ontbreekt.
+### Stap 2. De tabellen en de eerste beheerder
+1. Maak het SQL-bestand, op een computer met Node en deze repo:
+   ```
+   node tools/nieuwe-club.mjs --code gent --naam "Basket Gent" --bond BVBL1234 --seizoen 2026-27 --email ann@example.org --voornaam Ann --achternaam Aerts
+   ```
+   Je krijgt `club-gent.sql`. Er staan een naam en een adres in: zet het niet in de repo.
+2. Plak het in de *Console* van de **nieuwe** databank. Per ongeluk in die van een bestaande club geplakt, stopt het bij de eerste tabel en
+   verandert er niets.
+3. Voer daarna `schema-controle.sql` uit. Bovenaan moet `ALLES OK` staan.
+
+### Stap 3. De club in de code zetten
+Alles in één keer naar `main`:
+1. `wrangler.toml`: een tweede `[[d1_databases]]`. Enkel in het dashboard koppelen is niet genoeg: de volgende deploy haalt het weg.
+   ```
+   [[d1_databases]]
+   binding = "DB_GENT"
+   database_name = "teamassist-gent"
+   database_id = "de Database ID uit stap 1"
+   ```
+2. `wrangler.toml`: een eigen uurwerk bij `crons`, telkens een minuut later: `crons = ["0 * * * *", "1 * * * *"]`.
+3. `src/clubs.js`: de club erbij.
+   ```
+   { code: 'gent', binding: 'DB_GENT', cron: '1 * * * *', adressen: ['gent.clubassist.org'] },
+   ```
+4. Kijk bij de tweede club na of **elk** adres van de eerste club in `src/clubs.js` staat. Met één club is elk adres goed; vanaf twee clubs toont
+   een onbekend adres niets meer.
+
+Klopt de *Database ID* niet, dan mislukt de deploy en blijft de vorige versie draaien.
+
+### Stap 4. Het adres
+Cloudflare → *Workers & Pages* → `teamassist` → *Settings* → *Domains & Routes* → *Add* → *Custom domain* → `gent.clubassist.org`. Wacht tot
+het certificaat *Active* is. Doe dit na stap 3: voordien kent de app het adres niet.
+
+### Stap 5. Nakijken
+1. Open `https://gent.clubassist.org`. De naam van de nieuwe club staat bovenaan.
+2. Meld je aan als de eerste beheerder. De mail komt van `noreply@clubassist.org`, met de naam van de club als afzender.
+3. Open het adres van de eerste club. Daar mag niets veranderd zijn.
+4. Kijk een uur later bij *Beheer → Logboek* van de nieuwe club: bovenaan staan de geplande taken met hun laatste run.
+
+### Stap 6. De club richt zich in
+Dat doet de beheerder van de club zelf. Onder *Beheer* staat een lijst **Eerste stappen**, die afvinkt wat klaar is:
+
+| # | Wat | Waar |
+|---|---|---|
+| 1 | Naam en nummer bij de bond nakijken | Club → Instellingen |
+| 2 | Logo en kleuren | Club → Huisstijl |
+| 3 | Een tweede Club Admin | Personen |
+| 4 | Ploegen ophalen bij de bond, en aanvinken welke je volgt | tabblad Ploegen |
+| 5 | Spelers en staf ophalen | tabblad Ploegen |
+| 6 | Elke ploeg een coach geven | Personen |
+| 7 | De zalen, met hun uren | Zalen |
+| 8 | De vaste trainingen | Trainingen |
+| 9 | De privacyverklaring nalezen en publiceren | Club → Privacyverklaring |
+| 10 | Elke nacht een backup | Techniek → Backup |
+| 11 | **Als laatste**: berichten echt versturen | Club → Instellingen |
+
+Tot stap 11 gaat elk bericht naar het testadres, dus er kan niets per ongeluk bij de leden terechtkomen. Ook te kiezen: welke
+modules de club gebruikt (*Club → Modules*).
+
+### Stap 7. Enkel als de club het wil
+- **De woensdaglijst van de bond**: *Email Routing* → `vbl-gent@clubassist.org` → *Send to a Worker* → `teamassist`. De club schrijft dat adres in
+  op de nieuwsbrief van de bond, of laat de mail ernaar doorsturen.
+- **De externe API**: een secret `EXTERN_API_SLEUTEL_GENT` bij de Worker.
+
+### Gedeeld door alle clubs
+
+| Wat | Gratis plan |
+|---|---|
+| Databanken (D1) | 10 per account, hoogstens 500 MB elk. Een databank van een andere app telt mee, het platform en de demo ook |
+| Uurwerken | 5 per account, die van andere apps inbegrepen, dus hoogstens vijf clubs, de demo inbegrepen |
+| Mails (Resend) | 100 per dag voor alle clubs samen |
+| Secrets | meldingen, bondaccounts, rijtijden, De Lijn, sms: één keer, voor iedereen |
+
+Meer clubs vraagt het betalende plan van Cloudflare. De mails zijn in de praktijk de eerste grens: bij twee clubs met
+echte leden is honderd per dag krap.
+
+### Bij elke nieuwe versie
+Een versie met SQL vraagt die SQL in **elke** databank, telkens met `schema-controle.sql` erna, en pas dan de push. Is er een
+platform (hieronder), dan zegt het platformbeheer bij welke club er nog iets ontbreekt.
+
+### Een club stopt
+Neem eerst een backup en geef ze aan de club. Haal dan de club uit `src/clubs.js` en `wrangler.toml`, push, verwijder het *Custom domain*, en pas daarna
+de databank. Dat laatste is definitief.
 
 ## Het platform (sinds 0.86.0)
 

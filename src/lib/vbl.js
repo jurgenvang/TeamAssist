@@ -25,6 +25,11 @@ export function orgDetailUrl(clubGuid, basis = VBL_BASIS) {
   return `${basis}/OrgDetailByGuid?issguid=${encodeURIComponent(clubGuid)}`;
 }
 
+/** Alle clubs van de bond, met hun gemeente. Alles staat op bladzijde 1; een volgende is leeg (nagemeten 2 januari 2027). */
+export function orgLijstUrl(basis = VBL_BASIS) {
+  return `${basis}/OrgList?p=1`;
+}
+
 /** Alle leden van de club, met per lid de ploegen waar het in zit. */
 export function relatiesUrl(clubGuid, basis = VBL_BASIS) {
   return `${basis}/RelatiesByOrgGuid?orgguid=${encodeURIComponent(clubGuid)}`;

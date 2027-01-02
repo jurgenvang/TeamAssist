@@ -1145,6 +1145,11 @@ button.persoonkaart:hover { background: var(--vlak); }
 .persoonfeiten { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .9rem; margin: .75rem 0; }
 .persoonfeiten dt { color: var(--gedempt); font-size: .85rem; }
 .persoonfeiten dd { margin: 0; overflow-wrap: anywhere; }
+/* Een club kiezen onder het vak waarin je typt (S129, 0.112.0). */
+.clublijst { margin: 0 0 .6rem; padding: 0; list-style: none; border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
+.clublijst li + li { border-top: 1px solid var(--lijn); }
+.clublijst li.klein { padding: .4rem .8rem; }
+.clublijst button.stil { display: block; width: 100%; min-height: 44px; margin: 0; padding: .45rem .8rem; border: 0; border-radius: 0; text-align: left; overflow-wrap: anywhere; }
 .koppelrijen { margin: .2rem 0; }
 .koppelrijen li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 .koppelrijen button { margin: 0; }

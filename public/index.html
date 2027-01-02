@@ -6,7 +6,7 @@
 <title>TeamAssist</title>
 <!-- Vooraan (0.95.2): iOS tekent zelf een letter als het icoon er nog niet is bij 'Zet op beginscherm'. -->
 <link rel="apple-touch-icon" href="/icoon/apple-touch-icon.png">
-<meta name="versie" content="0.111.0">
+<meta name="versie" content="0.112.0">
 <link rel="stylesheet" href="/stijl.css">
 <!-- Tegelijk met de modules, en niet pas erna (S125, 0.109.0; metVooraf in js/api.js). Wie niet aangemeld is, krijgt hier een 401. -->
 <link rel="preload" as="fetch" crossorigin href="/api/config">
@@ -1521,14 +1521,16 @@
       <details class="deel" id="mijnclubdeel" hidden>
         <summary>Aangesloten bij een andere club?</summary>
         <form id="mijnclubform" class="gegevensform">
-          <label class="veld"><span>Naam van de club</span><input type="text" id="mijnclubnaam" maxlength="100" list="clubnamen" autocomplete="off"></label>
+          <label class="veld"><span>Naam van de club</span><input type="text" id="mijnclubnaam" maxlength="100" autocomplete="off" placeholder="naam of gemeente"></label>
+          <ul class="clublijst" id="mijnclubnaamlijst" translate="no" hidden></ul>
+          <button type="button" id="mijnclubzoek">Zoek mijn lidnummer</button>
+          <p class="klein">De app zoekt bij Basketbal Vlaanderen op naam en geboortedatum. Van anderen bij die club bewaren we niets.</p>
           <label class="veld"><span>Lidnummer</span><input type="text" id="mijnclubnr" maxlength="30" autocomplete="off"></label>
-          <p class="klein">Kies je club of tik de naam in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.</p>
-          <button type="submit">Lidnummer bewaren</button>
+          <p class="klein">Niet gevonden? Vul het nummer dan zelf in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.</p>
+          <button type="submit" class="stil">Lidnummer bewaren</button>
         </form>
         <div id="mijnclubmelding" class="melding" role="status" hidden></div>
       </details>
-      <datalist id="clubnamen" translate="no"></datalist>
       <div id="gegevensmelding" class="melding" role="status" hidden></div>
       <form id="gegevensform" class="gegevensform">
         <div id="gegevensvelden" class="gegevensvelden"></div>
@@ -1985,9 +1987,12 @@
           <summary>Lid bij een andere club<span class="klein">Een coach of ouder die elders aangesloten is</span></summary>
           <p class="klein">De app haalt dan geen lidnummer meer op bij de bond voor deze persoon. Vulde iemand het zelf in, kijk het dan na en bewaar.</p>
           <form id="andereclubform">
-            <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100" list="clubnamen" autocomplete="off"></label>
+            <label class="veld"><span>Naam van de club</span><input type="text" id="andereclubnaam" maxlength="100" autocomplete="off" placeholder="naam of gemeente"></label>
+            <ul class="clublijst" id="andereclublijst" hidden></ul>
+            <button type="button" id="andereclubzoek">Zoek het lidnummer bij de bond</button>
+            <p class="klein">De app zoekt op naam en geboortedatum van deze fiche, en bewaart het nummer meteen. Niet gevonden? Vul het dan hieronder in.</p>
             <label class="veld"><span>Lidnummer</span><input type="text" id="andereclubnr" maxlength="30" autocomplete="off"></label>
-            <button type="submit">Lidnummer bewaren</button>
+            <button type="submit" class="stil">Lidnummer bewaren</button>
           </form>
           <p class="klein">Maak de naam van de club leeg als deze persoon weer lid is bij jullie.</p>
         </details>

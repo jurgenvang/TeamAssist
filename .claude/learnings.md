@@ -469,3 +469,5 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 ## Zaal bij het trainingsmoment (0.111.0)
 - **Vraag wat een keuze laat vervallen.** S126 hield de keuze bij een andere zaal. Voor een gezin is een andere zaal net een andere weg, en dus een andere keuze.
 - **Een kolom in de sleutel erbij vraagt in SQLite een nieuwe tabel.** De oude blijft staan zolang de vorige versie ze kan lezen; opkuis, inzage, samenvoegen en backup blijven ze intussen kennen.
+- **De bond heeft een lijst van alle clubs**: `OrgList?p=1` geeft er 301 met guid, naam, plaats en regio; `p=2` is leeg, zonder `p` volgt 404. Wij dachten tot 0.112.0 dat ze niet bestond. Een naam kan dubbel zijn (*CEP Fleurus*), en een plaats leeg.
+- **Het event `toggle` van een `<details>` kan na `input` komen** op een traag toestel: laat het nooit iets sluiten of leegmaken wat de gebruiker intussen vulde (0.112.0, gezien toen het nazicht met vijf tegelijk liep).

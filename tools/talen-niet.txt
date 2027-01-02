@@ -561,6 +561,7 @@ NL
 metGezin
 de datum is weg bij de bond
 zelf ingevuld: lid bij een andere club
+lidnummer bij een andere club gezocht
 zelf gewist: lid bij een andere club
 busWeg
 busKies

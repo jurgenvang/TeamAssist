@@ -22,7 +22,7 @@ import { isOpenbaar, sitePagina, verslagVoorControle } from './bondverloop.js';
 import { vblDatumNaarIso, vblTijdNaarUur } from './datum.js';
 import { logSchrijf } from './logboek.js';
 import { techniekbeheerders } from './techniek.js';
-import { haalVbl, orgDetailUrl, relatiesUrl, sleutelpaden, teamDetailUrl, teamMatchesUrl } from './vbl.js';
+import { haalVbl, orgDetailUrl, orgLijstUrl, relatiesUrl, sleutelpaden, teamDetailUrl, teamMatchesUrl } from './vbl.js';
 import { verwittig } from './verwittigen.js';
 import { orgMatchesUrl } from '../officials/sync.js';
 
@@ -45,6 +45,7 @@ export const OPROEPEN = [
     velden: ['relGuid', 'lidNr', 'naam', 'vnaam', 'gebdat', 'cat', 'orgLMS', 'teams', 'teams.teamGuid', 'teams.info'],
     waarden: { gebdat: (v) => vblDatumNaarIso(v) !== null },
   },
+  { naam: 'OrgList', waarvoor: 'de clubs tonen bij Lid bij een andere club', url: () => orgLijstUrl(), velden: ['guid', 'naam', 'plaats'], waarden: { guid: (v) => /^BVBL\d{4}$/.test(v) } },
   { naam: 'TeamMatchesByGuid', waarvoor: 'wedstrijden ophalen', url: ({ ploeg }) => ploeg && teamMatchesUrl(ploeg), velden: WEDSTRIJD, waarden: WEDSTRIJDWAARDEN },
   { naam: 'OrgMatchesByGuid', waarvoor: 'wedstrijden voor de officials ophalen', url: ({ club }) => orgMatchesUrl(club), velden: [...WEDSTRIJD, 'pouleNaam'], waarden: WEDSTRIJDWAARDEN },
   {

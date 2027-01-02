@@ -9,7 +9,7 @@ import { koppelBondaccount, toonBondaccount } from './bondaccount.js';
 import { koppelToestellen, sluitToestellen } from './toestellen.js';
 import { koppelContactvelden } from '../contactvelden.js';
 import { openPaneel } from '../paneel.js';
-import { clubsVoorstellen } from '../clubs.js';
+import { koppelClubkeuze } from '../clubs.js';
 
 // [veld, naam, breedte, invoer, autocomplete]
 const VELDEN = [
@@ -106,6 +106,19 @@ function toonAndereClub() {
   el('mijnclubnaam').value = gegevens.lid_club ?? '';
   el('mijnclubnr').value = gegevens.lid_nr ?? '';
   el('mijnclubnr').disabled = !nummer;
+  el('mijnclubzoek').hidden = !nummer;
+}
+
+async function zoekLidnummer() {
+  const voor = vanWie();
+  el('mijnclubzoek').disabled = true;
+  toon('mijnclubmelding', 'Even zoeken bij de bond…');
+  const uit = await api('/api/mij/andere-club/zoeken', 'POST', { lid_club: el('mijnclubnaam').value, ...(voor ? { voor } : {}) }).catch(() => ({ status: 0 }));
+  el('mijnclubzoek').disabled = false;
+  if (uit.status !== 200) return toon('mijnclubmelding', `Dat lukte niet: ${uit.body?.fout ?? 'geen verbinding'}`, true);
+  await laad(voor);
+  el('mijnclubdeel').open = true;
+  toon('mijnclubmelding', 'Gevonden en bewaard.');
 }
 
 async function bewaarAndereClub(e) {
@@ -229,7 +242,8 @@ export function koppelMijnGegevens() {
     laad(el('gegevenswie').value || undefined);
   });
   el('gegevensform').addEventListener('submit', bewaar);
-  el('mijnclubdeel').addEventListener('toggle', clubsVoorstellen);
+  koppelClubkeuze('mijnclubnaam', 'mijnclubnaamlijst');
+  el('mijnclubzoek').addEventListener('click', zoekLidnummer);
   el('mijnclubform').addEventListener('submit', bewaarAndereClub);
   koppelContactvelden(el('gegevensvelden'), (vak) => vak.dataset.gegeven);
   el('bevestiglijst').addEventListener('click', vraagBewijs);

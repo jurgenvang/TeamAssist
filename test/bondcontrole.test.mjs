@@ -11,6 +11,7 @@ const W = { guid: 'W1', tTGUID: 'a', tTNaam: 'A', tUGUID: 'b', tUNaam: 'B', datu
 const GOED = () => ({
   OrgDetailByGuid: [{ naam: 'Club', website: 'x', teams: [{ guid: 'BVBL1125J14  1', naam: 'U14' }] }],
   RelatiesByOrgGuid: [{ relGuid: 'r', lidNr: '1', naam: 'Geheimenaam', vnaam: 'Kim', gebdat: '01-02-2015', cat: 'J12', orgLMS: 'BVBLSL, 01-07-2026', teams: [{ teamGuid: 't', info: 'Speler' }] }],
+  OrgList: [{ guid: 'BVBL1125', naam: 'Club', plaats: 'Hier' }],
   TeamMatchesByGuid: [{ ...W }], OrgMatchesByGuid: [{ ...W }], TeamDetailByGuid: null,
 });
 const PAGINA = `var SA_FIELDS = {"AttributeFields":[{"ID":"signInName"},{"ID":"password"}]};
@@ -57,9 +58,9 @@ test('elke dag één keer, overdag, en nooit in een uur waarin de bond al veel o
 test('alles in orde: geen bericht, en enkel namen van velden bewaard', async () => {
   const { s, staat, ronde, mails, rij } = zetKlaar();
   const uit = await ronde();
-  assert.equal(uit.wacht, '6 van 7 in orde; stuk: TeamDetailByGuid');
+  assert.equal(uit.wacht, '7 van 8 in orde; stuk: TeamDetailByGuid');
   assert.equal(mails.length, 0, 'van TeamDetailByGuid is het geweten');
-  assert.equal(staat.urls.length, 7);
+  assert.equal(staat.urls.length, 8);
   assert.ok(staat.urls.some((u) => u.endsWith('TeamMatchesByGuid?teamguid=BVBL1125J14%20%201')), 'een gevolgde ploeg eerst');
   assert.deepEqual(JSON.parse(rij('RelatiesByOrgGuid').vorm), ['cat', 'gebdat', 'lidNr', 'naam', 'orgLMS', 'relGuid', 'teams', 'teams.info', 'teams.teamGuid', 'vnaam']);
   assert.ok(!JSON.stringify(s.prepare('SELECT * FROM bond_controles').all()).includes('Geheimenaam'));
@@ -187,7 +188,7 @@ test('de planner voert het uit en houdt het bij', async () => {
   try { await voerGeplandeTakenUit(['bondcontrole'], db, {}); } finally { globalThis.fetch = oud; }
   const run = s.prepare(`SELECT status, melding FROM taak_runs WHERE taak = 'bondcontrole'`).get();
   assert.equal(run.status, 'ok');
-  assert.match(run.melding, /^0 van 7 in orde; onbereikbaar/);
+  assert.match(run.melding, /^0 van 8 in orde; onbereikbaar/);
 });
 
 test('het wedstrijdverloop: enkel van een echte reeks bij de senioren, zonder namen te bewaren', async () => {
@@ -200,7 +201,7 @@ test('het wedstrijdverloop: enkel van een echte reeks bij de senioren, zonder na
       ('OEFENAB', 'BVBL1125HSE  1', 'S', '2026-10-09', '20:00', 1, '60-70'), ('JEUGDAB', 'BVBL1125J14  1', 'S', '2026-10-09', '10:00', 1, '60-70');`);
   const regel = { GebType: 10, GebStatus: 10, Index: 1, Periode: 1, Minuut: 1, TofU: 'T', RelGUID: 'Geheimenaam', RugNr: '7', Text: '2 (2-0)' };
   staat.verslag = { userList: 'Geheimenaam', GebNis: [regel] };
-  assert.equal((await ronde()).wacht, '7 van 8 in orde; stuk: TeamDetailByGuid');
+  assert.equal((await ronde()).wacht, '8 van 9 in orde; stuk: TeamDetailByGuid');
   assert.deepEqual(staat.verslagen, ['REEKSAB']);
   assert.ok(!JSON.stringify(s.prepare('SELECT * FROM bond_controles').all()).match(/Geheime/));
   staat.verslag = { GebNis: [{ ...regel, RugNr: undefined }] };

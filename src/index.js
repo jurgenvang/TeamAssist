@@ -21,7 +21,7 @@ import { voerGeplandeTakenUit } from './lib/geplandetaken.js';
 import { logSchrijf, logBegrensd } from './lib/logboek.js';
 import { mij } from './routes/mij.js';
 import { agenda } from './routes/agenda.js';
-import { andereClubZelf, clubsTonen } from './routes/andereclub.js';
+import { andereClubZelf, andereClubZoeken, clubsTonen } from './routes/andereclub.js';
 import { busBewaren, busHaltes, busLive, busRitten } from './routes/bus.js';
 import { vervoerTonen, vervoerAuto, vervoerPlaats, vervoerGezin, vervoerGewoonte, standaardTonen, standaardBewaren } from './routes/vervoer.js';
 import { activiteitenTonen, activiteitWie, activiteitBewaren, activiteitAfgelasten } from './routes/activiteiten.js';
@@ -105,7 +105,7 @@ import { rollenTonen } from './routes/admin/rollen.js';
 import { contactGelijkzetten } from './routes/admin/contact.js';
 import { teamLeden, personenZoeken, zonderPloeg } from './routes/admin/bekijken.js';
 import {
-  persoonTonen, persoonBewaren, persoonActief, persoonNieuw, persoonAndereClub, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
+  persoonTonen, persoonBewaren, persoonActief, persoonNieuw, persoonAndereClub, persoonAndereClubZoeken, teamKoppelen, teamOntkoppelen, rolKoppelen, rolOntkoppelen,
   ouderKoppelen, ouderOntkoppelen,
 } from './routes/admin/persoon.js';
 import { instellingenTonen, instellingBewaren, instellingLezen } from './routes/admin/instellingen.js';
@@ -221,6 +221,7 @@ export const ROUTES = [
   { methode: 'POST', pad: '/api/mij/oudervraag', enkelZelf: true, doe: ouderVragen },
   { methode: 'GET', pad: '/api/mij/clubs', doe: clubsTonen },
   { methode: 'POST', pad: '/api/mij/andere-club', enkelZelf: true, doe: andereClubZelf },
+  { methode: 'POST', pad: '/api/mij/andere-club/zoeken', enkelZelf: true, doe: andereClubZoeken },
   { methode: 'POST', pad: '/api/mij/gegevens/vraag', enkelZelf: true, doe: vraagAanClub },
   // Over de club naar de beheerders, over de app in de lijst (S37, 0.89.0).
   { methode: 'GET', pad: '/api/mij/meldingen', enkelZelf: true, doe: meldingenVanMij },
@@ -474,6 +475,7 @@ export const ROUTES = [
   { methode: 'GET', pad: '/api/admin/persoon/samenvoegen', recht: 'leden.beheren', doe: samenvoegenBekijken },
   { methode: 'POST', pad: '/api/admin/persoon/samenvoegen', recht: 'leden.beheren', doe: samenvoegen },
   { methode: 'POST', pad: '/api/admin/persoon/andere-club', recht: 'personen.beheren', doe: persoonAndereClub },
+  { methode: 'POST', pad: '/api/admin/persoon/andere-club/zoeken', recht: 'personen.beheren', doe: persoonAndereClubZoeken },
   { methode: 'POST', pad: '/api/admin/persoon/actief', recht: 'personen.beheren', doe: persoonActief },
   { methode: 'POST', pad: '/api/admin/persoon/team-koppelen', recht: 'personen.beheren', doe: teamKoppelen },
   { methode: 'POST', pad: '/api/admin/persoon/team-ontkoppelen', recht: 'personen.beheren', doe: teamOntkoppelen },

@@ -171,6 +171,8 @@ test('een route die geen recht vraagt, doet dat bewust', () => {
       // Lid bij een andere club (S117, 0.105.0): namen van clubs, en enkel je eigen gegevens.
       '/api/mij/clubs',
       '/api/mij/andere-club',
+      // Het lidnummer zoeken bij een andere club (S129, 0.112.0).
+      '/api/mij/andere-club/zoeken',
       '/api/vervoer/plaats',
       '/api/admin/activiteiten',
       '/api/admin/activiteiten',

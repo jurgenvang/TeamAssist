@@ -2188,7 +2188,6 @@ terug|back
 Aangesloten bij een andere club?|Affiliated with another club?
 Naam van de club|Name of the club
 Lidnummer bewaren|Save number
-Kies je club of tik de naam in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.|Choose your club or type its name. The admins can see that you filled this in yourself. Clear the name to remove it.
 je lidnummer komt van de bond. Klopt het niet, vraag het dan aan de club|your member number comes from the federation. If it is wrong, ask the club
 dat heeft de club ingevuld. Klopt het niet, vraag het dan aan de club|the club filled this in. If it is wrong, ask the club
 vul ook je lidnummer in|also fill in your member number
@@ -2329,4 +2328,17 @@ Zoals altijd|As always
 Heen|There
 dat trainingsmoment is er niet meer|that practice time no longer exists
 vanaf {}|from {}
+Zoek mijn lidnummer|Find my member number
+naam of gemeente|name or town
+De app zoekt bij Basketbal Vlaanderen op naam en geboortedatum. Van anderen bij die club bewaren we niets.|The app searches Basketbal Vlaanderen by name and date of birth. We keep nothing about other people at that club.
+Niet gevonden? Vul het nummer dan zelf in. De beheerders zien dat je dit zelf invulde. Maak de naam leeg om het weer te wissen.|Not found? Then fill in the number yourself. The admins can see that you filled this in yourself. Clear the name to remove it.
+Even zoeken bij de bond…|Searching at the federation…
+Gevonden en bewaard.|Found and saved.
+kies eerst een club|choose a club first
+die club staat niet bij de bond. Kies ze uit de lijst, of vul het lidnummer zelf in|that club is not known to the federation. Choose it from the list, or fill in the number yourself
+niet gevonden bij die club. Kijk de naam en de geboortedatum na, of vul het lidnummer zelf in|not found at that club. Check the name and date of birth, or fill in the number yourself
+er zijn er meer met die naam en geboortedatum. Vul het lidnummer zelf in|there is more than one with that name and date of birth. Fill in the number yourself
+de bond antwoordt nu niet. Probeer het later opnieuw, of vul het lidnummer zelf in|the federation is not responding right now. Try again later, or fill in the number yourself
+vul eerst de geboortedatum in: zonder kunnen we niet zeker zijn|fill in the date of birth first: without it we cannot be sure
+dat was de laatste poging voor vandaag. Vul het lidnummer zelf in|that was the last attempt for today. Fill in the number yourself
 `;
