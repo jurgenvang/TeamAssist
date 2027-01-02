@@ -610,6 +610,8 @@ details.deel > summary { padding: .5rem 0; }
 
 /* Goed nieuws, geen waarschuwing (0.95.2). */
 .testbalk.rustig { background: var(--blauw-zacht); color: var(--blauw-tekst); }
+/* In de demo (S110): de bond kent een verzonnen wedstrijd niet. */
+.demo .blad { display: none; }
 .testbalk.rustig button { background: var(--blauw); border-color: var(--blauw); color: #fff; min-height: 32px; }
 
 /* Het meldingenbolletje (0.28.0): een badge bovenop de naamknop, zoals een

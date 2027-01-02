@@ -2386,4 +2386,30 @@ Vorige wedstrijden|Previous games
 Volgende wedstrijden|Next games
 Huidige rangschikking|Current standings
 Voorbije rangschikkingen|Past standings
+Sofie heeft een kind in de U12 en een in de U14.|Sofie has one child in the U12 and one in the U14.
+Tom is hoofdcoach van de U14 en assistent bij de U12.|Tom is head coach of the U14 and assistant with the U12.
+Jonas fluit, is mentor en speelt zelf bij de heren.|Jonas officiates, is a mentor and plays for the men himself.
+Beheerder|Administrator
+Els beheert de hele club.|Els manages the whole club.
+Demo van TeamAssist|TeamAssist demo
+Kijk rond in een club die niet bestaat. Alle namen, wedstrijden en berichten zijn verzonnen.|Look around in a club that does not exist. All names, games and messages are made up.
+Wachtwoord van de demo|Demo password
+Verder|Continue
+Met welke rol wil je rondkijken?|Which role do you want to look around with?
+Je kan alles proberen. Er vertrekt geen enkele mail of melding, en elke nacht begint de demo opnieuw.|You can try everything. No email or notification is sent, and the demo starts over every night.
+Wie op hetzelfde moment kijkt, ziet ook wat jij wijzigt.|Anyone looking at the same time also sees what you change.
+Alles terugzetten zoals het was|Put everything back as it was
+De demo is op dit moment gesloten.|The demo is closed at the moment.
+De demo antwoordt even niet. Probeer het straks opnieuw.|The demo is not responding right now. Try again later.
+De demo staat weer zoals in het begin.|The demo is back to how it started.
+Demo: verzonnen gegevens.|Demo: made-up data.
+Je kijkt als|You are looking as
+Andere rol|Other role
+te veel pogingen; probeer het over een kwartier opnieuw|too many attempts; try again in fifteen minutes
+dat wachtwoord klopt niet|that password is not correct
+onbekende rol|unknown role
+de demo is gesloten|the demo is closed
+geef eerst het wachtwoord van de demo|enter the demo password first
+kies eerst een rol|choose a role first
+dat kan niet in de demo|that is not possible in the demo
 `;

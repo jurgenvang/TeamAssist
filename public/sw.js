@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.113.0-9e3393ec';
+const SET = 'toestel-0.114.0-61b33723';
 const BESTANDEN = {
- "/": "f45878cf6888374b",
+ "/": "34a706774083e565",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -33,7 +33,7 @@ const BESTANDEN = {
  "/js/antwoord-tekst.js": "ad607e52294d796f",
  "/js/antwoord.js": "1a7663de52069b7b",
  "/js/api.js": "f3f47d2ce86e72d5",
- "/js/app.js": "6d5997b9c89b3016",
+ "/js/app.js": "6dd428d1e0c09478",
  "/js/backup.js": "b480c379439bce6a",
  "/js/bankbestand.js": "d93815252b5f448d",
  "/js/bestand.js": "2a63bcde65f31988",
@@ -81,8 +81,9 @@ const BESTANDEN = {
  "/js/schermen/bus.js": "b2009e6ec6b680f1",
  "/js/schermen/cijfers.js": "c261f120d3c605ae",
  "/js/schermen/clubinfo.js": "d0d7cd0695b1f6f6",
- "/js/schermen/cluboverzicht.js": "3893c00830ee7e08",
+ "/js/schermen/cluboverzicht.js": "220708eb60960360",
  "/js/schermen/clubvragen.js": "0371caed7f15da15",
+ "/js/schermen/demo.js": "defe536e345e155f",
  "/js/schermen/diagnose.js": "a74e9c27f59fc569",
  "/js/schermen/documenten.js": "6caa80d17327e7e4",
  "/js/schermen/eigen-wedstrijden.js": "e9b166f6723c792a",
@@ -154,8 +155,8 @@ const BESTANDEN = {
  "/js/schil.js": "3377ec7f87cd0f7f",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "6765664504ece480",
- "/js/talen/en.js": "da53a4704c3e12af",
- "/js/talen/fr.js": "4eba8c8ebe9452cc",
+ "/js/talen/en.js": "f98bebeb98c65246",
+ "/js/talen/fr.js": "f2371ddeb5715fe0",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "15dc8ba3faf5f284",
@@ -166,7 +167,7 @@ const BESTANDEN = {
  "/js/wedstrijden.js": "c66624d5964392ec",
  "/js/werk.js": "c62325427f8f8451",
  "/manifest.json": "b96c2bba806a6296",
- "/stijl.css": "bb03f95fa2364fd9"
+ "/stijl.css": "499b5f7c1204b42c"
 };
 // bestanden:einde
 

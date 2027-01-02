@@ -152,6 +152,8 @@ import { isPlatformpad, platformVerzoek } from './platform/routes.js';
 import { kijktMee, logMeekijken, magMeekijken } from './lib/meekijken.js';
 import { meekijkenTonen, meekijkenZetten } from './routes/admin/meekijken.js';
 import { CLUBS, clubVoorAdres, clubVoorCron, clubVoorMail, omgevingVan } from './clubs.js';
+import { demoPoort } from './demo/poort.js';
+import { demoNacht } from './demo/vullen.js';
 import { STANDAARD, appAdres } from './lib/adres.js';
 import { VERSIE } from './versie.js';
 
@@ -171,6 +173,8 @@ export const ROUTES = [
         // schrijven. Publiek van aard; de private sleutel blijft een secret.
         vapid_publiek: env.VAPID_PUBLIEK ?? '',
         versie: VERSIE,
+        // De schermen van de demo laden enkel daar (S110).
+        ...(env.CLUB?.demo ? { demo: true } : {}),
       }),
   },
 
@@ -826,6 +830,16 @@ export const maakWorker = (clubs = CLUBS) => ({
       return beveilig(bestand, { bewaren: true });
     }
 
+    if (club.demo) {
+      try {
+        const antwoord = await demoPoort(request, env, url);
+        if (antwoord) return beveilig(antwoord);
+      } catch (e) {
+        console.error('demo', e);
+        return beveilig(fout(500, KAPOT));
+      }
+    }
+
     const route = zoekRoute(request.method, url.pathname);
     if (!route) return beveilig(fout(404, 'onbekende route'));
 
@@ -863,7 +877,9 @@ export const maakWorker = (clubs = CLUBS) => ({
   // Routing, 0.34.0). Nooit gooien en nooit weigeren: een geweigerde mail
   // kaatst terug naar de bond of naar Gmail.
   async email(message, omgeving) {
-    const env = omgevingVan(omgeving, clubVoorMail(message.to, clubs), clubs);
+    const club = clubVoorMail(message.to, clubs);
+    if (club.demo) return;
+    const env = omgevingVan(omgeving, club, clubs);
     try {
       // Zonder de module Youth officials heeft niemand iets aan de lijst.
       if ((await modulesUit(env.DB)).has('officials')) return;
@@ -890,6 +906,8 @@ export const maakWorker = (clubs = CLUBS) => ({
     const taken = takenVoorUur(uur, dag);
 
     ctx.waitUntil(voerHartslagUit(env.DB));
+    // De demo doet enkel dit: geen enkele taak die iets ophaalt of verstuurt (S110).
+    if (club.demo) return void ctx.waitUntil(demoNacht(env.DB, uur));
     if (taken.length) ctx.waitUntil(voerGeplandeTakenUit(taken, env.DB, env));
   },
 });

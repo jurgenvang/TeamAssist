@@ -2393,6 +2393,32 @@ Vorige wedstrijden|Matchs précédents|Previous games
 Volgende wedstrijden|Matchs suivants|Next games
 Huidige rangschikking|Classement actuel|Current standings
 Voorbije rangschikkingen|Classements précédents|Past standings
+Sofie heeft een kind in de U12 en een in de U14.|Sofie a un enfant en U12 et un en U14.|Sofie has one child in the U12 and one in the U14.
+Tom is hoofdcoach van de U14 en assistent bij de U12.|Tom est coach principal des U14 et assistant chez les U12.|Tom is head coach of the U14 and assistant with the U12.
+Jonas fluit, is mentor en speelt zelf bij de heren.|Jonas siffle, est mentor et joue lui-même chez les messieurs.|Jonas officiates, is a mentor and plays for the men himself.
+Beheerder|Administrateur|Administrator
+Els beheert de hele club.|Els gère tout le club.|Els manages the whole club.
+Demo van TeamAssist|Démo de TeamAssist|TeamAssist demo
+Kijk rond in een club die niet bestaat. Alle namen, wedstrijden en berichten zijn verzonnen.|Découvre un club qui n'existe pas. Tous les noms, matchs et messages sont inventés.|Look around in a club that does not exist. All names, games and messages are made up.
+Wachtwoord van de demo|Mot de passe de la démo|Demo password
+Verder|Continuer|Continue
+Met welke rol wil je rondkijken?|Avec quel rôle veux-tu découvrir l'app ?|Which role do you want to look around with?
+Je kan alles proberen. Er vertrekt geen enkele mail of melding, en elke nacht begint de demo opnieuw.|Tu peux tout essayer. Aucun e-mail ni notification ne part, et la démo recommence chaque nuit.|You can try everything. No email or notification is sent, and the demo starts over every night.
+Wie op hetzelfde moment kijkt, ziet ook wat jij wijzigt.|Ceux qui regardent en même temps voient aussi ce que tu modifies.|Anyone looking at the same time also sees what you change.
+Alles terugzetten zoals het was|Tout remettre comme avant|Put everything back as it was
+De demo is op dit moment gesloten.|La démo est fermée pour le moment.|The demo is closed at the moment.
+De demo antwoordt even niet. Probeer het straks opnieuw.|La démo ne répond pas pour l'instant. Réessaie plus tard.|The demo is not responding right now. Try again later.
+De demo staat weer zoals in het begin.|La démo est de nouveau comme au début.|The demo is back to how it started.
+Demo: verzonnen gegevens.|Démo : données inventées.|Demo: made-up data.
+Je kijkt als|Tu regardes en tant que|You are looking as
+Andere rol|Autre rôle|Other role
+te veel pogingen; probeer het over een kwartier opnieuw|trop de tentatives ; réessaie dans un quart d'heure|too many attempts; try again in fifteen minutes
+dat wachtwoord klopt niet|ce mot de passe n'est pas correct|that password is not correct
+onbekende rol|rôle inconnu|unknown role
+de demo is gesloten|la démo est fermée|the demo is closed
+geef eerst het wachtwoord van de demo|donne d'abord le mot de passe de la démo|enter the demo password first
+kies eerst een rol|choisis d'abord un rôle|choose a role first
+dat kan niet in de demo|ce n'est pas possible dans la démo|that is not possible in the demo
 `;
 
 export const KOLOM = { fr: 1, en: 2 };

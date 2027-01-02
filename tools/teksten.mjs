@@ -128,10 +128,10 @@ export function ledenHtml(html) {
 /** Waar leden, ouders, coaches en officials hun teksten vandaan krijgen. Het beheer blijft in het Nederlands. */
 export const LEDEN = {
   scherm: ['afdruk', 'afspraak', 'antwoord-tekst', 'antwoord', 'api', 'app', 'bevestig', 'contact', 'contactvelden', 'hulp', 'iconen', 'kaart', 'navigatie', 'officials-hulp', 'paneel', 'privacy-tekst', 'privacy', 'vraag',
-    ...['aanduidingen', 'aanmelden', 'aanvullen', 'aanwezigheid-beheer', 'activiteiten', 'afwezig', 'agenda-weergave', 'agenda', 'agendalink', 'berichten', 'blijven', 'bondaccount', 'bus', 'wisselschema', 'verloop', 'documenten', 'gezin',
+    ...['aanduidingen', 'aanmelden', 'aanvullen', 'aanwezigheid-beheer', 'activiteiten', 'afwezig', 'agenda-weergave', 'agenda', 'agendalink', 'berichten', 'blijven', 'bondaccount', 'bus', 'wisselschema', 'verloop', 'demo', 'documenten', 'gezin',
       'heenenterug', 'herinner', 'lidgeld', 'lidkaart', 'meelezen', 'melden', 'meldingen', 'mijn-gegevens', 'mijn-ploegen', 'mijn-vergoeding', 'mijnclub', 'nota', 'officials-voorkeuren', 'offline', 'opkomst', 'ploeg-bericht', 'ploeg-spelers', 'vrijespelers',
       'ploeg', 'ploegen', 'regio', 'rondleiding', 'sleutels', 'toestellen', 'toestemming', 'training-wijzigen', 'trainingen', 'vervoer', 'voorkeuren'].map((n) => `schermen/${n}`)].map((n) => `public/js/${n}.js`),
-  dienst: ['src/index.js', ...['aanwezigheidregels', 'activiteiten', 'afwezigheid', 'antwoordlink', 'blijven', 'bondlogin', 'coachvergoeding', 'doelgroep', 'drietalig', 'ics', 'inzage', 'klok', 'mailhtml', 'mijnclub', 'namens',
+  dienst: ['src/index.js', 'src/demo/poort.js', ...['aanwezigheidregels', 'activiteiten', 'afwezigheid', 'antwoordlink', 'blijven', 'bondlogin', 'coachvergoeding', 'doelgroep', 'drietalig', 'ics', 'inzage', 'klok', 'mailhtml', 'mijnclub', 'namens',
     'opgaveherinnering', 'persoonwijzigen', 'privacy', 'taakregels', 'verwittigen', 'wedstrijdbericht', 'welkom', 'zaalgebruik'].map((n) => `src/lib/${n}.js`),
     ...['autotoewijzing', 'facturatie', 'forfait', 'herinneringen', 'mentor', 'mentor-routes', 'ploegtekort', 'regio', 'routes', 'teksten', 'vrijgeven-periode', 'voorkeuren'].map((n) => `src/officials/${n}.js`),
     ...['aanmeldhulp', 'aanmeldlink', 'aanmeldsms', 'bevestig', 'aanwezigheid-opgave', 'activiteiten', 'afwezigheid', 'agenda', 'agendalink', 'andereclub', 'antwoord', 'appmeldingen', 'berichten', 'blijven', 'bondaccount', 'bus', 'clubvragen', 'passkeys', 'toestellen', 'verloop', 'meelezen', 'mijnclub', 'mijngegevens',

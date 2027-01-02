@@ -51,6 +51,8 @@ let metOfficials = false;
 // tabbalk opnieuw gebouwd, met dezelfde rechten.
 let navigatie = null;
 let huisstijl = null;
+// Enkel in de demo (S110, 0.114.0): haar scherm met het wachtwoord en de rollen.
+let demo = null;
 // Naar een tabblad gaan zonder op zijn knop te tikken: ook wie Ploegen uit
 // zijn tabbalk haalde, moet er vanuit Mijn agenda geraken (T23).
 let gaNaar = () => {};
@@ -308,6 +310,10 @@ async function start() {
     else await metLink(link.link);
     return;
   }
+  if (config.demo) {
+    demo = await import('./schermen/demo.js');
+    demo.nietVindbaar();
+  }
   await voltooiAanmelding(await ik);
 }
 
@@ -326,7 +332,11 @@ async function voltooiAanmelding(eerste = null) {
   }
   if (uitkomst.status === 200) klaarMetLaden();
   if (uitkomst.status === 200) onthoudAdres(uitkomst.body);
-  if (uitkomst.status === 200) return moetKiezen(uitkomst.body) ? toonAlsKeuze() : toonApp(uitkomst.body);
+  if (uitkomst.status === 200) {
+    demo?.toonDemobalk(uitkomst.body);
+    return moetKiezen(uitkomst.body) ? toonAlsKeuze() : toonApp(uitkomst.body);
+  }
+  if (demo) return demo.toonDemo(uitkomst);
 
   toonAanmelden();
 

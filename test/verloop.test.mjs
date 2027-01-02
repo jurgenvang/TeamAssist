@@ -88,7 +88,7 @@ async function zetKlaar({ wie = 'iedereen' } = {}) {
       return new Response('{"id":"1"}');
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), headers: { cookie: koekje(db, `${p}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}) } }), env, {});
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), headers: { cookie: koekje(db, `${p}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}) } }), env, {});
       return { status: r.status, body: await r.json() };
     } finally { globalThis.fetch = oud; }
   };

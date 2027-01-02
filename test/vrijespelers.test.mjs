@@ -44,7 +44,7 @@ function zetKlaar() {
       return Response.json({ id: 'm', data: [] });
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, { method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB: db, RESEND_API_KEY: 'x' }, {});
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, { method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB: db, RESEND_API_KEY: 'x' }, {});
       return { status: r.status, body: await r.json() };
     } finally { globalThis.fetch = oud; }
   };

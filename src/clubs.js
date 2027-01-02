@@ -15,6 +15,12 @@
 // `uid`: het kenmerk in de agendafeed. Dat van de eerste club is het adres van vroeger
 // en mag nooit veranderen: anders staat elke afspraak dubbel in iemands agenda.
 
+/**
+ * De demo (S110, 0.114.0): een club met verzonnen gegevens, waar niets naar buiten gaat.
+ * Zie src/demo/. Ze krijgt van de omgeving enkel wat in omgevingVan() met naam genoemd staat.
+ */
+export const DEMO = { code: 'demo', binding: 'DB_DEMO', cron: '1 * * * *', adressen: ['demo.clubassist.org'], demo: true };
+
 export const CLUBS = [
   {
     code: 'leuvenbears',
@@ -23,6 +29,9 @@ export const CLUBS = [
     adressen: ['leuvenbears.clubassist.org', 'teamassist.clubassist.org'],
     uid: 'teamassist.clubassist.org',
   },
+  // Pas aanzetten samen met haar databank en haar uurwerk in wrangler.toml: anders mislukt elke
+  // deploy. Zet de streepjes weg op de drie plaatsen (README, "De demo").
+  // DEMO,
 ];
 
 const VAN_YOASSIST = ['yoassist.org', 'www.yoassist.org'];
@@ -63,8 +72,11 @@ export function clubVoorCron(cron, clubs = CLUBS) {
  * als `DB`, en geen spoor van die van een andere.
  */
 export function omgevingVan(env, club, clubs = CLUBS) {
+  // De demo: enkel wat hier staat. Een sleutel die er later bij komt, krijgt ze dus nooit vanzelf.
+  if (club.demo) return { DB: env[club.binding], CLUB: club, ASSETS: env.ASSETS, DEMO_WACHTWOORD: env.DEMO_WACHTWOORD, ELDERS: async () => false };
   const eigen = { ...env };
   for (const c of clubs) delete eigen[c.binding];
+  delete eigen.DEMO_WACHTWOORD;
   eigen.DB = env[club.binding];
   eigen.CLUB = club;
   // De sleutel van de externe API opent de aanduidingen van een club, met namen. Een

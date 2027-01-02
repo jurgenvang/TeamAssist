@@ -20,8 +20,8 @@ import { REDENEN } from '../public/js/schermen/gezin.js';
 const ADMINRECHTEN = bouwRechten({ rollen: [{ rol: 'ADMIN', team_guid: null }] });
 
 const lees = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const zet = (db, sleutel, waarde) => instellingBewaren({ db, rechten: ADMINRECHTEN, persoon: { id: 'p' }, request: new Request('https://x', { method: 'POST', body: JSON.stringify({ sleutel, waarde }) }) });
-const publiek = async (db, pad) => (await worker.fetch(new Request(`https://x${pad}`), { DB: db })).json();
+const zet = (db, sleutel, waarde) => instellingBewaren({ db, rechten: ADMINRECHTEN, persoon: { id: 'p' }, request: new Request('https://localhost', { method: 'POST', body: JSON.stringify({ sleutel, waarde }) }) });
+const publiek = async (db, pad) => (await worker.fetch(new Request(`https://localhost${pad}`), { DB: db })).json();
 
 test('een ontwerp komt niet naar buiten; gepubliceerd kan iedereen ze lezen', async () => {
   const db = maakDb();
@@ -77,7 +77,7 @@ test('wat de verklaring belooft, doet de app ook', async () => {
   // De ondersteuners: elke externe dienst waar de app gegevens heen stuurt.
   for (const naam of ['Cloudflare', 'Resend', 'Apple', 'Google', 'Mozilla', 'Gegevensbeschermingsautoriteit']) assert.ok(tekst.includes(naam), naam);
   assert.doesNotMatch(tekst, /Supabase/);
-  assert.match(JSON.stringify(await privacyVan(maakDb(), { SUPABASE_URL: 'https://x' })), /Supabase: daar liep het aanmelden vroeger/);
+  assert.match(JSON.stringify(await privacyVan(maakDb(), { SUPABASE_URL: 'https://localhost' })), /Supabase: daar liep het aanmelden vroeger/);
   assert.ok(lees('public/index.html').includes('Mijn gegevens'));
 });
 

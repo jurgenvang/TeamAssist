@@ -11,6 +11,8 @@ compatibility_date = "2026-08-01"
 # plan, voor het hele account samen.
 [triggers]
 crons = ["0 * * * *"]
+# Met de demo erbij (S110, README "De demo"):
+# crons = ["0 * * * *", "1 * * * *"]
 
 [assets]
 directory = "./public"
@@ -22,6 +24,13 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "teamassist"
 database_id = "0180e02c-f331-4f75-9e29-3f8f004ca1b5"
+
+# De demo (S110). Pas aanzetten als de databank bestaat, samen met DEMO in src/clubs.js en het
+# uurwerk hierboven: anders mislukt elke deploy. De stappen staan in de README, "De demo".
+# [[d1_databases]]
+# binding = "DB_DEMO"
+# database_name = "demo"
+# database_id = "VUL-HIER-DE-DATABASE-ID-IN"
 
 # Sleutels (RESEND_API_KEY, VAPID_PRIVE, …) staan hier bewust niet: ze horen als secret bij de
 # Worker. Wat in wrangler.toml staat, wordt bij elke deploy overschreven, en is publiek.

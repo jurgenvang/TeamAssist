@@ -30,7 +30,7 @@ function zetKlaar(modus = 'normaal') {
     const echt = globalThis.fetch;
     globalThis.fetch = async (url, opties) => { mails.push(JSON.parse(opties.body)); return Response.json({ id: 'm' }); };
     try {
-      const r = await worker.fetch(new Request(`https://app.test${pad}`, {
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, {
         method: body ? 'POST' : 'GET',
         headers: { ...(als ? { cookie: koekje(db, als) } : {}), 'content-type': 'application/json', ...koppen },
         ...(body ? { body: JSON.stringify(body) } : {}),
@@ -129,7 +129,7 @@ test('koppelen: aanmelden lukt, het oude adres niet meer, en beide krijgen beric
   assert.deepEqual(uit, { status: 200, body: { ok: true, bericht: true, later: false } });
   assert.deepEqual(z.mails.map((m) => [m.to].flat()[0]), ['oud@x.be', 'nieuw@x.be']);
   assert.match(JSON.stringify(z.mails[0]), /Laat het meteen weten/);
-  assert.match(JSON.stringify(z.mails[1]), /https:\/\/app\.test/);
+  assert.match(JSON.stringify(z.mails[1]), /https:\/\/localhost/);
   assert.equal((await lijst(z)).length, 0);
   const mij = await z.vraag('/api/mij', null, 'nieuw@x.be');
   assert.equal(mij.body.persoon.id, 'eva');
@@ -174,7 +174,7 @@ test('uit de lijst: met de hand, of vanzelf zodra iemand binnen is', async () =>
   assert.equal((await z.vraag('/api/admin/aanmeldingen/weg', { email: 'nieuw@x.be' }, 'baas@x.be')).status, 404);
   await z.hulp('oud@x.be', 'Eva');
   await z.hulp('blijft@x.be', 'Blijft');
-  await maakSessie(z.db, { email: 'oud@x.be', persoon: { id: 'eva' }, request: new Request('https://x') });
+  await maakSessie(z.db, { email: 'oud@x.be', persoon: { id: 'eva' }, request: new Request('https://localhost') });
   assert.deepEqual((await lijst(z)).map((a) => a.email), ['blijft@x.be']);
 });
 

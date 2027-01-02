@@ -59,8 +59,8 @@ async function zetKlaar({ modus = 'normaal', automatisch = '0' } = {}) {
     }
   };
   const ctx = { db, persoon: { id: null }, seizoen, env: { RESEND_API_KEY: 'x' } };
-  const ronde = (q = '?uitvoeren=1') => metNet(bond.lijst, () => wedstrijdenSync({ ...ctx, request: new Request(`https://x/${q}`, { method: 'POST' }) }));
-  const rondeOfficials = (lijst) => metNet(lijst, () => officialsSync({ ...ctx, request: new Request('https://x/?uitvoeren=1', { method: 'POST' }) }));
+  const ronde = (q = '?uitvoeren=1') => metNet(bond.lijst, () => wedstrijdenSync({ ...ctx, request: new Request(`https://localhost/${q}`, { method: 'POST' }) }));
+  const rondeOfficials = (lijst) => metNet(lijst, () => officialsSync({ ...ctx, request: new Request('https://localhost/?uitvoeren=1', { method: 'POST' }) }));
   const rij = (q) => { const r = db._sqlite.prepare(q).get(); return r && { ...r }; };
   await ronde();
   const id = (g) => rij(`SELECT id FROM wedstrijden WHERE wedstrijd_guid = '${g}'`).id;
@@ -68,7 +68,7 @@ async function zetKlaar({ modus = 'normaal', automatisch = '0' } = {}) {
     UPDATE wedstrijdtaken SET persoon_id = 'klok' WHERE wedstrijd_id = ${id('W1')} AND taak = 'klok';
     INSERT INTO officials_aanduidingen (wedstrijd_id, persoon_id) VALUES (${id('W1')}, 'ref');
     INSERT INTO aanwezigheden (soort, activiteit_id, team_guid, seizoen, persoon_id, hoedanigheid, opgave_status, opgave_door) VALUES ('wedstrijd', ${id('W1')}, 'T1', '2026-27', 'ada', 'SPELER', 'aanwezig', 'ada')`);
-  const agenda = async (email) => (await (await maakWorker().fetch(new Request('https://x/api/mij/agenda', { headers: { cookie: await koekje(db, email) } }), { DB: db }, { waitUntil() {} })).json()).agenda;
+  const agenda = async (email) => (await (await maakWorker().fetch(new Request('https://localhost/api/mij/agenda', { headers: { cookie: await koekje(db, email) } }), { DB: db }, { waitUntil() {} })).json()).agenda;
   const stand = (g) => rij(`SELECT w.bij_bond, w.status, z.wat, z.forfait_van, z.gemeld FROM wedstrijden w LEFT JOIN wedstrijd_toestand z ON z.wedstrijd_id = w.id WHERE w.wedstrijd_guid = '${g}'`);
   return { db, sql, bond, ronde, rondeOfficials, rij, id, agenda, stand };
 }
@@ -256,7 +256,7 @@ test('een ploeg die enkel voor de officials opgehaald wordt: weg en terug', asyn
 test('het bericht staat ook volledig in het Frans', () => {
   const basis = { id: 1, datum: dag(5), begin: '10:30', thuis: true, tegenstander: 'Lier', locatie_tekst: 'Ter Bank', ploeg: { naam: 'U14 A' }, antwoorden: true };
   for (const extra of [{ wat: 'weg', vervangen: { ...basis, datum: dag(8) } }, { wat: 'uitgesteld' }, { wat: 'forfait', wie: 'beide' }, { wat: null }]) {
-    const t = tekstToestanden([{ w: { ...basis, ...extra }, als: new Set(['speler', 'taak', 'official']) }], 'https://x');
+    const t = tekstToestanden([{ w: { ...basis, ...extra }, als: new Set(['speler', 'taak', 'official']) }], 'https://localhost');
     const fr = `${vertaalBericht(t.onderwerp, 'fr')}\n${vertaalBericht(t.inhoud, 'fr')}`;
     assert.doesNotMatch(fr, /\b(niet|wedstrijd|tegen|Gaat|Er|taak|om)\b/, fr);
   }

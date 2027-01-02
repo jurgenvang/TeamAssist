@@ -39,7 +39,7 @@ function zetKlaar() {
   `);
   const alle = (sql, ...w) => db._sqlite.prepare(sql).all(...w).map((x) => ({ ...x }));
   const vraag = async (fn, body, pad = '/x') => {
-    const res = await fn({ db, persoon: { id: 'baas' }, seizoen: NU, rechten: { mag: () => true }, request: new Request(`https://x${pad}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+    const res = await fn({ db, persoon: { id: 'baas' }, seizoen: NU, rechten: { mag: () => true }, request: new Request(`https://localhost${pad}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
     return { status: res.status, body: await res.json() };
   };
   const toon = async (welk = 'nu') => (await vraag(planTonen, null, `/x?welk=${welk}`)).body;
@@ -59,7 +59,7 @@ test('het adres dat het scherm vraagt, komt door de Worker, voor nu en voor volg
   const scherm = readFileSync(new URL('../public/js/schermen/trainingsplan.js', import.meta.url), 'utf8');
   const pad = /const PAD = '([^']+)'/.exec(scherm)[1];
   const [, naam] = /\$\{PAD\}\?(\w+)=\$\{welk\}/.exec(scherm);
-  const haal = (welk) => maakWorker().fetch(new Request(`https://x${pad}?${naam}=${welk}`, { headers: { cookie: koekje(k.db, 'baas@x.be') } }), { DB: k.db }, { waitUntil() {} });
+  const haal = (welk) => maakWorker().fetch(new Request(`https://localhost${pad}?${naam}=${welk}`, { headers: { cookie: koekje(k.db, 'baas@x.be') } }), { DB: k.db }, { waitUntil() {} });
   for (const [welk, seizoen] of [['nu', '2026-2027'], ['volgend', '2027-2028']]) {
     const res = await haal(welk);
     assert.equal(res.status, 200, welk);
@@ -340,7 +340,7 @@ test('het seizoen starten neemt de geplande zaaluren mee; de trainingen blijven 
     // De bond kent de nieuwe ploeg pas later. Dan heeft ze een nummer, en staat ze op haar plaats.
     k.db._sqlite.exec(`INSERT INTO teams (guid, seizoen, naam, naam_kort, gevolgd) VALUES ('D', '2027-28', 'D', 'U14 D', 1)`);
     const straks = { code: STRAKS, naam: '2027-2028' };
-    const roep = async (fn, body) => (await fn({ db: k.db, persoon: { id: 'baas' }, seizoen: straks, rechten: { mag: () => true }, request: new Request('https://x/x', body ? { method: 'POST', body: JSON.stringify(body) } : {}) })).json();
+    const roep = async (fn, body) => (await fn({ db: k.db, persoon: { id: 'baas' }, seizoen: straks, rechten: { mag: () => true }, request: new Request('https://localhost/x', body ? { method: 'POST', body: JSON.stringify(body) } : {}) })).json();
     const b = await roep(planTonen);
     assert.deepEqual(b.trainingen.map((t) => [t.naam, t.ploeg, t.onbekend]), [['U12 A', 'A', false], ['U14 D', 'D', false]]);
     const klaar = await roep(planToepassen, { versie: b.versie, uitvoeren: true });

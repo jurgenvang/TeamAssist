@@ -11,7 +11,7 @@ WIJZIGINGEN-bestanden blijven kloppen:
   punt *U* (Microsoft 365) heet hier **VU**, want TeamAssist heeft al een *U*
 - **T** + nummer, en de letters **A–AB** — TeamAssist
 
-Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.112.0** (op `main` sinds 2 januari 2027); **0.113.0** staat klaar
+Stand: YOAssist **v1.17.2** (op `main` sinds 23 december 2026), TeamAssist **0.113.0** (op `main` sinds 2 januari 2027); **0.114.0** staat klaar
 
 ---
 
@@ -21,12 +21,12 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
-- **0.113.0**: `migratie-0.113.0.sql` uitvoeren, daarna `schema-controle.sql`. Dan het bedrag voor een mentor invullen (*Vergoedingen*, *Tarieven*) en de rol geven (*Medewerkers met extra rechten*).
-- **Demo (S110)**: de databank `demo` aanmaken (EU), de *Database ID* doorgeven, en het secret `DEMO_WACHTWOORD` zetten.
+- **0.113.0** staat live: het bedrag voor een mentor invullen (*Vergoedingen*, *Tarieven*) en de rol geven (*Medewerkers met extra rechten*).
+- **Demo (S110, 0.114.0)**: de databank `demo` aanmaken (EU), `club-demo.sql` en `schema-controle.sql` erin uitvoeren, de *Database ID* doorgeven, en het secret `DEMO_WACHTWOORD` zetten. Pas als ze live staat: het adres `demo.clubassist.org` (README, *De demo*).
 - **Lid bij een andere club** (0.112.0) proberen met een echt lid van een andere club, op *Mijn gegevens* of op de fiche.
 - **Woensdaglijst**: `vbl@clubassist.org` is het adres (akkoord van Jurgen, 2 januari 2027). Nog na te kijken: of er een echte mail van de bond aankomt.
 
-Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.111.0 is uitgevoerd. Wat hier wegviel, stond
+Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.113.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
 **Vóór de leden uitgenodigd worden (M14)**
@@ -82,7 +82,7 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL. **0.111.0** staat op `main` sinds 2 januari 2027: S127 en T38, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.112.0** staat op `main` sinds 2 januari 2027: S129, zonder SQL. **0.113.0** staat klaar: S128, S130, S131 en S132, met één SQL-bestand, nog uit te voeren.
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL. **0.111.0** staat op `main` sinds 2 januari 2027: S127 en T38, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.112.0** staat op `main` sinds 2 januari 2027: S129, zonder SQL. **0.113.0** staat op `main` sinds 2 januari 2027: S128, S130, S131 en S132, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.114.0** staat klaar: de demo van S110. Zonder SQL voor de bestaande club; de demo krijgt haar eigen databank.
 
 ### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
 Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
@@ -161,7 +161,18 @@ worden gezet op basis van de mededeling? Moet ook manueel kunnen gebeuren uitera
 - **Rekeningnummer wijzigen**: elke beheerder met dit recht krijgt daar een bericht van. Het nummer staat nooit in een mail, enkel in de app na aanmelden, en zit niet in de clubbackup: zo kan wie enkel de techniek beheert het niet vervangen.
 - **Niet in deze versie**: herinneringen, schijven met vervaldagen, korting voor een tweede kind (een eigen bedrag kan wel), online betalen (C68).
 
-### S110 Elke club een eigen adres, en de demo ook — gevraagd 1 januari 2027, nog niet gebouwd
+### S110 Elke club een eigen adres, en de demo ook — demo gebouwd in 0.114.0, live zodra de databank er is
+**Hoe de demo gebouwd is (2 januari 2027, op vraag van Jurgen: "Bouw de demo").**
+- **Een club zoals een andere** in `src/clubs.js`, met `demo: true`, een eigen databank `demo` en een eigen uurwerk. Ze staat klaar maar nog niet in `CLUBS`: zonder geldige *Database ID* in `wrangler.toml` mislukt elke deploy.
+- **Niets gaat naar buiten.** De omgeving van de demo is een lijst van wat wél mag (databank, bestanden, het wachtwoord). Elke sleutel van nu of later valt dus vanzelf weg: geen mail, push, sms, De Lijn, rijtijd of platform. Wat zonder sleutel naar
+  buiten gaat (de bond, vakanties), zit achter een lijst van geweigerde routes. Een test volgt in de code welke route een oproep naar buiten kan doen, en mislukt als er een bijkomt die niet op die lijst staat.
+- **Het platform is vanaf het adres van de demo niet te bereiken**: de beheerder van de demo kan elk e-mailadres wijzigen, en zou zich anders het adres van een platformbeheerder geven.
+- **Wachtwoord, dan rol.** Het merk van het wachtwoord zit in het nummer van de sessie: een ander wachtwoord maakt elke vorige sessie ongeldig. Tien pogingen per kwartier per adres, driehonderd samen. Zonder secret antwoordt de demo dat ze gesloten is.
+- **Alles achter het wachtwoord**, ook wat bij een club publiek is (agendalink, kalender voor de website, privacyverklaring). Enkel de huisstijl en de versie niet.
+- **Elke rol is één verzonnen persoon**, gedeeld door wie op dat moment kijkt. Wat iemand wijzigt, ziet een ander dus ook, tot het opnieuw gevuld wordt: elke nacht, met de knop, of bij de eerste aanmelding als dat de nacht niet lukte.
+- **Alle datums tellen vanaf vandaag**: er is altijd een wedstrijd dit weekend, een stand die klopt met de uitslagen, en een lijst met aanwezigheden.
+
+**Oorspronkelijke vraag en beslissingen**
 **Bijgestuurd door Jurgen op 2 januari 2027**: "ik heb ook beslist dat het demodomein ook een subdomein moet worden. Doe een voorstel". Voorstel: **`demo.clubassist.org`**, op dezelfde manier als een club. Dat vervangt hieronder alles wat `teamassist.clubassist.org` de demo maakt.
 - `teamassist.clubassist.org` blijft een adres van Leuven Bears. Na M16 zegt het waar de app nu is (gebouwd in 0.78.0). Zo belandt een lid met een oude link of een oud beginscherm nooit in een club met verzonnen namen, en hoeft de demo niet te wachten tot iedereen verhuisd is.
 - `clubassist.org` zelf kan later een korte pagina worden: wat is het, *Bekijk de demo*, en *Ik ben lid* met een keuze van de club. Apart te beslissen.
@@ -1101,7 +1112,8 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
-| 0.113.0 | Staat klaar, met SQL (nog uit te voeren). S128, S130, S131 en S132, gevraagd door Jurgen (2 januari 2027): de Youth Official Mentor, een lidnummer voor elke taak bij een wedstrijd en 18 jaar voor de ploegafgevaardigde, *Rollen* wordt *Medewerkers met extra rechten*, en *Club* toont één week en alle rangschikkingen open. 2164 tests. |
+| 0.114.0 | Staat klaar. Geen SQL voor een bestaande club. S110, gevraagd door Jurgen (2 januari 2027: "Bouw de demo"): een verzonnen club op `demo.clubassist.org` achter één wachtwoord, met vier rollen, waaruit niets vertrekt en die elke nacht opnieuw begint. Ze gaat pas aan met de *Database ID*. Ook hersteld: in *Aanduidingen* had een eigen wedstrijd een link naar een wedstrijdblad dat niet bestaat. 2185 tests, ook met de demo aangezet. |
+| 0.113.0 | Staat op `main`, met SQL (uitgevoerd). S128, S130, S131 en S132, gevraagd door Jurgen (2 januari 2027): de Youth Official Mentor, een lidnummer voor elke taak bij een wedstrijd en 18 jaar voor de ploegafgevaardigde, *Rollen* wordt *Medewerkers met extra rechten*, en *Club* toont één week en alle rangschikkingen open. 2164 tests. |
 | 0.112.0 | Staat op `main`, zonder SQL. S129, gevraagd door Jurgen (2 januari 2027): bij *Lid bij een andere club* staan alle clubs van de bond, en de app zoekt het lidnummer op naam en geboortedatum bij de gekozen club. De README beschrijft stap voor stap hoe er een club bijkomt. 2153 tests. |
 | 0.111.0 | Staat op `main`, met SQL (uitgevoerd op 2 januari 2027). S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. Ook T38: een vaste test voor het laden. 2144 tests. |
 | 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |

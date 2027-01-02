@@ -43,7 +43,7 @@ function zetKlaar({ bond = true } = {}) {
       return Response.json(LEDEN[new URL(url).searchParams.get('orgguid')] ?? null);
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, { method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB: db }, {});
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, { method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB: db }, {});
       return { status: r.status, body: await r.json() };
     } finally { globalThis.fetch = oud; }
   };

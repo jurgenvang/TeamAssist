@@ -44,7 +44,7 @@ function zetKlaar() {
       return new Response('{"id":"1"}', { status: String(url).includes('resend') ? resend : 200 });
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, {
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, {
         method: body ? 'POST' : 'GET',
         headers: { cookie: koekje(db, email), ...(als ? { 'x-teamassist-als': als } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
@@ -138,7 +138,7 @@ test('een nieuw adres: eerst een code, en het adres komt uit de databank en niet
   assert.deepEqual(verstuurd.map((v) => [v.to].flat()), [['mama@x.be']], 'de waarschuwing gaat naar het oude adres');
   assert.equal(log('eigen e-mailadres gewijzigd').length, 1);
   assert.deepEqual(s.prepare(`SELECT email FROM sessies WHERE persoon_id = 'mama'`).all().map((r) => r.email), ['nieuw@x.be'], 'dit toestel blijft aangemeld, de andere niet');
-  assert.equal((await worker.fetch(new Request('https://x/api/mij', { headers: { cookie: anderToestel } }), { DB: db }, {})).status, 401);
+  assert.equal((await worker.fetch(new Request('https://localhost/api/mij', { headers: { cookie: anderToestel } }), { DB: db }, {})).status, 401);
   assert.equal((await vraag('/api/mij', { email: 'nieuw@x.be' })).body.persoon.id, 'mama');
   assert.equal((await vraag('/api/mij/email', { email: 'nieuw@x.be', body: goed })).status, 400, 'één keer');
 });

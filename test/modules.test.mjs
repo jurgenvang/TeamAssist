@@ -47,7 +47,7 @@ function zetKlaar(uit = '') {
     UPDATE instellingen SET waarde = 'normaal' WHERE sleutel = 'bericht_modus';`);
   const env = { DB: db, RESEND_API_KEY: 'x' };
   const vraag = async (pad, { wie = 'baas', body = null, kop = {} } = {}) => {
-    const r = await worker.fetch(new Request(`https://x${pad}`, {
+    const r = await worker.fetch(new Request(`https://localhost${pad}`, {
       method: body ? 'POST' : 'GET',
       headers: { cookie: koekje(db, `${wie}@x.be`), ...kop },
       ...(body ? { body: JSON.stringify(body) } : {}),

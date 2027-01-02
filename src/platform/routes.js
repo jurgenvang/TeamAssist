@@ -160,6 +160,8 @@ export async function platformVerzoek(request, omgeving, clubs) {
   if (!route || !omgeving.PLATFORM) return niets();
   // Aanmelden doe je bij een club: die van het adres waarop deze pagina openstaat.
   const club = clubVoorAdres(new URL(request.url).hostname, clubs);
+  // Niet vanuit de demo: wie daar de beheerder speelt, kan elk e-mailadres aan een verzonnen persoon geven (S110).
+  if (club?.demo) return niets();
   const sessie = club && omgeving[club.binding] ? await leesSessie(omgeving[club.binding], request) : null;
   if (!sessie) return fout(401, 'aanmelden vereist');
   if (request.method !== 'GET' && !eigenHerkomst(request)) return fout(403, 'dat kan enkel vanuit de app zelf');

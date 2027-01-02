@@ -99,7 +99,16 @@ export function bouwStructuur(schemaSql) {
     .filter((o) => o.type === 'table')
     .map((o) => `    ${o.name}: ${JSON.stringify(kolommen.filter((k) => k.tabel === o.name).map((k) => k.kolom))},`);
   const andere = objecten.filter((o) => o.type !== 'table').map((o) => o.name);
-  return `// Gegenereerd uit schema.sql: node tools/genereer-controle.mjs. Niet met de hand aanpassen.\nexport const STRUCTUUR = {\n  tabellen: {\n${regels.join('\n')}\n  },\n  andere: ${JSON.stringify(andere)},\n};\n`;
+  // Voor de demo (S110), die zichzelf elke nacht leegmaakt en opnieuw vult: in welke volgorde de
+  // tabellen gemaakt zijn, en wat het schema er zelf al in zet. De naam en het nummer van de eerste club niet.
+  const db = new DatabaseSync(':memory:');
+  db.exec(schemaSql);
+  const volgorde = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid`).all().map((t) => t.name);
+  const begin = volgorde
+    .map((t) => [t, db.prepare(`SELECT * FROM ${t}`).all().filter((r) => !['clubnaam', 'club_guid'].includes(r.sleutel)).map(({ gewijzigd, ...rij }) => rij)])
+    .filter(([, rijen]) => rijen.length)
+    .map(([t, rijen]) => `    ${t}: [\n${rijen.map((r) => `      ${JSON.stringify(r)},`).join('\n')}\n    ],`);
+  return `// Gegenereerd uit schema.sql: node tools/genereer-controle.mjs. Niet met de hand aanpassen.\nexport const STRUCTUUR = {\n  tabellen: {\n${regels.join('\n')}\n  },\n  andere: ${JSON.stringify(andere)},\n  volgorde: ${JSON.stringify(volgorde)},\n  begin: {\n${begin.join('\n')}\n  },\n};\n`;
 }
 
 // Enkel schrijven wanneer dit bestand rechtstreeks gedraaid wordt, zodat de

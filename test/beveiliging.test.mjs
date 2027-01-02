@@ -38,7 +38,7 @@ function zetKlaar(modus = 'normaal') {
       return Response.json(Array.isArray(b) ? { data: b.map((_, i) => ({ id: `m${i}` })) } : { id: 'm' });
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, {
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, {
         method: body === undefined ? 'GET' : 'POST', headers: { ...(wie ? { cookie: koekje(db, `${wie}@x.be`) } : {}), ...koppen },
         ...(body === undefined ? {} : { body: ruw ? body : JSON.stringify(body), ...(body instanceof ReadableStream ? { duplex: 'half' } : {}) }),
       }), { DB: db, RESEND_API_KEY: 'x' }, { waitUntil() {} });

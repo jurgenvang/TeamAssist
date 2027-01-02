@@ -7,11 +7,17 @@
 // De DROP's van schema-kaal.sql gaan eruit: per ongeluk in de databank van een bestaande
 // club geplakt, stopt het bij de eerste tabel en gaat er niets verloren.
 //
+//   node tools/nieuwe-club.mjs --demo
+//
+// Schrijft club-demo.sql, voor de databank `demo` (S110): enkel de tabellen en de naam van de verzonnen
+// club. De rest vult de app zelf, bij het eerste aanmelden en elke nacht.
+//
 // Er staat een naam en een adres in, dus het hoort niet in de repo (.gitignore).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { DEMOCLUB } from '../src/demo/gegevens.js';
 
 const wortel = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tekst = (w) => `'${String(w).replace(/'/g, "''")}'`;
@@ -30,11 +36,15 @@ export function keur({ code, naam, bond, seizoen, email, voornaam, achternaam })
   return fouten;
 }
 
+const zonderDrops = (schemaKaal) => schemaKaal.split('\n').filter((regel) => !/^\s*DROP\b/i.test(regel)).join('\n').trimEnd();
+const zet = (sleutel, waarde) =>
+  `INSERT INTO instellingen (sleutel, waarde) VALUES (${tekst(sleutel)}, ${tekst(waarde)}) ON CONFLICT (sleutel) DO UPDATE SET waarde = excluded.waarde;`;
+
+export const maakDemoSql = (schemaKaal) => [zonderDrops(schemaKaal), '', zet('clubnaam', DEMOCLUB.naam), zet('club_guid', DEMOCLUB.nummer), ''].join('\n');
+
 export function maakSql(schemaKaal, { code, naam, bond, seizoen, email, voornaam, achternaam }) {
-  const zet = (sleutel, waarde) =>
-    `INSERT INTO instellingen (sleutel, waarde) VALUES (${tekst(sleutel)}, ${tekst(waarde)}) ON CONFLICT (sleutel) DO UPDATE SET waarde = excluded.waarde;`;
   return [
-    schemaKaal.split('\n').filter((regel) => !/^\s*DROP\b/i.test(regel)).join('\n').trimEnd(),
+    zonderDrops(schemaKaal),
     '',
     zet('clubnaam', naam.trim()),
     zet('club_guid', bond),
@@ -49,6 +59,12 @@ export function maakSql(schemaKaal, { code, naam, bond, seizoen, email, voornaam
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const schema = readFileSync(join(wortel, 'schema-kaal.sql'), 'utf8');
+  if (process.argv[2] === '--demo') {
+    writeFileSync('club-demo.sql', maakDemoSql(schema));
+    console.log('club-demo.sql gemaakt. Plak het in de D1-console van de lege databank demo, daarna schema-controle.sql.');
+    process.exit(0);
+  }
   const opties = {};
   for (let i = 2; i < process.argv.length; i += 2) opties[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
   const fouten = keur(opties);
@@ -57,6 +73,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
   const bestand = `club-${opties.code}.sql`;
-  writeFileSync(bestand, maakSql(readFileSync(join(wortel, 'schema-kaal.sql'), 'utf8'), opties));
+  writeFileSync(bestand, maakSql(schema, opties));
   console.log(`${bestand} gemaakt. Plak het in de D1-console van de nieuwe databank, daarna schema-controle.sql.`);
 }

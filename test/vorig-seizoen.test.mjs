@@ -43,14 +43,14 @@ function zetKlaar() {
       return { status: r.status, body: await r.json().catch(() => null) };
     } finally { globalThis.fetch = echt; }
   };
-  const vraag = (wie, pad, body = null, methode = body ? 'POST' : 'GET') => metMail(() => worker.fetch(new Request(`https://x${pad}`, {
+  const vraag = (wie, pad, body = null, methode = body ? 'POST' : 'GET') => metMail(() => worker.fetch(new Request(`https://localhost${pad}`, {
     method: methode, headers: { cookie: koekje(db, `${wie}@x.be`) }, ...(body ? { body: JSON.stringify(body) } : {}),
   }), { DB: db, RESEND_API_KEY: 'x' }, {}));
   // Rechtstreeks, zonder de controle aan de voordeur: de route zelf moet het ook weigeren.
   const route = (fn, wie, seizoen, body = null, zoek = '') => metMail(async () => fn({
     db, env: { RESEND_API_KEY: 'x' }, persoon: { ...s.prepare('SELECT * FROM personen WHERE id = ?').get(wie) },
     rechten: await rechtenVoor(db, wie, seizoen), seizoen: { code: seizoen },
-    request: new Request(`https://x/${zoek}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+    request: new Request(`https://localhost/${zoek}`, body ? { method: 'POST', body: JSON.stringify(body) } : {}),
   }));
   return { s, vraag, route, mails };
 }

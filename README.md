@@ -607,7 +607,8 @@ De personen staan bovenaan in het script.
 
 Twee delen zijn ook apart te starten: `tools/nazicht-schil.mjs` (opent de app altijd in de nieuwste versie, en ook zonder
 internet?) en `tools/nazicht-vast.mjs` (werkt ze nog als de service worker vastloopt?). `tools/nazicht-aanmelden.mjs`,
-het aanmeldscherm, loopt mee met `nazicht.mjs`. Op GitHub lopen de tests en dit nazicht bij een push (`.github/workflows/`).
+het aanmeldscherm, loopt mee met `nazicht.mjs`. `tools/nazicht-demo.mjs` opent de demo met elke rol.
+Op GitHub lopen de tests en dit nazicht bij een push (`.github/workflows/`).
 
 **Hoe snel opent de app?** `node --no-warnings tools/meet-laden.mjs` (0.111.0) opent ze als ouder, met een nagebootste telefoon
 op een zwak net en op goed 4G, en vergelijkt met `tools/laden-grenzen.json`: hoogstens 10% trager, 8 kB zwaarder, twee
@@ -802,6 +803,29 @@ platform (hieronder), dan zegt het platformbeheer bij welke club er nog iets ont
 ### Een club stopt
 Neem eerst een backup en geef ze aan de club. Haal dan de club uit `src/clubs.js` en `wrangler.toml`, push, verwijder het *Custom domain*, en pas daarna
 de databank. Dat laatste is definitief.
+
+## De demo (sinds 0.114.0)
+
+`demo.clubassist.org` toont een verzonnen club: vijf ploegen, 116 personen, wedstrijden, trainingen, standen en berichten, met datums rond
+vandaag. Eerst vraagt ze een wachtwoord, hetzelfde voor iedereen, daarna kies je een rol: ouder, coach, youth official of beheerder.
+
+- **Er vertrekt niets**: geen mail, melding of sms, en geen vraag aan de bond. Knoppen die dat nodig hebben, zeggen *dat kan niet in de demo*.
+- **Iedereen kijkt in dezelfde club.** Wat iemand wijzigt, zien de anderen ook. Elke nacht om 4 uur begint ze opnieuw, of meteen met
+  *Alles terugzetten zoals het was* op het scherm met de rollen.
+- Zoekmachines krijgen te horen dat ze de demo niet mogen tonen.
+
+### Aanzetten
+1. **Databank**: Cloudflare → *D1* → *Create* → naam `demo`, *Specify jurisdiction* → *European Union*. Neem de *Database ID* over.
+2. **Tabellen**: `node tools/nieuwe-club.mjs --demo` maakt `club-demo.sql`. Plak het in de *Console* van `demo`, en daarna `schema-controle.sql`:
+   bovenaan moet `ALLES OK` staan. De verzonnen club zelf vult de app in, bij de eerste die zich aanmeldt.
+3. **Wachtwoord**: *Workers & Pages* → `teamassist` → *Settings* → *Variables and Secrets* → *Add* → type *Secret*, naam `DEMO_WACHTWOORD`. Zonder dit
+   blijft de demo gesloten. Een ander wachtwoord zet iedereen buiten die nog binnen was.
+4. **Code**, in één keer: in `wrangler.toml` het blok `DB_DEMO` zonder hekjes en met de *Database ID*, en de regel `crons` met twee uurwerken in plaats van
+   die met één; in `src/clubs.js` de streepjes voor `DEMO,` weg. Klopt de *Database ID* niet, dan mislukt de deploy en blijft de vorige versie draaien.
+5. **Adres, pas als stap 4 live staat**: `teamassist` → *Settings* → *Domains & Routes* → *Add* → *Custom domain* → `demo.clubassist.org`. Eerder gekoppeld,
+   toont dat adres de echte club.
+
+Een versie met SQL vraagt die SQL ook in `demo`. Wijzigen wat erin staat: `src/demo/gegevens.js`.
 
 ## Het platform (sinds 0.86.0)
 

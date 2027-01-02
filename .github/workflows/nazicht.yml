@@ -5,7 +5,7 @@ name: nazicht
 
 on:
   push:
-    paths: ['public/**', 'src/**', 'tools/nazicht.mjs', 'tools/nazicht-schil.mjs', 'tools/meet-laden.mjs', 'tools/laden-*', 'schema.sql', '.github/workflows/nazicht.yml']
+    paths: ['public/**', 'src/**', 'tools/nazicht.mjs', 'tools/nazicht-schil.mjs', 'tools/nazicht-demo.mjs', 'tools/nieuwe-club.mjs', 'tools/meet-laden.mjs', 'tools/laden-*', 'schema.sql', '.github/workflows/nazicht.yml']
   workflow_dispatch:
 
 permissions:
@@ -73,6 +73,20 @@ jobs:
           TOESTEL: oud
           PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
           BROWSER_SOORT: ${{ matrix.soort }}
+  # De demo: wachtwoord, rollen en elk tabblad van elke rol, door de echte Worker (S110, 0.114.0).
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
+      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+      - run: node --no-warnings tools/nazicht-demo.mjs "$RUNNER_TEMP/beelden"
+        env:
+          PLAYWRIGHT_MAP: ${{ runner.temp }}/pw/node_modules/
   # Staat de agenda er nog even snel? De grens staat in tools/laden-grenzen.json (0.111.0).
   laden:
     runs-on: ubuntu-latest

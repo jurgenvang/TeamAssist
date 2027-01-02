@@ -165,7 +165,7 @@ function kaart(w) {
       <b>${veilig(w.ploeg)}</b> – ${veilig(w.tegenstander ?? '?')}
       ${w.forfait ? `<span class="forfait-label">${veilig(forfaitTekst(w.forfait))}</span>` : ''}
       ${netteUitslag(w.uitslag) ? `<span class="uitslag">${veilig(netteUitslag(w.uitslag))}</span>` : ''}</div>
-    <div class="ov-regel klein">${veilig(w.locatie ?? 'locatie onbekend')} · <a href="${veilig(w.wedstrijdblad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a></div>
+    <div class="ov-regel klein">${veilig(w.locatie ?? 'locatie onbekend')}${w.wedstrijdblad ? `<span class="blad"> · <a href="${veilig(w.wedstrijdblad)}" target="_blank" rel="noopener noreferrer">wedstrijdblad ↗</a></span>` : ''}</div>
     ${vbl}
     ${lijstRegels}
     ${mentor}

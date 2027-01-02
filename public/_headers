@@ -19,3 +19,7 @@
   ! x-frame-options
   ! content-security-policy
   content-security-policy: default-src 'self'; connect-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors *
+
+# De demo hoeft niemand te vinden met een zoekmachine (S110, 0.114.0).
+https://demo.clubassist.org/*
+  x-robots-tag: noindex, nofollow

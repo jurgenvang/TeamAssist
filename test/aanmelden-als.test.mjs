@@ -28,7 +28,7 @@ function zetKlaar({ aan = 1 } = {}) {
   `);
   const env = { DB: db, RESEND_API_KEY: 'x' };
   const vraag = async (pad, { wie = 'baas', als = null, body = null, kop = {} } = {}) => {
-    const r = await worker.fetch(new Request(`https://x${pad}`, {
+    const r = await worker.fetch(new Request(`https://localhost${pad}`, {
       method: body ? 'POST' : 'GET',
       headers: { cookie: koekje(db, `${wie}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}), ...kop },
       ...(body ? { body: JSON.stringify(body) } : {}),

@@ -27,6 +27,8 @@ const ZELF = 'de aangemelde persoon en zijn eigen kinderen';
 const AANGEDUID = 'enkel wie aangeduid is, en de testpersoon kan niet aangeduid worden';
 // bestand → [aantal queries zonder uitsluiting, waarom]
 const MAG_ZONDER = {
+  'demo/poort.js': [2, 'de persoon bij een rol van de demo; daar bestaat geen testpersoon'],
+  'demo/vullen.js': [2, 'de demo: hoeveel personen er zijn, en wie bij een sessie hoort'],
   'lib/aanmeldenals.js': [1, EEN],
   'lib/antwoordlink.js': [1, 'wie de mail kreeg, en die gaat nooit naar de testpersoon'],
   'lib/inzage.js': [5, `${EEN}; en ${ZELF}`],

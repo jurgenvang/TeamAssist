@@ -477,3 +477,11 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Zolang er één club in `src/clubs.js` staat, is elk adres die club.** Koppel een nieuw adres dus pas nadat de club live in de code staat.
 - **Een API-antwoord met een veld `status` overschrijft de HTTP-status** in een test die ze samenvoegt: zet `status: res.status` achteraan.
 - **Is het laden net te traag, meet dan eerst de vorige versie op dezelfde computer** (`git worktree add`). Bij 0.113.0 zat 0.112.0 er even ver over: de machine was die dag trager. De grens verhoog je daar niet voor.
+
+## De demo: een club die niets naar buiten mag sturen (0.114.0)
+- **Geef zo'n club een lijst van wat wél mag, niet van wat niet mag.** `omgevingVan` geeft de demo enkel haar databank, de bestanden en het wachtwoord: een sleutel die later bijkomt, valt vanzelf weg. Wat zonder sleutel naar buiten gaat (de bond), heeft een lijst van geweigerde routes, en een test die in de code zoekt welke route een `fetch` kan bereiken. Die test vond meteen een vergeten route.
+- **Wie in de demo de beheerder speelt, kan elk e-mailadres wijzigen.** Alles wat iemand aan een e-mailadres herkent (het platform), moet vanaf dat adres dus dicht.
+- **Een knoppenrij verhuizen naar een vak dat je opnieuw vult, wist ze de tweede keer.** `append(null)` schrijft dan het woord *null* op het scherm. Neem het element eerst vast.
+- **Cloudflare breekt een taak die te veel rekent af zonder fout.** Een `catch` ziet het niet: kijk een uur later of het resultaat er is, en probeer dan opnieuw (`demoNacht`).
+- **Een datum maken met `Intl` is duur**, de allereerste keer ongeveer 10 ms op deze computer; `toISOString` per uur onthouden maakte het vullen drie keer zo snel.
+- **Zet wat nog uit staat eens aan in een kopie, en draai alle tests.** Met de demo in `CLUBS` mislukten er 104: tests gebruikten `https://x`, en vanaf twee clubs moet een adres gekend zijn. Gebruik in een test door de Worker `https://localhost`, dat bij de eerste club hoort.

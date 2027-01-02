@@ -45,7 +45,7 @@ test('wat vaak loopt, leest geen grote tabel van voor tot achter', async () => {
   const env = { DB: { ...db, prepare: (sql) => { if (!/^\s*(INSERT|CREATE)/i.test(sql)) vragen.add(sql); return db.prepare(sql); } } };
   const worker = maakWorker();
   const haal = async (wie, pad) => {
-    const r = await worker.fetch(new Request(`https://x${pad}`, { headers: { cookie: koekje(db, `${wie}@x.be`) } }), env, {});
+    const r = await worker.fetch(new Request(`https://localhost${pad}`, { headers: { cookie: koekje(db, `${wie}@x.be`) } }), env, {});
     assert.equal(r.status, 200, pad);
     return r.json();
   };

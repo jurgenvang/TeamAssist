@@ -33,7 +33,7 @@ async function zetKlaar(modus = 'normaal') {
   const sleutel = await antwoordSleutel(db, { maken: true });
   const link = (extra = {}) => maakLink(sleutel, { soort: 'training', id: 1, persoon: 'kim', door: 'mama', email: 'mia@x.be', ...extra });
   const post = async (pad, body) => {
-    const r = await worker.fetch(new Request(`https://x${pad}`, { method: 'POST', body: JSON.stringify(body) }), { DB: db });
+    const r = await worker.fetch(new Request(`https://localhost${pad}`, { method: 'POST', body: JSON.stringify(body) }), { DB: db });
     return { status: r.status, body: await r.json() };
   };
   const rijen = () => db._sqlite.prepare(`SELECT soort, activiteit_id AS id, persoon_id, hoedanigheid, opgave_status AS s, opgave_reden AS r, opgave_toelichting AS t, opgave_door AS door FROM aanwezigheden ORDER BY soort, id`).all().map((x) => ({ ...x }));
@@ -169,7 +169,7 @@ test('de sleutel verlaat de databank niet', async () => {
   assert.equal(await antwoordSleutel(db, { maken: true }), sleutel, 'een tweede keer maakt geen nieuwe');
   assert.ok(sleutel.length >= 32);
   const persoon = { id: 'ada' };
-  const ctx = { db, persoon, rechten: { mag: () => true }, request: new Request('https://x/?tabel=instellingen') };
+  const ctx = { db, persoon, rechten: { mag: () => true }, request: new Request('https://localhost/?tabel=instellingen') };
   for (const f of [volledigBlad, clubBlad, instellingenTonen]) {
     const tekst = await (await f(ctx)).text();
     assert.match(tekst, /bericht_modus/);

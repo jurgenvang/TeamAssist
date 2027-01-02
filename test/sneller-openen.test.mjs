@@ -81,7 +81,7 @@ test('de server antwoordt op het adres van vooraf zoals op het gewone, en zonder
   const db = maakDb();
   db._sqlite.exec("INSERT INTO seizoenen (code, naam, actief) VALUES ('2026-27', '2026-2027', 1); INSERT INTO personen (id, voornaam, achternaam, email) VALUES ('p', 'Petra', 'Voorbeeld', 'p@x.be')");
   const cookie = await koekje(db, 'p@x.be');
-  const vraag = (pad, headers = {}) => worker.fetch(new Request(`https://x${pad}`, { headers }), { DB: db }, { waitUntil: () => {} });
+  const vraag = (pad, headers = {}) => worker.fetch(new Request(`https://localhost${pad}`, { headers }), { DB: db }, { waitUntil: () => {} });
   for (const pad of ['/api/mij', '/api/mij/agenda']) {
     const [gewoon, vooraf, vreemd] = [await vraag(pad, { cookie }), await vraag(`${pad}?vooraf`, { cookie }), await vraag(`${pad}?vooraf`)];
     assert.deepEqual([vooraf.status, await vooraf.json()], [200, await gewoon.json()], pad);

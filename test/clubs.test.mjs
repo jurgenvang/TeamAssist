@@ -185,7 +185,7 @@ test('zonder clubnummer haalt de app niets op, en zeker niet van een andere club
   const echt = globalThis.fetch;
   globalThis.fetch = async () => { gevraagd += 1; return new Response('{}'); };
   try {
-    const ctx = { db, persoon: { id: null }, seizoen: { code: 'S' }, request: new Request('https://x/api', { method: 'POST' }) };
+    const ctx = { db, persoon: { id: null }, seizoen: { code: 'S' }, request: new Request('https://localhost/api', { method: 'POST' }) };
     for (const r of [await teamsSync(ctx), await brandingVoorstel(ctx)]) {
       assert.ok(r.status >= 400 && r.status !== 500);
       assert.match((await r.json()).fout, /clubnummer/);
@@ -198,7 +198,8 @@ test('zonder clubnummer haalt de app niets op, en zeker niet van een andere club
   // Commentaar mag de club noemen, de code niet.
   for (const f of readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((x) => x.endsWith('.js'))) {
     const code = lees(`src/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replaceAll('bijvoorbeeld BVBL1053', '');
-    assert.doesNotMatch(code, /BVBL\d{4}|Leuven Bears/, f);
+    // De verzonnen clubs van de demo (S110): nummers vanaf 9900 bestaan niet.
+    assert.doesNotMatch(f.startsWith('demo/') ? code.replace(/BVBL99\d\d/g, '') : code, /BVBL\d{4}|Leuven Bears/, f);
   }
   assert.doesNotMatch(lees('public/index.html'), /Leuven Bears/);
 });
@@ -245,6 +246,8 @@ test('de SQL voor een nieuwe club: volledig, en ongevaarlijk in een bestaande da
 });
 
 test('de Worker zelf gebruikt de echte lijst', async () => {
-  const r = await standaard.fetch(new Request('https://gent.clubassist.org/api/config'), { DB: maakDb() }, {});
-  assert.equal(r.status, 200);
+  const vraag = async (host) => (await standaard.fetch(new Request(`https://${host}/api/config`), { DB: maakDb() }, {})).status;
+  assert.equal(await vraag(CLUBS[0].adressen[0]), 200);
+  // Met één club is elk adres goed; vanaf twee moet het gekend zijn.
+  assert.equal(await vraag('gent.clubassist.org'), CLUBS.length === 1 ? 200 : 404);
 });

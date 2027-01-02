@@ -69,7 +69,7 @@ function zetKlaar({ wie = 'iedereen', sleutel = SLEUTEL } = {}) {
       return new Response('{"id":"1"}');
     };
     try {
-      const r = await worker.fetch(new Request(`https://x${pad}`, {
+      const r = await worker.fetch(new Request(`https://localhost${pad}`, {
         method: body ? 'POST' : 'GET', headers: { cookie: koekje(db, `${p}@x.be`), ...(als ? { 'x-teamassist-als': als } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
       }), env, {});

@@ -62,7 +62,11 @@ async function cloudflare(m, env) {
 
 export const viaCloudflare = (dienst, env) => dienst === 'cloudflare' && Boolean(env?.MAIL);
 
+/** In de demo vertrekt niets (S110). Het bericht staat wel bij Mijn berichten, zoals in een echte club. */
+const inDemo = (env) => env?.CLUB?.demo === true;
+
 export async function verstuurMail(mail, env, fetcher = fetch, dienst = 'resend') {
+  if (inDemo(env)) return { dienst: 'demo' };
   if (viaCloudflare(dienst, env)) {
     const e = await cloudflare(mail, env);
     if (!e) return { dienst: 'cloudflare' };
@@ -87,6 +91,7 @@ export async function verstuurMail(mail, env, fetcher = fetch, dienst = 'resend'
  * @returns {Promise<{gebruikt?: number, geweigerd?: Array<{plaats: number, fout: Error}>}>}
  */
 export async function verstuurMailBatch(mails, env, fetcher = fetch, dienst = 'resend') {
+  if (inDemo(env)) return {};
   if (mails.length > 100) throw new Error('hoogstens honderd mails per batch');
   if (!viaCloudflare(dienst, env)) return resend('emails/batch', mails.map(body), env, fetcher);
   const mis = [];

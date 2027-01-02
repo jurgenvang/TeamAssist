@@ -1,2 +1,2 @@
 // Het versienummer, op één plaats. Wordt getoond in de app en in het logboek.
-export const VERSIE = '0.113.0';
+export const VERSIE = '0.114.0';
