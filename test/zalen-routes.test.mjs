@@ -200,8 +200,8 @@ test('een blok wijzigen (0.61.0): dezelfde controles, en wie er niet meer op tra
     INSERT INTO zaal_blokken (id, zaal_id, seizoen, weekdag, begin, einde) VALUES
       (1, 'za', '2026-27', 2, '18:00', '20:00'), (2, 'za', '2026-27', 3, '18:00', '20:00'), (3, 'za', '2025-26', 2, '18:00', '20:00');
     INSERT INTO trainingsreeksen (team_guid, seizoen, zaal_id, weekdag, begin, einde, van, tot, actief) VALUES
-      ('T1', '2026-27', 'za', 2, '18:00', '19:00', '2026-09-01', '2027-05-31', 1),
-      ('T2', '2026-27', 'za', 2, '19:00', '20:00', '2026-09-01', '2027-05-31', 1);`);
+      ('T1', '2026-27', 'za', 2, '18:00', '19:00', '2026-09-01', '2099-05-31', 1),
+      ('T2', '2026-27', 'za', 2, '19:00', '20:00', '2026-09-01', '2099-05-31', 1);`);
   const wijzig = (body) => blokWijzigen({ db, persoon, seizoen, request: verzoek('/x', body) });
   const goed = { id: 1, weekdag: 2, begin: '19:00', einde: '21:00' };
   for (const slecht of [{ id: undefined }, { weekdag: 8 }, { weekdag: '2' }, { begin: '' }, { begin: '9u' }, { begin: '25:00' }, { einde: '9u' }, { einde: '19:00' }]) {

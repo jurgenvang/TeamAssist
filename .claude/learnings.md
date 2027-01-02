@@ -465,3 +465,7 @@ iets nieuws boven kwam; nooit inkorten zonder reden.
 - **Een `preload` van een API-adres is voor één gebruiker.** Een browser kijkt niet altijd naar de koppen: wie als een ander kijkt, kon zijn eigen antwoord krijgen. Daarom heeft het vooraf gevraagde een eigen adres (`?vooraf`), en gebruikt `api.js` dat enkel voor wie zichzelf is, één keer.
 - **Meten met een testcertificaat**: met `ignoreHTTPSErrors` bewaart Chromium niets, en lijkt de tweede keer even traag als de eerste. Gebruik `--ignore-certificate-errors-spki-list`.
 - **Op de server: `src/lib/vertalen.js`, nooit `public/js/vertaal.js`.** Dat laatste kent nog geen enkele taal.
+
+## Zaal bij het trainingsmoment (0.111.0)
+- **Vraag wat een keuze laat vervallen.** S126 hield de keuze bij een andere zaal. Voor een gezin is een andere zaal net een andere weg, en dus een andere keuze.
+- **Een kolom in de sleutel erbij vraagt in SQLite een nieuwe tabel.** De oude blijft staan zolang de vorige versie ze kan lezen; opkuis, inzage, samenvoegen en backup blijven ze intussen kennen.

@@ -21,7 +21,7 @@ export function busHtml(p, richting) {
   if (hoe !== 'zelf') return '';
   const knop = (wat, tekst) => `<button type="button" class="stil" data-${wat}="${richting}" data-kind="${veilig(p.id)}">${tekst}</button>`;
   return `<div class="buskeuze">${bus
-    ? `<p class="busregel">${busTekst(bus)}</p><p class="klein">Dit geldt elke week op deze dag.</p><div class="busknoppen">${knop('bus-kies', 'Andere bus')}${knop('bus-weg', 'Geen bus meer')}</div>`
+    ? `<p class="busregel">${busTekst(bus)}</p><p class="klein">Dit geldt elke week op deze dag, in deze zaal.</p><div class="busknoppen">${knop('bus-kies', 'Andere bus')}${knop('bus-weg', 'Geen bus meer')}</div>`
     : `<div class="busknoppen">${knop('bus-kies', 'Met de bus?')}</div>`}<div data-busvak hidden></div></div>`;
 }
 

@@ -2163,7 +2163,7 @@ Hoe gaat {}?|Comment va {} ?
 Hoe ga je?|Comment y vas-tu ?
 En terug?|Et le retour ?
 En {} terug?|Et {} au retour ?
-Dit geldt elke week op deze dag.|Ceci vaut chaque semaine, ce jour-là.
+Dit geldt elke week op deze dag, in deze zaal.|Ceci vaut chaque semaine ce jour-là, dans cette salle.
 Niet meer elke week|Plus chaque semaine
 Anders dan gewoonlijk:|Différent de d'habitude :
 Elke week op deze dag zo|Comme ça chaque semaine, ce jour-là
@@ -2328,4 +2328,5 @@ Per training|Par entraînement
 Zoals altijd|Comme toujours
 Heen|Aller
 dat trainingsmoment is er niet meer|ce moment d'entraînement n'existe plus
+vanaf {}|à partir du {}
 `;

@@ -1436,6 +1436,44 @@ CREATE TABLE gezinsbussen (
   FOREIGN KEY (kind_id) REFERENCES personen (id)
 );
 
+-- Sinds 0.111.0 (S127) hoort de zaal bij het trainingsmoment: in een andere zaal stelt het gezin het opnieuw in.
+-- `zaal` is het id van de zaal, of de tekst als de training op een losse plaats doorgaat. `gezinsgewoonten`
+-- en `gezinsbussen` hierboven leest de app niet meer; ze mogen weg zodra niemand nog 0.110.0 draait.
+CREATE TABLE gezinsmomenten (
+  kind_id   TEXT NOT NULL,
+  team_guid TEXT NOT NULL,
+  seizoen   TEXT NOT NULL,
+  weekdag   INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  zaal      TEXT NOT NULL,
+  richting  TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe       TEXT NOT NULL CHECK (hoe IN ('voet', 'ouder', 'ander')),
+  ouder_id  TEXT,
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, zaal, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsmomenten_ouder ON gezinsmomenten (ouder_id);
+
+CREATE TABLE gezinsmomentbussen (
+  kind_id      TEXT NOT NULL,
+  team_guid    TEXT NOT NULL,
+  seizoen      TEXT NOT NULL,
+  weekdag      INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  zaal         TEXT NOT NULL,
+  richting     TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  halte        TEXT NOT NULL CHECK (length(halte) = 6),
+  halte_naam   TEXT NOT NULL,
+  lijn         INTEGER NOT NULL,
+  lijn_richting TEXT NOT NULL CHECK (lijn_richting IN ('HEEN', 'TERUG')),
+  lijn_publiek TEXT NOT NULL,
+  bestemming   TEXT,
+  uur          TEXT NOT NULL CHECK (length(uur) = 5),
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, zaal, richting),
+  FOREIGN KEY (kind_id) REFERENCES personen (id)
+);
+
 -- ---------------------------------------------------------------------------
 -- Andere activiteiten (S4, 0.88.0)
 -- ---------------------------------------------------------------------------

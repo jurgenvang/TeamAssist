@@ -20,9 +20,9 @@
 // Meldingen blijven daar werken, openen zonder internet niet.
 
 // bestanden:begin — niet met de hand: node tools/genereer-preload.mjs
-const SET = 'toestel-0.110.0-4365e7f0';
+const SET = 'toestel-0.111.0-955a8147';
 const BESTANDEN = {
- "/": "cad97ed49da14023",
+ "/": "9cad93bf1ec35f65",
  "/icoon/apple-touch-icon.png": "8d99222b469c6954",
  "/icoon/favicon-32.png": "79ec1d2bae65138e",
  "/icoon/icoon-192.png": "20ed3275be36df19",
@@ -72,13 +72,13 @@ const BESTANDEN = {
  "/js/schermen/agenda.js": "f4c2c46dc3ba9dab",
  "/js/schermen/agendalink.js": "840797673572041e",
  "/js/schermen/appmeldingen.js": "494fb8f0fe6d24aa",
- "/js/schermen/backup.js": "a348915220e45e4b",
+ "/js/schermen/backup.js": "4cbea1763ca9cf2a",
  "/js/schermen/bereik.js": "5f642589595cb585",
  "/js/schermen/berichten.js": "20e47adf81508624",
  "/js/schermen/blijven-beheer.js": "11c60a2503ac82f7",
  "/js/schermen/blijven.js": "a0e128308c1566c6",
  "/js/schermen/bondaccount.js": "b3fc4a448c70ea65",
- "/js/schermen/bus.js": "956c40f9d6d1b0bb",
+ "/js/schermen/bus.js": "b2009e6ec6b680f1",
  "/js/schermen/cijfers.js": "c261f120d3c605ae",
  "/js/schermen/clubinfo.js": "d0d7cd0695b1f6f6",
  "/js/schermen/cluboverzicht.js": "1c24a5ff61003bba",
@@ -87,7 +87,7 @@ const BESTANDEN = {
  "/js/schermen/documenten.js": "6caa80d17327e7e4",
  "/js/schermen/eigen-wedstrijden.js": "e9b166f6723c792a",
  "/js/schermen/gezin.js": "cdb311c3c32240f7",
- "/js/schermen/heenenterug.js": "39692bd13c0b4356",
+ "/js/schermen/heenenterug.js": "5654455e458018f0",
  "/js/schermen/herinner.js": "e224a86b7d4e3dbd",
  "/js/schermen/indeling.js": "710e4a165f0dfc8e",
  "/js/schermen/instellingen.js": "fcd57fb1454c8112",
@@ -142,7 +142,7 @@ const BESTANDEN = {
  "/js/schermen/vergoeding-coaches.js": "88f5146b18e2ee58",
  "/js/schermen/vergoedingen-club.js": "849d5b76a74546ad",
  "/js/schermen/verloop.js": "773b87992c1ccfa8",
- "/js/schermen/vervoer.js": "a9772403237965dc",
+ "/js/schermen/vervoer.js": "89a686e4864fa0f3",
  "/js/schermen/voorkeuren.js": "e0a93e007c78efc8",
  "/js/schermen/vrijespelers.js": "f93e34a6c685afe0",
  "/js/schermen/website.js": "7f5b13fa84cb5b32",
@@ -154,8 +154,8 @@ const BESTANDEN = {
  "/js/schil.js": "3377ec7f87cd0f7f",
  "/js/slang.js": "99a348b45d16161c",
  "/js/taal.js": "6765664504ece480",
- "/js/talen/en.js": "627a0311b8c03b0e",
- "/js/talen/fr.js": "2844fdbe35600164",
+ "/js/talen/en.js": "cab13b2ac2b6f024",
+ "/js/talen/fr.js": "876428f57a19132c",
  "/js/teller.js": "36fa3103b6633cb6",
  "/js/terug.js": "53024970f0bb86c5",
  "/js/traag.js": "15dc8ba3faf5f284",

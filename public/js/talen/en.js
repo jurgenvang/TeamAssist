@@ -2163,7 +2163,7 @@ Hoe gaat {}?|How is {} going?
 Hoe ga je?|How are you going?
 En terug?|And back?
 En {} terug?|And {} back?
-Dit geldt elke week op deze dag.|This applies every week on this day.
+Dit geldt elke week op deze dag, in deze zaal.|This applies every week on this day, at this venue.
 Niet meer elke week|No longer every week
 Anders dan gewoonlijk:|Different from usual:
 Elke week op deze dag zo|Like this every week on this day
@@ -2328,4 +2328,5 @@ Per training|Per practice
 Zoals altijd|As always
 Heen|There
 dat trainingsmoment is er niet meer|that practice time no longer exists
+vanaf {}|from {}
 `;

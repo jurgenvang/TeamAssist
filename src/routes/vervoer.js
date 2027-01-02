@@ -16,7 +16,7 @@
 
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum, brusselMoment, dagTekst } from '../lib/klok.js';
-import { RICHTINGEN, WIJZEN, busTekst, geregeldInGezin, gezinKort, inDatabank, metOuders, momentenVan, ritTekst, rittenVan, roepnaam, standaardVan, weekdagVan, wijzeVan, zelfde } from '../lib/gezinsvervoer.js';
+import { RICHTINGEN, WIJZEN, ZAAL_VAN, busTekst, geregeldInGezin, gezinKort, inDatabank, metOuders, momentenVan, ritTekst, rittenVan, roepnaam, standaardVan, weekdagVan, wijzeVan, zelfde } from '../lib/gezinsvervoer.js';
 import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { magBijActiviteit } from '../lib/rechten.js';
 import { magNamens } from '../lib/namens.js';
@@ -48,7 +48,7 @@ async function wedstrijdVan(db, id) {
 export async function trainingVan(db, id) {
   const t = await db
     .prepare(
-      `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, coalesce(z.naam, t.locatie_tekst) AS locatie_tekst, coalesce(tm.naam_kort, tm.naam) AS ploeg
+      `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, ${ZAAL_VAN('t')} AS zaalsleutel, coalesce(z.naam, t.locatie_tekst) AS locatie_tekst, coalesce(tm.naam_kort, tm.naam) AS ploeg
          FROM trainingen t JOIN teams tm ON tm.guid = t.team_guid AND tm.seizoen = t.seizoen LEFT JOIN zalen z ON z.id = t.zaal_id WHERE t.id = ?`
     )
     .bind(Number(id) || 0)
@@ -296,7 +296,7 @@ export async function vervoerGezin(ctx) {
 
 /**
  * POST /api/vervoer/gewoonte { training_id, kind_id, aan, altijd? } — wat bij deze training staat, geldt
- * elke week op deze dag. Met `altijd: true` geldt het bij elke training: dan wordt het de standaard
+ * elke week op deze dag in deze zaal. Met `altijd: true` geldt het bij elke training: dan wordt het de standaard
  * (S119). `aan: false` stopt met elke week. Bij deze ene training blijft altijd staan wat er staat.
  */
 export async function vervoerGewoonte(ctx) {
@@ -311,17 +311,17 @@ export async function vervoerGewoonte(ctx) {
   const gekozenRijen = RICHTINGEN.filter((r) => nu[r]).map((r) => ({ richting: r, ...nu[r] }));
   if (body.aan && !gekozenRijen.length) return fout(400, 'kies eerst hoe het heen of terug gaat');
   const altijd = body.aan && body.altijd === true;
-  const sleutel = [kind, t.team_guid, t.seizoen, weekdagVan(t.datum)];
+  const sleutel = [kind, t.team_guid, t.seizoen, weekdagVan(t.datum), t.zaalsleutel];
   // Wat er na deze wijziging vanzelf geldt. Enkel waar dat iets anders is dan wat er nu staat, komt er een regel bij deze dag.
   const straks = (r) => (body.aan ? nu[r] : null) ?? (altijd ? null : nu.standaard?.[r] ?? null);
   const dagRijen = RICHTINGEN.filter((r) => !zelfde(nu[r], straks(r))).map((r) => ({ richting: r, ...(nu[r] ?? { hoe: 'open', ouder_id: null }) }));
   await db.batch([
-    db.prepare(`DELETE FROM gezinsgewoonten WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ?`).bind(...sleutel),
+    db.prepare(`DELETE FROM gezinsmomenten WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND zaal = ?`).bind(...sleutel),
     db.prepare(`DELETE FROM gezinsritten WHERE soort = 'training' AND activiteit_id = ? AND kind_id = ?`).bind(t.id, kind),
     ...(altijd ? [db.prepare(`DELETE FROM gezinsstandaard WHERE kind_id = ?`).bind(kind)] : []),
     ...(body.aan ? gekozenRijen : []).map((r) => (altijd
       ? db.prepare(`INSERT INTO gezinsstandaard (kind_id, richting, hoe, ouder_id) VALUES (?, ?, ?, ?)`).bind(kind, r.richting, inDatabank(r.hoe), r.ouder_id)
-      : db.prepare(`INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(...sleutel, r.richting, inDatabank(r.hoe), r.ouder_id))),
+      : db.prepare(`INSERT INTO gezinsmomenten (kind_id, team_guid, seizoen, weekdag, zaal, richting, hoe, ouder_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(...sleutel, r.richting, inDatabank(r.hoe), r.ouder_id))),
     ...dagRijen.map((r) => db.prepare(`INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe, ouder_id) VALUES ('training', ?, ?, ?, ?, ?)`).bind(t.id, kind, r.richting, inDatabank(r.hoe), r.ouder_id)),
   ]);
   return antwoord(ctx, t);
@@ -354,7 +354,7 @@ async function standaardAntwoord(ctx) {
 
 /** Eén moment (S126). De bus staat erbij als het kind dan zelf gaat; kiezen doe je ze bij een training, want de uren hangen aan die dag. */
 const voorScherm = (m, altijd, kijker) => ({
-  team_guid: m.team_guid, ploeg: m.ploeg, weekdag: m.weekdag, uren: m.uren, heen: gekozen(m.heen, kijker), terug: gekozen(m.terug, kijker),
+  team_guid: m.team_guid, ploeg: m.ploeg, weekdag: m.weekdag, zaal: m.zaal, plaats: m.plaats, uren: m.uren, vanaf: m.vanaf, heen: gekozen(m.heen, kijker), terug: gekozen(m.terug, kijker),
   bussen: RICHTINGEN.filter((r) => m.bus[r] && (m[r] ?? altijd(r))?.hoe === 'zelf').map((r) => ({ richting: r, ...busTekst(m.bus[r]) })),
 });
 
@@ -362,8 +362,8 @@ const voorScherm = (m, altijd, kijker) => ({
 export const standaardTonen = (ctx) => standaardAntwoord(ctx);
 
 /**
- * POST /api/vervoer/standaard { kind_id, richting, hoe, ouder_id?, team_guid?, weekdag? } — `hoe: null` haalt de
- * keuze weg. Met een ploeg en een weekdag geldt het enkel voor dat trainingsmoment (S126), en is weg: zoals altijd.
+ * POST /api/vervoer/standaard { kind_id, richting, hoe, ouder_id?, team_guid?, weekdag?, zaal? } — `hoe: null` haalt de
+ * keuze weg. Met een ploeg, een weekdag en een zaal geldt het enkel voor dat trainingsmoment (S126), en is weg: zoals altijd.
  */
 export async function standaardBewaren(ctx) {
   const { db, persoon } = ctx;
@@ -376,13 +376,13 @@ export async function standaardBewaren(ctx) {
   const { richting, hoe, ouder } = keuze;
   if (body.team_guid !== undefined || body.weekdag !== undefined) {
     const seizoen = ctx.seizoen?.code ?? '';
-    const moment = (await momentenVan(db, [kind], seizoen, brusselDatum())).get(kind).find((m) => m.team_guid === body.team_guid && m.weekdag === body.weekdag);
+    const moment = (await momentenVan(db, [kind], seizoen, brusselDatum())).get(kind).find((m) => m.team_guid === body.team_guid && m.weekdag === body.weekdag && m.zaal === body.zaal);
     if (!moment) return fout(400, 'dat trainingsmoment is er niet meer');
-    const plek = [kind, moment.team_guid, seizoen, moment.weekdag, richting];
+    const plek = [kind, moment.team_guid, seizoen, moment.weekdag, moment.zaal, richting];
     await (hoe === null
-      ? db.prepare(`DELETE FROM gezinsgewoonten WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND richting = ?`).bind(...plek)
-      : db.prepare(`INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (kind_id, team_guid, seizoen, weekdag, richting) DO UPDATE SET hoe = excluded.hoe, ouder_id = excluded.ouder_id`).bind(...plek, inDatabank(hoe), ouder)
+      ? db.prepare(`DELETE FROM gezinsmomenten WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND zaal = ? AND richting = ?`).bind(...plek)
+      : db.prepare(`INSERT INTO gezinsmomenten (kind_id, team_guid, seizoen, weekdag, zaal, richting, hoe, ouder_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (kind_id, team_guid, seizoen, weekdag, zaal, richting) DO UPDATE SET hoe = excluded.hoe, ouder_id = excluded.ouder_id`).bind(...plek, inDatabank(hoe), ouder)
     ).run();
     return standaardAntwoord(ctx);
   }

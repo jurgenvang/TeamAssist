@@ -30,7 +30,7 @@ import { ploegVolgendSeizoen } from './admin/indeling.js';
 import { blijfOpOverzicht } from './blijven.js';
 import { activiteitenVan, inschrijvenKan, metInschrijving } from '../lib/activiteiten.js';
 import { vervoerKort, vervoerVoor } from './vervoer.js';
-import { trainingVervoer } from '../lib/gezinsvervoer.js';
+import { ZAAL_VAN, trainingVervoer } from '../lib/gezinsvervoer.js';
 import { notasBij } from './admin/nota.js';
 import { TAAKNAMEN, magTeruggeven } from './admin/wedstrijdtaken.js';
 
@@ -275,7 +275,7 @@ export async function agendaVan({ db, persoon, rechten, seizoen, als = null }, {
   const trainingen = (
     !metPloeg ? geen : await db
       .prepare(
-        `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, z.naam AS zaal, z.vbl_acc_guid AS acc,
+        `SELECT t.id, t.team_guid, t.seizoen, t.datum, t.begin, t.einde, t.status, t.opmerking, t.oorspronkelijke_datum, t.locatie_tekst, ${ZAAL_VAN('t')} AS zaalsleutel, z.naam AS zaal, z.vbl_acc_guid AS acc,
                 tm.naam AS ploeg_naam, tm.naam_kort, ts.persoon_id,
                 a.opgave_status, a.opgave_reden, a.uitgesloten, a.uitgesloten_reden,
                 tm.opgave_toegelaten_training AS opgave_toegelaten, tm.opgave_termijn_training_uren AS opgave_termijn_uren

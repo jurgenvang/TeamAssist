@@ -2170,7 +2170,7 @@ Hoe gaat {}?|Comment va {} ?|How is {} going?
 Hoe ga je?|Comment y vas-tu ?|How are you going?
 En terug?|Et le retour ?|And back?
 En {} terug?|Et {} au retour ?|And {} back?
-Dit geldt elke week op deze dag.|Ceci vaut chaque semaine, ce jour-là.|This applies every week on this day.
+Dit geldt elke week op deze dag, in deze zaal.|Ceci vaut chaque semaine ce jour-là, dans cette salle.|This applies every week on this day, at this venue.
 Niet meer elke week|Plus chaque semaine|No longer every week
 Anders dan gewoonlijk:|Différent de d'habitude :|Different from usual:
 Elke week op deze dag zo|Comme ça chaque semaine, ce jour-là|Like this every week on this day
@@ -2335,6 +2335,7 @@ Per training|Par entraînement|Per practice
 Zoals altijd|Comme toujours|As always
 Heen|Aller|There
 dat trainingsmoment is er niet meer|ce moment d'entraînement n'existe plus|that practice time no longer exists
+vanaf {}|à partir du {}|from {}
 `;
 
 export const KOLOM = { fr: 1, en: 2 };

@@ -23,6 +23,8 @@ DROP TABLE IF EXISTS standen;
 DROP TABLE IF EXISTS activiteit_antwoorden;
 DROP TABLE IF EXISTS activiteit_ploegen;
 DROP TABLE IF EXISTS activiteiten;
+DROP TABLE IF EXISTS gezinsmomentbussen;
+DROP TABLE IF EXISTS gezinsmomenten;
 DROP TABLE IF EXISTS gezinsbussen;
 DROP TABLE IF EXISTS gezinsstandaard;
 DROP TABLE IF EXISTS gezinsgewoonten;
@@ -1025,6 +1027,41 @@ CREATE TABLE gezinsbussen (
   bestemming   TEXT,
   uur          TEXT NOT NULL CHECK (length(uur) = 5),
   PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, richting),
+  FOREIGN KEY (kind_id) REFERENCES personen (id)
+);
+
+CREATE TABLE gezinsmomenten (
+  kind_id   TEXT NOT NULL,
+  team_guid TEXT NOT NULL,
+  seizoen   TEXT NOT NULL,
+  weekdag   INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  zaal      TEXT NOT NULL,
+  richting  TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  hoe       TEXT NOT NULL CHECK (hoe IN ('voet', 'ouder', 'ander')),
+  ouder_id  TEXT,
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, zaal, richting),
+  CHECK ((hoe = 'ouder') = (ouder_id IS NOT NULL)),
+  FOREIGN KEY (kind_id) REFERENCES personen (id),
+  FOREIGN KEY (ouder_id) REFERENCES personen (id)
+);
+
+CREATE INDEX idx_gezinsmomenten_ouder ON gezinsmomenten (ouder_id);
+
+CREATE TABLE gezinsmomentbussen (
+  kind_id      TEXT NOT NULL,
+  team_guid    TEXT NOT NULL,
+  seizoen      TEXT NOT NULL,
+  weekdag      INTEGER NOT NULL CHECK (weekdag BETWEEN 1 AND 7),
+  zaal         TEXT NOT NULL,
+  richting     TEXT NOT NULL CHECK (richting IN ('heen', 'terug')),
+  halte        TEXT NOT NULL CHECK (length(halte) = 6),
+  halte_naam   TEXT NOT NULL,
+  lijn         INTEGER NOT NULL,
+  lijn_richting TEXT NOT NULL CHECK (lijn_richting IN ('HEEN', 'TERUG')),
+  lijn_publiek TEXT NOT NULL,
+  bestemming   TEXT,
+  uur          TEXT NOT NULL CHECK (length(uur) = 5),
+  PRIMARY KEY (kind_id, team_guid, seizoen, weekdag, zaal, richting),
   FOREIGN KEY (kind_id) REFERENCES personen (id)
 );
 

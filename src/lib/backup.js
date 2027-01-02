@@ -44,7 +44,7 @@ export const ENKEL_VOLLEDIG = {
   officials_problemen: 'personen', officials_maanden: 'adressen en personen', officials_vergoeding_regels: 'vergoedingen van personen',
   officials_vergoeding_verwerkt: 'vergoedingen van personen', officials_voorkeuren: 'personen', officials_vbl_clubs: 'komt vanzelf terug',
   officials_vbl_aanduidingen: 'personen', mijnclub_ploegen: 'personen', officials_volg_wedstrijden: 'namen van scheidsrechters, en komt vanzelf terug',
-  officials_vbl_lijsten: 'namen van scheidsrechters', vervoer_autos: 'personen', vervoer_passagiers: 'personen', vervoer_gezin: 'personen', gezinsritten: 'gezinnen', gezinsgewoonten: 'gezinnen', gezinsstandaard: 'gezinnen', gezinsbussen: 'gezinnen', activiteit_antwoorden: 'personen',
+  officials_vbl_lijsten: 'namen van scheidsrechters', vervoer_autos: 'personen', vervoer_passagiers: 'personen', vervoer_gezin: 'personen', gezinsritten: 'gezinnen', gezinsgewoonten: 'gezinnen', gezinsstandaard: 'gezinnen', gezinsbussen: 'gezinnen', gezinsmomenten: 'gezinnen', gezinsmomentbussen: 'gezinnen', activiteit_antwoorden: 'personen',
   standen: 'komt vanzelf terug', zaal_botsingen: 'komt vanzelf terug', mail_problemen: 'e-mailadressen', coach_vast: 'vergoedingen van personen',
   coach_maanden: 'een persoon', coach_vergoeding_regels: 'vergoedingen van personen', ouder_vragen: 'gezinnen', app_meldingen: 'vrije tekst, en van wie ze komt',
   activiteit_notas: 'vrije tekst', ploegberichten: 'vrije tekst, en van wie ze komt', indeling_ploegen: 'hoort bij de indeling', indeling_spelers: 'wie waar gaat spelen',

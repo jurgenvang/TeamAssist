@@ -234,9 +234,9 @@ test('elke groep toont de rijen van deze persoon, en enkel die', async () => {
       INSERT INTO vervoer_autos (id, wedstrijd_id, persoon_id, plaatsen, nota) VALUES (${p === 'mama' ? 1 : 2}, 1, '${p}', 3, 'auto ${p}');
       INSERT INTO vervoer_passagiers (wedstrijd_id, persoon_id, auto_id) VALUES (1, '${p}', 1);
       INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe) VALUES ('wedstrijd', ${p === 'mama' ? 1 : 2}, '${p}', 'heen', 'fiets');
-      INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('${p}', 'T1', 'S', 3, 'terug', 'ouder', '${p}');
+      INSERT INTO gezinsmomenten (kind_id, team_guid, seizoen, weekdag, zaal, richting, hoe, ouder_id) VALUES ('${p}', 'T1', 'S', 3, 'z', 'terug', 'ouder', '${p}');
       INSERT INTO gezinsstandaard (kind_id, richting, hoe) VALUES ('${p}', 'heen', 'ander');
-      INSERT INTO gezinsbussen VALUES ('${p}', 'T1', 'S', 2, 'heen', '300001', 'Kerkplein', 3, 'HEEN', '3', 'Station', '17:42');
+      INSERT INTO gezinsmomentbussen VALUES ('${p}', 'T1', 'S', 2, 'z', 'heen', '300001', 'Kerkplein', 3, 'HEEN', '3', 'Station', '17:42');
       INSERT INTO activiteit_antwoorden (activiteit_id, persoon_id, komt) VALUES (1, '${p}', 1);
       INSERT INTO coach_vast (persoon_id, vanaf, bedrag_cent) VALUES ('${p}', '2026-09', 5000);
       INSERT INTO coach_vergoeding_regels (maand, persoon_id, naam, soort, ploeg, bedrag_cent) VALUES ('2026-10', '${p}', 'x', 'diploma', 'ploeg ${p}', 5000);

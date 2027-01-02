@@ -15,7 +15,7 @@ import { standaardTonen, vervoerGezin, vervoerTonen } from '../src/routes/vervoe
 import { agendaVan } from '../src/routes/agenda.js';
 import { afspraken } from '../src/routes/agendalink.js';
 import { voorkeurenBewaren } from '../src/routes/voorkeuren.js';
-import { kuisRedenenOp } from '../src/lib/opkuis.js';
+import { kuisRedenenOp, verwijderInactievePersonenOp } from '../src/lib/opkuis.js';
 import { buslijnen, gevondenHtml, haltesHtml, inDeBuurt, rittenHtml, standRegel } from '../public/js/schermen/bus.js';
 import { standVan, vervoerHtml, vervoerKnop } from '../public/js/schermen/vervoer.js';
 import { standaardHtml } from '../public/js/schermen/heenenterug.js';
@@ -132,7 +132,7 @@ test('zonder zoeken: wat dicht bij de zaal ligt en wat dit gezin al koos, enkel 
   assert.deepEqual(r.body, { eerder: [], bij_zaal: [{ naam: 'Zaalstraat', nummers: ['300021'] }, { naam: 'Ver', nummers: ['300020'] }] });
   assert.match(z.gevraagd.at(-1).url.pathname, /indebuurt\/50\.8,4\.7$/, 'eerst de breedte');
   await z.zelf(); await z.bus();
-  z.s.exec(`INSERT INTO gezinsbussen VALUES ('bo', 'T1', 'S', 1, 'heen', '300099', 'Bij Bo', 1, 'HEEN', '1', NULL, '17:42')`);
+  z.s.exec(`INSERT INTO gezinsmomentbussen VALUES ('bo', 'T1', 'S', 1, '', 'heen', '300099', 'Bij Bo', 1, 'HEEN', '1', NULL, '17:42')`);
   assert.deepEqual((await z.doe(busHaltes, 'jan', null, vraag())).body.eerder, [{ naam: 'Leuven Kerkplein', nummers: ['300001'] }], 'niet die van een ander gezin');
   assert.deepEqual((await z.doe(busHaltes, 'mia', null, vraag({ richting: 'terug' }))).body.eerder, []);
   // Antwoordt De Lijn niet, dan valt enkel het voorstel weg.
@@ -178,9 +178,9 @@ test('een bus kiezen: elke week op die dag, enkel bij Zelf, en het hele gezin zi
   await z.zelf();
   // Een andere, en weg.
   assert.equal((await z.bus('kim', { lijn: 2007, lijn_richting: 'TERUG' })).body.gezin[0].heen.bus.lijn, '2007');
-  assert.equal(z.alles('SELECT * FROM gezinsbussen').length, 1);
+  assert.equal(z.alles('SELECT * FROM gezinsmomentbussen').length, 1);
   assert.equal((await z.bus('jan', { halte: null })).body.gezin[0].heen.bus, undefined);
-  assert.deepEqual(z.alles('SELECT * FROM gezinsbussen'), []);
+  assert.deepEqual(z.alles('SELECT * FROM gezinsmomentbussen'), []);
 });
 
 test('enkel een bus die De Lijn kent, en enkel voor het eigen gezin', async () => {
@@ -192,7 +192,7 @@ test('enkel een bus die De Lijn kent, en enkel voor het eigen gezin', async () =
   for (const fn of [busHaltes, busRitten]) for (const wie of ['pol', 'coach']) assert.equal((await z.doe(fn, wie, null, vraag({ haltes: '300001' }))).status, 403, wie);
   for (const fn of [busHaltes, busRitten]) assert.equal((await z.doe(fn, 'mia', null, vraag({ haltes: '300001' }), { als: { id: 'baas' } })).status, 403);
   assert.equal(z.gevraagd.length, n, 'en De Lijn wordt niets gevraagd');
-  assert.deepEqual(z.alles('SELECT * FROM gezinsbussen'), []);
+  assert.deepEqual(z.alles('SELECT * FROM gezinsmomentbussen'), []);
   // Niemand buiten het gezin ziet de halte, ook niet in de agendalink.
   await z.bus();
   for (const wie of ['coach', 'pol']) assert.doesNotMatch(JSON.stringify([await z.agenda(wie), (await z.doe(vervoerTonen, wie, null, '?training=1')).body]), /Kerkplein|17:42/, wie);
@@ -243,7 +243,7 @@ test('live: enkel vlak bij het uur, enkel wie zelf gaat, en één vraag per halt
   // Een vast uur van vandaag: `nu` gaat mee als argument.
   const wd = weekdagVan(vandaag);
   z.s.exec(`INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde) VALUES (8, 'T1', 'S', '${vandaag}', '18:00', '19:30'), (9, 'T1', 'S', '${plusDagen(vandaag, 7)}', '18:00', '19:30');
-    INSERT INTO gezinsbussen VALUES ('kim', 'T1', 'S', ${wd}, 'heen', '300001', 'Leuven Kerkplein', 2003, 'HEEN', '3', 'Station', '17:42'), ('kim', 'T1', 'S', ${wd}, 'terug', '300001', 'Leuven Kerkplein', 2007, 'TERUG', '7', NULL, '18:10'), ('bo', 'T1', 'S', ${wd}, 'heen', '300005', 'Bij Bo', 1, 'HEEN', '1', NULL, '17:42');
+    INSERT INTO gezinsmomentbussen VALUES ('kim', 'T1', 'S', ${wd}, '', 'heen', '300001', 'Leuven Kerkplein', 2003, 'HEEN', '3', 'Station', '17:42'), ('kim', 'T1', 'S', ${wd}, '', 'terug', '300001', 'Leuven Kerkplein', 2007, 'TERUG', '7', NULL, '18:10'), ('bo', 'T1', 'S', ${wd}, '', 'heen', '300005', 'Bij Bo', 1, 'HEEN', '1', NULL, '17:42');
     INSERT INTO gezinsstandaard (kind_id, richting, hoe) VALUES ('kim', 'heen', 'voet'), ('kim', 'terug', 'voet'), ('bo', 'heen', 'voet')`);
   z.net.live = pak(rit('17:42', { dag: vandaag, 'real-timeTijdstip': `${vandaag}T17:48:00`, predictionStatussen: ['REALTIME'] }));
   const om = (uur, wie = 'mia', extra = {}) => z.doe(busLive, wie, null, '', { opties: { nu: brusselMoment(vandaag, uur) }, ...extra });
@@ -262,7 +262,11 @@ test('live: enkel vlak bij het uur, enkel wie zelf gaat, en één vraag per halt
   assert.deepEqual((await om('17:20')).body.bussen.map((b) => b.sleutel), ['8|kim|terug']);
   z.s.exec(`UPDATE trainingen SET status = 'afgelast' WHERE id = 8`);
   assert.deepEqual((await om('17:20')).body.bussen, []);
-  z.s.exec(`UPDATE trainingen SET status = 'gepland' WHERE id = 8; UPDATE personen SET vervoer_training = 0 WHERE id = 'mia'`);
+  // Vandaag in een andere zaal: dan is het ook een andere bus (S127).
+  z.s.exec(`UPDATE trainingen SET status = 'gepland', locatie_tekst = 'Elders' WHERE id = 8`);
+  const gevraagd = z.gevraagd.length;
+  assert.deepEqual([(await om('17:20')).body.bussen, z.gevraagd.length], [[], gevraagd]);
+  z.s.exec(`UPDATE trainingen SET locatie_tekst = NULL WHERE id = 8; UPDATE personen SET vervoer_training = 0 WHERE id = 'mia'`);
   assert.deepEqual((await om('17:20')).body.bussen, []);
 });
 
@@ -284,11 +288,15 @@ test('wat De Lijn antwoordt, wordt kort onthouden; een fout niet', async () => {
   } finally { delete globalThis.caches; }
 });
 
-test('de bus gaat mee weg met het seizoen', async () => {
+test('de bus gaat mee weg met het seizoen, en met het kind', async () => {
   const z = zetKlaar();
-  z.s.exec(`INSERT INTO gezinsbussen VALUES ('kim', 'T1', '2018-2019', 1, 'heen', '300001', 'X', 1, 'HEEN', '1', NULL, '17:42'), ('kim', 'T1', '2099-2100', 1, 'heen', '300001', 'X', 1, 'HEEN', '1', NULL, '17:42')`);
+  z.s.exec(`INSERT INTO gezinsmomentbussen VALUES ('kim', 'T1', '2018-2019', 1, '', 'heen', '300001', 'X', 1, 'HEEN', '1', NULL, '17:42'), ('kim', 'T1', '2099-2100', 1, '', 'heen', '300001', 'X', 1, 'HEEN', '1', NULL, '17:42')`);
   await kuisRedenenOp(z.db);
-  assert.deepEqual(z.alles('SELECT seizoen FROM gezinsbussen'), [{ seizoen: '2099-2100' }]);
+  assert.deepEqual(z.alles('SELECT seizoen FROM gezinsmomentbussen'), [{ seizoen: '2099-2100' }]);
+  // En met het kind zelf.
+  z.s.exec(`UPDATE personen SET actief = 0, inactief_sinds = '2020-01-01 00:00:00' WHERE id = 'kim'`);
+  await verwijderInactievePersonenOp(z.db);
+  assert.deepEqual([z.alles(`SELECT id FROM personen WHERE id = 'kim'`), z.alles('SELECT seizoen FROM gezinsmomentbussen')], [[], []]);
 });
 
 test('door de echte Worker: bewaren, tonen, en zonder aanmelding niets', async () => {

@@ -99,7 +99,7 @@ function gewoonteHtml(p) {
   // Wat hier vanzelf staat: eerst wat elke week op deze dag geldt, dan de standaard.
   const vast = (r) => p.gewoonte?.[r] ?? p.standaard?.[r] ?? null;
   const zo = isZelfde(p.heen, vast('heen')) && isZelfde(p.terug, vast('terug'));
-  if (p.gewoonte && zo) return `<div class="gewoonte"><p class="klein">Dit geldt elke week op deze dag.</p>${knop('uit', 'Niet meer elke week')}</div>`;
+  if (p.gewoonte && zo) return `<div class="gewoonte"><p class="klein">Dit geldt elke week op deze dag, in deze zaal.</p>${knop('uit', 'Niet meer elke week')}</div>`;
   if (p.standaard && zo) return '<div class="gewoonte"><p class="klein">Zo gaat het bij elke training. Dat wijzig je in Mijn voorkeuren.</p></div>';
   const anders = p.gewoonte || p.standaard ? `<p class="klein"><span>Anders dan gewoonlijk:</span> ${afspraakHtml({ heen: vast('heen'), terug: vast('terug') })}</p>` : '';
   return p.heen || p.terug ? `<div class="gewoonte">${anders}${knop('altijd', 'Altijd zo')}${knop('aan', 'Elke week op deze dag zo')}</div>` : anders ? `<div class="gewoonte">${anders}</div>` : '';

@@ -132,13 +132,13 @@ export const GROEPEN = [
           ORDER BY 1 DESC`,
   },
   {
-    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'gezinsstandaard', 'gezinsbussen', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen. Wat bij elke training geldt: tot je het weghaalt of de club verlaat.',
+    naam: 'Vervoer in het gezin', tabellen: ['gezinsritten', 'gezinsgewoonten', 'gezinsstandaard', 'gezinsbussen', 'gezinsmomenten', 'gezinsmomentbussen', 'vervoer_gezin'], wie: 'Het gezin. Bij een wedstrijd ziet de begeleiding enkel dat het geregeld is, niet hoe.', hoelang: 'Tot {opkuis} na het seizoen. Wat bij elke training geldt: tot je het weghaalt of de club verlaat.',
     sql: `SELECT ${WEDSTRIJD} AS wanneer, g.richting, ${HOE} AS hoe FROM gezinsritten g JOIN wedstrijden w ON w.id = g.activiteit_id WHERE g.soort = 'wedstrijd' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
           UNION ALL SELECT t.datum || ' training', g.richting, ${HOE} FROM gezinsritten g JOIN trainingen t ON t.id = g.activiteit_id WHERE g.soort = 'training' AND (g.ouder_id = ?1 OR g.kind_id = ?1)
           UNION ALL SELECT 'elke ' || ${WEEKDAG} || ', training', g.richting, ${HOE}
-            FROM gezinsgewoonten g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
+            FROM gezinsmomenten g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
           UNION ALL SELECT 'elke training', g.richting, ${HOE} FROM gezinsstandaard g WHERE g.ouder_id = ?1 OR g.kind_id = ?1
-          UNION ALL SELECT 'elke ' || ${WEEKDAG} || ', training', g.richting, 'lijn ' || g.lijn_publiek || ' om ' || g.uur || ', halte ' || g.halte_naam FROM gezinsbussen g WHERE g.kind_id = ?1
+          UNION ALL SELECT 'elke ' || ${WEEKDAG} || ', training', g.richting, 'lijn ' || g.lijn_publiek || ' om ' || g.uur || ', halte ' || g.halte_naam FROM gezinsmomentbussen g WHERE g.kind_id = ?1
           ORDER BY 1 DESC, 2`,
   },
   {

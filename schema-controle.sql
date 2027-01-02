@@ -1,4 +1,4 @@
--- TeamAssist — controle op de databankstructuur (versie 0.110.0)
+-- TeamAssist — controle op de databankstructuur (versie 0.111.0)
 --
 -- Plak dit in de D1-console na het uitvoeren van een schemawijziging. Het wijzigt
 -- niets; het vergelijkt wat er staat met wat er hoort te staan.
@@ -30,6 +30,7 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('index', 'idx_coach_vergoeding_maand'),
   ('index', 'idx_coach_vergoeding_persoon'),
   ('index', 'idx_gezinsgewoonten_ouder'),
+  ('index', 'idx_gezinsmomenten_ouder'),
   ('index', 'idx_gezinsritten_kind'),
   ('index', 'idx_gezinsritten_ouder'),
   ('index', 'idx_gezinsstandaard_ouder'),
@@ -101,6 +102,8 @@ WITH verwacht_object(soort, naam) AS (VALUES
   ('table', 'gewiste_personen'),
   ('table', 'gezinsbussen'),
   ('table', 'gezinsgewoonten'),
+  ('table', 'gezinsmomentbussen'),
+  ('table', 'gezinsmomenten'),
   ('table', 'gezinsritten'),
   ('table', 'gezinsstandaard'),
   ('table', 'gsmcodes'),
@@ -354,6 +357,27 @@ verwacht_kolom(tabel, kolom) AS (VALUES
   ('gezinsgewoonten', 'richting'),
   ('gezinsgewoonten', 'hoe'),
   ('gezinsgewoonten', 'ouder_id'),
+  ('gezinsmomentbussen', 'kind_id'),
+  ('gezinsmomentbussen', 'team_guid'),
+  ('gezinsmomentbussen', 'seizoen'),
+  ('gezinsmomentbussen', 'weekdag'),
+  ('gezinsmomentbussen', 'zaal'),
+  ('gezinsmomentbussen', 'richting'),
+  ('gezinsmomentbussen', 'halte'),
+  ('gezinsmomentbussen', 'halte_naam'),
+  ('gezinsmomentbussen', 'lijn'),
+  ('gezinsmomentbussen', 'lijn_richting'),
+  ('gezinsmomentbussen', 'lijn_publiek'),
+  ('gezinsmomentbussen', 'bestemming'),
+  ('gezinsmomentbussen', 'uur'),
+  ('gezinsmomenten', 'kind_id'),
+  ('gezinsmomenten', 'team_guid'),
+  ('gezinsmomenten', 'seizoen'),
+  ('gezinsmomenten', 'weekdag'),
+  ('gezinsmomenten', 'zaal'),
+  ('gezinsmomenten', 'richting'),
+  ('gezinsmomenten', 'hoe'),
+  ('gezinsmomenten', 'ouder_id'),
   ('gezinsritten', 'soort'),
   ('gezinsritten', 'activiteit_id'),
   ('gezinsritten', 'kind_id'),
@@ -863,7 +887,7 @@ SELECT 0 AS volgorde,
             THEN 'ALLES OK'
             ELSE (SELECT count(*) FROM problemen) || ' PROBLEEM/PROBLEMEN'
        END AS soort,
-       'structuur versie 0.110.0' AS naam
+       'structuur versie 0.111.0' AS naam
 UNION ALL
 SELECT 1, soort, naam FROM problemen
 ORDER BY volgorde, soort, naam;

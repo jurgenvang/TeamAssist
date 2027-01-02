@@ -21,6 +21,8 @@ Bijgewerkt bij elke versie. Voor de volledige tekst: zoek de kop verderop
 (`### T7`, `### V43`, `## I1`, ...).
 
 ### Wacht op een actie van Jurgen
+- **`migratie-0.111.0.sql`** uitvoeren in de D1-console van `teamassist`, daarna `schema-controle.sql`. Pas daarna gaat 0.111.0 naar `main`.
+
 Opgeschoond op 31 december 2026: enkel wat nog open staat, per onderwerp. Alle SQL tot en met 0.108.0 is uitgevoerd. Wat hier wegviel, stond
 al live of is vervallen met Supabase (M8, T20, AB). De vroegere lijst staat in de geschiedenis van git.
 
@@ -77,7 +79,7 @@ TeamAssist. Overschakelen doen we best net nadat een maand van de vergoedingen i
 
 **0.105.0** staat op `main` sinds 1 januari 2027 (voorstel van 1 januari 2027; Jurgen: "je mag starten met bouwen over een uur en tien minuten"): S114, S115, S117, S118 en S113, met één SQL-bestand. S116 (blad voor het DWF) niet: "Zonder DWF-blad".
 
-**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL.
+**0.106.0** staat op `main` sinds 1 januari 2027: S119, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.107.0** staat op `main` sinds 2 januari 2027: S120, S121 en S122, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.108.0** staat op `main` sinds 2 januari 2027: S104 en S123, met één SQL-bestand, uitgevoerd en nagekeken (ALLES OK). **0.109.0** staat op `main` sinds 2 januari 2027: S125, zonder SQL. **0.110.0** staat op `main` sinds 2 januari 2027: S126, zonder SQL. **0.111.0** staat klaar: S127, met één SQL-bestand, nog uit te voeren.
 
 ### S120 De bus van je kind: rijdt hij, en is hij op tijd? — 0.107.0
 Gevraagd door Jurgen, 1 januari 2027: "Kijk ook eens in mijn project whats4dinner op github wat er mogelijk is om te tonen mbt bus en vertragingen enz." Goedgekeurd dezelfde dag: "Bouw de bus."
@@ -279,12 +281,20 @@ Jurgen, 2 januari 2027: "kijk ook eens of we de eerste keer niet ook kunnen late
 - **Een aanmelding met een sms stopt** als het nummer op de fiche wijzigt, of als iemand een rol krijgt waarmee hij iets beheert.
 - **Zelfde regels als bij e-mail**: het antwoord is altijd hetzelfde, of het nummer bekend is of niet; de code werkt enkel in de browser die ze vroeg.
 
+### S127 Heen en terug: een andere zaal is een ander moment — 0.111.0, met SQL
+Jurgen, 2 januari 2027, over S126: "Bij een andere zaal moet ook opnieuw ingesteld worden".
+- Een trainingsmoment is sindsdien kind, ploeg, weekdag **en zaal**. Dat geldt voor de keuze en voor de bus: een andere zaal is een andere halte.
+- Gaat de training naar een andere zaal, dan geldt *Altijd* tot het gezin daar iets kiest. Dat is ook zo bij één training die eenmalig elders doorgaat. *Altijd* zelf hangt niet aan een zaal.
+- Loopt er straks een reeks in een andere zaal, dan staat dat moment er al, met *vanaf*: zo kan je het op voorhand instellen. De keuze voor de vorige zaal blijft tot daar de laatste training geweest is.
+- Een ander terrein in dezelfde zaal telt niet: een terrein is geen aparte zaal.
+- De sleutel van de tabel wijzigt, en dat kan enkel met een nieuwe tabel: `gezinsmomenten` en `gezinsmomentbussen`. De SQL neemt over wat er stond, met de zaal waar de volgende training op die dag doorgaat. `gezinsgewoonten` en `gezinsbussen` blijven leeglopen zodat de vorige versie blijft werken, en mogen later weg, samen met `vervoer_gezin`.
+
 ### S126 Heen en terug instellen per trainingsmoment — 0.110.0, goedgekeurd door Jurgen op 2 januari 2027
 Jurgen: "Heen en terug naar training: om het standaard in te stellen: dat zou voor elk trainingsmoment apart moeten kunnen.... wat stel je voor?"
 - **Wat er al is**: *Elke week op deze dag zo* (S114) bewaart een keuze per ploeg en dag van de week, maar enkel vanuit een training zelf. In *Mijn voorkeuren* staat enkel de standaard voor alle trainingen samen.
 - **Gekozen**: in *Mijn voorkeuren* per kind eerst *Altijd*, en daaronder elk vast trainingsmoment (*dinsdag 18:30, U12 A*) met heen en terug. Een moment volgt *Altijd* tot je er iets anders kiest, en kan terug naar *zoals altijd*.
 - Zonder SQL: dezelfde tabel `gezinsgewoonten`. De momenten komen uit de trainingsreeksen van de ploegen van het kind. Eén training aanpassen blijft in de agenda.
-- Twee trainingen van dezelfde ploeg op dezelfde dag delen hun keuze. Apart vraagt SQL; enkel als het voorkomt.
+- Twee trainingen van dezelfde ploeg op dezelfde dag delen hun keuze. Sinds S127 enkel nog in dezelfde zaal.
 - Staat er een gewoonte op een dag zonder vaste training (gekozen bij een losse training), dan staat die er ook, zonder uur: anders geldt er iets wat je niet ziet.
 - De bus kiezen blijft bij een training zelf, want de uren hangen aan die dag. In *Mijn voorkeuren* staat welke bus het is.
 
@@ -1038,6 +1048,7 @@ YOAssist met een adres dat vermoedelijk van een ouder is.
 | 0.57.0 | Agendalink voor iedereen: alles uit Mijn agenda in Google Agenda, Apple Kalender of Outlook (`/api/kalender/alles/<sleutel>.ics`, `agendaVan()` als enige bron). Een eigen sleutel, los van die van de officials; zonder redenen, afwezigheid of uitsluiting. De fiche van een persoon geeft de sleutels niet meer mee aan een beheerder. Overzicht per speler bij *Ploegen → Trainingen*: hoe vaak kwam iemand, met de vaststelling voor de opgave en 'niets ingevuld' nooit als afwezig. Migratie: `migratie-0.57.0.sql`. 1225 tests. |
 | 0.58.0 | Een ploeg in drie delen: *Programma* (trainingen en wedstrijden door elkaar, met de antwoorden per kaart), *Spelers* (met het overzicht) en *Instellingen* (antwoordtermijn, herinnering, selectie, vaste trainingen; recht `team.configureren`, `/api/admin/ploeg/instellingen`). Aan de zaal *Iedereen aanwezig* (`/api/admin/aanwezigheid/iedereen`) en daarna drie knoppen per speler. Mijn agenda toont de gepubliceerde selectie en tot wanneer je kan antwoorden. Besluit: 'iedereen aanwezig' kan pas vanaf de dag zelf, en slaat uitgesloten en niet-geselecteerde spelers over. Geen migratie. 1238 tests. |
 | 0.59.0 | Overzicht voor een gezin: kiezen van wie, hoeveel er nog op een antwoord wacht, en samen beantwoorden (`POST /api/aanwezigheid/opgaven`, hoogstens 200). Besluit: samen beantwoorden overschrijft nooit een antwoord dat er al was. De voornaam op de kaart; mailadres, rollen en rechten naar *Mijn gegevens* in het naammenu. Geen migratie. 1251 tests. |
+| 0.111.0 | Klaar, nog niet op `main`, met SQL. S127, gevraagd door Jurgen (2 januari 2027): bij een andere zaal stelt het gezin heen en terug en de bus opnieuw in. 2141 tests. |
 | 0.110.0 | Staat op `main`, zonder SQL. S126, gevraagd door Jurgen (2 januari 2027): heen en terug instellen per vast trainingsmoment, in *Mijn voorkeuren*. 2139 tests. |
 | 0.109.0 | Staat op `main`, zonder SQL. S125, gevraagd door Jurgen (2 januari 2027): sneller openen. Wie je bent en je agenda vertrekken samen met de pagina, 46 in plaats van 61 bestanden bij het openen, en één bestand per taal. Ook: een melding bij een bericht over iets dat niet meer in je agenda staat. 2134 tests. |
 | 0.108.0 | Staat op `main`, met SQL. S104 en S123, gevraagd door Jurgen (2 januari 2027). Een e-mailadres of gsm-nummer laten bevestigen, nooit verplicht: op de fiche, bij een nieuwe persoon, voor een groep na een overzicht, of door het lid zelf. *Dit ben ik niet* haalt het adres meteen weg. Aanmelden met een code per sms, enkel als de club `SMS_SLEUTEL` instelt. De eerste berichten in drie talen zolang er geen taal gekozen is. Nooit met een echte sms-dienst geprobeerd. SQL: `migratie-0.108.0.sql`. 2126 tests. |

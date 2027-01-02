@@ -304,7 +304,7 @@ const delijn = ({ pathname, searchParams }) => {
   if (pathname.includes('/lijnen/')) return { lijnen: [{ entiteitnummer: '3', lijnnummer: '3', lijnnummerPubliek: '3' }] };
   const live = pathname.endsWith('/real-time');
   const datum = searchParams.get('datum') ?? nuInBelgie().slice(0, 10);
-  const uren = live ? db._sqlite.prepare('SELECT uur FROM gezinsbussen').all().map((x) => x.uur) : Array.from({ length: 54 }, (_, i) => `${String(6 + Math.floor(i / 3)).padStart(2, '0')}:${i % 3}2`);
+  const uren = live ? db._sqlite.prepare('SELECT uur FROM gezinsmomentbussen').all().map((x) => x.uur) : Array.from({ length: 54 }, (_, i) => `${String(6 + Math.floor(i / 3)).padStart(2, '0')}:${i % 3}2`);
   return { halteDoorkomsten: [{ doorkomsten: uren.map((uur) => ({ lijnnummer: 3, richting: 'HEEN', bestemmingKort: 'Leuven Gasthuisberg Campus', dienstregelingTijdstip: `${datum}T${uur}:00`,
     ...(live ? { 'real-timeTijdstip': `${new Date(Date.parse(`${datum}T${uur}:00Z`) + 360000).toISOString().slice(0, 19)}`, predictionStatussen: ['REALTIME'] } : {}) })) }] };
 };
@@ -689,14 +689,14 @@ if (await gezinsvervoer.count()) {
     const ploeg = db._sqlite.prepare(`SELECT team_guid AS t FROM team_spelers WHERE persoon_id = ? AND seizoen = '2026-27'`).get(kindVanKaart).t;
     const id = db._sqlite.prepare(`INSERT INTO trainingen (team_guid, seizoen, datum, begin, einde) VALUES (?, '2026-27', ?, ?, ?) RETURNING id`).get(ploeg, nu.slice(0, 10), nuInBelgie(50).slice(11), straks.slice(11)).id;
     const weekdag = ((new Date(`${nu.slice(0, 10)}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
-    db._sqlite.prepare(`INSERT INTO gezinsbussen VALUES (?, ?, '2026-27', ?, 'heen', '300001', 'Leuven Sint-Jacobsplein', 3, 'HEEN', '3', 'Leuven Gasthuisberg', ?)`).run(kindVanKaart, ploeg, weekdag, nuInBelgie(20).slice(11));
+    db._sqlite.prepare(`INSERT INTO gezinsmomentbussen VALUES (?, ?, '2026-27', ?, '', 'heen', '300001', 'Leuven Sint-Jacobsplein', 3, 'HEEN', '3', 'Leuven Gasthuisberg', ?)`).run(kindVanKaart, ploeg, weekdag, nuInBelgie(20).slice(11));
     db._sqlite.prepare(`INSERT INTO gezinsstandaard (kind_id, richting, hoe) VALUES (?, 'heen', 'voet')`).run(kindVanKaart);
     await openVast(); await zetVervoer(false); await zetVervoer(true); await sluitVoorkeuren(true);
     const regel = p.locator('#agendalijst .buslijn:not([hidden])').first();
     await p.waitForFunction(() => /later/.test(document.querySelector('#agendalijst .buslijn:not([hidden])')?.innerText ?? ''), null, { timeout: 6000 }).catch(() => fouten.push('de bus: geen stand op de kaart'));
     console.log(`  de bus nu: ${(await regel.innerText().catch(() => '-')).replace(/\s+/g, ' ')}`);
     await meet('bus-live'); await p.locator('#agendalijst article:has(.buslijn:not([hidden]))').first().screenshot({ path: `${UIT}/bus-live.png` }).catch(() => null);
-    db._sqlite.exec(`DELETE FROM gezinsbussen; DELETE FROM gezinsstandaard; DELETE FROM trainingen WHERE id = ${id}`);
+    db._sqlite.exec(`DELETE FROM gezinsmomentbussen; DELETE FROM gezinsstandaard; DELETE FROM trainingen WHERE id = ${id}`);
   }
 }
 if (await trainingsvervoer.count()) {

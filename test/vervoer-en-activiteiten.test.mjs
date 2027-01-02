@@ -596,7 +596,7 @@ test('altijd zo: wat bij één training staat, wordt de standaard, ook wat er ni
   await z.rit('mia', 'kim', 'heen', 'zelf', { soort: 'training' });
   await z.rit('mia', 'kim', 'terug', 'ouder', { soort: 'training', ouder: 'mia' });
   assert.equal((await altijd()).status, 200);
-  assert.deepEqual([await stand(1), await stand(4), z.ritten(), z.alles('SELECT * FROM gezinsgewoonten')], [['zelf', 'ouder'], ['zelf', 'ouder'], [], []]);
+  assert.deepEqual([await stand(1), await stand(4), z.ritten(), z.alles('SELECT * FROM gezinsmomenten')], [['zelf', 'ouder'], ['zelf', 'ouder'], [], []]);
   // Enkel heen elke week op deze dag: terug bleef bewust leeg, en dat blijft bij deze training zo.
   await z.rit('mia', 'kim', 'terug', null, { soort: 'training' });
   await z.doe(vervoerGewoonte, 'mia', { training_id: 1, kind_id: 'kim', aan: true });
@@ -661,8 +661,9 @@ function metMomenten() {
   reeks('T1', weekdagVan(dag(4)), '16:00', dag(-60), dag(-1));
   reeks('T1', weekdagVan(dag(5)), '16:00', dag(-60), dag(60), 0);
   reeks('T2', d1, '16:00', dag(-30), dag(60));
+  z.s.exec(`UPDATE trainingen SET locatie_tekst = 'Zaal'; INSERT INTO zalen (id, naam) VALUES ('z2', 'Hal 2')`);
   const stand = async (id) => { const [g] = (await z.kaart('mia', id, 'training')).gezin; return [g.heen?.hoe ?? null, g.terug?.hoe ?? null]; };
-  const zet = (wie, body) => z.doe(standaardBewaren, wie, { kind_id: 'kim', richting: 'heen', hoe: 'zelf', ...body });
+  const zet = (wie, body) => z.doe(standaardBewaren, wie, { kind_id: 'kim', richting: 'heen', hoe: 'zelf', ...(body.team_guid ? { zaal: 'Zaal' } : {}), ...body });
   const momenten = async (wie = 'mia') => (await z.doe(standaardTonen, wie)).body.gezin[0].momenten;
   return { ...z, d1, d4, stand, zet, momenten };
 }
@@ -670,9 +671,9 @@ function metMomenten() {
 test('elk vast trainingsmoment staat er één keer, met het uur van nu, en volgt altijd', async () => {
   const z = metMomenten();
   const uit = await z.momenten();
-  const leeg = { team_guid: 'T1', ploeg: 'U14 A', heen: null, terug: null, bussen: [] };
+  const leeg = { team_guid: 'T1', ploeg: 'U14 A', heen: null, terug: null, bussen: [], zaal: 'Zaal', plaats: 'Zaal', vanaf: null };
   // Een reeks die voorbij is of uit staat, en die van een andere ploeg, niet.
-  assert.deepEqual(uit, [{ ...leeg, weekdag: z.d1, uren: ['18:00'] }, { ...leeg, weekdag: z.d4, uren: ['17:30'] }].sort((a, b) => a.weekdag - b.weekdag));
+  assert.deepEqual(uit, [{ ...leeg, weekdag: z.d1, uren: ['18:00'] }, { ...leeg, weekdag: z.d4, uren: ['17:30'], vanaf: dag(10) }].sort((a, b) => a.weekdag - b.weekdag));
   assert.deepEqual((await z.momenten('kim')).length, 2, 'het kind zelf ook');
 });
 
@@ -691,7 +692,7 @@ test('een moment wint van altijd, en één dag wint van het moment; zoals altijd
   await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: 'ander' });
   assert.deepEqual(await z.stand(1), ['zelf', 'ander']);
   await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: null });
-  assert.deepEqual([await z.stand(1), await z.stand(4), z.alles('SELECT * FROM gezinsgewoonten').length], [['zelf', 'zelf'], ['zelf', 'zelf'], 0]);
+  assert.deepEqual([await z.stand(1), await z.stand(4), z.alles('SELECT * FROM gezinsmomenten').length], [['zelf', 'zelf'], ['zelf', 'zelf'], 0]);
   // Wat bij een training elke week zo gezet wordt, staat hier ook.
   await z.rit('mia', 'kim', 'heen', 'ander', { soort: 'training', id: 4 });
   await z.doe(vervoerGewoonte, 'mia', { training_id: 4, kind_id: 'kim', aan: true });
@@ -703,8 +704,8 @@ test('een moment is van het gezin, en enkel een dag waarop het kind traint', asy
   const op = { team_guid: 'T1', weekdag: z.d1 };
   for (const wie of ['pol', 'coach', 'pv', 'an']) assert.equal((await z.zet(wie, op)).status, 403, wie);
   const vrij = [1, 2, 3, 4, 5, 6, 7].find((d) => d !== z.d1 && d !== z.d4);
-  for (const mis of [{ weekdag: vrij }, { team_guid: 'T2' }, { team_guid: 'weg' }, { weekdag: 9 }, { weekdag: null }, { team_guid: undefined }, { weekdag: undefined }, { hoe: 'ouder', ouder_id: 'pol' }]) assert.equal((await z.zet('mia', { ...op, ...mis })).status, 400, JSON.stringify(mis));
-  assert.deepEqual([z.alles('SELECT * FROM gezinsgewoonten'), z.alles('SELECT * FROM gezinsstandaard')], [[], []]);
+  for (const mis of [{ weekdag: vrij }, { team_guid: 'T2' }, { team_guid: 'weg' }, { weekdag: 9 }, { weekdag: null }, { zaal: 'z2' }, { zaal: undefined }, { team_guid: undefined }, { weekdag: undefined }, { hoe: 'ouder', ouder_id: 'pol' }]) assert.equal((await z.zet('mia', { ...op, ...mis })).status, 400, JSON.stringify(mis));
+  assert.deepEqual([z.alles('SELECT * FROM gezinsmomenten'), z.alles('SELECT * FROM gezinsstandaard')], [[], []]);
   await z.zet('mia', { ...op, hoe: 'ouder', ouder_id: 'jan' });
   for (const wie of ['coach', 'pol', 'gus']) assert.doesNotMatch(JSON.stringify((await z.doe(standaardTonen, wie)).body), /Jan|"jan"/, wie);
   // Jan is geen ouder meer: dan geldt altijd weer.
@@ -715,11 +716,12 @@ test('een moment is van het gezin, en enkel een dag waarop het kind traint', asy
 test('een gewoonte op een dag zonder vaste training staat er zonder uur, en de bus staat bij het moment', async () => {
   const z = metMomenten();
   const los = weekdagVan(dag(6));
-  const bus = z.s.prepare(`INSERT INTO gezinsbussen (kind_id, team_guid, seizoen, weekdag, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, uur) VALUES ('kim', 'T1', 'S', ?, ?, '300001', 'Kerkplein', 3, 'HEEN', '3', '17:10')`);
+  const bus = z.s.prepare(`INSERT INTO gezinsmomentbussen (kind_id, team_guid, seizoen, weekdag, zaal, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, uur) VALUES ('kim', 'T1', 'S', ?, 'Zaal', ?, '300001', 'Kerkplein', 3, 'HEEN', '3', '17:10')`);
   bus.run(z.d1, 'heen');
-  z.s.exec(`INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe) VALUES ('kim', 'T1', 'S', ${los}, 'heen', 'voet'), ('kim', 'T2', 'S', ${z.d1}, 'heen', 'voet')`);
+  z.s.exec(`INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde, locatie_tekst) VALUES (12, 'T1', 'S', '${dag(6)}', '18:00', '19:30', 'Zaal');
+    INSERT INTO gezinsmomenten (kind_id, team_guid, seizoen, weekdag, zaal, richting, hoe) VALUES ('kim', 'T1', 'S', ${los}, 'Zaal', 'heen', 'voet'), ('kim', 'T1', 'S', ${los}, 'Oude zaal', 'heen', 'voet'), ('kim', 'T2', 'S', ${z.d1}, 'Zaal', 'heen', 'voet')`);
   const op = async (d) => (await z.momenten()).find((m) => m.weekdag === d);
-  assert.equal((await z.momenten()).length, 3, 'een ploeg waar Kim niet in zit, telt niet');
+  assert.equal((await z.momenten()).length, 3, 'een ploeg waar Kim niet in zit, telt niet, en een zaal waar ze niet meer traint ook niet');
   assert.deepEqual([(await op(los)).uren, (await op(los)).heen.hoe], [[], 'zelf']);
   assert.deepEqual((await op(z.d1)).bussen, [], 'nog niet zelf: dan ook geen bus');
   await z.zet('mia', { hoe: 'zelf' });
@@ -731,13 +733,51 @@ test('een gewoonte op een dag zonder vaste training staat er zonder uur, en de b
   assert.equal(await op(los), undefined);
 });
 
+test('een andere zaal is een ander moment: daar geldt altijd tot het gezin opnieuw kiest (S127)', async () => {
+  const z = metMomenten();
+  const bussen = () => z.kaart('mia', 2, 'training').then((v) => v.gezin[0].heen?.bus?.lijn ?? null);
+  await z.zet('mia', { hoe: 'zelf' });
+  await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, richting: 'terug', hoe: 'ouder', ouder_id: 'jan' });
+  z.s.exec(`INSERT INTO gezinsmomentbussen (kind_id, team_guid, seizoen, weekdag, zaal, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, uur) VALUES ('kim', 'T1', 'S', ${z.d1}, 'Zaal', 'heen', '300001', 'Kerkplein', 3, 'HEEN', '3', '17:10')`);
+  assert.deepEqual([await z.stand(1), await z.stand(2), await bussen()], [['zelf', 'ouder'], ['zelf', 'ouder'], '3']);
+  // Training 2 gaat naar een andere zaal: enkel daar begint het opnieuw, ook voor de bus.
+  z.s.exec(`UPDATE trainingen SET zaal_id = 'z2', locatie_tekst = NULL WHERE id = 2`);
+  assert.deepEqual([await z.stand(1), await z.stand(2), await bussen()], [['zelf', 'ouder'], ['zelf', null], null]);
+  // Loopt daar straks een reeks, dan staat ze er al, met het begin. Elk van de twee heeft zijn eigen keuze.
+  z.s.prepare(`INSERT INTO trainingsreeksen (team_guid, seizoen, weekdag, begin, einde, zaal_id, van, tot) VALUES ('T1', 'S', ?, '18:00', '23:00', 'z2', ?, ?)`).run(z.d1, dag(9), dag(60));
+  const daar = async () => (await z.momenten()).filter((m) => m.weekdag === z.d1).map((m) => [m.plaats, m.vanaf, m.terug?.hoe ?? null, m.bussen.length]);
+  assert.deepEqual(await daar(), [['Zaal', null, 'ouder', 1], ['Hal 2', dag(9), null, 0]]);
+  assert.equal((await z.zet('mia', { team_guid: 'T1', weekdag: z.d1, zaal: 'z2', richting: 'terug', hoe: 'ander' })).status, 200);
+  assert.deepEqual([await z.stand(1), await z.stand(2)], [['zelf', 'ouder'], ['zelf', 'ander']]);
+  // Bij een training zelf is het ook enkel voor die zaal.
+  await z.doe(vervoerGewoonte, 'mia', { training_id: 2, kind_id: 'kim', aan: false });
+  assert.deepEqual((await daar()).map((m) => m[2]), ['ouder', null]);
+});
+
+test('de SQL van 0.111.0 neemt elke keuze over met de zaal van de volgende training', () => {
+  const sql = readFileSync(new URL('../migratie-0.111.0.sql', import.meta.url), 'utf8');
+  const z = metMomenten();
+  const leeg = [1, 2, 3, 4, 5, 6, 7].find((d) => ![dag(-1), dag(0), dag(2), dag(3)].map(weekdagVan).includes(d));
+  z.s.exec(`DROP TABLE gezinsmomenten; DROP TABLE gezinsmomentbussen;
+    UPDATE trainingen SET zaal_id = 'z2', locatie_tekst = NULL, handmatig_gewijzigd = 1 WHERE id = 1;
+    INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('kim', 'T1', 'S', ${z.d1}, 'heen', 'fiets', NULL), ('kim', 'T1', 'S', ${z.d1}, 'terug', 'ouder', 'jan'), ('kim', 'T1', 'S', ${leeg}, 'heen', 'voet', NULL);
+    INSERT INTO gezinsbussen VALUES ('kim', 'T1', 'S', ${z.d4}, 'heen', '300001', 'Kerkplein', 3, 'HEEN', '3', NULL, '17:10')`);
+  z.s.exec(sql);
+  const nu = () => z.alles('SELECT weekdag AS d, zaal, richting, hoe, ouder_id AS o FROM gezinsmomenten ORDER BY richting').map((r) => ({ ...r }));
+  assert.deepEqual(nu(), [{ d: z.d1, zaal: 'Zaal', richting: 'heen', hoe: 'voet', o: null }, { d: z.d1, zaal: 'Zaal', richting: 'terug', hoe: 'ouder', o: 'jan' }], 'de gewone zaal, niet die van één verplaatste training; en geen dag zonder training');
+  assert.deepEqual(z.alles('SELECT weekdag AS d, zaal, lijn_publiek AS l, uur FROM gezinsmomentbussen').map((r) => ({ ...r })), [{ d: z.d4, zaal: 'Zaal', l: '3', uur: '17:10' }]);
+  z.s.exec(`DELETE FROM gezinsmomenten WHERE richting = 'terug'`);
+  z.s.exec(sql);
+  assert.equal(nu().length, 1, 'een tweede keer brengt niets terug');
+});
+
 test('het scherm: twee keuzelijsten per moment, met wat er geldt', () => {
   const kim = { id: 'kim', naam: 'Kim', ik: false, ouders: [{ id: 'mia', naam: 'Mia', ik: true }, { id: 'jan', naam: '<Jan', ik: false }], heen: null, terug: null };
-  const html = standaardHtml([{ ...kim, momenten: [{ team_guid: 'T"1', ploeg: 'U14 <A', weekdag: 2, uren: ['18:30'], heen: null, terug: { hoe: 'ouder', ouder_id: 'jan' }, bussen: [] }] }]);
+  const html = standaardHtml([{ ...kim, momenten: [{ team_guid: 'T"1', ploeg: 'U14 <A', weekdag: 2, zaal: 'z"1', plaats: 'Hal <1', uren: ['18:30'], vanaf: '2027-02-02', heen: null, terug: { hoe: 'ouder', ouder_id: 'jan' }, bussen: [] }] }]);
   const [heen, terug] = html.match(/<select.*?<\/select>/gs);
-  assert.match(heen, /data-moment="heen" data-kind="kim" data-team="T&quot;1" data-weekdag="2"><option value="" selected>Zoals altijd<.*>Zelf<.*<option value="ouder:mia">Ik<.*translate="no">&lt;Jan<.*>Iemand anders</s);
+  assert.match(heen, /data-moment="heen" data-kind="kim" data-team="T&quot;1" data-weekdag="2" data-zaal="z&quot;1"><option value="" selected>Zoals altijd<.*>Zelf<.*<option value="ouder:mia">Ik<.*translate="no">&lt;Jan<.*>Iemand anders</s);
   assert.match(terug, /<option value="">Zoals altijd<.*<option value="ouder:jan" selected/s);
-  assert.match(html, /dinsdag<\/b> <b>18:30<.*U14 &lt;A/s);
+  assert.match(html, /dinsdag<\/b> <b>18:30<.*U14 &lt;A.*translate="no">Hal &lt;1<.*<span>vanaf di 2 februari</s);
   assert.doesNotMatch(standaardHtml([{ ...kim, momenten: [] }]), /Per training|<select/);
 });
 
@@ -855,10 +895,10 @@ test('de keuze van het gezin gaat mee weg met het seizoen, en met wie verwijderd
     INSERT INTO trainingen (id, team_guid, seizoen, datum, begin, einde) VALUES (9, 'T1', 'S', '2020-10-10', '10:00', '11:00');
     INSERT INTO gezinsritten (soort, activiteit_id, kind_id, richting, hoe, ouder_id) VALUES ('wedstrijd', 9, 'kim', 'heen', 'ouder', 'mia'), ('training', 9, 'kim', 'heen', 'bus', NULL), ('training', 77, 'kim', 'heen', 'bus', NULL),
       ('wedstrijd', 1, 'kim', 'heen', 'ouder', 'mia'), ('wedstrijd', 1, 'bo', 'heen', 'ouder', 'pol'), ('training', 1, 'kim', 'terug', 'ouder', 'mia');
-    INSERT INTO gezinsgewoonten (kind_id, team_guid, seizoen, weekdag, richting, hoe, ouder_id) VALUES ('kim', 'T1', '2018-2019', 1, 'heen', 'bus', NULL), ('kim', 'T1', '2099-2100', 1, 'heen', 'ouder', 'mia'), ('bo', 'T1', '2099-2100', 1, 'heen', 'bus', NULL);
+    INSERT INTO gezinsmomenten (kind_id, team_guid, seizoen, weekdag, zaal, richting, hoe, ouder_id) VALUES ('kim', 'T1', '2018-2019', 1, 'z', 'heen', 'voet', NULL), ('kim', 'T1', '2099-2100', 1, 'z', 'heen', 'ouder', 'mia'), ('bo', 'T1', '2099-2100', 1, 'z', 'heen', 'voet', NULL);
     INSERT INTO gezinsstandaard (kind_id, richting, hoe, ouder_id) VALUES ('kim', 'heen', 'ouder', 'mia'), ('bo', 'heen', 'voet', NULL)`);
   const vast = () => z.alles('SELECT kind_id AS k FROM gezinsstandaard ORDER BY 1').map((r) => r.k);
-  const gewoonten = () => z.alles('SELECT kind_id || seizoen AS x FROM gezinsgewoonten ORDER BY 1').map((r) => r.x);
+  const gewoonten = () => z.alles('SELECT kind_id || seizoen AS x FROM gezinsmomenten ORDER BY 1').map((r) => r.x);
   await kuisRedenenOp(z.db);
   assert.deepEqual(z.ritten(), ['training 1 kim terug ouder mia', 'wedstrijd 1 bo heen ouder pol', 'wedstrijd 1 kim heen ouder mia'], 'enkel wat van een vorig seizoen is, of waarvan de training weg is');
   assert.deepEqual(gewoonten(), ['bo2099-2100', 'kim2099-2100']);

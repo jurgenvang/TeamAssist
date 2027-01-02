@@ -7,7 +7,7 @@
 import { json, fout, leesJson } from '../lib/http.js';
 import { brusselDatum, brusselMoment } from '../lib/klok.js';
 import { busStand, dienstregeling, haltesRond, isHalte, live, SAMEN_MAX, zoekHaltes } from '../lib/delijn.js';
-import { RICHTINGEN, rittenVan, weekdagVan } from '../lib/gezinsvervoer.js';
+import { RICHTINGEN, ZAAL_VAN, rittenVan, weekdagVan } from '../lib/gezinsvervoer.js';
 import { GAAT_NIET_DOOR } from '../lib/aanwezigheidregels.js';
 import { logBegrensd } from '../lib/logboek.js';
 import { zoekPlek } from '../lib/reistijd.js';
@@ -69,7 +69,7 @@ export async function busHaltes(ctx) {
   const al = (
     await db
       .prepare(
-        `SELECT DISTINCT halte_naam AS naam, halte FROM gezinsbussen b WHERE b.richting = ?1
+        `SELECT DISTINCT halte_naam AS naam, halte FROM gezinsmomentbussen b WHERE b.richting = ?1
             AND (b.kind_id = ?2 OR EXISTS (SELECT 1 FROM ouder_kind ok WHERE ok.ouder_id = ?2 AND ok.kind_id = b.kind_id)) ORDER BY 1, 2`
       )
       .bind(richting, persoon.id)
@@ -109,7 +109,7 @@ export async function busRitten(ctx) {
 
 /**
  * POST /api/vervoer/bus { training_id, kind_id, richting, halte, halte_naam, lijn, lijn_richting, uur } — elke week op
- * deze dag, bij deze ploeg. `halte: null` haalt de bus weg.
+ * deze dag, bij deze ploeg, in deze zaal. `halte: null` haalt de bus weg.
  */
 export async function busBewaren(ctx) {
   const { db } = ctx;
@@ -118,9 +118,9 @@ export async function busBewaren(ctx) {
   const { richting } = body;
   const { nee, t } = await keur(ctx, { training: body.training_id, kind, richting });
   if (nee) return nee;
-  const plek = [kind, t.team_guid, t.seizoen, weekdagVan(t.datum), richting];
+  const plek = [kind, t.team_guid, t.seizoen, weekdagVan(t.datum), t.zaalsleutel, richting];
   if (body.halte === null) {
-    await db.prepare(`DELETE FROM gezinsbussen WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND richting = ?`).bind(...plek).run();
+    await db.prepare(`DELETE FROM gezinsmomentbussen WHERE kind_id = ? AND team_guid = ? AND seizoen = ? AND weekdag = ? AND zaal = ? AND richting = ?`).bind(...plek).run();
     return antwoord(ctx, t);
   }
   if ((await rittenVan(db, 'training', [t], [kind])).van(t, kind)[richting]?.hoe !== 'zelf') return fout(400, 'een bus kies je enkel bij Zelf');
@@ -136,8 +136,8 @@ export async function busBewaren(ctx) {
   if (!rit) return fout(409, 'die bus rijdt die dag niet; kies een andere');
   await db
     .prepare(
-      `INSERT INTO gezinsbussen (kind_id, team_guid, seizoen, weekdag, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, bestemming, uur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (kind_id, team_guid, seizoen, weekdag, richting) DO UPDATE SET halte = excluded.halte, halte_naam = excluded.halte_naam, lijn = excluded.lijn,
+      `INSERT INTO gezinsmomentbussen (kind_id, team_guid, seizoen, weekdag, zaal, richting, halte, halte_naam, lijn, lijn_richting, lijn_publiek, bestemming, uur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (kind_id, team_guid, seizoen, weekdag, zaal, richting) DO UPDATE SET halte = excluded.halte, halte_naam = excluded.halte_naam, lijn = excluded.lijn,
          lijn_richting = excluded.lijn_richting, lijn_publiek = excluded.lijn_publiek, bestemming = excluded.bestemming, uur = excluded.uur`
     )
     .bind(...plek, rit.halte, naam, rit.lijn, rit.lijn_richting, rit.lijn_publiek, rit.bestemming, rit.uur)
@@ -157,8 +157,8 @@ export async function busLive(ctx, { nu = new Date() } = {}) {
   const rijen = (
     await db
       .prepare(
-        `SELECT t.id, t.team_guid, t.seizoen, t.datum, b.kind_id, b.richting, b.uur FROM gezinsbussen b
-           JOIN trainingen t ON t.team_guid = b.team_guid AND t.seizoen = b.seizoen AND t.datum = ?1 AND t.status NOT IN (${GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ')})
+        `SELECT t.id, t.team_guid, t.seizoen, t.datum, b.zaal AS zaalsleutel, b.kind_id, b.richting, b.uur FROM gezinsmomentbussen b
+           JOIN trainingen t ON t.team_guid = b.team_guid AND t.seizoen = b.seizoen AND ${ZAAL_VAN('t')} = b.zaal AND t.datum = ?1 AND t.status NOT IN (${GAAT_NIET_DOOR.map((s) => `'${s}'`).join(', ')})
           WHERE b.weekdag = ?2 AND (b.kind_id = ?3 OR EXISTS (SELECT 1 FROM ouder_kind ok WHERE ok.ouder_id = ?3 AND ok.kind_id = b.kind_id))`
       )
       .bind(vandaag, weekdagVan(vandaag), persoon.id)
